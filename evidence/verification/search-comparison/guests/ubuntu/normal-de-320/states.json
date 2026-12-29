@@ -1,0 +1,87 @@
+[
+  {
+    "step": "initial",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "label",
+        "name": "Keine Orte für „Meer“",
+        "bounds": [
+          86,
+          135,
+          147,
+          19
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+        "bounds": [
+          20,
+          160,
+          280,
+          38
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Suche löschen",
+        "bounds": [
+          106,
+          216,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "after",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      }
+    ]
+  }
+]

@@ -1,0 +1,2207 @@
+[
+  {
+    "step": "initial",
+    "status": "search state query= scope=1 count=2 submits=0 presented=false",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "focus",
+    "status": "search state query= scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "first",
+    "status": "search state query=l scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "prefix",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "second",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "unchanged",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "invalid",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "all",
+    "status": "search state query=la scope=0 count=3 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "reverse",
+    "status": "search state query=la scope=1 count=2 submits=0 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "custom",
+    "status": "search state query=Lake scope=1 count=1 submits=1 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "clear",
+    "status": "search state query= scope=1 count=2 submits=1 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "prefixAgain",
+    "status": "search state query=l scope=1 count=2 submits=1 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "take",
+    "status": "search state query=Lagoon scope=1 count=1 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Lagoon"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "clearAgain",
+    "status": "search state query= scope=1 count=2 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "find",
+    "status": "search state query=l scope=1 count=2 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "outside",
+    "status": "search state query=l scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "up",
+    "status": "search state query=l scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "status": "search state query=l scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "exit",
+    "status": "search state query= scope=0 count=4 submits=2 presented=false",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restart",
+    "status": "search state query= scope=0 count=4 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "query",
+    "status": "search state query=l scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "hold",
+    "status": "search state query=l scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "replace",
+    "status": "search state query=la scope=0 count=3 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "la"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lake",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Lagoon",
+        "bounds": [
+          310,
+          76,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          100,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "narrowRows",
+    "status": "search state query=lar scope=0 count=1 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "lar"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "late",
+    "status": "search state query=lar scope=0 count=1 submits=2 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "lar"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "list item",
+        "name": "Larch",
+        "bounds": [
+          310,
+          52,
+          284,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "fresh",
+    "status": "search state query=Larch scope=0 count=1 submits=3 presented=true",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          312,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Larch"
+      },
+      {
+        "role": "radio button",
+        "name": "All",
+        "bounds": [
+          8,
+          60,
+          34,
+          20
+        ],
+        "focused": false,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "radio button",
+        "name": "Water",
+        "bounds": [
+          46,
+          60,
+          49,
+          20
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Reset",
+        "bounds": [
+          246,
+          14,
+          58,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  }
+]

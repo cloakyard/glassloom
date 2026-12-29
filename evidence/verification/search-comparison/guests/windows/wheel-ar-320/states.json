@@ -1,0 +1,119 @@
+[
+  {
+    "step": "initial",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "Text",
+        "name": "لا نتائج للبحث عن «Lake»",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          4,
+          280,
+          80
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "تحقق من التهجئة أو امسح البحث.",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          90,
+          280,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "step": "below",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "Text",
+        "name": "لا نتائج للبحث عن «Lake»",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          0,
+          280,
+          10
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "تحقق من التهجئة أو امسح البحث.",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          16,
+          280,
+          80
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "مسح البحث",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          117,
+          114,
+          86,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "after",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "Edit",
+        "name": "Find places",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "Edit",
+        "name": "Find places",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "value": "l"
+      }
+    ]
+  }
+]

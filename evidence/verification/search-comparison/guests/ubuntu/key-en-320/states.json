@@ -1,0 +1,132 @@
+[
+  {
+    "step": "initial",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "label",
+        "name": "No waypoints",
+        "bounds": [
+          68,
+          4,
+          184,
+          40
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Add a place to start the route.",
+        "bounds": [
+          20,
+          50,
+          280,
+          80
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add shore",
+        "bounds": [
+          118,
+          148,
+          84,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "below",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "label",
+        "name": "No waypoints",
+        "bounds": [
+          68,
+          -30,
+          184,
+          40
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Add a place to start the route.",
+        "bounds": [
+          20,
+          16,
+          280,
+          80
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Add shore",
+        "bounds": [
+          118,
+          114,
+          84,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "after",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "entry",
+        "name": "Find places",
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "l"
+      }
+    ]
+  }
+]

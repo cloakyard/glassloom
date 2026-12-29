@@ -1,0 +1,119 @@
+[
+  {
+    "step": "initial",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "Text",
+        "name": "No waypoints",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          69,
+          4,
+          183,
+          40
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Add a place to start the route.",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          50,
+          280,
+          80
+        ]
+      }
+    ]
+  },
+  {
+    "step": "below",
+    "status": "recovery calls 0",
+    "peers": [
+      {
+        "role": "Text",
+        "name": "No waypoints",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          69,
+          0,
+          183,
+          10
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Add a place to start the route.",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          20,
+          16,
+          280,
+          80
+        ]
+      },
+      {
+        "role": "Button",
+        "name": "Add shore",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          118,
+          114,
+          84,
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "step": "after",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "Edit",
+        "name": "Find places",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": "recovery calls 1",
+    "peers": [
+      {
+        "role": "Edit",
+        "name": "Find places",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          32,
+          8,
+          280,
+          36
+        ],
+        "value": "l"
+      }
+    ]
+  }
+]

@@ -185,6 +185,12 @@ on:
       - 'scripts/verify-desktop-reader.py'
       - 'scripts/verify-reader-guests.py'
       - 'scripts/verify-desktop-search.py'
+      - 'scripts/verify-search-guests.py'
+      - 'scripts/test_search_guests.py'
+      - 'scripts/capture-search-linux'
+      - 'ports/windows/search-panel.ps1'
+      - 'ports/linux/search_panel.py'
+      - 'reference/interaction/SearchReplay.rs'
       - 'scripts/verify-desktop-table.py'
       - 'scripts/verify-desktop-toolbar.py'
       - 'scripts/verify-adaptive-toolbar.py'
@@ -240,6 +246,7 @@ on:
       - 'evidence/verification/safe-area/edges/swiftui/**'
       - 'evidence/verification/search-comparison/native/**'
       - 'evidence/verification/search-comparison/mac/**'
+      - 'evidence/verification/search-comparison/guests/**'
       - 'evidence/verification/unavailable/swiftui.json'
       - 'site/scripts/test-swipe-late-lift.mjs'
       - 'site/scripts/test-swipe-late-move.mjs'
@@ -760,6 +767,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            crates/glassloom/examples/search
             crates/glassloom/src
             crates/glassloom/tests
             docs
@@ -814,6 +822,7 @@ jobs:
             evidence/verification/safe-area/edges/swiftui
             evidence/verification/search-comparison/native
             evidence/verification/search-comparison/mac
+            evidence/verification/search-comparison/guests
             evidence/verification/unavailable
             evidence/verification/lazy-grid/swiftui
             evidence/verification/lazy-grid/mobile
@@ -920,8 +929,9 @@ jobs:
           /usr/bin/python3 evidence/performance/sidebar-keys/run.py
           /usr/bin/python3 evidence/performance/table-moves/run.py
           /usr/bin/python3 scripts/verify-edge-visibility.py
-      - name: Compare saved Windows and Ubuntu grids, readers and table drops with SwiftUI
+      - name: Compare saved Windows and Ubuntu grids, readers, search and table drops with SwiftUI
         run: |
+          /usr/bin/python3 -m unittest scripts.test_search_guests
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
@@ -929,6 +939,9 @@ jobs:
             folder="evidence/verification/stack-reader/guests/$guest"
             /usr/bin/python3 scripts/verify-reader-guests.py --captures "$folder" > "$RUNNER_TEMP/reader-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/reader-$guest.json"
+            folder="evidence/verification/search-comparison/guests/$guest"
+            /usr/bin/python3 scripts/verify-search-guests.py --captures "$folder" > "$RUNNER_TEMP/search-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/search-$guest.json"
             folder="evidence/verification/table-reflow/guests/$guest"
             /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"

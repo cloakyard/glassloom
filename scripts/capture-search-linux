@@ -1,0 +1,26 @@
+#!/bin/bash
+# Run the public search example against its own X11, accessibility bus and software Vulkan device.
+set -euo pipefail
+if (( $# < 1 || $# > 2 )); then
+    echo "Usage: $0 unused-output-directory [search executable]" >&2
+    exit 2
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+binary=${2:-$root/ports/linux/target/debug/examples/search}
+[[ -f "$binary" && -x "$binary" ]] || { echo "Missing executable $binary" >&2; exit 1; }
+binary=$(realpath -- "$binary")
+mkdir -- "$1"
+out=$(cd "$1" && pwd)
+python3 "$root/scripts/verify-search-guests.py" --plan "$out/plan.json"
+
+runtime=$(mktemp -d)
+trap 'rm -rf -- "$runtime"' EXIT
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET ZED_HEADLESS XAUTHORITY
+unset AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE
+export HOME="$runtime" XDG_RUNTIME_DIR="$runtime" XDG_CONFIG_HOME="$runtime/config" XDG_CACHE_HOME="$runtime/cache"
+export GSETTINGS_BACKEND=memory GPUI_X11_SCALE_FACTOR=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME
+export LP_NUM_THREADS=3 LC_ALL=C.UTF-8
+xvfb-run -a -s '-screen 0 1024x720x24 -nolisten tcp' dbus-run-session -- \
+    "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/search_panel.py" \
+    "$binary" "$out" "$out/plan.json" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
+echo "Captured search and recovery in $out"
