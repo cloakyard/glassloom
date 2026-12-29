@@ -507,6 +507,10 @@ impl RenderOnce for Panel {
             full_screen: full,
             foreground: ink,
         });
+        #[cfg(target_os = "windows")]
+        let dialog_id = crate::windows_access::node_id(&scope, w, cx);
+        #[cfg(target_os = "windows")]
+        let body = crate::windows_access::DialogBody(dialog_id, body);
         let mut face = div()
             .id("panel")
             .absolute()
@@ -658,8 +662,7 @@ impl RenderOnce for Panel {
                             outside.dismiss(w, cx);
                         }
                     }),
-            )
-            .child(face);
+            );
         #[cfg(gpui_accesskit)]
         let root = root
             .role(gpui::Role::Dialog)
@@ -671,13 +674,15 @@ impl RenderOnce for Panel {
             node.set_modal();
             node.set_label(panel.label.to_string());
             root.child(control(
-                Some(node_id(&scope, w, cx)),
+                Some(dialog_id),
                 None,
                 node,
                 Some(scope.clone()),
                 |_, _, _| {},
             ))
         };
+        // Paint the dialog before its body so a nested modal wins.
+        let root = root.child(face);
         let _ = &panel.label;
         root.on_key_down(move |event: &KeyDownEvent, w, cx| {
             let key = &event.keystroke;

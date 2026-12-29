@@ -1,10 +1,80 @@
 //! Bind a painted Glassloom control and its real actions to the window's UIA tree.
 pub(crate) use gpui::windows_accesskit::{Action, ActionData, ActionRequest, Node, NodeId, Role};
-use gpui::{App, ElementId, FocusHandle, Window, WindowsAccessNode, canvas, prelude::*};
+use gpui::{
+    AnyElement, App, Bounds, Element, ElementId, FocusHandle, GlobalElementId, InspectorElementId,
+    LayoutId, Pixels, Window, WindowId, WindowsAccessNode, canvas, prelude::*,
+};
 use std::{
     rc::Rc,
     sync::atomic::{AtomicU64, Ordering},
 };
+
+// Modal filtering exposes only the active dialog and its descendants.
+// A presentation may contain arbitrary application controls, so inherit
+// the dialog while painting the body, after element construction and layout.
+type Dialog = Option<(WindowId, NodeId)>;
+thread_local! {
+    static DIALOG: std::cell::Cell<Dialog> = const { std::cell::Cell::new(None) };
+}
+
+pub(crate) struct DialogBody(pub NodeId, pub AnyElement);
+
+impl IntoElement for DialogBody {
+    type Element = Self;
+    fn into_element(self) -> Self {
+        self
+    }
+}
+
+impl Element for DialogBody {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+    fn request_layout(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        w: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        (self.1.request_layout(w, cx), ())
+    }
+    fn prepaint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut (),
+        w: &mut Window,
+        cx: &mut App,
+    ) {
+        self.1.prepaint(w, cx);
+    }
+    fn paint(
+        &mut self,
+        _: Option<&GlobalElementId>,
+        _: Option<&InspectorElementId>,
+        _: Bounds<Pixels>,
+        _: &mut (),
+        _: &mut (),
+        w: &mut Window,
+        cx: &mut App,
+    ) {
+        struct Restore(Dialog);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                DIALOG.set(self.0);
+            }
+        }
+        let _restore = Restore(DIALOG.replace(Some((w.window_handle().window_id(), self.0))));
+        self.1.paint(w, cx);
+    }
+}
 
 pub(crate) fn fresh_id() -> NodeId {
     static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -51,6 +121,12 @@ pub(crate) fn control_with_node(
                 y1: coord(bounds.bottom()),
             });
             let id = id.unwrap_or_else(|| node_id("windows-uia", w, cx));
+            // Keep explicit hierarchies intact and let nested modals become
+            // window roots so that they replace their parent while visible.
+            let parent = parent.or_else(|| {
+                let (owner, parent) = DIALOG.get()?;
+                (owner == w.window_handle().window_id() && !node.is_modal()).then_some(parent)
+            });
             let window = w.to_async(cx);
             w.paint_windows_accessibility(WindowsAccessNode {
                 id,
