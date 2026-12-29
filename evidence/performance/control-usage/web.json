@@ -3,7 +3,7 @@
   "entry": {
     "exports": 89,
     "eagerModules": 57,
-    "rawBytes": 889865
+    "rawBytes": 890054
   },
   "commonImports": {
     "files": [
@@ -15,7 +15,7 @@
       "shader.mjs"
     ],
     "eagerModules": 19,
-    "rawBytes": 383129
+    "rawBytes": 383318
   },
   "repeated": 24,
   "single": 57,
