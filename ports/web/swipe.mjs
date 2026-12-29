@@ -106,7 +106,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     if (choices[index]===action && action.run===run) action.run();
   }
   function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth,
-                    intent,returning = false} = {}) {
+                    intent,committed = false} = {}) {
     const sign = Math.sign(x);
     // A pull through the closed stop can stretch the face but must
     // never reveal or arm actions on the opposite edge.
@@ -121,7 +121,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     const next = sign * (pastRest ? distance : length);
     if (next!==offset || trayLength==null) button.style.transform = "translateX(" + next + "px)";
     offset = next;
-    armed = !!trigger && (returning || (intent ?? x)*sign>=trigger);
+    armed = !!trigger && (committed || (intent ?? x)*sign>=trigger);
     if (length!==trayLength) {
       trayLength = length;
       area.style.width = length + "px";
@@ -214,7 +214,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // the row so the browser need not resize the flex container per frame.
     let wide = Math.abs(from)>Math.abs(to) ? from : to;
     if (turn && edge*turn.x>edge*wide) wide = turn.x;
-    draw(wide,{from:wide,edge,touch:committed,returning:committed});
+    draw(wide,{from:wide,edge,touch:committed,committed});
     const clip = x => {
       const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
@@ -442,7 +442,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (caught) {
         const x = new win.DOMMatrixReadOnly(win.getComputedStyle(button).transform).m41;
         stop();
-        draw(x,{from:x,edge});
+        draw(x,{from:x,edge,committed});
       }
       drag = {box:root.getBoundingClientRect(),from:offset,caught,edge,committed};
     },
@@ -463,7 +463,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       const current = valid(box);
       const caught = drag?.caught;
       const held = touch && !caught && event.timeStamp-drag?.lastMove>=100;
-      const release = {from:offset,held,edge:drag?.edge || Math.sign(offset)};
+      // A tap or vertical pass can pause and restart the same return.
+      // Keep the committed action visible and require a fresh full pull
+      // on every catch, including when the face is still past its trigger.
+      const release = {from:offset,held,edge:drag?.edge || Math.sign(offset),committed:drag?.committed};
       // The finger chooses the stop. Start the animation where the
       // follower is, even if the finger already crossed either stop.
       if (drag?.track && drag.elastic) {
@@ -516,7 +519,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       }
       const sign = Math.sign(offset);
       // A nudge on a returning face must not repeat its operation.
-      if (contact.committed && !contact.retry) return settle(0,{...release,committed:true});
+      if (contact.committed && !contact.retry) return settle(0,release);
       if (armed && contact.preview) {
         const action = actions(sign)[0];
         if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run)
