@@ -1,6 +1,6 @@
 {
   "chromium": {
-    "version": "160.0.8195.19",
+    "version": "161.0.8219.4",
     "light": {
       "live": true,
       "states": 46,
@@ -86,7 +86,7 @@
     }
   },
   "firefox": {
-    "version": "162.0",
+    "version": "162.0.1",
     "light": {
       "live": false,
       "states": 46,
