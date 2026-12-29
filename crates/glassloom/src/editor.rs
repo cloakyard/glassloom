@@ -28,6 +28,7 @@ mod ligature;
 mod snapshot;
 mod utf16;
 mod visual;
+mod words;
 pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
 use visual::{Segments, TextLine};
 #[cfg(any(gpui_accesskit, target_os = "windows", test))]
@@ -344,18 +345,8 @@ impl Editor {
             self.head = match (right, masked) {
                 (true, true) => self.text.len(),
                 (false, true) => 0,
-                (true, false) => self
-                    .text
-                    .unicode_word_indices()
-                    .map(|(i, word)| i + word.len())
-                    .find(|&end| end > self.head)
-                    .unwrap_or(self.text.len()),
-                (false, false) => self
-                    .text
-                    .unicode_word_indices()
-                    .rev()
-                    .find(|&(i, _)| i < self.head)
-                    .map_or(0, |(i, _)| i),
+                (true, false) => words::next(&self.text, self.head),
+                (false, false) => words::previous(&self.text, self.head),
             };
         }
         if delete {
@@ -375,12 +366,8 @@ impl Editor {
         } else if clicks >= 3 || (clicks == 2 && masked) {
             self.select(0..self.text.len());
         } else if clicks == 2 {
-            if let Some((start, word)) = self
-                .text
-                .split_word_bound_indices()
-                .find(|(i, word)| i + word.len() > index || i + word.len() == self.text.len())
-            {
-                self.select(start..start + word.len());
+            if let Some(segment) = words::segment(&self.text, index) {
+                self.select(segment);
             }
         } else {
             if !extend {
@@ -1063,6 +1050,58 @@ mod tests {
         assert_eq!(e.text, "lake");
         e.word(false, false, true, false);
         assert!(e.text.is_empty());
+    }
+
+    #[test]
+    fn field_word_keys_match_the_two_word_swiftui_trace() {
+        let mut e = Editor::new(false);
+        e.reset("lake lake");
+        // From jump-back to delete-first in reference/interaction/fields.steps.
+        for (key, shift, selection) in [
+            ("left", false, 5..5),
+            ("left", false, 0..0),
+            ("right", false, 4..4),
+            ("right", true, 4..9),
+            ("left", true, 5..9),
+            ("backspace", false, 5..5),
+            ("backspace", false, 0..0),
+        ] {
+            let modifiers = gpui::Modifiers {
+                alt: cfg!(target_os = "macos"),
+                control: !cfg!(target_os = "macos"),
+                shift,
+                ..Default::default()
+            };
+            assert!(e.word_key(key, &modifiers, false));
+            assert_eq!(e.selection(), selection);
+            if shift {
+                e.step(true, false);
+                assert_eq!(e.selection(), 9..9);
+            }
+        }
+        assert!(e.text.is_empty());
+    }
+
+    #[test]
+    fn word_actions_preserve_the_anchor_history_and_mask() {
+        let mut e = Editor {
+            document: Some(Default::default()),
+            ..Editor::new(false)
+        };
+        let text = "Notes in Paris.\nTour l’été au lac";
+        e.reset(text);
+        let start = text.find("l’été").unwrap();
+        let end = start + "l’été".len();
+        e.pointer(start + 1, 2, false, false);
+        assert_eq!(e.selection(), start..end);
+        e.word(false, true, false, false);
+        assert_eq!((e.anchor, e.head), (start, start));
+        e.word(true, false, true, false);
+        assert_eq!(e.text, "Notes in Paris.\nTour  au lac");
+        e.replay(false);
+        assert_eq!(e.text, text);
+        e.pointer(start + 1, 2, false, true);
+        assert_eq!(e.selection(), 0..text.len());
     }
 
     #[test]
