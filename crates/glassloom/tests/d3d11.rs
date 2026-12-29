@@ -489,6 +489,68 @@ fn renders_swiftui_contrast_and_focus_fixtures(driver: D3D_DRIVER_TYPE) -> Resul
     Ok(())
 }
 
+/// A vertical ramp encodes the sampled row. Compare the dispersion band
+/// independently of the deeper fold, in both directions and at both scales.
+/// Match scripts/glass_replay.py::check_pull_sheet in native D3D11.
+#[test]
+fn warp_refracts_pull_sheet_edges() -> Result<()> {
+    let (device, context) = renderer(D3D_DRIVER_TYPE_WARP)?;
+    for scale in [1u32, 2] {
+        let (width, height) = (400 * scale, 128 * scale);
+        let canvas = Canvas::new(&device, &context, width, height)?;
+        let s = scale as f32;
+        let mut params = [0.; 28];
+        params[..7].copy_from_slice(&[200. * s, 64. * s, 200. * s, 56. * s, 48. * s, s, 25. * s]);
+        params[14] = -s; // continuous corners
+        params[15] = 1.;
+        params[18] = -25. * s; // pull depth
+        params[21..25].fill(1.);
+        for sign in [1, -1] {
+            let ramp = image::RgbaImage::from_fn(width, height, |_, y| {
+                let level = (y * (2 / scale)) as u8;
+                let v = if sign == 1 { level } else { 255 - level };
+                image::Rgba([v, v, v, 255])
+            });
+            let mut draw = |dispersion: f32, contrast: f32| {
+                params[11] = contrast;
+                params[16] = dispersion * s;
+                canvas.reset(ramp.as_raw());
+                canvas.draw(canvas.viewport[0], &params, 1.);
+                canvas.read()
+            };
+            let split = draw(20., 0.)?;
+            let neutral = draw(0., 0.)?;
+            assert_eq!(draw(20., 1.)?, draw(0., 1.)?);
+            let index = |y: u32| ((y * width + width / 2) * 4) as usize;
+            let bottom = 120 * scale;
+            let outer = bottom - (scale + 1);
+            let expected = if scale == 1 {
+                [62, 44, 27]
+            } else {
+                [66, 45, 25]
+            };
+            for (row, rgb) in [(outer, expected), (bottom - 15 * scale, [8; 3])] {
+                for (channel, target) in [2, 1, 0].into_iter().zip(rgb) {
+                    let i = index(row) + channel; // BGRA
+                    let delta = sign * (i32::from(ramp.as_raw()[i]) - i32::from(split[i]));
+                    assert!(
+                        (delta - target).abs() <= 2,
+                        "{scale}x row {row} channel {channel}: {delta}"
+                    );
+                }
+            }
+            for y in 0..height {
+                let i = index(y);
+                assert_eq!(split[i + 1], neutral[i + 1]);
+                if (50 * scale..90 * scale).contains(&y) {
+                    assert_eq!(&split[i..i + 3], &ramp.as_raw()[i..i + 3]);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Move a neutral field by one point per draw under the same 92 × 28 pt
 /// button as the SwiftUI display recording. Reuse the pass across offsets
 /// so a stale mip chain or snapshot is visible on the next readback.

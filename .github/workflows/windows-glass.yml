@@ -287,6 +287,7 @@ jobs:
           grep -Fx 'test warp_matches_ordered_full_snapshots ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_renders_swiftui_contrast_and_focus_fixtures ... ok' target/windows-study/warp.txt
+          grep -Fx 'test warp_refracts_pull_sheet_edges ... ok' target/windows-study/warp.txt
           grep -Fx 'test warp_tracks_moving_button_backdrops ... ok' target/windows-study/warp.txt
           python scripts/verify-windows.py target/windows-study/warp --warp --contrast --web-capsules
           python scripts/button_optics.py target/windows-study/warp/motion
