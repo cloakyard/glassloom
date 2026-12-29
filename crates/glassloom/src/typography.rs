@@ -84,22 +84,28 @@ impl GlassTextStyle {
     /// advances. Recompute after installing new fonts, never on every frame.
     pub fn system_family(_cx: &gpui::App) -> Option<gpui::SharedString> {
         #[cfg(gpui_accesskit)]
-        {
-            let fonts = _cx.text_system();
-            let id = fonts.resolve_font(&Default::default());
-            let family = fonts.get_font_for_id(id)?.family;
-            if family.as_ref() == "DejaVu Sans"
-                && fonts
-                    .all_font_names()
-                    .iter()
-                    .any(|name| name == "Nimbus Sans")
-            {
-                return Some("Nimbus Sans".into());
-            }
-            Some(family)
-        }
+        return Self::linux_family(_cx, false);
         #[cfg(not(gpui_accesskit))]
         None
+    }
+
+    // At 1×, some system faces leave even the cores of emphasized 10 pt
+    // digits partially transparent. Nimbus Sans has a static bold face that
+    // preserves the requested ink and fits the same trailing alignment.
+    #[cfg(gpui_accesskit)]
+    pub(crate) fn linux_family(cx: &gpui::App, small_digits: bool) -> Option<gpui::SharedString> {
+        let fonts = cx.text_system();
+        let id = fonts.resolve_font(&Default::default());
+        let family = fonts.get_font_for_id(id)?.family;
+        if (small_digits || family.as_ref() == "DejaVu Sans")
+            && fonts
+                .all_font_names()
+                .iter()
+                .any(|name| name == "Nimbus Sans")
+        {
+            return Some("Nimbus Sans".into());
+        }
+        Some(family)
     }
 
     /// Set size, line height and weight together, preserving the font family.

@@ -349,6 +349,8 @@ pub(crate) fn chevron(open: bool, color: Hsla) -> impl IntoElement {
 }
 
 struct Interaction {
+    #[cfg(gpui_accesskit)]
+    badge_family: std::cell::OnceCell<Option<gpui::SharedString>>,
     focus: FocusHandle,
     reader: GlassScrollReader,
     taps: Taps,
@@ -416,6 +418,8 @@ impl RenderOnce for GlassList {
         let row_height = px(row);
         let state = Rc::new(self.state);
         let retained = w.use_keyed_state(self.id.clone(), cx, |_, cx| Interaction {
+            #[cfg(gpui_accesskit)]
+            badge_family: Default::default(),
             focus: self
                 .focus
                 .unwrap_or_else(|| cx.focus_handle())
@@ -552,10 +556,20 @@ impl RenderOnce for GlassList {
                     })
                     .child(div().flex_1().min_w_0().truncate().child(row.label.clone()))
                     .when(row.badge != 0, |el| {
+                        let badge = GlassTextStyle::FOOTNOTE.emphasized().apply(div());
+                        // Resolve once, only for visible badges using the system face.
+                        #[cfg(gpui_accesskit)]
+                        let badge = if _w.text_style().font_family.as_ref() == ".SystemUIFont" {
+                            let family = retained
+                                .read(_cx)
+                                .badge_family
+                                .get_or_init(|| GlassTextStyle::linux_family(_cx, true));
+                            badge.when_some(family.clone(), |el, family| el.font_family(family))
+                        } else {
+                            badge
+                        };
                         el.child(
-                            GlassTextStyle::FOOTNOTE
-                                .emphasized()
-                                .apply(div())
+                            badge
                                 .flex_none()
                                 .text_color(rgb(secondary))
                                 .child(row.badge.to_string()),
