@@ -19,12 +19,18 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
   // thumb inside the stops both on a preference change and on new input.
   const limit = value => track && reduced.matches && value!=null ? Math.max(0,Math.min(1,value)) : value;
   function schedule(now = win.performance.now(),optical = false) {
-    if (frame || signal.aborted) return;
-    sampledAt = Math.max(sampledAt,now);
-    frame = win.requestAnimationFrame(draw);
-    // Queue the initial draw before its surface. Later ticks follow the
-    // live layer via needsFrame. Keyboard and binding travel stay in CSS.
-    if (optical && !instant()) wake?.();
+    if (signal.aborted) return;
+    if (!frame) {
+      sampledAt = Math.max(sampledAt,now);
+      frame = win.requestAnimationFrame(draw);
+    } else if (opticalMotion) return;
+    // A grip can catch a CSS-only animation. Keep the queued control
+    // callback and put its surface behind it before the next frame.
+    // Waiting for paint() would leave the glass a full tick behind.
+    if (optical && !instant()) {
+      opticalMotion = true;
+      wake?.();
+    }
   }
   function crossing(target,on,lo,hi) {
     while (hi-lo>.125) {
@@ -179,6 +185,11 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
       pressure.release(now,cancelled);
       retarget(undefined,now);
     },
-    refresh() { commit(goal()); },
+    get destination() { return destination; },
+    refresh(reset = false) {
+      const next = goal();
+      // A form reset dispatches before the browser updates checked.
+      if (reset || next!==destination) commit(next);
+    },
   };
 }

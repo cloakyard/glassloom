@@ -116,12 +116,33 @@ test("direct contact updates the visible glass in the same frame",async t=>{
           last=snapshot();
           const canDrag=name!=="button" && name!=="navigation";
           const initial=last;
-          function touch(type,dx=0) {
+          function touch(type,dx=0,receiver=input) {
             const event=new PointerEvent("pointer"+type,{pointerType:"touch",pointerId:4,isPrimary:true,
               bubbles:true,cancelable:true,clientX:box.x+box.width/2+dx,clientY:box.y+box.height/2,
               buttons:type==="up" || type==="cancel" ? 0 : 1});
             Object.defineProperty(event,"timeStamp",{value:now});
-            input.dispatchEvent(event);
+            receiver.dispatchEvent(event);
+          }
+          // Interrupt native activation while the queued frame is only
+          // advancing CSS. The first optical submission must already
+          // contain the current lift and follow the control thereafter.
+          const handoff=[];
+          if (name==="switch" || name==="picker") {
+            const next=name==="switch" ? input : input.nextElementSibling;
+            next.click();
+            tick();
+            tick();
+            const grip=(name==="switch" ? target : next).getBoundingClientRect();
+            const dx=grip.x+grip.width/2-(box.x+box.width/2);
+            touch("down",dx,next);
+            handoff.push(tick(),tick(),tick());
+            touch("cancel",dx,next);
+            tick(1500);
+            tick();
+            input.click();
+            tick(1500);
+            tick();
+            if (frames.size || snapshot()!==initial) throw Error("Stale handoff "+name);
           }
           touch("down");
           // A delivered timestamp can match the initial frame clock.
@@ -152,7 +173,7 @@ test("direct contact updates the visible glass in the same frame",async t=>{
           interrupted.push(tick(),tick(1000*3/hz));
           if (["stale","missed"].includes(tick(1500))) throw Error("Stale settling frame "+name);
           const idle=tick();
-          trace[name]={press,held,drag,release,interrupted,idle,pending:frames.size};
+          trace[name]={press,held,drag,release,interrupted,idle,pending:frames.size,handoff};
         }
         return trace;
       },{renderer,hz});
@@ -161,8 +182,10 @@ test("direct contact updates the visible glass in the same frame",async t=>{
         t.diagnostic(JSON.stringify({renderer,gpu,width,height,scale,appearance,hz}));
       }
       assert.equal(host.errors,0);
+      t.diagnostic(JSON.stringify({renderer,hz,switch:result.switch.handoff,picker:result.picker.handoff}));
       for (const [control,trace] of Object.entries(result))
         assert.deepEqual(trace,{
+          handoff:control==="switch" || control==="picker" ? [1,1,1] : [],
           press:Array(8).fill(1),held:0,drag:control==="button" || control==="navigation" ? [] : [1,1,1,1,1,0],
           release:Array(6).fill(1),
           // Slider cancellation restores the resting thumb immediately.
