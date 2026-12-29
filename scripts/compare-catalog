@@ -248,8 +248,8 @@ TESTS = {
         "scrollEdgeEffectStyle": "swipe stripes under the bar and compare soft and hard edges at the same offset",
     }),
     "testSharePreview": ("sharing", {
-        "ShareLink": "open the system share sheet and dismiss without choosing a recipient",
-        "SharePreview": "verify the preview title differs from the payload",
+        "ShareLink": "open and dismiss five system previews without choosing a recipient",
+        "SharePreview": "compare image, icon, combined artwork and text and URL fallback headers",
     }),
     "testFileTransfers": ("transfers", {
         "fileExporter": "cancel the export destination picker and check cancellation",

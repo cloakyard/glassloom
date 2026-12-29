@@ -1173,16 +1173,27 @@ final class CatalogTests: XCTestCase {
 
     func testSharePreview() throws {
         let app = launch("sharing")
-        tap(app.buttons["Share route"])
-        let preview = app.navigationBars["Blue inlet"].firstMatch
-        XCTAssertTrue(preview.waitForExistence(timeout: 20))
-        require(labeled("Blue inlet", in: app))
-        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
-        require(outside)
-        try captureSettled("Local preview", checking: (preview, app.frame.width))
-        outside.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).tap()
-        XCTAssertTrue(preview.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Share route"].isHittable)
+        for (button, name, title) in [
+            ("Share route", "Local preview", "Blue inlet"),
+            ("Share icon", "Icon preview", "West jetty"),
+            ("Share both", "Combined preview", "Evening on the bay"),
+            ("Share text", "Text fallback", ""),
+            ("Share URL", "URL fallback", "")
+        ] {
+            let source = app.buttons[button]
+            tap(source)
+            // SwiftUI chooses its own title for items without a SharePreview.
+            let preview = title.isEmpty ? app.navigationBars.firstMatch : app.navigationBars[title].firstMatch
+            XCTAssertTrue(preview.waitForExistence(timeout: 20))
+            if !title.isEmpty { require(labeled(title, in: app)) }
+            let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+            require(outside)
+            try captureSettled(name, checking: (preview, app.frame.width))
+            print("Share sheet \(name) navigation label \(preview.label), identifier \(preview.identifier)")
+            outside.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.15)).tap()
+            XCTAssertTrue(outside.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(source.isHittable)
+        }
     }
 
     func testFileTransfers() {

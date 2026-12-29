@@ -119,9 +119,7 @@ struct AdaptivePage: View {
                 }
             }
         case "sharing":
-            ShareLink(item: "Lagoon", preview: SharePreview("Blue inlet", image: Image(systemName: "map"))) {
-                Label("Share route", systemImage: "square.and.arrow.up")
-            }
+            ShareSamples()
         case "transfers":
             VStack(spacing: 32) {
                 Text(value)
@@ -167,5 +165,35 @@ struct AdaptivePage: View {
         let name: String
         let height: String
         var id: String { name }
+    }
+}
+
+// Distinct solid swatches make it possible to measure which artwork the
+// system presents when both an image and an icon are supplied.
+private struct ShareSamples: View {
+    private static func swatch(_ color: UIColor) -> Image {
+        Image(uiImage: UIGraphicsImageRenderer(size: CGSize(width: 96, height: 96)).image { ctx in
+            color.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 96, height: 96))
+        })
+    }
+
+    private let picture = swatch(UIColor(red: 0.04, green: 0.46, blue: 0.82, alpha: 1))
+    private let icon = swatch(UIColor(red: 0.89, green: 0.23, blue: 0.11, alpha: 1))
+
+    var body: some View {
+        VStack(spacing: 24) {
+            ShareLink(item: "Lagoon", preview: SharePreview("Blue inlet", image: picture)) {
+                Label("Share route", systemImage: "square.and.arrow.up")
+            }
+            ShareLink(item: "Lagoon", preview: SharePreview("West jetty", icon: icon)) {
+                Text("Share icon")
+            }
+            ShareLink(item: "Lagoon", preview: SharePreview("Evening on the bay", image: picture, icon: icon)) {
+                Text("Share both")
+            }
+            ShareLink(item: "Lagoon") { Text("Share text") }
+            ShareLink(item: URL(string: "https://lagoon.invalid/trips")!) { Text("Share URL") }
+        }
     }
 }
