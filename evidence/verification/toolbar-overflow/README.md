@@ -28,11 +28,14 @@ Both builds opened More in the same 142 px pane for the width, accessibility and
 
 The scope is Web command routing, measured panel geometry and browser semantics. Native and Web menu pixels and frame timing have not been matched. The browser checks do not establish physical touch latency or VoiceOver, Narrator or Orca speech for custom commands.
 
+The extracted Web package reproduced all 18 source results. On the physical M2 Max the [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) runs each passed 1,000 restoration cycles, including surface order, scaling and recovery checks. This run did not measure frame timing.
+
 ## Repeat
 
 With the site’s Playwright browsers installed, run the following from the repository root. Pass the directory containing `toolbar.mjs` for an extracted package. The interruption script takes its parent.
 
 ```sh
+node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
 node site/scripts/test-toolbar-overflow.mjs
 node site/scripts/test-toolbar-overflow.mjs /path/to/glassloom-web/glassloom-19d60fe4c7d3a7c1
 node site/scripts/test-menu-interruptions.mjs /path/to/glassloom-web

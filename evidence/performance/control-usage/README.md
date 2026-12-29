@@ -44,9 +44,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After slider reversal and lift fixes, glassloom-e712b4a7a0c33a69 | 57 | 890,427 |
 | After sharing live and delayed slider projection, glassloom-253304f501b38f03 | 57 | 890,372 |
 | After badge and toolbar changes, glassloom-f25a67f8ae3caa35 | 58 | 896,146 |
+| After custom overflow commands, glassloom-19d60fe4c7d3a7c1 | 58 | 897,186 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 386,395 |
 
-The default entry now loads 16,690 fewer bytes of JavaScript. Direct imports avoid another 509,751 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 15,650 fewer bytes of JavaScript. Direct imports avoid another 510,791 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -115,6 +116,12 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three independent builds with [custom commands in More](../../verification/toolbar-overflow/README.md) produced the same 484,776-byte ZIP. SHA-256 was `7f27084738d1ebc5dd0d359c5bc9a99ec0c136605343c31facc0c88d4bc37f22`. All 86 manifest checksums passed. The ZIP grew by 284 bytes from the badge and spacing build. The full entry added 1,040 raw bytes. The example form kept its previous size.
+
+The [standalone consumer](../../web/consumer.json) passed in Chromium 161, Firefox 162 and WebKit 27.2 with the source and extracted modules. The extracted ZIP passed all 3,848 interaction cases. After normalizing the module name, 3,844 traces matched the preceding build. Eleven edge coordinates in four routed swipes moved by at most 0.06 CSS px. Actions and final states matched. All eleven saved reports reproduced exactly. The packaged badge, spacing and overflow results matched the source runs. Chromium and WebKit each passed 1,000 GPU restores on M2 Max. This run did not measure frame timing.
+
+#### Badge and toolbar spacing build
 
 Three independent builds with [tab and tree badges](../../verification/badge/README.md) and [toolbar spacing](../../verification/toolbar-spacer/README.md) produced the same 484,492-byte ZIP. SHA-256 was `008c7c37e30159892972f2632fe967d85d0a604da745b67bdcaa36feba05b0ae`. All 86 manifest checksums passed. The [standalone consumer](../../web/consumer.json) passed in Chromium 161, Firefox 162 and WebKit 27.2 with the source and extracted modules. Compared with the delayed slider build, the ZIP grew by 2,697 bytes. The full entry added 5,774 raw bytes and the illustrated form added 2,759. The shared tab lens imports the badge module.
 

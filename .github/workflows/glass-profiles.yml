@@ -793,6 +793,7 @@ jobs:
             evidence/verification/mobile-bars
             evidence/verification/badge
             evidence/verification/toolbar-spacer
+            evidence/verification/toolbar-overflow/package
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
             reference/interaction
@@ -1022,6 +1023,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware/bars
+          node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
