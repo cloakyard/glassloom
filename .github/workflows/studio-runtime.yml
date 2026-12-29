@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/actions/rust-toolchain/**'
       - 'ports/windows/requirements.txt'
+      - 'ports/windows/desktop.py'
+      - 'ports/windows/window_pixels.py'
+      - 'scripts/test_windows_readback.py'
       - '.github/workflows/studio-runtime.yml'
       - 'src/studio_study.rs'
       - 'scripts/record-studio-windows.py'
@@ -315,6 +318,10 @@ jobs:
             /evidence/interaction/material/swiftui/
             /src/
             /.github/actions/rust-toolchain/
+      - name: Install Windows capture dependencies
+        run: python -m pip install -r ports/windows/requirements.txt
+      - name: Check partial scanline detection before recording
+        run: python -m unittest scripts.test_windows_readback.PartialScanline
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
@@ -327,7 +334,6 @@ jobs:
       - name: Play shared pointer and keyboard steps
         shell: pwsh
         run: |
-          python -m pip install -r ports/windows/requirements.txt
           New-Item -ItemType Directory -Force target/studio | Out-Null
           Get-CimInstance Win32_OperatingSystem | Select-Object Caption, BuildNumber | ConvertTo-Json | Set-Content target/studio/host.json
           python scripts/record-studio-windows.py target/debug/examples/studio.exe target/studio

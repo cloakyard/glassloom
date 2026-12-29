@@ -62,6 +62,30 @@ class SurfaceReadback(unittest.TestCase):
                     surface(root)
 
 
+class PartialScanline(unittest.TestCase):
+    def test_single_partial_scanline_retries_even_with_a_matching_witness(self):
+        # Run 52489807409 lost x=64..703 of row 15 on Daybreak's return trip.
+        sky, ground = (54, 67, 104), (242, 244, 245)
+        complete = Image.new("RGB", (704, 484), sky)
+        complete.paste(ground, (0, 304, 704, 484))
+        witness = [((8, 308), ground)]
+        for start in (0, 64):
+            with self.subTest(start=start):
+                damaged = complete.copy()
+                damaged.paste((0, 0, 0), (start, 15, start + 640, 16))
+                self.assertFalse(frame_ready(damaged, [], witness))
+                self.assertFalse(frame_ready(damaged, [sky]))
+        self.assertTrue(frame_ready(complete, [], witness))
+
+    def test_partial_black_bars_and_interior_rules_are_real_content(self):
+        image = Image.new("RGB", (640, 280), "white")
+        # Resizing the adaptive toolbar can leave a black strip along the
+        # bottom. Also allow a bar inside the frame and a short edge rule.
+        for bounds in ((0, 277, 553, 280), (32, 80, 608, 81), (0, 160, 360, 161)):
+            image.paste((0, 0, 0), bounds)
+        self.assertFalse(missing_band(image))
+
+
 class WindowReadback(unittest.TestCase):
     def test_incomplete_expansion_retries_without_rejecting_the_restored_sidebar(self):
         # Run 49084518134 lost row 13 and part of row 12 across the selected tab.

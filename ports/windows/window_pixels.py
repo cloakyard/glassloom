@@ -56,13 +56,23 @@ def missing_client_band(image):
     """Detect the untouched black scanlines seen during a DWM client readback."""
     w, h = image.size
     pixels = image.load()
-    # A failed PrintWindow can leave just one complete row untouched,
-    # between two partially copied rows. Check every row, using one cheap
-    # probe before examining the full interior. Text and shadows can be black.
+    # Probe the center first. Most rows need no crop at all.
     inset = min(8, w // 4)
-    return any(pixels[w // 2, y] == (0, 0, 0)
-               and image.crop((inset, y, w - inset, y + 1)).getbbox() is None
-               for y in range(h))
+    black = (0, 0, 0)
+    for y in range(h):
+        if pixels[w // 2, y] != black:
+            continue
+        ink = image.crop((inset, y, w - inset, y + 1)).getbbox()
+        if ink is None:
+            return True
+        # PrintWindow can lose just the tail of one row (Daybreak lost
+        # x=64..703 on row 15). Require a long, isolated gap at an edge.
+        # A black bar spanning adjacent rows can be real resize content.
+        if 0 < y < h - 1 and pixels[w // 2, y-1] != black and pixels[w // 2, y+1] != black:
+            interior = w - 2 * inset
+            if max(ink[0], interior - ink[2]) * 4 >= 3 * interior:
+                return True
+    return False
 
 
 def frame_ready(image, backgrounds, witnesses=(), *, multicolor=False):
