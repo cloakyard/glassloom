@@ -57,7 +57,7 @@ def table_pixels(folder, name, scale):
     return TABLE["table_rgb"](folder, name, scale)[-264 * scale:]
 
 
-def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1):
+def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1, *, inactive=None):
     name = f["step"]
     slots = layout(table, name)
     ids = [i for i in slots if i]
@@ -119,7 +119,10 @@ def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1):
     blue = (line[:, 0] < 45) & (line[:, 1] > 55) & (line[:, 2] > 160)
     assert (blue[start:] != band[start:]).sum() <= 2*scale, (name, "painted selection")
     if not table and name == "initial":
-        if scale == 2:
+        if inactive is not None:
+            color = inactive
+        elif scale == 2:
+            # Standalone navigation recordings predate the paired sidebar.
             color = [95, 95, 96] if dark else [202, 202, 203]
         else:
             color = [70, 70, 70] if dark else [220, 220, 220]
@@ -153,6 +156,13 @@ def grade(folder, table, dark, *, retina=False):
     conditions = json.loads((folder / "conditions.json").read_text())
     prior = {}
     scale = 2 if retina else 1
+    inactive = None
+    if not table:
+        # A full outline replay has a SwiftUI sidebar beside navigation.
+        # Use its inactive selection for the short, scrolling window too.
+        reference = folder.parents[3] / "sidebar" / folder.parent.name / "swiftui"
+        if reference.is_dir():
+            inactive = SIDEBAR["colors"](reference, False, scale)["inactive"]
     total = visible = 0
     for name, (_, selection, offset) in cases.items():
         env = conditions[name + ".png"]
@@ -161,7 +171,7 @@ def grade(folder, table, dark, *, retina=False):
         assert not env["increaseContrast"]
         assert ("Dark" in env["appearance"]) == dark
         f = frames[name]
-        prior = verify_frame(folder, table, f, selection, offset, dark, prior, scale)
+        prior = verify_frame(folder, table, f, selection, offset, dark, prior, scale, inactive=inactive)
         total += f["count"]
         visible += len(f["rows"])
     return dict(states=len(cases), actions=len(actions), visible=visible, offscreen=total-visible)

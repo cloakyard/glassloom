@@ -160,6 +160,13 @@ def compare(native, run):
                 max_header_center_error_pt=header, max_badge_edge_error_pt=badge)
 
 
+def colors(folder, metal, scale):
+    def sample(name, y):
+        return read(folder / (name + ".png"), scale, metal)[y * scale, 170 * scale].tolist()
+
+    return dict(background=sample("initial", 316), inactive=sample("initial", 48), active=sample("saved", 80))
+
+
 def mac(root, theme):
     folder = root/theme
     conditions = json.loads((folder/"swiftui/conditions.json").read_text())
@@ -171,8 +178,13 @@ def mac(root, theme):
         window = windows[state+".png"]
         assert window["applicationActive"] and window["mainWindow"]
         assert all(window[k] == v for k, v in conditions.items())
-    native = inspect(folder/"swiftui", 2, theme, native=True)
-    gpui = inspect(folder/"gpui", 2, theme, metal=True)
+    # Standard sidebar fills changed between native captures. Compare every
+    # state to the same three SwiftUI samples, including inactive selection.
+    palette = colors(folder/"swiftui", False, 2)
+    assert np.ptp(palette["inactive"]) < 4
+    assert palette["active"][2] > 220 and palette["active"][0] < 30
+    native = inspect(folder/"swiftui", 2, theme, native=True, palette=palette)
+    gpui = inspect(folder/"gpui", 2, theme, metal=True, palette=palette)
     return dict(os=conditions["os"], swiftui=native, gpui=gpui, score=compare(native, gpui))
 
 

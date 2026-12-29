@@ -69,8 +69,8 @@ def menu(f, hidden):
     assert f["menu"] == expected, (name, "menu", f["menu"], expected)
 
 
-def table(folder, reference, dark):
-    result = TABLE["verify"](folder, reference, "mac", dark)
+def table(folder, reference, dark, *, scale=1):
+    result = TABLE["verify"](folder, reference, "mac", dark, scale)
     states = {**result["frames"], **result["edits"]}
     frames = observe(folder, list(states), TABLE_ACTIONS)
     centers = {r["state"]: r["firstCenter"] for file in ("states", "edits", "moves")
@@ -109,19 +109,14 @@ def table(folder, reference, dark):
     return dict(steps=len(frames), actions=len(TABLE_ACTIONS), observed_rows=sum(len(f["rows"]) for f in frames.values()))
 
 
-def colors(folder, metal):
-    def sample(name, y):
-        return SIDEBAR["read"](folder / (name + ".png"), 1, metal)[y, 170].tolist()
-
-    return dict(background=sample("initial", 316), inactive=sample("initial", 48), active=sample("saved", 80))
-
-
-def sidebar(root, theme):
+def sidebar(root, theme, *, scale=1):
     folder, reference = root / "gpui", root / "swiftui"
     native = json.loads((reference / "conditions.json").read_text())
     windows = json.loads((folder / "conditions.json").read_text())
-    assert native["scale"] == 1 and native["keyWindow"]
-    assert native["reduceTransparency"] and native["reduceMotion"] and not native["increaseContrast"]
+    assert native["scale"] == scale and native["keyWindow"]
+    reduced = scale == 1
+    assert native["reduceTransparency"] is reduced and native["reduceMotion"] is reduced
+    assert not native["increaseContrast"]
     assert native["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
     for name in SIDEBAR["STEPS"]:
         w = windows[name + ".png"]
@@ -141,19 +136,20 @@ def sidebar(root, theme):
     retained(frames, ["saved", "moved", "inserted", "removed", "original"], "Saved")
     # Measure one SwiftUI palette per appearance, then check every other
     # native frame and every Glassloom frame against that same palette.
-    palette = colors(reference, False)
-    native_pixels = SIDEBAR["inspect"](reference, 1, theme, native=True, palette=palette)
-    painted = SIDEBAR["inspect"](folder, 1, theme, metal=True, palette=palette)
-    return dict(steps=len(frames), actions=len(SIDEBAR_ACTIONS), swiftui=palette, gpui=colors(folder, True),
+    palette = SIDEBAR["colors"](reference, False, scale)
+    native_pixels = SIDEBAR["inspect"](reference, scale, theme, native=True, palette=palette)
+    painted = SIDEBAR["inspect"](folder, scale, theme, metal=True, palette=palette)
+    return dict(steps=len(frames), actions=len(SIDEBAR_ACTIONS), swiftui=palette, gpui=SIDEBAR["colors"](folder, True, scale),
                 **SIDEBAR["compare"](native_pixels, painted))
 
 
-def verify(root, reference):
+def verify(root, reference, *, retina=False):
+    scale = 2 if retina else 1
     results = {}
     for theme in ("light", "dark"):
         results[theme] = dict(
-            table=table(root / "table" / theme / "gpui", reference / theme / "swiftui", theme == "dark"),
-            sidebar=sidebar(root / "sidebar" / theme, theme))
+            table=table(root / "table" / theme / "gpui", reference / theme / "swiftui", theme == "dark", scale=scale),
+            sidebar=sidebar(root / "sidebar" / theme, theme, scale=scale))
     return results
 
 
@@ -162,8 +158,10 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path, nargs="?", default=ROOT)
     parser.add_argument("--reference", type=Path, default=TABLE["ROOT"] / "mac")
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--retina", action="store_true",
+                        help="Verify 2× windows with standard transparency and motion")
     args = parser.parse_args()
-    report = verify(args.root, args.reference)
+    report = verify(args.root, args.reference, retina=args.retina)
     path = args.root / "results.json"
     if args.check_recorded:
         assert json.loads(path.read_text()) == report, path

@@ -340,6 +340,14 @@ impl SidebarColors {
                 if dark { 0x383838 } else { 0xf6f6f6 },
                 crate::collection::opaque_selection(dark, active),
             )
+        } else if cfg!(target_os = "macos") {
+            // SwiftUI's standard sidebar has a warmer neutral than the
+            // opaque material. Keep the system accent independent of it.
+            if dark {
+                (0x4b4a4a, if active { 0x007aff } else { 0x656464 })
+            } else {
+                (0xe6e5e4, if active { 0x0070f5 } else { 0xd0cfce })
+            }
         } else if dark {
             (0x454546, if active { 0x007aff } else { 0x5f5f60 })
         } else {
