@@ -283,6 +283,21 @@ impl GlassAsyncImage {
         true
     }
 
+    /// Cancel a pending request, forget any image or error and return to
+    /// [GlassImagePhase::Empty]. Unlike [Self::cancel], this clears the
+    /// previous image even when no request is running.
+    pub fn clear(&mut self, cx: &mut Context<Self>) {
+        if self.phase == GlassImagePhase::Empty {
+            return;
+        }
+        self.generation = self.generation.wrapping_add(1);
+        self.pending = None;
+        self.image = None;
+        self.error = None;
+        self.phase = GlassImagePhase::Empty;
+        cx.notify();
+    }
+
     pub fn cancel(&mut self, cx: &mut Context<Self>) {
         if self.pending.take().is_some() {
             self.generation = self.generation.wrapping_add(1);

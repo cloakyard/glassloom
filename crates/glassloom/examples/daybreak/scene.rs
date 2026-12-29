@@ -4,8 +4,8 @@ use glassloom::{
     GlassKeyframeAnimator, GlassMeshGradient, GlassPhaseAnimator, GlassProgressView,
     GlassRefreshable, GlassSurface, GlassText, GlassTimelineView, GlassWindow,
     gpui::{
-        App, Bounds, Context, Div, Entity, FocusHandle, Render, Window, WindowBounds,
-        WindowOptions, div, point, prelude::*, px, rgb, size,
+        App, Bounds, Context, Div, Entity, FocusHandle, KeyDownEvent, Pixels, Render, Window,
+        WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
     },
 };
 use std::{
@@ -130,7 +130,10 @@ impl Landscape {
     }
 }
 
-struct Daybreak {
+pub(crate) struct Daybreak {
+    study: bool,
+    elastic: bool,
+    requests: usize,
     timeline: GlassTimelineView,
     track: GlassKeyframeAnimator<4>,
     phases: GlassPhaseAnimator<&'static str>,
@@ -148,7 +151,7 @@ fn row() -> Div {
 }
 
 impl Daybreak {
-    fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub(crate) fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let artwork = cx.new(|_| GlassAsyncImage::default());
         cx.observe(&artwork, |s, loader, cx| {
             if loader.read(cx).phase() == GlassImagePhase::Ready {
@@ -165,6 +168,9 @@ impl Daybreak {
         let mut timeline = GlassTimelineView::new(ms(1200));
         timeline.set_interval(Some(ms(50)));
         Self {
+            study: std::env::args().any(|arg| arg == "--daybreak-study"),
+            elastic: std::env::args().any(|arg| arg == "--elastic"),
+            requests: 0,
             timeline,
             track: orbit(),
             reverse: None,
@@ -211,11 +217,23 @@ impl Daybreak {
         failed: bool,
         cx: &mut Context<Self>,
     ) {
+        let tones = self.study && self.elastic;
         let wait = cx.background_executor().timer(ms(delay));
         let job = async move {
             wait.await;
             if failed {
                 GlassImageData::from_encoded(b"invalid image", 1.)
+            } else if tones {
+                // Use the same 2× black and white halves as the native image replay.
+                let bytes = (0..320 * 160).flat_map(|i| {
+                    let v = if (i % 320 < 160) == (choice == Landscape::Coast) {
+                        0
+                    } else {
+                        255
+                    };
+                    [v, v, v, 255]
+                });
+                GlassImageData::from_rgba8(320, 160, 2., bytes.collect())
             } else {
                 choice.draw()
             }
@@ -228,6 +246,7 @@ impl Daybreak {
                 loader.refresh(job, cx)
             }
         }) {
+            self.requests += 1;
             self.requested = choice;
         }
     }
@@ -336,57 +355,100 @@ impl Render for Daybreak {
         let (glass, ink) =
             GlassSurface::at_strength(self.strength, px(22.)).with_adaptive_foreground(w);
         let weak = cx.weak_entity();
-        let art = GlassRefreshable::new(
-            "landscape",
-            move |pull| {
-                div()
-                    .relative()
-                    .size_full()
-                    .overflow_hidden()
-                    .child(sky(u, v))
-                    .child(
+        let tones = self.study && self.elastic;
+        if self.study {
+            let mode = if self.elastic { "elastic" } else { "daybreak" };
+            println!(
+                "{mode} state {}",
+                serde_json::json!({
+                    "phase": format!("{:?}", loader.phase()),
+                    "asset": loader.image().map(|_| current),
+                    "error": loader.error().is_some(),
+                    "requests": self.requests,
+                    "reduce": self.reduce,
+                    "elapsed": frame.elapsed.as_millis(),
+                    "label": label,
+                })
+            );
+        }
+        let content = move |pull: f32, offset: Pixels| {
+            div()
+                .relative()
+                .size_full()
+                .overflow_hidden()
+                .child(sky(u, v))
+                .child(
+                    div()
+                        .absolute()
+                        .left(px(x - 28.))
+                        .top(px(y - 28.))
+                        .size(px(56.))
+                        .rounded_full()
+                        .bg(rgb(0xfffbe1)),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .left(px(0.))
+                        .top(offset)
+                        .size_full()
+                        .when(tones, |el| {
+                            el.left(px(272.))
+                                .top(px(112.) + offset)
+                                .w(px(160.))
+                                .h(px(80.))
+                        })
+                        .children(image),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .left(px(18.))
+                        .top(px(18.))
+                        .w(px(146.))
+                        .h(px(44.))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(glass)
+                        .text_color(ink)
+                        .child(GlassText::new("phase", label)),
+                )
+                .when(pull > 0., |el| {
+                    el.child(
                         div()
                             .absolute()
-                            .left(px(x - 28.))
-                            .top(px(y - 28.))
-                            .size(px(56.))
-                            .rounded_full()
-                            .bg(rgb(0xfffbe1)),
+                            .left(px(0.))
+                            .top(px(0.))
+                            .w(px(W as f32 * pull))
+                            .h(px(8.))
+                            .bg(rgb(if pull >= 1. { 0x51f2c2 } else { 0xffffff })),
                     )
-                    .child(div().absolute().inset_0().children(image))
-                    .child(
-                        div()
-                            .absolute()
-                            .left(px(18.))
-                            .top(px(18.))
-                            .w(px(146.))
-                            .h(px(44.))
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(glass)
-                            .text_color(ink)
-                            .child(GlassText::new("phase", label)),
-                    )
-                    .when(pull > 0., |el| {
-                        el.child(
-                            div()
-                                .absolute()
-                                .left(px(0.))
-                                .top(px(0.))
-                                .w(px(W as f32 * pull))
-                                .h(px(8.))
-                                .bg(rgb(if pull >= 1. { 0x51f2c2 } else { 0xffffff })),
-                        )
-                    })
-            },
-            move |_, cx| {
-                let _ = weak.update(cx, |s, cx| s.refresh(cx));
-            },
-        )
-        .enabled(!busy);
+                })
+        };
+        let refresh = move |_: &mut Window, cx: &mut App| {
+            let _ = weak.update(cx, |s, cx| s.refresh(cx));
+        };
+        let art = if self.elastic {
+            // Retain the pull while the request runs. The loader rejects
+            // concurrent refreshes without cancelling the return animation.
+            GlassRefreshable::elastic("landscape", content, refresh).reduce_motion(self.reduce)
+        } else {
+            GlassRefreshable::new("landscape", move |pull| content(pull, px(0.)), refresh)
+                .enabled(!busy)
+        };
         div()
             .size_full()
+            .on_key_down(cx.listener(|s, event: &KeyDownEvent, _, cx| {
+                if event.keystroke.key == "x"
+                    && !event.is_held
+                    && event.keystroke.modifiers == Default::default()
+                {
+                    s.artwork.update(cx, |loader, cx| loader.clear(cx));
+                    s.current = None;
+                    cx.notify();
+                }
+            }))
             .bg(rgb(0xf2f4f5))
             .text_color(rgb(0x192f47))
             .text_size(px(14.))
@@ -434,11 +496,17 @@ impl Render for Daybreak {
 }
 
 pub fn install(cx: &mut App, configure: fn(&Window)) {
+    let study = std::env::args().any(|arg| arg == "--daybreak-study");
     let extent = size(px(W as f32), px(H as f32 + 180.));
     GlassWindow::new(
         move |cx| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
             window_min_size: Some(extent),
+            titlebar: if study {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             app_id: Some("com.cloakyard.glassloom.Daybreak".into()),
             ..Default::default()
         },

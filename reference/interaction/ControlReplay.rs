@@ -1,7 +1,8 @@
 //! Hidden Metal replay of a mounted control scene with in-process AppKit peers.
 use glassloom::gpui::{
     App, Application, Bounds, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton, MouseDownEvent,
-    MouseUpEvent, PlatformInput, Window, WindowBounds, WindowOptions, point, prelude::*, px, size,
+    MouseMoveEvent, MouseUpEvent, PlatformInput, Window, WindowBounds, WindowOptions, point,
+    prelude::*, px, size,
 };
 use serde_json::{Value, json};
 use std::ffi::{CStr, CString, c_char};
@@ -38,6 +39,17 @@ fn key(name: &str, w: &mut Window, cx: &mut App) {
 fn pointer(phase: &str, x: f32, y: f32, w: &mut Window, cx: &mut App) {
     let position = point(px(x), px(y));
     let button = MouseButton::Left;
+    if phase == "move" {
+        w.dispatch_event(
+            PlatformInput::MouseMove(MouseMoveEvent {
+                position,
+                pressed_button: Some(button),
+                ..Default::default()
+            }),
+            cx,
+        );
+        return;
+    }
     if phase != "release" {
         w.dispatch_event(
             PlatformInput::MouseDown(MouseDownEvent {
@@ -96,7 +108,13 @@ pub fn replay<T: Render + 'static>(
                 let mut args = line.split(':');
                 let name = args.next().unwrap();
                 let args = args.collect::<Vec<_>>();
-                if let ["ax", label] = &args[..] {
+                // An explicit wait also works after an input, for requests
+                // whose completion is posted by the background executor.
+                let (args, delay) = match &args[..] {
+                    [command @ .., "wait", ms] => (command, ms.parse::<u64>().unwrap()),
+                    command => (command, 0),
+                };
+                if let ["ax", label] = args {
                     assert_eq!(peers(Some(label)), json!(true));
                 } else {
                     cx.update(|cx| {
@@ -104,8 +122,8 @@ pub fn replay<T: Render + 'static>(
                             w.inspect_activation(true, cx);
                             w.inspect_advance(cx);
                             w.draw(cx).clear();
-                            match &args[..] {
-                                [phase @ ("hold" | "release"), x, y] => {
+                            match args {
+                                [phase @ ("hold" | "move" | "release"), x, y] => {
                                     pointer(phase, x.parse().unwrap(), y.parse().unwrap(), w, cx)
                                 }
                                 [x, y] => {
@@ -119,6 +137,11 @@ pub fn replay<T: Render + 'static>(
                         .unwrap()
                     })
                     .unwrap();
+                }
+                if delay > 0 {
+                    cx.background_executor()
+                        .timer(std::time::Duration::from_millis(delay))
+                        .await;
                 }
                 // Deferred button actions and orphaned anchors retire on the
                 // next frame. Repaint once before reading accessibility.
