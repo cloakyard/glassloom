@@ -1,6 +1,6 @@
 //! Civil days have no time zone. In particular, crossing a DST boundary
 //! must not add an hour to a selection or skip an item in a month grid.
-use std::{collections::BTreeSet, fmt, ops::RangeInclusive};
+use std::{collections::BTreeSet, fmt, ops::RangeInclusive, sync::Arc};
 
 /// A validated proleptic Gregorian date, in years 1 through 9999.
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -117,7 +117,9 @@ impl fmt::Display for GlassDate {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GlassDateRange {
     range: RangeInclusive<GlassDate>,
-    excluded: BTreeSet<GlassDate>,
+    // Calendar cells and swipe handlers share a snapshot. Keep the common
+    // unrestricted range allocation-free, even when a page is rebuilt.
+    excluded: Option<Arc<BTreeSet<GlassDate>>>,
 }
 
 impl Default for GlassDateRange {
@@ -130,17 +132,24 @@ impl GlassDateRange {
     pub fn new(range: RangeInclusive<GlassDate>) -> Self {
         Self {
             range,
-            excluded: BTreeSet::new(),
+            excluded: None,
         }
     }
 
     pub fn excluding(mut self, dates: impl IntoIterator<Item = GlassDate>) -> Self {
-        self.excluded.extend(dates);
+        let mut dates = dates.into_iter().peekable();
+        if dates.peek().is_some() {
+            Arc::make_mut(self.excluded.get_or_insert_with(Arc::default)).extend(dates);
+        }
         self
     }
 
     pub fn contains(&self, date: GlassDate) -> bool {
-        self.range.contains(&date) && !self.excluded.contains(&date)
+        self.range.contains(&date)
+            && self
+                .excluded
+                .as_ref()
+                .is_none_or(|set| !set.contains(&date))
     }
 
     pub(super) fn next(&self, mut date: GlassDate, step: i32) -> Option<GlassDate> {
@@ -209,6 +218,24 @@ mod tests {
         assert_ne!(jan.cell_id(), apr.cell_id());
         assert_ne!(jan.cell_id(), jan.checked_add_months(12).unwrap().cell_id());
         assert_eq!(jan.cell_id(), jan.at(17).cell_id());
+    }
+
+    #[test]
+    fn gesture_snapshots_share_exclusions_but_edits_are_isolated() {
+        let leap = GlassDate::new(2024, 2, 29).unwrap();
+        let next = leap.checked_add_days(1).unwrap();
+        let empty = GlassDateRange::default().excluding([]);
+        assert_eq!(empty, GlassDateRange::default());
+        let range = empty.excluding([leap, leap]);
+        let swipe = range.clone();
+        assert!(Arc::ptr_eq(
+            range.excluded.as_ref().unwrap(),
+            swipe.excluded.as_ref().unwrap(),
+        ));
+        let edited = range.excluding([next]);
+        assert!(!swipe.contains(leap) && swipe.contains(next));
+        assert!(!edited.contains(leap) && !edited.contains(next));
+        assert_eq!(edited, GlassDateRange::default().excluding([next, leap]));
     }
 
     #[test]
