@@ -127,6 +127,36 @@ async function replay({devices,dir,baseline,reduced}) {
     probe(kind+"-short",220,"open",{kind});
     probe(kind+"-full",240,"leading",{kind});
   }
+  // Once a row is open the visible label still describes the old command.
+  // A host refresh must not silently change what a click or Return runs.
+  const second = {label:"Flag",color:"orange",run:run("flag")};
+  const next = {...second,label:"Delete",run:run("delete")};
+  function exposed(name,index,edit,expected="",key) {
+    leading.splice(0,leading.length,first,second);
+    const original = leading[index].run;
+    button.focus();
+    row.reveal("leading");
+    const item = root.lastElementChild.children[index];
+    if (!key) item.focus();
+    edit(item);
+    if (key) button.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+    else item.click();
+    const value = actions.join();
+    if (!baseline) check(value===expected,name+" got "+value);
+    probes.push([name,value]);
+    (index ? second : first).run = original;
+    stop();
+  }
+  exposed("replace",1,()=>leading[1]=next);
+  exposed("callback-edit",1,()=>second.run=next.run);
+  exposed("removed",1,()=>leading.pop());
+  exposed("focus-replace",1,()=>button.addEventListener("focus",()=>leading[1]=next,{once:true}));
+  exposed("replace-enter",0,()=>leading[0]=next,"","Enter");
+  exposed("disabled-space",0,item=>item.disabled=true,""," ");
+  exposed("hidden",1,item=>item.hidden=true);
+  exposed("fresh-second",1,()=>{},"flag");
+  exposed("fresh-enter",0,()=>{},"leading","Enter");
+  leading.splice(1);
   row.destroy();
   row = mount({fullThreshold:.75});
   probe("custom-short",-290,"open");

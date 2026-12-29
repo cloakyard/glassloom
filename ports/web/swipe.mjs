@@ -72,18 +72,20 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.append(area);
   const original = button.getAttribute("aria-expanded");
   let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
-  let trayLength, slotWidth, trayState, preview, previewRun;
+  let trayLength, slotWidth, trayState, preview, previewRun, primary;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = (sign,width = root.clientWidth) => Math.min(width * .8, actions(sign).length * actionWidth);
   const mirrored = () => getComputedStyle(root).direction === "rtl";
   const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
     !button.matches(":disabled") && !disabledRegion(button);
-  function perform(action,release) {
+  function perform(action,release,choices,index) {
     const run = action.run;
     settle(0,release);
     if (!available()) return;
     button.focus({preventScroll:true});
-    if (available() && button.getRootNode().activeElement === button && action.run===run) action.run();
+    // Focus handlers can refresh a list before the command runs.
+    if (available() && button.getRootNode().activeElement === button &&
+        choices[index]===action && action.run===run) action.run();
   }
   function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth} = {}) {
     const sign = Math.sign(x);
@@ -120,6 +122,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     trayState = state;
     preview = armed ? choices[0] : undefined;
     previewRun = preview?.run;
+    primary = undefined;
     area.dataset.state = length ? [sign,rtl,armed,!!opened].join("/") : "";
     area.replaceChildren();
     area.hidden = !length;
@@ -131,16 +134,24 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // The innermost action touches the row. Continue its color across
     // elastic travel instead of revealing a strip of the opposite color.
     area.style.backgroundColor = (full ? choices[0] : choices.at(-1)).color;
-    for (const action of armed ? choices.slice(0,1) : choices) {
+    for (const [index,action] of (armed ? choices.slice(0,1) : choices).entries()) {
       const item = document.createElement("button");
       item.type = "button";
       item.dir = "auto";
       item.textContent = typeof action.label === "function" ? action.label() : action.label;
       item.style.backgroundColor = action.color;
       item.style.flex = "0 0 var(--gl-action-width)";
+      // A key on the row and a click on a button must target the same
+      // command that was shown, even after the host recycles its data.
+      const run = action.run;
       item.onclick = () => {
-        if (opened && area.contains(item) && !area.inert && available() && mirrored()===rtl) perform(action);
+        if (!opened || area.children[index]!==item || !available() || mirrored()!==rtl) return;
+        if (choices[index]!==action || action.run!==run) return close();
+        if (disabledRegion(item) || item.matches(":disabled") || !item.getClientRects().length ||
+            win.getComputedStyle(item).visibility!=="visible") return;
+        perform(action,undefined,choices,index);
       };
+      if (!index) primary = item.onclick;
       area.append(item);
     }
   }
@@ -219,7 +230,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   }
   function run() {
     if (opened && rtl !== mirrored()) close();
-    else if (opened) perform(actions(opened)[0]);
+    else if (opened) primary?.();
     else activate();
   }
   function valid(box) {
@@ -426,7 +437,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         const action = actions(sign)[0];
         if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run)
           return close();
-        return perform(action,touch ? {...release,committed:true} : undefined);
+        return perform(action,touch ? {...release,committed:true} : undefined,actions(sign),0);
       }
       // A stationary touch already commits one point past pickup.
       // Keep the proportional threshold on a catch or a pointer drag.
