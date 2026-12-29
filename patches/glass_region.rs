@@ -296,7 +296,7 @@ struct Group {
 // A size match only selects the inputs to check, not a reusable plan.
 #[derive(Default)]
 pub struct PlanCache {
-    current: Group,
+    current: Option<Box<Group>>,
     previous: Option<Box<Group>>,
     single: Pass,
     #[cfg(test)]
@@ -336,40 +336,54 @@ impl PlanCache {
             return &[];
         }
         assert!(len <= WINDOW);
-        let swapped = len != self.current.inputs.len() && !self.current.inputs.is_empty();
+        // The renderer hands the cache off for every batch. Exchange
+        // pointers rather than moving two sets of vector headers. Keep
+        // both allocations lazy for individual buttons and thumbs.
+        let swapped = self.current.as_ref().is_some_and(|g| g.inputs.len() != len);
         if swapped {
-            // Reuse the older slot on a miss. Allocate it only when there
-            // are at least two distinct multi-lens sizes.
-            let older = self.previous.get_or_insert_with(Box::<Group>::default);
-            std::mem::swap(&mut self.current, older);
+            std::mem::swap(&mut self.current, &mut self.previous);
         }
-        let group = &mut self.current;
-        // A different first draw on a size switch often means a different
-        // layout or the entire batch is moving. Rebuild directly on this
-        // miss. A matching head still requires checking every other draw.
-        let head = swapped.then(|| profiles.next().unwrap());
-        if group.viewport != viewport
-            || group.inputs.len() != len
-            || head.is_some_and(|next| next != group.inputs[0])
-        {
-            group.viewport = viewport;
+        let group = self.current.get_or_insert_with(Box::<Group>::default);
+        let mut refresh = group.viewport != viewport || group.inputs.len() != len;
+
+        // On a size switch, a moving first lens need not invalidate its
+        // neighbors. Keep it in the normal dirty pass if the second lens
+        // stayed fixed. Two early changes usually mean a moving layout.
+        let mut first = None;
+        if refresh {
             group.inputs.clear();
-            if let Some(profile) = head {
-                group.inputs.push(profile);
+        } else if swapped {
+            let head = profiles.next().unwrap();
+            if head != group.inputs[0] {
+                let second = profiles.next().unwrap();
+                if second == group.inputs[1] {
+                    first = Some(head);
+                } else {
+                    refresh = true;
+                    group.inputs.clear();
+                    group.inputs.extend([head, second]);
+                }
             }
+        }
+        if refresh {
+            group.viewport = viewport;
             group.inputs.extend(profiles);
             group.resolved.clear();
             group
                 .resolved
                 .extend(group.inputs.iter().map(|&p| resolve(viewport, p)));
         } else {
-            let dirty = group
-                .inputs
-                .iter_mut()
-                .enumerate()
+            let mut inputs = group.inputs.iter_mut().enumerate();
+            let front = first.map(|input| (inputs.next().unwrap(), input));
+            // On a hit after switching, one checked input is known
+            // clean: the first, or the second if we just took the first.
+            let dirty = inputs
                 .skip(usize::from(swapped))
                 .zip(profiles)
                 .filter(|((_, old), next)| **old != *next);
+            // Resolve a changed head last. The dependency scan below
+            // still sees the complete group in original paint order.
+            let dirty = dirty.chain(front);
             let mut moved_write = None;
             let mut changed = false;
             for ((index, old), next) in dirty {
@@ -761,7 +775,7 @@ mod tests {
             let fresh = plan_tagged(viewport, group.into_iter()).collect::<Vec<_>>();
             assert_eq!(cache.prepare(viewport, group.into_iter()), fresh);
             assert_eq!(cache.rebuilds, rebuilds, "x={x}, neighbor={neighbor}");
-            assert!(cache.current.resolved[1] == resolve(viewport, group[1]));
+            assert!(cache.current.as_ref().unwrap().resolved[1] == resolve(viewport, group[1]));
         };
         check(528., 800., 1);
         check(529., 800., 1);
@@ -788,17 +802,20 @@ mod tests {
                         (circle(x, y), true)
                     })
                     .collect::<Vec<_>>();
-                let same = cache.current.viewport == size
-                    && row
-                        .iter()
-                        .zip(&cache.current.resolved)
-                        .all(|(&p, old)| resolve(size, p) == *old);
+                let current = cache.current.as_ref();
+                let same = current.is_some_and(|group| {
+                    group.viewport == size
+                        && row
+                            .iter()
+                            .zip(&group.resolved)
+                            .all(|(&p, old)| resolve(size, p) == *old)
+                });
                 let expected = plan_tagged(size, row.iter().copied()).collect::<Vec<_>>();
-                let moved = cache.current.inputs != row;
+                let moved = current.is_none_or(|group| group.inputs != row);
                 let rebuilds = cache.rebuilds;
                 assert_eq!(cache.prepare(size, row.iter().copied()), expected);
                 assert_eq!(cache.rebuilds - rebuilds, usize::from(!same));
-                assert!(cache.current.inputs == row);
+                assert!(cache.current.as_ref().unwrap().inputs == row);
                 if same {
                     stable += usize::from(moved);
                 } else {
@@ -839,6 +856,8 @@ mod tests {
                 assert!(
                     cache
                         .current
+                        .as_ref()
+                        .unwrap()
                         .resolved
                         .iter()
                         .zip(group)
@@ -855,19 +874,12 @@ mod tests {
         let b = circle(160., 48.);
         let viewport = [1920, 1080];
         cache.prepare(viewport, [(a, true)].into_iter());
-        assert_eq!(
-            (
-                cache.current.inputs.capacity(),
-                cache.current.resolved.capacity(),
-                cache.current.passes.capacity()
-            ),
-            (0, 0, 0)
-        );
+        assert!(cache.current.is_none() && cache.previous.is_none());
         cache.prepare(viewport, [(a, true), (b, true)].into_iter());
         cache.prepare(viewport, [(b, false)].into_iter());
-        assert!(cache.current.inputs == [(a, true), (b, true)]);
-        assert_eq!(cache.current.resolved.len(), 2);
-        assert_eq!(cache.current.passes.len(), 1);
+        assert!(cache.current.as_ref().unwrap().inputs == [(a, true), (b, true)]);
+        assert_eq!(cache.current.as_ref().unwrap().resolved.len(), 2);
+        assert_eq!(cache.current.as_ref().unwrap().passes.len(), 1);
     }
 
     #[test]
@@ -896,6 +908,39 @@ mod tests {
         check(5, 1920, 0., 5);
         check(8, 1920, 32., 5);
         check(3, 1918, 0., 6);
+    }
+
+    #[test]
+    fn alternating_batches_reuse_a_moving_head_and_check_the_tail() {
+        let mut cache = PlanCache::default();
+        let viewport = [1920, 1080];
+        let mut visit = |positions: &[f32], rebuilds| {
+            let row = positions.iter().map(|&x| (circle(x, 324.), true));
+            let expected = plan_tagged(viewport, row.clone()).collect::<Vec<_>>();
+            assert_eq!(cache.prepare(viewport, row.clone()), expected);
+            assert_eq!(cache.rebuilds, rebuilds);
+            let group = cache.current.as_ref().unwrap();
+            assert!(group.inputs.iter().copied().eq(row.clone()));
+            assert!(
+                group
+                    .resolved
+                    .iter()
+                    .copied()
+                    .eq(row.map(|p| resolve(viewport, p)))
+            );
+        };
+        visit(&[528., 800.], 1);
+        visit(&[528., 800., 1104.], 2);
+        // The first lens moves one covered pixel without touching another
+        // read or resizing the transfer. The two-lens case has no tail.
+        visit(&[529., 800.], 2);
+        visit(&[529., 800., 1104.], 2);
+        // Two changed leading inputs take the bulk path. A changing tail
+        // after the steady second input must also invalidate the passes.
+        visit(&[530., 801.], 3);
+        visit(&[528., 800., 1200.], 4);
+        visit(&[530., 801.], 4);
+        visit(&[530., 801., 1300.], 5);
     }
 
     #[test]
