@@ -56,6 +56,10 @@ export function mountNavigationColumns(root, {
   const snapshot = () => ({...state});
   let width = root.clientWidth, columns = [], draft = snapshot();
   root.setAttribute("data-gl-columns","");
+  // A host's focus handler can redirect to an editor, even back to the
+  // previous one. Capture the arrival before that handler runs.
+  let arrivals = 0;
+  root.addEventListener("focus",()=>{ arrivals++; },{capture:true,signal});
   function focus(key) {
     const pane = panel(key);
     const last = remembered.get(key);
@@ -66,8 +70,9 @@ export function mountNavigationColumns(root, {
     const targets = [...local("[data-gl-focus-target]"), last, ...local("[data-gl-initial]"), pane];
     for (const el of targets) {
       if (!el || !pane.contains(el) || el.closest("[inert],[hidden]") || el.matches(":disabled")) continue;
+      const before = arrivals;
       el.focus({preventScroll:true});
-      if (dom.activeElement === el) break;
+      if (signal.aborted || arrivals !== before || dom.activeElement === el) break;
     }
   }
   function layout(destination) {
@@ -155,7 +160,8 @@ export function mountNavigationColumns(root, {
     if (key === "sidebar") state.visibility = "all";
     if (key === "content" && state.visibility === "detailOnly") state.visibility = "doubleColumn";
     layout(key);
-    if (old.preferred !== key || old.visibility !== state.visibility) onChange(snapshot());
+    if (!signal.aborted && state.preferred === key &&
+        (old.preferred !== key || old.visibility !== state.visibility)) onChange(snapshot());
     return true;
   }
   root.addEventListener("click",event => {
