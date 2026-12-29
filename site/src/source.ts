@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/adaptive-layout/desktop/README.md", file: "adaptive-desktop", label: "Adaptive layout and retained editing on three desktops" },
+  { path: "evidence/verification/slider-response/README.md", file: "slider-response", label: "Shared slider release against 144 SwiftUI strokes" },
+  { path: "evidence/verification/refresh-desktop/loading/README.md", file: "refresh-loading", label: "Pull resistance during refresh and motion after release" },
   { path: "evidence/verification/grid/guests/README.md", file: "grid-guests", label: "Grid layout, clicks and focus on Windows and Ubuntu ARM64" },
   { path: "evidence/verification/disclosure/README.md", file: "disclosure", label: "Reversing disclosure motion and deep outline navigation" },
   { path: "evidence/verification/search-comparison/README.md", file: "search-comparison", label: "Search scope and custom suggestion alignment" },

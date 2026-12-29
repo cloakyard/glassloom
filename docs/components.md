@@ -2,15 +2,15 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**55 of 134 verified on all 4 platforms. 79 partial and 0 planned.**
+**57 of 134 verified on all 4 platforms. 77 partial and 0 planned.**
 
-292 of 536 component–platform pairs still need verification (54.5% pending). 536 have evidence (100.0%), including 292 partial and 244 verified comparisons.
+286 of 536 component–platform pairs still need verification (53.4% pending). 536 have evidence (100.0%), including 286 partial and 250 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 55 | 79 | 0 | 79 |
-| Linux | 55 | 79 | 0 | 79 |
-| Windows | 55 | 79 | 0 | 79 |
+| macOS | 57 | 77 | 0 | 77 |
+| Linux | 57 | 77 | 0 | 77 |
+| Windows | 57 | 77 | 0 | 77 |
 | Web | 79 | 55 | 0 | 55 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -30,7 +30,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 8 | 212/212 | 157 |
+| Good to have | 53 | 10 | 212/212 | 151 |
 | Post-1.0 | 36 | 2 | 144/144 | 135 |
 
 ## Glass and grouping
@@ -180,8 +180,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassSplitView::horizontal` | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | Check short drag reversals inside the grip, spoken values in WebKitGTK and higher Windows scales. |
 | [`VSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassSplitView::vertical` | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | Check short drag reversals inside the grip, spoken values in WebKitGTK and higher Windows scales. |
 | [`ArrangementView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Post-1.0 | `GlassArrangementView` | [Partial](../evidence/interaction/atlas/mac/results.json) | [Partial](../evidence/interaction/atlas/linux/results.json) | [Partial](../evidence/interaction/atlas/windows/results.json) | [Partial](../evidence/web/atlas.json) | Compare split and overlay placement, live resizing, right-to-left layout and safe areas with the native view. |
-| [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassViewThatFits` | [Partial](../evidence/interaction/adaptive/results.json) | [Partial](../evidence/interaction/adaptive/linux/light/results.json) | [Partial](../evidence/interaction/adaptive/windows/light/results.json) | [Verified](../evidence/verification/adaptive-layout/README.md) | Verified Web branch choice, translated labels, hidden matches and focus transfer. Check desktop editors and screen readers. |
-| [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGeometryReader` | [Partial](../evidence/interaction/adaptive/results.json) | [Partial](../evidence/interaction/adaptive/linux/light/results.json) | [Partial](../evidence/interaction/adaptive/windows/light/results.json) | [Verified](../evidence/verification/adaptive-layout/README.md) | Verified Web transforms, scroll-only changes and nested shadow roots. Check physical safe areas, slot reassignment and desktop transforms. |
+| [`ViewThatFits`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassViewThatFits` | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/README.md) | Verified branch choice, overflow, hit routing and retained editing. Check fractional scales and spoken navigation. |
+| [`GeometryReader`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGeometryReader` | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/desktop/README.md) | [Verified](../evidence/verification/adaptive-layout/README.md) | Verified moving slots and nested coordinates on desktop and scroll and transforms on Web. Check physical insets and desktop transforms. |
 | [`Spacer`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassStack::spacer` | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/web-layout/README.md) | Check intrinsic minimums, fractional scale and underflow beyond the measured explicit minima. |
 
 ## Images, drawing and motion
