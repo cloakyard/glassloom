@@ -35,11 +35,20 @@ export function menuAnchor(opener) {
 
 // Include the settling tail. The spring period and the length of a CSS
 // animation differ.
-export function menuTiming({duration = period, bounce = .16} = {}) {
+export function menuTiming(options = {}) {
+  return sampleTiming(options,0);
+}
+
+export function sampleTiming({duration = period, bounce = .16} = {}, ramp) {
   const spring = createSpring({duration,bounce});
-  const span = duration * 1.25;
-  const stops = Array.from({length:41},(_,i) =>
-    i === 40 ? 1 : +spring.sample(0,1,0,i*span/40).value.toFixed(4));
+  const span = duration * 1.25 + ramp/2;
+  const stops = Array.from({length:41},(_,i) => {
+    // A stationary release can ease into the spring clock. Integrate
+    // a linear speed ramp so progress and velocity meet continuously.
+    const t = i*span/40;
+    const elapsed = t<ramp ? t*t/(2*ramp) : t-ramp/2;
+    return i === 40 ? 1 : +spring.sample(0,1,0,elapsed).value.toFixed(4);
+  });
   return {duration:span,easing:"linear("+stops.join(",")+")"};
 }
 
