@@ -185,6 +185,22 @@ on:
       - 'scripts/verify-reader-guests.py'
       - 'scripts/verify-desktop-search.py'
       - 'scripts/verify-desktop-table.py'
+      - 'scripts/verify-desktop-toolbar.py'
+      - 'scripts/verify-adaptive-toolbar.py'
+      - 'reference/interaction/Toolbar*'
+      - 'reference/interaction/AdaptiveToolbar.swift'
+      - 'reference/interaction/EdgeAppearance.m'
+      - 'crates/glassloom/src/toolbar.rs'
+      - 'crates/glassloom/src/toolbar/**'
+      - 'crates/glassloom/src/button_access.m'
+      - 'evidence/interaction/adaptive-toolbar/swiftui/**'
+      - 'scripts/verify-sidebar.py'
+      - 'scripts/verify-outline-navigation.py'
+      - 'scripts/verify-outlines.py'
+      - 'scripts/verify-table.py'
+      - 'scripts/fixture.py'
+      - 'crates/glassloom/src/list.rs'
+      - 'evidence/performance/sidebar-keys/**'
       - 'scripts/verify-table-drops.py'
       - 'scripts/verify-edge-visibility.py'
       - 'evidence/interaction/notebook/swiftui/**'
@@ -807,6 +823,7 @@ jobs:
             evidence/verification/table-reflow/mac
             evidence/verification/table-reflow/guests
             evidence/performance/table-moves
+            evidence/performance/sidebar-keys
             evidence/interaction/notebook/swiftui
             evidence/verification/safe-area/visibility
             evidence/verification/canvas/swiftui
@@ -840,6 +857,8 @@ jobs:
             evidence/verification/badge
             evidence/verification/toolbar-spacer
             evidence/verification/toolbar-overflow/package
+            evidence/verification/toolbar-overflow/mac
+            evidence/interaction/adaptive-toolbar/swiftui
             evidence/verification/table-reflow/package
             evidence/verification/command-scopes/package
             evidence/verification/inspector-replay/package
@@ -886,12 +905,16 @@ jobs:
         run: |
           /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
           node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
-      - name: Regrade desktop reader, search, table and edge captures
+      - name: Regrade desktop reader, search, table, toolbar, sidebar and edge captures
         run: |
           /usr/bin/python3 scripts/verify-desktop-reader.py
           /usr/bin/python3 scripts/verify-desktop-search.py > "$RUNNER_TEMP/desktop-search.json"
           diff -u evidence/verification/search-comparison/mac/results.json "$RUNNER_TEMP/desktop-search.json"
           /usr/bin/python3 scripts/verify-desktop-table.py
+          /usr/bin/python3 scripts/verify-desktop-toolbar.py > "$RUNNER_TEMP/desktop-toolbar.json"
+          diff -u evidence/verification/toolbar-overflow/mac/results.json "$RUNNER_TEMP/desktop-toolbar.json"
+          /usr/bin/python3 evidence/performance/sidebar-keys/check.py
+          /usr/bin/python3 evidence/performance/sidebar-keys/run.py
           /usr/bin/python3 evidence/performance/table-moves/run.py
           /usr/bin/python3 scripts/verify-edge-visibility.py
       - name: Compare saved Windows and Ubuntu grids, readers and table drops with SwiftUI
