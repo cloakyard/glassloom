@@ -1,0 +1,278 @@
+{
+  "host": {
+    "os": "Windows 11",
+    "build": "26300.10251",
+    "dpi": 96,
+    "input": "SendKeys, UI Automation and pointer"
+  },
+  "states": [
+    {
+      "step": "show",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 176.0,
+        "cover": false,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip details",
+          "focused": true,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "step": "next",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 350.0,
+        "cover": false,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip details",
+          "focused": false,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "step": "closefocus",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 350.0,
+        "cover": false,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip details",
+          "focused": false,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "step": "reader",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 350.0,
+        "cover": true,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip reader",
+          "focused": true,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "step": "backfocus",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 350.0,
+        "cover": true,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip reader",
+          "focused": false,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    },
+    {
+      "step": "back",
+      "status": {
+        "selected": 1,
+        "sheet": true,
+        "detent": 350.0,
+        "cover": false,
+        "rtl": false,
+        "frost": false,
+        "pinned": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "later": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "archived": [
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      "peers": [
+        {
+          "role": "Pane",
+          "name": "Trip details",
+          "focused": false,
+          "enabled": true,
+          "selected": false,
+          "bounds": [
+            0,
+            0,
+            704,
+            512
+          ]
+        }
+      ]
+    }
+  ],
+  "failure": [
+    "dispatch reopen invoke Read_full",
+    "Missing accessible Read full"
+  ]
+}

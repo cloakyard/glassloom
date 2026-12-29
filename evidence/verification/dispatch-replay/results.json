@@ -1,0 +1,56 @@
+{
+  "nativeExpandedGripPt": [
+    60.0,
+    4.0
+  ],
+  "mac/light": {
+    "states": 68,
+    "sheetFrames": 32,
+    "coverFrames": 5,
+    "maxHeightErrorPt": 0.0,
+    "swipeTrays": 5,
+    "frostChangedPt2": {
+      "rows": 79585.0,
+      "sheet": 71378.0
+    }
+  },
+  "mac/dark": {
+    "states": 68,
+    "sheetFrames": 32,
+    "coverFrames": 5,
+    "maxHeightErrorPt": 0.0,
+    "swipeTrays": 5,
+    "frostChangedPt2": {
+      "rows": 113214.75,
+      "sheet": 71010.75
+    }
+  },
+  "windows": {
+    "states": 68,
+    "sheetFrames": 32,
+    "coverFrames": 5,
+    "maxHeightErrorPt": 0.0,
+    "swipeTrays": 5,
+    "frostChangedPt2": {
+      "rows": 79382.0,
+      "sheet": 72153.0
+    }
+  },
+  "ubuntu": {
+    "states": 68,
+    "sheetFrames": 32,
+    "coverFrames": 5,
+    "maxHeightErrorPt": 0.0,
+    "swipeTrays": 5,
+    "frostChangedPt2": {
+      "rows": 80979.0,
+      "sheet": 73721.0
+    }
+  },
+  "changedMacPixels": {
+    "light/show": 416,
+    "light/raise": 416,
+    "dark/show": 416,
+    "dark/raise": 416
+  }
+}
