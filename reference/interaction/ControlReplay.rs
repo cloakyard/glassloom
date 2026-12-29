@@ -8,14 +8,14 @@ use std::ffi::{CStr, CString, c_char};
 
 unsafe extern "C" {
     fn glassloom_edge_appearance(dark: bool);
-    fn glassloom_palette(action: *const c_char) -> *const c_char;
+    fn glassloom_control_peers(action: *const c_char) -> *const c_char;
 }
 
 fn peers(action: Option<&str>) -> Value {
     let label = action.map(|s| CString::new(s).unwrap());
     unsafe {
         serde_json::from_slice(
-            CStr::from_ptr(glassloom_palette(
+            CStr::from_ptr(glassloom_control_peers(
                 label.as_ref().map_or(std::ptr::null(), |n| n.as_ptr()),
             ))
             .to_bytes(),

@@ -1,14 +1,14 @@
 // In-process only. Query AppKit accessibility outside the GPUI app borrow.
-static void palette_peers(NSView *node, NSMutableArray *peers) {
+static void control_peers(NSView *node, NSMutableArray *peers) {
     if (node.hidden) return;
     if ([node isKindOfClass:[GPGGlassButtonPeer class]] ||
         [node isKindOfClass:NSClassFromString(@"GPGGlassSliderPeer")]) [peers addObject:node];
-    for (NSView *child in node.subviews) palette_peers(child, peers);
+    for (NSView *child in node.subviews) control_peers(child, peers);
 }
 
-const char *glassloom_palette(const char *action) {
+const char *glassloom_control_peers(const char *action) {
     NSMutableArray *peers = [NSMutableArray array];
-    for (NSWindow *w in NSApp.windows) palette_peers(w.contentView, peers);
+    for (NSWindow *w in NSApp.windows) control_peers(w.contentView, peers);
     NSMutableArray *items = [NSMutableArray array];
     for (NSView *node in peers) {
         if (action && [@(action) isEqualToString:[@"focus " stringByAppendingString:node.accessibilityLabel ?: @""]]) {

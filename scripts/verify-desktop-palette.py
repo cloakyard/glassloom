@@ -72,7 +72,7 @@ def capture(out):
                 scene: ROOT / scene,
             }
         )
-        for file in ("EdgeAppearance.m", "PalettePeers.m"):
+        for file in ("EdgeAppearance.m", "ControlPeers.m"):
             files["crates/glassloom/src/button_access.m"] += (
                 b"\n" + (native / file).read_bytes()
             )
