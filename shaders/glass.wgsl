@@ -372,6 +372,8 @@ override ordinary_surface: bool = false;
     if continuous {
         member = continuous_member(relative, member_half, radius, member);
     }
+    let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
+    let clear_group = select(0.0, saturate(1.0 - 2.0 * material.strength), group);
     var distance = member.z;
     var normal = select(member.xy, member.yx, vertical);
     // @general-only
@@ -389,9 +391,15 @@ override ordinary_surface: bool = false;
         normal = select(vec2f(0, 1), normalize(gradient), dot(gradient, gradient) > 1e-6);
         // Restore a pixel-wide antialiased contour near the saddle between members.
         distance /= clamp(length(gradient), 0.15, 1.0);
+        // The long Clear ray magnifies pixel-quad differences. Outside the join
+        // use the nearer member's exact normal, including on vertical toolbars.
+        if clear_group > 0.0 && h == 0.0 {
+            let near_member = select(other, member, member.z <= other.z);
+            normal = mix(normal, select(near_member.xy, near_member.yx, vertical), clear_group);
+            distance = mix(distance, near_member.z, clear_group);
+        }
     }
     // @end-general
-    let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let group_weight = select(0.0, saturate(1.0 - abs(2.0 * material.strength - 1.0)), group);
     let button = !ordinary_surface && (flags & 2u) != 0u && material.inactive < 0.5 && material.increased_contrast < 0.5;
     // Continuous Regular glass keeps the backdrop hue in the narrow crest.
@@ -490,6 +498,13 @@ override ordinary_surface: bool = false;
     let depth = saturate(-distance / max(0.55 * radius, material.scale));
     var reach = 1 - sqrt(depth * (2 - depth));
     // @general-only
+    // Clear samples a broader bevel than Regular. Limit the displacement
+    // by the local radius and retain the application's refraction scale.
+    if clear_group > 0.0 {
+        let t = saturate(-distance / max(0.73 * radius, material.scale));
+        let limit = min(1.0, 1.30 * radius / (45.0 * material.scale));
+        reach = limit * (1.0 - sqrt(t * (2.0 - t)));
+    }
     if group_weight > 0.0 {
         // A shared Regular toolbar bends near the edge on the scale of its smallest circle.
         let sizes = material.diameters;
@@ -652,7 +667,7 @@ override ordinary_surface: bool = false;
                     moment += weight * dot(normal, vec2f(f32(x), f32(y))) * tap.rb;
                 }
                 // @general-only
-                if group {
+                if group && material.strength > 0.0 {
                     let chroma = tap - dot(tap, vec3f(1.0 / 3.0));
                     energy += weight * dot(chroma, chroma);
                     chroma_luma += weight * chroma * dot(tap, vec3f(0.2126, 0.7152, 0.0722));
@@ -703,7 +718,7 @@ override ordinary_surface: bool = false;
     var strength = mix(1., 0.58 - 0.06 * normal.y, regular_mix);
     let luma = vec3f(0.2126, 0.7152, 0.0722);
     var clear = saturate(1.04 * color - 0.15 * dot(color, luma) + 0.16);
-    let clear_rim = !button && !group && !minify && material.increased_contrast < 0.5 && regular_mix < 1.0;
+    let clear_rim = !button && !minify && material.increased_contrast < 0.5 && regular_mix < 1.0;
     if clear_rim {
         // The SwiftUI gray ramp retains more contrast than the colored chart.
         let chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
@@ -998,7 +1013,7 @@ override ordinary_surface: bool = false;
         let n8 = n2 * n2 * n2 * n2;
         // The reflection sits slightly farther inside near the shoulders of the curve.
         let round_shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
-        let shift = mix(round_shift, shoulder, straight);
+        let shift = select(mix(round_shift, shoulder, straight), 0.0, group);
         let inset = rim.inset - shift;
         let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
         let peak = (vec3f(0.315) + 0.565 * face_color) * crest;
