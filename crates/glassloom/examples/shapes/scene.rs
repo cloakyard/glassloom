@@ -191,8 +191,8 @@ pub fn study(window: &Window, state: usize) -> Div {
                 .bg(rgb(0x1f5c75)),
         )
         .child(cell(6).child(GlassSurface::default_shape(GlassMaterial::Regular)))
-        .child(cell(7).child(GlassShape::Capsule.glass(GlassMaterial::Regular).unwrap()))
-        .child(cell(8).child(GlassShape::Circle.glass(GlassMaterial::Regular).unwrap()))
+        .child(cell(7).child(GlassShape::Capsule.glass(GlassMaterial::Regular)))
+        .child(cell(8).child(GlassShape::Circle.glass(GlassMaterial::Regular)))
         .on_mouse_down(MouseButton::Left, move |e, _, _| {
             // The study fills the content viewport, whose origin is (0, 0).
             let hit = tiles

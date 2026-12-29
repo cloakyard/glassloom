@@ -835,6 +835,17 @@ impl GlassSurface {
         window: &mut Window,
         calibration: &GlassCalibration,
     ) -> bool {
+        self.paint_contour(bounds, lens, window, calibration, None)
+    }
+
+    fn paint_contour(
+        self,
+        bounds: Bounds<Pixels>,
+        lens: Lens,
+        window: &mut Window,
+        calibration: &GlassCalibration,
+        outline: Option<&shape::Outline>,
+    ) -> bool {
         let Some(geometry) = self.geometry(bounds) else {
             return false;
         };
@@ -889,30 +900,31 @@ impl GlassSurface {
             } else {
                 -optics.sheet_depth
             };
-            window.try_paint_glass_surface_in(
-                bounds,
-                gpui::GlassLens {
-                    radius: geometry.radius,
-                    frost: px(optics.frost),
-                    bend: px(optics.bend),
-                    strength: self.strength,
-                    brightness: optics.brightness,
-                    center_offset: geometry.offset,
-                    spacing: self.join_spacing(),
-                    members: self.members,
-                    vertical: self.axis == Axis::Vertical,
-                    // The renderer scales both forms from logical to device pixels.
-                    diameters: if self.members == 1 {
-                        [optics.dispersion, thumb_edge, return_depth]
-                    } else {
-                        self.diameters.map(f32::from)
-                    },
-                    button: optics.button_rim,
-                    finish: optics.finish,
-                    group_edge: optics.group_edge,
+            let glass = gpui::GlassLens {
+                radius: geometry.radius,
+                frost: px(optics.frost),
+                bend: px(optics.bend),
+                strength: self.strength,
+                brightness: optics.brightness,
+                center_offset: geometry.offset,
+                spacing: self.join_spacing(),
+                members: self.members,
+                vertical: self.axis == Axis::Vertical,
+                // The renderer scales both forms from logical to device pixels.
+                diameters: if self.members == 1 {
+                    [optics.dispersion, thumb_edge, return_depth]
+                } else {
+                    self.diameters.map(f32::from)
                 },
-                dark,
-            )
+                button: optics.button_rim,
+                finish: optics.finish,
+                group_edge: optics.group_edge,
+            };
+            if let Some(mask) = outline {
+                window.try_paint_shaped_glass_surface_in(bounds, glass, dark, mask.radii())
+            } else {
+                window.try_paint_glass_surface_in(bounds, glass, dark)
+            }
         };
         if !painted {
             // If the live lens is unavailable, keep the solid fallback on
@@ -947,6 +959,10 @@ impl GlassSurface {
             let mut color = rgb(solid);
             for channel in [&mut color.r, &mut color.g, &mut color.b] {
                 *channel = (*channel + brightness).clamp(0., 1.);
+            }
+            if let Some(mask) = outline {
+                mask.paint(color.into(), None, window);
+                return false;
             }
             let mut start = Pixels::ZERO;
             for i in 0..self.members {

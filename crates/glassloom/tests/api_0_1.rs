@@ -377,7 +377,7 @@ fn shapes_and_glass_frames() {
         element(shape.fill(rgb(0x387ace)));
         element(shape.stroke_border(rgb(0x387ace), px(2.)));
     }
-    element(GlassShape::Circle.glass(GlassMaterial::Regular).unwrap());
+    element(GlassShape::Circle.glass(GlassMaterial::Regular));
     element(GlassSurface::default_shape(GlassMaterial::Clear));
     element(GlassSurface::default_shape_at_strength(0.35));
     element(GlassSurface::new(GlassMaterial::Regular, px(22.)).continuous_corners(true));

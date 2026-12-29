@@ -1,5 +1,5 @@
 //! Small vector drawings in local logical pixels. No offscreen bitmap is required.
-use crate::{GlassGeometry, shape::paint_continuous};
+use crate::{GlassGeometry, GlassShape};
 use gpui::{
     App, Bounds, Canvas, ContentMask, FillRule, Hsla, PathBuilder, PathStyle, Pixels, Point, Rgba,
     Size, Window, canvas, fill, point, prelude::*, px,
@@ -409,9 +409,10 @@ impl GlassDrawing<'_> {
 }
 
 /// A circular rounded-rectangle container captured during the current layout.
-/// Pass the nearest container to descendants. Use equal padding on all edges.
+/// Pass the nearest container to descendants and resolve against each child frame.
 #[derive(Clone, Copy, Debug)]
 pub struct GlassContainerShape {
+    mirrored: bool,
     frame: Bounds<Pixels>,
     radius: Pixels,
 }
@@ -423,7 +424,15 @@ impl GlassContainerShape {
         Self {
             frame,
             radius: radius.min(limit).max(px(0.)),
+            mirrored: false,
         }
+    }
+
+    /// Reverse leading and trailing corners for right-to-left layouts.
+    /// Both frames still use physical coordinates in the same window.
+    pub fn mirrored(mut self) -> Self {
+        self.mirrored = !self.mirrored;
+        self
     }
 
     /// Resolve a uniform inset from actual window coordinates. Uneven layouts
@@ -444,7 +453,52 @@ impl GlassContainerShape {
         self.draw(color.into(), false)
     }
 
-    /// Use continuous corners with the same inset-adjusted radius.
+    /// Resolve the four physical corners from the current child frame.
+    /// Each corner follows the larger adjacent inset, with an optional floor.
+    /// Pass the result to `glass`, `fill` or `contains` for the same contour.
+    pub fn concentric_shape(self, child: Bounds<Pixels>, minimum: Pixels) -> GlassShape {
+        let left = child.left() - self.frame.left();
+        let right = self.frame.right() - child.right();
+        let top = child.top() - self.frame.top();
+        let bottom = self.frame.bottom() - child.bottom();
+        let limit = child.size.width.min(child.size.height) * 0.5;
+        let corners = [
+            left.max(top),
+            right.max(top),
+            right.max(bottom),
+            left.max(bottom),
+        ]
+        .map(|gap| {
+            (self.radius - gap.max(Pixels::ZERO))
+                .max(minimum)
+                .min(limit)
+                .max(Pixels::ZERO)
+        });
+        let shape = GlassShape::ContinuousRoundedRectangle(corners);
+        if self.mirrored {
+            shape.mirrored()
+        } else {
+            shape
+        }
+    }
+
+    /// Resolve a nested live lens at paint time, including during layout changes.
+    pub fn concentric_glass(self, material: crate::GlassMaterial, minimum: Pixels) -> Canvas<()> {
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, w, cx| {
+                self.concentric_shape(bounds, minimum).paint_glass(
+                    bounds,
+                    material,
+                    w,
+                    crate::GlassCalibration::for_window(w, cx),
+                );
+            },
+        )
+        .size_full()
+    }
+
+    /// Use continuous corners with independent inset-adjusted radii.
     pub fn concentric(self, color: impl Into<Rgba>) -> Canvas<()> {
         self.draw(color.into(), true)
     }
@@ -453,11 +507,12 @@ impl GlassContainerShape {
         canvas(
             |_, _, _| (),
             move |bounds, _, w, _| {
-                let r = self.radius_in(bounds);
-                if continuous && r > px(0.) && paint_continuous(bounds, r, color, None, w) {
-                    return;
+                if continuous {
+                    self.concentric_shape(bounds, px(0.))
+                        .paint_fill(bounds, color, w);
+                } else {
+                    w.paint_quad(fill(bounds, color).corner_radii(self.radius_in(bounds)));
                 }
-                w.paint_quad(fill(bounds, color).corner_radii(r));
             },
         )
         .size_full()
@@ -625,7 +680,17 @@ mod tests {
             },
             px(38.),
         );
-        assert_eq!(parent.radius_in(square(28., 48., 112.)), px(30.));
+        let child = square(28., 48., 112.);
+        assert_eq!(parent.radius_in(child), px(30.));
+        assert_eq!(
+            parent.concentric_shape(child, px(8.)),
+            GlassShape::ContinuousRoundedRectangle([px(30.); 4])
+        );
+        assert_eq!(
+            parent.concentric_shape(square(28., 48., 88.), px(8.)),
+            GlassShape::ContinuousRoundedRectangle([px(30.), px(8.), px(8.), px(8.)])
+        );
+
         assert_eq!(parent.radius_in(square(60., 80., 48.)), px(0.));
         assert_eq!(parent.radius_in(square(22., 42., 16.)), px(8.));
         let nested = GlassContainerShape::new(

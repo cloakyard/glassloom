@@ -5,7 +5,7 @@ use gpui::{
     px, size,
 };
 
-/// Shapes use circular corners. The circle fits the shorter axis, the ellipse fills both.
+/// The circle fits the shorter axis, the ellipse fills both.
 /// Uneven corners are in physical clockwise order starting at the top left.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GlassShape {
@@ -17,15 +17,20 @@ pub enum GlassShape {
         bottom_right: Pixels,
         bottom_left: Pixels,
     },
+    /// Four continuous corners, clockwise from the physical top left.
+    ContinuousRoundedRectangle([Pixels; 4]),
     Circle,
     Ellipse,
     Capsule,
 }
 
-struct Outline {
+#[derive(Clone, Copy)]
+pub(super) struct Outline {
     bounds: Bounds<Pixels>,
     corners: Corners<Pixels>,
     ellipse: bool,
+    continuous: bool,
+    wide: bool,
 }
 
 impl GlassShape {
@@ -43,6 +48,9 @@ impl GlassShape {
                 bottom_left: bottom_right,
                 bottom_right: bottom_left,
             },
+            Self::ContinuousRoundedRectangle([a, b, c, d]) => {
+                Self::ContinuousRoundedRectangle([b, a, d, c])
+            }
             _ => self,
         }
     }
@@ -57,6 +65,8 @@ impl GlassShape {
         }
         let d = w.min(h);
         let limit = |r: Pixels| px(f32::from(r).max(0.)).min(d * 0.5);
+        let mut wide = false;
+        let continuous = matches!(self, Self::ContinuousRoundedRectangle(_));
         let radii = match self {
             Self::Circle => {
                 bounds = Bounds::centered_at(bounds.center(), size(d, d));
@@ -70,7 +80,20 @@ impl GlassShape {
                 top_right,
                 bottom_right,
                 bottom_left,
-            } => [top_left, top_right, bottom_right, bottom_left].map(limit),
+            } => {
+                // A circular arc can extend past the midpoint if all four
+                // neighbours leave room. Collisions clamp each corner alone.
+                let raw = [top_left, top_right, bottom_right, bottom_left]
+                    .map(|r| px(f32::from(r).max(0.)));
+                let [a, b, c, d] = raw;
+                wide = raw.iter().any(|&r| r > w.min(h) * 0.5)
+                    && a + b <= w
+                    && c + d <= w
+                    && a + d <= h
+                    && b + c <= h;
+                if wide { raw } else { raw.map(limit) }
+            }
+            Self::ContinuousRoundedRectangle(radii) => radii.map(limit),
         };
         let [top_left, top_right, bottom_right, bottom_left] = radii;
         Some(Outline {
@@ -82,6 +105,8 @@ impl GlassShape {
                 bottom_left,
             },
             ellipse: self == Self::Ellipse,
+            continuous,
+            wide,
         })
     }
 
@@ -92,6 +117,8 @@ impl GlassShape {
             bounds,
             corners,
             ellipse,
+            continuous,
+            wide,
         }) = self.resolve(frame)
         else {
             return false;
@@ -108,13 +135,36 @@ impl GlassShape {
         if ellipse {
             return (x / a).powi(2) + (y / b).powi(2) <= 1.;
         }
+        if wide {
+            return [
+                (a + x, b + y, corners.top_left),
+                (a - x, b + y, corners.top_right),
+                (a - x, b - y, corners.bottom_right),
+                (a + x, b - y, corners.bottom_left),
+            ]
+            .into_iter()
+            .all(|(dx, dy, r)| {
+                let r = f32::from(r);
+                dx >= r || dy >= r || (r - dx).powi(2) + (r - dy).powi(2) <= r * r
+            });
+        }
         let r = f32::from(match (x < 0., y < 0.) {
             (true, true) => corners.top_left,
             (false, true) => corners.top_right,
             (false, false) => corners.bottom_right,
             (true, false) => corners.bottom_left,
         });
+        if continuous && r > 0. {
+            return inside_continuous(a - x.abs(), b - y.abs(), a, b, r);
+        }
         (x.abs() - a + r).max(0.).powi(2) + (y.abs() - b + r).max(0.).powi(2) <= r * r
+    }
+
+    /// Fill a resolved contour from a canvas paint callback.
+    pub fn paint_fill(self, bounds: Bounds<Pixels>, color: impl Into<Hsla>, w: &mut Window) {
+        if let Some(outline) = self.resolve(bounds) {
+            outline.paint(color.into(), None, w);
+        }
     }
 
     /// Fill a sized host. For a custom frame, style the returned canvas.
@@ -143,29 +193,104 @@ impl GlassShape {
         .size_full()
     }
 
-    /// Use a live single-radius glass surface. Nonuniform radii and ellipses
-    /// cannot be represented by this shader and return None.
-    pub fn glass(self, material: GlassMaterial) -> Option<Canvas<()>> {
-        match self {
-            Self::Ellipse | Self::UnevenRoundedRectangle { .. } => None,
-            _ => Some(
-                canvas(
-                    |_, _, _| (),
-                    move |bounds, _, w, cx| {
-                        if let Some(outline) = self.resolve(bounds) {
-                            GlassSurface::new(material, outline.corners.top_left)
-                                .paint_with_calibration(
-                                    outline.bounds,
-                                    w,
-                                    crate::GlassCalibration::for_window(w, cx),
-                                );
-                        }
-                    },
-                )
-                .size_full(),
-            ),
+    /// Paint a live lens with this contour, or its solid equivalent if
+    /// transparency is reduced. The parent supplies the frame and input.
+    pub fn glass(self, material: GlassMaterial) -> Canvas<()> {
+        canvas(
+            |_, _, _| (),
+            move |bounds, _, w, cx| {
+                self.paint_glass(
+                    bounds,
+                    material,
+                    w,
+                    crate::GlassCalibration::for_window(w, cx),
+                );
+            },
+        )
+        .size_full()
+    }
+
+    /// Draw in an existing canvas, using the same bounds as `contains`.
+    /// Returns true when the renderer sampled the backdrop.
+    pub fn paint_glass(
+        self,
+        bounds: Bounds<Pixels>,
+        material: GlassMaterial,
+        w: &mut Window,
+        profile: &crate::GlassCalibration,
+    ) -> bool {
+        let Some(outline) = self.resolve(bounds) else {
+            return false;
+        };
+        let shaped = matches!(
+            self,
+            Self::Ellipse
+                | Self::UnevenRoundedRectangle { .. }
+                | Self::ContinuousRoundedRectangle(_)
+        );
+        let radius = if outline.ellipse {
+            bounds.size.width.min(bounds.size.height) * 0.5
+        } else {
+            let c = outline.corners;
+            c.top_left
+                .max(c.top_right)
+                .max(c.bottom_left)
+                .max(c.bottom_right)
+        };
+        GlassSurface::new(material, radius)
+            .continuous_corners(outline.continuous)
+            .paint_contour(
+                outline.bounds,
+                crate::Lens::Surface,
+                w,
+                profile,
+                shaped.then_some(&outline),
+            )
+    }
+}
+
+// Test only the corner nearest the pointer. Fold the two shoulders around
+// the diagonal, then invert the monotone cubic in the same units as WGSL.
+fn inside_continuous(dx: f32, dy: f32, w: f32, h: f32, r: f32) -> bool {
+    let (dx, dy, side) = if dx < dy { (dy, dx, h) } else { (dx, dy, w) };
+    let room = (side / r - 1.).clamp(0., 0.528665);
+    let (x, y) = (1. - dx / r, 1. - dy / r);
+    if x <= -room || y <= 0.30 {
+        return true;
+    }
+    if x > 0.71 {
+        return false;
+    }
+    let (xs, ys) = if x <= 0.368506 {
+        (
+            [
+                -room,
+                0.04 - 0.24307 * room,
+                0.18 - 0.09154 * room,
+                0.368506,
+            ],
+            [1., 1., 1., 0.925089],
+        )
+    } else {
+        (
+            [0.368506, 0.627176, 0.83094, 0.925089],
+            [0.925089, 0.83094, 0.627176, 0.368506],
+        )
+    };
+    let at = |[a, b, c, d]: [f32; 4], t: f32| {
+        let u = 1. - t;
+        u * u * (u * a + 3. * t * b) + t * t * (3. * u * c + t * d)
+    };
+    let (mut low, mut high) = (0., 1.);
+    for _ in 0..14 {
+        let mid = (low + high) * 0.5;
+        if at(xs, mid) < x {
+            low = mid
+        } else {
+            high = mid
         }
     }
+    y <= at(ys, (low + high) * 0.5)
 }
 
 impl GlassSurface {
@@ -201,11 +326,31 @@ impl GlassSurface {
 // Match the shader's three cubic segments in the opaque path, including
 // the shrinking shoulder on short edges. Each iteration rotates 90 degrees.
 fn continuous_path(bounds: Bounds<Pixels>, r: Pixels) -> PathBuilder {
+    rounded_path(bounds, [r; 4], true, None)
+}
+
+fn rounded_path(
+    bounds: Bounds<Pixels>,
+    radii: [Pixels; 4],
+    continuous: bool,
+    stroke: Option<Pixels>,
+) -> PathBuilder {
+    let inset = stroke.unwrap_or_default() * 0.5;
     let center = bounds.center();
-    let half = [bounds.size.width * 0.5, bounds.size.height * 0.5];
-    let room = half.map(|v| (f32::from(v) / f32::from(r) - 1.).clamp(0., 0.528665));
-    let mut path = PathBuilder::fill();
+    let half = [
+        bounds.size.width * 0.5 - inset,
+        bounds.size.height * 0.5 - inset,
+    ];
+    let mut path = stroke.map_or_else(PathBuilder::fill, PathBuilder::stroke);
     for i in 0..4 {
+        let r = (radii[(i + 1) % 4] - inset).max(Pixels::ZERO);
+        let room = half.map(|v| {
+            if continuous && r > Pixels::ZERO {
+                (f32::from(v) / f32::from(r) - 1.).clamp(0., 0.528665)
+            } else {
+                0.
+            }
+        });
         let u = i % 2;
         let v = 1 - u;
         let p = |x: f32, y: f32| {
@@ -224,6 +369,9 @@ fn continuous_path(bounds: Bounds<Pixels>, r: Pixels) -> PathBuilder {
             path.move_to(start);
         } else {
             path.line_to(start);
+        }
+        if r == Pixels::ZERO {
+            continue;
         }
         #[cfg(not(gpui_accesskit))]
         let mut cubic = |to, a, b| path.cubic_bezier_to(to, a, b);
@@ -248,6 +396,11 @@ fn continuous_path(bounds: Bounds<Pixels>, r: Pixels) -> PathBuilder {
             }
             from = to;
         };
+        if !continuous {
+            const K: f32 = 0.552_284_8;
+            cubic(p(1., 0.), p(K, 1.), p(1., K));
+            continue;
+        }
         cubic(
             p(0.368506, 0.925089),
             p(0.04 - 0.24307 * room[u], 1.),
@@ -321,7 +474,12 @@ pub(super) fn paint_continuous(
 }
 
 impl Outline {
-    fn paint(self, color: Hsla, stroke: Option<Pixels>, w: &mut Window) {
+    pub(super) fn radii(&self) -> Option<[Pixels; 4]> {
+        let c = self.corners;
+        (!self.ellipse).then_some([c.top_left, c.top_right, c.bottom_right, c.bottom_left])
+    }
+
+    pub(super) fn paint(self, color: Hsla, stroke: Option<Pixels>, w: &mut Window) {
         let diameter = self.bounds.size.width.min(self.bounds.size.height);
         let stroke = stroke.filter(|v| *v < diameter * 0.5);
         if self.ellipse {
@@ -341,6 +499,12 @@ impl Outline {
             path.cubic_bezier_to(p(1., 0.), p(k, -1.), p(1., -k));
             path.close();
             if let Ok(path) = path.build() {
+                w.paint_path(path, color);
+            }
+        } else if self.wide || self.continuous {
+            if let Ok(path) =
+                rounded_path(self.bounds, self.radii().unwrap(), self.continuous, stroke).build()
+            {
                 w.paint_path(path, color);
             }
         } else {
@@ -389,6 +553,9 @@ mod tests {
         }
     }
 
+    fn p(x: f32, y: f32) -> Point<Pixels> {
+        point(px(x), px(y))
+    }
     fn frame() -> Bounds<Pixels> {
         Bounds::new(point(px(14.), px(7.)), size(px(128.), px(64.)))
     }
@@ -423,7 +590,29 @@ mod tests {
                 hit
             );
         }
-        assert!(s.glass(GlassMaterial::Regular).is_none());
+    }
+    #[test]
+    fn non_colliding_corner_can_cover_both_halves() {
+        let bounds = Bounds::new(p(0., 0.), size(px(120.), px(120.)));
+        let shape = |tr| GlassShape::UnevenRoundedRectangle {
+            top_left: px(90.),
+            top_right: px(tr),
+            bottom_right: px(65.),
+            bottom_left: px(3.),
+        };
+        assert!(!shape(4.).contains(bounds, p(62., 1.)));
+        assert!(shape(4.).contains(bounds, p(90., 1.)));
+        assert!(shape(50.).contains(bounds, p(62., 1.)));
+        assert!(!shape(4.).mirrored().contains(bounds, p(58., 1.)));
+    }
+    #[test]
+    fn continuous_corner_has_a_longer_shoulder_than_circular() {
+        let bounds = Bounds::new(p(0., 0.), size(px(120.), px(120.)));
+        let shape = GlassShape::ContinuousRoundedRectangle([px(32.), px(0.), px(4.), px(12.)]);
+        assert!(GlassShape::RoundedRectangle(px(32.)).contains(bounds, p(32., 0.1)));
+        assert!(!shape.contains(bounds, p(32., 0.1)));
+        assert!(shape.contains(bounds, p(119., 0.1)));
+        assert_eq!(shape.mirrored().mirrored(), shape);
     }
     #[test]
     fn empty_frames_and_invalid_radii() {
@@ -442,6 +631,5 @@ mod tests {
         assert_eq!(r(f32::NAN), px(0.));
         assert_eq!(r(-1.), px(0.));
         assert_eq!(r(98.), px(32.));
-        assert!(GlassShape::Ellipse.glass(GlassMaterial::Regular).is_none());
     }
 }
