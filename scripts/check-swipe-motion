@@ -199,13 +199,15 @@ def compare_wide_repeat(native, repeat, model):
           f"peak {max(errors):.2f} pt")
 
 
-def record_native(source, output, model, *, count, list_style, paired, wide=False, contact=False):
+def record_native(source, output, model, *, count, list_style, paired, wide=False, contact=False, sweep=False):
     device = sim("create", "Glassloom native swipe", "com.apple.CoreSimulator.SimDeviceType."+model, RUNTIME)
     try:
         sim("bootstatus", device, "-b")
         conditions = "SWIFTUI_LIST TWO_ACTIONS" if paired else "SWIFTUI_LIST"
         if contact:
             conditions += " SWIPE_CONTACT"
+        if sweep:
+            conditions += " SWIPE_SWEEP"
         if wide:
             conditions += " WIDE_ACTION"
         flags = [f"SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) {conditions}"] if list_style else []
@@ -427,12 +429,19 @@ def full_swipe(package, out, paired=False):
         verify_full(native, web, model, paired=paired, other=before)
 
 
-# See SwipeContactTests.swift. XCTest holds for 120 ms, then moves by
-# 100 pt. Run both directions twice, reversing the order of velocities.
-CONTACT_SPEEDS = (500, 900, 1600, 1600, 900, 500)
+# SwipeContactTests.swift holds for 120 ms and pulls in both directions.
+# Each tuple contains travel in points, requested speed and the quantized
+# down-to-up interval in 27.3. Both sweeps repeat in reverse order.
+def mirrored(pulls):
+    return pulls + pulls[::-1]
 
 
-def contact_trace(row, index, origin, web):
+CONTACT = mirrored(((100, 500, 350), (100, 900, 250), (100, 1600, 200)))
+SWEEP = mirrored(((100, 900, 250), (80, 600, 267), (100, 1600, 200),
+                  (120, 1100, 250), (76, 1250, 200), (128, 2000, 200)))
+
+
+def contact_trace(row, index, origin, web, pulls=CONTACT):
     """Validate input and observations separately. Use lift time as the common origin."""
     frames, events = row["frames"], row["events"]
     opening = index % 2 == 0
@@ -444,13 +453,11 @@ def contact_trace(row, index, origin, web):
                 or any(a[0] > b[0] for a, b in zip(series, series[1:]))):
             raise ValueError("Invalid contact samples")
     up = events[-1][0]
-    # The 27.3 runner quantizes the drags to 350, 250 and 200 ms.
-    # Check the nominal speed even when both recordings have been reordered.
-    expected = {500: 350, 900: 250, 1600: 200}[CONTACT_SPEEDS[index//2]]
+    length, _, expected = pulls[index//2]
     if (events[0][0] != 0 or any(a[1] > b[1] for a, b in zip(events, events[1:]))
             or any(delivered < t-2 for t, delivered, _ in events)
-            or abs(events[-1][2]-events[0][2]-direction*100) > 1
-            or not any(1 < (x-events[0][2])*direction < 99 for _, _, x in events)
+            or abs(events[-1][2]-events[0][2]-direction*length) > 1
+            or not any(1 < (x-events[0][2])*direction < length-1 for _, _, x in events)
             or events[1][0] < 115 or abs(expected-up) > 20):
         raise ValueError("Unexpected travel or lift time")
     samples = [(t-up, x-origin) for t, x in frames]
@@ -472,9 +479,9 @@ def contact_trace(row, index, origin, web):
     return samples
 
 
-def compare_contact(native, web, model):
+def compare_contact(native, web, model, pulls=CONTACT):
     if (any(r["model"] != model or r["runtime"] != RUNTIME for r in (native, web))
-            or len(native["samples"]) != 2*len(CONTACT_SPEEDS)
+            or len(native["samples"]) != 2*len(pulls)
             or len(web["records"]) != len(native["samples"])):
         raise ValueError("Missing gestures or wrong simulator")
     origin = {"iPhone-17": 16, "iPad-A16": 20}[model]
@@ -482,28 +489,32 @@ def compare_contact(native, web, model):
     groups = {}
     for i, (ref, row) in enumerate(zip(native["samples"], web["records"])):
         try:
-            a = contact_trace(ref, i, origin, False)
-            b = contact_trace(row, i, 0, True)
+            a = contact_trace(ref, i, origin, False, pulls)
+            b = contact_trace(row, i, 0, True, pulls)
         except ValueError as exc:
             raise ValueError(f"{model} gesture {i+1}: {exc}") from exc
         if abs(ref["events"][-1][0]-row["events"][-1][0]) > 20:
             raise ValueError(f"{model} gesture {i+1} input durations differ")
-        errors, steps, lift = groups.setdefault(CONTACT_SPEEDS[i//2], ([], [[], []], []))
+        errors, steps, lift = groups.setdefault(pulls[i//2][:2], ([], [[], []], []))
         errors.append([abs(interpolate(a, t)-interpolate(b, t)) for t in range(-100, 601, 10)])
         for sample, target in zip((a,b), steps):
             target.append(max(abs(y-x) for (_, x), (_, y) in zip(sample, sample[1:])))
         lift.append(abs(row["before"]-row["launch"]))
-    for speed, (errors, steps, lift) in groups.items():
+    all_errors = [error for errors, _, _ in groups.values() for path in errors for error in path]
+    print(f"  {len(all_errors)} positions, mean {sum(all_errors)/len(all_errors):.3f}, "
+          f"peak {max(all_errors):.2f} pt")
+    for (length, speed), (errors, steps, lift) in groups.items():
         def mean(lo=0, hi=71):
             values = [v for path in errors for v in path[lo:hi]]
             return sum(values)/len(values)
-        print(f"  {speed} pt/s, {len(errors)*71} positions, mean {mean():.2f} pt "
+        print(f"  {length} pt at {speed} pt/s, {len(errors)*71} positions, mean {mean():.2f} pt "
               f"(before lift {mean(0,10):.2f}, first 100 ms {mean(10,20):.2f}, tail {mean(20):.2f}), "
               f"peak {max(map(max,errors)):.2f}, max step SwiftUI/Web {max(steps[0]):.2f}/{max(steps[1]):.2f}, "
               f"max lift change {max(lift):.2f}")
 
 
-def contact_study(package, out):
+def contact_study(package, out, *, sweep=False):
+    pulls = SWEEP if sweep else CONTACT
     if package:
         (out/"swiftui").mkdir(parents=True)
         (out/"web").mkdir()
@@ -514,8 +525,8 @@ def contact_study(package, out):
             shutil.copyfile(SOURCE/"SwipeContactTests.swift", source/"SearchWebTests.swift")
             subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
             for model in MODELS:
-                record_native(source, out/"swiftui", model, count=2*len(CONTACT_SPEEDS),
-                              list_style=True, paired=True, contact=True)
+                record_native(source, out/"swiftui", model, count=2*len(pulls),
+                              list_style=True, paired=True, contact=True, sweep=sweep)
         with tempfile.TemporaryDirectory(dir=out) as tmp:
             source = Path(tmp)
             pages = source/"pages"
@@ -524,10 +535,13 @@ def contact_study(package, out):
             shutil.copyfile(SOURCE/"SwipeContact.html", pages/"explore.html")
             with host(source, "SwipeContactTests.swift") as traces:
                 for model in MODELS:
-                    rows, _ = capture(model, source, out/"web", traces, name="Swipe Contact")
+                    rows, _ = capture(model, source, out/"web", traces, name="Swipe Contact",
+                                      condition="SWIPE_SWEEP" if sweep else None)
                     report = dict(model=model, runtime=RUNTIME, module=module, records=rows)
                     (out/"web"/(model+".json")).write_text(json.dumps(report)+"\n")
         versions = {"web": module}
+    elif sweep:
+        versions = {"baseline": "glassloom-4e75ed0cb4922a1b", "web": "glassloom-d6739b7e5b8858a8"}
     else:
         versions = {"baseline": "glassloom-4c19128f4a2a2198", "web": "glassloom-4e75ed0cb4922a1b"}
     for model in MODELS:
@@ -536,7 +550,7 @@ def contact_study(package, out):
             report = json.loads((out/folder/(model+".json")).read_text())
             if report["module"] != expected:
                 raise ValueError("Unexpected Web build for swipe contact")
-            compare_contact(native, report, model)
+            compare_contact(native, report, model, pulls)
 
 
 def main():
@@ -545,6 +559,7 @@ def main():
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--check-recorded", action="store_true")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--contact-sweep", action="store_true", help="compare 76–128 pt pulls at six speeds")
     mode.add_argument("--contact", action="store_true", help="compare 100 pt pulls from pickup through landing")
     mode.add_argument("--paired-full", action="store_true", help="two actions at rest and in motion")
     mode.add_argument("--full", action="store_true", help="compare full swipe activation on both edges")
@@ -555,14 +570,15 @@ def main():
     mode.add_argument("--travel", action="store_true", help="include overpull and near-threshold gestures")
     args = parser.parse_args()
     moving = args.speed or args.single_speed or args.wide_speed
-    if args.contact:
+    if args.contact or args.contact_sweep:
         if args.check_recorded:
             if args.package or args.output:
                 parser.error("Do not supply paths with --check-recorded")
-            return contact_study(None, SAVED/"contact")
+            folder = SAVED/"contact"
+            return contact_study(None, folder/"sweep" if args.contact_sweep else folder, sweep=args.contact_sweep)
         if not args.package or not args.output:
             parser.error("Contact capture requires a package and an unused output directory")
-        return contact_study(args.package, args.output.resolve())
+        return contact_study(args.package, args.output.resolve(), sweep=args.contact_sweep)
     if args.full or args.paired_full:
         if args.check_recorded:
             if args.package or args.output:

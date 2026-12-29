@@ -204,3 +204,32 @@ class ContactReplay(unittest.TestCase):
     def test_invalid_release_frame(self):
         self.row["frames"][12][1] = float("nan")
         self.reject("Invalid contact")
+
+
+class ContactSweep(unittest.TestCase):
+    def setUp(self):
+        source = grade["SAVED"] / "contact" / "sweep" / "baseline" / "iPad-A16.json"
+        self.rows = json.loads(source.read_text())["records"]
+
+    def test_short_and_long_share_the_clock_but_not_travel(self):
+        # Both 76 and 128 pt pulls last 200 ms, including the initial hold.
+        for index, other in ((8, 10), (11, 9)):
+            with self.assertRaisesRegex(ValueError, "travel or lift"):
+                grade["contact_trace"](self.rows[index], other, 0, True, grade["SWEEP"])
+
+    def test_reverse_order_preserves_each_pair(self):
+        for index, row in enumerate(self.rows):
+            opposite = len(self.rows) - 2 - index + 2 * (index % 2)
+            grade["contact_trace"](row, opposite, 0, True, grade["SWEEP"])
+
+    def test_visible_but_inert_tray(self):
+        self.rows[0]["end"][2] = True
+        with self.assertRaisesRegex(ValueError, "action"):
+            grade["contact_trace"](self.rows[0], 0, 0, True, grade["SWEEP"])
+
+    def test_reject_recorded_gap_even_after_correct_landing(self):
+        source = grade["SAVED"] / "contact" / "sweep" / "rejected" / "iPhone-17.json"
+        skipped = json.loads(source.read_text())["records"][10]
+        self.assertTrue(skipped["end"][0])
+        with self.assertRaisesRegex(ValueError, "Missing contact or release frames"):
+            grade["contact_trace"](skipped, 10, 0, True, grade["SWEEP"])

@@ -5,19 +5,23 @@ import {readFile} from "node:fs/promises";
 import {basename,join} from "node:path";
 import {chromium,firefox,webkit} from "playwright";
 
+const sweep = process.argv.includes("--sweep");
 const folder = process.argv[2], baseline = process.argv.includes("--baseline");
 assert(folder,"Pass a versioned Web module directory");
 const study = new URL("../../evidence/verification/swipe-motion/contact/",import.meta.url);
-const read = async path=>JSON.parse(await readFile(new URL(path,study),"utf8"));
+const half = sweep ? [[100,900],[80,600],[100,1600],[120,1100],[76,1250],[128,2000]]
+  : [[100,500],[100,900],[100,1600]];
+const pulls = [...half,...half.toReversed()];
+const read = async path=>JSON.parse(await readFile(new URL((sweep ? "sweep/" : "")+path,study),"utf8"));
 const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
   const wk = await read("baseline/"+model+".json"), native = await read("swiftui/"+model+".json");
   assert.equal(wk.model,model);
   assert.equal(native.model,model);
   assert.equal(wk.runtime,native.runtime);
-  assert.equal(wk.records.length,12);
-  assert.equal(native.samples.length,12);
+  assert.equal(wk.records.length,2*pulls.length);
+  assert.equal(native.samples.length,wk.records.length);
   const origin = model==="iPhone-17" ? 16 : 20;
-  return {model,trials:wk.records.map(({trusted,events},index)=>{
+  return {model,width:sweep ? (model==="iPhone-17" ? 402 : 820) : 360,trials:wk.records.map(({trusted,events},index)=>{
     assert(trusted && events.length>=3);
     const gesture = native.samples[index], lift = gesture.events.at(-1)[1];
     const frames = gesture.frames.map(([ms,x])=>[ms-lift,x-origin]);
@@ -26,19 +30,22 @@ const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
     const [t,x] = frames[i-1], [u,y] = frames[i];
     const launch = x-t*(y-x)/(u-t);
     const opening = index%2===0;
-    assert(Math.abs(events.at(-1)[2]-events[0][2]-(opening ? -100 : 100))<1);
+    const [length,speed] = pulls[Math.floor(index/2)];
+    assert(Math.abs(events.at(-1)[2]-events[0][2]-(opening ? -length : length))<1);
     assert(events.every(([ms,at,x],j)=>[ms,at,x].every(Number.isFinite) && (!j || events[j-1][1]<=at)));
     return {events,opening,launch,before:frames.slice(0,i).map(f=>f[1]),
       frames:frames.filter(([ms])=>ms>0 && ms<=600),
-      speed:[500,900,1600,1600,900,500][Math.floor(index/2)]};
+      speed};
   })};
 }));
 
-async function replay({trials,dir,hz}) {
+async function replay({trials,dir,hz,width}) {
   const {mountSwipeActions} = await import("/swipe.mjs");
   document.body.dir = dir;
-  document.body.innerHTML = '<div class="gl-swipe" style="width:360px"><button style="width:100%;height:82px">Message</button></div>';
+  document.body.innerHTML = '<div class="gl-swipe"><button style="width:100%;height:82px">Message</button></div>';
   const root = document.querySelector(".gl-swipe"), button = root.firstChild;
+  root.style.width = width+"px";
+  if (root.clientWidth!==width) throw Error("Unexpected swipe row width");
   const box = root.getBoundingClientRect(), mirror = dir==="rtl" ? -1 : 1;
   const x = ()=>mirror*(button.getBoundingClientRect().left-box.left);
   const round = n=>+n.toFixed(3);
@@ -105,7 +112,7 @@ async function replay({trials,dir,hz}) {
   }
 }
 
-const reference = baseline ? [] : (await readFile(new URL("replay/before.jsonl",study),"utf8"))
+const reference = baseline ? [] : (await readFile(new URL(sweep ? "sweep/before.jsonl" : "replay/before.jsonl",study),"utf8"))
   .trim().split("\n").map(line=>JSON.parse(line));
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
@@ -119,16 +126,20 @@ for (const engine of [chromium,firefox,webkit]) {
         route.fulfill({path:join(folder,path)});
     });
     await page.goto("http://localhost/");
-    for (const {model,trials} of devices) for (const dir of ["ltr","rtl"]) for (const hz of [60,120]) {
-      const rows = await page.evaluate(replay,{trials,dir,hz});
+    for (const {model,width,trials} of devices) for (const dir of ["ltr","rtl"]) for (const hz of [60,120]) {
+      const rows = await page.evaluate(replay,{trials,dir,hz,width});
       for (const row of rows) {
         const result = {module:basename(folder),engine:engine.name(),version:browser.version(),model,dir,hz,...row};
+        if (sweep) {
+          result.width = width;
+          result.travel = pulls[Math.floor(row.index/2)][0];
+        }
         observed.push(row);
         console.log(JSON.stringify(result));
         if (!baseline) assert(row.backward<=.5,JSON.stringify(result));
       }
     }
-    assert.equal(observed.length,96);
+    assert.equal(observed.length,16*pulls.length);
     if (!baseline) {
       const previous = reference.filter(row=>row.engine===engine.name());
       assert.equal(previous.length,observed.length);

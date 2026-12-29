@@ -109,6 +109,7 @@ on:
       - 'site/scripts/test-swipe-late-lift.mjs'
       - 'site/scripts/test-swipe-late-move.mjs'
       - 'site/scripts/test-swipe-contact.mjs'
+      - 'site/scripts/test-swipe-interrupt.mjs'
       - 'site/scripts/test-swipe-focus.mjs'
       - 'site/scripts/test-swipe-speed.mjs'
       - 'site/scripts/test-swipe-full.mjs'
@@ -714,6 +715,7 @@ jobs:
           /usr/bin/python3 scripts/check-swipe-motion --full --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --paired-full --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --contact --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --contact-sweep --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
@@ -848,6 +850,9 @@ jobs:
           node site/scripts/test-swipe-late-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-lift.jsonl"
           node site/scripts/test-swipe-late-move.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-move.jsonl"
           node site/scripts/test-swipe-contact.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-contact.jsonl"
+          node site/scripts/test-swipe-contact.mjs "${modules[0]}" --sweep > "$RUNNER_TEMP/swipe-sweep.jsonl"
+          node site/scripts/test-swipe-interrupt.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-interrupt.jsonl"
+          node evidence/verification/swipe-motion/interrupt/routed.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-interrupt-touch.jsonl"
           node site/scripts/test-swipe-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-focus.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-full.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"

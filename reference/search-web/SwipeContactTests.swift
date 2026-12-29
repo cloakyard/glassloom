@@ -16,8 +16,15 @@ final class SwipeContactTests: XCTestCase {
         let origin = app.coordinate(withNormalizedOffset: .zero)
         let y = row.frame.midY
         // Stay on the moving face even when the trailing tray is open.
-        for speed: CGFloat in [500, 900, 1600, 1600, 900, 500] {
-            for dx: CGFloat in [-100, 100] {
+        #if SWIPE_SWEEP
+        let pulls: [(CGFloat, CGFloat)] = [
+            (100, 900), (80, 600), (100, 1600), (120, 1100), (76, 1250), (128, 2000)
+        ]
+        #else
+        let pulls: [(CGFloat, CGFloat)] = [(100, 500), (100, 900), (100, 1600)]
+        #endif
+        for (length, speed) in pulls + pulls.reversed() {
+            for dx in [-length, length] {
                 let start = origin.withOffset(CGVector(dx: dx < 0 ? 195 : 95, dy: y))
                 start.press(forDuration: 0.12, thenDragTo: start.withOffset(CGVector(dx: dx, dy: 0)),
                             withVelocity: XCUIGestureVelocity(rawValue: speed), thenHoldForDuration: 0)
