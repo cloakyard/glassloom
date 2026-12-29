@@ -30,6 +30,11 @@ class PresentationTrace(unittest.TestCase):
         self.assertNotIn("queue_to_screen_ms", missed)
         self.assertEqual(missed["attempts"], [self.rows[72]])
         self.assertEqual(report(self.trace, 73)["steps"], [missed])
+        clocks = missed["first_attempt"]
+        self.assertAlmostEqual(clocks["next_enqueue_after_completion_ms"], 5.321, places=3)
+        self.assertAlmostEqual(clocks["receipt_after_next_enqueue_ms"], 19.539, places=3)
+        self.assertAlmostEqual(clocks["receipt_after_next_gpu_ms"], 13.320, places=3)
+        self.assertNotIn("first_attempt", report(self.trace, 144)["steps"][0])
         self.assertEqual(len(slow), 5)
         self.assertEqual(slow, sorted(slow, key=lambda f: -f["queue_to_screen_ms"]))
 
@@ -48,6 +53,8 @@ class PresentationTrace(unittest.TestCase):
         self.assertEqual(frame["queue_to_screen_ms"], retry["presented"]-frame["enqueued"])
         self.assertEqual(result["measured"]["recovered"], [73])
         self.assertEqual(result["measured"]["missing"], [144])
+        self.assertNotIn("receipt_after_next_gpu_ms", result["steps"][-2]["first_attempt"])
+        self.assertAlmostEqual(frame["first_attempt"]["receipt_after_next_gpu_ms"], 13.320, places=3)
         self.assertEqual(result["steps"][-1]["state"], "unsubmitted")
 
     def test_intervening_presentations_count_a_repeat_across_gpu_end(self):
@@ -110,6 +117,7 @@ class PresentationTrace(unittest.TestCase):
         self.assertEqual(result["measured"]["shown"], 120)
         self.assertNotIn("gpu_callback_lag", result["measured"]["p95_ms"])
         self.assertNotIn("presentation_callback_lag_ms", result["steps"][0])
+        self.assertNotIn("first_attempt", report(json.loads(path.read_text()), 73)["steps"][0])
 
     def test_invalid_step_cannot_index_from_end(self):
         for step in (0, -1, 144.5, 145, True):

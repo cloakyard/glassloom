@@ -105,6 +105,18 @@ def inspect(trace):
                                                     prior[-1] if prior else None),
                      skipped=sum(r["presented"] == 0 for r in attempts))
         frames.append(frame)
+        # A zero presentation timestamp still has a receipt. Compare the
+        # first attempt, including a skip, against the next input's clocks.
+        # Positive leads mean the completion arrived before the next enqueue
+        # or the next GPU draw finished before this receipt, respectively.
+        if pause is not None and attempts and i+1 in queued:
+            draw = attempts[0]
+            frame["first_attempt"] = dict(
+                next_enqueue_after_completion_ms=queued[i+1]-draw["completed_callback"],
+                receipt_after_next_enqueue_ms=draw["presented_callback"]-queued[i+1])
+            if submissions[i+1]:
+                frame["first_attempt"]["receipt_after_next_gpu_ms"] = (
+                    draw["presented_callback"]-submissions[i+1][0]["gpu_end"])
         visible = min((r for r in attempts if r["presented"]), key=lambda r: r["presented"], default=None)
         if visible is None:
             frame["state"] = "skipped" if attempts else "unsubmitted"
