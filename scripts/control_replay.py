@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def capture(out, example, inputs, *, scene=None, launch=None, observe=None):
+def capture(out, example, inputs, *, scene=None, extra=(), launch=None, observe=None):
     native = ROOT / "reference/interaction"
     inspector = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))
     cache = inspector["CACHE"]
@@ -20,6 +20,12 @@ def capture(out, example, inputs, *, scene=None, launch=None, observe=None):
     name = example + "_replay"
     folder = "crates/glassloom/examples/"
     scene_path = folder + (scene or example) + "/scene.rs"
+    # A scene can include sibling Rust modules or embedded fixtures. Only
+    # copy named examples and normalize shared files like ../quill/note.txt.
+    sources = {}
+    for filename in extra:
+        path = ((ROOT / scene_path).parent / filename).resolve()
+        sources[folder + path.relative_to(ROOT / folder).as_posix()] = path
     with tempfile.TemporaryDirectory() as tmp:
         with (cache / "lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -27,6 +33,7 @@ def capture(out, example, inputs, *, scene=None, launch=None, observe=None):
                 folder + name + ".rs": native / (example.title() + "Replay.rs"),
                 folder + "control_replay.rs": native / "ControlReplay.rs",
                 scene_path: ROOT / scene_path,
+                **sources,
             })
             for source in ("EdgeAppearance.m", "ControlPeers.m"):
                 files["crates/glassloom/src/button_access.m"] += b"\n" + (native / source).read_bytes()
