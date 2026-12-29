@@ -1,6 +1,6 @@
 # Share review on iPhone, iPad and Web
 
-SwiftUI chose the **icon** when the same item supplied both an image and an icon. Both occupied a square 64 pt on each side. The Web preview previously used the image first, with a 68 px image and a 40 px icon. It now uses a single 64 px slot and falls back from a failed icon to the image, then to the appropriate text or URL symbol. The [Postcard example](../../../site/src/pages/showcase/postcard.astro) supplies both assets in Icon mode.
+SwiftUI chose the **icon** when the same item supplied both an image and an icon. Both occupied a square 64 pt on each side. The Web preview previously used the image first, with a 68 px image and a 40 px icon. It now uses a single 64 px slot and falls back from a failed icon to the image, then to the appropriate text or URL symbol. The dark reference showed white plates 64 pt across for text and 58 pt across for a URL. The [Postcard example](../../../site/src/pages/showcase/postcard.astro) supplies both assets in Icon mode.
 
 ## System reference
 
@@ -17,7 +17,7 @@ In the first light iPhone run the URL header settled at a grayscale span of 125.
 
 ## Browser replay
 
-On macOS 27.3.1, [24 profiles](web.jsonl) ran the same five cases in Chromium, Firefox and WebKit using the reference screen dimensions and scale. Standard motion used emulated taps and Escape. Reduced motion used Return. The [browser test](../../../site/scripts/test-share-preview.mjs) checks visible artwork pixels, type, dimensions, gap, header text, button targets, motion preference, accessible name, initial and restored focus, dismissal, the exact approved payload and the outcome. The Web review keeps the complete selectable text or URL visible alongside any title. It does not copy the system destination list.
+On macOS 27.3.1, [24 profiles](web.jsonl) ran the same five cases in Chromium, Firefox and WebKit using the reference screen dimensions and scale. Standard motion used emulated taps and Escape. Reduced motion used Return. The browser and native checks both measure the white fallback plates from dark screenshots. The [browser test](../../../site/scripts/test-share-preview.mjs) checks visible artwork pixels, type, dimensions, gap, header text, button targets, motion preference, accessible name, initial and restored focus, dismissal, the exact approved payload and the outcome. The Web review keeps the complete selectable text or URL visible alongside any title. It does not copy the system destination list.
 
 All 120 comparisons and 168 additional checks passed. Additional cases cover failed artwork decoding, unsupported adapters, a declined capability check, failed sharing followed by retry and a right-to-left multiline draft at 200% text size. Disabled actions remain visible. The review releases its text and artwork on dismissal. The [separate Postcard replay](../../web/postcard.json) covers 29 steps in each engine and theme, including keyboard navigation, outside dismissal and touch return.
 

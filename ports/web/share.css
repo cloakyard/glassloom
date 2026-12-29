@@ -4,8 +4,12 @@
 .gl-share-preview div > div { white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
 .gl-share-preview [data-kind] {
   flex: none; display: grid; place-items: center; width: 64px; height: 64px;
-  background: light-dark(#fff,#373739); color: light-dark(#67676b,#c7c7cc);
+  background: #fff; color: #83848a;
   border-radius: 16px; corner-shape: squircle; object-fit: cover; box-shadow: 0 3px 14px #0001;
+}
+/* The system compass plate is inset 3 pt inside the same 64 pt slot. */
+.gl-share-preview [data-kind="url"] {
+  border: 3px solid transparent; box-sizing: border-box; background-clip: padding-box;
 }
 .gl-share-preview svg {
   width: 32px; height: 32px; fill: none; stroke: currentColor;

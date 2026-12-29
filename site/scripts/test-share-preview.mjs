@@ -114,6 +114,19 @@ async function replay(page,profile,motion) {
     const [r,g,b] = await sharp(png).resize(1,1).removeAlpha().raw().toBuffer();
     assert.equal(kind==="icon" ? r-b>110 : b-r>110,true,scenario+" artwork");
   }
+  if (["url","text"].includes(scenario) && await page.evaluate(()=>matchMedia("(prefers-color-scheme: dark)").matches)) {
+    const png = await dialog.locator("[data-kind]").screenshot();
+    // Measure the visible plate independently of its outer layout slot.
+    const {data,info} = await sharp(png).removeAlpha().greyscale().raw().toBuffer({resolveWithObject:true});
+    let first = info.width, last = 0;
+    for (let i=0; i<data.length; ++i) if (data[i]>210) {
+      const x = i % info.width;
+      first = Math.min(x,first);
+      last = Math.max(x,last);
+    }
+    const edge = 64*(last-first+1)/info.width;
+    assert(Math.abs(edge-(kind==="url" ? 58 : 64))<=1,scenario+" white plate "+edge);
+  }
   const choose = ["icon","denied","retry"].includes(scenario);
   const copy = scenario==="rtl" || scenario==="url";
   const calls = choose ? [["share",data]] : copy ? [["copy",data.text ?? data.url]] : [];
