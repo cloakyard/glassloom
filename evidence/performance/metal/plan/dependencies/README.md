@@ -32,7 +32,7 @@ Apple M2 Max, macOS 27.3.1 (26C91), Rust 1.101.0, December 29, 2026. Input was s
 | 24 overlapping, 1 px spacing | 1421.2 → 1218.7 | 1402.5 → 1230.1 | 14.0%, 14.0% |
 | 24 mixed profiles | 1453.5 → 1576.6 | 1493.6 → 1555.8 | -8.1%, -2.8% |
 
-**Dragging one control in a larger group gave the clearest gain.** Both trials took about 21% less planning time at 24 lenses and 27% less at 32. Moving an entire row of three or eight cost about 1% more. Dense packing gave inconsistent results. The mixed profile case took 8.1% and 2.8% more time. It combines transposed buttons, shadows, different frost levels and ordinary glass. Broad reads mean more pairs still need detailed checks. Investigating this workload is a follow-up.
+**Dragging one control in a larger group gave the clearest gain.** Both trials took about 21% less planning time at 24 lenses and 27% less at 32. Moving an entire row of three or eight cost about 1% more. Dense packing gave inconsistent results. The mixed profile case took 8.1% and 2.8% more time. It combines transposed buttons, shadows, different frost levels and ordinary glass. Broad reads mean more pairs still need detailed checks. The [follow-up study](prefix/README.md) rechecks this workload after changing how the planner traverses dependencies.
 
 This measures CPU planning in isolation. It does not measure draw time, presentation latency, physical input, Windows performance or parity with SwiftUI. The Windows D3D11 renderer shares the fresh planning path.
 

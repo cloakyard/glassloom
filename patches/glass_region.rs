@@ -404,19 +404,7 @@ fn dependencies<const FILTER: bool>(inputs: &[Resolved]) -> ([u32; WINDOW], bool
         ];
         envelope[i] = rect;
 
-        // In a stack, if the preceding lens waits for every earlier lens
-        // and we must wait for its write, all those edges are transitive.
-        // No earlier lens can still be pending after that write.
-        if FILTER
-            && i != 0
-            && blocked[i - 1] == ((1_u32 << (i - 1)) - 1)
-            && intersects(next.write, inputs[i - 1].footprint.write)
-        {
-            can_merge = false;
-            blocked[i] = (1_u32 << i) - 1;
-            continue;
-        }
-        for (j, prev) in inputs[..i].iter().enumerate() {
+        for (j, prev) in inputs[..i].iter().enumerate().rev() {
             if FILTER && !intersects(rect, envelope[j]) {
                 continue;
             }
@@ -425,6 +413,14 @@ fn dependencies<const FILTER: bool>(inputs: &[Resolved]) -> ([u32; WINDOW], bool
             can_merge &= !barrier;
             if barrier || intersects(prev.read, next.write) {
                 blocked[i] |= 1 << j;
+                // Scanning backwards, j can already be waiting for the
+                // entire remaining prefix. Its dependencies then also
+                // precede i. Keep scanning while a read of an earlier
+                // write could still rule out merging the finished strips.
+                if FILTER && !can_merge && blocked[j] == (1 << j) - 1 {
+                    blocked[i] |= blocked[j];
+                    break;
+                }
             }
         }
     }
@@ -468,11 +464,16 @@ fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<I
             mask: 1 << first,
             mip_levels: inputs[first].footprint.mip_levels,
         };
-        for (i, input) in inputs.iter().enumerate().skip(first + 1) {
-            if pending & (1 << i) == 0 || blocked[i] & pending != 0 {
+        // Visit only the remaining candidates in paint order. Keep pending
+        // intact until the pass is complete, including its first draw.
+        let mut later = pending & (pending - 1);
+        while later != 0 {
+            let i = later.trailing_zeros() as usize;
+            later &= later - 1;
+            if blocked[i] & pending != 0 {
                 continue;
             }
-            let input = input.footprint;
+            let input = inputs[i].footprint;
             let combined = union(pass.copy, input.copy);
             if area(combined) <= area(pass.copy) + area(input.copy) {
                 pass.copy = combined;
@@ -563,6 +564,34 @@ mod tests {
             contrast: false,
             shadow: false,
         }
+    }
+
+    #[test]
+    fn backward_scan_keeps_early_merge_barriers_and_skips_only_forced_draws() {
+        fn rect(x: f32) -> [f32; 4] {
+            [x, 0., x + 1., 1.]
+        }
+        let mut inputs = [Resolved::default(); 5];
+        for (i, input) in inputs.iter_mut().enumerate() {
+            input.footprint.write = rect(i as f32);
+            input.footprint.read = rect(i as f32);
+        }
+        // Earlier reads of later writes block reordering but still allow
+        // sharing one snapshot. Lens 2 first encounters lens 1's read.
+        inputs[0].footprint.read = rect(1.);
+        inputs[1].footprint.read = rect(2.);
+        let (blocked, merge) = dependencies::<true>(&inputs);
+        assert!(merge);
+        assert_eq!(&blocked[..3], &[0, 1, 2]);
+
+        // The same pair must not hide a read of lens 0's earlier write.
+        inputs[2].footprint.read = rect(0.);
+        // Lens 4 depends on 2 and therefore 0 and 1, but not on 3.
+        inputs[4].footprint.read = rect(2.);
+        let (blocked, merge) = dependencies::<true>(&inputs);
+        assert!(!merge);
+        assert_eq!(&blocked[..5], &[0, 1, 3, 0, 7]);
+        assert_eq!(dependencies::<false>(&inputs).0[4], 4);
     }
 
     #[test]
