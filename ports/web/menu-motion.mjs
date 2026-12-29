@@ -39,7 +39,7 @@ export function menuTiming(options = {}) {
   return sampleTiming(options,0);
 }
 
-export function sampleTiming({duration = period, bounce = .16} = {}, ramp) {
+export function sampleTiming({duration = period, bounce = .16} = {}, ramp, velocity = 0) {
   const spring = createSpring({duration,bounce});
   const span = duration * 1.25 + ramp/2;
   const stops = Array.from({length:41},(_,i) => {
@@ -47,7 +47,7 @@ export function sampleTiming({duration = period, bounce = .16} = {}, ramp) {
     // a linear speed ramp so progress and velocity meet continuously.
     const t = i*span/40;
     const elapsed = t<ramp ? t*t/(2*ramp) : t-ramp/2;
-    return i === 40 ? 1 : +spring.sample(0,1,0,elapsed).value.toFixed(4);
+    return i === 40 ? 1 : +spring.sample(0,1,velocity,elapsed).value.toFixed(4);
   });
   return {duration:span,easing:"linear("+stops.join(",")+")"};
 }

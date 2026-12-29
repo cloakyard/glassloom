@@ -8,7 +8,7 @@ A vertical turn cancels paging even if the final point is horizontal. The [repla
 
 ## Results
 
-The [baseline](before.json) used Web module `glassloom-6aea22b6140638f7` and the [revision](after.json) used `glassloom-b94cf752001dc877`.
+The [baseline](before.json) used Web module `glassloom-6aea22b6140638f7` and the [revision](after.json) used `glassloom-2e454ccb88680dbd`.
 
 | Check | Baseline | Revision |
 | --- | ---: | ---: |

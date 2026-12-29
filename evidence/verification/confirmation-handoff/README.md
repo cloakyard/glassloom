@@ -6,7 +6,7 @@ The controller keeps Confirm out of native autofocus during opening. That also a
 
 ## Results
 
-The [Playwright replay](../../../site/scripts/test-confirmation-handoff.mjs) compares the previous extracted Web package `glassloom-6aea22b6140638f7` with `glassloom-b94cf752001dc877`. Each scenario ran in regular DOM and open and closed shadow roots with normal and reduced motion. The cases include a native form containing the launcher and a separate `method="dialog"` form associated with the two actions.
+The [Playwright replay](../../../site/scripts/test-confirmation-handoff.mjs) compares the previous extracted Web package `glassloom-6aea22b6140638f7` with `glassloom-2e454ccb88680dbd`. Each scenario ran in regular DOM and open and closed shadow roots with normal and reduced motion. The cases include a native form containing the launcher and a separate `method="dialog"` form associated with the two actions.
 
 | Expected behavior | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
