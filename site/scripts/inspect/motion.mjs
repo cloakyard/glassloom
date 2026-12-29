@@ -2,11 +2,13 @@
 // normal drag, a delayed sample or an unexpected snap on re-grip.
 export function validateMotion(targets,motion) {
   if (!motion || typeof motion!=="object" || Array.isArray(motion) ||
-      Object.keys(motion).some(k=>!["hz","stepPx","relativeTo"].includes(k)) ||
+      Object.keys(motion).some(k=>!["hz","stepPx","relativeTo","direction","reversePx"].includes(k)) ||
       !Number.isInteger(motion.hz) || motion.hz<30 || motion.hz>240 ||
       !Number.isFinite(motion.stepPx) || motion.stepPx<0 ||
+      (motion.direction!==undefined && !["left","right","up","down"].includes(motion.direction)) ||
+      (motion.reversePx!==undefined && (!motion.direction || !Number.isFinite(motion.reversePx) || motion.reversePx<0)) ||
       (motion.relativeTo!==undefined && (targets.length<2 || !targets.includes(motion.relativeTo))))
-    throw new TypeError("Provide a callback rate, a step limit and optionally a traced reference box");
+    throw new TypeError("Provide a callback rate and a step limit. A reverse limit requires left, right, up or down");
 }
 
 const round = value=>Math.round(value*1000)/1000;
@@ -29,13 +31,46 @@ function step(a,b) {
     Math.max(Math.abs(x),Math.abs(x+w)),Math.max(Math.abs(y),Math.abs(y+h))))};
 }
 
+// Project the center onto the requested physical direction. A widening
+// lens can move its leading edge backwards while the center keeps going.
+function reverseTracker(track,direction,limit) {
+  const axis = direction==="left" || direction==="right" ? 0 : 1;
+  const sign = direction==="left" || direction==="up" ? -1 : 1;
+  const position = box=>sign*(box[axis]+box[axis+2]/2);
+  const reverse = track.reverse = {count:0,totalPx:0,first:null,max:null,excursion:null};
+  let peak, fromRow, lastRow;
+  return (a,b,sample,delayed)=>{
+    const start = position(a), end = position(b);
+    const reversePx = round(start-end);
+    if (reversePx>limit) {
+      reverse.count++;
+      reverse.totalPx = round(reverse.totalPx+reversePx);
+      reverse.first ??= {...sample,delayed,reversePx};
+      if (!reverse.max || reversePx>reverse.max.reversePx)
+        reverse.max = {...sample,delayed,reversePx};
+    }
+    // Slow drift can be significant even when each individual step is
+    // below the limit. A missing box breaks the run of observed centers.
+    if (lastRow!==sample.row-1 || start>=peak) {
+      peak = start;
+      fromRow = sample.row-1;
+    }
+    lastRow = sample.row;
+    const distance = round(peak-end);
+    if (distance>limit && (!reverse.excursion || distance>reverse.excursion.reversePx))
+      reverse.excursion = {fromRow,row:sample.row,reversePx:distance};
+  };
+}
+
 // Analyze on the host, after recording. Bound the diagnostics even for
 // a busy control while retaining exact indices into the full trajectory.
-export function motionReport({targets,rows,truncated},motion,events,eventsTruncated) {
+export function motionReport({targets,rows,truncated=false},motion,events,eventsTruncated) {
   const ref = targets.indexOf(motion.relativeTo);
   const gaps = {intervals:0,delayed:0,first:null,max:null};
   const tracks = targets.map((target,i)=>i===ref ? null :
     {target,steps:0,overLimit:0,first:null,max:null});
+  const reversePx = motion.reversePx ?? .5;
+  const reverse = motion.direction && tracks.map(track=>track && reverseTracker(track,motion.direction,reversePx));
   const box = (row,i)=>{
     const bounds = row.bounds[i];
     if (!bounds || (!bounds[2] && !bounds[3])) return null;
@@ -62,6 +97,7 @@ export function motionReport({targets,rows,truncated},motion,events,eventsTrunca
       const a = box(before,i), b = box(after,i);
       if (!a || !b) continue;
       const change = step(a,b);
+      if (reverse) reverse[i](a,b,sample,delayed);
       track.steps++;
       if (!track.max || change.stepPx>track.max.stepPx) track.max = {...sample,delayed,...change};
       if (change.stepPx>motion.stepPx) {
@@ -70,5 +106,5 @@ export function motionReport({targets,rows,truncated},motion,events,eventsTrunca
       }
     }
   }
-  return {...motion,gaps,targets:tracks.filter(Boolean),events,eventsTruncated};
+  return {...motion,...(reverse && {reversePx}),gaps,targets:tracks.filter(Boolean),events,eventsTruncated};
 }

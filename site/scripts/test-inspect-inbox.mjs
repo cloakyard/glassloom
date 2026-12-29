@@ -129,9 +129,13 @@ async function checkTouch(send) {
   assert.equal(node(held,"iris.tray").rect.width,75);
   assert(node(held,"iris.tray").inert);
   const cancelled = await send("touchCancel",{trace:{targets:["iris","iris.tray"],ms:140,
-    motion:{hz:120,stepPx:0}}});
+    motion:{hz:120,stepPx:0,direction:"left",reversePx:1}}});
   assert(cancelled.trace.motion.events.some(e=>e.type==="pointercancel" && e.primary));
   assert.equal(cancelled.trace.motion.targets[0].max.stepPx,75);
+  const {reverse} = cancelled.trace.motion.targets[0];
+  assert.equal(reverse.count,1);
+  assert.equal(reverse.max.reversePx,75,"an intentional cancellation returns the full pull");
+  assert.equal(reverse.max.row,cancelled.trace.motion.targets[0].max.row);
   assert.equal(cancelled.touch.pointerEnd,"pointercancel");
   assert.equal(cancelled.touch.touchEnd,"touchcancel");
   assert(cancelled.trace.touchStartMs<0);

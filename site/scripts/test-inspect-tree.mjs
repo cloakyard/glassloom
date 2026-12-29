@@ -516,6 +516,8 @@ test("motion locates the first jump on a real re-grip inside a moving and scalin
   assert.equal(play.first.row,events[2].nextRow);
   assert.deepEqual(play.first.delta,[12,0,8,0]);
   assert.equal(play.max.stepPx,20);
+  assert(!("reverse" in play));
+  assert(!("reversePx" in trace.motion));
   assert.equal(play.steps,trace.rows.length-1);
   assert.equal(gaps.intervals,trace.frames-1);
   assert(gaps.delayed>=1 && gaps.max.gapMs>=60);
@@ -546,6 +548,52 @@ test("motion never joins across missing boxes or grades endpoint waits as callba
   assert.deepEqual(capped.gaps,gaps);
   rows[3].bounds[1] = [0,0,0,0];
   assert.deepEqual(inspect(true),capped,"a display:none box has no observed trajectory");
+});
+
+test("direction separates a backwards center step from edge growth and callback delays",()=>{
+  const rows = [
+    [0,0,0,10],[16,10,10,10],[48,8,9.5,10],[64,5,9,10],[80,2,9.5,16],[96,10,14,16]
+  ].map(([ms,x,y,w])=>({ms,bounds:[[x,y,w,10]]}));
+  const inspect = (direction,reversePx)=>motionReport({rows,targets:["face"]},
+    {hz:60,stepPx:16,direction,reversePx},[],false);
+  const right = inspect("right");
+  assert.equal(right.reversePx,.5);
+  const [face] = right.targets;
+  assert.equal(face.overLimit,0);
+  assert.deepEqual(face.reverse,{
+    count:2,totalPx:5,
+    first:{row:2,ms:48,gapMs:32,delayed:true,reversePx:2},
+    max:{row:3,ms:64,gapMs:16,delayed:false,reversePx:3},
+    excursion:{fromRow:1,row:3,reversePx:5},
+  });
+  const left = inspect("left").targets[0].reverse;
+  assert.equal(left.count,2);
+  assert.equal(left.totalPx,18);
+  assert.equal(left.max.delayed,null);
+  assert.equal(left.max.reversePx,10);
+  const down = inspect("down").targets[0].reverse;
+  assert.deepEqual(down,{count:0,totalPx:0,first:null,max:null,
+    excursion:{fromRow:1,row:3,reversePx:1}},"two small steps form a measurable retreat");
+  assert.equal(inspect("down",0).targets[0].reverse.count,2);
+  assert.equal(inspect("down",1).targets[0].reverse.excursion,null);
+  assert.equal(inspect("up").targets[0].reverse.totalPx,14.5);
+});
+
+test("reverse travel follows the local scale and never bridges gaps or a capped tail",()=>{
+  const frame = [0,0,100,100], zoom = [30,40,200,150], empty = [0,0,0,0];
+  const rows = [
+    [frame,[50,10,10,10]], [zoom,[130,55,20,15]], [zoom,[132,55,20,15]],
+    [zoom,null], [frame,[60,10,10,10]], [empty,[60,10,10,10]], [frame,[70,10,10,10]],
+    [frame,empty], [frame,[80,10,10,10]], [frame,[100,10,10,10]],
+  ].map(([ref,box],i)=>({ms:16*i,bounds:[ref,box]}));
+  const inspect = truncated=>motionReport({rows,targets:["panel","face"],truncated},
+    {hz:60,stepPx:4,direction:"left",relativeTo:"panel"},[],false).targets;
+  const [face] = inspect(true);
+  assert.equal(face.steps,2);
+  assert.equal(face.reverse.count,1);
+  assert.equal(face.reverse.max.reversePx,1);
+  assert.deepEqual(face.reverse.excursion,{fromRow:1,row:2,reversePx:1});
+  assert.deepEqual(inspect(false)[0].reverse.excursion,{fromRow:8,row:9,reversePx:20});
 });
 
 test("report nested glass and uneven corners without reading content or flagging flat children",async t=>{

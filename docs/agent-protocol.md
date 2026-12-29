@@ -214,7 +214,7 @@ Add `motion` to a trace to locate large steps and long gaps. This example tracks
 ```sh
 mkdir -p target/inspect
 node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x520 --capture never > target/inspect/swipe.jsonl <<'JSON'
-{"id":1,"op":"touchStroke","target":"iris","x":195,"y":354,"path":[{"ms":30,"x":183,"y":354},{"ms":60,"x":135,"y":354},{"ms":90,"x":95,"y":354}],"endMs":110,"trace":{"targets":["iris","iris.row"],"ms":600,"motion":{"hz":60,"stepPx":16,"relativeTo":"iris.row"}}}
+{"id":1,"op":"touchStroke","target":"iris","x":195,"y":354,"path":[{"ms":30,"x":183,"y":354},{"ms":60,"x":135,"y":354},{"ms":90,"x":95,"y":354}],"endMs":110,"trace":{"targets":["iris","iris.row"],"ms":600,"motion":{"hz":60,"stepPx":16,"relativeTo":"iris.row","direction":"left","reversePx":0.5}}}
 {"id":2,"op":"quit"}
 JSON
 ```
@@ -226,6 +226,17 @@ JSON
 Use an integer `hz` from 30 to 240 and a nonnegative `stepPx`. Omit `relativeTo` for viewport motion. Otherwise include the reference in `targets` and use a stable container. Its initial size sets the scale for the other boxes. This removes shared translation and positive axis-aligned scaling. Layout resizing, rotation and perspective need separate checks. The original viewport bounds stay in `trace.rows`. In Playwright, pass the same motion options as the fifth argument to `traceBounds`.
 
 The [Inbox replay](../evidence/verification/inspection-motion/README.md) shows why it helps to record the first swipe separately. The same motion could cross a long callback gap on first use and stay below the step limit on both retries.
+
+### Check for backward travel
+
+When a face should move in one direction, set `direction` to `left`, `right`, `up` or `down` in `trace.motion`. These are physical directions in the viewport or the chosen reference box. The inspector measures each target's center along that axis, so a centered stretch alone produces no reversal. The optional nonnegative `reversePx` tolerance defaults to 0.5 CSS px and requires a direction.
+
+In the example above, read `trace.motion.targets[0].reverse` for the message face.
+
+- `count` and `totalPx` cover backward steps strictly larger than the tolerance. `first` and `max` identify the first and largest such steps, or return `null`. Use the step's `row` and `delayed` alongside the trusted input events.
+- `excursion` reports the largest retreat above tolerance from an earlier peak, with `fromRow`, `row` and `reversePx`. It can reveal slow drift even when every individual step stays below tolerance. It is `null` when no qualifying retreat was observed. Missing geometry breaks the comparison.
+
+An intentional return after cancellation or a spring settling after overshoot can also move backward. Check the requested gesture and the final value before treating a reversal as a defect. In the [startup comparison](../evidence/verification/inspection-motion/startup/README.md), the two WebGL reversals measured 8.395 and 8.883 CSS px. Both were smaller than the 16 px step threshold.
 
 ### Compare motion across backgrounds
 
