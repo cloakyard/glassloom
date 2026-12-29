@@ -2,7 +2,11 @@
 // Each row holds the SwiftUI solid face, primary and secondary ink, then
 // Glassloom's live tint opacity. Blur is in logical pixels (material.rs).
 export const thicknesses = Object.freeze(["ultraThin", "thin", "regular", "thick", "ultraThick"]);
-const blur = [6, 7, 8, 10, 13];
+const blur = [6.5, 7, 8, 11, 13.5];
+// Match GlassMaterialThickness.live_ink. Thin plates need more contrast.
+const darkPrimary = [.92, .90, .90, .90, .90];
+const darkSecondary = [.82, .79, .76, .69, .64];
+const lightSecondary = [.70, .66, .63, .60, .58];
 const lightRows = [
   [222, 67, 95, .77], [228, 69, 101, .81], [234, 71, 107, .85],
   [240, 72, 113, .89], [246, 74, 119, .93],
@@ -60,8 +64,8 @@ export function materialPaint(target, thickness) {
     const [face, primary, secondary] = rows[index];
     const ink = dark ? 255 : 0;
     target.style.setProperty("--gl-material-face", live ? "transparent" : gray(face));
-    target.style.setProperty("--gl-material-primary", live && !contrast ? gray(ink, dark ? .92 : .84) : gray(primary));
+    target.style.setProperty("--gl-material-primary", live && !contrast ? gray(ink, dark ? darkPrimary[index] : .72) : gray(primary));
     target.style.setProperty("--gl-material-secondary",
-      live && !contrast ? gray(ink, .76) : gray(secondary));
+      live && !contrast ? gray(ink, dark ? darkSecondary[index] : lightSecondary[index]) : gray(secondary));
   };
 }

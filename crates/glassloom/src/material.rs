@@ -61,11 +61,34 @@ impl GlassMaterialThickness {
         tones.map(|v| rgb(v as u32 * 0x010101))
     }
 
+    // Translucent ink sits over a wider range of backgrounds on thinner
+    // materials. Keep the two roles distinct even on the lightest dark plate.
+    // Match the Web finish in ports/web/material.mjs.
+    fn live_ink(self, dark: bool) -> GlassMaterialForeground {
+        let index = self as usize;
+        let (ink, primary, secondary) = if dark {
+            (
+                rgb(0xffffff),
+                [0.92, 0.90, 0.90, 0.90, 0.90][index],
+                [0.82, 0.79, 0.76, 0.69, 0.64][index],
+            )
+        } else {
+            (rgb(0), 0.72, [0.70, 0.66, 0.63, 0.60, 0.58][index])
+        };
+        GlassMaterialForeground {
+            primary: Rgba { a: primary, ..ink },
+            secondary: Rgba {
+                a: secondary,
+                ..ink
+            },
+        }
+    }
+
     fn lens(self, dark: bool, radius: Pixels, profile: &GlassCalibration) -> GlassLens {
         // Fit against SwiftUI standard faces. Use one blur footprint in logical
         // pixels on every backend and keep backdrop tint separate from chroma.
         let index = self as usize;
-        let blur = [6., 7., 8., 10., 13.][index] * profile.value(MaterialBlurScale);
+        let blur = [6.5, 7., 8., 11., 13.5][index] * profile.value(MaterialBlurScale);
         let opacity = if dark {
             [0.79, 0.82, 0.85, 0.89, 0.93]
         } else {
@@ -159,14 +182,7 @@ impl GlassMaterialSurface {
         if let Some([_, primary, secondary]) = self.solid(window, dark) {
             GlassMaterialForeground { primary, secondary }
         } else {
-            let primary = rgb(if dark { 0xffffff } else { 0 });
-            GlassMaterialForeground {
-                primary: Rgba {
-                    a: if dark { 0.92 } else { 0.84 },
-                    ..primary
-                },
-                secondary: Rgba { a: 0.76, ..primary },
-            }
+            self.thickness.live_ink(dark)
         }
     }
 
@@ -210,6 +226,32 @@ impl IntoElement for GlassMaterialSurface {
 mod tests {
     use super::*;
     use crate::{Environment, Lens};
+
+    #[test]
+    fn live_thickness_orders_blur_and_separates_ink_from_solid_profiles() {
+        for dark in [false, true] {
+            let mut previous_blur = px(0.);
+            let mut previous_secondary = 1.;
+            for thickness in GlassMaterialThickness::ALL {
+                let blur = thickness
+                    .lens(dark, px(12.), &GlassCalibration::default())
+                    .frost;
+                let ink = thickness.live_ink(dark);
+                assert!(blur > previous_blur);
+                assert!(ink.secondary.a > 0. && ink.secondary.a < previous_secondary);
+                assert!(ink.secondary.a < ink.primary.a && ink.primary.a < 1.);
+                let tone = if dark { 1. } else { 0. };
+                for color in [ink.primary, ink.secondary] {
+                    assert_eq!([color.r, color.g, color.b], [tone; 3]);
+                }
+                for palette in [thickness.solid(dark), thickness.increased(dark)] {
+                    assert!(palette.iter().all(|color| color.a == 1.));
+                }
+                previous_blur = blur;
+                previous_secondary = ink.secondary.a;
+            }
+        }
+    }
 
     #[test]
     fn material_and_liquid_glass_profiles_are_independent_in_both_directions() {
