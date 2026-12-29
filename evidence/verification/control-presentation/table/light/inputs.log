@@ -1,0 +1,31 @@
+columns ["title", "genre", "tracks"]
+members []
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+columns ["title", "genre", "tracks"]
+members []
+table 0 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation initial
+navigation select
+columns ["title", "genre", "tracks"]
+members [2]
+table 2 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation touch
+columns ["title", "genre", "tracks"]
+members [2]
+table 2 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation next
+columns ["title", "genre", "tracks"]
+members [3]
+table 3 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation desktop
+columns ["title", "genre", "tracks"]
+members [3]
+table 3 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation back
+columns ["title", "genre", "tracks"]
+members [2]
+table 2 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+navigation again
+columns ["title", "genre", "tracks"]
+members [2]
+table 2 title false [242.0, 172.0, 109.0] [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]

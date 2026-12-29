@@ -100,9 +100,50 @@ fn snapshot(w: &Window, dir: &Path, step: &str, action: Option<(Action, &str)>, 
 // The short sidebar fits six lines, including both section headings.
 // The table retains its normal size for direct comparison with SwiftUI.
 enum Input {
+    Presentation(glassloom::GlassControlPresentation),
     Initial,
     AX(Action, &'static str),
     Key(&'static str),
+}
+
+/// Change the profile on the existing window while an AX-selected row owns
+/// keyboard focus. Changing input devices alone must never change row size.
+pub fn presentation(dir: PathBuf, dark: bool, table: bool) {
+    use Input::*;
+    use glassloom::GlassControlPresentation::{Desktop, Touch};
+    if table {
+        run(
+            dir,
+            dark,
+            (560., 328.),
+            &[
+                ("initial", Initial),
+                ("select", AX(Action::Select, "Cascade")),
+                ("touch", Presentation(Touch)),
+                ("next", Key("down")),
+                ("desktop", Presentation(Desktop)),
+                ("back", Key("up")),
+                ("again", Presentation(Touch)),
+            ],
+            |_, _| super::table_study::scene::Library::new(true),
+        );
+    } else {
+        run(
+            dir,
+            dark,
+            (520., 352.),
+            &[
+                ("initial", Initial),
+                ("select", AX(Action::Select, "Saved")),
+                ("touch", Presentation(Touch)),
+                ("next", Key("down")),
+                ("desktop", Presentation(Desktop)),
+                ("back", Key("up")),
+                ("again", Presentation(Touch)),
+            ],
+            |w, cx| super::sidebar_study::scene::Library::new(true, w, cx),
+        );
+    }
 }
 
 pub fn navigate(dir: PathBuf, dark: bool, table: bool, inspect: bool) {
@@ -205,6 +246,10 @@ fn run<T: Render + 'static>(
                 println!("navigation {name}");
                 let action = match *input {
                     Input::Initial => None,
+                    Input::Presentation(profile) => {
+                        cx.update(|cx| profile.apply(cx)).unwrap();
+                        None
+                    }
                     Input::AX(action, label) => {
                         handle
                             .update(cx, |_, w, _| action.invoke(w, label))

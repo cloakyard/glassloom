@@ -314,6 +314,14 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     #[cfg(target_os = "macos")]
     if let [flag, path, appearance] = args.as_slice()
+        && matches!(flag.as_str(), "--profile-table" | "--profile-sidebar")
+        && matches!(appearance.as_str(), "light" | "dark")
+    {
+        outline_study::presentation(path.into(), appearance == "dark", flag == "--profile-table");
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
         && flag == "--capture-grid"
         && matches!(appearance.as_str(), "light" | "dark" | "fields")
     {
