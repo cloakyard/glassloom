@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/refresh-handoff/response/README.md", file: "refresh-response", label: "Tracking the finger during pull to refresh" },
+  { path: "evidence/verification/stack-reader/README.md", file: "stack-reader", label: "Variable stacks, named jumps and editor focus" },
+  { path: "evidence/verification/shape-parity/README.md", file: "canvas-contours", label: "Inherited corners, dashed paths and hit testing" },
   { path: "evidence/verification/orbit/overlap/README.md", file: "orbit-overlap", label: "Orbit keyboard rings above moving glass" },
   { path: "evidence/verification/lazy-grid/README.md", file: "lazy-grid", label: "Adaptive grid layout, keyboard focus and draft retention" },
   { path: "evidence/verification/labeled/web/README.md", file: "labeled-content", label: "Labels, subtitles and editing across languages" },
