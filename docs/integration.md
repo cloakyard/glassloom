@@ -1651,7 +1651,7 @@ fn summary(window: &Window) -> impl IntoElement {
 }
 ```
 
-Text opacity varies with thickness and appearance. Check both text roles on the brightest and darkest parts of your actual backdrop. On the [dark Ultra Thin test](../evidence/verification/material-finish/README.md), secondary text over a light band measured 3.68∶1. With small-text protection, that same secondary sample reached 7.09∶1.
+Text opacity varies with thickness and appearance. Check both text roles on the brightest and darkest parts of your actual backdrop. On the [dark Ultra Thin test](../evidence/verification/material-finish/README.md), secondary text over a light band measured 3.68∶1. With [small-text protection](../evidence/verification/material-balance/README.md), that same secondary sample reached 4.83∶1. In the Web photo and boundary test, all 1,000 protected labels stayed above 4.5∶1 at their fully covered pixels.
 
 For small text, configure the material before resolving its foreground. In Rust, call `.protect_text(true)` on `GlassMaterialSurface`. On the Web, set `layer.protectText = true` on the result of `materialLayer`. Call `surface.invalidate()` after changing the setting on a mounted layer. Try **Protect small text** in the [material studio](../site/src/pages/showcase/materials.astro) or press **G** in the desktop Material example.
 

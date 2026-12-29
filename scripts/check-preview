@@ -18,6 +18,10 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
 "$python" scripts/verify-material-text.py
+"$python" scripts/verify-material-text.py --balanced
+"$python" scripts/verify-material-photos.py
+"$python" scripts/verify-default-windows.py --check-recorded
+"$python" -m unittest discover -s scripts -p test_default_windows.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
 node site/scripts/test-profiles.mjs
 node site/scripts/test-window-visibility.mjs

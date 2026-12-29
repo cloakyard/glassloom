@@ -232,8 +232,11 @@ on:
       - 'evidence/verification/material-contrast/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
+      - 'evidence/verification/material-balance/**'
       - 'scripts/verify-material-contrast.py'
       - 'scripts/verify-material-text.py'
+      - 'scripts/verify-material-photos.py'
+      - 'site/scripts/test-material-photos.mjs'
       - 'scripts/test_material_contrast.py'
       - 'reference/interaction/MaterialReplay.rs'
       - 'crates/glassloom/examples/material.rs'
@@ -702,6 +705,10 @@ on:
       - 'scripts/verify-shape-motion.py'
       - 'evidence/verification/shapes/continuous/**'
       - 'scripts/verify-default-motion.py'
+      - 'scripts/verify-default-windows.py'
+      - 'scripts/test_default_windows.py'
+      - 'ports/windows/default_shape.py'
+      - 'evidence/verification/shapes/windows-arm/**'
       - 'scripts/test_default_motion.py'
       - 'scripts/verify-shapes.py'
       - 'scripts/verify-web-shapes.py'
@@ -1106,6 +1113,8 @@ jobs:
             evidence/verification/shapes/scroll
             evidence/verification/refresh-handoff
             evidence/verification/shapes/response
+            evidence/verification/shapes/windows-arm
+            ports/windows
             evidence/verification/shapes/continuous
             evidence/interaction/shapes/motion/mac/light/swiftui
             evidence/interaction/shapes/motion/mac/dark/swiftui
@@ -1168,6 +1177,7 @@ jobs:
             evidence/verification/material-contrast
             evidence/verification/material-finish
             evidence/verification/material-text
+            evidence/verification/material-balance
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1253,6 +1263,8 @@ jobs:
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
           /usr/bin/python3 scripts/verify-material-text.py
+          /usr/bin/python3 scripts/verify-material-text.py --balanced
+          /usr/bin/python3 scripts/verify-material-photos.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
@@ -1392,6 +1404,8 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
           /usr/bin/python3 -m unittest discover -s scripts -p test_default_motion.py
           /usr/bin/python3 scripts/verify-default-motion.py --check-recorded
+          /usr/bin/python3 scripts/verify-default-windows.py --check-recorded
+          /usr/bin/python3 -m unittest discover -s scripts -p test_default_windows.py
           /usr/bin/python3 -m unittest scripts.test_default_sweep
           /usr/bin/python3 scripts/verify-default-sweep.py --check-recorded
           /usr/bin/python3 evidence/verification/shapes/scroll/verify.py
