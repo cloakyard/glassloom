@@ -53,6 +53,9 @@ class DocumentScenes(unittest.TestCase):
         for name, label, key, value in (
             ("disabledKey", "New Draft", "enabled", True),
             ("draft", "Title", "focused", False),
+            ("minimized", "Show Writing Desk", "name", "Hide Writing Desk"),
+            ("closedDesk", "Show Writing Desk", "bounds", [12, 127, 25, 20]),
+            ("stillEdited", "Hide Writing Desk", "name", "Show Writing Desk"),
             ("relaunch", "Open 1", "enabled", False),
             ("closedDesk", "Title", "value", "North"),
             ("undoOne", "Title", "value", ""),

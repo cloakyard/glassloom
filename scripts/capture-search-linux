@@ -4,23 +4,26 @@ set -euo pipefail
 plan=
 example=search
 case ${1:-} in
+    --settings-link) example=library ;;
     --toolbar) example=adaptive_toolbar ;;
     --palette) example=palette ;;
     --sidebar) example=sidebar ;;
     --paths) example=paths ;;
     --daybreak) example=daybreak ;;
-    --almanac|--dispatch|--folio|--quill|--atlas|--table|--studio|--material) example=${1#--} ;;
+    --almanac|--dispatch|--folio|--quill|--atlas|--table|--studio|--material|--postcard) example=${1#--} ;;
     --inspector) example=scroll_bars ;;
     --forms) example=forms ;;
     --desk) example=notebook ;;
     --commands) example=notebook ;;
 esac
-if [[ $example != search ]]; then
+if [[ $example == library ]]; then
+    shift
+elif [[ $example != search ]]; then
     plan=${2:?Expected a plan from the guest verifier}
     shift 2
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json | --daybreak plan.json | --inspector plan.json | --almanac plan.json | --dispatch plan.json | --folio plan.json | --quill plan.json | --atlas plan.json | --table plan.json | --studio plan.json | --desk plan.json | --material plan.json] unused-output-directory [executable]" >&2
+    echo "Usage: $0 [--settings-link | --toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json | --daybreak plan.json | --inspector plan.json | --almanac plan.json | --dispatch plan.json | --folio plan.json | --quill plan.json | --atlas plan.json | --table plan.json | --studio plan.json | --postcard plan.json | --desk plan.json | --material plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -29,7 +32,10 @@ binary=${2:-$root/ports/linux/target/debug/examples/$example}
 binary=$(realpath -- "$binary")
 mkdir -- "$1"
 out=$(cd "$1" && pwd)
-if [[ -n "$plan" ]]; then
+replay=("$root/ports/linux/search_panel.py" "$binary" "$out" "$out/plan.json")
+if [[ $example == library ]]; then
+    replay=("$root/ports/linux/settings_link.py" "$binary" "$out")
+elif [[ -n "$plan" ]]; then
     cp -- "$plan" "$out/plan.json"
 else
     python3 "$root/scripts/verify-search-guests.py" --plan "$out/plan.json"
@@ -43,6 +49,5 @@ export HOME="$runtime" XDG_RUNTIME_DIR="$runtime" XDG_CONFIG_HOME="$runtime/conf
 export GSETTINGS_BACKEND=memory GPUI_X11_SCALE_FACTOR=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME
 export LP_NUM_THREADS=3 LC_ALL=C.UTF-8
 xvfb-run -a -s '-screen 0 1024x720x24 -nolisten tcp' dbus-run-session -- \
-    "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/search_panel.py" \
-    "$binary" "$out" "$out/plan.json" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
+    "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "${replay[@]}" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
 echo "Captured $example in $out"

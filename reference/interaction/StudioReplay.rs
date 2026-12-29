@@ -1,6 +1,8 @@
 //! In-process replay of the front document window and its title-bar controls.
 #[allow(dead_code, unused_imports)]
 mod control_replay;
+#[path = "postcard/scene.rs"]
+mod postcard;
 #[path = "studio/scene.rs"]
 mod scene;
 use glassloom::gpui::Application;
@@ -23,7 +25,11 @@ fn main() {
     let steps = std::env::args().nth(2).unwrap();
     Application::new().run(move |cx| {
         unsafe { glassloom_edge_appearance(dark) };
-        scene::install(cx, |_| {});
+        if std::env::args().any(|arg| arg == "--postcard-study") {
+            postcard::install(cx, |_| {}, Some("actions.tsv".into()));
+        } else {
+            scene::install(cx, |_| {});
+        }
         cx.spawn(async move |cx| {
             let mut rows = vec![];
             for line in steps.lines() {

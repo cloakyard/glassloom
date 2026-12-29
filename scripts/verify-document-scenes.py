@@ -53,12 +53,27 @@ def steps():
     yield "emptyOne", ONE, 2, "backspace"
     yield "unsaved", DESK, 2, "ctrl-l"
     yield "minimized", ONE, 2, "minimize"
-    yield "restored", DESK, 2, "ctrl-l"
+    yield "restored", DESK, 2, "140 241"
     yield "closedDesk", ONE, 1, "native-close"
-    yield "relaunch", DESK, 2, "ctrl-l"
+    yield "relaunch", DESK, 2, "140 241"
     yield "stillEdited", ONE, 2, "ctrl-1"
     yield "undoOne", ONE, 2, "ctrl-z"
     yield "last", DESK, 1, "ctrl-w"
+
+
+def postcard_steps():
+    yield "start", ""
+    for mode, key in [("image", "p"), ("icon", "i"), ("text", "t"), ("url", "l")]:
+        if mode != "image":
+            yield mode, key
+        yield "panel-" + mode, "580 38" if mode in ("image", "url") else "space"
+        yield "cancel-" + mode, "escape"
+
+
+def postcard_plan():
+    return [dict(mode="postcard", postcard=True, width=640, height=480,
+                 steps=[f"{step} {action}".strip() for step, action in postcard_steps()],
+                 front={step: "Postcard" for step, _ in postcard_steps()}, titles=["Postcard"])]
 
 
 def plan():
@@ -75,7 +90,7 @@ def plan():
     ]
 
 
-def capture(out):
+def capture(out, *, postcard=False):
     import os
     import subprocess
     import tempfile
@@ -87,6 +102,7 @@ def capture(out):
         {
             src + "studio_replay.rs": native / "StudioReplay.rs",
             src + "studio/scene.rs": ROOT / src / "studio/scene.rs",
+            src + "postcard/scene.rs": ROOT / src / "postcard/scene.rs",
         }
     )
     for source in ("EdgeAppearance.m", "ControlPeers.m"):
@@ -97,6 +113,8 @@ def capture(out):
     assert marker, "Missing ControlReplay entry point"
     files[src + "control_replay.rs"] = helpers
     inputs = "\n".join(f"{name}:{action.replace('ctrl-', 'cmd-')}" for name, _, _, action in steps())
+    if postcard:
+        inputs = "\n".join(f"{name}:{action}" for name, action in postcard_steps())
     out = out.resolve()
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as stage:
@@ -137,7 +155,7 @@ def capture(out):
             dest.mkdir()
             env = dict(os.environ, GLASS_REPLAY_TEXT_PEERS="1", GLASS_REPLAY_KEY_WINDOW="1")
             rows = subprocess.check_output(
-                [binary, theme, inputs, "--studio-study"], env=env, cwd=dest, timeout=140
+                [binary, theme, inputs, "--postcard-study" if postcard else "--studio-study"], env=env, cwd=dest, timeout=140
             )
             (dest / "states.json").write_bytes(rows.splitlines()[-1] + b"\n")
 
@@ -358,6 +376,13 @@ def check_tree(row, host):
         if host == "linux":
             assert any(label(p) == "Hide Tools" and p["enabled"] for p in peers)
     elif title in (ONE, TWO):
+        # Covered windows are still open. Only a minimized or closed scene
+        # offers Show. The next pointer action uses the verified hit bounds.
+        verb = "Show" if name in ("minimized", "closedDesk") else "Hide"
+        buttons = [p for p in peers if role(p) == "button" and label(p).endswith("Writing Desk")]
+        assert buttons and all(label(p) == f"{verb} Writing Desk" and p["enabled"] for p in buttons), (name, buttons)
+        for button in buttons:
+            bounds(button, (140, 241))
         # AT-SPI includes peers belonging to other live editors.
         assert len(focused) == 1
         target = focused[0]

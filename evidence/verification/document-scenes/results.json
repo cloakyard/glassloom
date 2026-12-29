@@ -55,7 +55,7 @@
     ],
     "light": {
       "states": 63,
-      "images": 32,
+      "images": 34,
       "scale": 2,
       "peerObservations": 276,
       "newDraftChangePt2": {
@@ -78,7 +78,7 @@
     },
     "dark": {
       "states": 63,
-      "images": 32,
+      "images": 33,
       "scale": 2,
       "peerObservations": 276,
       "newDraftChangePt2": {
@@ -112,7 +112,7 @@
       "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
     },
     "states": 63,
-    "images": 26,
+    "images": 27,
     "scale": 1,
     "peerObservations": 584,
     "newDraftChangePt2": {

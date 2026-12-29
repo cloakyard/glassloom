@@ -140,7 +140,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--daybreak-study'
         if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
     }
-    $extended = $case.material -or $case.desk -or $case.studio -or $case.quill -or $case.atlas -or $case.table
+    $extended = $case.postcard -or $case.material -or $case.desk -or $case.studio -or $case.quill -or $case.atlas -or $case.table
     foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','material') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
@@ -162,11 +162,14 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
     $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing -or $case.daybreak -or $case.inspector -or
              $case.almanac -or $case.dispatch -or $case.folio -or $extended
     $priorDirectory=$env:GLASS_FOLIO_DIR
+    $priorReport=$env:GLASS_POSTCARD_REPORT
     try {
         if ($case.folio) {$env:GLASS_FOLIO_DIR=Join-Path $folder 'files'}
+        if ($case.postcard) {$env:GLASS_POSTCARD_REPORT=Join-Path $folder 'actions.tsv'}
         $app=Start-Process @launch
     } finally {
         if ($case.folio) {$env:GLASS_FOLIO_DIR=$priorDirectory}
+        if ($case.postcard) {$env:GLASS_POSTCARD_REPORT=$priorReport}
     }
     $states=[Collections.ArrayList]::new()
     $held = $false
@@ -266,7 +269,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             } else {
                 Start-Sleep -Milliseconds 300
             }
-            if ($case.studio) {
+            if ($case.studio -or $case.postcard) {
                 $expected = $case.front.$name
                 $processFilter = [Windows.Automation.PropertyCondition]::new(
                     [Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$app.Id)
@@ -293,7 +296,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content -Encoding UTF8 (Join-Path $folder 'app.log')
-            if ($case.studio) {
+            if ($case.studio -or $case.postcard) {
                 $status=[ordered]@{title=$front.Name;window=$handle.ToInt64();windows=$count}
             } elseif ($case.contours) {
                 $events=@($log | Where-Object {$_.StartsWith('path hit ')} | ForEach-Object {$_.Substring(9)})

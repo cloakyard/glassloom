@@ -2,7 +2,7 @@
 
 [Results](results.json) · [Example](../../../crates/glassloom/examples/studio/scene.rs) · [Integration guide](../../../docs/integration.md#manage-document-and-utility-windows) · [Verifier](../../../scripts/verify-document-scenes.py)
 
-Each replay follows a launcher, two editors, a floating utility and two standalone alerts. The 63 observations include 23 editor previews and 26 visits to the desk. The four runs produced 252 observations, 1,420 accessibility peer readings and 120 distinct images within their respective runs. Each observation stores the foreground title, window ID, number of windows, accessibility controls and the name of a lossless PNG. The PNG names identify the first occurrence of each distinct image within that run.
+Each replay follows a launcher, two editors, a floating utility and two standalone alerts. The 63 observations include 23 editor previews and 26 visits to the desk. The four runs produced 252 observations, 1,420 accessibility peer readings and 124 distinct images within their respective runs. Each observation stores the foreground title, window ID, number of windows, accessibility controls and the name of a lossless PNG. The PNG names identify the first occurrence of each distinct image within that run.
 
 ## What changed
 
@@ -35,7 +35,7 @@ The [iPhone](../../interaction/apple-27/catalog/0.3/sequence/iPhone.json) and [i
 | Utility and visibility | Two direct Show Tools clicks opened the panel with a keyboard toggle between them. The slider changed from 50% to 100%, then 0%, then 100%. Reopening restored maximum fill. AT-SPI also exposed Hide Tools while open. |
 | Standalone alerts | Repeated activation reused the same window. Escape cancelled, Return accepted [Review](mac/light/review.png) and Return left [Clear](mac/dark/destructive.png) pending. Explicit confirmation reset the count, the next Review click incremented it again and Cancel left it intact. The checker compares both painted counters after dismissal. SwiftUI’s catalog covers the destructive choice in a modal alert. Glassloom’s standalone alert remains modeless. |
 
-The later [SwiftUI visibility experiment](../window-visibility/README.md) mounted the controls after the targets existed. Button and menu commands then alternated Show and Hide and restored the same minimized window. Glassloom’s visibility button is available before first opening. It uses the requested open state, so a minimized target still gets **Hide**. The tested restore route here is the desk command, which calls `show`. Checking the visibility button itself during minimization and matching native menu behavior remain open.
+The [SwiftUI visibility experiment](../window-visibility/README.md) mounted the controls after the targets existed. Its button and menu commands alternated Show and Hide. Writing Desk now exposes the same title change on the editor’s visibility button. Each host clicked **Show Writing Desk** after minimizing the desk, restored the same window, closed it with a system action and clicked **Show Writing Desk** again. The editor retained its unsaved change and the button returned to **Hide Writing Desk**. This checks the button on AppKit, Win32 and X11. It leaves native menu presentation and compositors without minimize notifications open.
 
 The recovery case stays inside one app session. [Folio](../folio/desktop/README.md) separately checks real files, conflicting destinations and cancellation. Process relaunch, crash recovery, guest dark appearance, cross-application ordering, physical input and screen-reader speech remain open.
 
