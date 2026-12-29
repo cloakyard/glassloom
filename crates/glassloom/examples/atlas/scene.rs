@@ -7,7 +7,7 @@ use glassloom::{
     GlassTextEditorMetrics, GlassTextInputBorderShape, GlassWindow,
     gpui::{
         App, Axis, Bounds, Context, Div, Entity, FillRule, Focusable, FontWeight, Render, Window,
-        WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
+        WindowAppearance, WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
     },
 };
 
@@ -253,6 +253,15 @@ impl Atlas {
 impl Render for Atlas {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let o = self.options;
+        let dark = matches!(
+            w.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
+        let sky = if dark {
+            [0x074844, 0x16283f, 0x382639, 0x672e28]
+        } else {
+            [0x89d7c7, 0xdae4fa, 0xefd9c7, 0xffbb8e]
+        };
         let stop = self.stop;
         let strength = if o.frost { 1. } else { 0. };
         let plate = GlassSurface::at_strength(strength, px(14.)).with_adaptive_foreground(w);
@@ -355,7 +364,7 @@ impl Render for Atlas {
             .size_full()
             .text_size(px(14.))
             .text_color(rgb(0x153349))
-            .bg(rgb(0xf2f4f5))
+            .bg(rgb(if dark { 0x0e1a27 } else { 0xf2f4f5 }))
             .when(self.study, |view| {
                 view.on_key_down(cx.listener(
                     |this, event: &glassloom::gpui::KeyDownEvent, _, cx| {
@@ -381,10 +390,10 @@ impl Render for Atlas {
                         point(0., 0.28),
                         point(1., 0.69),
                         [
-                            (0., GlassColor::rgb(0x89d7c7)),
-                            (0.43, GlassColor::rgb(0xdae4fa)),
-                            (0.70, GlassColor::rgb(0xefd9c7)),
-                            (1., GlassColor::rgb(0xffbb8e)),
+                            (0., GlassColor::rgb(sky[0])),
+                            (0.43, GlassColor::rgb(sky[1])),
+                            (0.70, GlassColor::rgb(sky[2])),
+                            (1., GlassColor::rgb(sky[3])),
                         ],
                     )),
             )
@@ -392,6 +401,7 @@ impl Render for Atlas {
                 centered()
                     .w_full()
                     .h(px(46.))
+                    .when(dark, |title| title.text_color(rgb(0xe8f1fa)))
                     .justify_between()
                     .px(px(26.))
                     .child(
