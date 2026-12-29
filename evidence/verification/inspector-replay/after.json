@@ -1,0 +1,1174 @@
+{
+  "native": {
+    "light": {
+      "os": "Version 27.3.1 (Build 26C91)",
+      "panel": [
+        520,
+        0,
+        200,
+        400
+      ],
+      "viewport": [
+        0,
+        0,
+        520,
+        400
+      ],
+      "dismiss": [
+        0,
+        0,
+        720,
+        400
+      ]
+    },
+    "dark": {
+      "os": "Version 27.3.1 (Build 26C91)",
+      "panel": [
+        520,
+        0,
+        200,
+        400
+      ],
+      "viewport": [
+        0,
+        0,
+        520,
+        400
+      ],
+      "dismiss": [
+        0,
+        0,
+        720,
+        400
+      ]
+    }
+  },
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "cases": [
+        {
+          "theme": "light",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [
+            240,
+            280,
+            164,
+            228
+          ],
+          "accessibility": [
+            [
+              "Resize inspector",
+              200
+            ],
+            [
+              "Resize inspector",
+              222.5
+            ],
+            [
+              "Done",
+              null
+            ],
+            [
+              "Details",
+              null
+            ]
+          ],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "light",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [
+            240,
+            280,
+            164,
+            228
+          ],
+          "accessibility": [
+            [
+              "Resize inspector",
+              200
+            ],
+            [
+              "Resize inspector",
+              222.5
+            ],
+            [
+              "Done",
+              null
+            ],
+            [
+              "Details",
+              null
+            ]
+          ],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [
+            240,
+            280,
+            164,
+            228
+          ],
+          "accessibility": [
+            [
+              "Resize inspector",
+              200
+            ],
+            [
+              "Resize inspector",
+              222.5
+            ],
+            [
+              "Done",
+              null
+            ],
+            [
+              "Details",
+              null
+            ]
+          ],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [
+            240,
+            280,
+            164,
+            228
+          ],
+          "accessibility": [
+            [
+              "Resize inspector",
+              200
+            ],
+            [
+              "Resize inspector",
+              222.5
+            ],
+            [
+              "Done",
+              null
+            ],
+            [
+              "Details",
+              null
+            ]
+          ],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "cases": [
+        {
+          "theme": "light",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "light",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "cases": [
+        {
+          "theme": "light",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "light",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "ltr",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        },
+        {
+          "theme": "dark",
+          "dir": "rtl",
+          "record": {
+            "disabledOpen": false,
+            "cancelledOpen": false,
+            "repeatedClose": false,
+            "disabledClose": false,
+            "repeatedOpen": false,
+            "earlyKey": [
+              false,
+              212,
+              168,
+              212,
+              212,
+              212,
+              212
+            ],
+            "constrained": [
+              false,
+              210.5,
+              160,
+              256,
+              210.5
+            ],
+            "resizedDraft": [
+              false,
+              194.5,
+              160,
+              256,
+              194.5,
+              194.5
+            ],
+            "compact": [
+              true,
+              323.75,
+              0,
+              256,
+              323.75,
+              "done",
+              true
+            ],
+            "commits": [
+              212
+            ]
+          },
+          "budget": {
+            "reaches": [
+              true,
+              true
+            ],
+            "target": [
+              44,
+              44
+            ],
+            "painted": 4,
+            "steps": 60,
+            "reads": 0,
+            "cancelled": [
+              200,
+              200,
+              0
+            ]
+          },
+          "axes": [
+            164,
+            200,
+            280
+          ],
+          "actions": [
+            208,
+            164,
+            280,
+            222.5
+          ],
+          "touch": [],
+          "accessibility": [],
+          "compactFocus": [
+            "done",
+            "draft",
+            "done",
+            "opener"
+          ],
+          "draft": "Whitewater"
+        }
+      ]
+    }
+  ]
+}
