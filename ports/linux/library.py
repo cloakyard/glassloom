@@ -90,6 +90,16 @@ def rect(node):
 
 def capture_window(state, geometry):
     path = out / (state + ".png")
+    if backend == "x11" and os.environ.get("GLASS_LIBRARY_SETTINGS") == "link":
+        # Use the client rectangle so a window manager's frame is excluded.
+        from grid_panel import client_origin
+        from PIL import ImageGrab
+        x, y = client_origin(geometry)
+        sizes = dict(row.split("=", 1) for row in command("xdotool", "getwindowgeometry",
+                                                        "--shell", geometry).splitlines())
+        bbox = x, y, x + int(sizes["WIDTH"]), y + int(sizes["HEIGHT"])
+        ImageGrab.grab(bbox=bbox, xdisplay=os.environ["DISPLAY"]).convert("RGB").save(path)
+        return path
     if state != "second" or backend != "x11":
         return visible_snapshot(backend, geometry, path)
     # X11 may initially expose part of the first window surrounded by black
@@ -152,9 +162,12 @@ def replay_settings(original, root):
         focus = next((n.get_role_name() for n in entries if n.get_state_set().contains(Atspi.StateType.FOCUSED)), "")
         states.append(dict(state=state, title=name, window=wid, windows=len(windows()) + len(windows(title)),
                            labels=[text(n) for n in entries], focusedRole=focus, scale=scale))
-        if os.environ.get("GLASS_LIBRARY_SETTINGS") == "fast-close":
+        if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("fast-close", "link"):
             entry, = [n for n in entries if n.get_role_name() == "entry"]
             states[-1]["entry"] = Atspi.Text.get_text(entry.get_text_iface(), 0, -1)
+            if os.environ["GLASS_LIBRARY_SETTINGS"] == "link" and name == "Place Library":
+                link = button(window, "Open Settings")
+                states[-1]["link"] = dict(role=link.get_role_name(), rect=rect(link), **click_state(link))
             with Image.open(out / (state + ".png")) as image:
                 states[-1]["size"] = [n / scale for n in image.size]
         (out/"observations.json").write_text(json.dumps(dict(backend=backend, appearance=os.environ["GLASS_APPEARANCE"],
@@ -166,6 +179,38 @@ def replay_settings(original, root):
         other = eventually(lambda: next((w for w in ax_windows() if w != root), None), "No accessible second library")
         libraries.append(other)
         return second, other
+
+    if os.environ.get("GLASS_LIBRARY_SETTINGS") == "link":
+        key("ctrl+f")
+        time.sleep(.2)
+        key("p")
+        record("filtered", original, root, "Place Library")
+        press(root, "Open Settings")
+        wid, panel = opened()
+        record("linked", wid, panel, title)
+        key("ctrl+a")
+        for letter in "atlas":
+            key(letter)
+        record("edited", wid, panel, title)
+        if backend == "x11":
+            command("xdotool", "windowactivate", "--sync", original)
+        else:
+            command("swaymsg", f"[con_id={original}] focus")
+        record("owner", original, root, "Place Library")
+        press(root, "Open Settings")
+        record("reused", wid, panel, title)
+        key("ctrl+w")
+        eventually(lambda: not windows(title), "Settings did not close")
+        record("returned", original, root, "Place Library")
+        key("z")
+        record("guard", original, root, "Place Library")
+        press(root, "Open Settings")
+        wid, panel = opened()
+        record("reopened", wid, panel, title)
+        key("ctrl+w")
+        eventually(lambda: not windows(title), "Reopened Settings did not close")
+        record("closed", original, root, "Place Library")
+        return
 
     if os.environ.get("GLASS_LIBRARY_SETTINGS") == "fast-close":
         # X11 can expose accessible controls before the initial Lake frame.
@@ -296,7 +341,7 @@ if os.environ.get("GLASS_LIBRARY_TOOLBAR_MOTION") == "1":
            rect(button(root, "Previous")), out, os.environ["GLASS_APPEARANCE"])
     sys.exit(0)
 
-if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("1", "return", "fast-close"):
+if os.environ.get("GLASS_LIBRARY_SETTINGS") in ("1", "return", "fast-close", "link"):
     replay_settings(original, root)
     sys.exit(0)
 
