@@ -4,10 +4,15 @@ import assert from "node:assert/strict";
 import {mkdir,readdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
+
+const apple=process.argv.includes("--apple-gpu");
+const mode=apple?"hardware":"software";
 
 const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
-const output=resolve(process.argv[2] || "target/material-motion");
+const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu");
+assert(paths.length<=1, "Pass an output directory and optionally --apple-gpu");
+const output=resolve(paths[0] || (apple?"target/material-motion-apple":"target/material-motion"));
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(versions.length,1);
 const root=join(folder,versions[0]);
@@ -27,7 +32,7 @@ section::after {content:"";position:absolute;inset:0;transform:translateY(80px);
 .mask span {color:white!important}
 .reverse {background:white}
 .reverse span {color:black!important}
-</style><body><div id="art"><canvas></canvas><canvas hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
+</style><body><div id="art"><canvas></canvas><canvas id="glass" hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
 
 async function mount({backend,photos}) {
   const {mountSurface,materialLayer,loadShader,thicknesses}=await import("/index.mjs");
@@ -58,7 +63,9 @@ async function mount({backend,photos}) {
     ctx.setTransform(2,0,0,2,0,0);
     const img=images[scene];
     const phase=(1-Math.cos(++n*Math.PI/45))/2;
-    const x=Math.round((img?img.width-160:160)*phase);
+    // At hardware speed eight captures can fit inside a single extreme of
+    // the pan. Keep the split inside the 64 px label crop throughout.
+    const x=img?Math.round((img.width-160)*phase):Math.round(80+30*Math.sin(n*2*Math.PI/41));
     for (let i=0;i<5;i++) {
       if (img) {
         ctx.drawImage(img,x,Math.floor(img.height/2)-40,160,80,i*160,0,160,80);
@@ -106,9 +113,7 @@ async function mount({backend,photos}) {
 await mkdir(output,{recursive:true});
 const report={package:versions[0],runs:[]};
 for (const backend of ["WebGPU","WebGL 2"]) {
-  const args=backend==="WebGPU"?["--enable-unsafe-webgpu","--use-angle=swiftshader",
-    "--enable-features=Vulkan","--use-vulkan=swiftshader"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"];
-  const browser=await chromium.launch({args});
+  const browser=await launch(mode);
   try {
     report.browser=browser.version();
     const session=await browser.newBrowserCDPSession();
@@ -116,6 +121,7 @@ for (const backend of ["WebGPU","WebGL 2"]) {
     const adapter=gpu.devices[0].deviceString;
     const stem=backend.replace(" ","").toLowerCase();
     const page=await browser.newPage({viewport:{width:800,height:160},deviceScaleFactor:2,colorScheme:"light"});
+    if (backend==="WebGPU") await installAdapterProbe(page,mode);
     const client=await page.context().newCDPSession(page);
     await page.route("**/*",route=>{
       const file=new URL(route.request().url()).pathname.slice(1);
@@ -128,6 +134,20 @@ for (const backend of ["WebGPU","WebGL 2"]) {
     });
     await page.goto("http://127.0.0.1/");
     const thicknesses=await page.evaluate(mount,{backend,photos});
+    let renderer;
+    if (apple) {
+      if (backend==="WebGPU") {
+        renderer=await verifyAdapter(page,mode);
+        assert.equal(renderer.vendor,"apple");
+      } else {
+        renderer=await page.evaluate(()=>{
+          const gl=document.querySelector("#glass").getContext("webgl2");
+          return gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);
+        });
+        assert.match(renderer,/ANGLE Metal Renderer: Apple M\d/);
+      }
+      console.log(backend,adapter,renderer);
+    }
     const capture=id=>page.screenshot({path:join(output,stem+"-"+id+".png")});
     for (const mask of ["mask","reverse"]) {
       await page.evaluate(name=>document.body.className="mask "+name,mask);
@@ -151,7 +171,7 @@ for (const backend of ["WebGPU","WebGL 2"]) {
     }
     const draws=await page.evaluate(()=>window.historyOfDraws());
     assert.deepEqual(await page.pageErrors(),[]);
-    report.runs.push({stem,backend,adapter,thicknesses,draws,count});
+    report.runs.push({stem,backend,adapter,renderer,thicknesses,draws,count});
     console.log(stem,count,draws.length);
     await page.close();
   } finally {await browser.close()}

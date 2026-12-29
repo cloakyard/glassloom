@@ -29,6 +29,16 @@ class MaterialMotion(unittest.TestCase):
         with self.assertRaises(AssertionError):
             STUDY["grade"](self.path)
 
+    def test_require_physical_adapter(self):
+        with self.assertRaises(AssertionError):
+            STUDY["grade"](self.path, apple=True)
+        path = self.path / "capture.json"
+        record = json.loads((ROOT / "apple/capture.json").read_text())
+        record["runs"][0]["renderer"]["isFallbackAdapter"] = True
+        path.write_text(json.dumps(record))
+        with self.assertRaises(AssertionError):
+            STUDY["grade"](self.path, apple=True)
+
     def test_same_screenshot_twice(self):
         def repeat(run):
             run["ids"][1] = run["ids"][0]

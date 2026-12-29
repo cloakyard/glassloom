@@ -25,7 +25,7 @@ SCENES = [
     ("chelsea", "both"),
     ("chelsea", "live"),
 ]
-TRAVEL = {"coffee": 440, "split": 160, "camera": 352, "rocket": 480, "chelsea": 291}
+TRAVEL = {"coffee": 440, "camera": 352, "rocket": 480, "chelsea": 291}
 PER_SCENE = 8
 TOTAL = 2 * len(SCENES) * PER_SCENE
 
@@ -80,7 +80,7 @@ def pack(source, folder):
     )
 
 
-def grade(folder):
+def grade(folder, *, apple=False):
     record = json.loads((folder / "capture.json").read_text())
     assert [r["backend"] for r in record["runs"]] == ["WebGPU", "WebGL 2"]
     with Image.open(folder / "masks.png") as im:
@@ -93,7 +93,17 @@ def grade(folder):
     for run, (positive, reverse), frames in zip(
         record["runs"], masks, samples, strict=True
     ):
-        assert run["thicknesses"] == THICKNESSES and "SwiftShader" in run["adapter"]
+        assert run["thicknesses"] == THICKNESSES
+        if apple:
+            assert "ANGLE Metal Renderer: Apple M" in run["adapter"]
+            renderer = run["renderer"]
+            if run["backend"] == "WebGPU":
+                assert renderer["vendor"] == "apple" and renderer["architecture"]
+                assert renderer["isFallbackAdapter"] is False
+            else:
+                assert "ANGLE Metal Renderer: Apple M" in renderer
+        else:
+            assert "SwiftShader" in run["adapter"]
         assert len(run["ids"]) == run["count"] == TOTAL
         core = (positive == 255).all(axis=2) & (reverse == 0).all(axis=2)
         assert not core[39:41].any() and not core[:, [0, -1]].any()
@@ -127,7 +137,11 @@ def grade(folder):
                 high,
                 solid,
             ), (i, frame)
-            x = (1 - math.cos(stamp * math.pi / 45)) * TRAVEL[scene] / 2
+            x = (
+                80 + 30 * math.sin(stamp * 2 * math.pi / 41)
+                if scene == "split"
+                else (1 - math.cos(stamp * math.pi / 45)) * TRAVEL[scene] / 2
+            )
             assert abs(frame["x"] - x) <= 0.50001
             assert np.array_equal(ink[:, size:], under[:, size:])
             # Compare the displacement toward the ink endpoint at each
@@ -171,11 +185,14 @@ def grade(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
-    parser.add_argument("--folder", type=Path, default=ROOT)
+    parser.add_argument("--folder", type=Path)
+    parser.add_argument("--apple-gpu", action="store_true")
     args = parser.parse_args()
+    if args.folder is None:
+        args.folder = ROOT / "apple" if args.apple_gpu else ROOT
     if args.pack:
         pack(args.pack, args.folder)
-    report = grade(args.folder)
+    report = grade(args.folder, apple=args.apple_gpu)
     path = args.folder / "results.json"
     if args.pack:
         path.write_text(json.dumps(report, indent=2) + "\n")
