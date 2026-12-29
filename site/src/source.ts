@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/speed/README.md", file: "swipe-speed", label: "Swipe speed and action trays" },
+  { path: "evidence/verification/calendar-handoff/README.md", file: "calendar-handoff", label: "Calendar swipes and scrolling" },
+  { path: "evidence/verification/confirmation-handoff/README.md", file: "confirmation-handoff", label: "Confirmation focus and form submission" },
+  { path: "evidence/performance/metal/plan/dependencies/groups/README.md", file: "glass-batches", label: "Alternating glass batches" },
   { path: "evidence/verification/swipe-motion/travel/README.md", file: "swipe-travel", label: "Swipe thresholds and edge resistance" },
   { path: "evidence/verification/refresh-handoff/README.md", file: "refresh-handoff", label: "Pull to refresh and native scrolling" },
   { path: "evidence/verification/modal-handoff/README.md", file: "modal-handoff", label: "Keyboard focus after a sheet or popover closes" },

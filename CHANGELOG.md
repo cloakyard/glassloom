@@ -6,6 +6,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Web swipe rows](evidence/verification/swipe-motion/speed/README.md) carry motion through release and keep the inner action’s color visible when you pull past the open stop. The same drag now follows the same path when the browser delivers several moves together.
+
+[Calendar swipes](evidence/verification/calendar-handoff/README.md) cancel when you turn to scroll, change focus or use the keyboard. [Confirmation dialogs](evidence/verification/confirmation-handoff/README.md) keep destructive actions out of initial focus. Use `fallbackFocus` to choose where to continue if the launcher disappears.
+
+[Metal and Direct3D 11](evidence/performance/metal/plan/dependencies/groups/README.md) retain transfer plans for two alternating glass group sizes. On an M2 Max, static pairs used 84–91% less planning time with the simulators stopped. Resizing the smallest pair took up to 6.2% longer. Windows timings remain open.
+
 [Swipe actions](evidence/verification/swipe-motion/travel/README.md) open on short touch pulls, stretch at both stops and settle from a hold. Catch a moving row to continue dragging. Pulling through the closed position leaves the opposite action hidden. Custom springs and Reduce Motion remain available.
 
 [Sheets and popovers](evidence/verification/modal-handoff/README.md) keep the editor you focused during dismissal. [Pull to refresh](evidence/verification/refresh-handoff/README.md) handles Chromium touch input and cancels a pending refresh if the view disappears while clearing progress.

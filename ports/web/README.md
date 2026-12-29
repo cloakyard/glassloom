@@ -953,7 +953,9 @@ Supply Gregorian days as `YYYY-MM-DD` in years 1 through 9999. The host decides 
 
 Tab visits one day per month grid. Arrows move by day or week. Home and End find the first and last available days of the month. Page Up and Page Down remember the preferred day across short months. Hold Shift to move by year. Return or Space commits. Read `cursor` for the focused day or call `reveal(date)` to focus an available day without selecting it. Pass `update(patch, {resetPage: true})` to return to the selection or multi-date anchor even if its value is unchanged. Call `destroy()` on unmount.
 
-On a touchscreen, tap anywhere in the day cell. Swipe horizontally to page through available months without committing a date. Swipes mirror in right-to-left layouts. Vertical movement and pinch zoom stay with the browser. Pass `swipe: false` to leave horizontal gestures to an enclosing view. A second contact, capture loss or a calendar update cancels a pending swipe.
+On a touchscreen, tap anywhere in the day cell. Swipe horizontally to page through available months without committing a date. Swipes mirror in right-to-left layouts. If the gesture turns vertical, the calendar cancels paging even if the finger turns back. Vertical scrolling and pinch zoom stay with the browser. Pass `swipe: false` to leave horizontal gestures to an enclosing view. Disabled calendars also let the enclosing view scroll.
+
+An [interrupted press](../../evidence/verification/calendar-handoff/README.md) cannot commit a stale day or month. A second contact, capture loss, keyboard navigation, a focus change, `reveal()` or a calendar update cancels the pending gesture. The user can start a fresh swipe immediately.
 
 Let the host grow vertically. The month can wrap and the large layout can move it above the navigation buttons. At a 16 px browser root, the English calendar has these starting sizes in CSS pixels.
 
@@ -1110,9 +1112,11 @@ The [Atlas comparison](../../evidence/web/atlas.json) uses desktop Glassloom rec
 
 The [controls module](controls.mjs) exports three helpers.
 
-- `mountConfirmation({opener, dialog, cancel, confirm, onClose})` uses a native modal dialog with two buttons. Tab and Shift+Tab cycle between the buttons. Escape cancels, and the result callback receives a boolean after focus returns to the opener. The optional `defaultReturn: true` sends Return to Confirm even when Cancel has focus. Use this only for a clearly documented, safe action.
+- `mountConfirmation({opener, dialog, cancel, confirm, fallbackFocus, onClose})` opens a native modal dialog. Use `type="button"` for the launcher and actions. Cancel receives initial focus when available. Otherwise the question takes focus and Tab reaches the first available action. Escape cancels. Set `defaultReturn: true` only for a safe, clearly documented default. With this option, Return can activate a visible, enabled Confirm even when Cancel has focus.
 - `mountSecureField(input)` keeps a native password editor and prevents copy, cut and dragging out. The helper never reads the value. The host is responsible for secure transport, storage and autocomplete settings. Both mount helpers return a `destroy()` method.
 - `setIndicator(control, value)` updates a native progress or meter element. Wrap it in a `.gl-ring` to draw its normalized value as a ring. Keep an accessible name on the native control.
+
+On [confirmation dismissal](../../evidence/verification/confirmation-handoff/README.md), focus returns to the opener unless the app directs it elsewhere. If the opener can disappear or become disabled, pass a visible, enabled field or button as `fallbackFocus`. The `onClose` callback receives `true` for confirmation and `false` for cancellation.
 
 The [folder replay](../../evidence/web/folders.json) checks 20 sidebar states, 12 narrow scrolling states, 15 form hits, 18 sheet states, 11 masked editing states and 12 levels of four indicators. The form markers matched SwiftUI bounds at 2× in both appearances. The browser checks measure selection ranges and control values. Screen reader speech, system clipboard contents, password managers and touch hardware remain unverified.
 
@@ -1320,7 +1324,9 @@ Leading and trailing follow the row's direction. The first action on an edge can
 
 A [fresh touch swipe](../../evidence/verification/swipe-motion/travel/README.md) reserves the first 25 CSS pixels. Pull past that point to open an action tray or pull back to close it. With a 75.5 px action slot, a 120 px drag stretches the row about 8 px past the open stop. A full swipe still requires the visible row to cross the full threshold. Catch a moving row to continue from the visible position without another pickup. Mouse, pen and interrupted drags use a 40% threshold.
 
-The default spring has a 500 ms period and zero bounce, with a 25% settling tail. On a fresh touch that has been still for at least 100 ms, the spring eases in over the first 67 ms. To specify your own response, pass e.g. `spring: {duration: 350, bounce: 0}`. Custom springs start at full speed. Set `spring: {duration: 0}` or enable Reduce Motion to skip edge stretch and settling. Keyboard commands, `reveal(side)` and `close()` take effect immediately.
+On a [moving release](../../evidence/verification/swipe-motion/speed/README.md), the finger position chooses the destination. The row follows a fresh swipe with a 150 ms spring and carries its motion into the return. Full-swipe activation and a second drag on a moving row track the finger directly. The default return has a 500 ms period and zero bounce, with a 25% settling tail. Hold still for at least 100 ms before lifting to ease into the return over the first 67 ms.
+
+To track the finger directly and choose a custom return, pass `spring: {duration: 350, bounce: 0}`. Set `spring: {duration: 0}` or enable Reduce Motion to skip edge stretch and settling. Keyboard commands, `reveal(side)` and `close()` take effect immediately.
 
 ## Review a share request
 
