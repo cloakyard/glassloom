@@ -36,7 +36,7 @@ function excursion(from,to,velocity,width) {
 // In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
 // the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
 const touchPickup = 25;
-const widePickupMs = 132;
+const widePickupMs = 150;
 // SwiftUI List on 27.3 arms a 360 pt row at 189 pt of visible travel.
 // The same edge starts resisting the drag. Explicit cutoffs and mouse
 // or pen input keep the original one-to-one displacement.
@@ -302,7 +302,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   function pickup(track,time,x,v) {
     if (track.moving==null || time>=track.moving+widePickupMs) return {value:x,velocity:v};
     // Short trays catch up in five 60 Hz frames. Spread the same pickup
-    // over eight frames on longer pulls to avoid a sharp mid-drag jump.
+    // over nine frames on longer pulls to avoid a sharp mid-drag jump.
     // Both curves reach the spring with zero additional slope.
     const age = Math.max(0,time-track.moving);
     const f = Math.min(1,age/84), g = age/widePickupMs;
@@ -496,6 +496,18 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             // Carry the pickup speed only in the direction of motion.
             // Fade it out quadratically while the face is barely visible.
             if (!full && catchup*release.velocity>0) release.velocity += catchup*pick*pick;
+            // A brief flick may release before the face has acquired the
+            // spring's speed. Restore carry from 33 to 50 ms after pickup or
+            // as travel beyond pickup grows from 1/8 to 1/4 of the row.
+            if (!full && drag.track.widePickup && release.velocity) {
+              const age = event.timeStamp-drag.track.moving;
+              const reach = Math.abs(drag.track.target-drag.from)/drag.width;
+              const early = Math.min(1,3-age*.06,2-8*reach);
+              if (early>0) {
+                release.velocity *= 1-early*drag.track.widePickup*(1-release.blend)**2;
+                if (Math.abs(release.velocity)<90) release.pickup = true;
+              }
+            }
             if (full) {
               release.full = true;
               const pull = Math.max(0,Math.abs(drag.track.target)-limit);
