@@ -1,5 +1,8 @@
 //! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
 mod bar;
+mod grid_layout;
+mod intrinsic;
+pub use intrinsic::GlassIntrinsicGrid;
 pub(crate) mod tap;
 pub use bar::{GlassSafeAreaBar, GlassScrollEdgeStyle};
 #[cfg(gpui_accesskit)]
@@ -513,7 +516,10 @@ impl GlassScrollView {
 
 /// One explicit row. Missing trailing cells stay empty.
 #[derive(Default)]
-pub struct GlassGridRow(Vec<(u16, AnyElement)>);
+pub struct GlassGridRow {
+    key: Option<ElementId>,
+    cells: Vec<(grid_layout::Cell, AnyElement)>,
+}
 
 impl GlassGridRow {
     pub fn new() -> Self {
@@ -523,7 +529,50 @@ impl GlassGridRow {
         self.span(1, content)
     }
     pub fn span(mut self, columns: u16, content: impl IntoElement) -> Self {
-        self.0.push((columns.max(1), content.into_any_element()));
+        self.cells.push((
+            grid_layout::Cell {
+                span: u32::from(columns.max(1)),
+                ..Default::default()
+            },
+            content.into_any_element(),
+        ));
+        self
+    }
+
+    /// Keep local element state attached to this row across intrinsic grid edits.
+    pub fn key(mut self, id: impl Into<ElementId>) -> Self {
+        self.key = Some(id.into());
+        self
+    }
+
+    /// Place a cell by its first baseline measured from its top edge.
+    pub fn baseline(mut self, guide: Pixels, content: impl IntoElement) -> Self {
+        self.cells.push((
+            grid_layout::Cell {
+                span: 1,
+                guide: guide.into(),
+                flags: grid_layout::BASELINE,
+                ..Default::default()
+            },
+            content.into_any_element(),
+        ));
+        self
+    }
+
+    /// Fill the resolved track on one axis without contributing to its size.
+    pub fn unsized_axis(mut self, axis: Axis, columns: u16, content: impl IntoElement) -> Self {
+        let flags = match axis {
+            Axis::Horizontal => grid_layout::FILL_WIDTH,
+            Axis::Vertical => grid_layout::FILL_HEIGHT,
+        };
+        self.cells.push((
+            grid_layout::Cell {
+                span: u32::from(columns.max(1)),
+                flags,
+                ..Default::default()
+            },
+            content.into_any_element(),
+        ));
         self
     }
 }
@@ -550,7 +599,12 @@ impl GlassGrid {
     pub fn row(mut self, row: GlassGridRow) -> Self {
         self.rows = self.rows.checked_add(1).expect("too many grid rows");
         let mut remaining = self.columns;
-        for (span, content) in row.0 {
+        for (spec, content) in row.cells {
+            assert!(
+                spec.flags == 0,
+                "baseline and unsized cells require GlassGrid::intrinsic"
+            );
+            let span = spec.span as u16;
             remaining = remaining
                 .checked_sub(span)
                 .expect("grid row exceeds column count");
