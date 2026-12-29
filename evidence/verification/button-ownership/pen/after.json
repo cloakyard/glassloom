@@ -1,0 +1,765 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "standalone": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "trustedPen": {
+        "1": {
+          "moves": 1,
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "3": {
+          "moves": 1,
+          "actions": []
+        },
+        "33": {
+          "moves": 1,
+          "actions": []
+        }
+      }
+    },
+    "navigation": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "trustedPen": {
+        "1": {
+          "moves": 1,
+          "actions": [
+            "native",
+            "submit"
+          ]
+        },
+        "3": {
+          "moves": 1,
+          "actions": []
+        },
+        "33": {
+          "moves": 1,
+          "actions": []
+        }
+      }
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "standalone": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      }
+    },
+    "navigation": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      }
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "standalone": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      }
+    },
+    "navigation": {
+      "barrel": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "barrelPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraser": {
+        "reads": 0,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "eraserPacket": {
+        "reads": 1,
+        "pressure": [
+          1,
+          0,
+          0
+        ],
+        "accepted": false,
+        "actions": []
+      },
+      "other": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "malformed": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "unavailable": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "mouse": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "touch": {
+        "reads": 0,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      },
+      "fresh": {
+        "reads": 1,
+        "pressure": [
+          1,
+          1,
+          0
+        ],
+        "accepted": true,
+        "actions": [
+          "explicit",
+          "submit"
+        ]
+      }
+    }
+  }
+}
