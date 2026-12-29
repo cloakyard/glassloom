@@ -8,6 +8,9 @@ import * as after from "./inspect/tree.mjs";
 if (!process.argv[2]) throw new Error("Provide the baseline inspect/tree.mjs path");
 const before = await import(pathToFileURL(resolve(process.argv[2])));
 const dense = process.argv.includes("--dense");
+const pairs = Number(process.argv.find(arg=>arg.startsWith("--pairs="))?.slice(8) ?? 30);
+assert(Number.isSafeInteger(pairs) && pairs > 0 && pairs % 2 === 0,
+  "Use an even --pairs count to balance first and second runs");
 function summarize(times) {
   const sorted = times.toSorted((a,b)=>a-b), half = sorted.length/2;
   return {median:(sorted[half-1]+sorted[half])/2,p95:sorted[Math.ceil(sorted.length*.95)-1]};
@@ -45,7 +48,7 @@ for (const engine of [chromium,webkit,firefox]) {
     };
     for (const [operation,run] of Object.entries(cases)) {
       const times = {before:[],after:[]};
-      for (let i=-6;i<30;i++) {
+      for (let i=-6;i<pairs;i++) {
         for (const key of i%2 ? ["after","before"] : ["before","after"]) {
           const start = performance.now();
           await run(key==="before" ? before : after);
