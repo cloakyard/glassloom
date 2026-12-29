@@ -191,6 +191,7 @@
    stays fixed while the content scrolls. Only the paint is masked so the
    complete backdrop still consumes outside taps. */
 .gl-popover.gl-anchored {
+  box-shadow: 0 2px 12px #0001;
   --gl-popover-fill: var(--gl-panel, light-dark(#fbfbfb, #282828));
   border-radius: 24px;
   border-color: transparent;
