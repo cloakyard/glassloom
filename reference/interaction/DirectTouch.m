@@ -243,9 +243,11 @@ static void advance(size_t index) {
     }
     // A contact can publish a callback before the display link paints
     // the matching AX peers, especially on a busy runner. Flush one
-    // AppKit layer update before semantic reads. Leave timed scrolling
-    // and synchronous drift samples on their original clock.
-    if (index && !measureScroll && (tapLift == SIZE_MAX || tapLift == tapDown + 1)) {
+    // AppKit layer update between gestures. Keep direct taps in one
+    // input turn. A synchronous drawable wait between down and up can
+    // itself cross the hold threshold. Still query every live peer and
+    // check every callback, then flush the committed state after lift.
+    if (index && !measureScroll && tapLift == SIZE_MAX) {
         [view.layer setNeedsDisplay];
         [view.layer displayIfNeeded];
     }
@@ -267,7 +269,9 @@ static void advance(size_t index) {
                tapDown, (now - tapStart) * 1000);
         fflush(stdout);
         if (now - tapStart >= 0.5) {
-            NSLog(@"Tap replay reached the long-press deadline before lift");
+            NSLog(@"%@ tap %zu reached the long-press deadline at %.3f ms before lift",
+                  tapLift == tapDown + 1 ? @"Stationary" : @"Drifting", tapDown,
+                  (now - tapStart) * 1000);
             exit(1);
         }
         tapLift = SIZE_MAX;

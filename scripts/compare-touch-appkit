@@ -2,6 +2,7 @@
 """Send simulated direct contacts to the AppKit views of the public examples."""
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import platform
@@ -204,17 +205,30 @@ STUDIES = {"ranges": RANGES, "switch": SWITCH, "splits": SPLITS, "menu": MENU,
 def verify_tap_times(name, actions, lines):
     # A stalled main queue can turn even an ordinary row tap into a menu
     # hold. Require a measured down-to-lift interval for every such pair.
-    planned = [i for i, (down, up) in enumerate(zip(actions, actions[1:]))
-               if len(down) == 3 and down[0] == "down" and list(up) == ["up", *down[1:]]]
+    planned = []
+    for i, (down, following) in enumerate(zip(actions, actions[1:])):
+        if len(down) != 3 or down[0] != "down" or len(following) != 3:
+            continue
+        if list(following) == ["up", *down[1:]]:
+            planned.append((i, "stationary"))
+        elif (following[0] == "move" and i + 2 < len(actions)
+              and list(actions[i + 2]) == ["up", *following[1:]]
+              and math.dist(down[1:], following[1:]) <= 8):
+            planned.append((i, "drifting"))
     observed = []
+    timings = []
     for line in lines:
-        if line.startswith("stationary tap "):
-            _, _, index, _, duration, _ = line.split()
-            if not 0 <= float(duration) < 500:
+        if line.startswith(("stationary tap ", "drifting tap ")):
+            kind, _, index, label, duration, unit = line.split()
+            ms = float(duration)
+            if label != "duration" or unit != "ms" or not 0 <= ms < 500:
                 raise ValueError((name, "missed tap window", line))
-            observed.append(int(index))
+            observed.append((int(index), kind))
+            timings.append(ms)
     if observed != planned:
         raise ValueError((name, "tap timing samples", planned, observed))
+    if timings:
+        print(f"{name} {len(timings)} direct taps, longest {max(timings):.3f} ms")
 
 
 def parse_log(name, steps, lines):
