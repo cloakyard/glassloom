@@ -34,14 +34,14 @@ def replay(executable, output):
         key(library, ord("F"), ctrl=True)
         key(library, ord("P"))
         capture("refocused", "Place Library", 1)
-        click(library, 435, 182)
+        click(library, 269, 184)
         linked = capture("linked", "Library Settings", 2)
         key(linked, ord("W"), ctrl=True)
         assert capture("closed", "Place Library", 1) == library
         click(library, 622, 26)
         second = capture("second", "Place Library", 2)
         assert second != library
-        click(second, 435, 182)
+        click(second, 269, 184)
         linked = capture("second-link", "Library Settings", 3)
         key(linked, ord("W"), ctrl=True)
         assert capture("second-return", "Place Library", 2) == second

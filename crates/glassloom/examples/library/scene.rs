@@ -368,10 +368,18 @@ impl Render for Library {
                                     .child(GlassText::new("library-preferences", prefs.summary())),
                             )
                             .child(
-                                GlassButton::new("settings-link", "Open Settings", move |w, cx| {
-                                    let _ = link.update(cx, |view, cx| view.show_settings(w, cx));
-                                })
-                                .disabled(self.dialog.is_some()),
+                                div().mt(px(4.)).flex().child(
+                                    GlassButton::new(
+                                        "settings-link",
+                                        "Open Settings",
+                                        move |w, cx| {
+                                            let _ = link
+                                                .update(cx, |view, cx| view.show_settings(w, cx));
+                                        },
+                                    )
+                                    .control_size(glassloom::GlassButtonSize::Regular)
+                                    .disabled(self.dialog.is_some()),
+                                ),
                             )
                             .children(selected.filter(|_| prefs.previews).map(|i| {
                                 div()
