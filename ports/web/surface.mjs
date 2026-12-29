@@ -113,10 +113,14 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
     const {width, height} = box;
     if (!width || !height) return;
     const fade = !opaque && style !== "hard";
+    // Scroll offsets are local CSS lengths. Keep the gradient in display
+    // coordinates, but normalize its intensity in the scroller's units.
+    const length = fade && ((horizontal ? target.offsetWidth : target.offsetHeight) ||
+      (horizontal ? width : height));
     const color = !opaque && style === "hard" ? (dark ? "#2c2c2c" : "#eaeaea") : (dark ? "#1e1e1e" : "#ffffff");
     return {x: box.x - source.frame.x, y: box.y - source.frame.y, width, height,
       scaleX: art.width / source.frame.width, scaleY: art.height / source.frame.height,
-      color, alpha: fade ? Math.min(1, depth / (horizontal ? width : height)) * (.64 + .36 * strength) : undefined,
+      color, alpha: fade ? Math.min(1, depth / length) * (.64 + .36 * strength) : undefined,
       dx: fade && horizontal ? width : 0, dy: fade && !horizontal ? height : 0,
       reverse: fade && (edge === "end") !== (horizontal && viewport.matches(":dir(rtl)"))};
   }

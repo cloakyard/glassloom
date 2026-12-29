@@ -214,12 +214,22 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (motion && (changed || resized || !visible || pending || origin)) stop();
     const trackExtent = offsets ? offsets[data.length] : Math.ceil(data.length / tracks) * stride;
     const total = inset + paddingEnd + Math.max(0, trackExtent - gap) + endInset;
+    // SwiftUI keeps the leading edge pinned at rest. Once scrolled,
+    // a bar resize preserves the physical offset from the left. In RTL
+    // that changes scrollLeft by the change in extent. Read before the
+    // browser clamps a shrinking track and defer to explicit anchors.
+    const compensate = horizontal && (startBar || endBar) && total !== extent &&
+      visible && !pending && !origin && !changed && root.matches(":dir(rtl)");
+    const oldPosition = compensate ? offset() : 0;
+    const shift = total - extent;
     if (extent !== total) {
       extent = total;
       content.style[horizontal ? "width" : "height"] = total + "px";
     }
     const limit = Math.max(0, total - lengthPx);
-    let pos = Math.min(limit, offset());
+    let pos = oldPosition > 0
+      ? scroll(Math.max(0, Math.min(limit, oldPosition + shift)))
+      : Math.min(limit, offset());
     if (visible && origin?.preserveOffset && !pending) {
       pos = scroll(Math.min(limit, lastOffset));
     } else if (available && breadth && (pending || origin)) {
