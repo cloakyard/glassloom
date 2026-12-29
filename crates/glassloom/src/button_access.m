@@ -107,6 +107,9 @@ typedef void (*GlassAXAction)(void *, bool);
 @implementation GPGMenuPeer
 - (BOOL)isAccessibilityElement { return !self.hidden; }
 - (NSString *)accessibilityRole { return NSAccessibilityMenuRole; }
+// NSView defaults to disabled even when the menu can receive input.
+// The individual command peers expose their own availability separately.
+- (BOOL)isAccessibilityEnabled { return !self.hidden; }
 - (NSString *)accessibilityLabel { return self.name; }
 - (NSView *)glassloomFocusedElement {
     if (self.hidden) return nil;

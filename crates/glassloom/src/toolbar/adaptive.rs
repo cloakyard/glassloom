@@ -756,7 +756,9 @@ impl RenderOnce for Resolved {
             state.resize = resize;
             state.inline = inline;
             state.displaced = displaced;
-            state.origin = origin;
+            // A permanent More can receive focus again before the next
+            // render. Do not send that fresh press back to an old command.
+            state.origin = if restore.is_some() { None } else { origin };
             state.collapsed_at = layout.collapsed_at;
         });
         if focused_command_collapsed {
