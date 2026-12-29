@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Record the same pinned SwiftUI bars on Mac, iPhone and iPad, sequentially."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+from PIL import Image
+from webkit_fixture import MODELS, RUNTIME, SOURCE, sim
+
+STUDY = SOURCE.with_name("edge-study")
+BUNDLE = "org.cloakyard.glass.edgestudy"
+PHASES = ("coldHidden", "automatic", "hidden", "soft", "hideSoft", "hideTop",
+          "hideBottom", "hard", "hideHard", "restored")
+
+
+def capture_mobile(model, app, dest, flags):
+    device = sim("create", "Glassloom edge visibility", "com.apple.CoreSimulator.SimDeviceType." + model, RUNTIME)
+    try:
+        print("Starting", model, flush=True)
+        sim("bootstatus", device, "-b")
+        sim("install", device, str(app))
+        docs = Path(sim("get_app_container", device, BUNDLE, "data")) / "Documents"
+        for theme in ("light", "dark"):
+            folder = dest / model / theme
+            folder.mkdir(parents=True)
+            sim("ui", device, "appearance", theme)
+            sim("launch", device, BUNDLE, *flags)
+            for phase in PHASES:
+                state = docs / (phase + ".json")
+                deadline = time.monotonic() + 30
+                while not state.exists():
+                    if time.monotonic() > deadline:
+                        raise TimeoutError((model, theme, phase))
+                    time.sleep(.05)
+                data = json.loads(state.read_text())
+                assert data["dark"] == (theme == "dark"), data
+                x, y, w, h = (round(p * data["scale"]) for p in data["frames"]["bounds"])
+                print(model, theme, phase, x, y, w, h, flush=True)
+                with tempfile.TemporaryDirectory() as tmp:
+                    image = Path(tmp) / "screen.png"
+                    sim("io", device, "screenshot", str(image))
+                    with Image.open(image) as screen:
+                        assert 0 <= x < x+w <= screen.width and 0 <= y < y+h <= screen.height
+                        screen.crop((x, y, x+w, y+h)).save(folder / (phase + ".png"))
+                shutil.copyfile(state, folder / state.name)
+                (docs / (phase + ".done")).touch()
+            sim("terminate", device, BUNDLE)
+            for phase in PHASES:
+                for ext in (".json", ".done"):
+                    (docs / (phase + ext)).unlink()
+    finally:
+        try:
+            sim("shutdown", device)
+        finally:
+            sim("delete", device)
+
+
+def capture(targets, dest, flags):
+    dest.mkdir(parents=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        if "mac" in targets:
+            binary = work / "EdgeStudy"
+            subprocess.run(["xcrun", "swiftc", STUDY.parent / "interaction/ControlRecording.swift",
+                            STUDY / "EdgeStudy.swift", "-target", "arm64-apple-macos27.0", "-o", binary],
+                           check=True)
+            for theme in ("light", "dark"):
+                out = dest / "mac" / theme
+                out.mkdir(parents=True)
+                subprocess.run([binary, out, theme, *flags], check=True, timeout=60)
+        if any(t in MODELS for t in targets):
+            for file in ("project.yml", "EdgeStudy.swift"):
+                shutil.copyfile(STUDY / file, work / file)
+            subprocess.run(["xcodegen", "generate"], cwd=work, check=True)
+            subprocess.run(["xcodebuild", "-quiet", "-scheme", "EdgeStudy", "-jobs", "3",
+                            "-destination", "generic/platform=iOS Simulator", "-derivedDataPath", "build",
+                            "build"], cwd=work, check=True)
+            for model in MODELS:
+                if model in targets:
+                    capture_mobile(model, work / "build/Build/Products/Debug-iphonesimulator/EdgeStudy.app", dest, flags)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("dest", type=Path)
+    parser.add_argument("--only", choices=("mac", *MODELS), action="append")
+    parser.add_argument("--alternate", action="store_true", help="Taller bars and an inverted chart")
+    args = parser.parse_args()
+    capture(args.only or ("mac", *MODELS), args.dest.resolve(), ["--alternate"] if args.alternate else [])

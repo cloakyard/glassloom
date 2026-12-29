@@ -241,7 +241,10 @@ def check_reference(folder, dark):
 def check_standard(theme):
     """Compare the same two edge strips on the active 2× Mac, away from text."""
     root = RECORD / "standard"
-    native, desktop = root / "swiftui" / theme, root / "mac" / theme
+    native, desktop = root / "matched" / theme, root / "mac" / theme
+    # Preserve the earlier explicitly styled reference as a negative control.
+    conflict = root / "swiftui" / theme
+    check_reference(conflict, theme == "dark")
     check_reference(native, theme == "dark")
     check_run(desktop, theme == "dark", expected_scale=2, safe_area=True)
     rows = json.loads((native / "frames.json").read_text())
@@ -257,9 +260,12 @@ def check_standard(theme):
         ref = rgb(native / f"{step}.png")[strips, 300:420].astype(int)
         actual = rgb(desktop / f"{step}.png")[64 + strips, 300:420]
         errors[step] = round(float(abs(ref - actual).mean()), 3)
-        if step != "hidden":
-            assert errors[step] < 2, (theme, step, errors)
-    print(theme, "edge mean error / 255 (hidden reported separately)", errors)
+        assert errors[step] < 2, (theme, step, errors)
+        if step == "hidden":
+            previous = rgb(conflict / "hidden.png")[strips, 300:420]
+            assert np.array_equal(previous, rgb(conflict / "soft.png")[strips, 300:420])
+            assert abs(previous.astype(int) - ref).mean() > 30, theme
+    print(theme, "edge mean error / 255", errors)
 
 
 def check_before():

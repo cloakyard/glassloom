@@ -52,7 +52,10 @@ private struct Study: View {
                     ForEach(0..<48, id: \.self) { i in row(i) }
                 }
             }
-            .scrollEdgeEffectStyle(model.stage == "hard" ? .hard : .soft, for: .vertical)
+            // macOS 27 keeps an explicit style even when the same edge is
+            // marked hidden. Clear it when comparing an unstyled bar.
+            .scrollEdgeEffectStyle(model.stage == "hidden" ? nil :
+                                   (model.stage == "hard" ? .hard : .soft), for: .vertical)
             .scrollEdgeEffectHidden(model.stage == "hidden", for: .vertical)
             .safeAreaBar(edge: .top, spacing: 0) { bar(true) }
             .safeAreaBar(edge: .bottom, spacing: 0) { bar(false) }

@@ -1,0 +1,19 @@
+name: EdgeStudy
+options:
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  SWIFT_VERSION: "5.0"
+  TARGETED_DEVICE_FAMILY: "1,2"
+  CODE_SIGNING_ALLOWED: NO
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  EdgeStudy:
+    type: application
+    platform: iOS
+    sources: [EdgeStudy.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: org.cloakyard.glass.edgestudy
+      INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

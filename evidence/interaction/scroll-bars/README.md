@@ -24,7 +24,7 @@ On the Mac reference, Reduce Transparency and Reduce Motion were on. At the cent
 
 ## Standard transparency on macOS 27
 
-On December 29, 2026, an M2 Max on macOS 27.3.1 (26C91) with Xcode 27.3 recorded [18 SwiftUI states](standard/swiftui) and [62 Glassloom states](standard/mac) at 2×. Both used active foreground windows, standard motion, transparency and contrast. SwiftUI used programmatic stage changes. Glassloom replayed [pointer and keyboard steps](../../../ports/scroll_bars.steps). The divider reached 240 pt on the right and 228 pt on the left in both appearances.
+On December 29, 2026, an M2 Max on macOS 27.3.1 (26C91) with Xcode 27.3 recorded [18 SwiftUI states](standard/matched) and [62 Glassloom states](standard/mac) at 2×. Both used active foreground windows, standard motion, transparency and contrast. SwiftUI used programmatic stage changes. Glassloom replayed [pointer and keyboard steps](../../../ports/scroll_bars.steps). The divider reached 240 pt on the right and 228 pt on the left in both appearances.
 
 The first titled window was 866 px high. Explicitly requesting the 720 × 400 pt client area gave the expected 864 px window including 64 px of title bar. The grader converts display profiles to sRGB before comparing swatches. It rejected the original oversize window, a missing row, a substituted swatch and a missing fade. For the 10 pt transition next to a soft bar it checks the blend against the [measured profile](../../verification/safe-area/edges/README.md) within two percentage points and limits residual color error to three channel levels.
 
@@ -32,10 +32,10 @@ Each value below is the mean absolute difference in sRGB levels out of 255. The 
 
 | Appearance | Start | Middle | Hard | Hidden | Soft | End | Restored |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Light | 0.492 | 1.376 | 0.774 | **60.647** | 1.376 | 0.833 | 0.492 |
-| Dark | 0.321 | 0.864 | 0.741 | **36.207** | 0.864 | 0.417 | 0.321 |
+| Light | 0.492 | 1.376 | 0.774 | 0.160 | 1.376 | 0.833 | 0.492 |
+| Dark | 0.321 | 0.864 | 0.741 | 0.153 | 0.864 | 0.417 | 0.321 |
 
-**Hidden remains open.** With two pinned bars the [SwiftUI hidden capture](standard/swiftui/light/hidden.png) matched [soft](standard/swiftui/light/soft.png) in both measured strips. [Glassloom](standard/mac/light/hidden.png) exposed the swatches. A local repeat moved `scrollEdgeEffectHidden` after both `safeAreaBar` modifiers and waited 2 seconds at Hidden instead of 850 ms. The difference persisted in both appearances. Recheck the modifier with a single bar and on other OS versions before changing the shared behavior. The archive check reports Hidden separately and requires the other six means below two. It checks the exposed swatches in Glassloom independently.
+The [first SwiftUI recording](standard/swiftui/light/hidden.png) combined an explicit Soft style with Hidden. The result matched Soft and differed from Glassloom by 60.647 levels in Light and 36.207 in Dark. A [separate study of single and paired bars](../../verification/safe-area/visibility/README.md) reproduced the conflict on macOS. The [matched run](standard/matched/light/hidden.png) cleared the explicit style before hiding. The Glassloom recordings stayed unchanged. All seven means must now stay below two in each appearance. The grader also checks that the original conflict is still detectable.
 
 Run `python3 scripts/verify-scroll-bars.py --standard` for this pair.
 
@@ -57,4 +57,4 @@ python3 scripts/measure-scroll-bars.py
 
 To record again, run `./scripts/compare-scroll-bars-linux` in the prepared Linux environment or use the [desktop workflow](../../../.github/workflows/scroll-bars-runtime.yml). It replays the [same steps](../../../ports/scroll_bars.steps) in GPUI on macOS and Windows. Run `python3 scripts/measure-scroll-bars.py --write` after reviewing replacement recordings.
 
-Still open are hidden edges with standard transparency, native resize and focus traces, compact inspector presentation, live voice output and physical GPU timing.
+Still open are native resize and focus traces, compact inspector presentation, live voice output and physical GPU timing.
