@@ -271,6 +271,8 @@ on:
       - 'site/scripts/test-file-transfers.mjs'
       - 'evidence/verification/document-launch/**'
       - 'site/scripts/test-document-launch.mjs'
+      - 'evidence/verification/atlas-adaptive/native/**'
+      - 'site/scripts/test-atlas-adaptive.mjs'
       - 'site/scripts/test-document-commands.mjs'
       - 'evidence/verification/popover-attachment/**'
       - 'site/scripts/test-popover-attachment.mjs'
@@ -1040,6 +1042,7 @@ jobs:
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
+            evidence/verification/atlas-adaptive/native
             evidence/interaction/apple-27/catalog/0.3/paste
             reference/interaction
             site/src/components
@@ -1455,6 +1458,7 @@ jobs:
           node site/scripts/test-text-editor.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/text-editor.jsonl"
           node site/scripts/test-file-transfers.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/file-transfers.jsonl"
           node site/scripts/test-document-launch.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/document-launch.jsonl"
+          node site/scripts/test-atlas-adaptive.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/atlas-adaptive.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
