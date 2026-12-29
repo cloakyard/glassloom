@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Web swipe rows](evidence/verification/swipe-motion/late-lift/README.md) keep their position when lift arrives late. [Keyboard focus](evidence/verification/swipe-motion/focus/README.md) stays visible when switching back from touch. [Virtual pickers](evidence/verification/lazy-picker-handoff/README.md) ignore superseded jumps and protect the active option from disabled navigation.
+
+[Headless inspection](docs/agent-protocol.md#keep-the-app-warm) reports how long the first submitted glass work took to finish. [Native toolbars](evidence/performance/toolbar-idle/README.md) skip two clock reads when an action has settled.
+
 [Glass buttons](evidence/interaction/apple-27/button-motion/rolloff/README.md) now soften the reflection as the rim curves and keep moving detail quieter along the light edge. Windows also expands the three pull-sheet samples during shader generation. [Metal](evidence/performance/metal/mip-views/README.md) skips unused blur levels when reusing deeper textures.
 
 [Web folder trees](evidence/verification/tree-handoff/README.md) keep the selected row visible under scaling. Starting Rename from a selection change leaves focus in the editor. [Headless motion traces](docs/agent-protocol.md#find-jumps-and-delayed-callbacks) can now flag delayed callbacks and large moves relative to a parent.

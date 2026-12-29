@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/focus/README.md", file: "swipe-focus", label: "Swipe rows and keyboard focus" },
+  { path: "evidence/verification/swipe-motion/late-lift/README.md", file: "swipe-late-lift", label: "Swipe motion after a delayed lift" },
+  { path: "evidence/verification/inspection-motion/startup/README.md", file: "inspection-startup", label: "Starting an interactive Inbox session" },
+  { path: "evidence/verification/lazy-picker-handoff/README.md", file: "lazy-picker-handoff", label: "Virtual picker focus and selection" },
+  { path: "evidence/performance/toolbar-idle/README.md", file: "toolbar-idle", label: "Toolbar feedback at rest" },
   { path: "evidence/interaction/apple-27/button-motion/rolloff/README.md", file: "button-rolloff", label: "Moving button reflections" },
   { path: "evidence/verification/tree-handoff/README.md", file: "tree-handoff", label: "Tree scrolling and editor focus" },
   { path: "evidence/verification/inspection-motion/README.md", file: "inspection-motion", label: "First swipe and repeat swipes" },
