@@ -104,7 +104,7 @@ $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
         pageup='{PGUP}';pagedown='{PGDN}';home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
         left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}'}
-foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
+foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
     $folder = Join-Path $OutputDirectory $mode
     $null = New-Item -ItemType Directory -Path $folder
@@ -144,6 +144,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     } finally {
         if ($case.folio) {$env:GLASS_FOLIO_DIR=$priorDirectory}
     }
+    $states=[Collections.ArrayList]::new()
     $held = $false
     try {
         for ($i=0;$i -lt 80;$i++) {
@@ -179,7 +180,6 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             $dc.Dispose()
             $probe.Dispose()
         }
-        $states=[Collections.ArrayList]::new()
         foreach ($line in $case.steps) {
             Write-Output "$mode $line"
             $name,$action,$one,$two=$line -split ' '
@@ -240,7 +240,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             }
             Confirm-Focus
             $peers=@(Read-Peers)
-            $log=Get-Content (Join-Path $folder 'app.log')
+            $log=Get-Content -Encoding UTF8 (Join-Path $folder 'app.log')
             if ($case.contours) {
                 $events=@($log | Where-Object {$_.StartsWith('path hit ')} | ForEach-Object {$_.Substring(9)})
                 $status=[ordered]@{hits=$events}
@@ -266,7 +266,6 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 if (!$status) {throw "Missing host state at $name"}
             }
             $null=$states.Add([ordered]@{step=$name;status=$status;peers=$peers})
-            $states | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $folder 'states.json')
             $bitmap = [Drawing.Bitmap]::new($case.width,$case.height)
             $graphics = [Drawing.Graphics]::FromImage($bitmap)
             try {
@@ -282,5 +281,11 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         if (!$app.HasExited) { $null=$app.CloseMainWindow() }
         if (!$app.WaitForExit(3000)) { $app.Kill() }
         $app.Dispose()
+        # Serialize once, after input and screenshot capture. Rewriting every
+        # preceding UIA tree on each step delayed the next gesture.
+        if ($states.Count) {
+            ConvertTo-Json -InputObject $states.ToArray() -Depth 5 |
+                Set-Content -Encoding UTF8 (Join-Path $folder 'states.json')
+        }
     }
 }

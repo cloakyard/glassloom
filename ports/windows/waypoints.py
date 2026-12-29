@@ -84,9 +84,14 @@ def record(exe, out):
             assert frame(stage) == hwnd
             values = {}
             for name, node, pattern in ranges():
-                assert node.CurrentOrientation == 1 and node.CurrentIsEnabled
-                assert pattern.CurrentSmallChange == 8 and not pattern.CurrentIsReadOnly
-                values[name] = [pattern.CurrentValue, pattern.CurrentMinimum, pattern.CurrentMaximum]
+                value, low, high = pattern.CurrentValue, pattern.CurrentMinimum, pattern.CurrentMaximum
+                # At the 612 px persistence checkpoint both columns have exactly
+                # one valid width. The divider remains measurable but read-only.
+                locked = stage == "constrained"
+                assert low <= value <= high and (low == high) == locked, (stage, name, low, value, high)
+                assert node.CurrentOrientation == 1 and bool(node.CurrentIsEnabled) != locked, (stage, name)
+                assert pattern.CurrentSmallChange == 8 and bool(pattern.CurrentIsReadOnly) == locked, (stage, name)
+                values[name] = [value, low, high]
             condition = client.CreatePropertyCondition(ui.UIA_ControlTypePropertyId, ui.UIA_ButtonControlTypeId)
             buttons = root.FindAll(ui.TreeScope_Descendants, condition)
             history[stage] = dict(values=values, focused=[client.GetFocusedElement().CurrentName],
