@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-private struct PathStudy: View {
+struct PathStudy: View {
     let state: String
     let hit: (String) -> Void
     @Environment(\.colorScheme) var scheme
@@ -90,6 +90,7 @@ private struct PathStudy: View {
     }
 }
 
+#if !CANVAS_OFFSCREEN
 private final class StudyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
@@ -141,3 +142,4 @@ private final class StudyWindow: NSWindow {
         app.run()
     }
 }
+#endif

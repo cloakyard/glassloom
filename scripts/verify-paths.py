@@ -30,7 +30,7 @@ def labels(tile, theme):
     return np.argmin([np.abs(tile-color).sum(axis=2) for color in colors], axis=0)
 
 
-def masks(image, theme, state):
+def panel_masks(image, theme, state):
     parts = {}
     inset = dict(standard=8, offset=18, reversed=24, restored=8)[state]
     for name, x in (("relative", 24), ("concentric", 200), ("nested", 376)):
@@ -53,6 +53,11 @@ def masks(image, theme, state):
     difference = np.count_nonzero(parts["relative"] ^ parts["concentric"])
     assert difference == 0 if state == "reversed" else difference > 100, (state, difference)
 
+    return parts
+
+
+def masks(image, theme, state):
+    parts = panel_masks(image, theme, state)
     for name, x, color in (("winding", 24, 1), ("even", 200, 2)):
         lower = labels(image[384:656, 2*x:2*(x+160)], theme)
         parts[name] = lower == color
