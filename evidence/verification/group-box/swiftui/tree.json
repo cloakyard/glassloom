@@ -1,0 +1,136 @@
+[
+  {
+    "bounds" : [
+      0,
+      0,
+      420,
+      288
+    ],
+    "enabled" : false,
+    "name" : "",
+    "parent" : -1,
+    "role" : "AXWindow"
+  },
+  {
+    "bounds" : [
+      0,
+      0,
+      420,
+      288
+    ],
+    "enabled" : false,
+    "name" : "",
+    "parent" : 0,
+    "role" : "AXGroup"
+  },
+  {
+    "bounds" : [
+      24,
+      24,
+      372,
+      51
+    ],
+    "enabled" : true,
+    "name" : "",
+    "parent" : 1,
+    "role" : "AXGroup"
+  },
+  {
+    "bounds" : [
+      34,
+      24,
+      60,
+      14
+    ],
+    "enabled" : true,
+    "name" : "Destination",
+    "parent" : 2,
+    "role" : "AXHeading"
+  },
+  {
+    "bounds" : [
+      29,
+      46,
+      362,
+      24
+    ],
+    "enabled" : true,
+    "name" : "Name",
+    "parent" : 2,
+    "role" : "AXTextField"
+  },
+  {
+    "bounds" : [
+      24,
+      91,
+      372,
+      34
+    ],
+    "enabled" : true,
+    "name" : "Location",
+    "parent" : 1,
+    "role" : "AXGroup"
+  },
+  {
+    "bounds" : [
+      29,
+      96,
+      362,
+      24
+    ],
+    "enabled" : true,
+    "name" : "City",
+    "parent" : 5,
+    "role" : "AXTextField"
+  },
+  {
+    "bounds" : [
+      24,
+      141,
+      156,
+      24
+    ],
+    "enabled" : true,
+    "name" : "Actions",
+    "parent" : 1,
+    "role" : "AXGroup"
+  },
+  {
+    "bounds" : [
+      24,
+      141,
+      53.5,
+      24
+    ],
+    "enabled" : true,
+    "name" : "Save",
+    "parent" : 7,
+    "press" : 0,
+    "role" : "AXButton"
+  },
+  {
+    "bounds" : [
+      77.5,
+      141,
+      47.5,
+      24
+    ],
+    "enabled" : false,
+    "name" : "Edit",
+    "parent" : 7,
+    "role" : "AXButton"
+  },
+  {
+    "bounds" : [
+      125,
+      141,
+      55,
+      24
+    ],
+    "enabled" : true,
+    "name" : "Send",
+    "parent" : 7,
+    "press" : 0,
+    "role" : "AXButton"
+  }
+]

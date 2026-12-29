@@ -1,0 +1,20 @@
+#!/bin/bash
+# Only the SwiftUI study receives the accessibility client and typing events.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass an unused output directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/group-box.XXXXXX")
+trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi
+      rm -f "$run/native" "$run/client" "$run/tree"
+      rmdir "$run"' EXIT
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/GroupBoxStudy.swift \
+    -target "$(uname -m)-apple-macos27.0" -o "$run/native"
+xcrun swiftc reference/interaction/StackPanelAX.swift -o "$run/client"
+xcrun swiftc reference/interaction/GroupBoxStudyAX.swift -o "$run/tree"
+for mode in light dark; do "$run/native" "$mode" "$1"; done
+"$run/native" fields "$1" &
+pid=$!
+sleep 1
+"$run/tree" "$pid" > "$1/tree.json"
+"$run/client" "$pid" fields > "$1/fields.json"

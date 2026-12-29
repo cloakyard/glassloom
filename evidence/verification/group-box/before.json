@@ -1,0 +1,1064 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "light": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 14.445,
+          "changed": 128668,
+          "buttonError": 46.016
+        },
+        {
+          "state": "compact",
+          "mean": 12.36,
+          "changed": 85059,
+          "buttonError": 46.016
+        },
+        {
+          "state": "rtl",
+          "mean": 12.247,
+          "changed": 84887,
+          "buttonError": 46.016
+        },
+        {
+          "state": "restored",
+          "mean": 14.445,
+          "changed": 128668,
+          "buttonError": 46.016
+        }
+      ],
+      "presses": [
+        [
+          189,
+          238
+        ],
+        [
+          227,
+          238
+        ],
+        [
+          189,
+          238
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            224,
+            278,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        },
+        "ax": [
+          [
+            "group",
+            "Destination",
+            true
+          ],
+          [
+            "group",
+            "Location",
+            true
+          ],
+          [
+            "group",
+            "Actions",
+            true
+          ],
+          [
+            "textbox",
+            "Name",
+            true
+          ],
+          [
+            "textbox",
+            "City",
+            true
+          ],
+          [
+            "button",
+            "Save",
+            true
+          ],
+          [
+            "button",
+            "Edit",
+            false
+          ],
+          [
+            "button",
+            "Send",
+            true
+          ]
+        ]
+      }
+    },
+    "dark": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 13.964,
+          "changed": 132976,
+          "buttonError": 46.016
+        },
+        {
+          "state": "compact",
+          "mean": 11.412,
+          "changed": 87470,
+          "buttonError": 46.016
+        },
+        {
+          "state": "rtl",
+          "mean": 11.329,
+          "changed": 87303,
+          "buttonError": 46.016
+        },
+        {
+          "state": "restored",
+          "mean": 13.964,
+          "changed": 132976,
+          "buttonError": 46.016
+        }
+      ],
+      "presses": [
+        [
+          83,
+          39
+        ],
+        [
+          48,
+          39
+        ],
+        [
+          83,
+          39
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            224,
+            278,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        },
+        "ax": [
+          [
+            "group",
+            "Destination",
+            true
+          ],
+          [
+            "group",
+            "Location",
+            true
+          ],
+          [
+            "group",
+            "Actions",
+            true
+          ],
+          [
+            "textbox",
+            "Name",
+            true
+          ],
+          [
+            "textbox",
+            "City",
+            true
+          ],
+          [
+            "button",
+            "Save",
+            true
+          ],
+          [
+            "button",
+            "Edit",
+            false
+          ],
+          [
+            "button",
+            "Send",
+            true
+          ]
+        ]
+      }
+    },
+    "touch": {
+      "coarse": true,
+      "data": [
+        [
+          13,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Send",
+          36,
+          36
+        ]
+      ]
+    }
+  },
+  "webkit": {
+    "version": "27.2",
+    "light": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 15.991,
+          "changed": 132179,
+          "buttonError": 46.016
+        },
+        {
+          "state": "compact",
+          "mean": 13.209,
+          "changed": 86991,
+          "buttonError": 46.016
+        },
+        {
+          "state": "rtl",
+          "mean": 13.199,
+          "changed": 86945,
+          "buttonError": 46.016
+        },
+        {
+          "state": "restored",
+          "mean": 15.991,
+          "changed": 132179,
+          "buttonError": 46.016
+        }
+      ],
+      "presses": [
+        [
+          189,
+          238
+        ],
+        [
+          227,
+          238
+        ],
+        [
+          189,
+          238
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            224,
+            278,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        }
+      }
+    },
+    "dark": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 11.894,
+          "changed": 132178,
+          "buttonError": 46.016
+        },
+        {
+          "state": "compact",
+          "mean": 10.119,
+          "changed": 86990,
+          "buttonError": 46.016
+        },
+        {
+          "state": "rtl",
+          "mean": 10.114,
+          "changed": 86944,
+          "buttonError": 46.016
+        },
+        {
+          "state": "restored",
+          "mean": 11.894,
+          "changed": 132178,
+          "buttonError": 46.016
+        }
+      ],
+      "presses": [
+        [
+          83,
+          39
+        ],
+        [
+          48,
+          39
+        ],
+        [
+          83,
+          39
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            224,
+            278,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        }
+      }
+    },
+    "touch": {
+      "coarse": true,
+      "data": [
+        [
+          13,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Send",
+          36,
+          36
+        ]
+      ]
+    }
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "light": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 14.304,
+          "changed": 132181,
+          "buttonError": 46.05
+        },
+        {
+          "state": "compact",
+          "mean": 12.235,
+          "changed": 86993,
+          "buttonError": 46.05
+        },
+        {
+          "state": "rtl",
+          "mean": 12.225,
+          "changed": 86950,
+          "buttonError": 46.05
+        },
+        {
+          "state": "restored",
+          "mean": 14.304,
+          "changed": 132181,
+          "buttonError": 46.05
+        }
+      ],
+      "presses": [
+        [
+          189,
+          238
+        ],
+        [
+          227,
+          238
+        ],
+        [
+          189,
+          238
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            226,
+            280,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        }
+      }
+    },
+    "dark": {
+      "frames": [
+        {
+          "state": "wide",
+          "mean": 10.341,
+          "changed": 132179,
+          "buttonError": 46.05
+        },
+        {
+          "state": "compact",
+          "mean": 9.321,
+          "changed": 86991,
+          "buttonError": 46.05
+        },
+        {
+          "state": "rtl",
+          "mean": 9.316,
+          "changed": 86949,
+          "buttonError": 46.05
+        },
+        {
+          "state": "restored",
+          "mean": 10.341,
+          "changed": 132179,
+          "buttonError": 46.05
+        }
+      ],
+      "presses": [
+        [
+          83,
+          39
+        ],
+        [
+          48,
+          39
+        ],
+        [
+          83,
+          39
+        ]
+      ],
+      "hits": [
+        "tile-2",
+        "tile-2",
+        "tile-2"
+      ],
+      "fields": {
+        "groups": [
+          "Destination",
+          "Location",
+          "Actions"
+        ],
+        "states": [
+          {
+            "step": "initial",
+            "active": -1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "focus-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-first",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "tab",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "type-second",
+            "active": 1,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          },
+          {
+            "step": "backtab",
+            "active": 0,
+            "errors": [
+              27.5,
+              27.5
+            ]
+          }
+        ],
+        "actions": [
+          "Save",
+          "Send"
+        ],
+        "drafts": {
+          "widths": [
+            226,
+            280,
+            0
+          ],
+          "selected": true,
+          "disabled": true
+        }
+      }
+    },
+    "touch": {
+      "coarse": true,
+      "data": [
+        [
+          13,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          13,
+          "rtl",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "ltr",
+          "Send",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Save",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Edit",
+          36,
+          36
+        ],
+        [
+          26,
+          "rtl",
+          "Send",
+          36,
+          36
+        ]
+      ]
+    }
+  }
+}
