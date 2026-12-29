@@ -2,6 +2,17 @@ import {bindContact, changedAttribute, disabledRegion, sameBox, watchGesture, af
 import {createSpring,dragSpeed} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
+// BEGIN shared slider defaults
+const PROJECTION_MS = 99;
+const MIN_SPEED = 100;
+const MAX_TRAVEL = 48;
+const LAST_WEIGHT = 0.2;
+const LIFT_WINDOW_MS = 1;
+const LAUNCH = 0.25;
+const COMMIT_MS = 450;
+const MIN_EXCURSION = 0.01;
+// END shared slider defaults
+
 const compactPickup = 10;
 const tabletPickup = 12, crossingLimit = 15, fastestPickup = 21;
 // Resolve the limit once per grip. Rotation and split-window changes
@@ -18,9 +29,10 @@ function momentum(settings) {
   if (settings===false) return;
   if (settings!==true && (!settings || typeof settings!=="object" || Array.isArray(settings)))
     throw new TypeError("Expected slider momentum settings or a boolean");
-  const {projection=99,minSpeed=100,maxTravel=48,velocityWindow=32,duration=450,
-    sampling="smoothed",lastWeight=.2,liftWindow=1,lateInput="precise",
-    launch=sampling==="delivered" ? .25 : 1,
+  const {projection=PROJECTION_MS,minSpeed=MIN_SPEED,maxTravel=MAX_TRAVEL,
+    velocityWindow=32,duration=COMMIT_MS,
+    sampling="smoothed",lastWeight=LAST_WEIGHT,liftWindow=LIFT_WINDOW_MS,lateInput="precise",
+    launch=sampling==="delivered" ? LAUNCH : 1,
     response=sampling==="delivered" ? .8*duration : duration} = settings;
   if (!["smoothed","delivered"].includes(sampling) || lastWeight>1 || launch>1 ||
       (lateInput!=="precise" && !(lateInput==="settle" && sampling==="delivered")) ||
@@ -211,6 +223,21 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const k = track.kinetic;
     if (!k) return;
     const at = coordinate(point), delta = at-k.at;
+    if (glide.delivered) {
+      // A stationary sample advances the input clock only. A bad clock,
+      // even on lift, invalidates the previous throw. Start a new interval
+      // from the next moving sample, just as the native tracker does.
+      const time = point.timeStamp;
+      const valid = time>0 && Number.isFinite(time);
+      const reset = !valid || time<k.seen;
+      k.seen = valid ? time : 0;
+      if (reset) {
+        k.at = at;
+        k.time = k.pending = undefined;
+        k.speed = k.rate = k.advance = 0;
+        return;
+      }
+    }
     // A stationary up can arrive half a second after the last real
     // movement. SwiftUI retains the last moving velocity through that hold.
     if (!delta) return;
@@ -337,7 +364,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const curve = projected ? glide.flight : glide.curve;
     const initial = projected ? Math.abs(speed)*glide.launch : Math.abs(speed);
     const velocity = Math.sign(speed)*Math.min(initial,bound*curve.omega);
-    if (!travel && Math.abs(velocity)/curve.omega<.01) return false;
+    if (!travel && Math.abs(velocity)/curve.omega<MIN_EXCURSION) return false;
     const target = Math.min(high,Math.max(low,from+travel*scale));
     const events = new AbortController();
     // The pointer capture has ended. Keep interruption handling only

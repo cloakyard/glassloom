@@ -4,6 +4,19 @@
 use crate::GlassSpring;
 use std::time::Duration;
 
+// The browser's delivered profile shares the projection, launch and
+// commit clock. Its configurable response period remains independent.
+// BEGIN shared slider defaults
+const PROJECTION_MS: u64 = 99;
+const MIN_SPEED: f64 = 100.;
+const MAX_TRAVEL: f64 = 48.;
+const LAST_WEIGHT: f64 = 0.2;
+const LIFT_WINDOW_MS: u64 = 1;
+const LAUNCH: f64 = 0.25;
+const COMMIT_MS: u64 = 450;
+const MIN_EXCURSION: f64 = 0.01;
+// END shared slider defaults
+
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Tracker {
     x: f64,
@@ -52,7 +65,7 @@ impl Tracker {
             // Weight the two most recent raw intervals. A reversal or an
             // unresolved interval discards velocity in the old direction.
             self.speed = if rate * self.rate > 0. {
-                self.rate + (rate - self.rate) * 0.2
+                self.rate + (rate - self.rate) * LAST_WEIGHT
             } else {
                 rate
             };
@@ -93,18 +106,20 @@ impl Tracker {
         // 48 points. At a simultaneous move and lift SwiftUI projects
         // from the prior binding. Never rewind a move already shown.
         let room = if speed > 0. { 1. - fraction } else { fraction } * rail;
-        let limit = room.min(48.);
-        let (travel, bound, launch, response) = if speed.abs() >= 100. {
-            let covered = if gap <= Duration::from_millis(1) {
+        let limit = room.min(MAX_TRAVEL);
+        let (travel, bound, launch, response) = if speed.abs() >= MIN_SPEED {
+            let covered = if gap <= Duration::from_millis(LIFT_WINDOW_MS) {
                 self.advance * rail
             } else {
                 0.
             };
-            let distance = (speed.abs() * 0.099 - covered).clamp(0., limit);
+            let distance = (speed.abs() * Duration::from_millis(PROJECTION_MS).as_secs_f64()
+                - covered)
+                .clamp(0., limit);
             (
                 distance,
                 distance,
-                speed * 0.25,
+                speed * LAUNCH,
                 GlassSpring::SMOOTH_RESPONSE,
             )
         } else {
@@ -113,7 +128,9 @@ impl Tracker {
         };
         let curve = GlassSpring::smooth(response);
         let velocity = curve.launch(bound.copysign(speed), launch, 0.);
-        if travel == 0. && velocity.abs() * response.as_secs_f64() < 0.01 * std::f64::consts::TAU {
+        if travel == 0.
+            && velocity.abs() * response.as_secs_f64() < MIN_EXCURSION * std::f64::consts::TAU
+        {
             return None;
         }
         Some(Flight {
@@ -136,7 +153,7 @@ pub(super) struct Flight {
 }
 
 impl Flight {
-    pub(super) const DURATION: Duration = Duration::from_millis(450);
+    pub(super) const DURATION: Duration = Duration::from_millis(COMMIT_MS);
 
     pub(super) fn target(self) -> f64 {
         // Preserve exact endpoints when dividing the physical travel
