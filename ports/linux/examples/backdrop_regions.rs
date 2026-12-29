@@ -104,6 +104,8 @@ fn lens((w, h): Extent, x: f32, y: f32, scale: f32, strength: f32) -> GlassBackd
         brightness: 0.,
         finish: Default::default(),
         group_edge: Default::default(),
+        shape_flags: 0,
+        shape_radii: [0.; 4],
         center_offset: 0.,
         spacing: 0.,
         members: 1,

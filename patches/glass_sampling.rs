@@ -34,12 +34,27 @@ impl From<&[f32; 28]> for Lens {
             standard: p[15] == 0.,
             inactive: p[10] != 0.,
             contrast: p[11] != 0.,
-            shadow: p[27] != 0.,
+            // The bottom-left radius occupies the shadow slot for uneven masks.
+            shadow: p[19] < 64. && p[27] != 0.,
         }
     }
 }
 
 impl Lens {
+    /// Encode the shape into the four join channels unused by single
+    /// surfaces in both the D3D11 and wgpu uniforms. The optical radius is
+    /// constant even where large circular arcs cross a lens axis.
+    pub fn apply_shape(p: &mut [f32; 28], flags: u8, [tl, tr, br, bl]: [f32; 4]) {
+        p[19] = f32::from(flags);
+        if flags & (64 | 128) != 0 {
+            p[4] = tl.max(tr).max(br.max(bl)).min(p[2]).min(p[3]);
+            p[20] = tl;
+            p[25] = tr;
+            p[26] = br;
+            p[27] = bl;
+        }
+    }
+
     /// Upper bound for the last trilinear neighbor. Match sampleDepth in
     /// ports/web/glass.mjs and the order of branches in glass.wgsl and Metal.
     pub fn sampled_mip(&self) -> u32 {
@@ -47,7 +62,7 @@ impl Lens {
             || !self.strength.is_finite()
             || !self.scale.is_finite()
             || self.scale <= 0.
-            || self.flags & !3 != 0
+            || !matches!(self.flags, 0..=3 | 32 | 64 | 128)
         {
             return MAX_MIP;
         }

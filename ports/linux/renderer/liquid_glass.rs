@@ -161,7 +161,7 @@ fn material(lens: &GlassBackdrop) -> [f32; 28] {
     let bounds = lens.bounds;
     let half = [bounds.size.width.0 * 0.5, bounds.size.height.0 * 0.5];
     let [falloff, filtering] = lens.group_edge.normalized();
-    [
+    let mut params = [
         bounds.origin.x.0 + half[0],
         bounds.origin.y.0 + half[1],
         half[0],
@@ -190,7 +190,11 @@ fn material(lens: &GlassBackdrop) -> [f32; 28] {
         falloff,
         filtering,
         lens.group_edge.shadow_strength(),
-    ]
+    ];
+    if lens.shape_flags != 0 {
+        sampling::Lens::apply_shape(&mut params, lens.shape_flags, lens.shape_radii);
+    }
+    params
 }
 
 type PipelineSlot = std::sync::Arc<std::sync::OnceLock<gpu::RenderPipeline>>;
@@ -770,7 +774,9 @@ fn lens_pipeline(
 }
 
 fn standalone(lens: &GlassBackdrop) -> bool {
-    !lens.button
+    // The ordinary and lifted variants omit the analytic shape branches.
+    lens.shape_flags == 0
+        && !lens.button
         && !lens.inactive
         && lens.members <= 1
         && lens.center_offset == 0.
@@ -977,6 +983,8 @@ impl GlassTarget {
                 brightness: 0.,
                 finish: Default::default(),
                 group_edge: Default::default(),
+                shape_flags: 0,
+                shape_radii: [0.; 4],
                 center_offset: 0.,
                 spacing: 0.,
                 members: 1,

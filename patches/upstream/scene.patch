@@ -218,7 +218,7 @@
              Self::NativeViews(range) => format!("native views ({})", range.len()),
          }
      }
-@@ -1174,6 +1218,51 @@
+@@ -1174,6 +1218,53 @@
      pub image_buffer: objc2_core_foundation::CFRetained<objc2_core_video::CVPixelBuffer>,
  }
  
@@ -242,6 +242,8 @@
 +    pub content_mask: ContentMask<ScaledPixels>,
 +    pub viewport: Bounds<ScaledPixels>,
 +    pub radius: f32,
++    pub shape_flags: u8,
++    pub shape_radii: [f32; 4],
 +    pub scale: f32,
 +    pub bend: f32,
 +    pub frost: f32,
@@ -290,7 +292,7 @@
      AppContext, IntoElement, Render, VisualContext, bench, property_test, register_action, test,
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -5509,6 +5509,98 @@
+@@ -5509,6 +5509,111 @@
          self.insert_quad(quad);
      }
  
@@ -311,7 +313,7 @@
 +        increased_contrast: bool,
 +    ) -> bool {
 +        let dark = matches!(self.appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
-+        self.paint_glass_appearance(bounds, lens, dark, increased_contrast)
++        self.paint_glass_appearance(bounds, lens, dark, increased_contrast, Default::default())
 +    }
 +
 +    /// Record one lens with its own appearance, without changing the window.
@@ -321,7 +323,17 @@
 +        lens: crate::GlassLens,
 +        dark: bool,
 +    ) -> bool {
-+        self.paint_glass_appearance(bounds, lens, dark, self.increased_contrast())
++        self.paint_masked_glass(bounds, lens, dark, Default::default())
++    }
++
++    pub(crate) fn paint_masked_glass(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++        dark: bool,
++        mask: crate::glass::GlassMask,
++    ) -> bool {
++        self.paint_glass_appearance(bounds, lens, dark, self.increased_contrast(), mask)
 +    }
 +
 +    fn paint_glass_appearance(
@@ -330,6 +342,7 @@
 +        lens: crate::GlassLens,
 +        dark: bool,
 +        increased_contrast: bool,
++        mask: crate::glass::GlassMask,
 +    ) -> bool {
 +        let crate::GlassLens {
 +            radius,
@@ -364,6 +377,8 @@
 +                    content_mask,
 +                    viewport: Bounds::new(Default::default(), self.viewport_size()).scale(scale),
 +                    radius: f32::from(radius) * scale,
++                    shape_flags: mask.flags,
++                    shape_radii: mask.radii.map(|r| r * scale),
 +                    scale,
 +                    frost: f32::from(frost) * scale,
 +                    bend: f32::from(bend) * scale,

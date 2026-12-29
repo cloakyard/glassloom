@@ -31,6 +31,8 @@ fn glassloom_ordered_backdrop() -> anyhow::Result<()> {
             brightness: 0.,
             finish: Default::default(),
             group_edge: Default::default(),
+            shape_flags: 0,
+            shape_radii: [0.; 4],
             center_offset: 0.,
             spacing: 0.,
             members: 1,

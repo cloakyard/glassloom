@@ -151,7 +151,7 @@ fn glass_draw(resources: &DirectXResources, q: &Quad) -> Option<Draw> {
     let hh = q.bounds.size.height.0 * 0.5;
     let [a, b, c] = q.glass_diameters;
     let [falloff, filtering] = q.glass_group_edge.normalized();
-    let params: [f32; 28] = [
+    let mut params: [f32; 28] = [
         q.bounds.left().0 + hw,
         q.bounds.top().0 + hh,
         hw,
@@ -181,6 +181,15 @@ fn glass_draw(resources: &DirectXResources, q: &Quad) -> Option<Draw> {
         filtering,
         q.glass_group_edge.shadow_strength(),
     ];
+    let shape = q.glass_flags & (32 | 64 | 128);
+    if shape != 0 {
+        let r = &q.corner_radii;
+        glass_region::Lens::apply_shape(
+            &mut params,
+            shape,
+            [r.top_left.0, r.top_right.0, r.bottom_right.0, r.bottom_left.0],
+        );
+    }
     Some(Draw {
         viewport,
         params,

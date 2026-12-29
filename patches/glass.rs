@@ -1,7 +1,34 @@
 // Installed in both pinned GPUI trees by the prepare scripts.
-use crate::Pixels;
+use crate::{Bounds, Pixels};
 
 impl crate::Window {
+    /// Paint one ellipse (None) or a lens with four clockwise corner radii
+    /// starting at the top left. Negative spacing selects continuous corners.
+    pub fn try_paint_shaped_glass_surface_in(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        mut lens: GlassLens,
+        dark: bool,
+        radii: Option<[Pixels; 4]>,
+    ) -> bool {
+        if lens.members != 1 || lens.center_offset != Pixels::ZERO || lens.vertical || lens.button {
+            return false;
+        }
+        let Some(mask) = GlassMask::resolve(
+            bounds.size.width.into(),
+            bounds.size.height.into(),
+            lens.spacing < Pixels::ZERO,
+            radii.map(|r| r.map(f32::from)),
+        ) else {
+            return false;
+        };
+        if radii.is_none() {
+            lens.spacing = Pixels::ZERO;
+        }
+        lens.radius = crate::px(mask.radius);
+        self.paint_masked_glass(bounds, lens, dark, mask)
+    }
+
     /// Fade a glass paint and its solid fallback together. The caller's
     /// inherited opacity still applies and is restored for the next paint.
     pub fn with_glass_opacity<R>(&mut self, amount: f32, paint: impl FnOnce(&mut Self) -> R) -> R {
@@ -10,6 +37,54 @@ impl crate::Window {
         } else {
             self.with_element_opacity(Some(amount.max(0.)), paint)
         }
+    }
+}
+
+// Keep mask resolution independent of the platform and of the device scale.
+// Shape bits match the layout_flags in glass.wgsl. In particular, a rounded
+// lens that reaches the middle of one edge is not necessarily a capsule.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct GlassMask {
+    pub flags: u8,
+    pub radii: [f32; 4],
+    radius: f32,
+}
+
+impl GlassMask {
+    fn resolve(width: f32, height: f32, continuous: bool, radii: Option<[f32; 4]>) -> Option<Self> {
+        if !width.is_finite() || !height.is_finite() || width <= 0. || height <= 0. {
+            return None;
+        }
+        let half = 0.5 * width.min(height);
+        let Some([tl, tr, br, bl]) = radii else {
+            return Some(Self {
+                flags: 32,
+                radius: half,
+                radii: [half; 4],
+            });
+        };
+        let corners = [tl, tr, br, bl];
+        if !corners.iter().all(|r| r.is_finite() && *r >= 0.) {
+            return None;
+        }
+        let largest = tl.max(tr).max(br.max(bl));
+        // As in SwiftUI and the Web mask, non-overlapping circular arcs
+        // may cross an axis. Clamp colliding radii separately.
+        let wide = !continuous
+            && largest > half
+            && tl + tr <= width
+            && bl + br <= width
+            && tl + bl <= height
+            && tr + br <= height;
+        Some(Self {
+            flags: if wide { 128 } else { 64 },
+            radius: largest.min(half),
+            radii: if wide {
+                corners
+            } else {
+                corners.map(|r| r.min(half))
+            },
+        })
     }
 }
 

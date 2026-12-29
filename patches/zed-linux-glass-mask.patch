@@ -1,0 +1,41 @@
+diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6257,6 +6257,16 @@
+         lens: crate::GlassLens,
+         dark: bool,
+     ) -> bool {
++        self.paint_masked_glass(bounds, lens, dark, Default::default())
++    }
++
++    pub(crate) fn paint_masked_glass(
++        &mut self,
++        bounds: Bounds<Pixels>,
++        lens: crate::GlassLens,
++        dark: bool,
++        mask: crate::glass::GlassMask,
++    ) -> bool {
+         let crate::GlassLens {
+             radius, frost, bend, strength, brightness, center_offset,
+             spacing, members, vertical, diameters, button, finish, group_edge,
+@@ -6283,6 +6293,8 @@
+                     bounds,
+                     content_mask,
+                     viewport: Bounds::new(Default::default(), self.viewport_size()).scale(scale),
++                    shape_flags: mask.flags,
++                    shape_radii: mask.radii.map(|r| r * scale),
+                     radius: f32::from(radius) * scale,
+                     scale,
+                     frost: f32::from(frost) * scale,
+diff --git a/crates/gpui/src/scene.rs b/crates/gpui/src/scene.rs
+--- a/crates/gpui/src/scene.rs
++++ b/crates/gpui/src/scene.rs
+@@ -1260,6 +1260,8 @@
+     pub bounds: Bounds<ScaledPixels>,
+     pub content_mask: ContentMask<ScaledPixels>,
+     pub viewport: Bounds<ScaledPixels>,
++    pub shape_flags: u8,
++    pub shape_radii: [f32; 4],
+     pub radius: f32,
+     pub scale: f32,
+     pub bend: f32,
