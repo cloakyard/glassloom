@@ -99,18 +99,27 @@ impl RenderOnce for GlassToolbar {
             .items_center()
             .when(rtl, |items| items.flex_row_reverse())
             .gap(px(8.));
-        let (leading, trailing): (Vec<_>, Vec<_>) = self
-            .defaults
-            .into_iter()
-            .partition(|slot| slot.placement == GlassToolbarPlacement::Leading);
-        let material = self.material;
-        let bar = bar.children(leading.into_iter().map(|slot| slot.render(material)));
+        // Stream slots into their destination. Both edges retain declaration
+        // order without allocating two temporary vectors on every frame.
+        let mut bar = bar;
         #[cfg(target_os = "macos")]
-        let items = if self.items.is_empty() && trailing.is_empty() {
-            items
-        } else {
+        let items = if !self.items.is_empty()
+            || self
+                .defaults
+                .iter()
+                .any(|slot| slot.placement == GlassToolbarPlacement::Trailing)
+        {
             items.child(titlebar::area())
+        } else {
+            items
         };
+        let mut items = items.children(self.items);
+        for slot in self.defaults {
+            match slot.placement {
+                GlassToolbarPlacement::Leading => bar = bar.child(slot.render(self.material)),
+                GlassToolbarPlacement::Trailing => items = items.child(slot.render(self.material)),
+            }
+        }
         bar.child(
             div()
                 .flex_1()
@@ -119,11 +128,7 @@ impl RenderOnce for GlassToolbar {
                 .overflow_hidden()
                 .child(self.leading),
         )
-        .child(
-            items
-                .children(self.items)
-                .children(trailing.into_iter().map(|slot| slot.render(material))),
-        )
+        .child(items)
     }
 }
 

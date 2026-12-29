@@ -4,6 +4,22 @@ import {mountTextEditor} from "../../ports/web/text-editor.mjs";
 import {mountInspector} from "../../ports/web/navigation.mjs";
 import {documentScene} from "./document-scene";
 
+const layoutKey = "glassloom.notebook.toolbar";
+type Layout = {pin: boolean; leading: boolean; hidden: boolean; detail: "label" | "system"};
+const defaults: Layout = {pin:true, leading:false, hidden:false, detail:"label"};
+
+function loadLayout(): Layout {
+  try {
+    const value = JSON.parse(localStorage.getItem(layoutKey) ?? "null");
+    if (typeof value?.pin === "boolean" && typeof value.leading === "boolean" &&
+        typeof value.hidden === "boolean" && ["label","system"].includes(value.detail)) {
+      const {pin, leading, hidden, detail} = value;
+      return {pin, leading, hidden, detail};
+    }
+  } catch { /* Storage can be denied or contain a truncated value. */ }
+  return defaults;
+}
+
 export function mountNotebook(root: HTMLElement) {
   const get = (id: string) => root.querySelector<HTMLElement>("#"+id)!;
   const input = (id: string) => get(id) as HTMLInputElement;
@@ -13,11 +29,16 @@ export function mountNotebook(root: HTMLElement) {
   const tune = input("tune"), strength = input("strength");
   let pinned = false, focused: HTMLElement = title, previous = title;
   const copies: string[][] = [];
+  // Editor selection and blur also publish an update. Replacing the Pin
+  // label between mouse-down and mouse-up can cancel the browser's click.
+  function label(element: HTMLElement, value: string) {
+    if (element.textContent !== value) element.textContent = value;
+  }
   function preview() {
-    get("heading").textContent = title.value || "Untitled";
-    get("subtitle").textContent = (pinned ? "Pinned" : "Draft") + " · " + location.value;
+    label(get("heading"), title.value || "Untitled");
+    label(get("subtitle"), (pinned ? "Pinned" : "Draft") + " · " + location.value);
     get("card").toggleAttribute("data-pinned",pinned);
-    pin.textContent = pinned ? "Unpin" : "Pin Note";
+    label(pin, pinned ? "Unpin" : "Pin Note");
   }
   const fields = [title,location].map(element => {
     const model = createTextDocument(element.value);
@@ -34,7 +55,7 @@ export function mountNotebook(root: HTMLElement) {
     focused = node;
   });
   const inspector = mountInspector(get("desk"), {opener:details, panel:get("inspector"), divider:get("divider"),
-    done:get("done"), min:160, width:185, max:240, contentMin:450, initialFocus:tune, restoreFocus:() => previous});
+    done:get("done"), replaceOnCompact:get("main-note"), min:160, width:185, max:240, contentMin:450, initialFocus:tune, restoreFocus:() => previous});
   function togglePin() { pinned = !pinned; preview(); }
   function customize() {
     custom.hidden = !custom.hidden;
@@ -52,7 +73,7 @@ export function mountNotebook(root: HTMLElement) {
     {label:"File",groups:file},
     {label:"Edit",groups:textEditingCommands()},
     {label:"View",groups:[
-      {id:"sidebar",items:[{id:"sidebar",label:"Toggle Sidebar",shortcut:"Ctrl+Shift+S",apple:"Ctrl+Meta+S",
+      {id:"sidebar",items:[{id:"sidebar",get label() { return shelf.hidden ? "Show Sidebar" : "Hide Sidebar"; },shortcut:"Ctrl+Shift+S",apple:"Ctrl+Meta+S",
         run() {
           if (shelf.contains(document.activeElement)) title.focus();
           shelf.hidden = !shelf.hidden;
@@ -82,11 +103,36 @@ export function mountNotebook(root: HTMLElement) {
   pin.onclick = () => commands.invoke("pin");
   get("entry").onclick = () => title.focus();
   get("finish").onclick = () => commands.invoke("custom");
-  get("change").onclick = () => {
-    pin.hidden = !pin.hidden;
-    get("change").textContent = pin.hidden ? "Add Pin Note" : "Remove Pin Note";
+  // Keep one inspector opener and one command binding through every
+  // placement. Moving the real button keeps keyboard and visual order aligned.
+  let choices = loadLayout();
+  const move = get("move") as HTMLButtonElement;
+  function applyLayout() {
+    if (choices.leading && tools.firstElementChild !== details) tools.prepend(details);
+    if (!choices.leading && tools.lastElementChild !== details) tools.append(details);
+    details.textContent = choices.detail === "system" ? "Inspector" : "Details";
+    details.hidden = choices.hidden;
+    pin.hidden = !choices.pin;
+    move.disabled = choices.hidden;
+    move.title = choices.leading ? "Move inspector to end" : "Move inspector to start";
+    get("visibility").textContent = choices.hidden ? "Show" : "Hide";
+    get("visibility").title = choices.hidden ? "Show inspector button" : "Hide inspector button";
+    get("change").textContent = choices.pin ? "Remove Pin Note" : "Add Pin Note";
+    get("system").title = "Use the default Inspector button";
+  }
+  function change(patch: Partial<Layout>) {
+    choices = {...choices,...patch};
+    applyLayout();
     previous.focus({preventScroll:true});
-  };
+    try { localStorage.setItem(layoutKey, JSON.stringify(choices)); }
+    catch { /* Keep the in-memory choices for this session. */ }
+  }
+  move.onclick = () => change({leading:!choices.leading});
+  get("visibility").onclick = () => change({hidden:!choices.hidden});
+  get("change").onclick = () => change({pin:!choices.pin});
+  get("system").onclick = () => change({detail:"system",hidden:false});
+  get("reset").onclick = () => change(defaults);
+  applyLayout();
   root.hidden = false;
   const glass = documentScene(root);
   tune.oninput = () => {
@@ -102,8 +148,8 @@ export function mountNotebook(root: HTMLElement) {
   });
   observer.observe(strength,{attributes:true,attributeFilter:["disabled"]});
   const layout = new MutationObserver(() => glass.invalidate());
-  for (const element of [tools,pin,custom,shelf,get("inspector"),get("desk")]) {
-    layout.observe(element,{attributes:true,attributeFilter:["hidden","data-stacked"]});
+  for (const element of [tools,pin,details,custom,shelf,get("inspector"),get("desk")]) {
+    layout.observe(element,{attributes:true,childList:true,attributeFilter:["hidden","data-gl-inspector-only"]});
   }
   title.focus({preventScroll:true});
   title.select();

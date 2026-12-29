@@ -23,14 +23,23 @@ fn main() {
     let app = Application::new();
     app.run(|cx: &mut App| {
         scene::install(cx);
-        let bounds = Bounds::centered(None, size(px(800.), px(460.)), cx);
+        let desk = std::env::args().nth(1).as_deref() == Some("--desk-study");
+        let extent = if desk {
+            size(
+                px(std::env::args().nth(2).unwrap().parse().unwrap()),
+                px(530.),
+            )
+        } else {
+            size(px(800.), px(460.))
+        };
+        let bounds = Bounds::centered(None, extent, cx);
         let study = std::env::args().nth(1).as_deref() == Some("--command-study");
         let mut options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
-            window_min_size: Some(size(px(640.), px(420.))),
+            window_min_size: Some(size(px(600.), px(420.))),
             ..Default::default()
         };
-        if study {
+        if study || desk {
             options.titlebar = None;
         }
         let opened = cx.open_window(options, move |w, cx| {

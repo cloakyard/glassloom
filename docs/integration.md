@@ -4134,6 +4134,18 @@ Attach `.on_action` listeners on the focused path. Register the Archive Copy lis
 
 Run the [Field Notes example](../crates/glassloom/examples/notebook/scene.rs) with `cargo run --locked -p glassloom --example notebook` from the development checkout. The two fields share a private clipboard. Try selecting the title, cutting it from Edit and pressing Command+Z on Mac or Ctrl+Z elsewhere. Open the inspector and adjust Glass strength to change the menu and toolbar controls together. [Compare recorded commands](research.md#commands-in-field-notes)
 
+### Customize Field Notes
+
+Choose **View → Customize Toolbar**. **Move** switches the inspector between the leading and trailing edges. **Hide** removes the button and **Show** returns it to the same position. **System** replaces Details with the built-in Inspector action. **Reset** restores the original buttons. Closing the inspector returns to the field you were editing.
+
+Desktop choices normally last for the current window. To keep them between launches, supply a writable JSON file dedicated to these preferences. The example replaces that file when a choice changes.
+
+```sh
+cargo run --locked -p glassloom --example notebook -- --layout target/field-notes-toolbar.json
+```
+
+The [Web example](../site/src/pages/showcase/notebook.astro) saves only the toolbar choices in local storage. If storage is unavailable, it keeps them in memory for the page session. Test the [three-launch sequence](../evidence/verification/notebook-layout/README.md) with and without the inspector button.
+
 ## Present a confirmation sheet
 
 The [Web folder browser](../site/src/pages/showcase/folders.astro) uses a native modal dialog. Its [confirmation controller](../ports/web/controls.mjs) focuses Cancel on entry and restores the opener on exit. The example opts into Return to reset the view. Space activates the focused button.

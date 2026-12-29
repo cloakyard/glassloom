@@ -1,7 +1,9 @@
 use glassloom::{
     GlassButton, GlassColor, GlassCommand, GlassCommandGroup, GlassCommandMenu,
-    GlassCommandPlacement, GlassCommands, GlassFieldClipboard, GlassInspector, GlassSlider,
-    GlassTextField, GlassToolbar,
+    GlassCommandPlacement, GlassCommands,
+    GlassDefaultToolbarItem::Inspector,
+    GlassFieldClipboard, GlassInspector, GlassSlider, GlassTextField, GlassToolbar,
+    GlassToolbarPlacement,
     commands::{CustomizeToolbar, ToggleInspector, ToggleSidebar, ToggleToolbar},
     gpui::{
         self, App, Context, Entity, FocusHandle, Focusable, FontWeight, Render, Window, div,
@@ -92,6 +94,44 @@ fn focus(handle: &FocusHandle, w: &mut Window, cx: &mut App) {
     }
 }
 
+// Persist the choices, never focus handles or mounted controls. A missing
+// or unreadable file opens the same layout as a new window.
+#[derive(Clone, Copy, Default, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum Detail {
+    #[default]
+    Label,
+    System,
+}
+
+#[derive(Clone, Copy, serde::Serialize, serde::Deserialize)]
+struct Layout {
+    pin: bool,
+    leading: bool,
+    detail: Detail,
+    #[serde(default)]
+    hidden: bool,
+}
+
+impl Default for Layout {
+    fn default() -> Self {
+        Self {
+            pin: true,
+            leading: false,
+            detail: Detail::Label,
+            hidden: false,
+        }
+    }
+}
+
+impl Layout {
+    fn load(path: Option<&std::path::Path>) -> Self {
+        path.and_then(|p| std::fs::read(p).ok())
+            .and_then(|data| serde_json::from_slice(&data).ok())
+            .unwrap_or_default()
+    }
+}
+
 pub struct Notebook {
     commands: GlassCommands,
     title: Entity<GlassTextField>,
@@ -103,7 +143,9 @@ pub struct Notebook {
     sidebar: bool,
     toolbar: bool,
     customize: bool,
-    pin_button: bool,
+    layout: Layout,
+    preferences: Option<std::path::PathBuf>,
+    study: bool,
     pinned: bool,
     archive: Vec<(String, String)>,
     snapshot: Option<(String, String)>,
@@ -112,6 +154,10 @@ pub struct Notebook {
 
 impl Notebook {
     pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+        let preferences = std::env::args_os()
+            .skip_while(|a| a != "--layout")
+            .nth(1)
+            .map(std::path::PathBuf::from);
         // Keep the replay out of the user's system clipboard.
         let board = GlassFieldClipboard::default();
         let mut field = |name, text: &str| {
@@ -146,12 +192,41 @@ impl Notebook {
             sidebar: true,
             toolbar: true,
             customize: false,
-            pin_button: true,
+            layout: Layout::load(preferences.as_deref()),
+            preferences,
+            study: std::env::args_os().any(|arg| arg == "--desk-study"),
             pinned: false,
             archive: vec![],
             snapshot: None,
             strength: 0.5,
         }
+    }
+
+    fn observation(&self, w: &Window, cx: &App) -> serde_json::Value {
+        let focus = if self.title.read(cx).focus_handle(cx).is_focused(w) {
+            "title"
+        } else if self.location.read(cx).focus_handle(cx).is_focused(w) {
+            "location"
+        } else if self.details.is_focused(w) {
+            "slider"
+        } else {
+            "other"
+        };
+        serde_json::json!({
+            "focus": focus, "toolbar": self.toolbar, "editing": self.customize, "layout": self.layout,
+            "inspector": self.inspector.is_presented(), "sidebar": self.sidebar,
+            "strength": (self.strength * 100.).round() as i32, "pinned": self.pinned,
+        })
+    }
+
+    fn change(&mut self, edit: fn(&mut Layout), cx: &mut Context<Self>) {
+        edit(&mut self.layout);
+        if let Some(file) = &self.preferences
+            && let Err(error) = std::fs::write(file, serde_json::to_vec(&self.layout).unwrap())
+        {
+            eprintln!("Could not save toolbar layout: {error}");
+        }
+        cx.notify();
     }
 
     fn refresh_commands(&mut self, _w: &Window, _cx: &App) {
@@ -238,6 +313,9 @@ impl Notebook {
 
 impl Render for Notebook {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.study {
+            println!("desk state {}", self.observation(w, cx));
+        }
         let mut menus = div()
             .flex()
             .items_center()
@@ -258,7 +336,7 @@ impl Render for Notebook {
             "toolbar",
             div().font_weight(FontWeight::SEMIBOLD).child("Field Notes"),
         );
-        if self.pin_button {
+        if self.layout.pin {
             toolbar = toolbar.item(
                 GlassButton::new(
                     "pin",
@@ -268,14 +346,32 @@ impl Render for Notebook {
                 .strength(strength),
             );
         }
-        toolbar = toolbar.item(
-            GlassButton::new("inspect", "Details", |w, cx| {
-                w.dispatch_action(Box::new(ToggleInspector), cx)
-            })
-            .strength(strength),
-        );
+        toolbar = toolbar.default_item(Inspector).strength(strength);
+        if self.layout.leading {
+            toolbar = toolbar.place_default(Inspector, GlassToolbarPlacement::Leading);
+        }
+        toolbar = match self.layout.detail {
+            Detail::Label => toolbar.replace_default(
+                Inspector,
+                GlassButton::new("inspect", "Details", |w, cx| {
+                    w.dispatch_action(Box::new(ToggleInspector), cx)
+                })
+                .strength(strength),
+            ),
+            Detail::System => toolbar,
+        };
+        if self.layout.hidden {
+            toolbar = toolbar.remove_default(Inspector);
+        }
         let entry = self.title.read(cx).focus_handle(cx);
-        let customize = cx.weak_entity();
+        let owner = cx.weak_entity();
+        let edit = move |id: &'static str, label: &'static str, update: fn(&mut Layout)| {
+            let owner = owner.clone();
+            GlassButton::new(id, label, move |_, cx| {
+                let _ = owner.update(cx, |s, cx| s.change(update, cx));
+            })
+            .strength(strength)
+        };
         let shelf = div()
             .w(px(175.))
             .h_full()
@@ -342,7 +438,11 @@ impl Render for Notebook {
             .flex()
             .when(self.sidebar, |d| d.child(shelf))
             .child(form);
-        let body = self.inspector.view("details", main, || self.panel(cx));
+        let body = self
+            .inspector
+            .clone()
+            .adaptive(w.viewport_size().width)
+            .view("details", main, || self.panel(cx));
         div()
             .size_full()
             .flex()
@@ -396,8 +496,11 @@ impl Render for Notebook {
                 cx.notify()
             }))
             .when(self.toolbar, |d| {
-                d.on_action(cx.listener(|s, _: &CustomizeToolbar, _, cx| {
+                d.on_action(cx.listener(|s, _: &CustomizeToolbar, w, cx| {
                     s.customize = !s.customize;
+                    if !s.customize {
+                        focus(&s.title.read(cx).focus_handle(cx), w, cx);
+                    }
                     cx.notify()
                 }))
             })
@@ -419,27 +522,46 @@ impl Render for Notebook {
                         .p(px(6.))
                         .justify_center()
                         .child(
-                            GlassButton::new(
-                                "change-pin",
-                                if self.pin_button {
-                                    "Remove Pin Note"
-                                } else {
-                                    "Add Pin Note"
-                                },
-                                move |_, cx| {
-                                    let _ = customize.update(cx, |s, cx| {
-                                        s.pin_button = !s.pin_button;
-                                        cx.notify()
-                                    });
-                                },
-                            )
-                            .strength(strength),
+                            div()
+                                .w(px(164.))
+                                .flex()
+                                .gap(px(8.))
+                                .justify_end()
+                                .child(
+                                    edit("move", "Move", |l| l.leading = !l.leading)
+                                        .disabled(self.layout.hidden),
+                                )
+                                .child(edit(
+                                    "visibility",
+                                    if self.layout.hidden { "Show" } else { "Hide" },
+                                    |l| l.hidden = !l.hidden,
+                                )),
                         )
+                        .child(edit(
+                            "change-pin",
+                            if self.layout.pin {
+                                "Remove Pin Note"
+                            } else {
+                                "Add Pin Note"
+                            },
+                            |l| l.pin = !l.pin,
+                        ))
                         .child(
                             GlassButton::new("finish", "Done", |w, cx| {
                                 w.dispatch_action(Box::new(CustomizeToolbar), cx)
                             })
                             .strength(strength),
+                        )
+                        .child(
+                            div()
+                                .w(px(164.))
+                                .flex()
+                                .gap(px(8.))
+                                .child(edit("system", "System", |l| {
+                                    l.detail = Detail::System;
+                                    l.hidden = false;
+                                }))
+                                .child(edit("reset", "Reset", |l| *l = Layout::default())),
                         ),
                 )
             })
