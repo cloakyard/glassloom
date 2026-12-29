@@ -1,5 +1,7 @@
 //! One native window per shared presenter, including during asynchronous
 //! construction. Closing a scene invalidates its handle for all clones.
+mod minimize;
+
 use crate::GlassButton;
 #[cfg(gpui_accesskit)]
 use gpui::TaskExt;
@@ -60,6 +62,7 @@ impl SceneRegistry {
                     && slot.handle.get() == Some(handle)
                 {
                     slot.handle.set(None);
+                    slot.minimized.set(false);
                     if !slot.opening.get() {
                         slot.wanted.set(false);
                     }
@@ -73,6 +76,7 @@ struct Slot<V> {
     handle: Cell<Option<WindowHandle<V>>>,
     opening: Cell<bool>,
     wanted: Cell<bool>,
+    minimized: Cell<bool>,
 }
 
 /// Share one presenter between app commands and settings links. Repeated requests
@@ -86,6 +90,7 @@ impl<V> Default for GlassSettingsWindow<V> {
             handle: Cell::new(None),
             opening: Cell::new(false),
             wanted: Cell::new(false),
+            minimized: Cell::new(false),
         }))
     }
 }
@@ -135,6 +140,7 @@ impl<V: Render + 'static> GlassSettingsWindow<V> {
             slot.opening.set(false);
             if let Ok(handle) = &result {
                 slot.handle.set(Some(*handle));
+                slot.minimized.set(false);
                 let _ = cx.update(|cx| SceneRegistry::track(cx, *handle, &slot));
                 if !slot.wanted.get() {
                     let _ = handle.update(cx, |_, w, _| w.remove_window());
@@ -186,10 +192,31 @@ impl<V: Render + 'static> GlassWindow<V> {
         options: impl Fn(&App) -> WindowOptions + 'static,
         view: impl Fn(&mut Window, &mut App) -> Entity<V> + 'static,
     ) -> Self {
+        let presenter = GlassSettingsWindow::<V>::default();
+        let weak = Rc::downgrade(&presenter.0);
         Self {
-            presenter: Default::default(),
+            presenter,
             options: Rc::new(options),
-            view: Rc::new(view),
+            view: Rc::new(move |window, cx| {
+                let slot = weak.clone();
+                let id = window.window_handle().window_id();
+                let (tx, rx) = async_channel::unbounded();
+                minimize::observe(window, tx);
+                cx.spawn(async move |cx| {
+                    while let Ok(value) = rx.recv().await {
+                        let Some(slot) = slot.upgrade() else { break };
+                        // A late restore from a retired window cannot affect its replacement.
+                        if slot.handle.get().map(|handle| handle.window_id()) != Some(id) {
+                            break;
+                        }
+                        if slot.minimized.replace(value) != value {
+                            let _ = cx.update(|cx| cx.refresh_windows());
+                        }
+                    }
+                })
+                .detach();
+                view(window, cx)
+            }),
         }
     }
 
@@ -251,8 +278,16 @@ impl<V: Render + 'static> GlassWindow<V> {
         self.presenter.0.handle.get().filter(|_| self.is_open())
     }
 
+    /// Whether the visibility button should offer Hide. A window behind
+    /// another app is still shown. Compositors without minimization events
+    /// retain the last requested state.
+    pub fn is_shown(&self) -> bool {
+        self.is_open() && !self.presenter.0.minimized.get()
+    }
+
+    /// Restore an existing minimized scene instead of destroying its contents.
     pub fn toggle(&self, cx: &mut App) {
-        if self.is_open() {
+        if self.is_shown() {
             self.dismiss(cx);
         } else {
             self.show(cx);
@@ -261,7 +296,7 @@ impl<V: Render + 'static> GlassWindow<V> {
 
     /// Construct the control on each render so a native close also updates its title.
     pub fn visibility_toggle(&self, id: impl Into<ElementId>, title: &str) -> GlassButton {
-        let verb = if self.is_open() { "Hide" } else { "Show" };
+        let verb = if self.is_shown() { "Hide" } else { "Show" };
         let scene = self.clone();
         GlassButton::new(id, format!("{verb} {title}"), move |_, cx| scene.toggle(cx))
     }

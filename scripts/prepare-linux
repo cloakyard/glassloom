@@ -65,7 +65,8 @@ apply_patches() {
         "$PWD/patches/zed-linux-adaptive-material.patch" \
         "$PWD/patches/zed-linux-glass-reveal.patch" \
         "$PWD/patches/zed-linux-glass-trace.patch" \
-        "$PWD/patches/zed-linux-glass-priority.patch"
+        "$PWD/patches/zed-linux-glass-priority.patch" \
+        "$PWD/patches/zed-linux-scene-minimize.patch"
     install_file patches/touch_route.rs "$tree/crates/gpui/src/window/touch_route.rs"
     cmp -s patches/glass.rs "$tree/crates/gpui/src/glass.rs" || cp patches/glass.rs "$tree/crates/gpui/src/glass.rs"
 }

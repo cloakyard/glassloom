@@ -62,3 +62,43 @@ bool gpg_set_glass_buffering(void *host, unsigned int limit) {
     if (layer.maximumDrawableCount != limit) layer.maximumDrawableCount = limit;
     return layer.maximumDrawableCount == limit;
 }
+
+// Keep a single observer on the host view. Losing key status or becoming
+// occluded is different from the user sending a window to the Dock.
+#import <objc/runtime.h>
+typedef void (*GPGMinimizeChanged)(void *, bool);
+typedef void (*GPGMinimizeCleanup)(void *);
+@interface GPGSceneObserver : NSObject
+@property(nonatomic) void *context;
+@property(nonatomic) GPGMinimizeChanged changed;
+@property(nonatomic) GPGMinimizeCleanup cleanup;
+@end
+
+@implementation GPGSceneObserver
+- (void)update:(NSNotification *)note {
+    self.changed(self.context, [note.name isEqual:NSWindowDidMiniaturizeNotification]);
+}
+- (void)dealloc {
+    [NSNotificationCenter.defaultCenter removeObserver:self];
+    _cleanup(_context);
+}
+@end
+
+void gpg_observe_minimize(void *host, void *context, GPGMinimizeChanged changed,
+                          GPGMinimizeCleanup cleanup) {
+    static char key;
+    NSView *view = (__bridge NSView *)host;
+    if (!view.window) {
+        cleanup(context);
+        return;
+    }
+    GPGSceneObserver *observer = [GPGSceneObserver new];
+    observer.context = context;
+    observer.changed = changed;
+    observer.cleanup = cleanup;
+    objc_setAssociatedObject(view, &key, observer, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    for (NSString *name in @[NSWindowDidMiniaturizeNotification, NSWindowDidDeminiaturizeNotification]) {
+        [NSNotificationCenter.defaultCenter addObserver:observer selector:@selector(update:)
+                                                   name:name object:view.window];
+    }
+}

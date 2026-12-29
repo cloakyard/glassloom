@@ -333,10 +333,10 @@ impl Render for Editor {
                                 .strength(strength),
                             )
                             .child(
-                                GlassButton::new("desk", "Writing desk", |w, cx| {
-                                    w.dispatch_action(Box::new(Desk), cx)
-                                })
-                                .strength(strength),
+                                cx.global::<DeskScene>()
+                                    .0
+                                    .visibility_toggle("desk", "Writing Desk")
+                                    .strength(strength),
                             )
                             .child(
                                 GlassButton::new("panel", "Tools", |w, cx| {
