@@ -31,7 +31,7 @@ The [independent app review](independent-apps.md) found direct matches for 94 of
 
 ## Cost of the Web entry
 
-On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
+On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The sixth aligns slow slider pickup with the Rust input window. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
 
 | Import | Eager modules | Raw JavaScript bytes |
 | --- | ---: | ---: |
@@ -40,9 +40,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After device preset removal, glassloom-827f5224ebe13c85 | 57 | 888,773 |
 | After command validation, glassloom-be5c6eb2d8b7393d | 57 | 889,145 |
 | After editing fixes, glassloom-34da3d01636d58ea | 57 | 889,865 |
-| Surface, shader loader, button, slider, switch and picker | 19 | 383,129 |
+| After slider pickup alignment, glassloom-8106b9ff0ad6389b | 57 | 890,054 |
+| Surface, shader loader, button, slider, switch and picker | 19 | 383,318 |
 
-The default entry now loads 22,971 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 22,782 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -112,7 +113,15 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-The [Web consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. Both reports matched byte for byte. Two builds produced the same 481,103-byte ZIP with SHA-256 `3f5b7f3d3c2bdd64197bb5e84e05c18d09625683894403badbc8a8b2242edec3`. All 85 manifest checks passed. Separate imports from the extracted ZIP tested the default entry and both optional Library controllers. A previous test that restored only the direct device preset in a temporary module failed as expected.
+Three builds of the [slider](../../verification/slider-response/README.md#slow-pickup-on-wide-screens) and [Search](../../interaction/convergence/search-mobile/compact/rotation/README.md) update produced the same 481,713-byte preview ZIP. Its SHA-256 is `fe54e6ee95ef1f280caeae259ad92e7d17a93d507c754ef3eb29c701b4c2e676`. All 85 manifest checks passed.
+
+The [standalone consumer](../../web/consumer.json) passed against source and the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The React package also passed, including WebGPU and WebGL 2 with software adapters in Chromium and solid fallback on all three browsers. All three browsers also replayed Quill, Studio, Notebook and Lightbox with identical reports to the previous build. The [selection checks](../../verification/menu-focus/selection/README.md) passed 60 cases and 12 mixed-editor sequences. Eleven comparison reports from the extracted modules matched the editing build byte for byte.
+
+The 3,848 interaction cases passed again. After normalizing the module name, 3,844 traces were identical to the editing build below. The only differences were nine edge coordinates in four [Chromium swipe traces](../../verification/swipe-motion/interrupt/routed.mjs), at most 0.08 CSS px. Five additional runs of each build in both reading directions and on both sides agreed on every event, target, label and action. The first differing edge ranged from 7.55 to 7.70 px on the earlier build and 7.49 to 7.70 px on the new one. The timing of those samples can vary within a single build.
+
+#### Editing build
+
+The previous Web consumer passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. Both reports matched byte for byte. Two builds produced the same 481,103-byte ZIP with SHA-256 `3f5b7f3d3c2bdd64197bb5e84e05c18d09625683894403badbc8a8b2242edec3`. All 85 manifest checks passed. Separate imports from the extracted ZIP tested the default entry and both optional Library controllers. A previous test that restored only the direct device preset in a temporary module failed as expected.
 
 All 3,848 interaction replays passed. After accounting for the module name, 3,831 records matched the previous run. Four swipe traces differed by at most 0.05 CSS pixels at an edge. Thirteen old picker records had sampled focus before paint. With the [current focus check](../../verification/lazy-picker-handoff/README.md#focus-after-teardown), all 648 picker records matched across both packages, and three runs of the new package matched byte for byte.
 
