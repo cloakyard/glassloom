@@ -467,6 +467,11 @@ on:
       - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
+      - 'scripts/check-webkit-help'
+      - 'scripts/check-webkit-help-markup'
+      - 'scripts/test_webkit_help.py'
+      - 'reference/search-web/HelpRoute*'
+      - 'reference/search-web/HelpMarkup*'
       - 'scripts/verify-share-mac.py'
       - 'scripts/check-share-linux'
       - 'scripts/verify-share-linux.py'
@@ -1322,6 +1327,8 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-share --check-recorded
           /usr/bin/python3 scripts/test_share_destination.py
           /usr/bin/python3 scripts/verify-help-routing.py
+          /usr/bin/python3 scripts/check-webkit-help --check-recorded
+          /usr/bin/python3 scripts/test_webkit_help.py
           /usr/bin/python3 scripts/verify-share-mac.py
           /usr/bin/python3 scripts/verify-share-linux.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null

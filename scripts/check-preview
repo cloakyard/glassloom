@@ -37,6 +37,8 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/check-webkit-share --check-recorded
 "$python" scripts/test_share_destination.py
 "$python" scripts/verify-help-routing.py
+"$python" scripts/check-webkit-help --check-recorded
+"$python" scripts/test_webkit_help.py
 "$python" scripts/verify-share-mac.py
 "$python" scripts/verify-share-linux.py
 "$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
