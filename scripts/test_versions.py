@@ -18,6 +18,49 @@ VULKAN = "scripts/vulkan.Dockerfile"
 DIGEST = "sha256:" + "1" * 64
 
 
+class HostVersions(unittest.TestCase):
+    def test_host_tools_only_query_apple_utilities_on_mac(self):
+        responses = {"rustup": "rustup 1.29.4 (hash date)",
+                     "xcodebuild": "Xcode 27.3 beta 2\nBuild version 27C1",
+                     "xcodegen": "Version: 2.49.1"}
+        with patch.object(versions.subprocess, "check_output",
+                          side_effect=lambda args, **_: responses[args[0]]):
+            with patch.object(sys, "platform", "darwin"):
+                tools = {name: value for _, name, value, _ in versions.host_tools()}
+            self.assertEqual(tools["Xcode"], "27.3 beta 2")
+            self.assertEqual(tools["XcodeGen"], "2.49.1")
+            self.assertEqual(tools["rustup"], "1.29.4")
+            with patch.object(sys, "platform", "linux"):
+                self.assertEqual([name for _, name, _, _ in versions.host_tools()], ["Python", "rustup"])
+
+    def test_python_ignores_maintenance_branches_install_manager_and_prereleases(self):
+        release = {"name": "Python 3.15.3", "is_published": True,
+                   "is_latest": True, "pre_release": False}
+        records = [dict(release, name="Python install manager 26.5"),
+                   dict(release, name="Python 2.7.18"),
+                   dict(release, name="Python 3.16.0", pre_release=True),
+                   dict(release, name="Python 3.14.9", is_latest=False)]
+        with patch.object(versions, "fetch", return_value=json.dumps([*records, release])) as fetch:
+            self.assertEqual(versions.latest(("host", "Python")), "3.15.3")
+            fetch.return_value = json.dumps(records)
+            with self.assertRaisesRegex(ValueError, "stable Python"):
+                versions.latest_host("Python")
+
+    def test_stable_host_feeds(self):
+        with patch.object(versions, "fetch", return_value=b"version = '1.29.4'") as fetch:
+            self.assertEqual(versions.latest_host("rustup"), "1.29.4")
+            fetch.return_value = '{"results":[{"bundleId":"com.apple.dt.Xcode","version":"27.3"}]}'
+            self.assertEqual(versions.latest_host("Xcode"), "27.3")
+            fetch.return_value = '{"results":[{"bundleId":"other","version":"27.3"}]}'
+            with self.assertRaisesRegex(ValueError, "App Store"):
+                versions.latest_host("Xcode")
+            fetch.return_value = '{"tag_name":"v2.49.1","draft":false,"prerelease":false}'
+            self.assertEqual(versions.latest_host("XcodeGen"), "2.49.1")
+            fetch.return_value = '{"tag_name":"2.49.1","draft":false,"prerelease":true}'
+            with self.assertRaisesRegex(ValueError, "stable XcodeGen"):
+                versions.latest_host("XcodeGen")
+
+
 class CargoVersions(unittest.TestCase):
     def test_standalone_probe_direct_pins_are_audited(self):
         folder = HERE.parent / "ports/windows"

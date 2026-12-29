@@ -3,10 +3,13 @@
 Uses only the development Cargo locks. Patched path dependencies have their own
 upstream GPUI replay. Compatible transitive updates are resolved by CI separately.
 """
+import argparse
 import concurrent.futures
 import json
+import platform
 import re
 import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -80,8 +83,53 @@ def check():
     yield "node", "Node LTS", (ROOT / "site/.node-version").read_text().strip(), "site/.node-version"
 
 
+def host_tools():
+    """Only query locally selected tools. Do not install or switch toolchains."""
+    yield "host", "Python", platform.python_version(), sys.executable
+    commands = [("rustup", ["rustup", "--version"])]
+    if sys.platform == "darwin":
+        commands.extend([("Xcode", ["xcodebuild", "-version"]),
+                         ("XcodeGen", ["xcodegen", "--version"])])
+    for name, command in commands:
+        output = subprocess.check_output(command, text=True, timeout=30)
+        # rustup adds a build hash and date. Preserve release suffixes on
+        # the other tools so a beta with the same number won't match.
+        version = output.splitlines()[0].partition(" ")[2].strip()
+        if name == "rustup":
+            version = version.partition(" (")[0]
+        yield "host", name, version, command[0]
+
+
+def latest_host(name):
+    if name == "Python":
+        records = json.loads(fetch(
+            "https://www.python.org/api/v2/downloads/release/?is_published=true&pre_release=false"))
+        # The Python install manager and Python 2 also have 'latest' entries.
+        releases = [item["name"].removeprefix("Python ") for item in records
+                    if item["is_published"] and item["is_latest"] and not item["pre_release"]
+                    and re.fullmatch(r"Python 3\.\d+\.\d+", item["name"])]
+        if len(releases) != 1:
+            raise ValueError("Expected one latest stable Python 3 release")
+        return releases[0]
+    if name == "rustup":
+        return tomllib.loads(fetch("https://static.rust-lang.org/rustup/release-stable.toml").decode())["version"]
+    if name == "Xcode":
+        app, = json.loads(fetch("https://itunes.apple.com/lookup?id=497799835"))["results"]
+        if app["bundleId"] != "com.apple.dt.Xcode":
+            raise ValueError("Unexpected App Store result for Xcode")
+        return app["version"]
+    if name == "XcodeGen":
+        release = json.loads(fetch("https://api.github.com/repos/yonaskolb/XcodeGen/releases/latest"))
+        if release["draft"] or release["prerelease"]:
+            raise ValueError("Expected a stable XcodeGen release")
+        return release["tag_name"].removeprefix("v")
+    raise ValueError(f"Unknown host tool: {name}")
+
+
 def latest(key):
     source, name = key
+    if source == "host":
+        return latest_host(name)
     if source == "rust":
         manifest = fetch("https://static.rust-lang.org/dist/channel-rust-stable.toml")
         return tomllib.loads(manifest.decode())["pkg"]["rust"]["version"].split()[0]
@@ -113,7 +161,19 @@ def latest(key):
 
 
 if __name__ == "__main__":
-    pins = sorted(set(check()))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", action="store_true",
+                        help="also verify this checkout's installed tools and packages, Python, "
+                             "rustup and, on macOS, Xcode and XcodeGen")
+    args = parser.parse_args()
+    pins = set(check())
+    if args.host:
+        # Locally installed modules are not required by the scheduled pin audit.
+        installed = subprocess.run([sys.executable, ROOT / "scripts/check-installed.py"])
+        if installed.returncode:
+            raise SystemExit(installed.returncode)
+        pins.update(host_tools())
+    pins = sorted(pins)
     keys = sorted({(source, name) for source, name, _, _ in pins})
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         releases = dict(zip(keys, pool.map(latest, keys)))
@@ -123,5 +183,7 @@ if __name__ == "__main__":
         if current != version:
             print(f"{path}  {name} {version} → {current}")
             changes += 1
+        elif source == "host":
+            print(f"{name} {version} matches stable")
     print(f"Checked {len(keys)} releases across {len(pins)} pins. {changes} need review.")
     raise SystemExit(bool(changes))
