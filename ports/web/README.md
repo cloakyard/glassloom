@@ -1570,6 +1570,23 @@ Choose **Import** and **Choose from device** to read UTF-8 text or Markdown file
 
 **Export** makes an in-memory copy on the Shelf. Rename keeps the extension. Move transfers a saved file from the Shelf to the Archive. Forget removes only a recent entry. Use **Download** in the file list to keep the original bytes on disk. The library never changes the files you picked. The app clipboard copies decoded text. Call `launcher.destroy()` to close the dialog and detach the controls.
 
+Use the optional `prepareDraft(file, {signal})` callback to check a template before opening an editor. Return `false`, or resolve a promise to `false`, to cancel. A thrown error appears in the status line. While the callback runs, **Cancel** or Escape on the launch bar aborts the signal and restores the template button. Destroying the launcher aborts the signal too. A cancelled callback cannot open a document later.
+
+Pass `onOpen(file)` to receive a new draft, pasted text, the first file in an import or an explicit selection from Recent or Files. The initial template preview and file management operations do not call it. To connect the [editor below](#edit-several-drafts), assign a key to each immutable file object. Reopening the same file then brings back its working edits. Two drafts with the same template name stay separate.
+
+```js
+// Add onOpen to the options above. Here drafts and editor are the
+// document group and text editor from the next section.
+const keys = new WeakMap();
+let nextKey = 0;
+function onOpen(file) {
+  if (!keys.has(file)) keys.set(file, "note-" + ++nextKey);
+  editor.setDocument(drafts.open(keys.get(file), file.text));
+}
+```
+
+Editing or saving in the group keeps a separate working copy in this session. Renaming or moving an item in the library creates a new file object. Keep a separate persistent identifier in your app if a document needs to follow a file across those operations or survive a reload.
+
 The [Folio replay](../../evidence/web/folio.json) compares file names with the [macOS recording](../../evidence/interaction/folio/mac/disk.tsv) after each step. Four downloads per run check the bytes after file operations. A separate upload includes a UTF-8 signature, CRLF, an emoji and literal HTML. The test checks that the text stays inert and the bytes survive removing the recent entry.
 
 ## Edit several drafts

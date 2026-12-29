@@ -4,12 +4,19 @@ import {downloadDocument} from "./documents.mjs";
 
 // Keep the launcher mounted while dialogs own input. Dynamic text, including
 // filenames, is always inserted as text. The host supplies an empty root.
-export function mountDocumentLaunchView(root, {library, templates}) {
+export function mountDocumentLaunchView(root, {library, templates, prepareDraft, onOpen}) {
+  if (root.childElementCount) throw new Error("Give the launcher an empty root");
   const drafts = templates.map(({name, text}) => library.draft(name, text));
   if (!drafts.length) throw new RangeError("Supply at least one template");
   let current = drafts[0], clipboard = null, editing = false, active, destroyed = false;
+  let preparing;
   const document = root.ownerDocument;
   const selection = new Set();
+  const recentButtons = new Map();
+  function available(el) {
+    return !destroyed && root.contains(el) && el.isConnected && !el.matches(":disabled") &&
+      !disabledRegion(el) && el.getClientRects().length && getComputedStyle(el).visibility === "visible";
+  }
   function element(tag, parent, text = "", cls = "") {
     const el = document.createElement(tag);
     el.textContent = text;
@@ -24,8 +31,7 @@ export function mountDocumentLaunchView(root, {library, templates}) {
     if (action) el.onclick = event => {
       // A retained button, or the launcher behind a modal, cannot act
       // on a different selection after this presentation has ended.
-      if (event.defaultPrevented || destroyed || !root.contains(el) || !el.isConnected ||
-          el.matches(":disabled") || disabledRegion(el) || !el.getClientRects().length) return;
+      if (event.defaultPrevented || !available(el)) return;
       if (active?.dialog.open && !active.dialog.contains(el)) return;
       action(el);
     };
@@ -43,16 +49,32 @@ export function mountDocumentLaunchView(root, {library, templates}) {
   }
   const bar = element("div", root, "", "gl-launch-bar");
   const edit = button(bar, "Edit", () => {
+    if (preparing) {
+      const {controller, opener} = preparing;
+      ready();
+      message("Cancelled");
+      opener.focus({preventScroll:true});
+      controller.abort();
+      return;
+    }
     editing = !editing;
     selection.clear();
     update();
     message(editing ? "Select recent items to forget. Files stay in the library." : "Finished editing");
     edit.focus();
   });
-  const choices = drafts.map(draft => button(bar, draft.name.replace(/\.[^.]+$/, ""), () => {
-    show(draft, "New draft");
+  bar.onkeydown = event => {
+    if (preparing && event.key === "Escape" && !event.defaultPrevented && !event.isComposing) {
+      event.preventDefault();
+      edit.click();
+    }
+  };
+  const choices = drafts.map(draft => button(bar, draft.name.replace(/\.[^.]+$/, ""), opener => {
+    // A fresh identity for each editor, sharing the immutable template bytes.
+    const file = Object.freeze({...draft});
+    if (prepareDraft) prepare(file, opener);
+    else show(file, "New draft", opener);
   }));
-  const first = choices[0];
   const pick = button(bar, "Import", source => prompt("import", source));
   const body = element("div", root, "", "gl-launch-body");
   const recent = element("section", body, "", "gl-recent");
@@ -67,15 +89,18 @@ export function mountDocumentLaunchView(root, {library, templates}) {
   const read = button(actions, "Read", source => prompt("reader", source));
   const rename = button(actions, "Rename", source => prompt("rename", source));
   const move = button(actions, "Move", source => prompt("move", source));
-  const copy = button(actions, "Copy", () => {
+  button(actions, "Copy", () => {
     clipboard = current.text;
     paste.disabled = false;
     message("Copied to the app clipboard");
   });
-  const paste = button(actions, "Paste", () => show(library.draft("Clipping.txt", clipboard), "Pasted into a new draft"));
+  const paste = button(actions, "Paste", opener =>
+    show(library.draft("Clipping.txt", clipboard), "Pasted into a new draft", opener));
   button(actions, "Export", source => prompt("export", source));
   const forget = button(main, "Forget selected", () => {
-    library.forget(selection);
+    const files = [...selection];
+    if (!files.every(unchanged)) return changed();
+    library.forget(files.map(file => file.path));
     selection.clear();
     update();
     message("Removed from Recent. Files are unchanged.");
@@ -92,6 +117,55 @@ export function mountDocumentLaunchView(root, {library, templates}) {
     status.textContent = text;
     status.dataset.kind = kind;
   }
+  function ready() {
+    preparing = null;
+    edit.textContent = "Edit";
+    for (const el of [...choices, pick]) el.disabled = false;
+    body.inert = shelf.inert = false;
+    body.removeAttribute("aria-busy");
+  }
+  async function prepare(file, opener) {
+    const controller = new AbortController();
+    preparing = {controller, opener};
+    edit.textContent = "Cancel";
+    for (const el of [...choices, pick]) el.disabled = true;
+    body.inert = shelf.inert = true;
+    body.setAttribute("aria-busy", "true");
+    message("Preparing " + file.name);
+    edit.focus({preventScroll:true});
+    if (controller.signal.aborted) return;
+    let accepted, failure;
+    try { accepted = await prepareDraft(file, {signal:controller.signal}); }
+    catch (error) {
+      accepted = false;
+      if (error?.name !== "AbortError") failure = error?.message || "Unable to prepare document";
+    }
+    if (controller.signal.aborted) return;
+    ready();
+    if (!available(opener)) {
+      message("Cancelled");
+      return;
+    }
+    if (accepted === false) {
+      message(failure || "Cancelled", failure ? "error" : "info");
+      opener.focus({preventScroll:true});
+    } else show(file, "New draft", opener);
+  }
+  function unchanged(file) {
+    // A host can move a file and reuse its path before the next activation.
+    try { return library.lookup(file.path) === file; }
+    catch { return false; }
+  }
+  function changed() {
+    selection.clear();
+    update();
+    message("The file changed. Open it again.", "error");
+    edit.focus({preventScroll:true});
+  }
+  function openSaved(file, opener) {
+    if (!unchanged(file)) return changed();
+    show(file, "Opened", opener);
+  }
   function update() {
     edit.textContent = editing ? "Done" : "Edit";
     for (const el of [...choices, pick]) el.disabled = editing;
@@ -100,15 +174,31 @@ export function mountDocumentLaunchView(root, {library, templates}) {
     forget.hidden = !editing;
     forget.disabled = !selection.size;
     list.replaceChildren();
+    recentButtons.clear();
     const recents = library.recents;
     if (!recents.length) element("p", list, "No recent files");
     for (const file of recents) {
-      const open = editing ? toggle(list, file.name, file.path, selection, () => {
+      const open = editing ? toggle(list, file.name, file, selection, () => {
         forget.disabled = !selection.size;
-      }) : button(list, file.name, () => show(file, "Opened"));
+      }) : button(list, file.name, opener => openSaved(file, opener));
       open.title = file.path;
-      if (!editing && file.path === current.path) open.setAttribute("aria-current", "true");
+      if (!editing) recentButtons.set(file, open);
     }
+    preview();
+    inventory.replaceChildren();
+    for (const file of library.files) {
+      const row = element("div", inventory);
+      const open = button(row, file.path, opener => openSaved(file, opener));
+      open.disabled = !/\.(txt|md)$/i.test(file.name);
+      const download = button(row, "Download", () => {
+        if (!unchanged(file)) return changed();
+        downloadDocument(file);
+      });
+      download.setAttribute("aria-label", "Download " + file.path);
+    }
+  }
+  function preview() {
+    recentButtons.get(current)?.setAttribute("aria-current", "true");
     location.textContent = current.folder ?? "Draft";
     name.textContent = current.name;
     excerpt.textContent = current.text.split(/\r?\n/, 1)[0];
@@ -117,20 +207,17 @@ export function mountDocumentLaunchView(root, {library, templates}) {
     rename.disabled = !current.path || current.folder === "Inbox";
     move.disabled = current.folder !== "Shelf";
     paste.disabled = clipboard === null;
-    inventory.replaceChildren();
-    for (const file of library.files) {
-      const row = element("div", inventory);
-      const open = button(row, file.path, () => show(file, "Opened"));
-      open.disabled = !/\.(txt|md)$/i.test(file.name);
-      const download = button(row, "Download", () => downloadDocument(file));
-      download.setAttribute("aria-label", "Download " + file.path);
-    }
   }
-  function show(file, text, focus = first) {
+  function show(file, text, focus, mode) {
+    recentButtons.get(current)?.removeAttribute("aria-current");
     current = file;
-    update();
+    // Selecting an existing file or a template leaves both lists intact,
+    // preserving focus and scroll position even in large libraries.
+    if (mode) update();
+    else preview();
     message(text + " · " + file.name, "success");
     focus.focus({preventScroll: true});
+    if (!destroyed && current === file && (!mode || mode === "import")) onOpen?.(file);
   }
 
   function prompt(mode, opener) {
@@ -148,18 +235,19 @@ export function mountDocumentLaunchView(root, {library, templates}) {
     async function commit(operation, text) {
       if (request || !live()) return;
       request = new AbortController();
-      try {
-        const file = await operation(request.signal);
-        if (!live()) return;
-        completed = true;
-        modal.dismiss();
-        if (!destroyed && !active) show(file, text, mode === "move" ? read : opener);
-      } catch (error) {
+      let file;
+      try { file = await operation(request.signal); }
+      catch (error) {
         if (!live()) return;
         completed = true;
         modal.dismiss();
         if (!destroyed && !active) message(error.message, "error");
+        return;
       }
+      if (!live()) return;
+      completed = true;
+      modal.dismiss();
+      if (!destroyed && !active) show(file, text, mode === "move" ? read : opener, mode);
     }
 
     const titles = {import: "Import files", rename: "Rename file", export: "Export a copy",
@@ -180,7 +268,7 @@ export function mountDocumentLaunchView(root, {library, templates}) {
       const confirm = button(footer, labels[mode], () => commit(() => {
         if (mode === "import") return library.open([...files])[0];
         if (mode === "export") return library.exportCopy(source, field.value);
-        if (library.lookup(source.path) !== source) throw new Error("The file changed. Open it again.");
+        if (!unchanged(source)) throw new Error("The file changed. Open it again.");
         if (mode === "rename") return library.rename(source.path, field.value);
         return library.move(source.path, "Archive");
       }, mode === "import" ? "Imported " + files.size : {rename:"Renamed", move:"Moved", export:"Exported"}[mode]));
@@ -254,7 +342,10 @@ export function mountDocumentLaunchView(root, {library, templates}) {
   return {get current() { return current; }, destroy() {
     if (destroyed) return;
     destroyed = true;
+    preparing?.controller.abort();
     active?.modal.destroy();
+    recentButtons.clear();
+    selection.clear();
     root.replaceChildren();
   }};
 }

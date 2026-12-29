@@ -70,10 +70,10 @@
 }
 .gl-document-settings small { flex-basis: 100%; }
 .gl-launch-bar { padding: 16px 20px; border-bottom: 1px solid var(--line); }
-.gl-launch-bar button:first-child { margin-right: auto; }
+.gl-launch-bar button:first-child { margin-inline-end: auto; }
 .gl-launch-body { display: grid; grid-template-columns: minmax(130px, 28%) minmax(0, 1fr); min-height: 248px; }
 .gl-current, .gl-recent { min-width: 0; padding: 18px; }
-.gl-recent { border-right: 1px solid var(--line); }
+.gl-recent { border-inline-end: 1px solid var(--line); }
 .gl-recent h3, .gl-file-dialog h3 { margin: 0 0 12px; font: 600 1rem/1.4 system-ui,sans-serif; }
 .gl-recent > div { display: grid; gap: 8px; max-height: 230px; overflow: auto; padding: 4px; margin: -4px; }
 .gl-recent button { text-align: start; border-radius: 10px; }
