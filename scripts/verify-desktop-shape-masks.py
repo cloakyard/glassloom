@@ -3,8 +3,8 @@
 
 import argparse
 import json
-from pathlib import Path
 import runpy
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
@@ -233,6 +233,8 @@ if __name__ == "__main__":
     parser.add_argument("--host", choices=(*HOSTS, "hits"))
     parser.add_argument("--check-recorded", action="store_true")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run without -O so evidence checks are active")
     names = [args.host] if args.host else ("hits", *HOSTS)
     hits = args.captures / "hits"
     result = {}

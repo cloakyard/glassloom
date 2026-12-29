@@ -1,10 +1,10 @@
 """Protect the original SwiftUI thresholds and the five other 4 pt strokes."""
 
 import json
-from pathlib import Path
 import runpy
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 from PIL import Image

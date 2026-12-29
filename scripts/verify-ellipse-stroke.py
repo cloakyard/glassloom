@@ -102,6 +102,8 @@ if __name__ == "__main__":
                              "shapes-{light,dark}/border.png, each 520 × 352")
     parser.add_argument("--check-recorded", type=Path, help="verify against an existing comparison JSON")
     args = parser.parse_args()
+    if not __debug__:
+        parser.error("Run without -O so evidence checks are active")
     report = recheck(args.baseline, args.capture)
     if args.check_recorded:
         assert report == json.loads(args.check_recorded.read_text()), args.check_recorded

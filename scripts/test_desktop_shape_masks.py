@@ -1,8 +1,8 @@
 """Make stale contours, missing glass and mismatched stripe phases fail independently."""
 
-from pathlib import Path
 import runpy
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -66,9 +66,11 @@ class DesktopShapeMasks(unittest.TestCase):
                 frames = pixels.copy()
                 frames[row, 0] = np.roll(frames[row, 0], 1, axis=axis)
                 for mode in ("masks", "opaque"):
-                    with self.subTest(scale=scale, row=row, mode=mode):
-                        with self.assertRaisesRegex(AssertionError, "overlap"):
-                            study["contours"](frames, target, scale, mode, native=native)
+                    with (
+                        self.subTest(scale=scale, row=row, mode=mode),
+                        self.assertRaisesRegex(AssertionError, "overlap"),
+                    ):
+                        study["contours"](frames, target, scale, mode, native=native)
 
     def test_fractional_coverage_catches_damage_above_the_threshold(self):
         self.frames[2, 0, 58:76, 66:94] = 105
