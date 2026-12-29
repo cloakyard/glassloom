@@ -761,7 +761,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     borders.observe(target,{box:"border-box"});
   }
   observe(art);
-  for (const anchor of layers) observe(anchor.target);
+  for (const anchor of layers) {
+    observe(anchor.target);
+    anchor.observeGeometry?.(scheduleGeometry);
+  }
   const events = new AbortController();
   const preference = watchMaterial(doc, () => {
     if (adaptiveMaterial===undefined) schedule();
@@ -888,6 +891,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       const retained = new Set(stack);
       for (const layer of old) {
         if (!retained.has(layer) && (layers === stack || !layers.includes(layer))) layer.destroy?.();
+      }
+      // A replacement can inherit the same target. Snapshot its styles
+      // only after the previous layer has restored the application values.
+      if (layers === stack && !events.signal.aborted) {
+        for (const layer of stack) layer.observeGeometry?.(scheduleGeometry);
       }
     }
     schedule();

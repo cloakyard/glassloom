@@ -54,7 +54,7 @@ export {createTimeline, createPhases, createKeyframes} from "./animation.mjs";
 export {createAsyncImage} from "./async-image.mjs";
 export {mountRefreshable} from "./refresh.mjs";
 export {loadIntrinsicGrid} from "./intrinsic-grid.mjs";
-export {mountCanvas, createContainerShape} from "./canvas.mjs";
+export {mountCanvas, createContainerShape, concentricLayer} from "./canvas.mjs";
 export {drawBitmap, tintBitmap, createGradient, createMeshGradient} from "./drawing.mjs";
 export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
 export {loadShader} from "./shader.mjs";

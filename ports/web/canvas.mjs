@@ -53,20 +53,9 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     return path;
   }
   function concentricRadiiIn(child, minimum = 0) {
+    if (shape === "rectangle") return concentricRadii(parent, corners, direction === "rtl", frame(child), minimum);
     if (!Number.isFinite(minimum) || minimum < 0) throw new RangeError("Invalid minimum corner radius");
-    if (shape !== "rectangle") return radiiIn(child);
-    const {x, y, width, height} = frame(child);
-    const max = Math.min(width, height) / 2;
-    const left = x - parent.x, right = parent.x + parent.width - x - width;
-    const top = y - parent.y, bottom = parent.y + parent.height - y - height;
-    const leading = direction === "rtl" ? right : left, trailing = direction === "rtl" ? left : right;
-    // ConcentricRectangle resolves each corner against the larger of
-    // its two adjacent logical margins. ContainerRelativeShape uses
-    // the smallest gap across all four edges instead.
-    const gaps = [Math.max(leading, top), Math.max(trailing, top),
-      Math.max(trailing, bottom), Math.max(leading, bottom)];
-    return corners.map((value, i) => Math.min(max,
-      Math.max(minimum, Math.min(limit, value) - Math.max(0, gaps[i]))));
+    return radiiIn(child);
   }
   function concentric(child, minimum = 0) {
     return continuousPath(child, concentricRadiiIn(child, minimum));
@@ -95,6 +84,137 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     return path;
   }
   return {radiusIn, radiiIn, relative, concentric, concentricRadiiIn};
+}
+
+// Match ConcentricRectangle in both the canvas and the live DOM layer.
+// Each physical corner uses the larger of its two logical edge gaps.
+// ContainerRelativeShape instead uses the smallest gap across all sides.
+function concentricRadii(parent, corners, rtl, child, minimum) {
+  if (!Number.isFinite(minimum) || minimum < 0) throw new RangeError("Invalid minimum corner radius");
+  const limit = Math.min(parent.width, parent.height) / 2;
+  const max = Math.min(child.width, child.height) / 2;
+  const left = child.x - parent.x, right = parent.x + parent.width - child.x - child.width;
+  const top = child.y - parent.y, bottom = parent.y + parent.height - child.y - child.height;
+  const leading = rtl ? right : left, trailing = rtl ? left : right;
+  const radius = (i, x, y) => Math.min(max,
+    Math.max(minimum, Math.min(limit, corners[i]) - Math.max(0, x, y)));
+  return [radius(0, leading, top), radius(1, trailing, top),
+    radius(2, trailing, bottom), radius(3, leading, bottom)];
+}
+
+const enclosing = node => node.assignedSlot || node.parentElement || node.getRootNode().host;
+const physicalCorners = ["border-top-left-radius", "border-top-right-radius",
+  "border-bottom-right-radius", "border-bottom-left-radius"];
+
+// A window or a marked frame owns its corners through wrappers and shadow
+// slots. Without a marked ancestor use the direct parent. Resolve both
+// rectangles in viewport coordinates so a shared scroll cancels out.
+export function concentricLayer(target, finish = () => ({}), options = {}) {
+  const win = target.ownerDocument.defaultView;
+  let host, events, changes, resize, invalidate, animations;
+  let original, applied, generated, previous, pending;
+  if (!Number.isFinite(options.minimum ?? 0) || options.minimum < 0) {
+    throw new RangeError("Invalid minimum corner radius");
+  }
+
+  function follow(event) {
+    if (event.target !== event.currentTarget) return;
+    animations = undefined;
+    invalidate();
+  }
+  function disconnect() {
+    events?.abort();
+    changes?.disconnect();
+    resize?.disconnect();
+  }
+  function bind() {
+    disconnect();
+    events = new win.AbortController();
+    const {signal} = events;
+    changes = new win.MutationObserver(records => {
+      // Writing the hit target after a paint must not request another paint.
+      if (records.every(r => r.target === target && r.attributeName === "style" &&
+          applied === target.getAttribute("style"))) return;
+      if (target.style.borderRadius !== generated) previous = undefined;
+      if (records.some(r => r.type === "childList" || r.attributeName === "slot" ||
+          (r.target !== target && ["class","data-gl-container"].includes(r.attributeName)))) bind();
+      invalidate();
+    });
+    host = target.parentElement ?? enclosing(target);
+    for (let node = target; node; node = enclosing(node)) {
+      changes.observe(node, {childList: node !== target, attributeFilter:
+        ["class","dir","style","hidden","slot","data-gl-container"]});
+      node.addEventListener("scroll", invalidate, {passive:true, signal});
+      if (node.localName === "slot") node.addEventListener("slotchange", () => { bind(); invalidate(); }, {signal});
+      if (node !== target && node.matches("[data-gl-container], .gl-window")) {
+        host = node;
+        break;
+      }
+    }
+    animations = undefined;
+    if (!host) return;
+    resize = new win.ResizeObserver(invalidate);
+    resize.observe(host, {box:"border-box"});
+    for (const node of [target,host]) {
+      for (const event of ["transitionrun","transitionend","transitioncancel","animationstart","animationend","animationcancel"]) {
+        node.addEventListener(event, follow, {signal});
+      }
+    }
+  }
+  function resolve(box) {
+    const parent = host ?? enclosing(target);
+    if (!parent) return [0, 0, 0, 0];
+    const outer = parent.getBoundingClientRect();
+    const css = win.getComputedStyle(parent);
+    const length = (v, axis) => (parseFloat(v) || 0) * (v.endsWith("%") ? axis/100 : 1);
+    const corners = physicalCorners.map(key => {
+      const value = css.getPropertyValue(key);
+      if (value.endsWith("px") && !value.includes(" ")) return parseFloat(value);
+      // The continuous child has one radius per corner. Fit both axes.
+      const [x,y=x] = value.split(" ");
+      return Math.min(length(x, outer.width), length(y, outer.height));
+    });
+    return concentricRadii(outer, corners, css.direction === "rtl", box, options.minimum ?? 0);
+  }
+  return {target,
+    observeGeometry(schedule) {
+      if (invalidate === schedule) return;
+      original = physicalCorners.map(key => [key, target.style.getPropertyValue(key),
+        target.style.getPropertyPriority(key)]);
+      invalidate = schedule;
+      bind();
+    },
+    material(box, scale, dark) {
+      pending = resolve(box);
+      return {...finish(box, scale, dark), radii: pending, continuous: true};
+    },
+    present() {
+      // The solid path skips material(). Keep the same target there and
+      // wait until after the shader's layout reads to write the CSS.
+      const radii = pending ?? resolve(target.getBoundingClientRect());
+      pending = undefined;
+      if (!previous || radii.some((r,i) => r !== previous[i])) {
+        target.style.borderRadius = radii.map(r => r+"px").join(" ");
+        generated = target.style.borderRadius;
+        applied = target.getAttribute("style");
+        previous = radii;
+      }
+      if (host) {
+        // Query animations once per change. A repeating opacity or color
+        // effect must not leave an otherwise stationary surface repainting.
+        animations ??= [host, target].flatMap(node => node.getAnimations()).filter(animation =>
+          animation.effect?.getKeyframes().some(key => Object.keys(key).some(prop =>
+            /^(--|border.*(radius|width)|top|right|bottom|left|inset|width|height|margin|padding|transform|translate|scale)/i.test(prop))));
+        if (animations.some(a => a.playState === "running")) invalidate();
+      }
+    },
+    destroy() {
+      disconnect();
+      for (const args of original ?? []) target.style.setProperty(...args);
+      original = applied = generated = pending = previous = undefined;
+      events = changes = resize = invalidate = animations = host = undefined;
+    },
+  };
 }
 
 const blends = new Set(["normal", "multiply", "screen", "overlay", "darken", "lighten",
