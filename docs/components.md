@@ -4,16 +4,16 @@
 
 Choose a control in the [0.3 developer catalog](controls.md). This verification record keeps every SwiftUI role, including grouped actions, variants and deferred work.
 
-**58 of 134 verified on all 4 platforms. 76 partial and 0 planned.**
+**59 of 134 verified on all 4 platforms. 75 partial and 0 planned.**
 
-281 of 536 component–platform pairs still need verification (52.4% pending). 536 have evidence (100.0%), including 281 partial and 255 verified comparisons.
+277 of 536 component–platform pairs still need verification (51.7% pending). 536 have evidence (100.0%), including 277 partial and 259 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 58 | 76 | 0 | 76 |
-| Linux | 58 | 76 | 0 | 76 |
-| Windows | 58 | 76 | 0 | 76 |
-| Web | 81 | 53 | 0 | 53 |
+| macOS | 59 | 75 | 0 | 75 |
+| Linux | 59 | 75 | 0 | 75 |
+| Windows | 59 | 75 | 0 | 75 |
+| Web | 82 | 52 | 0 | 52 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
 
@@ -32,7 +32,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 11 | 212/212 | 146 |
+| Good to have | 53 | 12 | 212/212 | 142 |
 | Post-1.0 | 36 | 2 | 144/144 | 135 |
 
 ## Glass and grouping
@@ -127,10 +127,10 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`ToolbarSpacer`](https://developer.apple.com/documentation/swiftui/toolbars) | Good to have | `GlassToolbarSpacer` | [Partial](../evidence/interaction/adaptive-toolbar/mac/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/linux/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/windows/results.json) | [Verified](../evidence/verification/toolbar-spacer/README.md) | Web verified fixed, custom and flexible gaps, both placements, direction and focus through resize. Compare additional placements, custom spacing and transition timing on desktops. |
 | [`toolbar`](https://developer.apple.com/documentation/swiftui/toolbars) | Must have | `GlassToolbar` | [Verified](../evidence/verification/toolbar/README.md) | [Verified](../evidence/verification/toolbar/README.md) | [Verified](../evidence/verification/toolbar/README.md) | [Verified](../evidence/verification/toolbar/README.md) | Library placement, resize, search and overflow. Compare user customization, alternate placements and physical presentation timing. |
 | [`ToolbarTitleMenu`](https://developer.apple.com/documentation/swiftui/toolbars) | Post-1.0 | `GlassMenu::toolbar_title` | [Partial](../evidence/interaction/almanac/mac/results.json) | [Partial](../evidence/interaction/almanac/linux/results.json) | [Partial](../evidence/interaction/almanac/windows/results.json) | [Partial](../evidence/web/almanac.json) | Check typeahead, cancellation and title changes. Compare alignment, keyboard access and dismissal in a native title bar. |
-| [`ToolbarOverflowMenu`](https://developer.apple.com/documentation/swiftui/toolbars) (variant of `toolbar`) | Good to have | `GlassAdaptiveToolbar, GlassMenu` | [Partial](../evidence/interaction/adaptive-toolbar/mac/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/linux/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/windows/results.json) | [Partial](../evidence/web/toolbar.json) | Checked translated submenus and Tab travel between search and More. Compare custom menu content, VoiceOver and Narrator. |
+| [`ToolbarOverflowMenu`](https://developer.apple.com/documentation/swiftui/toolbars) (variant of `toolbar`) | Good to have | `GlassAdaptiveToolbar, GlassMenu` | [Partial](../evidence/interaction/adaptive-toolbar/mac/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/linux/results.json) | [Partial](../evidence/interaction/adaptive-toolbar/windows/results.json) | [Verified](../evidence/verification/toolbar-overflow/README.md) | Web verified custom commands, focus through resizing, touch reversal, keyboard access and checked names. Check desktop custom actions and screen reader speech. |
 | [`DefaultToolbarItem`](https://developer.apple.com/documentation/swiftui/toolbars) (variant of `toolbar`) | Post-1.0 | `GlassDefaultToolbarItem, GlassToolbarPlacement` | [Partial](../evidence/interaction/lightbox/mac/results.json) | [Partial](../evidence/interaction/lightbox/linux/results.json) | [Partial](../evidence/interaction/lightbox/windows/results.json) | [Partial](../evidence/web/lightbox.json) | Compare placement, removal, replacement and restoration with native toolbar defaults. |
 | [`safeAreaBar`](https://developer.apple.com/documentation/swiftui/layout-adjustments) | Good to have | `GlassSafeAreaBar` | [Verified](../evidence/verification/safe-area/mac/README.md) | [Verified](../evidence/verification/safe-area/linux/README.md) | [Verified](../evidence/verification/safe-area/windows/README.md) | [Verified](../evidence/verification/safe-area/README.md) | Changing horizontal insets, named jumps and pinned controls passed in both directions on three desktops. Web verified nested scrolling and resizing at both ends. Check physical inertia and spoken feedback separately. |
-| [`scrollEdgeEffectStyle`](https://developer.apple.com/documentation/swiftui/scroll-views) | Good to have | `GlassScrollEdgeStyle` | [Partial](../evidence/interaction/scroll-bars/mac/results.json) | [Partial](../evidence/interaction/scroll-bars/linux/results.json) | [Partial](../evidence/interaction/scroll-bars/windows/results.json) | [Verified](../evidence/verification/safe-area/edges/README.md) | Web verified soft, hard and horizontal edges through reversals. Compare desktop profiles and scrolling on textured backgrounds. |
+| [`scrollEdgeEffectStyle`](https://developer.apple.com/documentation/swiftui/scroll-views) | Good to have | `GlassScrollEdgeStyle` | [Verified](../evidence/verification/safe-area/edges/desktop/README.md) | [Verified](../evidence/verification/safe-area/edges/desktop/README.md) | [Verified](../evidence/verification/safe-area/edges/desktop/README.md) | [Verified](../evidence/verification/safe-area/edges/README.md) | Verified stationary soft fades, hard separators and unobscured horizontal tracks in both directions. Compare moving textured backgrounds and physical inertia separately. |
 
 ## Presentations and files
 

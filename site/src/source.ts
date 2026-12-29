@@ -10,6 +10,8 @@ export const sources = [
   { path: "evidence/verification/grid/guests/README.md", file: "grid-guests", label: "Grid layout, clicks and focus on Windows and Ubuntu ARM64" },
   { path: "evidence/verification/disclosure/README.md", file: "disclosure", label: "Reversing disclosure motion and deep outline navigation" },
   { path: "evidence/verification/search-comparison/README.md", file: "search-comparison", label: "Search scope and custom suggestion alignment" },
+  { path: "evidence/verification/safe-area/edges/desktop/README.md", file: "desktop-scroll-edges", label: "Scroll edges on Mac, Windows and Linux" },
+  { path: "evidence/verification/toolbar-overflow/README.md", file: "toolbar-overflow", label: "Custom actions and focus in the Web More menu" },
   { path: "evidence/verification/safe-area/edges/README.md", file: "edge-profile", label: "Soft and hard scroll edges in both directions" },
   { path: "evidence/verification/grid/shared/README.md", file: "grid-shared", label: "Shared Metal and Web grid placement and editing" },
   { path: "evidence/verification/canvas/README.md", file: "canvas-symbols", label: "Canvas symbol blending, hit testing and redraw cost" },
