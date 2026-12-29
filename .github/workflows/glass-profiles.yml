@@ -138,6 +138,10 @@ on:
       - 'site/scripts/test-sheet-interruptions.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
+      - 'site/scripts/test-lazy-grid.mjs'
+      - 'site/scripts/test-async-image.mjs'
+      - 'evidence/verification/lazy-grid/swiftui/**'
+      - 'evidence/verification/async-image/swiftui/**'
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
@@ -602,6 +606,8 @@ jobs:
             evidence/verification/table-scroll
             evidence/verification/swipe-motion
             evidence/verification/grid/web/swiftui
+            evidence/verification/lazy-grid/swiftui
+            evidence/verification/async-image/swiftui
             evidence/verification/shapes/scroll
             evidence/verification/refresh-handoff
             evidence/verification/shapes/response
@@ -688,6 +694,7 @@ jobs:
           /usr/bin/python3 scripts/check-search-tabs.py
           /usr/bin/python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py
           /usr/bin/python3 scripts/verify-orbit-replay.py
+          /usr/bin/python3 evidence/verification/orbit/overlap/verify.py
           /usr/bin/python3 -m unittest discover -s scripts -p test_orbit_replay.py
           /usr/bin/python3 scripts/check-search-repeats.py
           /usr/bin/python3 scripts/check-search-close.py
@@ -861,6 +868,8 @@ jobs:
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
           node site/scripts/test-swipe-appearance.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-appearance.jsonl"
           node site/scripts/test-grid-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/grid-parity.json"
+          node site/scripts/test-lazy-grid.mjs "${modules[0]}" > "$RUNNER_TEMP/lazy-grid.json"
+          node site/scripts/test-async-image.mjs "${modules[0]}" > "$RUNNER_TEMP/async-image.json"
           node site/scripts/test-swipe-late-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-lift.jsonl"
           node site/scripts/test-swipe-late-move.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-move.jsonl"
           node site/scripts/test-swipe-contact.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-contact.jsonl"
