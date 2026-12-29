@@ -2,14 +2,15 @@ import {bindActivation,bindContact,watchGesture,disabledRegion,preventReturnRepe
 import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
-// The native button owns activation, focus, implicit capture and scrolling.
+// The native control owns activation, focus, implicit capture and scrolling.
 // Only its inner face grows. A raised face cannot steal an adjacent tap.
 export function mountGlassButton(button,{invalidate = () => {},touchScale,
   pointerScale = 1,spring,profiles,navigation = false,escapeOwner} = {}) {
   const face = button.firstElementChild;
-  if (button.tagName !== "BUTTON" || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
+  const link = button.tagName === "A";
+  if ((!link && button.tagName !== "BUTTON") || button.childElementCount !== 1 || face.tagName !== "SPAN" ||
       button.classList.contains("gl-button"))
-    throw new TypeError("Expected a button with one span around its content");
+    throw new TypeError("Expected a button or link with one span around its content");
   if (![touchScale===undefined ? 1 : touchScale,pointerScale].every(n => Number.isFinite(n) && n>0))
     throw new RangeError("Invalid button scale");
   const timing = {duration:230,bounce:.2,releaseDuration:270,...spring};
@@ -36,7 +37,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   // The surface follows scaling geometry. A CSS tint without scaling
   // still only needs an optical update when the pressed state changes.
   layer.needsFrame = () => !signal.aborted && frame!=null && factor!==1 && !reduced.matches && !!timing.duration;
-  const disabled = () => !button.isConnected || button.matches(":disabled") || disabledRegion(button);
+  const disabled = () => !button.isConnected || (link ? !button.hasAttribute("href") : button.matches(":disabled")) || disabledRegion(button);
   function paint(now) {
     frame = undefined;
     now = clock.frame(now);
@@ -132,10 +133,13 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     cancel(stamp) { finish(true,stamp); },
   });
   button.addEventListener("keydown",preventReturnRepeat,{signal});
-  const cancel = bindActivation(button,signal,stamp=>{
+  // Space scrolls the page on a link. Keep its native keyboard semantics
+  // while sharing Enter, pointer pressure and cancellation with buttons.
+  const reset = stamp=>{
     release(stamp);
     if (tracking) finish();
-  },button,(down,cancelled)=>{
+  };
+  const cancel = link ? reset : bindActivation(button,signal,reset,button,(down,cancelled)=>{
     if (down) liftFace();
     else finish(cancelled);
   },escapeOwner);

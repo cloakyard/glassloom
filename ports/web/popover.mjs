@@ -424,28 +424,58 @@ export function mountColorPicker({opener, label, value, supportsOpacity = true, 
     }};
 }
 
-// A named help button opens the caller's content. Share placement, focus
-// trapping and outside dismissal with every other anchored panel.
-export function mountHelpLink({opener, dialog, label, done, ...placement}) {
-  if (!label?.trim() || !dialog.contains(done)) throw new TypeError("Expected a help label and a dismissal button inside the dialog");
-  const before = [opener, dialog].map(el => el.getAttribute("aria-label"));
+// A help anchor keeps its native destination, modified clicks and context
+// menu. A button opens a local popover with the same glass face.
+export function mountHelpLink({opener, dialog, label, done, invalidate, ...placement}) {
+  const link = opener.localName === "a";
+  if (!label?.trim() || opener.classList.contains("gl-button") ||
+      (link ? dialog || done : opener.localName !== "button" || !done || !dialog?.contains(done)))
+    throw new TypeError("Expected a named help link or a help button with a dialog and dismissal button");
+  const nodes = link ? [opener] : [opener,dialog];
+  const before = nodes.map(el => [el.getAttribute("aria-label"),el.getAttribute("aria-labelledby")]);
   const original = [...opener.childNodes];
   const styled = opener.classList.contains("gl-help-link");
+  const needsType = !link && !opener.hasAttribute("type");
+  if (needsType) opener.type = "button";
   opener.classList.add("gl-help-link");
-  opener.setAttribute("aria-label", label);
-  dialog.setAttribute("aria-label", label);
-  opener.textContent = "?";
-  const popup = mountPopover({opener, dialog, initial: done, ...placement});
-  const finish = () => popup.dismiss("done");
-  done.addEventListener("click", finish);
-  return {...popup, destroy() {
-    done.removeEventListener("click", finish);
-    popup.destroy();
+  // aria-labelledby would override this name in the accessibility tree.
+  for (const el of nodes) {
+    el.removeAttribute("aria-labelledby");
+    el.setAttribute("aria-label", label);
+  }
+  const face = opener.ownerDocument.createElement("span");
+  face.textContent = "?";
+  opener.replaceChildren(face);
+  const button = mountGlassButton(opener,{invalidate,navigation:true});
+  const popup = link ? null : mountPopover({opener, dialog, initial: done, ...placement});
+  function finish(event) {
+    if (!event.defaultPrevented && commandAvailable(done)) popup.dismiss("done");
+  }
+  function focusLink(event) {
+    // WebKit may otherwise leave focus behind in the preceding editor
+    // when returning from a help tab. Leave modified navigation alone.
+    if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey &&
+        !event.altKey && opener.hasAttribute("href") && commandAvailable(opener))
+      opener.focus({preventScroll:true});
+  }
+  if (link) opener.addEventListener("click", focusLink);
+  else done.addEventListener("click", finish);
+  let destroyed = false;
+  return {...popup,layer:button.layer,destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    if (link) opener.removeEventListener("click", focusLink);
+    else done.removeEventListener("click", finish);
+    popup?.destroy();
+    button.destroy();
     opener.replaceChildren(...original);
     if (!styled) opener.classList.remove("gl-help-link");
-    for (const [i, el] of [opener, dialog].entries()) {
-      if (before[i] === null) el.removeAttribute("aria-label");
-      else el.setAttribute("aria-label", before[i]);
+    if (needsType) opener.removeAttribute("type");
+    for (const [i, el] of nodes.entries()) {
+      const [name,by] = before[i];
+      if (name === null) el.removeAttribute("aria-label");
+      else el.setAttribute("aria-label", name);
+      if (by !== null) el.setAttribute("aria-labelledby", by);
     }
   }};
 }
