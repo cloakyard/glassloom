@@ -1554,7 +1554,13 @@ reset.onclick = () => showAlert(scenes, "reset", {
 
 Call `scenes.show(key, spec)` from a user action. Reusing the key raises the existing scene. The browser decides whether to grant focus, create a tab or open a separate window. When blocked or when `detached` returns false, the same controls mount in the host. Keep button equivalents for browser-reserved shortcuts. A destructive prompt ignores Enter until the user focuses an action.
 
-Use `hide(key)`, `toggle(key, spec)` and `isOpen(key)` to control visibility. The binding follows title-bar close as well. Each mount can return a `destroy` callback. Closing aborts its signal before disposal. [Dismissed alert buttons](../../evidence/verification/window-handoff/README.md) can no longer approve a request. If a callback opens a new editor or focuses another field, the closing scene leaves that focus intact. Call `scenes.destroy()` when removing the host.
+Call `handle.minimize()` on the handle returned by `show` to keep an inline editor and its selection alive offscreen. While minimized, `isOpen(key)` stays true and `isVisible(key)` returns false. The next Show command restores the editor. Detached windows leave minimization to the browser and return false from `minimize()`. Use `hide(key)` to close and dispose of either kind of scene.
+
+Set `utility: true` in the scene specification for tools that float over the active tab. The panel leaves keyboard focus in the editor when shown. Call `handle.focus()` to move focus to the tools explicitly. A utility stays in the tab even when `detached` returns true. It uses a manual popover where supported and an inline panel elsewhere. Deactivation temporarily hides the panel without changing its Show or Hide command.
+
+Bind a toolbar button and a menu item to the same key with `bindVisibility`. Both follow `toggle(key, spec)`, minimization, restoration and title-bar close. The binding preserves a mounted glass button’s face. Wrap just the text in `<span data-gl-visibility-label>Show Tools</span>` to keep an adjacent icon in place. The [browser replay](../../evidence/verification/window-scenes/README.md) checks these actions and the editor selection.
+
+Each mount can return a `destroy` callback. Closing aborts its signal before disposal. [Dismissed alert buttons](../../evidence/verification/window-handoff/README.md) can no longer approve a request. If a callback opens a new editor or focuses another field, the closing scene leaves that focus intact. Call `scenes.destroy()` when removing the host.
 
 ## Launch a document library
 
@@ -2180,6 +2186,8 @@ The [results](../../evidence/web/library.json) cover light at 1.5× and dark at 
 ## Share Library Settings across tabs
 
 Open **Settings** with the button or use Control+comma or Command+comma with focus in the Library if the browser passes the shortcut through. Edit Profile, hide the previews, change the label size and drag Glass strength. The toolbar uses the same surface host as the other Web examples. During a strength drag or label size preview, the first Escape cancels that edit. Press Escape again or choose Done to close Settings. Opening from search returns focus to the results list so the next key leaves the filter intact.
+
+Give each Settings button in the Library the `data-open-settings` attribute before mounting. The dialog returns focus to the button that opened it. If the toolbar removes that button during an edit, the results list receives focus unless the app has already moved focus elsewhere.
 
 The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. Both Library controllers ship as opt-in modules. From the versioned directory, import the modules that your page needs.
 
