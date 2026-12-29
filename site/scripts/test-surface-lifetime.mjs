@@ -1,0 +1,168 @@
+// Count work on an actual surface without timing the scheduler. The solid mode
+// runs the same layer lifetime and presentation hooks on all three engines.
+import assert from "node:assert/strict";
+import {readdir} from "node:fs/promises";
+import {basename, join, resolve} from "node:path";
+import {chromium, firefox, webkit} from "playwright";
+
+const [source, flag] = process.argv.slice(2);
+assert(source && (!flag || flag === "--baseline"), "Expected glassloom-HASH [--baseline]");
+const folder = resolve(source), files = new Set(await readdir(folder));
+const html = `<!doctype html>
+<style>body{margin:0}main{width:384px;height:288px}
+canvas{position:absolute;top:0;left:0;width:384px;height:288px;pointer-events:none}
+button{box-sizing:border-box;width:64px;height:48px;padding:2px;border:none}</style>
+<main><canvas></canvas><canvas hidden></canvas></main>`;
+
+async function replay(browser) {
+  const page = await browser.newPage();
+  await page.route("**/*", route => {
+    const name = new URL(route.request().url()).pathname.slice(1);
+    if (!name) return route.fulfill({body:html,contentType:"text/html"});
+    if (!files.has(name) || !name.endsWith(".mjs")) return route.abort();
+    return route.fulfill({path:join(folder,name),contentType:"text/javascript"});
+  });
+  await page.goto("http://127.0.0.1/");
+  return page.evaluate(async () => {
+    const {defaultGlassLayer,mountSurface} = await import("/index.mjs");
+    const main = document.querySelector("main"), [art,canvas] = main.children;
+    const counts = {observe:0,unobserve:0,radiusWrites:0,paints:0};
+    const reset = () => {
+      const out = {...counts};
+      for (const key in counts) counts[key] = 0;
+      return out;
+    };
+    const targets = Array.from({length:24}, (_,i) => {
+      const el = main.appendChild(document.createElement("button"));
+      el.textContent = i+1;
+      el.style.cssText = i === 1 ? "border-top-left-radius:15px!important;border-bottom-right-radius:2px 3px" : "border-radius:7px";
+      // Some engines suppress mutations for same-value assignments. Count
+      // the assignments themselves, forwarding all operations to the DOM.
+      const style = new Proxy(el.style, {
+        get(s,k) {
+          const value = s[k];
+          if (k === "setProperty") return (key,...args) => {
+            if (key.endsWith("radius")) counts.radiusWrites++;
+            return value.call(s,key,...args);
+          };
+          return typeof value === "function" ? value.bind(s) : value;
+        },
+        set(s,k,v) {
+          if (k === "borderRadius") counts.radiusWrites++;
+          s[k] = v;
+          return true;
+        }
+      });
+      Object.defineProperty(el,"style",{get:() => style});
+      return el;
+    });
+    for (const method of ["observe","unobserve"]) {
+      const original = ResizeObserver.prototype[method];
+      ResizeObserver.prototype[method] = function(node,...args) {
+        if (targets.includes(node)) counts[method]++;
+        return original.call(this,node,...args);
+      };
+    }
+    const frames = async (n=1) => {
+      for (let i=0;i<n;i++) await new Promise(requestAnimationFrame);
+    };
+    let layers = targets.map(node => defaultGlassLayer(node));
+    const surface = mountSurface({art,canvas,layers,webgpu:false,webgl:false,paintBackdrop(){},
+      onState() { counts.paints++; }});
+    const replace = next => {
+      layers = next;
+      surface.setLayout({layers});
+    };
+    await frames(5);
+    targets[0].focus();
+    reset();
+    for (let i=0;i<32;i++) {
+      surface.invalidateLayout();
+      await frames();
+    }
+    const redraw = reset();
+    for (let i=0;i<targets.length;i++) {
+      replace([...layers.slice(1),layers[0]]);
+      await frames();
+    }
+    await frames(4);
+    const reorder = reset();
+    const retainedFocus = document.activeElement === targets[0];
+    const current = () => targets.every(t => t.style.borderRadius === "99999px");
+    const capsules = current();
+    // Construct the replacement while the old layer still owns its corners.
+    replace([defaultGlassLayer(targets[0]),...layers.slice(1)]);
+    await frames(4);
+    const replacement = reset();
+    const single = layers[1];
+    const duplicate = defaultGlassLayer(targets[1]);
+    replace([...layers,duplicate]);
+    await frames(3);
+    replace(layers.filter(layer => layer !== single));
+    const sharedBeforePaint = current();
+    await frames(3);
+    const shared = reset();
+    const sharedCapsule = current();
+    // Check both independent ResizeObserver boxes on a retained target.
+    targets[2].style.paddingLeft = "6px";
+    await frames(5);
+    const contentResized = reset().paints > 0;
+    targets[2].style.width = "68px";
+    targets[2].style.paddingLeft = "10px";
+    await frames(5);
+    const borderResized = reset().paints > 0;
+    replace(layers.filter(layer => layer !== duplicate));
+    await frames(4);
+    const retire = reset();
+    targets[1].style.width = "100px";
+    await frames(4);
+    const retiredPaints = reset().paints;
+    const restored = targets[1].style;
+    const cornersRestored = restored.borderTopLeftRadius === "15px" &&
+      restored.getPropertyPriority("border-top-left-radius") === "important" &&
+      restored.borderBottomRightRadius === "2px 3px" && !restored.borderBottomLeftRadius && !restored.borderTopRightRadius;
+    replace([...layers,defaultGlassLayer(targets[1])]);
+    await frames(4);
+    const rejoin = reset();
+    const rejoined = current();
+    // A host edit must still be corrected even if the intended shape was
+    // identical on the previous frame. Keep unrelated inline styles intact.
+    targets[0].style.width = "73px";
+    targets[0].style.borderRadius = "4px";
+    surface.invalidateLayout();
+    await frames(3);
+    const repaired = current();
+    surface.destroy();
+    const replacementRestored = targets[0].style.borderRadius === "7px" && targets[0].style.width === "73px";
+    return {redraw,reorder,replacement,shared,retire,rejoin,retainedFocus,capsules,sharedCapsule,
+      contentResized,borderResized,retiredPaints,cornersRestored,rejoined,replacementRestored,sharedBeforePaint,repaired};
+  });
+}
+
+const runs = [];
+for (const engine of [chromium,firefox,webkit]) {
+  const browser = await engine.launch();
+  try {
+    const r = await replay(browser);
+    assert(r.retainedFocus && r.capsules && r.sharedCapsule && r.rejoined && r.repaired);
+    assert(r.contentResized && r.borderResized && !r.retiredPaints);
+    assert.equal(r.redraw.paints,32);
+    assert(r.reorder.paints >= 24);
+    if (!flag) {
+      for (const key of ["redraw","reorder","replacement","shared"]) {
+        assert.equal(r[key].observe,0);
+        assert.equal(r[key].unobserve,0);
+      }
+      for (const key of ["redraw","reorder"]) assert.equal(r[key].radiusWrites,0);
+      assert.equal(r.retire.unobserve,2);
+      assert.equal(r.rejoin.observe,2);
+      assert(r.cornersRestored && r.replacementRestored && r.sharedBeforePaint);
+      assert.equal(r.reorder.paints,24);
+      assert.equal(r.shared.radiusWrites,0);
+      assert.equal(r.retire.observe,0);
+      assert.equal(r.rejoin.unobserve,0);
+    }
+    runs.push({engine:engine.name(),version:browser.version(),...r});
+  } finally { await browser.close(); }
+}
+console.log(JSON.stringify({module:basename(folder),runs},null,2));

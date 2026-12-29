@@ -301,7 +301,7 @@ Use `frame.width`, `frame.height` and `frame.radius` for both the DOM hit area a
 
 ### Limit backdrop uploads
 
-In plain JavaScript call `surface.setLayout({layers, scrollSource, maxBackdropPixels})` to replace the ordered layers, scroll listener or pixel budget in place. Omitted options stay unchanged. Pass a fresh array for layer changes. The surface disposes removed layers and keeps shared ones. Pass `pixelRatio: undefined` to resume display tracking. Layout changes retain permission to paint. [Revoke artwork](#revoke-artwork-before-switching-files) before changing files.
+In plain JavaScript call `surface.setLayout({layers, scrollSource, maxBackdropPixels})` to replace the ordered layers, scroll listener or pixel budget in place. Omitted options stay unchanged. Pass a fresh array for layer changes. The surface disposes removed layers and keeps shared ones. Reordering the same controls or changing a finish on the same element keeps its content and border size observers. Pass `pixelRatio: undefined` to resume display tracking. Layout changes retain permission to paint. [Revoke artwork](#revoke-artwork-before-switching-files) before changing files.
 
 Pass `overlay: true` to `mountSurface` when the source canvas always paints an **opaque** background and stays visible directly under the glass canvas. Give both canvases the same CSS size, position and transform. Put text and controls above them. Keep the default for transparent artwork, hidden sources or when the glass canvas alone must contain the whole frame.
 
@@ -896,7 +896,7 @@ Call `toolbar.refresh()` after changing direction, order or group membership. Du
 
 ## Fit the default glass shape
 
-Use `defaultGlassLayer(button, () => ({strength: .5}))` in the surface’s `layers` array. It reads half the shorter side on every draw, requests continuous corners from the same shader as desktop and gives the solid control a CSS capsule. Destroying the surface restores the original inline radius. The callback can change bend, strength, saturation and lighting independently. Use `shapeLayer` for explicit radii.
+Use `defaultGlassLayer(button, () => ({strength: .5}))` in the surface’s `layers` array. It reads half the shorter side on every draw, requests continuous corners from the same shader as desktop and gives the solid control a CSS capsule. The last default layer to leave a control restores its original four inline corner values and their CSS priorities. While mounted, a capsule only sets the radius when it differs from the required shape. The callback can change bend, strength, saturation and lighting independently. Use `shapeLayer` for explicit radii.
 
 [Glass shapes](../../site/src/pages/showcase/shapes.astro) switches one lens between 128 × 64, 64 × 88 and 76 × 72 CSS pixels. In the [measurements](../../evidence/web/shapes.json), `iou` is silhouette intersection divided by union against the SwiftUI tile. For live glass, `interior` and `rim` are mean absolute RGB differences on a 0–255 scale. The `shift` and circular `control` runs move a blue and cream boundary through six positions. The `change` score measures error in the frame-to-frame response inside the lens. Both runs must return to the original pixels. Opaque mode measures the outline only.
 

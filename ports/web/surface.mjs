@@ -40,13 +40,37 @@ export function shapeLayer(target, finish = () => ({})) {
   }};
 }
 
+// Multiple optical layers may share one control. Save its inline corners
+// when the first layer takes ownership, after any previous layer's teardown.
+const capsules = new WeakMap();
+const capsuleCorners = ["border-top-left-radius", "border-top-right-radius",
+  "border-bottom-right-radius", "border-bottom-left-radius"];
+
 // GlassSurface.default_shape resolves from the *current* short axis. A large
 // CSS length (unlike 50%) clamps to the same capsule for solid controls.
 export function defaultGlassLayer(target, finish = () => ({})) {
-  const original = target.style.borderRadius;
+  let owner;
   return {target,
-    present() { target.style.borderRadius = "99999px"; },
-    destroy() { target.style.borderRadius = original; },
+    present() {
+      const {style} = target;
+      if (!owner) {
+        owner = capsules.get(target);
+        if (!owner) {
+          const original = capsuleCorners.map(key => [key, style.getPropertyValue(key), style.getPropertyPriority(key)]);
+          capsules.set(target, owner = {original, count:0});
+        }
+        owner.count++;
+      }
+      if (style.borderRadius !== "99999px") style.borderRadius = "99999px";
+    },
+    destroy() {
+      if (!owner) return;
+      if (!--owner.count) {
+        for (const args of owner.original) target.style.setProperty(...args);
+        capsules.delete(target);
+      }
+      owner = undefined;
+    },
     material(box, scale, dark) {
       return {...finish(box, scale, dark), radius: Math.min(box.width, box.height) / 2, continuous: true};
     },
@@ -756,15 +780,26 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // can only watch one box per target. Both coalesce into the same frame.
   const content = new ResizeObserver(scheduleGeometry);
   const borders = new ResizeObserver(scheduleGeometry);
-  function observe(target) {
-    content.observe(target);
-    borders.observe(target,{box:"border-box"});
+  // Keep one pair per element, even when several layers share a control.
+  // Reordering layers or replacing an optical finish preserves the watchers.
+  let observed = new Set();
+  function observeLayers(stack) {
+    const targets = new Set([art]);
+    for (const {target} of stack) targets.add(target);
+    for (const target of observed) {
+      if (targets.has(target)) continue;
+      content.unobserve(target);
+      borders.unobserve(target);
+    }
+    for (const target of targets) {
+      if (observed.has(target)) continue;
+      content.observe(target);
+      borders.observe(target,{box:"border-box"});
+    }
+    observed = targets;
   }
-  observe(art);
-  for (const anchor of layers) {
-    observe(anchor.target);
-    anchor.observeGeometry?.(scheduleGeometry);
-  }
+  observeLayers(layers);
+  for (const anchor of layers) anchor.observeGeometry?.(scheduleGeometry);
   const events = new AbortController();
   const preference = watchMaterial(doc, () => {
     if (adaptiveMaterial===undefined) schedule();
@@ -875,14 +910,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (stack !== layers) {
       const old = layers;
       layers = stack;
-      const targets = new Set(stack.map(layer => layer.target));
-      for (const {target} of old) {
-        if (target !== art && !targets.has(target)) {
-          content.unobserve(target);
-          borders.unobserve(target);
-        }
-      }
-      for (const target of targets) observe(target);
+      observeLayers(stack);
       foreground?.clear();
       // Don't leave a stale lens over a detached tool. The next paint
       // decides whether to reuse or release the current frame textures.
@@ -941,6 +969,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
       content.disconnect();
       borders.disconnect();
+      observed.clear();
       unsubscribe?.();
       paused = true;
       renderer?.destroy();
