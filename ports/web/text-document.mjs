@@ -7,7 +7,9 @@ const caret = at => ({start: at, end: at, direction: "none"});
 export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
   if (!Number.isSafeInteger(historyLimit) || historyLimit < 1) throw new RangeError("Invalid history limit");
   const past = [], future = [];
-  const plain = text => ({text, styles: new Uint8Array(text.length), alignment: "left"});
+  // Keep plain revisions free of per-character style storage. A formatted
+  // revision owns its own immutable map, even when restored through undo.
+  const plain = text => ({text, styles: null, alignment: "left"});
   let saved = plain(normalize(initial)), revision = saved;
   let selection = caret(0), typing = null;
 
@@ -18,10 +20,10 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     if (selection.start !== start || selection.end !== end) typing = null;
     selection = {start, end, direction};
   }
-  function record(next, after, group = false) {
+  function record(next, after, group = false, undoSelection = selection) {
     const now = performance.now();
     if (!group || !typing || typing.end !== selection.start || now - typing.time > 1000) {
-      past.push({revision, selection});
+      past.push({revision, selection: undoSelection});
       if (past.length > historyLimit) past.shift();
     }
     future.length = 0;
@@ -39,14 +41,14 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     const bit = marks[style];
     if (!bit) throw new RangeError("Unknown text style");
     const {start, end} = selection;
-    if (start === end) return false;
+    if (start === end || !revision.styles) return false;
     for (let i = start; i < end; i++) if (!(revision.styles[i] & bit)) return false;
     return true;
   }
   function format(style) {
     const {start, end} = selection;
-    if (start === end) return;
-    const styles = revision.styles.slice();
+    if (start === end || (style === "plain" && !revision.styles)) return;
+    const styles = revision.styles?.slice() ?? new Uint8Array(revision.text.length);
     if (style === "plain") styles.fill(0, start, end);
     else {
       const remove = marked(style);
@@ -56,18 +58,21 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     }
     record({...revision, styles}, selection);
   }
-  function replace(value, group = false) {
+  function replace(value, group = false, restoreAtEnd = false) {
     const {start, end} = selection, {text, styles} = revision;
     const insert = normalize(value);
     if (start === end && !insert) return;
     const next = text.slice(0, start) + insert + text.slice(end);
     const after = start + insert.length;
-    const colors = new Uint8Array(next.length);
-    colors.set(styles.subarray(0,start));
-    colors.fill(styles[start === end ? Math.max(0,start-1) : start] ?? 0, start, after);
-    colors.set(styles.subarray(end), after);
+    const colors = styles && new Uint8Array(next.length);
+    if (colors) {
+      colors.set(styles.subarray(0,start));
+      colors.fill(styles[start === end ? Math.max(0,start-1) : start] ?? 0, start, after);
+      colors.set(styles.subarray(end), after);
+    }
     record({...revision, text: next, styles: colors}, caret(after),
-      group && start === end && !insert.includes("\n"));
+      group && (start === end || restoreAtEnd) && !insert.includes("\n"),
+      restoreAtEnd && start !== end ? caret(end) : selection);
   }
   function matches(query) {
     if (!query) return [];
@@ -92,22 +97,26 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     if (!hits.length) return 0;
     const {text, styles} = revision;
     const next = text.replaceAll(query, () => insert);
-    const colors = new Uint8Array(next.length);
-    let src = 0, dst = 0;
-    for (const at of hits) {
-      colors.set(styles.subarray(src, at), dst);
-      dst += at - src;
-      colors.fill(styles[at], dst, dst + insert.length);
-      dst += insert.length;
-      src = at + query.length;
+    const colors = styles && new Uint8Array(next.length);
+    if (colors) {
+      let src = 0, dst = 0;
+      for (const at of hits) {
+        colors.set(styles.subarray(src, at), dst);
+        dst += at - src;
+        colors.fill(styles[at], dst, dst + insert.length);
+        dst += insert.length;
+        src = at + query.length;
+      }
+      colors.set(styles.subarray(src), dst);
     }
-    colors.set(styles.subarray(src), dst);
-    select(hits[0], src);
-    record({...revision, text: next, styles: colors}, caret(dst));
+    const end = hits.at(-1) + query.length;
+    select(hits[0], end);
+    record({...revision, text: next, styles: colors}, caret(end + next.length - text.length));
     return hits.length;
   }
   function runs() {
     const {styles} = revision, result = [];
+    if (!styles) return result;
     for (let start = 0, end; start < styles.length; start = end) {
       end = start + 1;
       while (end < styles.length && styles[end] === styles[start]) end++;

@@ -109,7 +109,12 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
         right--; nextRight--;
       }
       model.select(start, right);
-      model.replace(next.slice(start, nextRight), event.inputType === "insertText" && !event.isComposing);
+      const typing = event.inputType === "insertText" && !event.isComposing;
+      // Undo a keystroke at the trailing edge of the restored text, like
+      // SwiftUI's editor. Explicit cut/paste commands retain their ranges.
+      const restoreAtEnd = !singleLine && (typing || event.type === "compositionend" ||
+        (prior.start === prior.end && event.inputType?.startsWith("delete")));
+      model.replace(next.slice(start, nextRight), typing, restoreAtEnd);
     }
     model.select(after.start, after.end, after.direction);
     paint();
