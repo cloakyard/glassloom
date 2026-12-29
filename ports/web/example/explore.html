@@ -94,10 +94,34 @@ body { margin:0; overflow:hidden; }
 #coast .results button+button { border-top:1px solid #8883; }
 #coast .results button:is(:active,:focus-visible,:hover) { background:#729ed730; outline-offset:-4px; }
 @media(min-width:700px) {
-  #coast .bar { top:max(32px,env(safe-area-inset-top)); bottom:auto; }
+  #coast .bar {
+    translate:none; bottom:auto;
+    top:calc(max(32px,env(safe-area-inset-top)) + var(--visible-top,0px) + var(--gl-search-shift,0px));
+  }
   #coast .heading { top:100px; inset-inline:7%; }
   #coast .story { --start:max(30dvh,164px); --end:16px; }
-  #coast .results { top:164px; }
+  #coast .results { top:164px; max-height:min(34dvh,280px,calc(var(--visible-height,100dvh) - 172px)); }
+}
+/* A landscape keyboard can leave room for only one row. Use the
+   space beside the detached field, including while a tap dismisses it. */
+#coast[data-shallow]:has(.results:not([hidden])) .heading { display:none; }
+@media(width<700px) {
+  /* Reserve the lower row for the 48px compact editor and Close. */
+  #coast[data-shallow] .results { top:4px; max-height:max(44px,calc(var(--visible-height) - 84px)); }
+  #coast[data-shallow] .results :is(button,p) { min-height:44px; padding-block:9px; }
+}
+@media(min-width:700px) {
+  #coast[data-shallow] .bar[data-gl-tab-search=editing] {
+    top:calc(var(--visible-top) + (var(--visible-height) - var(--rest))/2 + var(--gl-search-shift,0px));
+  }
+  #coast[data-shallow] .results {
+    inset:8px calc(50% + 8px) calc(100% - var(--visible-height) + 8px) max(20px,env(safe-area-inset-left));
+    /* Hit-test the row ahead of the transparent half of the dock. */
+    z-index:1; height:fit-content; max-height:calc(var(--visible-height) - 16px);
+  }
+  #coast [data-gl-search-wide] [data-gl-search-field] {
+    inset-inline-end:max(var(--edge),env(safe-area-inset-right));
+  }
 }
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   #coast .story p, #coast .results { font:-apple-system-body; line-height:1.35; }

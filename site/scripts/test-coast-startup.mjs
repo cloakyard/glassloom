@@ -48,6 +48,47 @@ function initial(wide) {
     labels:[...bar.querySelectorAll("[role=tab] span")].map(readable)};
 }
 
+// Model both viewport pan and an overlaid keyboard. The simulator check
+// separately uses WebKit's own keyboard and accessibility coordinates.
+async function shallowSearch(page,wide) {
+  await page.setViewportSize({width:wide ? 874 : 667,height:402});
+  await page.getByRole("button",{name:"Search",exact:true}).tap();
+  const field = page.getByRole("searchbox",{name:"Find places"});
+  await field.tap();
+  await field.fill("Lake");
+  const first = page.getByRole("button",{name:"Lake Cove",exact:true});
+  for (const top of [0,121,0]) {
+    await page.evaluate(y=>{
+      const viewport = window.visualViewport;
+      for (const [key,value] of Object.entries({offsetTop:y,pageTop:y,height:110}))
+        Object.defineProperty(viewport,key,{configurable:true,value});
+      viewport.dispatchEvent(new Event("resize"));
+    },top);
+    await page.waitForFunction(({wide,top})=>{
+      const input = document.querySelector("#coast-query");
+      const bar = input.closest(".bar");
+      const box = input.getBoundingClientRect();
+      return document.activeElement===input && input.value==="Lake" &&
+        bar.hasAttribute("data-gl-search-wide")===wide && box.top>=top && box.bottom<=top+110;
+    },{wide,top});
+    const a = await field.boundingBox(), b = await first.boundingBox();
+    assert(await first.evaluate(el=>{
+      const {x,y,width,height} = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x+width/2,y+height/2));
+    }),"The transparent bar intercepts the result");
+    assert(b.height>=44 && b.y>=top && b.y+b.height<=top+110,JSON.stringify({a,b,top}));
+    assert(wide ? b.x+b.width<=a.x : b.y+b.height<=a.y,JSON.stringify({a,b,top}));
+  }
+  await field.fill("");
+  const last = page.getByRole("button",{name:"Blue Point",exact:true});
+  await last.evaluate(el=>el.scrollIntoView({block:"end"}));
+  const box = await last.boundingBox();
+  assert(box.y>=0 && box.y+box.height<=110,JSON.stringify(box));
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  await page.getByRole("heading",{name:"Blue Point"}).waitFor();
+  assert.equal(await page.locator(".bar").getAttribute("data-gl-tab-search"),"tabs");
+}
+
 async function check(browser,folder,viewport,colorScheme) {
   const page = await browser.newPage({viewport,colorScheme,hasTouch:true});
   page.setDefaultTimeout(5000);
@@ -93,6 +134,7 @@ async function check(browser,folder,viewport,colorScheme) {
     await page.getByRole("heading",{name:"Sunset Bay"}).waitFor();
     assert.equal(await bar.getAttribute("data-gl-tab-search"),"tabs");
     assert.equal(await page.locator("#route").getAttribute("aria-selected"),"true");
+    await shallowSearch(page,wide);
     assert.deepEqual(await page.pageErrors(),[]);
   } finally {
     resume();
@@ -107,7 +149,7 @@ async function run(engine,folder) {
       try { await check(browser,folder,viewport,scheme); }
       catch (error) { throw new Error(engine.name()+" "+viewport.width+" "+scheme,{cause:error}); }
     }
-    console.log(engine.name(),browser.version(),"delayed Coastline mount and touch passed in both sizes and appearances");
+    console.log(engine.name(),browser.version(),"delayed Coastline mount, touch and shallow search passed in both sizes and appearances");
   } finally { await browser.close(); }
 }
 

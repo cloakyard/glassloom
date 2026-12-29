@@ -1,6 +1,7 @@
 import {mountTabDock} from "../navigation.mjs";
 import {mountTabSearch} from "../tab-search.mjs";
 import {mountSurface} from "../surface.mjs";
+import {availableArea} from "../editing-viewport.mjs";
 import {mountCommands} from "../commands.mjs";
 
 // Only the landscape enters the backdrop. Never copy a search or a result.
@@ -52,9 +53,20 @@ export function mountCoast(root,shader) {
   // When a software keyboard pans a fixed page, keep the suggestions
   // in the visible area. Let the browser handle pinch zoom.
   const viewport = window.visualViewport;
+  let lastTop, lastHeight;
   function alignResults() {
-    root.style.setProperty("--visible-top",(viewport?.scale===1 ? viewport.offsetTop : 0)+"px");
+    const area = viewport && viewport.scale!==1 ? {top:0,bottom:innerHeight} : availableArea(window);
+    const height = Math.max(0,area.bottom-area.top);
+    if (area.top===lastTop && height===lastHeight) return;
+    lastTop = area.top;
+    lastHeight = height;
+    root.style.setProperty("--visible-top",area.top+"px");
+    root.style.setProperty("--visible-height",height+"px");
+    root.toggleAttribute("data-shallow",height<260);
   }
+  alignResults();
+  window.addEventListener("resize",alignResults);
+  navigator.virtualKeyboard?.addEventListener("geometrychange",alignResults);
   viewport?.addEventListener("scroll",alignResults);
   viewport?.addEventListener("resize",alignResults);
   const names = ["North Pier","Sunset Bay","Lake Cove","Blue Point"];
