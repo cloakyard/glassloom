@@ -1,0 +1,6518 @@
+[
+  {
+    "step": "start",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "disabled",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "notebook",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "first",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "skip",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "retry",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "choose",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "pin",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "reopen",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Unpin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Unpin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "activate",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "file",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "File",
+        "bounds": [
+          32,
+          43,
+          174,
+          69
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Mark Draft",
+        "bounds": [
+          37,
+          48,
+          164,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Save Snapshot",
+        "bounds": [
+          37,
+          83,
+          164,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "draft",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "File",
+        "bounds": [
+          32,
+          43,
+          174,
+          69
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Mark Draft",
+        "bounds": [
+          37,
+          48,
+          164,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Save Snapshot",
+        "bounds": [
+          37,
+          83,
+          164,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "insert",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "disabled-again",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": null,
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "replace",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "again",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "view",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Hide Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "selected",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Hide Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "hide",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "return-menu",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Show Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "show-item",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Show Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "dismiss",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "show",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "North",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "North"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "title",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "Trip",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "Trip",
+        "Lake"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      }
+    ]
+  },
+  {
+    "step": "location",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "send",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "North",
+        "Lake"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "snapshot",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "hide-again",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "hidden",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Show Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restore-item",
+    "status": {
+      "pinned": true,
+      "sidebar": false,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          24,
+          267,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          24,
+          334,
+          752,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      },
+      {
+        "role": "menu",
+        "name": "View",
+        "bounds": [
+          256,
+          43,
+          217,
+          128
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Show Sidebar",
+        "bounds": [
+          261,
+          48,
+          207,
+          24
+        ],
+        "focused": true,
+        "selected": true,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Inspector",
+        "bounds": [
+          261,
+          83,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Toggle Toolbar",
+        "bounds": [
+          261,
+          118,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Customize Toolbar…",
+        "bounds": [
+          261,
+          142,
+          207,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "status": {
+      "pinned": true,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Unpin",
+        "bounds": [
+          656,
+          68,
+          63,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "unpin",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "check",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      },
+      {
+        "role": "menu",
+        "name": "Notebook",
+        "bounds": [
+          355,
+          43,
+          200,
+          58
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Pin Note",
+        "bounds": [
+          360,
+          48,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "menu item",
+        "name": "Archive Copy",
+        "bounds": [
+          360,
+          72,
+          190,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": false
+      }
+    ]
+  },
+  {
+    "step": "escape",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  },
+  {
+    "step": "blocked",
+    "status": {
+      "pinned": false,
+      "sidebar": true,
+      "archive": [
+        [
+          "North",
+          "Lake"
+        ],
+        [
+          "Trip",
+          "River"
+        ]
+      ],
+      "snapshot": [
+        "Trip",
+        "River"
+      ],
+      "text": [
+        "Trip",
+        "River"
+      ]
+    },
+    "peers": [
+      {
+        "role": "button",
+        "name": "File",
+        "bounds": [
+          37,
+          16,
+          69,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Edit",
+        "bounds": [
+          150,
+          16,
+          72,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "View",
+        "bounds": [
+          261,
+          16,
+          78,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Notebook",
+        "bounds": [
+          360,
+          16,
+          107,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "tool bar",
+        "name": "",
+        "bounds": [
+          0,
+          56,
+          800,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Pin Note",
+        "bounds": [
+          640,
+          68,
+          79,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Details",
+        "bounds": [
+          727,
+          68,
+          69,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "button",
+        "name": "Field Notes",
+        "bounds": [
+          16,
+          162,
+          143,
+          28
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Title",
+        "bounds": [
+          199,
+          267,
+          577,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Trip"
+      },
+      {
+        "role": "entry",
+        "name": "Location",
+        "bounds": [
+          199,
+          334,
+          577,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "River"
+      }
+    ]
+  }
+]

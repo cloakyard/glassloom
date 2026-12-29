@@ -30,6 +30,19 @@ class GuestCommandsTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, f"notebook/{step}.png"):
             study["grade"](root)
 
+    def test_windows_invoke_closed_the_menu_before_archiving(self):
+        root = self.fixture("windows")
+        path = root / "notebook/states.json"
+        before = guests / "before"
+        # Replay the original failing invocation with its own pixels and peers.
+        frames = study["read"](path)
+        failed = next(f for f in study["read"](before / "states.json") if f["step"] == "activate")
+        frames = [failed if f["step"] == "activate" else f for f in frames]
+        path.write_text(json.dumps(frames))
+        shutil.copyfile(before / "activate.png", path.with_name("activate.png"))
+        with self.assertRaisesRegex(AssertionError, "notebook/activate.png"):
+            study["grade"](root)
+
     def test_disabled_shortcut_took_effect(self):
         def run(frame):
             status = frame["status"]
