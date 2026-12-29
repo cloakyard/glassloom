@@ -139,6 +139,60 @@ impl Lens {
     }
 }
 
+/// Only tag profiles whose full geometry survives conversion to Lens.
+/// A single lens can use the first diameter slot for dispersion.
+pub fn circular_profile(
+    flags: u8,
+    members: u8,
+    spacing: f32,
+    offset: f32,
+    diameters: [f32; 3],
+) -> bool {
+    spacing >= 0.
+        && diameters[1] == 0.
+        && diameters[2] == 0.
+        && match members {
+            0 => false,
+            1 => flags == 0 && offset == 0.,
+            _ => flags <= 1 && diameters[0] == 0.,
+        }
+}
+
+// At Clear the uniform group has a single ray, no secondary detail and
+// no reflection texture. The radius cap in glass_fragment applies even
+// across a join. At the saddle the gradient can turn in any direction,
+// so bound the displacement on both axes without assuming inward travel.
+fn clear_group_read(lens: Lens, footprint: &mut Footprint) -> bool {
+    if lens.single
+        || lens.standard
+        || lens.inactive
+        || lens.contrast
+        || lens.shadow
+        || lens.flags > 1
+        || lens.strength != 0.
+        || footprint.mip_levels != 1
+        || !(lens.radius > 0.
+            && lens.radius.is_finite()
+            && lens.bend >= 0.
+            && lens.bend.is_finite()
+            && lens.frost >= 0.
+            && lens.scale >= 0.5)
+    {
+        return false;
+    }
+    let limit = (1.30 * lens.radius / (45. * lens.scale)).min(1.);
+    // Cover fractional rasterization, both bilinear neighbors and
+    // coordinate rounding. Preserve the original texture and UVs.
+    let pad = limit * lens.bend + lens.frost + lens.edge() + 2.;
+    for i in 0..2 {
+        let start = lens.bounds[i];
+        let end = start + lens.bounds[i + 2];
+        footprint.read[i] = footprint.read[i].max((start - pad).floor());
+        footprint.read[i + 2] = footprint.read[i + 2].min((end + pad).ceil());
+    }
+    true
+}
+
 // Only the Metal circular-corner shader has this scheduling proof.
 // Continuous corners, sheet rays and special flags must opt out before
 // reducing the renderer's attributes to the portable Lens description.
@@ -283,7 +337,12 @@ struct Resolved {
 #[inline(always)]
 fn resolve(viewport: [u32; 2], (lens, circular): (Lens, bool)) -> Resolved {
     let mut footprint = lens.footprint(viewport);
-    let radial = circular && radial_read(lens, viewport, &mut footprint);
+    let radial = circular
+        && if lens.single {
+            radial_read(lens, viewport, &mut footprint)
+        } else {
+            clear_group_read(lens, &mut footprint)
+        };
     Resolved { footprint, radial }
 }
 
@@ -672,6 +731,64 @@ mod tests {
             contrast: false,
             shadow: false,
         }
+    }
+
+    #[test]
+    fn clear_group_only_relaxes_uniform_base_level_reads() {
+        let mut lens = Lens {
+            single: false,
+            radius: 44.,
+            strength: 0.,
+            frost: 0.9,
+            bounds: [201.25, 255.5, 192., 88.],
+            ..circle(0., 0.)
+        };
+        let view = [1281, 719];
+        let plan = |a, allowed| resolve(view, (a, allowed));
+        assert!(!plan(lens, false).radial);
+        assert!(plan(lens, true).radial);
+        assert!(area(radial_blit(&plan(lens, true).footprint)) < area(lens.footprint(view).blit));
+        for alternate in [
+            Lens {
+                strength: 0.01,
+                ..lens
+            },
+            Lens {
+                frost: 1.01,
+                ..lens
+            },
+            Lens {
+                shadow: true,
+                ..lens
+            },
+            Lens {
+                standard: true,
+                ..lens
+            },
+            Lens {
+                contrast: true,
+                ..lens
+            },
+            Lens {
+                inactive: true,
+                ..lens
+            },
+            Lens { flags: 2, ..lens },
+            Lens { bend: -1., ..lens },
+            Lens {
+                single: true,
+                ..lens
+            },
+        ] {
+            assert!(!plan(alternate, true).radial);
+        }
+        lens.flags = 1;
+        assert!(plan(lens, true).radial);
+        assert!(circular_profile(1, 2, 32., 26., [0.; 3]));
+        assert!(!circular_profile(0, 3, 32., 0., [36., 60., 44.]));
+        assert!(!circular_profile(0, 1, 32., 1., [0.; 3]));
+        assert!(!circular_profile(0, 1, 32., 0., [0., 0., -1.]));
+        assert!(!circular_profile(0, 2, -1., 0., [0.; 3]));
     }
 
     #[test]

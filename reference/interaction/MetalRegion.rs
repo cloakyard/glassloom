@@ -29,13 +29,21 @@ pub unsafe extern "C" fn plan_passes(
     input: *const [f32; 28],
     count: usize,
     output: *mut [u32; 11],
+    trim_groups: bool,
 ) {
     let lenses = unsafe { std::slice::from_raw_parts(input, count) };
     let mut records = unsafe { std::slice::from_raw_parts_mut(output, count) }.iter_mut();
     PLANS.with_borrow_mut(|plans| {
         for (window, chunk) in lenses.chunks(glass_region::WINDOW).enumerate() {
             let lenses = chunk.iter().map(|p| {
-                let circular = p[19] == 0. && p[14] >= 0. && p[17] == 0. && p[18] == 0.;
+                let circular = (trim_groups || p[15] == 1.)
+                    && glass_region::circular_profile(
+                        p[19] as u8,
+                        p[15] as u8,
+                        p[14],
+                        p[13],
+                        [p[16], p[17], p[18]],
+                    );
                 (glass_region::Lens::from(p), circular)
             });
             for pass in plans.prepare([w, h], lenses) {

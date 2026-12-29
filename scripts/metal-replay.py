@@ -21,6 +21,7 @@ from layer_travel import check_travel
 from metal_upload import check_uploads
 from metal_margins import check_blit_margins, measure_transfers
 from metal_circles import check_circles
+from metal_clear_groups import verify_clear_groups
 from toolbar_motion import replay, shadow_delta, verify_toolbar
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +52,7 @@ class Metal:
         self.planner.plan_region.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p]
         self.planner.plan_region.restype = None
         self.planner.plan_passes.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p,
-                                             ctypes.c_size_t, ctypes.c_void_p]
+                                             ctypes.c_size_t, ctypes.c_void_p, ctypes.c_bool]
         self.planner.plan_passes.restype = None
         name = ctypes.create_string_buffer(256)
         if not self.api.prepare_replay(shader, name, len(name)):
@@ -69,10 +70,10 @@ class Metal:
             for i, lens in enumerate(lenses):
                 for _, count, *region in self.schedule(w, h, [lens], mode, False):
                     yield i, count, *region
-        elif mode in ("planned", "untrimmed", "sequential"):
+        elif mode in ("planned", "untrimmed", "sequential", "conservative"):
             rows = ((ctypes.c_uint32 * 11) * len(lenses))()
-            self.planner.plan_passes(w, h, b"".join(lenses), len(lenses), rows)
-            if mode != "planned":
+            self.planner.plan_passes(w, h, b"".join(lenses), len(lenses), rows, mode != "conservative")
+            if mode not in ("planned", "conservative"):
                 for row in rows:
                     row[6:10] = row[2:6]
             if mode == "sequential":
@@ -310,6 +311,7 @@ def main():
                 return
         check_blit_margins(metal, args.output)
         check_circles(metal, args.output)
+        verify_clear_groups(metal, args.output, timing=args.transfers_only)
         if args.transfers_only:
             measure_transfers(metal, args.output)
             return
