@@ -24,7 +24,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 
 | I want to try | Start here |
 | --- | --- |
-| Touch-sized desktop controls, per-control overrides and a grid shared with Web | [Choose controls and set the application profile](control-architecture.md#touch-behavior-on-a-desktop) |
+| Touch-sized desktop controls, per-control overrides and a grid shared with Web | [Choose controls and set the application profile](https://github.com/cloakyard/glassloom/blob/dev/docs/control-architecture.md#touch-behavior-on-a-desktop) |
 | A native Rust window on macOS, Windows or Linux | [Run the desktop starter](#run-the-development-slider) |
 | The same lens and three scenes on desktop and Web | [Run Aperture](https://github.com/cloakyard/glassloom/blob/dev/docs/aperture.md) |
 | A movable glass lens over two photographs | [Try Glass Studio](#try-glass-studio) |
