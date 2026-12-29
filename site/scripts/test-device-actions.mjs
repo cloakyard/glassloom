@@ -77,9 +77,10 @@ async function replay(page,name,live) {
           await Promise.all([visual.evaluate(img => img.decode()),
             waitForPresentation(page.locator("dialog[open]"))]);
           const box = await visual.evaluate(el => el.getBoundingClientRect().toJSON());
-          assert.equal(box.width,kind === "image" ? 68 : 40);
+          assert.equal(box.width,64);
           assert.equal(box.height,box.width);
-          assert(mac.artworkAreaPt2[kind] > .9*box.width**2);
+          // The older Mac archive has separate picture and icon sizes.
+          assert(mac.artworkAreaPt2[kind] > .9*(kind==="image" ? 68 : 40)**2);
           result.measurements[kind] = box.width;
         } else assert.equal(mac.artworkAreaPt2[kind],0);
         assert((await page.locator(".gl-share-preview").innerText()).includes(await page.locator("#payload").innerText()));

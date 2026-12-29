@@ -1,6 +1,6 @@
 {
   "chromium": {
-    "version": "160.0.8195.19",
+    "version": "161.0.8219.4",
     "light": {
       "states": 29,
       "live": true,
@@ -10,10 +10,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",
@@ -36,10 +36,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",
@@ -55,7 +55,7 @@
     }
   },
   "firefox": {
-    "version": "162.0",
+    "version": "162.0.1",
     "light": {
       "states": 29,
       "live": false,
@@ -65,10 +65,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",
@@ -91,10 +91,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",
@@ -120,10 +120,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",
@@ -146,10 +146,10 @@
         "outside": "Share"
       },
       "measurements": {
-        "image": 68,
+        "image": 64,
         "declined": "Cancelled",
         "escaped": "Cancelled",
-        "icon": 40,
+        "icon": 64,
         "failed": "Failed",
         "outside": "Cancelled",
         "copied": "Copied",

@@ -68,7 +68,7 @@ import "../../../../ports/web/share.css";
   const image = coast(root.querySelector<HTMLCanvasElement>("#coast")!), icon = coast(badge);
   const url = "https://example.org/trails?bay=west&stop=jetty#sunset";
   const text = "Meet at the jetty at 7 • bring tea & a map.";
-  const items = [{url,title:"Evening on the bay",image,icon},{text,title:"West jetty",icon},{text},{url}];
+  const items = [{url,title:"Evening on the bay",image},{text,title:"West jetty",icon,image},{text},{url}];
   const options = root.querySelector<HTMLElement>("#options")!;
   const status = root.querySelector<HTMLElement>("#outcome")!;
   let mode = 0;
