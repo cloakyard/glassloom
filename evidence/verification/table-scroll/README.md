@@ -34,3 +34,9 @@ node site/scripts/test-table-scroll.mjs target/table-web/glassloom-*
 python3 scripts/check-webkit-table-scroll --check-recorded
 python3 scripts/check-webkit-table-scroll target/table-web target/table-touch
 ```
+
+## Row pixels after release
+
+On December 29, 2026 the separate [table showcase replay](../../../site/scripts/test-table.mjs) in Chromium 161 on macOS detected eight changed pixels between the first frame after an edge drop and the sample two animation frames later. This occurred in dark appearance at 2× with opaque rendering. The largest channel difference was one level in a 24 × 5 pixel area starting at (50, 320) relative to the table body. The first run retained the diagnostic coordinates only.
+
+Firefox and WebKit passed. Two full Chromium reruns passed at both scales and appearances with [identical reports](chromium-replay.json). The cause is still unknown. The [grader](../../../scripts/verify-table.py) continues to require exact agreement. To preserve the first failing run per browser, appearance and scale, set `GLASSLOOM_TABLE_FAILURES` to a fresh directory when running `npm run test:web` from `site` against the running showcase. Compare `edge-drop.png` with `edge-drop-idle.png` before changing the renderer or the test.

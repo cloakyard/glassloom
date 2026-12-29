@@ -2,7 +2,7 @@ import {checkTableTouch} from "./test-table-touch.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
+import {cp, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -156,6 +156,15 @@ export async function checkTable(browser, accelerated) {
       page.on("pageerror", error => errors.push(error.message));
       if (!live) await page.addInitScript(disableGlassAPIs);
       result[colorScheme + deviceScaleFactor + "x"] = await replay(page, folder, colorScheme, deviceScaleFactor, live);
+    } catch (error) {
+      // Preserve the first frame and the idle sample for exact pixel failures.
+      if (process.env.GLASSLOOM_TABLE_FAILURES) {
+        const key = [browser.browserType().name(), colorScheme, deviceScaleFactor + "x"].join("-");
+        const output = join(process.env.GLASSLOOM_TABLE_FAILURES, key);
+        await cp(folder, output, {recursive: true, force: false, errorOnExist: true})
+          .catch(reason => console.warn("Could not save table captures", reason));
+      }
+      throw error;
     } finally {
       await page.close();
       await rm(folder, {recursive: true, force: true});
