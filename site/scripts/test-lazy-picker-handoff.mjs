@@ -120,7 +120,8 @@ async function setup({mode,dir,axis,scenario}) {
         active:active()===field?"editor":active()===box?"list":
           document.activeElement===document.body?"body":"other",text:field.value,
         pressed:!!box.querySelector("[data-gl-pressed]"),
-        aria:destroyed ? !box.hasAttribute("aria-activedescendant") && !box.hasAttribute("role") :
+        aria:destroyed ? !box.hasAttribute("aria-activedescendant") && !box.hasAttribute("role") &&
+          !box.hasAttribute("tabindex") && !box.hasAttribute("aria-orientation") :
           !!node && options.length===1 && options[0]===node &&
           node.id===box.getAttribute("aria-activedescendant") && node.textContent===selected};
     },
@@ -147,9 +148,15 @@ for (const engine of [chromium,firefox,webkit]) {
         const params = {mode,dir,axis,scenario};
         const point = await page.evaluate(setup,params);
         if (["redirect","vetoKey","locked","lockedEnd"].includes(scenario)) await page.keyboard.press("End");
-        // Native End scrolling may run after the list's keydown handler.
-        // Check cancellation as well as the next painted viewport.
-        if (scenario==="locked") await page.evaluate(()=>
+        // Teardown must remove picker semantics synchronously. Browsers can
+        // defer focus fixup after tabindex removal until the next paint.
+        const unmount = scenario==="unmount";
+        if (unmount && !baseline) {
+          const immediate = await page.evaluate(()=>test.state());
+          assert(immediate.destroyed && immediate.aria && !immediate.pressed, JSON.stringify(immediate));
+        }
+        // Native End scrolling can also follow the list's keydown handler.
+        if (scenario==="locked" || unmount) await page.evaluate(()=>
           new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         if (scenario==="rename") await page.touchscreen.tap(...point);
         const editor = ["redirect","focusRedirect","interrupt","rename"].includes(scenario);
@@ -157,12 +164,12 @@ for (const engine of [chromium,firefox,webkit]) {
         const state = await page.evaluate(()=>test.state());
         const changes = {page:[axis==="vertical"?"r1":"r3","r4","r9999","r0","r6"],
           rename:["r1"],supersede:["r2"]}[scenario] ?? [];
-        const unmount = scenario==="unmount";
+        const expectedFocus = editor ? "editor" : (unmount || scenario==="unfocused") ? "body" : "list";
         const pass = state.selected===(changes.at(-1)??"r0") && state.changes.join()===changes.join() &&
           !state.errors.length && !state.pressed && state.aria && (unmount || state.visible) &&
           (scenario!=="locked" || state.prevented && state.offset===0) &&
           (!["truncate","supersede","unmount"].includes(scenario) || state.result===false) &&
-          (unmount || state.active===(editor?"editor":scenario==="unfocused"?"body":"list")) &&
+          state.active===expectedFocus &&
           state.text===(editor?"Q":"");
         const row = {module:modules[0],engine:engine.name(),version:browser.version(),...params,...state,pass};
         console.log(JSON.stringify(row));

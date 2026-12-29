@@ -27,6 +27,12 @@ Replaying [the intermediate ZIP](disabled-end.jsonl) `glassloom-89e6c7f95707ad2f
 
 The focused disabled picker now cancels the browser default for its navigation keys. The replay checks both the cancellation and the scroll offset after two animation frames. In two complete runs all 36 disabled cases kept the initial option mounted at offset zero.
 
+### Focus after teardown
+
+On macOS 27.3.1 the previous measurement sampled eight of 36 teardown cases differently across two builds. WebKit and Firefox sometimes still returned the list as the active element immediately after its temporary tabindex was removed. The fixture starts with a nonfocusable list host. It now checks synchronous role, tabindex, orientation, active descendant and pressed-state cleanup, then requires focus on the document body after a paint. A mounted host that was originally focusable can behave differently.
+
+In three runs of the extracted `glassloom-be5c6eb2d8b7393d` package, Chromium 161, Firefox 162 and WebKit 27.2 agreed on all 36 teardown cases per run. Each set of 648 records matched the other two byte for byte. These are scripted browser inputs and focus observations.
+
 ## Reproduce
 
 Install the [browser dependencies](../../../docs/agent-inspection.md#first-replay). Set `PACKAGE_DIR` to the extracted Web package or a Web build directory, then run from the repository root.
