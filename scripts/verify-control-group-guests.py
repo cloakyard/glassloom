@@ -216,6 +216,8 @@ def verify(folder, names, references, colors, *, rtl, mode=None, windows=False):
         nodes = [p for p in row["peers"] if p["role"] == role]
         assert len(nodes) == len(row["peers"]), path
         assert tuple(p["label" if mac else "name"] for p in nodes) == LABELS, path
+        if not mac:
+            assert all(p["selected"] is False for p in nodes), path
         if windows:
             assert all(p["parent"] == "Group" for p in nodes), path
         boxes = [p["frame" if mac else "bounds"] for p in nodes]

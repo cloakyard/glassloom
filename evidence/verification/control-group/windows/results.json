@@ -1,0 +1,98 @@
+{
+  "host": {
+    "os": "Windows 11",
+    "build": "26300.10251",
+    "dpi": 96,
+    "input": "SendKeys, UI Automation and pointer"
+  },
+  "ltr": {
+    "frames": 24,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit"
+    ],
+    "maxEdgeOrSizeError": 6,
+    "maxLabelOffset": 1.0,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  },
+  "rtl": {
+    "frames": 24,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit"
+    ],
+    "maxEdgeOrSizeError": 6,
+    "maxLabelOffset": 1.0,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  }
+}

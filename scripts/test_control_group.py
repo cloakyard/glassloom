@@ -68,5 +68,23 @@ class ControlGroup(unittest.TestCase):
         self.reject("done", lambda row: row["calls"].pop())
 
 
+class GuestCommands(unittest.TestCase):
+    def reject(self, platform, step, change):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / platform
+            shutil.copytree(base / platform, folder)
+            path = folder / "inline-rtl/states.json"
+            rows = study["read"](path)
+            target = next(row for row in rows if row["step"] == step)
+            change(target)
+            path.write_text(json.dumps(rows))
+            with self.assertRaises(AssertionError):
+                study["grade"](folder)
+
+    def test_windows_group_and_invoke(self):
+        self.reject("windows", "wide", lambda row: row["peers"][0].update(parent="ToolBar"))
+        self.reject("windows", "invoke", lambda row: row["status"]["calls"].pop())
+
+
 if __name__ == "__main__":
     unittest.main()
