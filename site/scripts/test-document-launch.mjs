@@ -285,6 +285,59 @@ function actionLabels() {
   return {layouts:widths.length*sizes.length,actions:actions.length,split};
 }
 
+// Wide Linux system fonts exposed a split at the five- and six-column
+// thresholds. Exercise the same advance on narrower hosts without changing
+// the real system-font check above. Never tighten wider native lettering.
+function actionBounds() {
+  const doc = document.documentElement, board = document.querySelector(".gl-documents");
+  const row = document.querySelector(".gl-launch-actions"), actions = [...row.querySelectorAll("button")];
+  const rename = actions.find(b=>b.textContent==="Rename");
+  const labels = actions.map(b=>b.textContent), range = document.createRange();
+  const widths = [288,402,580,581,598,600,602,708,710,712,740];
+  const sizes = [100,125,150,175,200];
+  const split = [], outside = [];
+  let columns;
+  board.style.width = "740px";
+  range.selectNodeContents(rename);
+  const natural = range.getBoundingClientRect().width;
+  const em = parseFloat(getComputedStyle(rename).fontSize);
+  const extra = Math.max(0,4.2-natural/em)/rename.textContent.length;
+  for (const [mode,dir,text] of [
+    ["wide","ltr",labels],
+    ["de","ltr",["Lesen","Umbenennen","Verschieben","Kopieren","Einfügen","Exportieren"]],
+    ["ar","rtl",["قراءة","إعادة تسمية","نقل","نسخ","لصق","تصدير"]],
+  ]) {
+    doc.dir = dir;
+    rename.style.letterSpacing = mode==="wide" && extra ? extra+"em" : "";
+    actions.forEach((b,i)=>b.textContent=text[i]);
+    for (const width of widths) {
+      board.style.width = width+"px";
+      for (const size of sizes) {
+        doc.style.fontSize = size+"%";
+        const box = row.getBoundingClientRect();
+        if (mode==="wide" && width===740 && size===100)
+          columns = new Set(actions.map(b=>b.offsetLeft)).size;
+        for (const el of actions) {
+          const rect = el.getBoundingClientRect();
+          range.selectNodeContents(el);
+          const parts = [...range.getClientRects()];
+          if (mode==="wide" && parts.length>1) split.push([width,size,el.textContent]);
+          if (rect.width<44 || rect.height<44 || rect.left<box.left-1 || rect.right>box.right+1 ||
+              el.scrollWidth>el.clientWidth+1 || el.scrollHeight>el.clientHeight+1 ||
+              parts.some(p=>p.left<rect.left-1 || p.right>rect.right+1 || p.top<rect.top-1 || p.bottom>rect.bottom+1))
+            outside.push([mode,width,size,el.textContent]);
+        }
+      }
+    }
+  }
+  board.style.width = "";
+  doc.style.fontSize = "";
+  doc.dir = "ltr";
+  rename.style.letterSpacing = "";
+  actions.forEach((b,i)=>b.textContent=labels[i]);
+  return {layouts:3*widths.length*sizes.length,columns,split,outside};
+}
+
 async function launch(page) {
   const action = name=>page.getByRole("button",{name,exact:true});
   const tap = name=>action(name).tap();
@@ -364,6 +417,8 @@ for (const engine of [chromium,firefox,webkit]) {
       if (profile.device==="iPad" && profile.colorScheme==="light") {
         result.labels = await page.evaluate(actionLabels);
         if (!baseline) assert.deepEqual(result.labels,{layouts:85,actions:6,split:[]});
+        result.bounds = await page.evaluate(actionBounds);
+        if (!baseline) assert.deepEqual(result.bounds,{layouts:165,columns:6,split:[],outside:[]});
       }
       if (!baseline) {
         assert.deepEqual(checks,{recentFocus:true,pasteFocus:true,newIdentity:true,retained:true,
