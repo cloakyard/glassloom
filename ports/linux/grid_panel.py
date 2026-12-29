@@ -1,5 +1,6 @@
 """Collect grid pixels, X11 event delivery and AT-SPI fields for verify-grid-guests.py."""
 import ast
+import ctypes as c
 from contextlib import contextmanager, ExitStack
 import json
 import os
@@ -84,15 +85,61 @@ def window(binary, folder, label, *args, title="Glassloom intrinsic grid", heigh
     time.sleep(.1)
 
 
+@contextmanager
+def display():
+    x = c.CDLL("libX11.so.6")
+    x.XOpenDisplay.argtypes = [c.c_char_p]
+    x.XOpenDisplay.restype = c.c_void_p
+    x.XCloseDisplay.argtypes = [c.c_void_p]
+    handle = x.XOpenDisplay(None)
+    if not handle:
+        raise RuntimeError("Cannot open the replay display")
+    try:
+        yield x, handle
+    finally:
+        x.XCloseDisplay(handle)
+
+
+def keycode(name):
+    # Some xdotool versions synthesize Alt+F6 for F6 on recent XKB maps.
+    # Send the unmodified physical key on our private Xvfb display instead.
+    if not (name.startswith("F") and name[1:].isdigit()):
+        return name
+    with display() as (x, handle):
+        x.XStringToKeysym.argtypes = [c.c_char_p]
+        x.XStringToKeysym.restype = c.c_ulong
+        x.XKeysymToKeycode.argtypes = [c.c_void_p, c.c_ulong]
+        x.XKeysymToKeycode.restype = c.c_ubyte
+        code = x.XKeysymToKeycode(handle, x.XStringToKeysym(name.encode("ascii")))
+        if not code:
+            raise ValueError(f"No X11 keycode for {name}")
+        return str(code)
+
+
+def client_origin(wid):
+    # xdotool can count a reparenting window manager's decoration twice.
+    with display() as (x, handle):
+        x.XDefaultRootWindow.argtypes = [c.c_void_p]
+        x.XDefaultRootWindow.restype = c.c_ulong
+        x.XTranslateCoordinates.argtypes = [
+            c.c_void_p, c.c_ulong, c.c_ulong, c.c_int, c.c_int,
+            c.POINTER(c.c_int), c.POINTER(c.c_int), c.POINTER(c.c_ulong),
+        ]
+        left, top, child = c.c_int(), c.c_int(), c.c_ulong()
+        if not x.XTranslateCoordinates(handle, int(wid), x.XDefaultRootWindow(handle), 0, 0,
+                                       c.byref(left), c.byref(top), c.byref(child)):
+            raise RuntimeError("The client is on another X11 screen")
+        return left.value, top.value
+
+
 def capture(wid, filename):
     if shutil.which("import"):
         command("import", "-window", wid, "+repage", "-crop", f"{WIDTH}x{HEIGHT}+{LEFT}+{TOP}",
                 "+repage", "-define", "png:exclude-chunk=time", "png24:" + str(filename))
     else:
         from PIL import ImageGrab
-        geometry = command("xdotool", "getwindowgeometry", "--shell", wid)
-        values = dict(line.split("=") for line in geometry.splitlines())
-        x, y = int(values["X"]) + LEFT, int(values["Y"]) + TOP
+        left, top = client_origin(wid)
+        x, y = left + LEFT, top + TOP
         ImageGrab.grab(bbox=(x, y, x + WIDTH, y + HEIGHT), xdisplay=os.environ["DISPLAY"]).convert("RGB").save(filename)
 
 
@@ -108,7 +155,7 @@ def tiles(binary, folder, reader=False):
                 if reader:
                     if pose["kind"] == "interrupt":
                         time.sleep(.085)
-                        command("xdotool", "key", "F3")
+                        command("xdotool", "key", keycode("F3"))
                     if pose["name"].endswith("-animated"):
                         time.sleep(.55)
                 else:
@@ -159,7 +206,7 @@ def fields(binary, folder, title, case=None):
                       input="xdotool", crop=[LEFT, TOP, WIDTH, HEIGHT], fields=True, states=states)
         for key, step in sequence:
             if key:
-                command("xdotool", "key", "--delay", 35, key)
+                command("xdotool", "key", "--delay", 35, keycode(key))
             time.sleep(.33)
             states.append(dict(step=step, controls=eventually(controls, "Expected two AT-SPI fields")))
             (folder / "fields.json").write_text(json.dumps(report, indent=2) + "\n")

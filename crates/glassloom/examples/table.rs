@@ -20,7 +20,15 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Glass table");
-                cx.new(|_| scene::Library::new(std::env::args().any(|arg| arg == "--study")))
+                cx.new(|_| {
+                    let study = std::env::args().any(|arg| arg == "--study");
+                    let app = scene::Library::new(study);
+                    if study && std::env::args().any(|arg| arg == "--manual-pair") {
+                        app.manual_pair()
+                    } else {
+                        app
+                    }
+                })
             },
         );
         #[cfg(gpui_accesskit)]

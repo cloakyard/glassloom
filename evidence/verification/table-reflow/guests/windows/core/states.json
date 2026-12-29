@@ -1,0 +1,2018 @@
+[
+  {
+    "step": "initial",
+    "focused": "Glass table",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "parent",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "expanded",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "child",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "sibling",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "ancestor",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "collapsed",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "numeric",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Pine",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "reverse",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks, descending",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 172
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 109
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "wider",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 278
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 84
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "reset",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "open-click",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "choose",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "close-click",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "near",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "nine",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 15,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "ten",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Albums",
+        "top": 92,
+        "height": 20,
+        "width": 523
+      },
+      {
+        "label": "Cascade",
+        "top": 112,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 136,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 160,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 184,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 208,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 232,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 256,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 280,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 304,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "eleven",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Cascade",
+        "top": 92,
+        "height": 20,
+        "width": 523
+      },
+      {
+        "label": "Dawn",
+        "top": 112,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 136,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 160,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 184,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 208,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 232,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 256,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 280,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 304,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "twelve",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Dawn",
+        "top": 92,
+        "height": 20,
+        "width": 523
+      },
+      {
+        "label": "Fields",
+        "top": 112,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 136,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 160,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 184,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 208,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 232,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 256,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 280,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 304,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Fields",
+        "top": 92,
+        "height": 10,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 102,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 126,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 150,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 174,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 198,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 222,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 246,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 270,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "top": 294,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "limit",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Fields",
+        "top": 92,
+        "height": 10,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 102,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 126,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 150,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 174,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 198,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 222,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 246,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 270,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "top": 294,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  },
+  {
+    "step": "back",
+    "focused": "Releases",
+    "rows": [
+      {
+        "label": "Title, ascending",
+        "top": 64,
+        "height": 27,
+        "width": 242
+      },
+      {
+        "label": "Genre",
+        "top": 64,
+        "height": 27,
+        "width": 161
+      },
+      {
+        "label": "Tracks",
+        "top": 64,
+        "height": 27,
+        "width": 120
+      },
+      {
+        "label": "Fields",
+        "top": 92,
+        "height": 10,
+        "width": 523
+      },
+      {
+        "label": "Glass",
+        "top": 102,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Harbor",
+        "top": 126,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Moss",
+        "top": 150,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "North",
+        "top": 174,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Orbit",
+        "top": 198,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Pine",
+        "top": 222,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Rain",
+        "top": 246,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Surf",
+        "top": 270,
+        "height": 24,
+        "width": 523
+      },
+      {
+        "label": "Wind",
+        "top": 294,
+        "height": 24,
+        "width": 523
+      }
+    ]
+  }
+]

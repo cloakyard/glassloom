@@ -1,0 +1,12 @@
+single:select:100:109
+single:drop:100:109:100:326
+pair:select:100:109
+pair:range:shift-down
+pair:drop:100:109:100:326
+reversed:select:100:133
+reversed:range:shift-up
+reversed:drop:100:109:100:326
+escape:select:100:109
+escape:range:shift-down
+escape:preview:hold:100:109:100:236
+escape:cancel:cancel-release:100:236

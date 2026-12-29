@@ -86,6 +86,14 @@ impl Library {
         }
     }
 
+    /// Start a new replay in manual order, with two siblings before the album.
+    pub fn manual_pair(mut self) -> Self {
+        self.state.clear_sort();
+        self.data.move_to_start(3);
+        self.data.move_to_start(2);
+        self
+    }
+
     fn reorder(&mut self, request: GlassTableGroupMove, cx: &mut Context<Self>) {
         let single = match request.rows.as_slice() {
             [row] => Some(*row),

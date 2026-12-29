@@ -12,7 +12,7 @@ On December 29, 2026 the [desktop example](../../../../crates/glassloom/examples
 | Saved report | Largest difference during a full jump | Largest difference before a stop |
 | --- | ---: | ---: |
 | [Windows](windows/results.json) | 5.012 pt | 7.219 pt |
-| [Ubuntu](ubuntu/results.json) | 5.098 pt | 5.274 pt |
+| [Ubuntu](ubuntu/results.json) | 5.186 pt | 4.699 pt |
 
 The grader interpolates the SwiftUI offset at the time each visible item reported its position. It requires at least four samples per axis, forward movement within floating-point precision and a peak difference below 8 pt. The [Windows](windows/tiles.log) and [Ubuntu](ubuntu/tiles.log) logs include multiple observations from the same layout. They cannot establish display frame rate, end-to-end latency or physical scrolling performance. Speech, dynamic section headers and physical touch remain open.
 

@@ -12,8 +12,9 @@ use serde_json::{Value, json};
 mod example {
     include!("table/scene.rs");
 
-    pub fn library() -> (GlassTableData, GlassTableState) {
+    pub fn library(manual: bool) -> (GlassTableData, GlassTableState) {
         let view = Library::new(false);
+        let view = if manual { view.manual_pair() } else { view };
         (view.data, view.state)
     }
 }
@@ -29,7 +30,7 @@ struct Scene {
 
 impl Scene {
     fn new(cx: &mut Context<Self>) -> Self {
-        let (data, state) = example::library();
+        let (data, state) = example::library(false);
         Self {
             data,
             state,
@@ -200,9 +201,7 @@ async fn run(app: gpui::WindowHandle<Scene>, mode: &str, cx: &mut gpui::AsyncApp
     };
     app.update(cx, |s, w, cx| {
         if !matches!(mode, "core" | "columns") {
-            s.state.clear_sort();
-            s.data.move_to_start(3);
-            s.data.move_to_start(2);
+            (s.data, s.state) = example::library(true);
             s.reject = mode.starts_with("reject");
         }
         w.inspect_activation(true, cx);
@@ -217,9 +216,7 @@ async fn run(app: gpui::WindowHandle<Scene>, mode: &str, cx: &mut gpui::AsyncApp
         let name = parts[0];
         if name == "replace" {
             app.update(cx, |s, _, cx| {
-                s.data = example::library().0;
-                s.data.move_to_start(3);
-                s.data.move_to_start(2);
+                s.data = example::library(true).0;
                 cx.notify();
             })
             .unwrap();

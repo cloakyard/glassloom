@@ -18,7 +18,7 @@ def send(wid, args):
     if len(args) == 1:
         *mods, key = args[0].split("-")
         action = "Return" if key == "enter" else key.capitalize()
-        panel.command("xdotool", "key", "--delay", 24, "+".join([*mods, action]))
+        panel.command("xdotool", "key", "--delay", 24, "+".join([*mods, panel.keycode(action)]))
         return
     if args[0] in ("release", "cancel-release"):
         if args[0] == "cancel-release":
@@ -57,6 +57,25 @@ def snapshot(app, step):
     return dict(step=step, focused=focused, rows=rows)
 
 
+def first_paint(wid, folder):
+    # AT-SPI can publish the table before software Vulkan presents its first frame.
+    # Wait before dispatching any actions. Never retry a failing recorded step.
+    from PIL import Image
+
+    probe = folder / ".ready.png"
+
+    def painted():
+        panel.capture(wid, probe)
+        with Image.open(probe) as frame:
+            background = frame.convert("RGB").getpixel((8, 8))
+        return all(abs(a - b) <= 3 for a, b in zip(background, (56, 143, 163)))
+
+    try:
+        eventually(painted, "No painted table background")
+    finally:
+        probe.unlink(missing_ok=True)
+
+
 def replay(binary, folder, mode, actions):
     folder.mkdir()
     args = ["--study"]
@@ -67,6 +86,7 @@ def replay(binary, folder, mode, actions):
         app = example_application(pid)
         app.set_cache_mask(Atspi.Cache.NONE)
         eventually(lambda: read_snapshot(lambda: snapshot(app, "ready")), "No Releases table")
+        first_paint(wid, folder)
         try:
             for step, args in actions:
                 print(mode, step, args)

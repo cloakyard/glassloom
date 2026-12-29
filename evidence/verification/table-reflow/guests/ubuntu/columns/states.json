@@ -1,0 +1,1388 @@
+[
+  {
+    "step": "initial",
+    "focused": "",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "cascade",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "preview",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "outside",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "last",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "header",
+    "focused": "Title, ascending, column 3 of 3, 242 points wide",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "middle",
+    "focused": "Title, ascending, column 2 of 3, 242 points wide",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "tracks",
+    "focused": "Tracks, column 3 of 3, 109 points wide",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "first",
+    "focused": "Tracks, column 1 of 3, 109 points wide",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "limit",
+    "focused": "Tracks, column 1 of 3, 109 points wide",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "numeric",
+    "focused": "Tracks, ascending, column 1 of 3, 109 points wide",
+    "rows": [
+      {
+        "label": "Pine",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Wind",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Surf",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Rain",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 313,
+        "height": 24,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "step": "rows",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Pine",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Wind",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Surf",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Rain",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 313,
+        "height": 24,
+        "selected": true
+      }
+    ]
+  },
+  {
+    "step": "title",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "wider",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "reset",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "expanded",
+    "focused": "Cascade",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "parent",
+    "focused": "Albums",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "child",
+    "focused": "Blue Hour",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "ancestor",
+    "focused": "Albums",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Blue Hour",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Echo",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Cascade",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  },
+  {
+    "step": "close",
+    "focused": "Albums",
+    "rows": [
+      {
+        "label": "Albums",
+        "top": 97,
+        "height": 24,
+        "selected": true
+      },
+      {
+        "label": "Cascade",
+        "top": 121,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Dawn",
+        "top": 145,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Fields",
+        "top": 169,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Glass",
+        "top": 193,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Harbor",
+        "top": 217,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Moss",
+        "top": 241,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "North",
+        "top": 265,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Orbit",
+        "top": 289,
+        "height": 24,
+        "selected": false
+      },
+      {
+        "label": "Pine",
+        "top": 313,
+        "height": 24,
+        "selected": false
+      }
+    ]
+  }
+]
