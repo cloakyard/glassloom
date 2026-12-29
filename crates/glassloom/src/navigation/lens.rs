@@ -253,6 +253,7 @@ struct Grip {
     width: Response,
     center: Response,
     dragging: bool,
+    targets_dirty: bool,
 }
 
 impl Grip {
@@ -555,6 +556,10 @@ impl Motion {
             .position(|b| contains(b.dilate(self.hit_border), p))
     }
 
+    fn reduced_slot(&self, at: Position) -> usize {
+        self.target(at).unwrap_or(self.current)
+    }
+
     fn start(&mut self, now: Instant) {
         self.leg = self.last.map(|frame| (now, frame));
     }
@@ -628,6 +633,7 @@ impl Motion {
             width: Response::new(Axis::Width, f64::from(f32::from(origin.size.width)), now),
             center: Response::new(Axis::Center, f64::from(f32::from(origin.center().x)), now),
             dragging: false,
+            targets_dirty: false,
         });
         self.velocity = 0.;
         let mut from = pressure;
@@ -926,12 +932,31 @@ impl Motion {
         (height, width, 0.25 + 0.2 * pace)
     }
 
-    // A held tab can sleep. Retain small displacements for release without
-    // waking the view until a drag starts or the gesture cancels. The lift
-    // already requests its own frames while it is moving.
+    // The animation clock drives the lift, follower and stretch through
+    // settling. Wake it for a new target, the start of a drag or a cancel.
     fn move_needs_paint(&mut self, at: Position, now: Instant) -> bool {
-        self.track(at, now);
-        self.grip.as_ref().is_none_or(|g| g.dragging)
+        let Some(grip) = self
+            .grip
+            .as_mut()
+            .filter(|g| g.dragging && !g.targets_dirty)
+        else {
+            self.track(at, now);
+            return self.grip.as_ref().is_none_or(|g| g.dragging);
+        };
+        let previous = grip.at;
+        // A touch lens follows x. Only a pointer ages velocity on
+        // stationary packets. Keep y for hit testing on the lift.
+        let repeated = grip.touch_motion && previous.x == at.x;
+        if repeated {
+            grip.at = at;
+        } else {
+            self.track(at, now);
+        }
+        if self.timing.period.is_zero() {
+            previous != at && self.reduced_slot(previous) != self.reduced_slot(at)
+        } else {
+            !repeated
+        }
     }
 
     fn track(&mut self, at: Position, now: Instant) {
@@ -950,6 +975,7 @@ impl Motion {
                 if !grip.dragging {
                     return;
                 }
+                grip.targets_dirty = false;
                 let (center, load) = grip.position(&self.boxes, self.elasticity);
                 let period = self.timing.period.min(self.elasticity.duration);
                 let target = grip.target_width(&self.boxes, center);
@@ -1152,6 +1178,9 @@ impl Motion {
     fn sample(&mut self, now: Instant, style: GlassTabLens) -> Frame {
         if self.timing.period != style.duration {
             self.timing = LensTiming::new(style.duration);
+            if let Some(grip) = &mut self.grip {
+                grip.targets_dirty = true;
+            }
         }
         let mut next = self.frame(now, None);
         if !next.pointer
@@ -1212,10 +1241,11 @@ impl Motion {
             to = grip.origin;
             if grip.dragging {
                 drag = true;
-                to = grip.bounds(&self.boxes, now);
-                if period.is_zero() {
-                    to = self.boxes[self.target(grip.at).unwrap_or(self.current)];
-                }
+                to = if period.is_zero() {
+                    self.boxes[self.reduced_slot(grip.at)]
+                } else {
+                    grip.bounds(&self.boxes, now)
+                };
             }
             if !period.is_zero() {
                 lift = 1.;
@@ -1441,6 +1471,11 @@ impl BarLens {
         });
         let moving = state.update(cx, |s, _| {
             s.motion = motion;
+            if let Some(grip) = &mut s.grip
+                && (s.elasticity != elasticity || s.custom_lens != configured.is_some())
+            {
+                grip.targets_dirty = true;
+            }
             if s.elasticity != elasticity {
                 if s.elasticity.edge_travel != elasticity.edge_travel {
                     s.lean = None;
@@ -4145,10 +4180,101 @@ mod tests {
                     s.begin(1, pos, direct, at(1800));
                     let horizontal = pos + point(px(3.), px(1.));
                     assert!(s.move_needs_paint(horizontal, at(1808)));
-                    assert!(s.move_needs_paint(pos, at(1816)));
+                    assert_eq!(s.move_needs_paint(pos, at(1816)), !reduced);
                     assert_eq!(s.finish(Some(pos), at(1824)), Some(1));
                 }
             }
+        }
+    }
+
+    #[test]
+    fn stationary_drag_packets_keep_the_same_flight_and_landing_as_full_tracking() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let style = GlassTabLens::default();
+        for mode in [
+            GlassTabMotion::Automatic,
+            GlassTabMotion::Pointer,
+            GlassTabMotion::Touch,
+        ] {
+            for direct in [false, true] {
+                let mut bar = two_tabs();
+                let mut reference = two_tabs();
+                let origin = bar.boxes[0].center();
+                for s in [&mut bar, &mut reference] {
+                    s.motion = mode;
+                    s.sample(start, style);
+                    s.begin(0, origin, direct, start);
+                }
+                let touch = bar.grip.unwrap().touch_motion;
+                let mut compare = |p, now, repaint| {
+                    reference.track(p, now);
+                    assert_eq!(bar.move_needs_paint(p, now), repaint);
+                    assert_eq!(bar.grip.unwrap().at, p);
+                    assert_eq!(bar.velocity, reference.velocity);
+                    assert_eq!(bar.sample(now, style), reference.sample(now, style));
+                };
+                for (ms, dx) in STROKE {
+                    compare(origin + point(px(dx), px(0.)), at(ms), true);
+                }
+                // Load the rim, pause there, then reverse and lift over the
+                // second tab. Include repeats within a coalesced packet.
+                let edge = point(px(280.), origin.y);
+                compare(edge, at(280), true);
+                for i in 0..120 {
+                    compare(
+                        edge + point(px(0.), px((i % 30) as f32)),
+                        at(280 + i * 8),
+                        !touch,
+                    );
+                }
+                let end = point(px(172.), origin.y);
+                compare(end, at(1250), true);
+                compare(end, at(1250), !touch);
+                for s in [&mut bar, &mut reference] {
+                    assert_eq!(s.finish_action(Some(end), at(1256)), Some((1, true)));
+                    s.sync_selection(1, at(1256));
+                }
+                for ms in [1256, 1264, 1320, 1540, 2300] {
+                    assert_eq!(bar.sample(at(ms), style), reference.sample(at(ms), style));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reduced_drag_wakes_at_slot_boundaries_and_refreshes_after_a_timing_change() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let reduced = GlassTabLens {
+            duration: Duration::ZERO,
+            ..Default::default()
+        };
+        for touch in [false, true] {
+            let mut s = two_tabs();
+            s.sample(start, reduced);
+            s.begin(0, s.boxes[0].center(), touch, start);
+            for (ms, x, y, index, paint) in [
+                (10, 120., 12., 1, true),
+                (20, 120., 12., 1, false),
+                (30, 210., 19., 1, false),
+                (40, 210., 50., 0, true),  // vertical departure
+                (50, 112., 12., 0, false), // gap
+                (60, 120., 12., 1, true),
+            ] {
+                let p = point(px(x), px(y));
+                assert_eq!(s.move_needs_paint(p, at(ms)), paint);
+                assert_eq!(s.grip.unwrap().at, p);
+                assert_eq!(s.sample(at(ms), reduced).rect, s.boxes[index]);
+            }
+            let last = s.grip.unwrap().at;
+            s.sample(at(70), GlassTabLens::default());
+            assert!(s.move_needs_paint(last, at(80)));
+            assert_eq!(s.move_needs_paint(last, at(90)), !touch);
+            let outside = point(last.x, px(52.));
+            assert_eq!(s.move_needs_paint(outside, at(100)), !touch);
+            assert_eq!(s.grip.unwrap().at, outside);
+            assert_eq!(s.finish_action(Some(outside), at(110)), None);
         }
     }
 
