@@ -1,0 +1,347 @@
+[
+  {
+    "step": "start",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "columns",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "bare",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "wide",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "normal",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "middle",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "expanded",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "center",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "end",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "contract",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "top",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-wide",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-normal",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-middle",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-expanded",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-center",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-end",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-contract",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-top",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-eager",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-eager-wide",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  },
+  {
+    "step": "rtl-eager-normal",
+    "controls": [
+      {
+        "name": "Details",
+        "role": "button",
+        "focused": false
+      },
+      {
+        "name": "Top",
+        "role": "button",
+        "focused": false
+      }
+    ]
+  }
+]
