@@ -1,9 +1,9 @@
 {
   "scope": "Static named value imports from the Web entry or its defining modules in site/src and ports/web/example. Counts are files, not customers.",
   "entry": {
-    "exports": 90,
+    "exports": 89,
     "eagerModules": 57,
-    "rawBytes": 889216
+    "rawBytes": 888773
   },
   "commonImports": {
     "files": [
@@ -18,7 +18,7 @@
     "rawBytes": 383129
   },
   "repeated": 24,
-  "single": 58,
+  "single": 57,
   "unmatched": 8,
   "direct": {
     "GlassProfiles": {
@@ -152,12 +152,6 @@
       "module": "parameters.mjs",
       "files": [
         "site/src/pages/showcase/calibration.astro"
-      ]
-    },
-    "importFromDevices": {
-      "module": "extra.mjs",
-      "files": [
-        "site/src/lightbox.ts"
       ]
     },
     "lensParameters": {

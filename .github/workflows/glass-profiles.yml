@@ -117,6 +117,7 @@ on:
       - 'site/scripts/test-control-cadence.mjs'
       - 'site/scripts/test-selection-cadence.mjs'
       - 'site/scripts/audit-control-usage.mjs'
+      - 'docs/control-catalog.json'
       - 'site/scripts/test-control-input.mjs'
       - 'site/scripts/test-picker-interruptions.mjs'
       - 'site/scripts/test-picker-motion-work.mjs'
@@ -656,6 +657,7 @@ jobs:
           sparse-checkout: |
             crates/glassloom/src
             crates/glassloom/tests
+            docs
             evidence/macos/dark
             evidence/macos/inspection/control-interruptions
             evidence/macos/inspection/tree

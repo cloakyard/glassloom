@@ -15,6 +15,10 @@ SHAPES = "Rectangle RoundedRectangle UnevenRoundedRectangle Circle Ellipse Capsu
 # Avoid counting navigation helpers as buttons, every menu as overflow, etc.
 SIGNALS = {
     "Button": "GlassButton::new",
+    "PasteButton": "GlassFieldClipboard.has_text",
+    "NewDocumentButton": "GlassDocumentGroup+NewDraft",
+    "ImportFromDevicesCommands": "GlassCommandGroup+TakePhoto",
+
     "Menu": "GlassMenu::new",
     "contextMenu": "GlassMenu.on_context_menu",
     "ToolbarOverflowMenu": "GlassAdaptiveToolbar GlassToolbar::titled GlassToolbar::search GlassToolbar::adaptive",
@@ -33,9 +37,9 @@ SIGNALS = {
     **{name: "GlassShape::" + name for name in SHAPES},
 }
 # A qualified call or a method on a receiver whose type could be inferred.
-BUILDERS = set("divider spacer bottom_accessory scopes suggestions visibility_toggle new_document_button "
-               "launch_scene paste_button review relative concentric".split())
-PROXIES = set("ToolbarItem toolbar ToolbarOverflowMenu OutlineGroup DisclosureGroup "
+BUILDERS = set("divider spacer bottom_accessory scopes suggestions visibility_toggle "
+               "launch_scene review relative concentric".split())
+PROXIES = set("InspectorCommands ToolbarCommands ToolbarItem toolbar ToolbarOverflowMenu OutlineGroup DisclosureGroup "
               "LazyHGrid LazyVGrid LazyHStack LazyVStack contextMenu ForEach".split())
 LEXEMES = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])'|r(#+)".*?"\1""" r'|"(?:\\.|[^"\\])*"', re.S)
 TESTS = re.compile(r'^#\[cfg\(test\)\]\s*(?:pub\s+)?mod\s+\w+\s*(?:;|\{.*?^\})', re.M | re.S)
@@ -58,6 +62,8 @@ def collect(files, name=None, owners=None):
         if owners is not None:
             for symbol in DEFINITION.findall(text):
                 owners[symbol].add(name)
+        # Host actions distinguish these recipes from any command group or open document.
+        refs.update(re.findall(r"\b(?:TakePhoto|NewDraft)\b", text))
         refs.update(TOKEN.findall(text))
     refs.update({s.split("::")[0] for s in refs if "::" in s})
     return refs
@@ -92,6 +98,8 @@ def consumers():
 
 
 def matches(signal, refs):
+    if "+" in signal:
+        return all(symbol in refs for symbol in signal.split("+"))
     if "." in signal:
         owner, method = signal.split(".")
         return owner in refs and "." + method in refs
@@ -121,7 +129,7 @@ def classify(name, rust, view_groups):
         owner, _, method = signal.partition("::")
         if method in BUILDERS:
             signals.append(owner + "." + method)
-    proxy = name in PROXIES or any("." in s for s in signals)
+    proxy = name in PROXIES or any("." in s or "+" in s for s in signals)
     return ("proxy" if proxy else "symbol"), signals
 
 
@@ -148,7 +156,7 @@ def inventory():
                 row[channel] = []
                 for key, refs in sorted(consumers_by_name.items()):
                     for signal in signals:
-                        owner = re.split(r"::|\.", signal)[0]
+                        owner = re.split(r"::|[.+]", signal)[0]
                         if channel == "modules" and key in owners[owner]:
                             continue
                         if matches(signal, refs):

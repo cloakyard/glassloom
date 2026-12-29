@@ -64,8 +64,25 @@ def main():
     parser.add_argument("--tier", choices=components.PRIORITIES, help="show component work in one release priority")
     parser.add_argument("--remaining", nargs="?", const="all", choices=("all", *components.PLATFORMS),
                         help="list open release checks and unfinished components, optionally for one platform")
+    parser.add_argument("--control", help="show the parent control and all its variant and action checks")
     args = parser.parse_args()
     groups = components.load_catalog()
+    controls = components.load_controls(groups)
+    if args.control:
+        roles = components.control_roles(controls)
+        if args.control not in roles:
+            parser.error(f"unknown control or role: {args.control}")
+        owner = roles[args.control][0]
+        if owner is None:
+            print(f"Deferred · {args.control} · {controls['deferred'][args.control]}")
+        else:
+            print(f"Catalog entry · {owner}")
+        for group in groups:
+            for item in group["items"]:
+                name = item["name"]
+                if name == args.control or (owner and name in roles and roles[name][0] == owner):
+                    states = " · ".join(f"{p} {item.get(p, {}).get('status', 'Planned')}" for p in components.PLATFORMS)
+                    print(f"{name} · {item['rust']} · {states}")
     if args.sdk:
         components.audit_sdk(groups)
     roadmap = ROADMAP.read_text()
@@ -73,6 +90,7 @@ def main():
     done = sum(map(sum, phases.values()))
     total = sum(map(len, phases.values()))
     label = f"{total-done} of {total} release checks remain open"
+    print("Developer catalog", components.control_summary(controls))
     print("SwiftUI components", components.coverage(groups))
     print(components.pair_summary(groups))
     _, platforms, _ = components.workload(groups)
@@ -92,14 +110,15 @@ def main():
         for priority in priorities:
             print()
             print(backlog(groups, args.remaining, priority))
-    inventory = ROOT / "docs/components.md"
-    expected = components.render(groups)
     stale = []
-    if not inventory.exists() or inventory.read_text() != expected:
-        if args.write:
-            inventory.write_text(expected)
-        else:
-            stale.append(inventory.name)
+    for filename, expected in (("components.md", components.render(groups, controls)),
+                               ("controls.md", components.render_controls(groups, controls))):
+        path = ROOT / "docs" / filename
+        if not path.exists() or path.read_text() != expected:
+            if args.write:
+                path.write_text(expected)
+            else:
+                stale.append(filename)
     for file, prefix in ((README, "docs/roadmap.md"), (ROADMAP, "")):
         content = file.read_text()
         target = "docs/components.md" if file == README else "components.md"

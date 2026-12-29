@@ -92,3 +92,42 @@ class WorkloadTest(unittest.TestCase):
                 catalog.read_text.return_value = json.dumps(groups)
                 with self.assertRaisesRegex(ValueError, "priority"):
                     components.load_catalog()
+
+
+class CatalogTest(unittest.TestCase):
+    def test_families_preserve_every_comparison(self):
+        groups = components.load_catalog()
+        catalog = components.load_controls(groups)
+        roles = components.control_roles(catalog)
+        self.assertEqual(roles["PasteButton"], ("Button", "action"))
+        self.assertEqual(roles["RenameButton"], ("TextField", "variant"))
+        self.assertEqual(roles["MultiDatePicker"], (None, "deferred"))
+        self.assertEqual(roles["TextField"], ("TextField", "entry"))
+        self.assertNotIn("Map", roles)
+        pairs = components.workload(groups)[2]
+        self.assertEqual(sum(pairs.values()), len(roles) * len(components.PLATFORMS))
+
+    def test_a_role_cannot_be_grouped_twice_or_also_be_deferred(self):
+        for entry in ({"variants": ["A"]}, {"actions": {"A": "Apply"}},
+                      {"actions": {"C": "Copy"}, "variants": ["C"]}, {"variants": ["D"]}):
+            controls = {"controls": {"A": {}, "B": entry}, "deferred": {"D": "Later"}}
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "Duplicate"):
+                components.control_roles(controls)
+
+    def test_actions_have_readable_labels(self):
+        for actions in (["C"], {"C": " "}, {"C": None}):
+            with self.subTest(actions=actions), self.assertRaisesRegex(ValueError, "action labels"):
+                components.control_roles({"controls": {"B": {"actions": actions}}, "deferred": {}})
+
+    def test_new_roles_require_a_scope_decision(self):
+        groups = components.load_catalog()
+        groups[0]["items"].append({"name": "NewControl"})
+        with self.assertRaisesRegex(ValueError, "NewControl"):
+            components.load_controls(groups)
+
+    def test_must_have_cannot_be_silently_deferred(self):
+        groups = components.load_catalog()
+        item = next(i for group in groups for i in group["items"] if i["name"] == "Gauge")
+        item["priority"] = "Must have"
+        with self.assertRaisesRegex(ValueError, "Gauge"):
+            components.load_controls(groups)

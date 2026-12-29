@@ -98,8 +98,12 @@ async function audit(folder) {
     assert(!imports.has(file), file+" loaded by default");
   }
   assert(!existsSync(join(folder, "preferences.mjs")));
-  for (const name of ["mountPreferences", "mountLibrary", "mountLibrarySettings"]) {
+  for (const name of ["mountPreferences", "mountLibrary", "mountLibrarySettings", "importFromDevices"]) {
     assert(!symbols.has(name), name+" is specific to one application");
+  }
+  const {controls} = JSON.parse(read(join(root, "docs/control-catalog.json")));
+  for (const [role, {web}] of Object.entries(controls)) {
+    if (web) assert(symbols.has(web), role+" links to an unknown Web export "+web);
   }
   if (process.argv[2] === "--check-entry") return {entry:size(), commonImports};
   const direct = consumers(symbols);
