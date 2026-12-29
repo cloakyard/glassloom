@@ -161,6 +161,14 @@ impl Pacing {
         self.idle_refresh = Some(now + Duration::from_millis(850));
     }
 
+    /// Recheck the reserve when the repeat actually arrives. A slow display
+    /// can cross the cutoff even if the original draw was eligible to wait.
+    pub(crate) fn end_short_wait(&mut self) {
+        if self.animation_grace == 1 {
+            self.idle_grace = 0;
+        }
+    }
+
     /// Keep retrying idle scenes until a submission reaches the display.
     /// Input without a visual change does not invalidate that proof.
     pub(crate) fn repeat_allowed(&mut self, idle: bool) -> bool {
@@ -242,8 +250,7 @@ impl Pacing {
                     && self.idle_refresh.is_some()
                 {
                     self.retrying = scene.begin_retry();
-                    // A speculative retry has its own receipt and the
-                    // standard grace, even after a shortened first wait.
+                    // A retry shares the receipt but restores the standard grace.
                     self.idle_grace = match self.animation_grace {
                         0 => 3,
                         ticks => ticks,
@@ -441,6 +448,33 @@ mod tests {
         }
         original.presented(1.);
         replacement.presented(0.);
+        assert!(!p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn late_repeat_bypasses_only_the_pending_short_wait() {
+        // A 940 ms draw followed by a 973 ms tick has no second tick
+        // inside the boost at 30 Hz. Allow a silent scene to retry now.
+        let mut p = Pacing::default();
+        p.invalidate_animation(1);
+        let delayed = p.receipt().unwrap();
+        p.end_short_wait();
+        assert!(p.repeat_allowed(true));
+        let replacement = p.receipt().unwrap();
+        p.end_short_wait();
+        assert!(!p.repeat_allowed(true));
+        replacement.presented(0.);
+        delayed.presented(1.);
+        assert!(!p.repeat_allowed(true));
+
+        // An already confirmed frame and the ordinary early guard survive.
+        p.invalidate_animation(1);
+        p.receipt().unwrap().presented(1.);
+        p.end_short_wait();
+        assert!(!p.repeat_allowed(true));
+        p.invalidate_animation(3);
+        let _pending = p.receipt().unwrap();
+        p.end_short_wait();
         assert!(!p.repeat_allowed(true));
     }
 
