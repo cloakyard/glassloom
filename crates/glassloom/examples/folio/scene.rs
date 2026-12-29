@@ -11,6 +11,7 @@ use std::{
     fs,
     io::{self, Read},
     path::{Path, PathBuf},
+    rc::Rc,
     time::SystemTime,
 };
 
@@ -91,7 +92,6 @@ fn heading(title: &str, subtitle: String) -> Div {
         .child(GlassText::new("summary", subtitle))
 }
 
-#[derive(Clone)]
 struct Note {
     name: String,
     text: String,
@@ -174,8 +174,10 @@ type Files = GlassFileResult<Vec<Note>>;
 struct Folio {
     root: PathBuf,
     docs: Documents,
-    current: Note,
-    recent: Vec<Note>,
+    // Only the foreground shares loaded notes. Building a row or selecting one
+    // must not copy the entire file, which can be up to 64 KiB per entry.
+    current: Rc<Note>,
+    recent: Vec<Rc<Note>>,
     board: GlassFieldClipboard,
     rename: Entity<GlassRenameButton>,
     start: FocusHandle,
@@ -219,7 +221,7 @@ impl Folio {
         Self {
             root,
             docs,
-            current: Note::draft(TEMPLATES[0]),
+            current: Rc::new(Note::draft(TEMPLATES[0])),
             recent: vec![],
             board: Default::default(),
             rename,
@@ -240,7 +242,8 @@ impl Folio {
         cx.notify();
     }
 
-    fn select(&mut self, note: Note, cx: &mut Context<Self>) {
+    fn select(&mut self, note: impl Into<Rc<Note>>, cx: &mut Context<Self>) {
+        let note = note.into();
         let stem = Path::new(&note.name)
             .file_stem()
             .unwrap_or_default()
@@ -278,7 +281,7 @@ impl Folio {
                         }
                         for note in files.into_iter().rev() {
                             s.recent.retain(|n| n.path != note.path);
-                            s.recent.insert(0, note);
+                            s.recent.insert(0, Rc::new(note));
                         }
                         s.select(s.recent[0].clone(), cx);
                         let message = match change {
@@ -375,15 +378,16 @@ impl Folio {
 impl Folio {
     fn action(
         &self,
-        id: &'static str,
-        label: &str,
+        id: impl Into<gpui::ElementId>,
+        label: impl Into<gpui::SharedString>,
         cx: &Context<Self>,
         act: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) -> GlassButton {
         let weak = cx.weak_entity();
-        GlassButton::new(id, label.to_owned(), move |w, cx| {
+        let mode = self.mode;
+        GlassButton::new(id, label, move |w, cx| {
             let _ = weak.update(cx, |state, cx| {
-                if !state.busy {
+                if !state.busy && state.mode == mode && !state.rename.read(cx).is_editing() {
                     act(state, w, cx)
                 }
             });
@@ -416,13 +420,14 @@ impl Folio {
 
     fn selection(&self, index: usize, label: &str, cx: &Context<Self>) -> GlassButton {
         let weak = cx.weak_entity();
+        let mode = self.mode;
         GlassButton::toggle(
             ("choose", index),
             label.to_string(),
             self.selected.contains(&index),
             move |active, _, cx| {
                 let _ = weak.update(cx, |s, cx| {
-                    if s.busy {
+                    if s.busy || s.mode != mode {
                         return;
                     }
                     s.selected.retain(|i| *i != index);
@@ -592,9 +597,6 @@ impl Folio {
             ))
             .child(slot(
                 self.action("paste", "Paste", cx, |s, _, cx| {
-                    if s.mode != Mode::Home || s.rename.read(cx).is_editing() {
-                        return;
-                    }
                     if let Some(text) = s.board.text().filter(|s| !s.is_empty()) {
                         s.select(Note::draft(("Clipping.txt", text)), cx);
                         s.status("Pasted into a new draft", 0x256358, cx);
@@ -636,13 +638,14 @@ impl Render for Folio {
             let row = if editing {
                 self.selection(i, &n.name, cx)
             } else {
-                let weak = cx.weak_entity();
                 let note = n.clone();
-                GlassButton::new(("recent", i), n.name.clone(), move |_, cx| {
-                    let _ = weak.update(cx, |s, cx| {
+                self.action(("recent", i), n.name.clone(), cx, move |s, _, cx| {
+                    if s.mode == Mode::Home
+                        && s.recent.get(i).is_some_and(|row| Rc::ptr_eq(row, &note))
+                    {
                         s.select(note.clone(), cx);
                         s.status("Recent document selected", 0x256358, cx)
-                    });
+                    }
                 })
                 .disabled(locked)
                 .prominent(self.current.path == n.path)
