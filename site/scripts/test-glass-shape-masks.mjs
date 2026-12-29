@@ -7,6 +7,7 @@ import {basename, join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import sharp from "sharp";
 import {chromium, firefox, webkit} from "playwright";
+import {checkConcentricWindow} from "./test-concentric-window.mjs";
 import {tabKey} from "./tab-key.mjs";
 
 const apple = process.argv.includes("--apple-gpu");
@@ -38,15 +39,20 @@ const html = `<!doctype html><link rel="stylesheet" href="/layout.css">
 <style>body{margin:0}main{position:relative;width:480px;height:160px;background:black}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 button{appearance:none;position:absolute;border:none;padding:0;background:transparent}
-canvas[hidden] ~ button{background:white}</style>
+@keyframes decorative{from{opacity:1}to{opacity:.9}}
+section.decorative{animation:decorative 2s infinite alternate}
+@media (prefers-reduced-motion:no-preference){section.moving{transition:border-radius .55s linear}}
+section{position:absolute;left:320px;top:0;width:160px;height:160px}
+canvas[hidden] ~ button,canvas[hidden] ~ section button{background:white}</style>
 <main><canvas></canvas><canvas hidden></canvas>
 <button class="gl-shape" data-shape="ellipse" aria-label="Ellipse"></button>
 <button class="gl-shape" data-shape="uneven" aria-label="Uneven corners"></button>
-<button aria-label="Concentric"></button></main>`;
+<section class="gl-window"><div><button style="border-bottom-left-radius:3px" aria-label="Concentric"></button></div></section></main>`;
 
 async function setup({backend, samples, scale}) {
-  const {shapeLayer, mountSurface, createContainerShape, loadShader} = await import("/index.mjs");
-  const [art, canvas, ellipse, uneven, concentric] = document.querySelector("main").children;
+  const {shapeLayer, mountSurface, createContainerShape, concentricLayer, loadShader} = await import("/index.mjs");
+  const [art, canvas, ellipse, uneven, host] = document.querySelector("main").children;
+  const concentric = host.querySelector("button"), options = {};
   const test = window.test = {frames:0, hits:[], strength:.5, shift:null};
   document.addEventListener("click", event => test.hits.push(event.target.getAttribute("aria-label") ?? "-"));
   function bounds(el, x, y, width, height) {
@@ -63,12 +69,11 @@ async function setup({backend, samples, scale}) {
       {direction:uneven.dir,style:continuous?"continuous":"circular"});
     uneven.style.borderRadius = shape.radiiIn(tile).map(r => r+"px").join(" ");
     const [top,leading,bottom,trailing] = margins;
-    const box = {x:320,y:0,width:160,height:160};
-    const child = {x:320+(rtl ? trailing : leading),y:top,width:160-leading-trailing,height:160-top-bottom};
-    const container = createContainerShape(box,parent,{direction:uneven.dir});
+    host.style.borderRadius = parent+"px";
+    host.dir = uneven.dir;
+    options.minimum = minimum;
+    const child = {x:(rtl ? trailing : leading),y:top,width:160-leading-trailing,height:160-top-bottom};
     bounds(concentric,child.x,child.y,child.width,child.height);
-    const radii = container.concentricRadiiIn(child,minimum);
-    concentric.style.borderRadius = radii.map(v => v+"px").join(" ");
     test.continuous = continuous;
   }
   const finish = () => test.shift === null ? {brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
@@ -83,11 +88,18 @@ async function setup({backend, samples, scale}) {
   }
   uneven.style.removeProperty("--gl-top-leading");
   const layers = [shapeLayer(ellipse,finish), shapeLayer(uneven,() => ({...finish(),continuous:test.continuous})),
-    shapeLayer(concentric,() => ({...finish(),continuous:true}))];
+    concentricLayer(concentric,finish,options)];
+  for (const minimum of [-1,Infinity,NaN,"12px"]) {
+    let rejected = false;
+    try { concentricLayer(concentric, finish, {minimum}); }
+    catch(error) { rejected = error instanceof RangeError; }
+    if (!rejected) throw new Error("Expected an invalid corner minimum to fail");
+  }
+  test.replace = minimum => test.surface.setLayout({layers:[concentricLayer(concentric, finish, {minimum})]});
   set(0);
   test.surface = mountSurface({art,canvas,layers,shader:loadShader,preferStandalone:true,pixelRatio:scale,
     webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",opaque:()=>backend==="Opaque",
-    onState(state) { test.state = state; test.frames++; },
+    onState(state) { test.state = state; test.frames++; test.sample?.(); },
     paintBackdrop(el) {
       const ctx = el.getContext("2d");
       ctx.fillStyle = "black";
@@ -212,11 +224,12 @@ async function replay(browser,backend,scale,theme) {
   for(const [x,y] of [[19,51],[23,80],[179,51],[301,51],[179,109],[301,109],[330,10],[400,80]]) {
     await page.mouse.click(x,y);
   }
+  const inheritance = await checkConcentricWindow(page);
   const hits = await page.evaluate(() => {test.surface.destroy();return test.hits;});
   assert.deepEqual(hits,[...names,...names,"-",names[0],"-",names[1],names[1],"-","-",names[2]]);
   assert.deepEqual(errors,[]);
   await page.close();
-  return {engine,version:browser.version(),backend,adapter,theme,scale,minima,scores,responses,hits};
+  return {engine,version:browser.version(),backend,adapter,theme,scale,minima,scores,responses,hits,inheritance};
 }
 
 const runs = [];
