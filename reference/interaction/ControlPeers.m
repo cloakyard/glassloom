@@ -8,7 +8,8 @@ static BOOL replay_text_peer(NSView *node) {
 }
 static void control_peers(NSView *node, NSMutableArray *peers) {
     if (node.hidden) return;
-    if (replay_text_peer(node) || [node isKindOfClass:[GPGGlassButtonPeer class]] ||
+    if ((getenv("GLASS_REPLAY_TAB_PEERS") && [node isKindOfClass:NSClassFromString(@"GlassFlatTab")]) ||
+        replay_text_peer(node) || [node isKindOfClass:[GPGGlassButtonPeer class]] ||
         [node isKindOfClass:NSClassFromString(@"GPGGlassSliderPeer")]) [peers addObject:node];
     for (NSView *child in node.subviews) control_peers(child, peers);
 }
@@ -40,6 +41,11 @@ const char *glassloom_control_peers(const char *action) {
             NSMutableDictionary *text = item.mutableCopy;
             text[@"selection"] = @[@(range.location), @(NSMaxRange(range))];
             item = text;
+        }
+        if ([node isKindOfClass:NSClassFromString(@"GlassFlatTab")]) {
+            NSMutableDictionary *tab = item.mutableCopy;
+            tab[@"parent"] = node.superview.accessibilityLabel ?: @"";
+            item = tab;
         }
         [items addObject:item];
     }

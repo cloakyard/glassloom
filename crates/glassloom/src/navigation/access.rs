@@ -1,4 +1,4 @@
-//! AppKit peers for the flat tab bar on the Metal backend without AccessKit.
+//! AppKit peers for flat and grouped tab bars on the Metal backend without AccessKit.
 use super::{Select, lens::BarLens};
 use gpui::{App, AsyncWindowContext, Bounds, Pixels, SharedString, Window, canvas, prelude::*};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
@@ -49,6 +49,9 @@ unsafe extern "C" {
         tabs: *const Tab,
         count: usize,
         selected: usize,
+        title: *const u8,
+        title_len: usize,
+        focused: bool,
     );
     fn glass_tabs_drop(view: *mut c_void);
 }
@@ -62,6 +65,7 @@ struct Action<K> {
     pending: Cell<Option<usize>>,
     select: Select<K>,
     cancel: Option<Cancel>,
+    focus: Option<gpui::FocusHandle>,
 }
 
 extern "C" fn press<K: Clone + 'static>(context: *mut c_void, index: usize) -> bool {
@@ -76,10 +80,14 @@ extern "C" fn press<K: Clone + 'static>(context: *mut c_void, index: usize) -> b
     let mut window = action.window.clone();
     let select = action.select.clone();
     let cancel = action.cancel.clone();
+    let focus = action.focus.clone();
     window
         .update(|w, cx| {
             if let Some(cancel) = cancel {
                 cancel(cx);
+            }
+            if let Some(handle) = focus {
+                crate::focus::focus(&handle, w, cx);
             }
             if change {
                 // Even a controlled host that declines the request must allow a
@@ -99,6 +107,8 @@ struct Layout {
     viewport_height: Pixels,
     visible: Bounds<Pixels>,
     labels: Labels,
+    title: SharedString,
+    focused: bool,
 }
 
 struct Peer<K> {
@@ -119,6 +129,7 @@ impl<K: Clone + 'static> Peer<K> {
             pending: Cell::new(None),
             select,
             cancel: None,
+            focus: None,
         });
         let view = unsafe {
             glass_tabs_new(
@@ -142,13 +153,27 @@ impl<K> Drop for Peer<K> {
 }
 
 #[derive(Default)]
-pub(super) struct Tabs(Rc<RefCell<Labels>>);
+pub(super) struct Tabs {
+    labels: Rc<RefCell<Labels>>,
+    title: SharedString,
+    focus: Option<gpui::FocusHandle>,
+    focused: bool,
+}
 
 impl Tabs {
+    pub fn section(title: SharedString, handle: gpui::FocusHandle, focused: bool) -> Self {
+        Self {
+            title,
+            focus: Some(handle),
+            focused,
+            ..Self::default()
+        }
+    }
+
     // Absolute children start inside the border. Recover the original hit
     // rectangle, independent of text width, lens expansion and motion.
     pub fn measure(&self, name: SharedString, border: Pixels) -> gpui::Canvas<()> {
-        let tabs = self.0.clone();
+        let tabs = self.labels.clone();
         canvas(
             move |bounds, w, _| {
                 let visible = bounds.dilate(border).intersect(&w.content_mask().bounds);
@@ -172,7 +197,7 @@ impl Tabs {
         canvas(
             |_, _, _| (),
             move |bounds, _, w, cx| {
-                let labels = std::mem::take(&mut *self.0.borrow_mut());
+                let labels = std::mem::take(&mut *self.labels.borrow_mut());
                 if keys.is_empty() || labels.len() != keys.len() {
                     return;
                 }
@@ -181,6 +206,8 @@ impl Tabs {
                     viewport_height: w.viewport_size().height,
                     visible,
                     labels,
+                    title: self.title,
+                    focused: self.focused,
                 };
                 let peer = w.use_keyed_state("flat-tab-accessibility", cx, |w, cx| {
                     Peer::new(w, cx, select.clone())
@@ -193,6 +220,7 @@ impl Tabs {
                     peer.action.pending.set(None);
                     peer.action.select = select;
                     peer.action.cancel = cancel;
+                    peer.action.focus = self.focus;
                     if peer.action.current == current
                         && peer.action.keys == keys
                         && peer.layout.as_ref() == Some(&layout)
@@ -220,7 +248,7 @@ impl Tabs {
                         .collect();
                     peer.action.keys = keys;
                     peer.action.current = current;
-                    peer.layout = Some(layout);
+
                     // AppKit copies all labels during this call. Only the boxed
                     // action stays attached until the last consecutive paint.
                     unsafe {
@@ -230,8 +258,12 @@ impl Tabs {
                             tabs.as_ptr(),
                             tabs.len(),
                             current.unwrap_or(usize::MAX),
+                            layout.title.as_ptr(),
+                            layout.title.len(),
+                            layout.focused,
                         )
                     }
+                    peer.layout = Some(layout);
                 });
             },
         )

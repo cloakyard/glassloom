@@ -307,6 +307,8 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     group_id,
                 )
             };
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            let peers = access::Tabs::section(title, handle.clone(), active);
             let mut row = div()
                 .relative()
                 .flex()
@@ -387,6 +389,8 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                         },
                     ))
                 };
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                let item = item.child(peers.measure(tab.title.clone(), landing.border()));
                 row = row.child(
                     item.child(lens.target(landing)).child(
                         div()
@@ -397,7 +401,15 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     ),
                 );
             }
-            strip = strip.child(group.child(row));
+            let group = group.child(row);
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            let group = group.child(peers.publish(
+                keys[start..end].to_vec(),
+                (start..end).contains(&current).then(|| current - start),
+                self.select.clone(),
+                Some(&lens),
+            ));
+            strip = strip.child(group);
         }
         let plate = lens.backdrop(move |bounds, w, cx| {
             surface.paint_with_calibration(bounds, w, crate::GlassCalibration::for_window(w, cx));

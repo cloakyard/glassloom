@@ -12,6 +12,7 @@ typedef bool (*GlassTabPress)(void *, NSUInteger);
 @interface GlassFlatTabGroup : NSView
 @property(nonatomic) void *context;
 @property(nonatomic) GlassTabPress press;
+@property(nonatomic) BOOL barFocused;
 @property(nonatomic, weak) GlassFlatTab *selection;
 @end
 
@@ -48,6 +49,7 @@ typedef bool (*GlassTabPress)(void *, NSUInteger);
 - (BOOL)isAccessibilityElement { return !self.hidden && self.group.isAccessibilityElement; }
 - (NSString *)accessibilityRole { return NSAccessibilityRadioButtonRole; }
 - (BOOL)isAccessibilityEnabled { return self.isAccessibilityElement; }
+- (BOOL)isAccessibilityFocused { return self.group.barFocused && self.isAccessibilitySelected; }
 - (BOOL)isAccessibilitySelected { return self.group.selection == self; }
 - (id)accessibilityValue { return @(self.isAccessibilitySelected); }
 - (BOOL)accessibilityPerformPress {
@@ -66,8 +68,15 @@ void *glass_tabs_new(void *host, void *context, GlassTabPress press) {
 }
 
 void glass_tabs_update(void *ptr, NSRect visible, const GlassTabRecord *tabs,
-                       NSUInteger count, NSUInteger selected) {
+                       NSUInteger count, NSUInteger selected, const uint8_t *title,
+                       NSUInteger titleLength, bool focused) {
     GlassFlatTabGroup *group = (__bridge GlassFlatTabGroup *)ptr;
+    group.barFocused = focused;
+    if (titleLength)
+        group.accessibilityLabel = [[NSString alloc] initWithBytes:title length:titleLength
+                                                          encoding:NSUTF8StringEncoding];
+    else if (group.accessibilityLabel)
+        group.accessibilityLabel = nil;
     NSRect frame = visible;
     group.hidden = NSIsEmptyRect(frame);
     if (group.hidden) frame = NSZeroRect;

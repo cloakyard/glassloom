@@ -27,7 +27,7 @@ int main(void) {
             { NSMakeRect(208, 25, 146, 21), (uint8_t*)"🌊 Surf", 9, ABSENT },
         };
         NSRect frame = NSMakeRect(10, 20, 360, 300);
-        glass_tabs_update(handle, frame, before, 3, 0);
+        glass_tabs_update(handle, frame, before, 3, 0, NULL, 0, false);
         assert(NSEqualRects(group.frame, NSMakeRect(10, 80, 360, 300)));
         assert(group.accessibilityChildren.count == 3 && group.accessibilityTabs.count == 3 && group.accessibilitySelectedChildren.count == 1);
         assert([group.accessibilityRole isEqual:NSAccessibilityTabGroupRole]);
@@ -52,7 +52,10 @@ int main(void) {
             { NSMakeRect(15, 25, 80, 21), (uint8_t*)"New", 3, 2 },
             { NSMakeRect(95, 25, 132, 21), (uint8_t*)"Shared", 6, 0 },
         };
-        glass_tabs_update(handle, frame, after, 2, 1);
+        glass_tabs_update(handle, frame, after, 2, 1, (uint8_t*)"Logbook", 7, true);
+        assert([group.accessibilityLabel isEqual:@"Logbook"]);
+        assert(a.isAccessibilityFocused && !c.isAccessibilityFocused);
+        REPORT(named_section_and_focus);
         assert(group.accessibilityTabs[0] == c && group.accessibilityTabs[1] == a);
         assert([c.accessibilityLabel isEqual:@"New"] && [a.accessibilityValue isEqual:@YES]);
         assert(![b accessibilityPerformPress] && count == 1 && b.superview == nil);
@@ -60,17 +63,18 @@ int main(void) {
         REPORT(retained_reorder_and_removal);
         after[0].previous = 0;
         after[1].previous = 1;
-        glass_tabs_update(handle, NSMakeRect(110, 20, 80, 100), after, 2, ABSENT);
+        glass_tabs_update(handle, NSMakeRect(110, 20, 80, 100), after, 2, ABSENT, NULL, 0, false);
+        assert(!group.accessibilityLabel && !a.isAccessibilityFocused);
         assert(group.accessibilityTabs.count == 1 && group.accessibilitySelectedChildren.count == 0);
         assert(![c accessibilityPerformPress] && count == 2);
         assert([a.accessibilityValue isEqual:@NO]);
         assert(NSEqualRects(a.frame, NSMakeRect(0, 5, 80, 21)));
         REPORT(clipping_and_no_selection);
-        glass_tabs_update(handle, NSZeroRect, after, 2, 0);
+        glass_tabs_update(handle, NSZeroRect, after, 2, 0, NULL, 0, false);
         assert(group.accessibilityTabs.count == 0 && ![a accessibilityPerformPress]);
-        glass_tabs_update(handle, frame, after, 2, 0);
+        glass_tabs_update(handle, frame, after, 2, 0, NULL, 0, false);
         after[0].previous = ABSENT;
-        glass_tabs_update(handle, frame, after, 2, 0);
+        glass_tabs_update(handle, frame, after, 2, 0, NULL, 0, false);
         GlassFlatTab *replacement = group.accessibilityTabs[0];
         assert(replacement != c && replacement.isAccessibilitySelected && ![c accessibilityPerformPress]);
         assert([c.accessibilityLabel isEqual:replacement.accessibilityLabel]);
