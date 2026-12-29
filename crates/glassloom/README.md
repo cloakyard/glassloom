@@ -29,9 +29,9 @@ Import GPUI through `glassloom::gpui` to keep the window and element types compa
 
 ## Explore the 0.3 examples
 
-The 0.3 package includes 13 runnable examples. From a directory with the extracted package, run `cargo run --example tab_search` to drag between albums and search in Estuary, `cargo run --example library` to edit settings across windows or `cargo run --example glass_studio` to drag a lens over a photograph. On Windows append `--features windows-glass` to try the experimental renderer. The examples use the same platform setup as the slider.
+The 0.3 package includes 14 runnable examples. From a directory with the extracted package, run `cargo run --example tab_search` to drag between albums and search in Estuary, `cargo run --example library` to edit settings across windows or `cargo run --example glass_studio` to drag a lens over a photograph. On Windows append `--features windows-glass` to try the experimental renderer. The examples use the same platform setup as the slider.
 
-For an existing app, copy the example entry point and its matching subdirectory from `examples/`. Keep the `fieldwork/` photographs beside the source for `tab_search`, `glass_studio`, `fieldwork` and `lightbox`. Those four apps also need `cargo add image@0.25 --no-default-features --features jpeg`. Ordinary Glassloom consumers do not need to enable JPEG.
+For an existing app, copy the example entry point and its matching subdirectory from `examples/`. Keep the `fieldwork/` photographs beside the source for `tab_search`, `glass_studio`, `fieldwork`, `lightbox` and `aperture`. Keep `aperture/symbols.rs` and `aperture/prism.jpg` with Aperture. Those five apps also need `cargo add image@0.25 --no-default-features --features jpeg`. Ordinary Glassloom consumers do not need to enable JPEG.
 
 ## Put glass behind a label
 
