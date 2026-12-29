@@ -1,0 +1,5 @@
+ProductName:		macOS
+ProductVersion:		27.3.1
+BuildVersion:		26C91
+Xcode 27.3
+Build version 27C47

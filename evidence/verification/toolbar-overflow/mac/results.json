@@ -1,0 +1,90 @@
+{
+  "light-ltr": {
+    "frames": 83,
+    "swiftUICenters": 38,
+    "maxCenterErrorPt": 1.5,
+    "maxMidpointErrorPt": 0.25,
+    "menuActions": 6,
+    "touchActions": 2,
+    "sampleStartMs": [
+      0.0,
+      84.32,
+      187.06,
+      265.75,
+      497.21
+    ],
+    "inkBelowToolbar": {
+      "launch": 0,
+      "early": 137,
+      "middle": 34566,
+      "late": 46399,
+      "settled": 46230
+    }
+  },
+  "light-rtl": {
+    "frames": 83,
+    "swiftUICenters": 38,
+    "maxCenterErrorPt": 1.5,
+    "maxMidpointErrorPt": 0.25,
+    "menuActions": 6,
+    "touchActions": 2,
+    "sampleStartMs": [
+      0.0,
+      81.38,
+      186.93,
+      264.7,
+      487.37
+    ],
+    "inkBelowToolbar": {
+      "launch": 0,
+      "early": 128,
+      "middle": 30806,
+      "late": 43356,
+      "settled": 43244
+    }
+  },
+  "dark-ltr": {
+    "frames": 83,
+    "swiftUICenters": 38,
+    "maxCenterErrorPt": 1.5,
+    "maxMidpointErrorPt": 0.25,
+    "menuActions": 6,
+    "touchActions": 2,
+    "sampleStartMs": [
+      0.0,
+      84.19,
+      189.95,
+      265.47,
+      488.57
+    ],
+    "inkBelowToolbar": {
+      "launch": 0,
+      "early": 14629,
+      "middle": 51279,
+      "late": 54288,
+      "settled": 53618
+    }
+  },
+  "dark-rtl": {
+    "frames": 83,
+    "swiftUICenters": 38,
+    "maxCenterErrorPt": 1.5,
+    "maxMidpointErrorPt": 0.25,
+    "menuActions": 6,
+    "touchActions": 2,
+    "sampleStartMs": [
+      0.0,
+      80.36,
+      184.05,
+      262.38,
+      486.33
+    ],
+    "inkBelowToolbar": {
+      "launch": 0,
+      "early": 12990,
+      "middle": 50406,
+      "late": 54530,
+      "settled": 53618
+    }
+  }
+}
