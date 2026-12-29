@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/table-scroll/README.md", file: "table-scroll", label: "Dragging through a scrolling table" },
+  { path: "evidence/verification/slider-focus/README.md", file: "slider-key-focus", label: "Slider drags interrupted by keyboard focus" },
+  { path: "evidence/verification/library-shadow/README.md", file: "library-shadow", label: "Place Library menus in Web components" },
+  { path: "evidence/performance/metal/plan/dependencies/README.md", file: "glass-dependencies", label: "Planning glass transfers for moving controls" },
   { path: "evidence/verification/menu-focus/adjacent/README.md", file: "adjacent-menus", label: "Touch placement for adjacent menus" },
   { path: "evidence/verification/menu-focus/selection/README.md", file: "menu-selection", label: "Cut and Copy after menu dismissal" },
   { path: "evidence/verification/web-gradients/projections/README.md", file: "gradient-projections", label: "Linear and radial gradient cost" },
