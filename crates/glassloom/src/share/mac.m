@@ -31,8 +31,12 @@ bool glass_show_share_picker(void *view, const uint8_t *bytes, size_t length, bo
     NSView *host = (__bridge NSView *)view;
     if (!host.window || objc_getAssociatedObject(host, &pickerKey)) return false;
     NSString *text = [[NSString alloc] initWithBytes:bytes length:length encoding:NSUTF8StringEncoding];
-    id item = web ? (id)[NSURL URLWithString:text] : text;
-    if (!item) return false;
+    if (!text) return false;
+    // Foundation can rewrite literal brackets, pipes and percent signs
+    // in a reviewed query. Only use a typed URL if it preserves the exact
+    // string. Otherwise offer the approved bytes to text services.
+    NSURL *url = web ? [NSURL URLWithString:text] : nil;
+    id item = [url.absoluteString isEqualToString:text] ? (id)url : text;
     GlassShareDelegate *delegate = [GlassShareDelegate new];
     delegate.host = host;
     delegate.picker = [[NSSharingServicePicker alloc] initWithItems:@[item]];
