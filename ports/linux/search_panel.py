@@ -1,4 +1,4 @@
-"""Exercise the search, toolbar, form, palette and command examples through X11 and AT-SPI."""
+"""Exercise desktop examples through X11 and AT-SPI."""
 from contextlib import ExitStack
 import json
 import os
@@ -14,7 +14,7 @@ from atspi_fixture import Atspi, descendants, eventually, example_application, r
 import grid_panel as panel
 
 
-def nodes(app):
+def nodes(app, sidebar=False):
     peers = []
     for node in descendants(app):
         role = node.get_role_name()
@@ -27,6 +27,10 @@ def nodes(app):
                     focused=states.contains(Atspi.StateType.FOCUSED),
                     selected=states.contains(Atspi.StateType.SELECTED) or states.contains(Atspi.StateType.CHECKED),
                     enabled=states.contains(Atspi.StateType.ENABLED))
+        if sidebar:
+            peer["description"] = node.get_description()
+            peer["expanded"] = (states.contains(Atspi.StateType.EXPANDED)
+                                if states.contains(Atspi.StateType.EXPANDABLE) else None)
         if role == "slider" and (value := node.get_value_iface()):
             peer["value"] = value.get_current_value()
         elif node.get_text_iface():
@@ -92,6 +96,14 @@ def study(binary, output, case):
     if case.get("palette"):
         title = "Tint studio"
         args = ["--palette-study"]
+    sidebar = case.get("sidebar")
+    trace = case.get("commands") or case.get("palette") or sidebar or case.get("drawing")
+    if sidebar:
+        title = "Glass sidebar"
+        args = ["--sidebar-study", f"--height={case['height']}"]
+    if case.get("drawing") or case.get("contours"):
+        title = "Glass paths"
+        args = ["--drawing-study"] if case.get("drawing") else ["--study", "--guest"]
     if case.get("commands"):
         title = "Field Notes"
         args = ["--command-study"]
@@ -112,28 +124,30 @@ def study(binary, output, case):
         app = example_application(pid)
         app.set_cache_mask(Atspi.Cache.NONE)
         # The box geometry probe has colored hit markers only.
-        if case["mode"] != "boxes":
-            eventually(lambda: read_snapshot(lambda: nodes(app)), "Expected accessibility controls")
+        if case["mode"] != "boxes" and not case.get("contours"):
+            eventually(lambda: read_snapshot(lambda: nodes(app, sidebar)), "Expected accessibility controls")
         history = []
         try:
             for line in case["steps"]:
                 name, *action = line.split()
                 print(case["mode"], name)
                 send(wid, app, action, label)
-                if case.get("commands") or case.get("palette"):
+                if trace:
                     time.sleep(.5)
                 elif "toolbar" in case:
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
                 else:
                     time.sleep(.27 if action else .65)
-                peers = read_snapshot(lambda: nodes(app))
+                peers = read_snapshot(lambda: nodes(app, sidebar))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
                 before = (folder / "initial.png").read_bytes() if name == "below" and not case.get("palette") else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if case.get("commands") or case.get("palette"):
-                    prefix = case["mode"] + " state "
+                if case.get("contours"):
+                    state = dict(hits=[l.removeprefix("path hit ") for l in log if l.startswith("path hit ")])
+                elif trace:
+                    prefix = ("sidebar" if sidebar else case["mode"]) + " state "
                     state = json.loads(next(l for l in reversed(log) if l.startswith(prefix))[len(prefix):])
                 elif "form" in case:
                     width, rtl, large = next(l for l in reversed(log) if l.startswith("form pane ")).split()[2:]

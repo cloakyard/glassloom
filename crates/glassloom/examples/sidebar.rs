@@ -16,18 +16,19 @@ fn main() {
             .map(f32::from)
             .unwrap_or(352.);
         let bounds = Bounds::centered(None, size(px(520.), px(height)), cx);
-        let opened = cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..Default::default()
-            },
-            |window, cx| {
-                window.set_window_title("Glass sidebar");
-                cx.new(|cx| {
-                    scene::Library::new(std::env::args().any(|arg| arg == "--study"), window, cx)
-                })
-            },
-        );
+        let capture = std::env::args().any(|arg| arg == "--sidebar-study");
+        let mut options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            ..Default::default()
+        };
+        if capture {
+            options.titlebar = None;
+        }
+        let study = capture || std::env::args().any(|arg| arg == "--study");
+        let opened = cx.open_window(options, move |window, cx| {
+            window.set_window_title("Glass sidebar");
+            cx.new(|cx| scene::Library::new(study, window, cx))
+        });
         #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
         #[cfg(not(gpui_accesskit))]

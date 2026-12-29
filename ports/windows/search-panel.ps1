@@ -1,7 +1,8 @@
-# Drive only the foreground search, toolbar, form, palette or command window on a disposable Windows desktop at 96 dpi.
+# Drive only the foreground example window on a disposable Windows desktop at 96 dpi.
 param([Parameter(Mandatory=$true)][string]$Executable,
       [Parameter(Mandatory=$true)][string]$Plan,
-      [Parameter(Mandatory=$true)][string]$OutputDirectory)
+      [Parameter(Mandatory=$true)][string]$OutputDirectory,
+      [string]$SidebarDescriptions)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
 Add-Type -TypeDefinition @'
@@ -40,10 +41,19 @@ function Get-Peers {
 }
 
 function Read-Peers {
+    if ($case.sidebar) {
+        # FullDescription is unavailable in the managed UIA client.
+        $descriptions = @{}
+        foreach ($line in (& $SidebarDescriptions $handle.ToInt64())) {
+            $label,$text=$line -split '=',2
+            $descriptions[$label]=$text
+        }
+        if ($LASTEXITCODE) {throw 'Cannot read sidebar descriptions'}
+    }
     foreach ($node in Get-Peers) {
         $item = $node.Current
         $role = $item.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-        if (!($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
+        if (!($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
         $box=$item.BoundingRectangle
         if ($box.IsEmpty) {continue}
         $record=[ordered]@{role=$role;name=$item.Name;focused=$item.HasKeyboardFocus;enabled=$item.IsEnabled;
@@ -55,6 +65,17 @@ function Read-Peers {
         $pattern=$null
         if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)) {
             $record.selected=$pattern.Current.IsSelected
+        }
+        if ($case.sidebar) {
+            $record.description=$item.HelpText
+            $record.expanded=$null
+            if ($role -eq 'TreeItem') {
+                if (!$descriptions.ContainsKey($item.Name)) {throw "No native row for $($item.Name)"}
+                $record.description=$descriptions[$item.Name]
+            }
+            if ($node.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$pattern)) {
+                $record.expanded=$pattern.Current.ExpandCollapseState -eq 'Expanded'
+            }
         }
         if ($role -eq 'Slider') {
             $record.value=$node.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value
@@ -85,6 +106,12 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     if ($mode -eq 'water') {$launch.ArgumentList = '--water'}
     if ($case.toolbar) {$launch.ArgumentList = '--overflow-study ' + ($case.toolbar -join ' ')}
     if ($case.palette) {$launch.ArgumentList = '--palette-study'}
+    if ($case.sidebar) {
+        if (!$SidebarDescriptions) {throw 'Specify -SidebarDescriptions for native UIA reads'}
+        $launch.ArgumentList = "--sidebar-study --height=$($case.height)"
+    }
+    if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
+    if ($case.contours) {$launch.ArgumentList = '--study --guest'}
     if ($case.commands) {$launch.ArgumentList = '--command-study'}
     if ($case.form) {$launch.ArgumentList = "--form-study $mode " + $case.form}
     if ($case.text) {
@@ -93,6 +120,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--recovery "' + $labels + '" ' + $case.width
         if ($case.height -eq 142) {$launch.ArgumentList += ' --large'}
     }
+    $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing
     $app=Start-Process @launch
     $held = $false
     try {
@@ -135,7 +163,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             $name,$action,$one,$two=$line -split ' '
             Confirm-Focus
             if ($action -in @('invoke','click','hold-item')) {
-                $label=if ($case.toolbar -or $case.commands -or $case.palette) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
+                $label=if ($case.toolbar -or $trace) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
                 $peer=Get-Peers | Where-Object {
                     $_.Current.Name -eq $label -and $_.Current.ControlType.ProgrammaticName -ne 'ControlType.Menu'
                 } | Select-Object -First 1
@@ -179,7 +207,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 $key=if ($keys.ContainsKey($action)) {$keys[$action]} else {$action}
                 [Windows.Forms.SendKeys]::SendWait($key)
             }
-            if ($case.commands -or $case.palette -or ($case.toolbar -and $case.toolbar[0] -eq 'custom')) {
+            if ($trace -or ($case.toolbar -and $case.toolbar[0] -eq 'custom')) {
                 Start-Sleep -Milliseconds 510
             } else {
                 Start-Sleep -Milliseconds 300
@@ -187,8 +215,11 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content (Join-Path $folder 'app.log')
-            if ($case.commands -or $case.palette) {
-                $prefix="$mode state "
+            if ($case.contours) {
+                $events=@($log | Where-Object {$_.StartsWith('path hit ')} | ForEach-Object {$_.Substring(9)})
+                $status=[ordered]@{hits=$events}
+            } elseif ($trace) {
+                $prefix=if ($case.sidebar) {'sidebar state '} else {"$mode state "}
                 $message=$log | Where-Object {$_.StartsWith($prefix)} | Select-Object -Last 1
                 if (!$message) {throw "Missing $mode state at $name"}
                 $status=$message.Substring($prefix.Length) | ConvertFrom-Json
