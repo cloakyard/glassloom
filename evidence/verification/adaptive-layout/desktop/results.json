@@ -1,0 +1,133 @@
+{
+  "editors": {
+    "swiftui": "Version 27.3.1 (Build 26C91)",
+    "branch_focus": [
+      -1,
+      0,
+      -1,
+      0,
+      0,
+      1
+    ],
+    "runs": {
+      "eager": {
+        "fields": 12,
+        "passes": 7,
+        "builders": 14,
+        "switches": 0
+      },
+      "lazy": {
+        "fields": 12,
+        "passes": 7,
+        "builders": 7,
+        "switches": 0
+      },
+      "linux": {
+        "fields": 16,
+        "passes": 11,
+        "builders": 11,
+        "switches": 2
+      },
+      "windows": {
+        "fields": 16,
+        "passes": 9,
+        "builders": 9,
+        "switches": 2
+      }
+    }
+  },
+  "sweeps": {
+    "mac-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "linux-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "windows-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "mac-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "linux-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    }
+  },
+  "archived": {
+    "x11-1-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "x11-2-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "wayland-1-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "wayland-2-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "windows-light": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "x11-1-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "x11-2-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "wayland-1-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "wayland-2-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    },
+    "windows-dark": {
+      "max_edge_error_pt": 0,
+      "rule_pixels": 1,
+      "hits": 28,
+      "restored": true
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "build": "26300.10251",
+  "dpi": 96,
+  "states": [
+    {
+      "step": "initial",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            47,
+            145,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            227,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "focus-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            47,
+            145,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            227,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "touch",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            47,
+            145,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            227,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "a",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            117,
+            113,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            117,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "tab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "a",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            117,
+            113,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            117,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "desktop",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "a",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            117,
+            113,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            117,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-second",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "a",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            47,
+            145,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "b",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            227,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "step": "backtab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "ControlType.Edit",
+          "value": "a",
+          "focused": true,
+          "enabled": true,
+          "bounds": [
+            47,
+            145,
+            166,
+            22
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "ControlType.Edit",
+          "value": "b",
+          "focused": false,
+          "enabled": true,
+          "bounds": [
+            227,
+            145,
+            166,
+            22
+          ]
+        }
+      ]
+    }
+  ]
+}

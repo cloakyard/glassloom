@@ -322,6 +322,14 @@ on:
       - 'evidence/verification/grid/guests/**'
       - 'scripts/verify-grid.py'
       - 'scripts/verify-grid-guests.py'
+      - 'scripts/verify-adaptive.py'
+      - 'scripts/verify-adaptive-editors.py'
+      - 'scripts/test_adaptive.py'
+      - 'evidence/verification/adaptive-layout/desktop/**'
+      - 'evidence/interaction/adaptive/**'
+      - 'reference/interaction/adaptive.steps'
+      - 'crates/glassloom/src/adaptive.rs'
+      - 'crates/glassloom/examples/adaptive/**'
       - 'evidence/verification/shapes/scroll/**'
       - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
@@ -690,6 +698,8 @@ jobs:
             evidence/verification/swipe-motion
             evidence/verification/grid/web/swiftui
             evidence/verification/grid/guests
+            evidence/verification/adaptive-layout/desktop
+            evidence/interaction/adaptive
             evidence/verification/disclosure/swiftui
             evidence/verification/safe-area/edges/swiftui
             evidence/verification/search-comparison/native
@@ -765,6 +775,11 @@ jobs:
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/grid-$guest.json"
           done
+      - name: Check adaptive layouts, rejected builders and focus across reflow
+        run: |
+          /usr/bin/python3 -m unittest scripts.test_adaptive
+          /usr/bin/python3 scripts/verify-adaptive-editors.py > "$RUNNER_TEMP/adaptive.json"
+          diff -u evidence/verification/adaptive-layout/desktop/results.json "$RUNNER_TEMP/adaptive.json"
       - name: Replay inspection scenes and reject stale builds
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz
