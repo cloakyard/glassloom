@@ -1,8 +1,10 @@
 # Starting a refresh during a pull
 
+This study records the first elastic response. The [follow-up comparison](../return/README.md) covers the current pickup and return animation, including the iPad difference below.
+
 A short pull should leave the current data in place. On a longer pull in a SwiftUI scroll view the refresh began while the finger was still down. The original browser control waited for release and an 80 px drag could trigger it even on a 2× enlarged pane. With the browser threshold expressed in local coordinates the enlarged pane now requires the same distance relative to its controls.
 
-The [Web controller](../../../../ports/web/refresh.mjs) offers both responses. The default allows a retreat before release. With `response: "elastic"` the first 10 px cover pickup, the next 60 px track the finger directly and the remaining travel meets increasing resistance. For an excess distance d and a pane height h, the extra travel is 0.55d / (1 + 0.55d / h). The default trigger in this mode is 96 local px. It fires once even if the same finger crosses the threshold again. Release clears the visual offset. The application supplies the progress indicator, manual action and loading state.
+The [Web controller](../../../../ports/web/refresh.mjs) offers both responses. The default allows a retreat before release. With `response: "elastic"` the first 10 px cover pickup, the next 60 px track the finger directly and the remaining travel meets increasing resistance. For an excess distance d and a pane height h, the extra travel is 0.55d / (1 + 0.55d / h). This run used a 96 px trigger. It fires once even if the same finger crosses the threshold again. This version cleared the offset on release. The application supplies the progress indicator, manual action and loading state.
 
 ## Simulator comparison
 

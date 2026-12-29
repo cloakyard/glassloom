@@ -26,7 +26,7 @@
   }
   let index=0, entry, start, distance;
   function reset() {
-    entry={points:[],count:0,activation:-1,ended:false,errors:[],
+    entry={points:[],frames:[],count:0,activation:-1,ended:false,errors:[],
       width:pane.clientWidth,height:pane.clientHeight,scale:devicePixelRatio};
     distance=0;
     record.disabled=false;
@@ -58,6 +58,19 @@
     }
   });
   pane.addEventListener("touchmove",sample,{passive:true});
+  // Sample after the controller has applied its return pose. Measure
+  // relative to the pane so the page's own offset cannot mask a jump.
+  pane.addEventListener("touchend",()=>{
+    const current=entry, lift=performance.now();
+    function sampleFrame(time) {
+      if (entry!==current) return;
+      const ms=time-lift;
+      const offset=rows.getBoundingClientRect().top-pane.getBoundingClientRect().top;
+      if (ms>=0) current.frames.push([Math.round(ms*100)/100,Math.round(offset*100)/100]);
+      if (ms<600) requestAnimationFrame(sampleFrame);
+    }
+    requestAnimationFrame(sampleFrame);
+  },{passive:true});
   button.onclick=()=>{entry.manual=true;refresh()};
   record.onclick=async ()=>{
     record.disabled=true;

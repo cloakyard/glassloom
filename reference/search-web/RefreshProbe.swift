@@ -8,6 +8,23 @@ import UIKit
     var points: [[Double]] = []
     var count = 0
     var activation: Int?
+    #if REFRESH_RETURN
+    private var link: CADisplayLink?
+    private var lift: CFTimeInterval = 0
+    private var frames: [[Double]] = []
+    private var finger: [Double] = []
+    private var eventTimes: [Double] = []
+    private var initial: CFTimeInterval = 0
+
+    @objc func sample(_ source: CADisplayLink) {
+        guard let pane else { source.invalidate(); return }
+        let ms = (source.timestamp - lift) * 1000
+        guard ms >= 0 else { return }
+        let y = -(pane.layer.presentation() ?? pane.layer).bounds.origin.y
+        frames.append([(ms * 100).rounded() / 100, (Double(y) * 100).rounded() / 100])
+        if ms >= 600 { source.invalidate() }
+    }
+    #endif
     func refresh() async {
         count += 1
         activation = points.count
@@ -26,17 +43,40 @@ import UIKit
         let dy = pan.translation(in: pane.window).y
         let offset = -pane.contentOffset.y
         points.append([dy, offset].map { (Double($0) * 100).rounded() / 100 })
+        #if REFRESH_RETURN
+        let now = CACurrentMediaTime()
+        if finger.isEmpty { initial = now }
+        finger.append((Double(pan.location(in: pane.window).y) * 100).rounded() / 100)
+        eventTimes.append(((now - initial) * 100000).rounded() / 100)
+        if pan.state == .ended {
+            lift = now
+            let display = CADisplayLink(target: self, selector: #selector(sample(_:)))
+            link = display
+            display.add(to: .main, forMode: .common)
+        }
+        #endif
         if pan.state == .ended { ended = true }
     }
     func save() async {
         guard let pane else { return }
-        let data: [String:Any] = ["index":index+1,"records":[["points":points,"ended":ended,
+        var record: [String:Any] = ["points":points,"ended":ended,
             "count":count,"activation":activation ?? -1,"height":pane.bounds.height,"width":pane.bounds.width,
             "offset":pane.contentOffset.y, "scale":pane.traitCollection.displayScale,
             "reduceMotion":UIAccessibility.isReduceMotionEnabled,
             "reduceTransparency":UIAccessibility.isReduceTransparencyEnabled,
             "highContrast":UIAccessibility.isDarkerSystemColorsEnabled,
-            "dark":pane.traitCollection.userInterfaceStyle == .dark]]]
+            "dark":pane.traitCollection.userInterfaceStyle == .dark]
+        #if REFRESH_RETURN
+        link?.invalidate()
+        link = nil
+        record["frames"] = frames
+        record["finger"] = finger
+        record["time"] = eventTimes
+        frames.removeAll()
+        finger.removeAll()
+        eventTimes.removeAll()
+        #endif
+        let data: [String:Any] = ["index":index+1, "records":[record]]
         var request = URLRequest(url: URL(string:"http://127.0.0.1:PORT/trace")!)
         request.httpMethod = "POST"
         request.httpBody = try! JSONSerialization.data(withJSONObject: data)

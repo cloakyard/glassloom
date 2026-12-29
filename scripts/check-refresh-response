@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Measure the same contacts in a SwiftUI ScrollView and a Web scroll pane."""
 import argparse
+from bisect import bisect_left
+from math import isfinite
+from statistics import mean
 import json
 from pathlib import Path
 import shutil
@@ -9,10 +12,12 @@ import tempfile
 from webkit_fixture import MODELS, SOURCE, capture, host, stage_module
 
 SAVED = SOURCE.parents[1] / 'evidence/verification/refresh-handoff/response'
+RETURN = SAVED.parent / "return"
+TRIALS = [36, 64, 90, 94, 96, 98, 100, 102, 108, 120, 150, 220, 290, 80, 100, 190, 100, 0, -112]
 DISTANCES = [36, 64, 80, 90, 100, 108, 120, 150, 220, 290, 0, -112]
 
 
-def measure(destination, package):
+def measure(destination, package, *, returning=False):
     out = destination.resolve()
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -26,8 +31,10 @@ def measure(destination, package):
             shutil.copyfile(SOURCE / 'RefreshProbe.html', pages / 'explore.html')
         with host(source, 'RefreshProbeTests.swift', app=app) as traces:
             for model in MODELS:
-                capture(model, source, out, traces, name='Refresh response')
-                if [t['index'] for t in traces] != list(range(1, len(DISTANCES)+1)):
+                capture(model, source, out, traces, name='Refresh response',
+                        condition='REFRESH_RETURN' if returning else None)
+                count = len(TRIALS) if returning else len(DISTANCES)
+                if [t['index'] for t in traces] != list(range(1, count+1)):
                     raise ValueError(f'{model} missed or duplicated a trial')
                 rows = [t['records'][0] for t in traces]
                 (out / (model+'.json')).write_text(json.dumps(rows, indent=2)+'\n')
@@ -35,15 +42,43 @@ def measure(destination, package):
 
 
 
-def check(native, web):
+def compare_return(apple, browser, case):
+    """Compare equivalent instants on the two independent display clocks."""
+    for row in (apple, browser):
+        frames = row['frames']
+        assert len(frames) >= 12 and frames[0][0] <= 100 and frames[-1][0] >= 500, case
+        assert all(t < u for (t,_), (u,_) in zip(frames, frames[1:])), case
+        assert all(isfinite(t) and isfinite(y) for t, y in frames), case
+    assert len(apple["time"]) == len(apple["finger"]) == len(apple["points"]), case
+    assert abs(apple["finger"][-1] - 270 - case[1]) <= 2, case
+    held = browser['points'][-1][1]
+    actual = browser['frames']
+    assert held > 0 and abs(actual[0][1] - held) <= 1 and actual[-1][1] < 2, case
+    assert all(0 <= b <= a for (_,a), (_,b) in zip(actual, actual[1:])), case
+    times, offsets = zip(*apple['frames'])
+    errors = []
+    for t, value in actual:
+        i = bisect_left(times,t)
+        if i == 0 or i == len(times):
+            target = offsets[0 if not i else -1]
+        else:
+            weight = (t-times[i-1])/(times[i]-times[i-1])
+            target = offsets[i-1] + weight*(offsets[i]-offsets[i-1])
+        errors.append((abs(target), abs(value-target)))
+    return errors
+
+
+def check(native, web, *, returning=False, historical=False):
     if not __debug__:
         raise SystemExit("Run without -O to check every contact")
     differences = []
+    distances = TRIALS if returning else DISTANCES
     for model in MODELS:
         expected, actual = [json.loads((root/(model + '.json')).read_text()) for root in (native, web)]
-        assert len(expected) == len(actual) == len(DISTANCES)
-        for distance, apple, browser in zip(DISTANCES, expected, actual):
-            case = model, distance
+        errors = []
+        assert len(expected) == len(actual) == len(distances)
+        for index, (distance, apple, browser) in enumerate(zip(distances, expected, actual)):
+            case = (model, distance, index)
             assert browser['trusted'] and browser['rest'] == 0 and not browser['errors'], case
             assert browser['ended'] and browser['points'], case
             for row in (apple, browser):
@@ -64,7 +99,12 @@ def check(native, web):
             else:
                 assert not browser.get('manual') and abs(browser['start']-270) <= 2, case
                 assert abs(browser['points'][-1][0] - distance) <= 2, case
-            if distance > 0:
+            if distance > 0 and not historical:
+                if browser['count']:
+                    assert browser['beforeLift'], case
+                if returning:
+                    errors.extend(compare_return(apple, browser, case))
+            if distance > 0 and historical:
                 assert browser['count'] == int(distance >= 96), case
                 if browser['count']:
                     assert browser['beforeLift'], case
@@ -79,9 +119,17 @@ def check(native, web):
                     assert abs(y - predicted) < 0.1, (case, finger, y, predicted)
             if apple['count'] != browser['count']:
                 differences.append(case)
-    print(f"{2*len(DISTANCES)-len(differences)}/{2*len(DISTANCES)} actions matched SwiftUI. Differences {differences}")
-    # Report the one observed disagreement explicitly. Reject any new one.
-    assert not differences or differences == [('iPad-A16', 100)], differences
+        if returning:
+            baseline, current = zip(*errors)
+            print(f"{model} {len(errors)} frames, mean error {mean(baseline):.3f} → {mean(current):.3f} pt, "
+                  f"largest {max(current):.3f} pt")
+            assert mean(current) < 5 and mean(current) < mean(baseline)/2, model
+    count = len(MODELS)*len(distances)
+    print(f"{count-len(differences)}/{count} actions matched SwiftUI. Differences {differences}")
+    if historical:
+        assert differences == [('iPad-A16', 100, 4)], differences
+    else:
+        assert not differences, differences
 
 
 if __name__ == '__main__':
@@ -92,13 +140,15 @@ if __name__ == '__main__':
     modes.add_argument('--web', type=Path, help='record WKWebView to a new directory')
     parser.add_argument('--package', type=Path, help='extracted standalone preview for --web')
     parser.add_argument('--reference', type=Path, help='alternative SwiftUI traces for --web')
+    parser.add_argument('--motion', action='store_true', help='compare pickup speed and the return after lift')
     args = parser.parse_args()
+    saved = RETURN if args.motion else SAVED
     if bool(args.web) != bool(args.package) or (args.reference and not args.web):
         parser.error('use --web with --package and optionally --reference')
     if args.check_recorded:
-        check(SAVED/'swiftui', SAVED/'web')
+        check(saved/'swiftui', saved/'web', returning=args.motion, historical=not args.motion)
     elif args.swiftui:
-        measure(args.swiftui, None)
+        measure(args.swiftui, None, returning=args.motion)
     else:
-        measure(args.web, args.package)
-        check(args.reference or SAVED/'swiftui', args.web)
+        measure(args.web, args.package, returning=args.motion)
+        check(args.reference or saved/'swiftui', args.web, returning=args.motion)
