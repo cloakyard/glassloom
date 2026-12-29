@@ -6,6 +6,8 @@ The captures loaded source modules directly. The original six modules and WGSL s
 
 On December 29 we repeated both hardware paths on the same Mac with the current Web renderers and the markers for [Linux shader generation](../../../../scripts/ordinary_shader.py). Only four source hashes changed relative to the archived report. All 20 RGB hashes, motion measurements and layer scores matched exactly. The markers leave the Web touch and magnification branches intact.
 
+On December 30 the [new lens masks](../../../verification/glass-shape-masks/README.md) and material update changed four source hashes. The same Chromium version on the M2 Max reproduced all 20 RGB hashes and the full motion and paint-order reports. Separately, the [button replay](../../../../scripts/verify-web-buttons.py) compared the specialized controls shader with the full pipeline. Each of WebGPU and WebGL 2 matched all 966 button frames. These are pixel checks. Presentation timing still requires a separate run.
+
 ## Scroll and return
 
 The browser moved a raster page and a photograph in 1 pt steps behind two glass buttons at 2×. Each of the four sequences included the starting pose, 64 steps out and 64 steps back. Every reverse frame matched its outward counterpart before compression. The [SwiftUI recording](../../../../docs/research.md#scrolling-text-photographs-and-separate-groups) on macOS 27.2.1 supplied 506 matched steps and 500 adjacent pairs per backend. A gap in the recording contributes no frame-to-frame score.

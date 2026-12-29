@@ -37,6 +37,8 @@ node site/scripts/test-glass-shape-masks.mjs "$out/preview/$module" "$out/browse
 node site/scripts/test-glass-shape-masks.mjs "$out/preview/$module" "$out/metal" --apple-gpu
 node site/scripts/test-canvas-contours.mjs "$out/preview/$module"
 python3 scripts/shaders.py --check
+python3 scripts/check_wgsl.py --web-capsules
+python3 scripts/verify-web-buttons.py "$out/buttons" --apple-gpu
 ```
 
 To refresh the SwiftUI masks independently, pass the new reference directory as the third argument.
