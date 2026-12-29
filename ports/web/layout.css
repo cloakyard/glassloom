@@ -309,11 +309,21 @@
   display: grid;
   grid-template-columns: fit-content(45%) minmax(0, 1fr);
   gap: 8px;
-  align-items: end;
+  /* Match the title to the editor's text even when a caption wraps.
+     Empty markers still synthesize their baseline at the bottom edge. */
+  align-items: first baseline;
   justify-items: start;
 }
 .gl-field > :first-child { justify-self: end; text-align: end; }
 .gl-field > * { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
+.gl-field-subtitle:where(:not([hidden])) {
+  display: block;
+  margin-block-start: .2em;
+  font-size: calc(10em / 13);
+  line-height: 1.3;
+  text-wrap: balance;
+  color: var(--gl-material-secondary, color-mix(in srgb, currentColor 72%, transparent));
+}
 
 .gl-tree {
   overflow: auto;
