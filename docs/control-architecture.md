@@ -44,20 +44,23 @@ Touch selects 44 pt list and table rows, enlarged navigation link targets, touch
 
 ## Shared control defaults
 
-Rust defines 20 values for material selection, slider momentum and pull to refresh. The [defaults checker](../scripts/check-control-defaults.py) compares the marked Web blocks with Rust. Change the Rust literals first, run `python3 scripts/check-control-defaults.py --write` and review the diff. Each host still owns event delivery and cancellation.
+Rust defines 21 shared values for material selection, slider momentum and pull to refresh. The [defaults checker](../scripts/check-control-defaults.py) compares the marked Web blocks with Rust. Change the Rust literals first, run `python3 scripts/check-control-defaults.py --write` and review the diff. Each host still owns event delivery and cancellation.
 
 | Behavior | How to use it | What the replay found |
 | --- | --- | --- |
-| [Adaptive material](../evidence/verification/material-history/README.md) | Call `GlassAdaptiveMaterial::Enabled.apply(cx)` or `setAdaptiveMaterial(true)`. Keep one history per plate. | The initial threshold is 0.101. Dark plates switch at 0.103 and light plates switch below 0.099. A lifted lens now falls back to the host immediately when its source disappears. |
-| [Slider momentum](../evidence/verification/slider-projection/README.md) | Opt into `.touch_momentum(true)` or use Web `touchMomentum: {sampling:"delivered", response:350}` with `touchThreshold:10` for compact pickup. | All 15 strokes landed within 0.001 pt across Rust and three browsers. A stale timestamp after a hold previously added 13.86 pt of travel. |
-| [Elastic refresh](../evidence/verification/refresh-desktop/README.md) | Use `GlassRefreshable::elastic` or pass `response:"elastic"` to `mountRefreshable`. Move the rows by the supplied offset and keep the viewport fixed. | All 68 pulls matched the reference decision. Elastic mode fires once at threshold crossing. The default release mode lets a retreat disarm the request. |
+| [Adaptive material](../evidence/verification/material-history/README.md) | Call `GlassAdaptiveMaterial::Enabled.apply(cx)` or `setAdaptiveMaterial(true)`. Keep one history per plate. | One translucent sample restores the host appearance and clears only that plate’s history. The next complete set starts at 0.101. Dark plates switch at 0.103 and light plates switch below 0.099. |
+| [Slider momentum](../evidence/verification/slider-response/README.md) | On a continuous slider use `.touch_pickup(true).touch_momentum(true)` or pass `{touchThreshold: "delivered", touchMomentum: {sampling: "delivered"}}` to `mountTouchSlider`. | Both use a 350 ms fast response, 90% of release speed on slow returns and a 450 ms commit deadline. Rust and three browsers agreed within 0.001 pt at all six sample times on 15 strokes with compact pickup. |
+| [Elastic refresh](../evidence/verification/refresh-desktop/loading/README.md) | Use `GlassRefreshable::elastic` or pass `response: "elastic"` to `mountRefreshable`. Keep the viewport fixed and translate the rows by the supplied offset. | Elastic mode fires once at threshold crossing and eases resistance as the finger continues downward. All 68 decisions matched the reference. The default release mode lets a retreat disarm the request. |
 
-From a prepared checkout with Rust, the site dependencies and Playwright browsers, run the following checks. Each Node replay also accepts the extracted Web module directory as its first argument.
+These checks use synthetic browser input and recorded XCTest drags from the iOS and iPadOS 27.3 simulators. Install Rust, the site dependencies and Playwright browsers first. Each Node replay also accepts an extracted Web module directory as its first argument. The slider response report includes failing observations in its JSON output.
 
 ```sh
 python3 scripts/check-control-defaults.py
 node site/scripts/test-material-history.mjs
+node site/scripts/test-material-samples.mjs
 node scripts/check-slider-projection.mjs
+python3 scripts/compare-slider-scrubbing.py --check
+python3 scripts/compare-slider-response.py
 node scripts/check-refresh-desktop.mjs
 ```
 
@@ -90,7 +93,7 @@ On macOS 27.3.1, [the spring check](../scripts/check-springs) sampled 2,480 Swif
 
 ### Remaining differences
 
-- **Material samples** must be opaque for a direct comparison. Rust rejects an invalid set. Web skips nonopaque points if usable samples remain.
-- **Slider timing** defaults to 350 ms for the desktop fast response and 360 ms for delivered Web input. One recorded iPhone stroke still exceeds the early travel limit.
-- **Refresh insets** remain host-controlled. Against 1,261 SwiftUI return frames the mean position error was 1.098 pt and the maximum was 24.452 pt during a sequence with a changing loading inset.
+- **Material samples** can miss a small transparent detail between points. The Web sampler read unchanged, fully transparent keyed artwork once in 120 draws. This measures canvas reads only.
+- **Slider timing** passed the 64-stroke check, including the iPhone Dark stroke at 2.098 pt against a 2.1 pt limit. In the wider replay, all 144 landings were within 0.5 pt of SwiftUI. One iPad Light poll after a gap in display callbacks still missed by 13.925 pt. The faster Web default improved agreement with binding writes but increased mean fast callback error from 0.289 to 0.373 pt.
+- **Refresh insets** remain host-controlled. Glassloom smooths the abrupt change seen in SwiftUI during loading. Across 1,261 recorded return frames the mean error was 0.836 pt and the maximum was 12.518 pt. The same recordings informed the curve. Fresh simulator pulls and live GPUI dispatch remain open.
 - **Input and display** still need separate evidence for physical touch, speech and frame presentation. The touch profile currently covers five desktop control paths.

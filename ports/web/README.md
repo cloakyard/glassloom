@@ -369,7 +369,11 @@ surface.setLayout({adaptiveMaterial: undefined}); // Inherit again.
 - Use `surface.invalidate()` when your artwork changes. For a scrolling painter with a `backdropKey`, include the scroll position in that key. With an unchanged key, moving controls reuse a single cached sample grid. The optional probe reads one 64 × 64 sRGB copy of the app’s backdrop per new painting, shared by every adaptive layer. It can introduce a synchronous transfer on live video. Disabling the option avoids this read.
 - The layer’s `material` and `present` callbacks get its resolved `dark` value. The target receives `data-gl-tone="light"` or `"dark"` while active. Use this attribute for custom tints or hard-coded label colors. For `tabDockLayers`, set the override on the plate. Its lifted selection follows the same tone. Forced colors, opaque rendering, revocation and disposal restore the host styling.
 
-The choice uses mean linear relative luminance at up to 11 interior points. The initial crossover is 0.101. A dark control switches at 0.103 and a light control switches below 0.099. These are Glassloom settings for the sampled artwork. The rendered glass has its own brightness. Appearance and ink switch together to avoid a low-contrast intermediate fade. A small detail can still fall between samples. Combine with [automatic label contrast](#adapt-text-to-the-glass) for mixed images and check the smallest type against your actual backgrounds. See the [measurements and limitations](../../evidence/interaction/luminance/material/README.md).
+The sampler averages linear relative luminance at 11 points inside the visible plate. A new plate starts dark below 0.101. A dark plate switches to light at 0.103 and a light plate switches back below 0.099. The band between thresholds keeps small background changes from flipping the glass and ink back and forth.
+
+All 11 points must be opaque. If even one is translucent, the plate returns to the host appearance and forgets its previous choice. Neighboring plates keep their own history. A lifted lens also returns to the host appearance if its plate disappears. When complete samples return, the plate starts at 0.101 again. For artwork with transparent areas, paint the intended background behind it on the source canvas before sampling.
+
+The [browser replay](../../evidence/verification/material-history/README.md#partial-artwork-and-missing-samples) needed one canvas read for 120 draws of the same fully transparent keyed artwork. A small detail can still fall between samples. The rendered glass has its own brightness. Combine with [automatic label contrast](#adapt-text-to-the-glass) for mixed images and check the smallest type against your actual backgrounds. See the [measurements and limitations](../../evidence/interaction/luminance/material/README.md).
 
 ### Adapt text to the glass
 
@@ -1545,7 +1549,7 @@ refreshButton.addEventListener("click", refresh);
 
 `refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. [Cancelled requests](../../evidence/verification/async-image/README.md) resolve to `false`. Pass the abort signal through to your producer so it can stop work promptly. Use `clear()` when [replacing a file](#revoke-artwork-before-switching-files). Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
-Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The [pull controller](../../evidence/verification/refresh-handoff/README.md) clears progress before calling `refresh()`. Cancelling, disabling or removing the view in that final `progress(0)` callback also cancels the pending refresh. The default pull threshold is 64 local CSS pixels, including inside a scaled container. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. In the default `response: "release"` mode, the [pull controller](../../evidence/verification/refresh-handoff/README.md) clears progress before calling `refresh()`. Cancelling, disabling or removing the view in that final `progress(0)` callback also cancels the pending refresh. The default pull threshold is 64 local CSS pixels, including inside a scaled container. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
 
 ### Follow a finger through a refresh
 
@@ -1563,7 +1567,9 @@ const pull = mountRefreshable(viewport, {
 });
 ```
 
-The second argument is the row displacement in local CSS pixels. After pickup, the first 60 px track the finger. Further travel meets increasing resistance based on the height of the pane. The action starts once the pull reaches its threshold. Retreating after that point leaves the request running. Use `images.cancel()` to stop an active request. Keep the default `response: "release"` if retreating before lift should prevent a refresh.
+Use the second argument to `progress` as the row displacement in local CSS pixels. After pickup, the first 60 px track the finger. Further travel meets resistance based on the pane height. When the pull crosses the threshold, the action starts once. Holding still keeps the rows in place. Pulling farther briefly eases resistance, then restores it smoothly on long pulls. Use the supplied displacement directly, even if the request completes before lift.
+
+Retreating after activation leaves the request running. Use `images.cancel()` to stop an active request. Keep the default `response: "release"` if retreating before lift should prevent a refresh. The [loading comparison](../../evidence/verification/refresh-desktop/loading/README.md) shows where the smooth transition still differs from SwiftUI’s abrupt change in content inset.
 
 - **Pickup** defaults to 10 px for pointers and compact layouts. Touch on a viewport with both dimensions at least 700 px uses the early moves to estimate pickup, with 15 px as the fallback. Set `pickup` in local pixels for a fixed allowance.
 - **Activation** normally takes another 86.5 px beyond pickup. Set `threshold` for an explicit total distance from first contact. Pickup is capped at half an explicit threshold.
@@ -1962,10 +1968,12 @@ A slow release moves slightly and returns to the lift value. A fast release keep
 | `liftWindow` | 1 | In delivered mode, subtract the last move’s value travel from the projection if the finger lifts within this many milliseconds. The finger may have moved farther than the value during pickup or reversal. Set to 0 to require identical timestamps. |
 | `velocityWindow` | 32 | Milliseconds of smoothing in smoothed mode |
 | `duration` | 450 | Milliseconds until the release commits |
-| `launch` | 1 smoothed, 0.25 delivered | Fraction of finger speed carried into the spring, from 0 to 1 |
-| `response` | 100% of duration smoothed, 80% delivered | Spring response in milliseconds, greater than zero and no longer than `duration` |
+| `launch` | 1 smoothed, 0.25 delivered | Fraction of finger speed carried into a fast throw, from 0 to 1 |
+| `response` | Full duration for smoothed input, 350 ms for delivered input | Fast spring response in milliseconds, greater than zero and no longer than `duration`. If you change `duration` from 450 ms, the delivered response defaults to 80% of the new duration. |
 
-Use `launch` and `response` to change how a fast drag settles without changing its destination or commit time. Slow returns use the full duration and speed.
+Use `launch` and `response` to change how a fast drag settles without changing its destination or commit time. For example, `{sampling: "delivered", duration: 300}` uses a 240 ms fast response. An explicit `response` overrides that choice. Slow returns use the full duration and retain 90% of release speed in delivered mode or all of it in smoothed mode. The speed threshold uses the original measured speed.
+
+The [slider replay](../../evidence/verification/slider-response/README.md) matched Rust within 0.001 pt at every sampled phase in three browsers. All 32 recorded drags per browser landed within 0.5 pt of SwiftUI using delivered pickup and momentum. During quick throws the 350 ms response followed binding writes more closely but increased mean error against display callbacks. The replay cannot measure physical touch latency.
 
 Zero `duration`, `velocityWindow` or `maxTravel` disables coasting. Reduce Motion, a zero-duration media spring, bare-track presses, direct tracking, fixed steps, mouse, pen and keyboard keep precise seeking. For a plain range use `mountTouchSlider(field, {touchThreshold: "auto", touchMomentum: true})`. The same settings object works in place of `true`.
 
