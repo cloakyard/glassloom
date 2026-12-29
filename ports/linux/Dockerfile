@@ -1,4 +1,4 @@
-FROM rust:1-trixie@sha256:d8efef4176c256ac3b3a94cb964ce570e37906df5a818b4e8a0993a886b5932f
+FROM rust:1-trixie@sha256:6b610a3d7898d4531aee71ec90b7ac072f128c323e5719af8ff8a97fd1fbe663
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     clang cmake libclang-dev pkg-config libvulkan-dev mesa-vulkan-drivers vulkan-tools \
     libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libfreetype6-dev libasound2-dev libssl-dev \
