@@ -53,8 +53,9 @@ function Read-Peers {
     foreach ($node in Get-Peers) {
         $item = $node.Current
         $role = $item.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-        $range = ($case.inspector -or $case.daybreak) -and $role -in @('Slider','Separator','CheckBox','ProgressBar','Image')
-        if (!$range -and !($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
+        $range = ($case.inspector -or $case.daybreak -or $case.almanac -or $case.folio -or $case.dispatch) -and $role -in @('Slider','Separator','CheckBox','ProgressBar','Image')
+        $surface = $case.dispatch -and $role -in @('Window','Pane','Group')
+        if (!$range -and !$surface -and !($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
         $box=$item.BoundingRectangle
         if ($box.IsEmpty) {continue}
         $record=[ordered]@{role=$role;name=$item.Name;focused=$item.HasKeyboardFocus;enabled=$item.IsEnabled;
@@ -66,6 +67,9 @@ function Read-Peers {
         $pattern=$null
         if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)) {
             $record.selected=$pattern.Current.IsSelected
+        } elseif (($case.folio -or $case.almanac -or $case.dispatch) -and
+                  $node.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {
+            $record.selected=$pattern.Current.ToggleState -eq [Windows.Automation.ToggleState]::On
         }
         if ($case.sidebar) {
             $record.description=$item.HelpText
@@ -98,7 +102,7 @@ function Click-Point([int]$X,[int]$Y) {
 
 $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space=' ';backspace='{BACKSPACE}';
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
-        home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
+        pageup='{PGUP}';pagedown='{PGDN}';home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
         left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}'}
 foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
@@ -117,6 +121,9 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--daybreak-study'
         if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
     }
+    foreach ($study in 'almanac','dispatch','folio') {
+        if ($case.$study) {$launch.ArgumentList = "--$study-study"}
+    }
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
     if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
     if ($case.contours) {$launch.ArgumentList = '--study --guest'}
@@ -128,8 +135,15 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--recovery "' + $labels + '" ' + $case.width
         if ($case.height -eq 142) {$launch.ArgumentList += ' --large'}
     }
-    $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing -or $case.daybreak -or $case.inspector
-    $app=Start-Process @launch
+    $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing -or $case.daybreak -or $case.inspector -or
+             $case.almanac -or $case.dispatch -or $case.folio
+    $priorDirectory=$env:GLASS_FOLIO_DIR
+    try {
+        if ($case.folio) {$env:GLASS_FOLIO_DIR=Join-Path $folder 'files'}
+        $app=Start-Process @launch
+    } finally {
+        if ($case.folio) {$env:GLASS_FOLIO_DIR=$priorDirectory}
+    }
     $held = $false
     try {
         for ($i=0;$i -lt 80;$i++) {
