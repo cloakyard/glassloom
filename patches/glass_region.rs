@@ -291,9 +291,9 @@ struct Group {
     passes: Vec<Pass>,
 }
 
-// A frame can visit different batches in sequence. Retain geometry for
-// the two most recent batch sizes, never textures or drawable contents.
-// A size match only selects the inputs to check, not a reusable plan.
+// A frame can visit different batches in sequence. Retain two groups of
+// geometry, never textures or drawable contents. Choosing a slot only
+// selects the inputs to check. Both slots still require full validation.
 #[derive(Default)]
 pub struct PlanCache {
     current: Option<Box<Group>>,
@@ -307,7 +307,7 @@ impl PlanCache {
     pub fn prepare(
         &mut self,
         viewport: [u32; 2],
-        mut profiles: impl ExactSizeIterator<Item = (Lens, bool)>,
+        mut profiles: impl ExactSizeIterator<Item = (Lens, bool)> + Clone,
     ) -> &[Pass] {
         // Ordinary individual buttons and moving thumbs need no dependency
         // graph, heap allocation or eviction of the last group.
@@ -339,14 +339,31 @@ impl PlanCache {
         // The renderer hands the cache off for every batch. Exchange
         // pointers rather than moving two sets of vector headers. Keep
         // both allocations lazy for individual buttons and thumbs.
-        let swapped = self.current.as_ref().is_some_and(|g| g.inputs.len() != len);
+        let swapped = self.current.as_ref().is_some_and(|group| {
+            if group.inputs.len() != len {
+                return true;
+            }
+            // Preserve a different batch size. Otherwise two rows of the
+            // same size can alternate in the existing slots. A first lens
+            // that no longer overlaps the old one suggests a different row.
+            if self
+                .previous
+                .as_ref()
+                .is_some_and(|g| g.inputs.len() != len)
+            {
+                return false;
+            }
+            let [x, y, w, h] = group.inputs[0].0.bounds;
+            let [left, top, width, height] = profiles.clone().next().unwrap().0.bounds;
+            x + w <= left || y + h <= top || left + width <= x || top + height <= y
+        });
         if swapped {
             std::mem::swap(&mut self.current, &mut self.previous);
         }
         let group = self.current.get_or_insert_with(Box::<Group>::default);
         let mut refresh = group.viewport != viewport || group.inputs.len() != len;
 
-        // On a size switch, a moving first lens need not invalidate its
+        // On a slot switch, a moving first lens need not invalidate its
         // neighbors. Keep it in the normal dirty pass if the second lens
         // stayed fixed. Two early changes usually mean a moving layout.
         let mut first = None;
@@ -908,6 +925,46 @@ mod tests {
         check(5, 1920, 0., 5);
         check(8, 1920, 32., 5);
         check(3, 1918, 0., 6);
+    }
+
+    #[test]
+    fn equal_size_rows_preserve_both_slots_and_validate_the_selected_row() {
+        let mut cache = PlanCache::default();
+        let mut visit = |x, y, last, count, width, rebuilds| {
+            let viewport = [width, 1080];
+            let row = (0..count).map(|i| {
+                let left = if i == 0 { x } else { last + 240. * i as f32 };
+                (circle(left, y), true)
+            });
+            let expected = plan_tagged(viewport, row.clone()).collect::<Vec<_>>();
+            assert_eq!(cache.prepare(viewport, row.clone()), expected);
+            assert_eq!(cache.rebuilds, rebuilds);
+            let group = cache.current.as_ref().unwrap();
+            assert!(group.inputs.iter().copied().eq(row.clone()));
+            assert!(
+                group
+                    .resolved
+                    .iter()
+                    .copied()
+                    .eq(row.map(|p| resolve(viewport, p)))
+            );
+        };
+        visit(528., 324., 560., 2, 1920, 1);
+        visit(528., 420., 560., 2, 1920, 2);
+        // Touching edges select different slots. The returning first lens
+        // moves inside its transfer. Updating the other row's tail must
+        // still change the plan even when the first lens matches exactly.
+        visit(529., 324., 560., 2, 1920, 2);
+        visit(528., 420., 608., 2, 1920, 3);
+        visit(528., 324., 560., 2, 1920, 3);
+        visit(528., 420., 608., 2, 1918, 4);
+        // A third layout can miss both slots. A disjoint head must leave
+        // the other slot intact when it belongs to a different group size.
+        visit(128., 420., 560., 2, 1920, 5);
+        visit(528., 420., 608., 2, 1918, 5);
+        visit(528., 420., 608., 3, 1918, 6);
+        visit(128., 420., 560., 3, 1920, 7);
+        visit(528., 420., 608., 2, 1918, 7);
     }
 
     #[test]
