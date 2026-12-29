@@ -1,6 +1,9 @@
 //! A working preferences form. Pass --study and press C for the geometry comparisons.
+//! Use --trip, optionally with --de, --ar or --large, for a resizable editor.
 #[path = "forms/scene.rs"]
 mod scene;
+#[path = "forms/trip.rs"]
+mod trip;
 use glassloom::gpui::{
     App, Application, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds,
     WindowOptions, prelude::*, px, size,
@@ -32,6 +35,13 @@ impl Render for Example {
     }
 }
 
+impl Render for trip::Trip {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.width = f32::from(w.viewport_size().width).max(264.);
+        self.panel(w, cx)
+    }
+}
+
 fn main() {
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
@@ -39,6 +49,42 @@ fn main() {
     let app = Application::new();
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
+        if std::env::args().any(|arg| arg == "--trip") {
+            let opened = cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    window_min_size: Some(size(px(264.), px(330.))),
+                    ..Default::default()
+                },
+                |w, cx| {
+                    w.set_window_title("Trip");
+                    cx.new(|cx| {
+                        let rtl = std::env::args().any(|arg| arg == "--ar");
+                        let labels = if rtl {
+                            ["اسم المكان", "يظهر على الخريطة", "الوجهة", "الوصول"]
+                        } else if std::env::args().any(|arg| arg == "--de") {
+                            [
+                                "Name des Ortes",
+                                "Wird auf der Karte angezeigt",
+                                "Reiseziel",
+                                "Ankunft",
+                            ]
+                        } else {
+                            ["Place name", "Shown on the map", "Destination", "Arrival"]
+                        };
+                        let mut trip = trip::Trip::new(labels.map(str::to_owned), rtl, true, w, cx);
+                        trip.large = std::env::args().any(|arg| arg == "--large");
+                        trip
+                    })
+                },
+            );
+            #[cfg(gpui_accesskit)]
+            opened.detach_and_log_err(cx);
+            #[cfg(not(gpui_accesskit))]
+            opened.unwrap();
+            cx.activate(true);
+            return;
+        }
         let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
