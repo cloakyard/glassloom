@@ -1,0 +1,460 @@
+{
+  "version": "glassloom-637edd3e098190bf",
+  "checksumListSha256": "66f815ca685710b6d9dffa83a9330c5998638756ca5f11cc1f2e2d115f37a29d",
+  "engine": "webkit",
+  "phase": "validation",
+  "macOS": "27.3.1",
+  "build": "26C91",
+  "processor": "Apple M2 Max",
+  "observed": [
+    {
+      "stage": "order",
+      "backend": "WebGPU",
+      "devices": 1,
+      "contexts": 0,
+      "bad": [],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "apple",
+        "isFallbackAdapter": false
+      }
+    },
+    {
+      "stage": "order",
+      "backend": "WebGL 2",
+      "devices": 0,
+      "contexts": 1,
+      "bad": [],
+      "renderer": "Apple GPU"
+    },
+    {
+      "stage": "opaque",
+      "backend": "Solid",
+      "devices": 0,
+      "contexts": 0,
+      "bad": []
+    },
+    {
+      "stage": "loss",
+      "backend": "WebGPU",
+      "devices": 2,
+      "contexts": 0,
+      "bad": [],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "apple",
+        "isFallbackAdapter": false
+      }
+    },
+    {
+      "stage": "loss",
+      "backend": "WebGL 2",
+      "devices": 0,
+      "contexts": 1,
+      "bad": [],
+      "renderer": "Apple GPU"
+    },
+    {
+      "stage": "budget",
+      "backend": "WebGPU",
+      "devices": 1,
+      "contexts": 0,
+      "bad": [],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "apple",
+        "isFallbackAdapter": false
+      }
+    },
+    {
+      "stage": "budget",
+      "backend": "WebGL 2",
+      "devices": 0,
+      "contexts": 1,
+      "bad": [],
+      "renderer": "Apple GPU"
+    },
+    {
+      "stage": "recovery",
+      "backend": "WebGPU",
+      "devices": 102,
+      "contexts": 0,
+      "bad": [],
+      "adapter": {
+        "vendor": "apple",
+        "architecture": "apple",
+        "isFallbackAdapter": false
+      }
+    },
+    {
+      "stage": "recovery",
+      "backend": "WebGL 2",
+      "devices": 0,
+      "contexts": 7,
+      "bad": [],
+      "renderer": "Apple GPU"
+    }
+  ],
+  "engineVersion": "27.2",
+  "orderTests": {
+    "WebGPU": {
+      "devicePixelRatio": 2,
+      "cases": [
+        {
+          "ratio": "auto",
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        },
+        {
+          "ratio": 1,
+          "width": 168,
+          "height": 96,
+          "changed": 2376
+        },
+        {
+          "ratio": 1.25,
+          "width": 210,
+          "height": 120,
+          "changed": 3770
+        },
+        {
+          "ratio": 1.5,
+          "width": 252,
+          "height": 144,
+          "changed": 5528
+        },
+        {
+          "ratio": 2,
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        },
+        {
+          "ratio": "auto",
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        }
+      ]
+    },
+    "WebGL 2": {
+      "devicePixelRatio": 2,
+      "cases": [
+        {
+          "ratio": "auto",
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        },
+        {
+          "ratio": 1,
+          "width": 168,
+          "height": 96,
+          "changed": 2376
+        },
+        {
+          "ratio": 1.25,
+          "width": 210,
+          "height": 120,
+          "changed": 3770
+        },
+        {
+          "ratio": 1.5,
+          "width": 252,
+          "height": 144,
+          "changed": 5528
+        },
+        {
+          "ratio": 2,
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        },
+        {
+          "ratio": "auto",
+          "width": 336,
+          "height": 192,
+          "changed": 9509
+        }
+      ]
+    }
+  },
+  "opaque": "51%",
+  "startup": {
+    "devices": 2,
+    "stalePipelineIgnored": true,
+    "opaqueVolume": "51%"
+  },
+  "webglLoss": {
+    "automaticRestores": 1,
+    "manualRestores": 2,
+    "volume": "53%"
+  },
+  "scale": {
+    "WebGPU": {
+      "peakPixels": 16384,
+      "restoredScale": 2
+    },
+    "WebGL 2": {
+      "peakPixels": 16384,
+      "restoredScale": 2
+    }
+  },
+  "recovery": {
+    "WebGPU": {
+      "frames": 150,
+      "errors": [],
+      "resumes": 100,
+      "tabRestores": 100,
+      "pageRestores": 100,
+      "rotations": 100,
+      "growth": {
+        "paints": 1,
+        "uploads": 1,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "baseline": {
+        "paints": 8,
+        "uploads": 8,
+        "filters": 21
+      },
+      "reused": {
+        "paints": 0,
+        "uploads": 0,
+        "filters": 0
+      },
+      "drag": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8,
+          "filters": 32
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "filters": 4
+        }
+      },
+      "deeper": {
+        "baseline": {
+          "paints": 1,
+          "uploads": 1,
+          "filters": 4
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "filters": 1
+        }
+      },
+      "overlap": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8,
+          "draws": 61
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "draws": 8
+        }
+      },
+      "artwork": {
+        "baseline": {
+          "uploads": 24,
+          "paints": 8,
+          "draws": 64,
+          "filters": 32
+        },
+        "reused": {
+          "uploads": 0,
+          "paints": 0,
+          "draws": 16,
+          "filters": 0
+        }
+      },
+      "edges": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0
+        }
+      },
+      "sharedUploads": {
+        "live": 2,
+        "keyed": 2
+      },
+      "stream": {
+        "independent": {
+          "paints": 8,
+          "uploads": 24,
+          "definitions": 4
+        },
+        "shared": {
+          "paints": 0,
+          "uploads": 16,
+          "definitions": 2
+        }
+      },
+      "bare": {
+        "textures": 0,
+        "levels": []
+      },
+      "resize": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 24,
+          "writes": 0
+        },
+        "reused": {
+          "paints": 8,
+          "uploads": 8,
+          "writes": 0
+        }
+      },
+      "shaderRequests": 1
+    },
+    "WebGL 2": {
+      "frames": 150,
+      "errors": [],
+      "resumes": 100,
+      "tabRestores": 100,
+      "pageRestores": 100,
+      "rotations": 100,
+      "growth": {
+        "paints": 1,
+        "uploads": 1,
+        "levels": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "baseline": {
+        "paints": 8,
+        "uploads": 8,
+        "filters": 6
+      },
+      "reused": {
+        "paints": 0,
+        "uploads": 0,
+        "filters": 0
+      },
+      "drag": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8,
+          "filters": 8
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "filters": 0
+        }
+      },
+      "deeper": {
+        "baseline": {
+          "paints": 1,
+          "uploads": 1,
+          "filters": 1
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "filters": 1
+        }
+      },
+      "overlap": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8,
+          "draws": 16,
+          "presentations": 8,
+          "tileDraws": 24
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0,
+          "draws": 8,
+          "presentations": 8
+        }
+      },
+      "artwork": {
+        "baseline": {
+          "uploads": 24,
+          "paints": 8,
+          "draws": 32,
+          "filters": 8,
+          "presentations": 8,
+          "tileDraws": 16
+        },
+        "reused": {
+          "uploads": 0,
+          "paints": 0,
+          "draws": 16,
+          "filters": 0,
+          "presentations": 8
+        }
+      },
+      "edges": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 8
+        },
+        "reused": {
+          "paints": 0,
+          "uploads": 0
+        }
+      },
+      "sharedUploads": {
+        "live": 2,
+        "keyed": 2
+      },
+      "stream": {
+        "independent": {
+          "paints": 8,
+          "uploads": 24,
+          "definitions": 2
+        },
+        "shared": {
+          "paints": 0,
+          "uploads": 16,
+          "definitions": 2
+        }
+      },
+      "bare": {
+        "textures": 1,
+        "levels": [
+          1
+        ]
+      },
+      "resize": {
+        "baseline": {
+          "paints": 8,
+          "uploads": 24,
+          "writes": 0
+        },
+        "reused": {
+          "paints": 8,
+          "uploads": 8,
+          "writes": 0
+        }
+      },
+      "restoredPixels": 0,
+      "fullRestorePixels": 493608,
+      "shaderRequests": 1
+    }
+  }
+}

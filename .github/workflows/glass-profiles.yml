@@ -170,6 +170,14 @@ on:
       - 'site/scripts/test-calendar-work.mjs'
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
+      - 'site/scripts/test-table-reflow.mjs'
+      - 'evidence/verification/table-reflow/package/**'
+      - 'evidence/interaction/table/columns.json'
+      - 'evidence/interaction/table/groups.json'
+      - 'scripts/verify-desktop-reader.py'
+      - 'reference/interaction/StackReader.rs'
+      - 'evidence/verification/stack-reader/mac/**'
+      - 'evidence/verification/moving-optics/clear-groups/**'
       - 'site/scripts/test-swipe-motion.mjs'
       - 'site/scripts/test-swipe-appearance.mjs'
       - 'site/scripts/test-grid-parity.mjs'
@@ -763,6 +771,9 @@ jobs:
             evidence/verification/lazy-grid/swiftui
             evidence/verification/lazy-grid/mobile
             evidence/verification/stack-reader/swiftui
+            evidence/verification/stack-reader/mac
+            evidence/verification/moving-optics/clear-groups
+            evidence/interaction/table
             evidence/verification/canvas/swiftui
             evidence/verification/group-box/swiftui
             evidence/verification/safe-area/swiftui
@@ -794,6 +805,7 @@ jobs:
             evidence/verification/badge
             evidence/verification/toolbar-spacer
             evidence/verification/toolbar-overflow/package
+            evidence/verification/table-reflow/package
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
             reference/interaction
@@ -835,6 +847,7 @@ jobs:
       - name: Compare moving SwiftUI, Metal and WGSL toolbar frames in the offline viewer
         run: |
           /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
+          /usr/bin/python3 scripts/verify-desktop-reader.py
           node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
       - name: Compare saved Windows and Ubuntu grids with SwiftUI
         run: |
@@ -1024,6 +1037,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware/bars
           node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/table-reflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1053,6 +1067,7 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
+          node site/scripts/test-table-reflow.mjs "${modules[0]}" > "$RUNNER_TEMP/table-reflow.json"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
           node site/scripts/test-swipe-appearance.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-appearance.jsonl"
           node site/scripts/test-grid-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/grid-parity.json"
