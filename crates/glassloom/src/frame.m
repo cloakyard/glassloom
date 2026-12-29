@@ -1,6 +1,15 @@
 #import <AppKit/AppKit.h>
 #import <QuartzCore/CAMetalLayer.h>
 
+// GPUI currently creates a normal NSWindow for WindowKind::Floating.
+// Only opt-in utility scenes should float and hide when the app resigns.
+void gpg_utility_window(void *host) {
+    if (![NSThread isMainThread]) return;
+    NSView *view = (__bridge NSView *)host;
+    view.window.level = NSFloatingWindowLevel;
+    view.window.hidesOnDeactivate = YES;
+}
+
 // Resolve the semantic color when AppKit draws the window. This lets the
 // host follow appearance and desktop tint changes without baking a sampled
 // wallpaper color into an opaque GPUI quad.

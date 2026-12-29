@@ -203,7 +203,22 @@ impl<V: Render + 'static> GlassWindow<V> {
                 kind: WindowKind::Floating,
                 ..options(cx)
             },
-            view,
+            move |w, cx| {
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                {
+                    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+                    unsafe extern "C" {
+                        fn gpg_utility_window(host: *mut std::ffi::c_void);
+                    }
+                    if let Ok(handle) = HasWindowHandle::window_handle(w)
+                        && let RawWindowHandle::AppKit(view) = handle.as_raw()
+                    {
+                        // The borrowed NSView remains valid throughout this main-thread call.
+                        unsafe { gpg_utility_window(view.ns_view.as_ptr()) };
+                    }
+                }
+                view(w, cx)
+            },
         )
     }
 
