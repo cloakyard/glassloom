@@ -10,6 +10,7 @@ on:
       - 'src/bars_study.rs'
       - 'scripts/record-notebook-windows.py'
       - 'scripts/verify-notebook.py'
+      - 'scripts/studio_capture.py'
       - 'ports/notebook.steps'
       - 'crates/glassloom/examples/notebook*'
       - 'crates/glassloom/examples/notebook/**'
@@ -17,7 +18,7 @@ on:
       - 'crates/glassloom/src/menu.rs'
       - 'crates/glassloom/src/menu/**'
       - 'crates/glassloom/src/field.rs'
-      - 'crates/glassloom/src/editor/commands.rs'
+      - 'crates/glassloom/src/editor/**'
       - 'crates/glassloom/src/commands.rs'
       - 'crates/glassloom/src/focus.rs'
 permissions:

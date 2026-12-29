@@ -67,6 +67,7 @@ on:
       - 'scripts/verify-daybreak.py'
       - 'scripts/verify-grouped-form.py'
       - 'scripts/studio_capture.py'
+      - 'scripts/test_studio_capture.py'
       - 'scripts/studio_editor.py'
       - 'scripts/verify-dispatch.py'
       - 'scripts/verify-lightbox.py'
@@ -269,6 +270,7 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check/bin/pip" install pillow numpy
+          "$RUNNER_TEMP/check/bin/python" -m unittest discover -s scripts -p 'test_studio_capture.py'
           "$RUNNER_TEMP/check/bin/python" scripts/verify-studio.py --desktop target/studio
           "$RUNNER_TEMP/check/bin/python" scripts/verify-folio.py --desktop target/folio
           "$RUNNER_TEMP/check/bin/python" scripts/verify-grouped-form.py --desktop target/preferences
