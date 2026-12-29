@@ -125,6 +125,10 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
+Three builds with the [launcher fixes](../../verification/document-launch/README.md) produced the same 493,008-byte preview ZIP. SHA-256 was `1c42e69cf7fb6581178e052d2587c9c8a3db1cbd80758e23bcb643b0547b5cf1`. All 86 manifest checks passed. The default entry added 3,166 raw JavaScript bytes and the ZIP grew by 899 bytes. The standalone consumer, React examples, 12 document launch and editing profiles and 96 file downloads passed against the extracted archive.
+
+#### Previous transfer build
+
 Three builds with the [file transfer fixes](../../verification/file-transfers/README.md) produced identical 492,109-byte preview ZIPs. SHA-256 was `2fcbbf9a219e46241e9707f1be76d39741bd98978a794c243a2e483bd26a9b2c`. All 86 manifest checks passed. The default entry grew by 3,151 raw JavaScript bytes and the ZIP by 1,106 bytes. The number of eager modules and the illustrated form's imports stayed the same.
 
 The [standalone consumer](../../web/consumer.json) produced identical reports from source and from the extracted ZIP in Chromium, Firefox and WebKit. The [React consumer](../../../site/scripts/test-react-consumer.mjs) passed with software WebGPU and WebGL 2 in Chromium and solid rendering in all three browsers.
