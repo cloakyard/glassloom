@@ -151,6 +151,12 @@ All contact times use the first pointer down as zero. Add `trace.touchStartMs` t
 
 Each record includes tag, inferred role, full `rect`, estimated `clipRect`, opacity, visibility, pointer events, stacking index and control states such as focus, selection, checked, pressed, expanded, disabled and read-only. Bounds and input coordinates use viewport CSS pixels. For a PNG multiply coordinates by the capture scale. The clipping estimate handles rectangular overflow. The real point test uses `document.elementsFromPoint`, so rounded corners, overlaps and transforms can affect the result. A descendant can receive the hit on behalf of a button. Native inputs with opacity zero can legitimately own the touch.
 
+A `display: contents` wrapper stays in the tree for DOM ownership. It has no box of its own, so its children keep the surrounding clip, opacity and glass group. Check the child control's `visible` state when deciding where to tap.
+
+### Inspect a popover
+
+After opening a menu, check the item with `verify --edges`. In browsers supporting `:popover-open`, the open popover starts a fresh viewport clip, opacity calculation and glass group. Its own overflow can still clip a menu item. The page stays interactive and an explicit `inert` wrapper still blocks the menu.
+
 ### Inspect a native modal
 
 With `dialog:modal` support, opening a dialog with `showModal()` marks background nodes `inert`, clears their suggested actions and returns `reason: "inert"` for visible blocked targets. Inspect again after closing to see which controls can receive input. A dialog opened with `show()` or the `open` attribute keeps its ordinary layout and does not block the page. Setting `aria-modal` alone does not promote a control.

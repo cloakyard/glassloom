@@ -269,6 +269,43 @@ test("a native modal escapes the wrapper but keeps its own clipping, inertness a
   assert(ordinary.nodes.get("sheet").clipped);
 });
 
+test("an open popover escapes clipping and glass but keeps its DOM parent and inert rules",async t=>{
+  const page = await fixture(t,`
+    <style>
+      main {width:390px;height:520px}
+      section {overflow:hidden;width:40px;height:24px;opacity:0}
+      [popover] {width:200px;height:124px;opacity:.75;overflow:hidden;padding:0;border:0}
+      button {width:80px;height:44px}
+    </style>
+    <main data-gl-inspect="page" data-gl-live>
+      <button id="play" popovertarget="tray">Open</button>
+      <section data-gl-inspect="wrapper">
+        <div popover="manual" id="tray" data-gl-inspect="tray" data-gl-live>
+          <button id="edit" data-gl-live>Apply</button>
+          <button id="swap" style="position:absolute;top:140px">Outside</button>
+        </div>
+      </section>
+    </main>`);
+  await page.click("#play");
+  const {nodes,composition} = await modalReport(page,{play:"hit",edit:"hit",swap:"clipped"});
+  const tray = nodes.get("tray");
+  assert.equal(tray.parent,"wrapper");
+  assert.equal(tray.opacity,.75);
+  assert.deepEqual(tray.clipRect,tray.rect);
+  assert.deepEqual(composition.surfaces,["page","tray","edit"]);
+  assert.deepEqual(composition.nested,[{outer:"tray",inner:"edit"}]);
+  const paths = await checkState(page,{edit:{visible:true,clipped:false},swap:{visible:false,clipped:true}});
+  assert(paths.passed);
+  assert.deepEqual(paths.observed.nodes.find(n=>n.id==="edit"),nodes.get("edit"));
+  // The page stays interactive. Unlike showModal(), a popover still
+  // inherits explicit inertness from its DOM wrapper.
+  await page.locator("section").evaluate(el=>el.inert=true);
+  await modalReport(page,{play:"hit",edit:"inert"});
+  await page.click("#play");
+  const closed = await modalReport(page,{play:"hit",edit:"hidden"});
+  assert.deepEqual(closed.composition.surfaces,["page"]);
+});
+
 test("stacked modals follow browser order through focus loss and close",async t=>{
   const page = await fixture(t,`
     <style>button {width:80px;height:44px} dialog {opacity:.5}</style>
@@ -354,6 +391,32 @@ test("transparent interception matches actual pointer dispatch, then passes thro
   assert.equal((await diagnoseHit(page,"sheet")).reason,"pointer-events-none");
   await page.mouse.click(fixed.point.x,fixed.point.y);
   assert.deepEqual(await page.evaluate(()=>window.received),["sheet","checkout.submit"]);
+});
+
+test("a display:contents wrapper preserves its parent's clip, opacity and glass group",async t=>{
+  const page = await fixture(t,`
+    <style>
+      main {width:100px;height:120px;overflow:hidden;opacity:.6}
+      section {display:contents;overflow:hidden;opacity:0}
+      button {width:80px;height:44px;display:block}
+    </style>
+    <main data-gl-inspect="page" data-gl-live>
+      <section data-gl-inspect="wrapper" data-gl-live>
+        <button id="edit" data-gl-live>Apply</button>
+        <button id="swap" style="margin-left:120px">Outside</button>
+      </section>
+    </main>`);
+  const {tree,hits} = await verifyTargets(page,["edit","swap"]);
+  assert.deepEqual(hits.map(h=>h.reason),["hit","clipped"]);
+  const edit = tree.nodes.find(n=>n.id==="edit");
+  assert.equal(edit.parent,"wrapper");
+  assert.equal(edit.opacity,.6);
+  assert.deepEqual(edit.clipRect,edit.rect);
+  assert.deepEqual(tree.composition.surfaces,["page","edit"]);
+  assert.deepEqual(tree.composition.nested,[{outer:"page",inner:"edit"}]);
+  assert((await checkState(page,{wrapper:{hidden:true},edit:{visible:true},swap:{visible:false,clipped:true}})).passed);
+  await page.locator("section").evaluate(el=>el.style.display="block");
+  assert((await checkState(page,{edit:{visible:false}})).passed);
 });
 
 test("point diagnosis respects ancestor clipping, viewport bounds and the original control center",async t=>{

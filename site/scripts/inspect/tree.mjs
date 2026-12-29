@@ -146,27 +146,32 @@ function snapshot({mode,id,point,targets,edges}) {
   const modal = "dialog:modal";
   const dialogs = globalThis.CSS?.supports?.("selector(dialog:modal)")
     ? document.querySelectorAll(modal) : [];
+  const canInspectPopovers = globalThis.CSS?.supports?.("selector(:popover-open)");
   const active = dialogs.length>1
     ? document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest(modal) ??
       document.activeElement?.closest(modal)
     : dialogs[0];
   const parents = new Map();
   function describe(el) {
-    // Keep the DOM parent ID but begin a new clip, opacity and glass
-    // context at every promoted dialog, including a covered one.
-    const promoted = dialogs.length && el.localName==="dialog" && el.matches(modal);
+    // Top-layer boxes start a fresh clip, opacity and glass context.
+    // Keep their DOM parent ID. Only a modal can escape an inert parent.
+    const promoted = (dialogs.length && el.localName==="dialog" && el.matches(modal)) ||
+      (canInspectPopovers && el.hasAttribute("popover") && el.matches(":popover-open"));
     const ancestor = promoted ? undefined : parents.get(el.parentElement);
     const style = getComputedStyle(el);
     const {x,y,width,height} = el.getBoundingClientRect();
     const rect = {x,y,width,height};
-    const opacity = Number(style.opacity)*(ancestor?.opacity ?? 1);
+    // A display:contents wrapper owns no box to fade or clip. Descendants
+    // still inherit the nearest painted ancestor's opacity and overflow.
+    const boxless = !width && !height && style.display==="contents";
+    const opacity = (boxless ? 1 : Number(style.opacity))*(ancestor?.opacity ?? 1);
     const clip = ancestor?.clip ?? screen;
     const clipRect = intersect(rect,clip);
     const clipped = clipRect.width<width || clipRect.height<height;
     // Estimate rectangular overflow in CSS pixels. The browser's hit test
     // remains authoritative for shapes and positioned descendants.
     let next = clip;
-    if (style.overflowX!=="visible" || style.overflowY!=="visible") {
+    if (!boxless && (style.overflowX!=="visible" || style.overflowY!=="visible")) {
       const sx = el.offsetWidth ? width/el.offsetWidth : 1, sy = el.offsetHeight ? height/el.offsetHeight : 1;
       const area = {x:x+el.clientLeft*sx,y:y+el.clientTop*sy,width:el.clientWidth*sx,height:el.clientHeight*sy};
       next = intersect(clip,area,style.overflowX!=="visible",style.overflowY!=="visible");
