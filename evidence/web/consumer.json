@@ -1,6 +1,6 @@
 {
-  "version": "glassloom-4d8e94c89bc4dd3d",
-  "sha256": "1fe5e7301912163842bd1da1024c35feeaa4be0de627e62921f6d32fe00d570e",
+  "version": "glassloom-cd2cf9068a881c56",
+  "sha256": "681042c13e0912343d69ccbf4138ef0f9f44834d0c88959801aaac895b26acac",
   "reproducible": true,
   "browsers": {
     "chromium": {
@@ -773,9 +773,9 @@
           false
         ],
         "moduleBytes": {
-          "full": 66801,
+          "full": 67805,
           "standalone": 43219,
-          "controls": 53848
+          "controls": 54804
         }
       },
       "standaloneWebgl": {
@@ -787,9 +787,9 @@
           false
         ],
         "moduleBytes": {
-          "full": 98366,
+          "full": 99577,
           "standalone": 65491,
-          "controls": 79961
+          "controls": 81172
         }
       },
       "backdropReuse": {
