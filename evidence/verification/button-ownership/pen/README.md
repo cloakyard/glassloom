@@ -20,17 +20,31 @@ The [button replay](../../../../site/scripts/test-button-ownership.mjs) ran stan
 
 The [tablet replay](../../../../site/scripts/test-search-shadow.mjs) also interrupted Search before opening and Close while editing `Lake`. All 48 synthetic interruptions preserved focus, draft, stage and callbacks. The next keyboard or touch action succeeded across three engines and four DOM configurations at 820 × 1180 with standard LTR and reduced-motion RTL layouts.
 
+## Package and motion checks
+
+The extracted preview `Glassloom-Web-dev-6e4347b3f4f0.zip` contained `glassloom-0739c9e97c467abf`. Both the pen results and the [regular button results](../after.json) matched the source replay byte for byte. The package passed all 180 search handoffs and 360 menu interruptions, plus four trusted touch configurations. The synthetic touch clock checks matched the earlier module `glassloom-46e54e5d8846beee` exactly in every engine, with 37 control and 98 tab records each.
+
+We also replayed [archived iOS and iPadOS 27.3 (24C64) simulator input](../../../interaction/apple-27/buttons/README.md) against the same module. The SwiftUI reference uses XCTest in both appearances on iPhone 17 and iPad A16. The headless replays measure face width at recorded timestamps. [Press, drag and lift](shape-primary.log), [hold durations](shape-dwell.log) and [rapid taps](shape-retaps.log) passed the existing error budgets in all three engines. Rapid taps still showed a difference. The Web button missed growth above 1 pt on one double tap in each engine, leaving 35 of 36 sequences in agreement. The 95th percentile width error across second and third presses reached 12.4 pt.
+
 ## Replay
 
 From the repository root with the site dependencies and Playwright browsers installed, use `PACKAGE` for the extracted `glassloom-web` directory. Byte comparisons depend on matching browser versions.
 
 ```sh
 mkdir -p target/pen-button
-git archive df62a9085 ports/web shaders | tar -x -C target/pen-button
+git archive df62a9085 ports/web shaders LICENSE crates/glassloom/src/calibration.rs | tar -x -C target/pen-button
 node site/scripts/test-button-ownership.mjs target/pen-button/ports/web --packets --baseline > target/pen-button/before.json
 node site/scripts/test-button-ownership.mjs "$PACKAGE"/glassloom-* --packets > target/pen-button/after.json
 cmp target/pen-button/before.json evidence/verification/button-ownership/pen/before.json
 cmp target/pen-button/after.json evidence/verification/button-ownership/pen/after.json
 node site/scripts/test-button-ownership.mjs "$PACKAGE"/glassloom-*
 node site/scripts/test-search-shadow.mjs "$PACKAGE"
+node site/scripts/test-search-handoff.mjs "$PACKAGE"
+node site/scripts/test-menu-interruptions.mjs "$PACKAGE"
+node target/pen-button/ports/web/build.mjs target/pen-button/earlier
+node site/scripts/compare-contact-motion.mjs target/pen-button/earlier "$PACKAGE"
+node site/scripts/compare-contact-motion.mjs --tabs target/pen-button/earlier "$PACKAGE"
+node site/scripts/replay-button-input.mjs
+node site/scripts/replay-button-input.mjs --dwell
+node site/scripts/replay-button-input.mjs --retaps
 ```

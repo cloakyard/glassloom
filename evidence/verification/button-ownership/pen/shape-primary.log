@@ -1,0 +1,7 @@
+glassloom-0739c9e97c467abf
+chromium 161.0.8219.4 press n=2210 MAE=1.110 p95=4.871  held n=94 MAE=0.826 p95=2.000  dragged n=94 MAE=0.710 p95=1.667  release n=2200 MAE=1.279 p95=4.003
+chromium press phone n=1086 MAE=1.022 p95=4.105 tablet n=1124 MAE=1.196 p95=5.532
+firefox 162.0.1 press n=2210 MAE=1.110 p95=4.866  held n=94 MAE=0.828 p95=2.000  dragged n=94 MAE=0.710 p95=1.667  release n=2200 MAE=1.280 p95=4.000
+firefox press phone n=1086 MAE=1.022 p95=4.116 tablet n=1124 MAE=1.196 p95=5.533
+webkit 27.2 press n=2210 MAE=1.110 p95=4.871  held n=94 MAE=0.826 p95=2.000  dragged n=94 MAE=0.710 p95=1.667  release n=2200 MAE=1.279 p95=4.003
+webkit press phone n=1086 MAE=1.022 p95=4.105 tablet n=1124 MAE=1.196 p95=5.532
