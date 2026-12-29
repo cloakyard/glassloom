@@ -1,0 +1,353 @@
+{
+  "module": "glassloom-c5c70e730525be9a",
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": false,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": true,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": false,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": true,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": false,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": true,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": false,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": true,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "host": "package",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "panelAfterToggle": false,
+      "imports": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "host": "Lightbox",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "enabled": [
+        false,
+        true,
+        false
+      ],
+      "commandHeight": 44,
+      "highlighted": "Scan Document",
+      "menuLeftOpen": false,
+      "buttons": [
+        "Next device",
+        "Done"
+      ],
+      "panelHeights": [
+        44,
+        44
+      ],
+      "panelLeftOpen": false,
+      "edits": "xx",
+      "departures": 2,
+      "imports": 1
+    }
+  ]
+}
