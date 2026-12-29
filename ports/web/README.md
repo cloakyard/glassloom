@@ -749,6 +749,26 @@ Use `horizontal`, `vertical` or the default `both`. Give the candidates intrinsi
 
 Register each candidate’s glass layers with the shared surface. Pass `onChange: surface.invalidate` to the fit controller. Only the active alternative contributes to the shader. The [comparison](../../evidence/web/adaptive.json) checks eight sizes, 28 accepted clicks and a single physical pixel for the rule in both appearances at 1× and 2×. To repeat the pixel check, run the Web suite. The [grader](../../scripts/verify-adaptive.py) reads the SwiftUI images and hit log directly.
 
+## Group form fields and commands
+
+Use a native fieldset with a legend to give related fields one shared title. A fieldset without a visible legend can use `aria-label`. Put `disabled` on the fieldset to disable all editors in the body.
+
+```html
+<fieldset class="gl-box">
+  <legend class="gl-box-title">Destination</legend>
+  <div class="gl-box-body gl-form">
+    <label class="gl-field"><span>City</span><input name="city"></label>
+  </div>
+</fieldset>
+<div class="gl-control-group" data-gl-inline role="group" aria-label="Actions">
+  <button type="button">Save</button>
+  <button type="button" disabled>Edit</button>
+  <button type="button">Send</button>
+</div>
+```
+
+Use `data-gl-inline` for text commands outside the toolbar. Each button fits its label and the group wraps in narrow spaces. On devices with a coarse pointer the buttons have a minimum target size of 44 × 44 CSS pixels. See the [SwiftUI comparison](../../evidence/verification/group-box/README.md).
+
 ## Group commands in a toolbar
 
 Try [Adaptive toolbar](../../site/src/pages/showcase/toolbar.astro) at `/showcase/toolbar/`. Use a named group of native buttons for each unit that should move together. The same `.gl-control-group` styles work outside a toolbar.
@@ -1507,7 +1527,11 @@ const pull = mountRefreshable(viewport, {
 });
 ```
 
-The second argument is vertical displacement in local CSS pixels. Resistance grows with travel and depends on the viewport height at pickup. Crossing `threshold` (96 local pixels by default in this mode) invokes the action once. Retreating after that point leaves the request running. The callback receives `(0, 0)` on cancellation or lift. Use `images.cancel()` to stop an active request. Keep `response: "release"` for interactions where retreating before lift should prevent a refresh.
+The second argument is the row displacement in local CSS pixels. After pickup, the first 60 px track the finger. Further travel meets increasing resistance based on the height of the pane. The action starts once the pull reaches its threshold. Retreating after that point leaves the request running. Use `images.cancel()` to stop an active request. Keep the default `response: "release"` if retreating before lift should prevent a refresh.
+
+- **Pickup** defaults to 10 px for pointers and compact layouts. Touch on a viewport with both dimensions at least 700 px uses the early moves to estimate pickup, with 15 px as the fallback. Set `pickup` in local pixels for a fixed allowance.
+- **Activation** normally takes another 86.5 px beyond pickup. Set `threshold` for an explicit total distance from first contact. Pickup is capped at half an explicit threshold.
+- **Release** calls `progress(0, travel)` while the [spring returns to rest](../../evidence/verification/refresh-handoff/return/README.md). Use the second argument to position the rows even when the first is zero. Grabbing the rows again keeps their current position and starts a fresh pull. Cancellation, reduced motion and `animateReturn: false` reset the offset immediately with `progress(0, 0)`.
 
 ## Draw paths and test their contents
 
@@ -1535,6 +1559,30 @@ layer.stroke(path, "#1fcc80", 10, {
 Interactive fills and strokes need an `id`. Hit tests follow reverse paint order and preserve the original [clip, stroke style and transform](../../evidence/verification/shape-parity/README.md). Set `rule: "evenodd"` on a fill for alternating holes. Provide accessible HTML actions for interactive regions.
 
 Call `redraw()` when content changes and `destroy()` when removing the canvas. The default draws at device scale up to 3×. For fine strokes, `minRasterScale: 2` or `4` allocates a separate raster before downsampling. The [SwiftUI comparison](../../evidence/web/paths.json) uses 4× internally for a 560 × 360 CSS pixel drawing, about 12.3 MiB of extra RGBA storage.
+
+### Reuse artwork in a Canvas
+
+When several marks appear together, draw the source once and apply opacity and blending to the complete symbol. The [SwiftUI Canvas comparison](../../evidence/verification/canvas/README.md) shows how compositing the individual shapes changes their overlap.
+
+```js
+const emblem = {
+  width: 56, height: 44, version: 0,
+  paint(ctx) {
+    ctx.fillStyle = "#4080ff";
+    ctx.fillRect(0, 0, 44, 32);
+    ctx.fillStyle = "#ff8040";
+    ctx.fillRect(18, 12, 38, 32);
+  },
+};
+const scene = mountCanvas(canvas, {width: 200, height: 144, draw(layer) {
+  layer.symbol(emblem, 12, 18, {id: "first"});
+  layer.symbol(emblem, 52, 36, {id: "second", opacity: 0.75, blendMode: "multiply"});
+}});
+```
+
+The position is the upper-left corner in local drawing units. A symbol receives an isolated 2D context in those units. Reuse the same object for subsequent frames. Changing its size, its `paint` function or its `version` rebuilds the cached image on the next draw. When the callback reads a changed palette, increment `emblem.version` and call `scene.redraw()`. The browser also rebuilds the cache after a raster resize.
+
+An `id` makes the symbol's rectangular bounds interactive. Set `emblem.hitPath` to a local `Path2D` to restrict the active area. Zero opacity disables the stamp and its region. Supply accessible HTML buttons for the same actions and an accessible name for the drawing.
 
 ## Draw a surface
 
