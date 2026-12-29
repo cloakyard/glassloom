@@ -2966,6 +2966,8 @@ fn palette(reader: &GlassScrollReader, details: impl IntoElement,
 
 Here the first item starts at 56 pt. A centered jump targets 206 pt, halfway through the remaining 300 pt. Rows pass under the controls while scrolling. The bar receives clicks and lets wheel events reach the viewport. These insets also work with `content` for variable-sized children.
 
+For a horizontal `GlassScrollView`, set `.layout_direction(GlassLayoutDirection::RightToLeft)` to put the start bar on the right and the end bar on the left. The first item starts on the right. After scrolling, changing bar widths preserves the offset from the physical left unless you request a jump to a named item. With `.items(...)`, Glassloom mirrors the item order for you. When passing a custom row to `.content(...)`, arrange that row with `.flex_row_reverse()` too.
+
 `GlassScrollEdgeStyle::Soft` fades toward the outer edge. `Hard` uses the window’s shared glass calibration without refraction. `Hidden` keeps the controls and insets while removing the edge background. On Mac, Reduce Transparency suppresses the automatic edge effect and glass controls supply their own solid faces. Use `.opaque(true)` on a visible edge for an explicit solid background. Pass the same strength to the bar and its glass controls to tune them together.
 
 Keep a `GlassInspector` in the window’s view state. Configure it once with `.column_width(px(164.), px(200.), px(280.))` for the minimum, initial and maximum widths. Call `inspector.view("details", main, || panel)` on each render. The closure runs only while the panel is open. Use `GlassGeometryReader` for content that depends on the remaining width.
