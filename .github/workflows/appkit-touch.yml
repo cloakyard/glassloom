@@ -33,6 +33,11 @@ on:
       - 'reference/interaction/TextAX.swift'
       - 'reference/interaction/TabPeerCheck.m'
       - 'scripts/check-tab-access'
+      - 'scripts/verify-share-mac.py'
+      - 'crates/glassloom/tests/share-items.json'
+      - 'reference/interaction/ShareBridge.m'
+      - 'evidence/verification/share-mac/**'
+      - 'patches/*mac-accessibility*'
       - 'reference/interaction/TextInput.m'
       - 'reference/interaction/TextCandidates.m'
       - 'scripts/candidate_panels.py'
@@ -67,12 +72,15 @@ jobs:
             patches
             ports/windows/renderer
             reference/interaction
+            evidence/verification/share-mac
             scripts
             shaders
             .github/actions/rust-toolchain
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
+      - name: Verify share picker contents without sending items
+        run: python3 scripts/verify-share-mac.py --live
       - name: Check tab identity and repaint requests from an idle accessibility client
         run: scripts/check-tab-access --peer
       - name: Replay direct contact samples in the AppKit control windows

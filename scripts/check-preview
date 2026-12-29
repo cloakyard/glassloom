@@ -21,6 +21,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-text.py --balanced
 "$python" scripts/verify-material-photos.py
 "$python" scripts/verify-material-motion.py
+"$python" scripts/verify-material-motion.py --apple-gpu
 "$python" scripts/test_material_motion.py
 "$python" scripts/verify-status-mac.py
 "$python" scripts/test_status_mac.py
@@ -34,6 +35,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/check-webkit-share --check-recorded
 "$python" scripts/test_share_destination.py
 "$python" scripts/verify-help-routing.py
+"$python" scripts/verify-share-mac.py
 "$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded

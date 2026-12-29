@@ -461,6 +461,9 @@ on:
       - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
+      - 'scripts/verify-share-mac.py'
+      - 'reference/interaction/ShareBridge.m'
+      - 'evidence/verification/share-mac/**'
       - 'site/scripts/test-help-routing.mjs'
       - 'reference/interaction/HelpReplay.swift'
       - 'reference/interaction/HelpReference.swift'
@@ -1189,6 +1192,7 @@ jobs:
             evidence/verification/window-visibility
             evidence/verification/share-preview
             evidence/verification/help-routing
+            evidence/verification/share-mac
             evidence/verification/shapes/coarse-rim
             evidence/verification/settings-link
             evidence/verification/postcard-preview
@@ -1292,6 +1296,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-text.py --balanced
           /usr/bin/python3 scripts/verify-material-photos.py
           /usr/bin/python3 scripts/verify-material-motion.py
+          /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
           /usr/bin/python3 scripts/test_material_motion.py
           /usr/bin/python3 scripts/verify-status-mac.py
           /usr/bin/python3 scripts/test_status_mac.py
@@ -1300,6 +1305,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-share --check-recorded
           /usr/bin/python3 scripts/test_share_destination.py
           /usr/bin/python3 scripts/verify-help-routing.py
+          /usr/bin/python3 scripts/verify-share-mac.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
