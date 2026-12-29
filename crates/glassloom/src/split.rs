@@ -20,6 +20,10 @@ struct Limits {
 }
 
 impl Limits {
+    fn adjustable(self, span: Pixels) -> bool {
+        self.constrain(span, span) > self.first
+    }
+
     fn constrain(self, requested: Pixels, span: Pixels) -> Pixels {
         let upper = (span - px(1.) - self.second).max(self.first);
         requested.clamp(self.first, self.maximum.map_or(upper, |max| max.min(upper)))
@@ -340,8 +344,16 @@ impl RenderOnce for GlassSplitView {
         }
         let s = state.read(cx);
         let focus = s.focus.clone();
-        let focused = s.keyboard && focus.is_focused(w) && w.is_window_active();
+        // The rule remains visible when the two minimums exhaust the
+        // available span, but it can no longer accept a resize.
+        // Before the first layout, keep the normal tab order. Pointer and
+        // touch handlers check the measured span again when claiming input.
+        let adjustable = s.bounds == Bounds::default() || limits.adjustable(s.span);
+        let focused = adjustable && s.keyboard && focus.is_focused(w) && w.is_window_active();
         let preferred = s.requested();
+        if !adjustable {
+            crate::focus::leave_disabled(&focus, w, cx);
+        }
         // Linux GPUI snaps each authored length before flex layout. Navigation
         // widths include the rule. Snap that whole footprint first so nested
         // columns do not accumulate a half-pixel loss on each side of a rule.
@@ -430,6 +442,7 @@ impl RenderOnce for GlassSplitView {
                     // accessibility range. Restore them even if the pointer
                     // stays still. Idle scrolling needs no follow-up frame.
                     if current.grab.is_some()
+                        || limits.adjustable(span) != adjustable
                         || (cfg!(any(gpui_accesskit, target_os = "windows"))
                             && current.span != span)
                     {
@@ -485,8 +498,7 @@ impl RenderOnce for GlassSplitView {
             .id("divider")
             .absolute()
             .block_mouse_except_scroll()
-            .track_focus(&focus)
-            .tab_stop(true)
+            .when(adjustable, |el| el.track_focus(&focus).tab_stop(true))
             .when_else(
                 horizontal,
                 |el| {
@@ -494,14 +506,14 @@ impl RenderOnce for GlassSplitView {
                         .top_0()
                         .w(px(7.))
                         .h_full()
-                        .cursor(CursorStyle::ResizeColumn)
+                        .when(adjustable, |el| el.cursor(CursorStyle::ResizeColumn))
                 },
                 |el| {
                     el.top(px(-4.))
                         .left_0()
                         .h(px(7.))
                         .w_full()
-                        .cursor(CursorStyle::ResizeRow)
+                        .when(adjustable, |el| el.cursor(CursorStyle::ResizeRow))
                 },
             )
             .when(focused, |el| el.bg(rgba(0x007aff66)));
@@ -574,6 +586,9 @@ impl RenderOnce for GlassSplitView {
                     move |_bounds, (strip, grip), w, _cx| {
                         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                         update_peer(_bounds, w, _cx);
+                        if !limits.adjustable(target.read(_cx).span) {
+                            return;
+                        }
                         let targets = [strip, grip];
                         let offer = target.clone();
                         touch::drag_offer(w, &targets, move |at, w, cx| {
@@ -632,7 +647,7 @@ impl RenderOnce for GlassSplitView {
                 max: f64::from(f32::from(limits.constrain(s.span, s.span))),
                 value: f64::from(f32::from(s.position(limits))),
                 step: 8.,
-                disabled: false,
+                disabled: !adjustable,
             };
             let set = change.clone();
             handle.child(range.element(&_label, &focus, move |n, w, cx| {
@@ -651,6 +666,7 @@ impl RenderOnce for GlassSplitView {
             let committed = s.announcement == Some(position);
             handle
                 .role(gpui::Role::Splitter)
+                .aria_disabled(!adjustable)
                 .aria_label(_label.clone())
                 // Orca reads a focused separator's role without its numeric
                 // value. Keep its label and range stable for AT-SPI clients.
@@ -674,23 +690,31 @@ impl RenderOnce for GlassSplitView {
                 .aria_max_numeric_value(f32::from(limits.constrain(s.span, s.span)) as f64)
                 .aria_numeric_value(f32::from(position) as f64)
                 .aria_numeric_value_step(8.)
-                .on_a11y_action(gpui::AccessibleAction::Increment, move |_, w, cx| {
-                    inc(Change::Step(8.), w, cx)
-                })
-                .on_a11y_action(gpui::AccessibleAction::Decrement, move |_, w, cx| {
-                    dec(Change::Step(-8.), w, cx)
-                })
-                .on_a11y_action(gpui::AccessibleAction::SetValue, move |data, w, cx| {
-                    if let Some(gpui::accesskit::ActionData::NumericValue(value)) = data
-                        && (*value as f32).is_finite()
-                    {
-                        set(Change::Set(px(*value as f32)), w, cx);
-                    }
+                .when(adjustable, |el| {
+                    el.on_a11y_action(gpui::AccessibleAction::Increment, move |_, w, cx| {
+                        inc(Change::Step(8.), w, cx)
+                    })
+                    .on_a11y_action(gpui::AccessibleAction::Decrement, move |_, w, cx| {
+                        dec(Change::Step(-8.), w, cx)
+                    })
+                    .on_a11y_action(
+                        gpui::AccessibleAction::SetValue,
+                        move |data, w, cx| {
+                            if let Some(gpui::accesskit::ActionData::NumericValue(value)) = data
+                                && (*value as f32).is_finite()
+                            {
+                                set(Change::Set(px(*value as f32)), w, cx);
+                            }
+                        },
+                    )
                 })
         };
         let keys = state.clone();
         let handle = handle
             .on_mouse_down(MouseButton::Left, move |e, w, cx| {
+                if !limits.adjustable(pressed.read(cx).span) {
+                    return;
+                }
                 if w.is_touch_tap() {
                     // The recognizer sends a tap as a mouse pair. A few
                     // points of jitter may separate the endpoints, but
@@ -796,6 +820,23 @@ impl RenderOnce for GlassSplitView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_splitter_needs_travel_beyond_both_minimums_and_the_rule() {
+        let mut limits = Limits {
+            first: px(164.),
+            second: px(160.),
+            maximum: Some(px(280.)),
+        };
+        for width in [0., 324., 325.] {
+            assert!(!limits.adjustable(px(width)));
+        }
+        assert!(limits.adjustable(px(325.5)));
+        limits.maximum = Some(limits.first);
+        assert!(!limits.adjustable(px(720.)));
+        limits.maximum = None;
+        assert!(limits.adjustable(px(720.)));
+    }
 
     fn horizontal() -> DragLayout {
         DragLayout {
