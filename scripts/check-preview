@@ -8,6 +8,10 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-desktop-commands.py | diff -u evidence/verification/commands/mac/results.json -
 "$python" scripts/verify-desktop-palette.py | diff -u evidence/verification/color-picker/mac/results.json -
 "$python" scripts/verify-inspector-layout.py | diff -u evidence/verification/inspector-replay/desktop/results.json -
+"$python" -m unittest scripts.test_almanac_desktop scripts.test_dispatch_layout scripts.test_folio_desktop
+"$python" scripts/verify-almanac-desktop.py | diff -u evidence/verification/almanac/desktop/results.json -
+"$python" scripts/verify-dispatch-layout.py | diff -u evidence/verification/dispatch-replay/results.json -
+"$python" scripts/verify-folio-desktop.py | diff -u evidence/verification/folio/desktop/results.json -
 folder=evidence/verification/control-group/mac
 "$python" scripts/verify-control-group-guests.py --mac "$folder" | diff -u "$folder/results.json" -
 for study in sidebar canvas daybreak; do

@@ -183,6 +183,22 @@ on:
       - 'evidence/verification/inspector-replay/desktop/**'
       - 'scripts/verify-inspector-layout.py'
       - 'scripts/test_inspector_layout.py'
+      - 'scripts/control_replay.py'
+      - 'scripts/verify-almanac.py'
+      - 'ports/almanac.steps'
+      - 'ports/folio.steps'
+      - 'evidence/verification/almanac/**'
+      - 'scripts/verify-almanac-desktop.py'
+      - 'scripts/test_almanac_desktop.py'
+      - 'reference/interaction/AlmanacReplay.rs'
+      - 'evidence/verification/dispatch-replay/**'
+      - 'scripts/verify-dispatch-layout.py'
+      - 'scripts/test_dispatch_layout.py'
+      - 'reference/interaction/DispatchReplay.rs'
+      - 'evidence/verification/folio/**'
+      - 'scripts/verify-folio-desktop.py'
+      - 'scripts/test_folio_desktop.py'
+      - 'reference/interaction/FolioReplay.rs'
       - 'reference/interaction/InspectorReplay.rs'
       - 'crates/glassloom/examples/scroll_bars.rs'
       - 'crates/glassloom/examples/scroll_bars/**'
@@ -1017,6 +1033,9 @@ jobs:
             evidence/verification/command-scopes/package
             evidence/verification/inspector-replay/package
             evidence/verification/inspector-replay/desktop
+            evidence/verification/almanac
+            evidence/verification/dispatch-replay
+            evidence/verification/folio
             evidence/verification/sheet-web/handoff/package
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
@@ -1081,6 +1100,13 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspector_layout scripts.test_control_group scripts.test_daybreak
           /usr/bin/python3 scripts/verify-inspector-layout.py > "$RUNNER_TEMP/inspector-layout.json"
           diff -u evidence/verification/inspector-replay/desktop/results.json "$RUNNER_TEMP/inspector-layout.json"
+          /usr/bin/python3 -m unittest scripts.test_almanac_desktop scripts.test_dispatch_layout scripts.test_folio_desktop
+          /usr/bin/python3 scripts/verify-almanac-desktop.py > "$RUNNER_TEMP/almanac-desktop.json"
+          diff -u evidence/verification/almanac/desktop/results.json "$RUNNER_TEMP/almanac-desktop.json"
+          /usr/bin/python3 scripts/verify-dispatch-layout.py > "$RUNNER_TEMP/dispatch-layout.json"
+          diff -u evidence/verification/dispatch-replay/results.json "$RUNNER_TEMP/dispatch-layout.json"
+          /usr/bin/python3 scripts/verify-folio-desktop.py > "$RUNNER_TEMP/folio-desktop.json"
+          diff -u evidence/verification/folio/desktop/results.json "$RUNNER_TEMP/folio-desktop.json"
           folder=evidence/verification/control-group/mac
           /usr/bin/python3 scripts/verify-control-group-guests.py --mac "$folder" > "$RUNNER_TEMP/control-group-mac.json"
           diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-mac.json"
