@@ -72,6 +72,8 @@ pub use commands::{
 };
 mod direction;
 pub use direction::GlassLayoutDirection;
+mod corner_scope;
+pub use corner_scope::GlassCornerScope;
 mod drawing;
 pub use drawing::{GlassCanvas, GlassContainerShape, GlassDrawing, GlassPath};
 mod editor;
