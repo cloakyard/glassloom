@@ -1,6 +1,7 @@
 import {rowMenu, rowTouch} from "./row-input.mjs";
 import {bindContact, disabledRegion, sameBox, trackComposition} from "./contact.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
+import {createSpring} from "./spring.mjs";
 
 // A renderer owns the element children of one container. Keys survive
 // reordering. Keep user-edited fields on the node, not in the mount callback.
@@ -53,10 +54,12 @@ function keyedChildren(root, create, patch) {
   return {update, get: id => nodes.get(id), destroy: () => update([]), place, remove};
 }
 
-// A single native scroll axis and fixed cell dimensions keep jumps independent
-// of the number of offscreen rows. Map keys only when the source changes.
+const readerSpring = createSpring();
+
+// Fixed tracks use arithmetic. For a single lane with known variable sizes,
+// build prefix offsets alongside the ID map so jumps never measure DOM rows.
 export function mountLazyCollection(root, {items, create, patch = () => {}, axis = "vertical",
-  cellWidth, cellHeight, gap = 8, lanes = 1, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
+  cellWidth, cellHeight, gap = 8, lanes = 1, itemSize, startBar, endBar, paddingStart = 0, paddingEnd = 0, onRangeChange = () => {}}) {
   const horizontal = axis === "horizontal";
   let size = horizontal ? cellWidth : cellHeight;
   let cross = horizontal ? cellHeight : cellWidth;
@@ -66,14 +69,31 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     throw new RangeError("Invalid collection axis, cell dimensions, spacing or lane count");
   }
   if (root.childElementCount || typeof create !== "function") throw new TypeError("Expected an empty viewport and a cell factory");
+  if (itemSize !== undefined && (typeof itemSize !== "function" || lanes !== 1)) {
+    throw new TypeError("Expected an item size function for a single lane");
+  }
   let stride = size + gap;
   const content = root.ownerDocument.createElement("div");
   const events = new AbortController();
   let data = [], byId = new Map(), range = {start: 0, end: 0, lanes: 1};
-  let pending, extent = 0, inset = 0, available = 0;
+  let pending, offsets, motion, extent = 0, inset = 0, available = 0;
+  const trackStart = (i, tracks) => offsets ? offsets[i] : Math.floor(i / tracks) * stride;
+  const trackLength = i => offsets ? offsets[i + 1] - offsets[i] - gap : size;
+  // First cell whose trailing edge is strictly past pos, or the first
+  // whose leading edge reaches pos. The gap belongs to neither cell.
+  function boundary(pos, first) {
+    let lo = 0, hi = offsets.length - 1;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (first ? offsets[mid + 1] - gap <= pos : offsets[mid] < pos) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
   const rowAt = index => ({id: data[index].id, item: data[index], index});
   function position(node, index) {
-    const track = inset + Math.floor(index / range.lanes) * stride;
+    const track = inset + trackStart(index, range.lanes);
+    if (offsets) node.style[horizontal ? "width" : "height"] = trackLength(index) + "px";
     const lane = range.lanes === 1 ? 0 : index % range.lanes * (cross + gap);
     node.style.insetInlineStart = (horizontal ? track : lane) + "px";
     node.style.top = (horizontal ? lane : track) + "px";
@@ -93,6 +113,10 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (suspended) return {...suspended};
     const visible = root.clientWidth && root.clientHeight;
     const pos = (visible ? offset() : lastOffset) - paddingStart;
+    if (offsets) {
+      const i = boundary(pos - gap, true);
+      return {id: data[i]?.id, inset: pos - offsets[i]};
+    }
     const track = Math.max(0, Math.floor(pos / stride));
     return {id: data[track * range.lanes]?.id, inset: pos - track * stride};
   }
@@ -101,6 +125,38 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (horizontal) root.scrollLeft = root.matches(":dir(rtl)") ? -value : value;
     else root.scrollTop = value;
     return offset();
+  }
+
+  // Use the same no-bounce response as SwiftUI .smooth(duration: 0.35).
+  // A new request or a direct manipulation owns the next frame.
+  function stop() {
+    motion?.abort();
+    motion = undefined;
+  }
+  function animate(from, target) {
+    const win = root.ownerDocument.defaultView;
+    const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches || from === target) return scroll(target);
+    motion = new AbortController();
+    const {signal} = motion;
+    const start = win.performance.now();
+    let expected = from, frame;
+    function advance(time) {
+      if (signal.aborted) return;
+      if (expected !== offset() || !root.isConnected) return stop();
+      const {value} = readerSpring.sample(from, target, 0, Math.max(0, time - start));
+      const done = reduced.matches || Math.abs(target - value) < 0.25;
+      if (done) stop();
+      expected = scroll(done ? target : value);
+      render();
+      if (!signal.aborted) frame = win.requestAnimationFrame(advance);
+    }
+    for (const event of ["wheel", "pointerdown", "keydown"]) {
+      root.addEventListener(event, stop, {signal, passive:true, capture:true});
+    }
+    signal.addEventListener("abort", () => win.cancelAnimationFrame(frame), {once:true});
+    frame = win.requestAnimationFrame(advance);
+    return from;
   }
 
   // Resolve focus against the old tracks before unmounting any of them.
@@ -124,7 +180,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     return Math.max(Math.min(start, end), Math.min(Math.max(start, end), pos));
   }
 
-  function render(changed = false, origin, resized = false) {
+  function render(changed = false, origin, resized = false, edited) {
     if (events.signal.aborted) return;
     const lengthPx = length();
     const breadth = horizontal ? root.clientHeight : root.clientWidth;
@@ -149,12 +205,15 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     // An explicit jump or a normal pan is free to scroll it out of view.
     const reflow = !changed && !pending && visible && nextAvailable > 0 &&
       (tracks !== range.lanes || nextAvailable < available);
-    const focused = reflow ? focusedItem() : undefined;
+    const focused = reflow ? focusedItem() : edited?.id;
     if (focused && !origin) origin = leading();
+    if (motion && nextAvailable !== available) stop();
     available = nextAvailable;
     resized ||= tracks !== range.lanes || inset !== startInset + paddingStart;
     inset = startInset + paddingStart;
-    const total = inset + paddingEnd + Math.max(0, Math.ceil(data.length / tracks) * stride - gap) + endInset;
+    if (motion && (changed || resized || !visible || pending || origin)) stop();
+    const trackExtent = offsets ? offsets[data.length] : Math.ceil(data.length / tracks) * stride;
+    const total = inset + paddingEnd + Math.max(0, trackExtent - gap) + endInset;
     if (extent !== total) {
       extent = total;
       content.style[horizontal ? "width" : "height"] = total + "px";
@@ -167,24 +226,35 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
       const request = pending || origin;
       pending = undefined;
       const index = byId.get(request.id);
+      let target = pos;
       if (index !== undefined) {
-        const start = paddingStart + Math.floor(index / tracks) * stride;
-        const end = start + size - available;
-        let target = request.anchor === "nearest" ? nearestOffset(pos, start, end)
+        const start = paddingStart + trackStart(index, tracks);
+        const end = start + trackLength(index) - available;
+        target = request.anchor === "nearest" ? nearestOffset(pos, start, end)
           : request.anchor === "center" ? (start + end) / 2
           : request.anchor === "end" ? end : start + (request.inset ?? 0);
-        if (focused) {
-          const first = paddingStart + Math.floor(byId.get(focused) / tracks) * stride;
-          target = nearestOffset(target, first, first + size - available);
+      }
+      if (focused && byId.has(focused)) {
+        const i = byId.get(focused);
+        const first = paddingStart + trackStart(i, tracks);
+        // A data refresh must not undo a manual pan that left an unchanged
+        // editor partly visible. Reveal it when its relative position changes.
+        if (!edited || edited.relative !== first - target || edited.size !== trackLength(i)) {
+          target = nearestOffset(target, first, first + trackLength(i) - available);
         }
-        pos = scroll(Math.max(0, Math.min(limit, target)));
+      }
+      if (index !== undefined || focused) {
+        target = Math.max(0, Math.min(limit, target));
+        pos = request.animated ? animate(pos, target) : scroll(target);
       }
     }
     // Half-open intersections exclude a cell whose trailing edge touches
     // the viewport and include even a sliver of the last track.
     if (visible) lastOffset = pos;
-    const start = visible ? Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks) : 0;
-    const end = visible ? Math.min(data.length, Math.max(0, Math.ceil((pos - inset + lengthPx) / stride)) * tracks) : 0;
+    const start = !visible ? 0 : offsets ? boundary(pos - inset, true)
+      : Math.min(data.length, Math.max(0, Math.floor((pos - inset + gap) / stride)) * tracks);
+    const end = !visible ? 0 : offsets ? boundary(pos - inset + lengthPx, false)
+      : Math.min(data.length, Math.max(0, Math.ceil((pos - inset + lengthPx) / stride)) * tracks);
     if (!changed && !resized && start === range.start && end === range.end) return;
     const previous = range;
     range = {start, end, lanes: tracks};
@@ -214,8 +284,17 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     // Build the lookup while validating. A bad key must leave the current
     // rows intact, without a second full-size Set or an array of pairs.
     const index = new Map();
-    for (const {id} of next) {
+    const starts = itemSize && new Float64Array(next.length + 1);
+    for (const item of next) {
+      const {id} = item;
       validateId(id, index);
+      if (starts) {
+        const i = index.size;
+        const value = itemSize(item, i);
+        if (!valid(value)) throw new RangeError("Invalid collection item size");
+        starts[i + 1] = starts[i] + value + gap;
+        if (!Number.isFinite(starts[i + 1])) throw new RangeError("Collection is too large");
+      }
       index.set(id, index.size);
     }
     // Sorting a table may explicitly preserve the absolute offset instead
@@ -223,13 +302,23 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     const origin = preserveOffset
       ? (suspended || !root.clientWidth || !root.clientHeight ? {preserveOffset:true} : undefined)
       : leading();
+    if (pending && !index.has(pending.id)) pending = undefined;
+    let edited;
+    if (!preserveOffset && !pending && content.contains(root.getRootNode().activeElement)) {
+      const id = focusedItem();
+      if (id && index.has(id)) {
+        const i = byId.get(id);
+        edited = {id, size:trackLength(i), relative:paddingStart + trackStart(i, range.lanes) - offset()};
+      }
+    }
     data = next.slice();
+    offsets = starts;
     byId = index;
     if (!content.parentNode) {
       root.dataset.glScroll = axis;
       root.append(content);
     }
-    render(true, origin);
+    render(true, origin, false, edited);
   }
   // Resize tracks in place so retained rows keep their DOM, including
   // editors and selection. Preserve the leading key and fraction scrolled.
@@ -240,7 +329,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (events.signal.aborted || (next === size && across === cross)) return;
     const origin = leading();
     const focused = focusedItem();
-    if (origin.inset > 0) origin.inset *= (next + gap) / stride;
+    if (origin.inset > 0 && !offsets) origin.inset *= (next + gap) / stride;
     size = next;
     cross = across;
     stride = size + gap;
@@ -250,12 +339,20 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (focused && !pending) pending = {id:focused,anchor:"nearest"};
     render(false, origin, true);
   }
-  function scrollTo(id, anchor = "nearest") {
+  function scrollTo(id, anchor = "nearest", {animated = false} = {}) {
     if (!["start", "center", "end", "nearest"].includes(anchor)) throw new RangeError("Unknown scroll anchor");
     if (events.signal.aborted || !byId.has(id)) return false;
-    pending = {id, anchor};
+    pending = {id, anchor, animated};
     render();
     return true;
+  }
+  function pageIndex(index, direction) {
+    if (offsets && index >= 0 && index < data.length) {
+      const edge = offsets[index] + direction * available;
+      return direction > 0 ? Math.max(index + 1, boundary(edge - gap, true))
+        : Math.min(index - 1, boundary(edge, false));
+    }
+    return index + direction * Math.max(1, Math.floor(available / stride)) * range.lanes;
   }
   content.className = "gl-tracks";
   content.style.setProperty("--gl-cell-width", cellWidth === "fill" ? "100%" : cellWidth + "px");
@@ -267,14 +364,16 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   if (startBar) observer.observe(startBar, {box: "border-box"});
   if (endBar) observer.observe(endBar, {box: "border-box"});
   root.addEventListener("scroll", refresh, {signal: events.signal, passive: true});
-  return {update, scrollTo, refresh, setCellSize, get cellSize() { return size; }, get viewportSize() { return available; },
+  return {update, scrollTo, refresh, setCellSize, pageIndex, get cellSize() { return size; }, get viewportSize() { return available; },
     get: cells.get, get visibleRange() { return {...range}; },
     itemAt: index => data[index], indexOf: id => byId.get(id) ?? -1, get count() { return data.length; },
     destroy() {
       if (events.signal.aborted) return;
       events.abort();
+      stop();
       observer.disconnect();
       data = [];
+      offsets = undefined;
       byId.clear();
       pending = suspended = undefined;
       range = {start:0, end:0, lanes:range.lanes};
@@ -289,7 +388,7 @@ let nextOption = 0;
 // A listbox keeps DOM focus while its options enter and leave the viewport.
 // Selection belongs to the key. Only mounted options can be active descendants.
 export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeChange, create, patch, gap,
-  touchTarget = 44, cellWidth, cellHeight, ...options}) {
+  touchTarget = 44, cellWidth, cellHeight, itemSize, ...options}) {
   if (!Number.isFinite(touchTarget) || touchTarget < 0) throw new RangeError("Invalid picker touch target");
   const events = new AbortController();
   const horizontal = options.axis === "horizontal";
@@ -313,6 +412,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
   // Long-lived callbacks must not close over options.items after update().
   const initialCount = options.items.length;
   reader = mountLazyCollection(root, {...options, gap, cellWidth:dimension(cellWidth), cellHeight:dimension(cellHeight),
+    itemSize: typeof itemSize === "function" ? (item, i) => dimension(itemSize(item, i)) : itemSize,
     create(item, index) {
       const node = create(item, index);
       node.id ||= "gl-option-" + ++nextOption;
@@ -338,10 +438,11 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
   if (reader.indexOf(selected) < 0) selected = reader.itemAt(0)?.id;
   if (selected) reader.scrollTo(selected);
   sync();
-  if (touchTarget && (cellWidth < touchTarget || cellHeight < touchTarget)) {
+  if (touchTarget && (itemSize || cellWidth < touchTarget || cellHeight < touchTarget)) {
     coarse.addEventListener("change",() => {
       const width = dimension(cellWidth), height = dimension(cellHeight);
       reader.setCellSize(horizontal ? width : height, horizontal ? height : width);
+      if (itemSize) reader.update(Array.from({length:reader.count}, (_, i) => reader.itemAt(i)));
     },{signal:events.signal});
   }
 
@@ -432,15 +533,12 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     // its active option out of the mounted range after this handler exits.
     if (disabledRegion(root)) return event.preventDefault();
     const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
-    const page = reader.viewportSize;
-    const stride = reader.cellSize + (gap ?? 8);
-    const step = Math.max(1, Math.floor(page / stride)) * lanes;
     let target;
     switch (event.key) {
       case "Home": target = 0; break;
       case "End": target = reader.count - 1; break;
-      case "PageDown": target = index + step; break;
-      case "PageUp": target = index - step; break;
+      case "PageDown": target = reader.pageIndex(index, 1); break;
+      case "PageUp": target = reader.pageIndex(index, -1); break;
       case "ArrowDown": case "ArrowUp": case "ArrowRight": case "ArrowLeft": {
         const x = event.key === "ArrowRight" || event.key === "ArrowLeft";
         const across = x && root.matches(":dir(rtl)") ? -1 : 1;
