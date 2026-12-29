@@ -311,7 +311,11 @@ def guest_labels(state):
         drafts = {"Plan.txt": ARCHIVE_FILE, "Notes.txt": SHELF, "Clipping.txt": CLIP}
         path = state["path"]
         labels.append(Path(path).parent.name if path else "Template")
-        labels.append(FILES[path if path in FILES else drafts[state["name"]]].decode())
+        key = path if path in FILES else drafts[state["name"]]
+        # Shelf/2.txt belongs to Plan until the first move frees the name.
+        if path == SHELF and ARCHIVE_FILE not in state["recents"]:
+            key = ARCHIVE_FILE
+        labels.append(FILES[key].decode())
     elif state["mode"] == "Edit":
         labels.append(f"{len(state['selected'])} selected")
     elif state["mode"] == "Export":
