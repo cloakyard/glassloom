@@ -54,6 +54,10 @@ debug = 0
 opt-level = 2
 
 [[example]]
+name = "intrinsic_grid"
+path = "../../crates/glassloom/examples/intrinsic_grid.rs"
+
+[[example]]
 name = "typography"
 path = "../../crates/glassloom/examples/typography.rs"
 
