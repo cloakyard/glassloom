@@ -46,7 +46,7 @@ function brightness(pixels,i,linear) {
 
 function measure(pixels, frame, x, y, width, height) {
   const linear = linearSRGB();
-  let sum = 0, count = 0;
+  let sum = 0;
   // Stay inside the capsule shoulders and outside the refracting rim.
   for (let row = 0; row < 3; row++) {
     const v = Math.min(size-1, Math.floor(size*(y+height*(row+.5)/3)/frame.height));
@@ -54,12 +54,13 @@ function measure(pixels, frame, x, y, width, height) {
       if (row!==1 && (column===0 || column===4)) continue;
       const u = Math.min(size-1, Math.floor(size*(x+width*(column+.5)/5)/frame.width));
       const i = (v*size+u)*4;
-      if (pixels[i+3]!==255) continue;
+      // Unknown compositing behind even one point makes this equal-area
+      // sample incomplete. Match GlassMaterialHistory's host fallback.
+      if (pixels[i+3]!==255) return;
       sum += brightness(pixels,i,linear);
-      count++;
     }
   }
-  if (count) return sum/count;
+  if (Number.isFinite(sum)) return sum/11;
 }
 
 const white = {color:"white", face:null}, black = {color:"black", face:null};
@@ -86,7 +87,7 @@ function estimate(pixels, dark, x, y, right, bottom) {
 
 export function trackMaterial(art) {
   const managed = new Map();
-  let probe, pixels, sampled, read, previews, generation = 0, revision = 0;
+  let probe, pixels, sampled, read, previews, retainGrid, generation = 0, revision = 0;
   function prepare(painting) {
     read = true;
     if (painting && painting===sampled) return;
@@ -117,7 +118,7 @@ export function trackMaterial(art) {
     managed.delete(target);
   }
   return {
-    begin() { generation++; read = false; },
+    begin() { generation++; read = retainGrid = false; },
     restore,
     resolve(target, box, frame, painting, fallback) {
       if (!read) prepare(painting);
@@ -134,6 +135,9 @@ export function trackMaterial(art) {
       }
       const value = pixels && w>0 && h>0 ? measure(pixels,frame,x,y,w,h) : undefined;
       if (value===undefined) {
+        // A visible plate over translucent art must retry after it moves.
+        // Keep the keyed artwork grid without retaining any plate history.
+        if (pixels && sampled && w>0 && h>0) retainGrid = true;
         if (item) restore(target,item);
         return fallback;
       }
@@ -170,7 +174,7 @@ export function trackMaterial(art) {
     // If a cell crosses the opposite threshold, protect the text locally.
     preview(label, box, width, height) {
       const plate = managed.get(label.closest("[data-gl-tone]"));
-      if (!plate) return;
+      if (!plate || plate.generation!==generation || !pixels) return;
       const x = Math.floor(box.x*size/width), y = Math.floor(box.y*size/height);
       const right = Math.ceil((box.x+box.width)*size/width);
       const bottom = Math.ceil((box.y+box.height)*size/height);
@@ -191,12 +195,13 @@ export function trackMaterial(art) {
     },
     finish() {
       for (const [target,item] of managed) if (item.generation!==generation) restore(target,item);
-      return managed.size>0;
+      return managed.size>0 || retainGrid;
     },
     clear() {
       for (const [target,item] of managed) restore(target,item);
       if (probe) probe.canvas.width = 1;
       probe = pixels = sampled = previews = undefined;
+      retainGrid = false;
     },
   };
 }

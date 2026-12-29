@@ -33,6 +33,10 @@ async function mount({backend, adaptiveMaterial}) {
       ctx.fillRect(0,0,el.width,el.height);
       ctx.fillStyle = right;
       ctx.fillRect(el.width/2,0,el.width/2,el.height);
+      // Remove the central sample under a single plate without changing
+      // its neighbors. Other samples still point to an opaque background.
+      if (test.hole) ctx.clearRect(el.width*.225,el.height*.4,el.width*.05,el.height*.2);
+      if (test.empty) ctx.clearRect(0,0,el.width,el.height);
     },
   };
   const layers = panels.map((el,i) => ({
@@ -156,6 +160,37 @@ async function replay(folder, backend) {
     });
     await check(flipped,{pixels:true});
     assert.equal(await page.evaluate(() => window.reads),2,"A changed painting needs a fresh sample");
+    await change(() => {
+      test.hole = true;
+      test.colors = ["black","black"];
+      test.surface.invalidate();
+    });
+    await check([null,"dark"]);
+    await change(() => {
+      test.layers.forEach(({target},i) => target.style.translate = (i ? -180 : 180)+"px");
+      test.surface.invalidateLayout();
+    });
+    await check(["dark",null],{moved:true});
+    assert.equal(await page.evaluate(() => window.reads),3);
+    await change(() => {
+      test.layers.forEach(({target}) => target.style.translate = "");
+      test.empty = true;
+      test.colors = [...test.colors];
+      test.surface.invalidate();
+    });
+    await check(off);
+    for (let i=0;i<3;i++) {
+      await change(() => test.surface.invalidateLayout());
+      await check(off);
+    }
+    assert.equal(await page.evaluate(() => window.reads),4,"Reuse a transparent grid without keeping any plate tone");
+    await change(() => {
+      test.hole = test.empty = false;
+      test.colors = ["white","black"];
+      test.surface.invalidate();
+    });
+    await check(flipped,{pixels:true});
+    assert.equal(await page.evaluate(() => window.reads),5);
     // The same middle gray should retain either prior tone in the
     // hysteresis band. Blue and red test linear channel weighting.
     for (const [colors,tones,clear=false] of [

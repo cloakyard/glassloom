@@ -150,6 +150,34 @@ mod tests {
     }
 
     #[test]
+    fn a_partial_point_clears_only_its_own_plate_and_restarts_at_the_midpoint() {
+        // Replay the same sequences in site/scripts/test-material-samples.mjs.
+        let mut plate = GlassMaterialHistory::default();
+        let mut neighbor = GlassMaterialHistory::default();
+        for dark in [true, false] {
+            let start = rgb(if dark { 0 } else { 0xffffff });
+            let recover = rgb(if dark { 0x565b54 } else { 0x595959 });
+            for alpha in [0, 128, 254] {
+                for index in 0..11 {
+                    let mut samples = [start; 11];
+                    assert_eq!(plate.resolve(true, &samples), Some(dark));
+                    assert_eq!(neighbor.resolve(true, &[rgb(0xffffff); 11]), Some(false));
+                    samples[index] = Rgba {
+                        a: alpha as f32 / 255.,
+                        ..rgb(0xff0000)
+                    };
+                    for host in [!dark, dark] {
+                        assert_eq!(plate.resolve(true, &samples).unwrap_or(host), host);
+                        assert_eq!(plate.is_dark(), None);
+                        assert_eq!(neighbor.resolve(true, &[rgb(0x595959); 11]), Some(false));
+                    }
+                    assert_eq!(plate.resolve(true, &[recover; 11]), Some(!dark));
+                }
+            }
+        }
+    }
+
+    #[test]
     fn adaptive_material_uses_linear_mean_and_rejects_the_whole_invalid_set() {
         let mut history = GlassMaterialHistory::default();
         let white = rgb(0xffffff);
@@ -171,6 +199,12 @@ mod tests {
                 ..white
             },
             Rgba { a: 0.99, ..white },
+            Rgba {
+                a: f32::NAN,
+                ..white
+            },
+            Rgba { a: 1.01, ..black },
+            Rgba { r: 1.01, ..black },
         ] {
             assert_eq!(history.resolve(true, &[white]), Some(false));
             assert_eq!(history.resolve(true, &[white, bad]), None);
