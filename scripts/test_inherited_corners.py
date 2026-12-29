@@ -2,6 +2,7 @@
 
 import json
 import runpy
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -100,6 +101,27 @@ class InheritedCorners(unittest.TestCase):
             VERIFY["verify_steps"](
                 self.sample / 255, native, np.ones_like(native, dtype=bool)
             )
+
+    def test_mac_reversal_with_tessellated_and_analytic_edges(self):
+        # Replay the original two captures in the otherwise identical Mac run.
+        # Only the outer solid corner at 4 → 5 should fail the change check.
+        archive = VERIFY["STUDY"]
+        current = archive / "mac"
+        with tempfile.TemporaryDirectory() as directory:
+            replay = Path(directory)
+            shutil.copyfile(current / "host.json", replay / "host.json")
+            shutil.copyfile(current / "restore.png", replay / "restore.png")
+            for index in range(len(VERIFY["DELTAS"])):
+                source = archive / "before/mac" if index in (4, 5) else current
+                frame = f"frame{index}.png"
+                shutil.copyfile(source / frame, replay / frame)
+            with self.assertRaisesRegex(AssertionError, "changed region") as failure:
+                VERIFY["grade"](replay, "mac")
+            _, changes = failure.exception.args[0]
+            self.assertEqual(np.argwhere(changes < 0.9).tolist(), [[4, 0]])
+            self.assertAlmostEqual(changes[4, 0], 1172 / 1312)
+        after = VERIFY["grade"](current, "mac")["solid"]
+        self.assertGreaterEqual(after["minimumDecisiveChangeOverlap"]["outer"], 0.9)
 
     def test_dim_interior_above_the_binary_cutoff(self):
         self.sample[3, 0, 45:75, 45:75] = 200
