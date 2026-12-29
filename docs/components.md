@@ -4,15 +4,15 @@
 
 Choose a control in the [0.3 developer catalog](controls.md). This verification record keeps every SwiftUI role, including grouped actions, variants and deferred work.
 
-**126 of 134 verified on all 4 platforms. 8 partial and 0 planned.**
+**127 of 134 verified on all 4 platforms. 7 partial and 0 planned.**
 
-25 of 536 component–platform pairs still need verification (4.7% pending). 536 have evidence (100.0%), including 25 partial and 511 verified comparisons.
+24 of 536 component–platform pairs still need verification (4.5% pending). 536 have evidence (100.0%), including 24 partial and 512 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 128 | 6 | 0 | 6 |
 | Linux | 128 | 6 | 0 | 6 |
-| Windows | 126 | 8 | 0 | 8 |
+| Windows | 127 | 7 | 0 | 7 |
 | Web | 129 | 5 | 0 | 5 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -33,7 +33,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
 | Good to have | 53 | 49 | 212/212 | 13 |
-| Post-1.0 | 36 | 32 | 144/144 | 12 |
+| Post-1.0 | 36 | 33 | 144/144 | 11 |
 
 ## Glass and grouping
 
@@ -213,7 +213,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`ContainerRelativeShape`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassContainerShape::relative` | [Verified](../evidence/verification/canvas/mac/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/shape-parity/README.md) | All four targets verified inherited corners, including nested insets and radii that shrink to zero. Check asymmetric desktop padding and fractional scales. |
 | [`DefaultGlassEffectShape`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `glassEffect`) | Good to have | `GlassSurface::default_shape` | [Verified](../evidence/verification/shapes/response/README.md) | [Verified](../evidence/verification/shapes/response/README.md) | [Partial](../evidence/interaction/shapes/windows/light/results.json) | [Verified](../evidence/verification/shapes/scroll/README.md) | Default capsule geometry, backdrop response and accessibility passed on Mac and Linux. Web verified eight shapes and scroll return. Check the Windows compact dark gray rim, delayed input and physical inertia. |
 | [`Circle`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Fill, stroke and hit regions. Check animated highlights and clipping. |
-| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `Circle`) | Post-1.0 | `GlassShape` | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Partial](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/glass-shape-masks/README.md) | Live masks, extreme proportions and clipped targets passed representative checks. Recheck the Windows 1× dark inside stroke and improve thin-edge coverage. |
+| [`Ellipse`](https://developer.apple.com/documentation/swiftui/shapes) (variant of `Circle`) | Post-1.0 | `GlassShape` | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/desktop-shape-masks/README.md) | [Verified](../evidence/verification/ellipse-stroke/README.md) | [Verified](../evidence/verification/glass-shape-masks/README.md) | All four targets verified live masks, extreme proportions and clipped targets. The Windows ARM replay passed both original 1× stroke limits. Extend fractional scaling and thin-edge coverage. |
 | [`Capsule`](https://developer.apple.com/documentation/swiftui/shapes) | Must have | `GlassShape` | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | [Verified](../evidence/verification/shapes/README.md) | Horizontal and vertical silhouettes and hit regions. Check continuous ends, changing insets and animated bounds. |
 | [`Path`](https://developer.apple.com/documentation/swiftui/shapes) | Good to have | `GlassPath` | [Verified](../evidence/verification/canvas/mac/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/canvas/guests/README.md) | [Verified](../evidence/verification/shape-parity/README.md) | All four targets verified transformed paths, dashed curves, clipping and hit tests. Check physical pen input, fractional display scales and Windows raster cost. |
 

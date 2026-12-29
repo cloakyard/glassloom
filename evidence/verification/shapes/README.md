@@ -38,7 +38,7 @@ The [Windows Server 2022 run](https://github.com/cloakyard/glassloom/actions/run
 
 All 62 [shape](windows/shapes-light/observations.json), [bitmap](windows/images-light/observations.json) and [gradient](windows/gradients-light/observations.json) observations kept focus on the enabled window, with no child controls or interactive patterns. Tab preserved all six initial images pixel for pixel. The C key advanced the boards, and 21 pointer probes in each appearance matched SwiftUI. The [grader](../../../scripts/verify-windows-drawing.py) also checked restoration, clipping, swatches and template edges against the original thresholds.
 
-The representative scope covers the four circular-corner primitives, adaptive sRGB swatches and decorative images. Two [dark-mode targets](windows/shapes-dark/results.json) outside that set remain open. The ellipse border reached 88.81% overlap against 88.89% required. The compact continuous gray rim scored 5.044 against a target below 4.429. Higher Windows scale factors, Narrator output and physical display timing still need verification.
+The representative scope covers the four circular-corner primitives, adaptive sRGB swatches and decorative images. The earlier [dark-mode comparison](windows/shapes-dark/results.json) missed two limits. The ellipse border reached 88.81% overlap against 88.89% required. A [Windows 11 ARM replay](../ellipse-stroke/README.md) passed both ellipse backgrounds at 96 DPI, with 89.37% on dark. The system appearance stayed fixed during the palette change. The compact continuous gray rim scored 5.044 against a target below 4.429. Higher Windows scale factors, Narrator output and physical display timing still need verification.
 
 ```sh
 for theme in light dark; do

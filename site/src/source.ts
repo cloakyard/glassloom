@@ -17,6 +17,7 @@ export const sources = [
   { path: "evidence/verification/glass-shape-masks/README.md", file: "glass-shape-masks", label: "Web glass shapes and hit testing" },
   { path: "evidence/verification/desktop-shape-masks/README.md", file: "desktop-shape-masks", label: "Desktop glass contours and motion" },
   { path: "evidence/verification/shape-actions/README.md", file: "shape-actions", label: "Desktop shape input and focus" },
+  { path: "evidence/verification/ellipse-stroke/README.md", file: "ellipse-stroke", label: "Windows ellipse borders" },
   { path: "evidence/verification/concentric-web/README.md", file: "concentric-web", label: "Automatic Web corner geometry" },
   { path: "evidence/verification/window-scenes/README.md", file: "window-scenes", label: "Web window and Settings focus" },
   { path: "evidence/verification/window-visibility/README.md", file: "window-visibility", label: "Window visibility and minimized state" },

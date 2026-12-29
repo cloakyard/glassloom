@@ -4,6 +4,12 @@ The [Shapes example](../../../crates/glassloom/examples/shapes/masks.rs) uses th
 
 The four captures cover 384 rendered contours, 144 changes between prescribed layouts and 36 responses to moving stripes. On macOS 27.3.1 the GPUI replay used pointer and keyboard input and AppKit accessibility in light and dark appearance. The Windows 11 ARM guest used SendKeys, pointer events and UI Automation at 96 DPI. The Ubuntu 26.10 ARM guest used xdotool on X11 with Xvfb and software Vulkan. These guest captures cover one appearance each and do not measure hardware performance, touch, screen reader speech or display latency.
 
+## Linux dependency replay
+
+A separate Debian 13 ARM64 container ran the same X11 study with software Vulkan, once with zbus 6.10 and again with 6.11. Both used the same Rust source and 1× display setup. The 27 accessibility snapshots, 11 full-window images and graded mask reports matched exactly across those two builds. These checks belong to the dependency update and do not add a fifth appearance to the table. The Ubuntu guest captures above predate the lockfile update. Debian and Ubuntu use different font and rendering environments.
+
+The first Debian capture was only 700 pixels tall. The X11 window extended below the virtual display and ImageMagick clipped the bottom. The [Linux driver](../../../scripts/capture-search-linux) now reserves an 800 px display for this study and the archive step rejects incomplete clients.
+
 ## SwiftUI reference
 
 On December 30, 2026 we compiled [GlassShapeMasks.swift](../../../reference/interaction/GlassShapeMasks.swift) with Xcode 27.3 on macOS 27.3.1 (26C91). Two offscreen ImageRenderer runs each reproduced the shared [1×](../glass-shape-masks/swiftui-1.png) and [2×](../glass-shape-masks/swiftui-2.png) images and [sample data](../glass-shape-masks/samples.json) byte for byte. Setting the environment color scheme explicitly to light and then dark also produced identical files. SwiftUI supplied white silhouettes over black, with no key window or input.
