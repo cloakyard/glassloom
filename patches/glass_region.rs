@@ -743,6 +743,42 @@ mod tests {
     }
 
     #[test]
+    fn shaped_lenses_keep_the_full_ray_and_do_not_turn_a_corner_into_a_shadow() {
+        let mut base = [0.; 28];
+        base[..9].copy_from_slice(&[520., 430., 96., 60., 60., 1., 45., 8., 0.5]);
+        base[15] = 1.;
+        base[16] = 0.125; // dispersion
+        base[21..25].copy_from_slice(&[1., 2., 3., 4.]);
+        let regular = Lens::from(&base);
+        assert!(regular.inward_padding().is_some());
+        for (shape, radii, expected_radius) in [
+            (32, [60.; 4], 60.),
+            (64, [0., 48., 32., 10.], 48.),
+            (128, [94., 18., 12., 24.], 60.),
+        ] {
+            let mut p = base;
+            Lens::apply_shape(&mut p, shape, radii);
+            assert_eq!(&p[5..19], &base[5..19]);
+            assert_eq!(&p[21..25], &base[21..25]);
+            if shape != 32 {
+                assert_eq!([p[20], p[25], p[26], p[27]], radii);
+            }
+            let lens = Lens::from(&p);
+            assert_eq!(lens.flags, shape);
+            assert_eq!(lens.radius, expected_radius);
+            assert!(!lens.shadow && lens.single);
+            assert_eq!(lens.sampled_mip(), regular.sampled_mip());
+            assert!(lens.inward_padding().is_none());
+            assert!(!circular_profile(shape, 1, 0., 0., [0.; 3]));
+        }
+        // Groups continue to use their original join fields.
+        base[15] = 2.;
+        base[27] = 0.25;
+        let group = Lens::from(&base);
+        assert!(group.shadow && !group.single);
+    }
+
+    #[test]
     fn clear_group_only_relaxes_uniform_base_level_reads() {
         let mut lens = Lens {
             single: false,

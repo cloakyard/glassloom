@@ -187,7 +187,12 @@ fn glass_draw(resources: &DirectXResources, q: &Quad) -> Option<Draw> {
         glass_region::Lens::apply_shape(
             &mut params,
             shape,
-            [r.top_left.0, r.top_right.0, r.bottom_right.0, r.bottom_left.0],
+            [
+                r.top_left.0,
+                r.top_right.0,
+                r.bottom_right.0,
+                r.bottom_left.0,
+            ],
         );
     }
     Some(Draw {
