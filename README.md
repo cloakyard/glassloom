@@ -178,9 +178,9 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 [Browse the Glassloom 0.3 controls](docs/controls.md) · [How shared controls work](docs/control-architecture.md)
 
 <!-- progress:start -->
-**[SwiftUI component parity](docs/components.md)** · 74 of 134 verified on all 4 platforms. 60 partial and 0 planned.
+**[SwiftUI component parity](docs/components.md)** · 79 of 134 verified on all 4 platforms. 55 partial and 0 planned.
 
-218 of 536 component–platform pairs still need verification (40.7% pending). 536 have evidence (100.0%), including 218 partial and 318 verified comparisons.
+205 of 536 component–platform pairs still need verification (38.2% pending). 536 have evidence (100.0%), including 205 partial and 331 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
