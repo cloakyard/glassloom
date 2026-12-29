@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify-desktop-reader.py
+"$python" scripts/verify-desktop-table.py
+"$python" scripts/verify-edge-visibility.py
+"$python" evidence/performance/metal/clear-groups/dense.py
 "$python" scripts/moving_toolbar.py --check-recorded
 "$python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
 "$python" scripts/check-webkit-disabled-exit --check-recorded

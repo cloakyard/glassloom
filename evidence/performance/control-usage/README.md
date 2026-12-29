@@ -46,9 +46,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After badge and toolbar changes, glassloom-f25a67f8ae3caa35 | 58 | 896,146 |
 | After custom overflow commands, glassloom-19d60fe4c7d3a7c1 | 58 | 897,186 |
 | After Clear groups and table fixes, glassloom-637edd3e098190bf | 58 | 899,053 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 386,395 |
+| After touch edges and nested commands, glassloom-0247bec956d5e72f | 58 | 901,756 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 13,783 fewer bytes of JavaScript. Direct imports avoid another 512,658 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 11,080 fewer bytes of JavaScript. Direct imports avoid another 514,490 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -117,6 +118,12 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three independent builds with [touch scroll edges](../../verification/safe-area/visibility/README.md) and [nested command routing](../../verification/command-scopes/README.md) produced the same 487,318-byte ZIP. SHA-256 was `4352f8d0cf14a630ea03e4dca177f5cb79a072400567a9d41fea67cb9223689f`. All 86 checksums passed. The archive grew by 868 bytes. The default entry grew by 2,703 raw bytes and the form by 871.
+
+Chromium, Firefox and WebKit passed the [standalone consumer](../../web/consumer.json) with the source and the extracted package. Of 3,848 interaction cases, 3,844 matched the preceding build after normalizing the module name. Six edge coordinates in four routed swipes differed by at most 0.06 CSS px. All actions and final states matched. The eleven archived reports reproduced exactly. Command routing, edge visibility, table reflow, overflow, spacer and badge results matched source. [Chromium](../../verification/command-scopes/package/chromium-validation.json) and [WebKit](../../verification/command-scopes/package/webkit-validation.json) each restored the GPU 1,000 times using the extracted modules on an M2 Max. The recovery check excludes frame timing.
+
+#### Clear groups and table reflow
 
 Three independent builds with the [Clear group optics](../../verification/moving-optics/clear-groups/README.md) and [table reflow fixes](../../verification/table-reflow/README.md) produced the same 486,450-byte ZIP. SHA-256 was `8e785170599e98556d27cab0f20c5cf16cbc2f88567afae17cefa8a545a7af0d`. All 86 manifest checksums passed. The ZIP grew by 1,674 bytes from the custom overflow build. The default entry grew by 1,867 raw bytes and the example form kept its previous size.
 

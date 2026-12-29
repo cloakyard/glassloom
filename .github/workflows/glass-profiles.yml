@@ -172,9 +172,18 @@ on:
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-table-reflow.mjs'
       - 'evidence/verification/table-reflow/package/**'
+      - 'evidence/verification/command-scopes/package/**'
       - 'evidence/interaction/table/columns.json'
       - 'evidence/interaction/table/groups.json'
       - 'scripts/verify-desktop-reader.py'
+      - 'scripts/verify-desktop-table.py'
+      - 'scripts/verify-edge-visibility.py'
+      - 'evidence/interaction/notebook/swiftui/**'
+      - 'evidence/verification/safe-area/visibility/**'
+      - 'evidence/verification/table-reflow/mac/**'
+      - 'reference/edge-study/**'
+      - 'scripts/capture-edge-study'
+      - 'ports/table*.steps'
       - 'reference/interaction/StackReader.rs'
       - 'evidence/verification/stack-reader/mac/**'
       - 'evidence/verification/moving-optics/clear-groups/**'
@@ -183,6 +192,7 @@ on:
       - 'site/scripts/test-grid-parity.mjs'
       - 'site/scripts/test-disclosure.mjs'
       - 'site/scripts/test-edge-profile.mjs'
+      - 'site/scripts/test-edge-visibility.mjs'
       - 'site/scripts/test-search-comparison.mjs'
       - 'site/scripts/tab-key.mjs'
       - 'scripts/capture-grid-reference'
@@ -272,6 +282,7 @@ on:
       - 'site/scripts/test-tab-focus.mjs'
       - 'site/scripts/test-menu-focus.mjs'
       - 'site/scripts/test-menu-switch.mjs'
+      - 'site/scripts/test-command-scopes.mjs'
       - 'site/scripts/test-menu-pair.mjs'
       - 'site/scripts/test-menu-selection.mjs'
       - 'site/scripts/test-indicator-parity.mjs'
@@ -774,6 +785,9 @@ jobs:
             evidence/verification/stack-reader/mac
             evidence/verification/moving-optics/clear-groups
             evidence/interaction/table
+            evidence/verification/table-reflow/mac
+            evidence/interaction/notebook/swiftui
+            evidence/verification/safe-area/visibility
             evidence/verification/canvas/swiftui
             evidence/verification/group-box/swiftui
             evidence/verification/safe-area/swiftui
@@ -806,6 +820,7 @@ jobs:
             evidence/verification/toolbar-spacer
             evidence/verification/toolbar-overflow/package
             evidence/verification/table-reflow/package
+            evidence/verification/command-scopes/package
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
             reference/interaction
@@ -848,6 +863,8 @@ jobs:
         run: |
           /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
           /usr/bin/python3 scripts/verify-desktop-reader.py
+          /usr/bin/python3 scripts/verify-desktop-table.py
+          /usr/bin/python3 scripts/verify-edge-visibility.py
           node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
       - name: Compare saved Windows and Ubuntu grids with SwiftUI
         run: |
@@ -1038,6 +1055,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/hardware/bars
           node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/table-reflow/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/command-scopes/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1074,6 +1092,7 @@ jobs:
           node site/scripts/test-grid-parity.mjs "${modules[0]}" --shared > "$RUNNER_TEMP/grid-shared.json"
           node site/scripts/test-disclosure.mjs "${modules[0]}" > "$RUNNER_TEMP/disclosure.json"
           node site/scripts/test-edge-profile.mjs "${modules[0]}" > "$RUNNER_TEMP/edge-profile.json"
+          node site/scripts/test-edge-visibility.mjs "${modules[0]}" > "$RUNNER_TEMP/edge-visibility.json"
           node site/scripts/test-search-comparison.mjs "${modules[0]}" > "$RUNNER_TEMP/search-comparison.json"
           node site/scripts/test-lazy-grid.mjs "${modules[0]}" > "$RUNNER_TEMP/lazy-grid.json"
           node site/scripts/test-stack-reader.mjs "${modules[0]}" > "$RUNNER_TEMP/stack-reader.json"
@@ -1146,6 +1165,7 @@ jobs:
           node site/scripts/test-tab-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-focus.json"
           node site/scripts/test-menu-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-focus.jsonl"
           node site/scripts/test-menu-switch.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-switch.jsonl"
+          node site/scripts/test-command-scopes.mjs "${modules[0]}" > "$RUNNER_TEMP/command-scopes.json"
           node site/scripts/test-menu-pair.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/menu-pair.jsonl"
           node site/scripts/test-menu-selection.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/menu-selection.jsonl"
           node site/scripts/test-indicator-parity.mjs "$RUNNER_TEMP/indicators" "${modules[0]}"

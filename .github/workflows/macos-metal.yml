@@ -18,6 +18,7 @@ on:
       - 'scripts/metal-replay.py'
       - 'scripts/metal_circles.py'
       - 'scripts/metal_clear_groups.py'
+      - 'evidence/performance/metal/clear-groups/**'
       - 'reference/groups/MovingTimetable.swift'
       - 'scripts/metal_margins.py'
       - 'scripts/metal_upload.py'
@@ -125,6 +126,7 @@ jobs:
             evidence/performance/focus
             evidence/verification/moving-optics/samples
             evidence/verification/moving-optics/clear-groups
+            evidence/performance/metal/clear-groups
             evidence/performance/metal/animation
             evidence/performance/metal/receipts
             evidence/performance/metal/startup-schedule
@@ -171,6 +173,7 @@ jobs:
           "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
           "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py --check-recorded
           "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
+          "$RUNNER_TEMP/grade/bin/python" evidence/performance/metal/clear-groups/dense.py
           python3 -m unittest scripts.test_presentation_trace
           python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
