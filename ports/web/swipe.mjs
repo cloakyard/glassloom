@@ -36,6 +36,7 @@ function excursion(from,to,velocity,width) {
 // In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
 // the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
 const touchPickup = 25;
+const widePickupMs = 132;
 // SwiftUI List on 27.3 arms a 360 pt row at 189 pt of visible travel.
 // The same edge starts resisting the drag. Explicit cutoffs and mouse
 // or pen input keep the original one-to-one displacement.
@@ -285,7 +286,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       track.speed = speed;
       track.time = time;
     }
-    if (!blend) return advance ? undefined : {value:primary,velocity:speed};
+    if (!blend) return advance ? undefined : pickup(track,time,primary,speed);
     const c = track.secondary-target, d = track.tail+rate*c;
     const q = c+d*dt+u*u*(a/2+b*dt/6);
     const secondary = target+decay*q, tail = decay*(d+rate*u*(a+b*dt/2)-rate*q);
@@ -296,15 +297,22 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     }
     const x = primary+blend*(secondary-primary);
     const v = speed+blend*(tail-speed);
-    if (track.moving==null) return {value:x,velocity:v};
-    // In the first five 60 Hz frames the row trails a short pull.
-    // This ramp has zero slope at both ends and keeps a steady pull
-    // monotone, including when several moves arrive in one frame.
-    const age = time-track.moving;
-    const f = Math.min(1,Math.max(0,age/84));
-    const ramp = f**4*(5-4*f);
-    const lag = (x-track.start)*(1-ramp)*Math.min(1,blend*2);
-    return {value:x-lag,velocity:v};
+    return pickup(track,time,x,v);
+  }
+  function pickup(track,time,x,v) {
+    if (track.moving==null || time>=track.moving+widePickupMs) return {value:x,velocity:v};
+    // Short trays catch up in five 60 Hz frames. Spread the same pickup
+    // over eight frames on longer pulls to avoid a sharp mid-drag jump.
+    // Both curves reach the spring with zero additional slope.
+    const age = Math.max(0,time-track.moving);
+    const f = Math.min(1,age/84), g = age/widePickupMs;
+    const short = track.shortPickup*(1-f**4*(5-4*f));
+    const wide = track.widePickup*(1-g*g*(3-2*g));
+    const lag = (x-track.start)*(short+wide);
+    // At release the edge is also catching up to the spring. Its
+    // additional speed follows the derivative of the wide pickup.
+    const catchup = (x-track.start)*track.widePickup*6*g*(1-g)*(1000/widePickupMs);
+    return {value:x-lag,velocity:v,catchup};
   }
   function paint(time) {
     const track = drag?.track;
@@ -325,11 +333,19 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // by available travel, including when the row caps a wide tray.
       const blend = Math.min(1,Math.max(0,(140.75-length)/65.25));
       const rate = (1-blend)*(2000*Math.PI/150)+blend*(4000/68);
-      drag.track = {start:x,primary:x,speed:0,secondary:x,tail:0,target:x,time,paintedAt:time,rate,blend};
+      drag.track = {start:x,primary:x,speed:0,secondary:x,tail:0,target:x,time,paintedAt:time,rate,blend,length};
       return draw(x,drag);
     }
     if (x===track.target) return;
-    track.moving ??= time;
+    if (track.moving==null) {
+      track.moving = time;
+      // A short pull trails the finger even on a wide tray. Ease that
+      // pickup out as the first step approaches a whole tray, so a fast
+      // packet across the stop still has visible travel before release.
+      const step = track.length ? (x-track.start)/track.length : 1;
+      track.shortPickup = Math.min(1,track.blend*2);
+      track.widePickup = (1-track.shortPickup)*Math.max(0,1-step*step);
+    }
     sample(track,time,true);
     track.target = x;
     drag.frame ??= win.requestAnimationFrame(paint);
@@ -454,7 +470,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         // A queued lift can arrive after a newer frame has painted. Keep
         // the input clock for hold and action decisions, but never wind
         // the visible spring back to an earlier position or velocity.
-        const {value,velocity} = sample(drag.track,Math.max(event.timeStamp,drag.track.paintedAt));
+        const {value,velocity,catchup=0} = sample(drag.track,Math.max(event.timeStamp,drag.track.paintedAt));
         const edge = release.edge || Math.sign(value);
         const size = span(edge,drag.width);
         if (size) {
@@ -474,6 +490,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             // Suppress velocity acquired before the face became visible.
             const pick = Math.min(1,Math.abs(value-drag.from)/16);
             release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
+            // Carry the pickup speed only in the direction of motion.
+            // Fade it out quadratically while the face is barely visible.
+            if (!full && catchup*release.velocity>0) release.velocity += catchup*pick*pick;
             if (full) {
               release.full = true;
               const pull = Math.max(0,Math.abs(drag.track.target)-limit);
