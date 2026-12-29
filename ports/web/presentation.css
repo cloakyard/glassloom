@@ -6,6 +6,10 @@
   border: 0; border-radius: 0; padding: 4px; color: white; height: 100%; font-weight: 600; font-size: 14px;
 }
 .gl-swipe button:focus-visible { outline-offset: -4px; }
+.gl-swipe > button[data-gl-focus=direct]:focus { outline: none; }
+.gl-swipe > button[data-gl-focus=keyboard]:focus:not(:focus-visible) {
+  outline: 2px solid var(--gl-focus,light-dark(#0064d1,#65baff)); outline-offset: -4px;
+}
 .gl-swipe .gl-swipe-actions button:focus-visible { outline-color: white; }
 .gl-sheet, .gl-cover {
   padding: 0; background: var(--paper,Canvas); color: var(--ink,CanvasText); border: 0;

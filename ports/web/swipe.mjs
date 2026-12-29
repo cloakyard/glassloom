@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,disabledRegion,sameBox} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,disabledRegion,sameBox} from "./contact.mjs";
 import {menuTiming,sampleTiming} from "./menu-motion.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
@@ -77,6 +77,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   }
   const events = new AbortController();
   const {signal} = events;
+  const focusSource = controlFocus(button,signal);
   const win = root.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const timing = spring ? menuTiming({...defaults,...spring}) : standard;
@@ -93,14 +94,15 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   const mirrored = () => getComputedStyle(root).direction === "rtl";
   const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
     !button.matches(":disabled") && !disabledRegion(button);
-  function perform(action,release,choices,index) {
+  function perform(action,release,choices,index,pointerType) {
     const run = action.run;
     settle(0,release);
     if (!available()) return;
-    button.focus({preventScroll:true});
+    button.focus({preventScroll:true,focusVisible:!pointerType});
     // Focus handlers can refresh a list before the command runs.
-    if (available() && button.getRootNode().activeElement === button &&
-        choices[index]===action && action.run===run) action.run();
+    if (!available() || button.getRootNode().activeElement !== button) return;
+    if (pointerType) focusSource(pointerType);
+    if (choices[index]===action && action.run===run) action.run();
   }
   function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth,
                     intent,returning = false} = {}) {
@@ -160,12 +162,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // A key on the row and a click on a button must target the same
       // command that was shown, even after the host recycles its data.
       const run = action.run;
-      item.onclick = () => {
+      item.onclick = event => {
         if (!opened || area.children[index]!==item || !available() || mirrored()!==rtl) return;
         if (choices[index]!==action || action.run!==run) return close();
         if (disabledRegion(item) || item.matches(":disabled") || !item.getClientRects().length ||
             win.getComputedStyle(item).visibility!=="visible") return;
-        perform(action,undefined,choices,index);
+        // Keyboard activation has no click count, including the direct
+        // primary() call from the focused row.
+        perform(action,undefined,choices,index,event?.detail ? event.pointerType || "mouse" : undefined);
       };
       if (!index) primary = item.onclick;
       area.append(item);
@@ -335,7 +339,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.addEventListener("mousedown",event => {
     if (event.button !== 0 || event.defaultPrevented) return;
     if (button.contains(event.target)) {
-      if (drag) event.preventDefault();
+      // WebKit can also deliver the compatibility mousedown after a tap
+      // has ended. Preserve focus only while this row still owns it.
+      if (drag || (button.dataset.glFocus==="direct" && button.getRootNode().activeElement===button))
+        event.preventDefault();
     } else if (opened && area.contains(event.target)) {
       const action = event.target.closest("button");
       if (action) {
@@ -403,10 +410,11 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   }
   const releaseContact = bindContact(button, {
     signal, coalesced:true,
-    begin() {
+    begin(event) {
       if (!available()) return false;
-      button.focus({preventScroll:true});
+      button.focus({preventScroll:true,focusVisible:false});
       if (!available() || button.getRootNode().activeElement !== button) return false;
+      focusSource(event.pointerType);
       if (opened && rtl !== mirrored()) close();
       rtl = mirrored();
       const caught = !!flight, committed = flight?.committed;
@@ -490,7 +498,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         const action = actions(sign)[0];
         if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run)
           return close();
-        return perform(action,touch ? {...release,committed:true} : undefined,actions(sign),0);
+        return perform(action,touch ? {...release,committed:true} : undefined,actions(sign),0,event.pointerType);
       }
       // A stationary touch already commits one point past pickup.
       // Keep the proportional threshold on a catch or a pointer drag.
