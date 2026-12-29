@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
+import {checkInputBorder} from "./test-input-border.mjs";
 
 const url = new URL("/showcase/quill/", process.env.SITE_URL || "http://localhost:4321");
 const file = name => readFile(new URL("../../" + name, import.meta.url), "utf8");
@@ -106,7 +107,10 @@ async function replay(page, live) {
       report.native.push(step);
     }
     if (["square","round","capsule"].includes(step)) {
-      const radius = await query.evaluate(el => getComputedStyle(el).borderTopLeftRadius);
+      const radius = await query.evaluate(el => {
+        const {width,height} = el.getBoundingClientRect();
+        return Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius),width/2,height/2)+"px";
+      });
       report.fieldRadii.push(radius);
     }
     if (step === "title" || step === "bold") {
@@ -122,7 +126,7 @@ async function replay(page, live) {
       if (step === "wrapselect") assert(range[1] > range[0]);
     } else assert.deepEqual(range, expected, step + " " + range + " vs " + expected);
   }
-  assert.deepEqual(report.fieldRadii, ["0px","10px","24px"]);
+  assert.deepEqual(report.fieldRadii, ["0px","10px","22px"]);
   return report;
 }
 
@@ -300,6 +304,7 @@ export async function checkQuill(browser, accelerated) {
     } finally { await page.close(); }
   }
   if (browser.browserType().name() === "chromium") results.touch = await touch(browser, errors);
+  results.outlines = await checkInputBorder(browser);
   assert.deepEqual(errors, []);
   return results;
 }

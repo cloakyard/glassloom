@@ -286,7 +286,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": true
     },
@@ -579,7 +579,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": false
     },
@@ -613,7 +613,105 @@
       "formatted": "Blue",
       "synchronizedScroll": true,
       "undo": true
-    }
+    },
+    "outlines": [
+      {
+        "device": "iPhone",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPhone",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      }
+    ]
   },
   "firefox": {
     "version": "162.0.1",
@@ -902,7 +1000,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": false
     },
@@ -1191,7 +1289,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": false
     },
@@ -1216,7 +1314,105 @@
       },
       "cancelledClose": true,
       "reopenedWithoutHistory": true
-    }
+    },
+    "outlines": [
+      {
+        "device": "iPhone",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59999084472656,
+            "radius": 27.29999542236328
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPhone",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59999084472656,
+            "radius": 27.29999542236328
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59999084472656,
+            "radius": 27.29999542236328
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59999084472656,
+            "radius": 27.29999542236328
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      }
+    ]
   },
   "webkit": {
     "version": "27.2",
@@ -1505,7 +1701,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": false
     },
@@ -1794,7 +1990,7 @@
       "fieldRadii": [
         "0px",
         "10px",
-        "24px"
+        "22px"
       ],
       "glass": false
     },
@@ -1819,6 +2015,104 @@
       },
       "cancelledClose": true,
       "reopenedWithoutHistory": true
-    }
+    },
+    "outlines": [
+      {
+        "device": "iPhone",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPhone",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "light",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      },
+      {
+        "device": "iPad",
+        "colorScheme": "dark",
+        "radii": [
+          {
+            "size": 100,
+            "height": 44,
+            "radius": 22
+          },
+          {
+            "size": 200,
+            "height": 54.59375,
+            "radius": 27.296875
+          }
+        ],
+        "capsule": [
+          0,
+          255
+        ],
+        "rounded": [
+          255,
+          255
+        ]
+      }
+    ]
   }
 }
