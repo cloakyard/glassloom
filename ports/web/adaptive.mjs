@@ -53,7 +53,21 @@ export function mountGeometryReader(element, onChange, {relativeTo} = {}) {
   sizes.observe(element, {box: "border-box"});
   if (relativeTo) sizes.observe(relativeTo, {box: "border-box"});
   win.addEventListener("resize", schedule, {signal});
-  win.addEventListener("scroll", schedule, {signal, capture: true, passive: true});
+  // Scroll events stay inside their shadow root. Follow the composed
+  // ancestor chain of both boxes, including light DOM assigned to a slot.
+  const scopes = new Set([win]);
+  for (let node of [element, relativeTo]) {
+    while (node) {
+      if (node.nodeType === 11 && node.host) {
+        if (scopes.has(node)) break;
+        scopes.add(node);
+        node = node.host;
+      } else {
+        node = node.assignedSlot || node.parentNode;
+      }
+    }
+  }
+  for (const scope of scopes) scope.addEventListener("scroll", schedule, {signal, capture: true, passive: true});
   win.visualViewport?.addEventListener("resize", schedule, {signal});
   refresh();
   return {refresh, destroy() {
@@ -66,9 +80,13 @@ export function mountGeometryReader(element, onChange, {relativeTo} = {}) {
 function transferFocus(from, to) {
   const key = from.dataset.fitFocus;
   const controls = to.querySelectorAll("button, input, select, textarea, a[href], [tabindex], [contenteditable]");
-  const available = [...controls].filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && el.getClientRects().length);
-  const next = key && available.find(el => el.dataset.fitFocus === key);
-  if (next || available.length) (next || available[0]).focus({preventScroll: true});
+  // Hidden and inert controls can still have a box. Check only matching
+  // keys first to avoid measuring every button in a long alternative.
+  const available = el => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") &&
+    el.getClientRects().length && el.ownerDocument.defaultView.getComputedStyle(el).visibility === "visible";
+  const find = predicate => Array.prototype.find.call(controls, predicate);
+  const next = (key && find(el => el.dataset.fitFocus === key && available(el))) || find(available);
+  if (next) next.focus({preventScroll: true});
   else {
     // A text-only alternative has no natural tab stop.
     const temporary = !to.hasAttribute("tabindex");
