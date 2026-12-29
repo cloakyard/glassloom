@@ -63,6 +63,8 @@ impl GlassStatusItem {
         }
         let (send, receive) = async_channel::bounded(1);
         let registration = native::register(label.to_string(), send, w, cx);
+        #[cfg(target_os = "macos")]
+        let mut activate = native::when_key(activate);
         let events = w.spawn(cx, async move |cx| {
             while receive.recv().await.is_ok() {
                 if cx

@@ -51,3 +51,44 @@ pub(super) fn register(
             .ok_or_else(|| io::Error::other("No AppKit status item")),
     )
 }
+
+// GPUI queues makeKeyAndOrderFront on the foreground executor. Opening a
+// popup before the key-window notification loses both the menu and its
+// return focus. Only wait on the transition from an inactive owner.
+pub(super) fn when_key(
+    activate: impl Fn(&mut Window, &mut App) + 'static,
+) -> impl FnMut(&mut Window, &mut App) {
+    use gpui::{AppContext, Subscription};
+    use std::{
+        rc::Rc,
+        time::{Duration, Instant},
+    };
+
+    let activate = Rc::new(activate);
+    let mut pending = None;
+    move |w, cx| {
+        // A new press supersedes a pending activation. Dropping the status
+        // item also drops this observer, including when AppKit refused focus.
+        pending.take();
+        if w.is_window_active() {
+            activate(w, cx);
+            return;
+        }
+        let pressed = Instant::now();
+        let activate = Rc::downgrade(&activate);
+        pending = Some(cx.new(|cx| {
+            Some(
+                cx.observe_window_activation(w, move |once: &mut Option<Subscription>, w, cx| {
+                    // Never replay a denied click on a later trip back to this app.
+                    if once.take().is_some()
+                        && w.is_window_active()
+                        && pressed.elapsed() < Duration::from_secs(1)
+                        && let Some(activate) = activate.upgrade()
+                    {
+                        activate(w, cx);
+                    }
+                }),
+            )
+        }));
+    }
+}
