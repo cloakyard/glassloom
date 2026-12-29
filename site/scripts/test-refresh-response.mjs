@@ -49,6 +49,7 @@ for (const engine of [chromium, webkit, firefox]) {
             // These traces use the original 10 px normalized pickup.
             // The separate return test covers defaults, live timing and interruptions.
             pickup:10, animateReturn:false,
+            threshold:mode==="custom" ? 70 : undefined,
             response:mode==="direct" ? "release" : "elastic",
             progress(fraction, distance=fraction*64) {
               state.progress=fraction;
@@ -103,6 +104,18 @@ for (const engine of [chromium, webkit, firefox]) {
         assert.equal(result.correct,20,JSON.stringify(result));
         assert.equal(result.layout,20);
         assert(result.preMax<1 && result.preMean<0.25, JSON.stringify(result));
+        assert(result.mean<1.7 && result.worst<20, JSON.stringify(result));
+        // A low trigger may restore direct tracking, never overtake it.
+        await page.evaluate(()=>mount("custom"));
+        await page.mouse.move(120,80);
+        await page.mouse.down();
+        for (const travel of [60,72,100,120,140,100,72,60]) {
+          await page.mouse.move(120,80+(travel+10)*scale);
+          const held=await page.evaluate(()=>report());
+          assert.equal(held.count,1);
+          assert(held.distance<=travel, JSON.stringify(held));
+        }
+        await page.mouse.up();
       }
       const actions=[];
       for (const mode of ["direct","normal","interrupt","escape","short"]) {

@@ -40,7 +40,7 @@ struct Stroke {
     pickup: f64,
     measuring: bool,
     crossed: bool,
-    fired: bool,
+    trigger: Option<f64>,
     height: f64,
     carry: f64,
     last: Option<f64>,
@@ -48,6 +48,21 @@ struct Stroke {
     start: Option<Instant>,
     travel: f64,
     elapsed: Duration,
+}
+
+// SwiftUI briefly relaxes resistance after activation, then drops the
+// loading inset at twice the direct travel. Center a smooth transition
+// there instead of jumping backward during a continuous downward drag.
+// The derivative in the transition is (2 - 3u)^2, never negative.
+fn loading_travel(pull: f64, trigger: Option<f64>) -> f64 {
+    let Some(start) = trigger else { return pull };
+    let after = pull - start;
+    let span = 2. * (2. * DIRECT_TRAVEL - start);
+    if start < DIRECT_TRAVEL || after <= 0. || after >= span {
+        return pull;
+    }
+    let remaining = 1. - after / span;
+    pull + 3. * after * remaining * remaining
 }
 
 impl Motion {
@@ -86,7 +101,7 @@ impl Motion {
             pickup: pickup.min(threshold / 2.),
             measuring,
             crossed: false,
-            fired: false,
+            trigger: None,
             height,
             carry,
             last: None,
@@ -130,11 +145,14 @@ impl Motion {
         self.distance = if pull <= DIRECT_TRAVEL {
             pull
         } else {
-            let extra = (pull - DIRECT_TRAVEL) * RESISTANCE;
-            DIRECT_TRAVEL + extra / (1. + extra / s.height)
+            let extra = (loading_travel(pull, s.trigger) - DIRECT_TRAVEL) * RESISTANCE;
+            // A short custom threshold can at most restore direct tracking.
+            (DIRECT_TRAVEL + extra / (1. + extra / s.height)).min(pull)
         };
-        let fire = !s.fired && dy >= s.threshold;
-        s.fired |= fire;
+        let fire = s.trigger.is_none() && dy >= s.threshold;
+        if fire {
+            s.trigger = Some(pull);
+        }
         ((dy / s.threshold).clamp(0., 1.) as f32, fire)
     }
 
@@ -181,5 +199,58 @@ impl Motion {
         }
         *self = Self::default();
         false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn loading_retraces_without_a_snap_or_a_second_request() {
+        let mut motion = Motion::default();
+        motion.begin(360., false, None, None);
+        let now = Instant::now();
+        let mut offsets = Vec::new();
+        for step in 0..=720 {
+            let travel = f64::from(step) / 4.;
+            let (_, fired) = motion.update(PICKUP + travel, now);
+            assert_eq!(fired, travel == TRIGGER_TRAVEL);
+            let y = motion.distance();
+            if let Some(last) = offsets.last() {
+                assert!(y >= *last && y - *last <= 0.55);
+            }
+            offsets.push(y);
+        }
+        // On the 120 pt iPhone stroke SwiftUI reached 110 pt at lift.
+        // The previous resistance curve stopped at 85.55 pt.
+        assert!(offsets[110 * 4] > 97.);
+        for (step, expected) in offsets.into_iter().enumerate().rev() {
+            assert!(!motion.update(PICKUP + step as f64 / 4., now).1);
+            assert_eq!(motion.distance(), expected);
+        }
+    }
+
+    #[test]
+    fn loading_is_bounded_by_the_delivered_crossing_and_long_pulls_rejoin() {
+        for start in [50., 86.5, 100., 119.5, 120., 150.] {
+            assert_eq!(loading_travel(start, Some(start)), start);
+            assert_eq!(loading_travel(start - 1., Some(start)), start - 1.);
+            assert_eq!(loading_travel(180., Some(start)), 180.);
+            if !(DIRECT_TRAVEL..2. * DIRECT_TRAVEL).contains(&start) {
+                assert_eq!(loading_travel(start + 1., Some(start)), start + 1.);
+            }
+        }
+    }
+
+    #[test]
+    fn custom_threshold_does_not_let_rows_outrun_the_contact() {
+        let mut motion = Motion::default();
+        motion.begin(360., false, None, Some(PICKUP + DIRECT_TRAVEL));
+        let now = Instant::now();
+        for travel in 60..=180 {
+            motion.update(PICKUP + f64::from(travel), now);
+            assert!(motion.distance() <= travel as f32);
+        }
     }
 }

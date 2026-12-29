@@ -16,8 +16,10 @@ for (const reduced of [false,true]) for (const model of ["iPhone-17","iPad-A16"]
   assert.equal(rows.length,19);
   for (const row of rows.slice(0,17)) {
     commands.push(["begin",0,+reduced]);
-    for (const [i,[y]] of row.points.entries()) {
-      commands.push([i===row.points.length-1?"lift":"move",row.time[i],y+10]);
+    for (const [i,[y,offset]] of row.points.entries()) {
+      const loading = row.activation >= 0 && i >= row.activation;
+      commands.push([i===row.points.length-1?"lift":"move",row.time[i],y+10,
+        reduced?null:offset,null,loading]);
     }
     const lift = row.time.at(-1);
     for (const [ms,offset] of row.frames) {
@@ -81,10 +83,13 @@ function browserTrial(commands) {
 
 const native = await desktop();
 assert.equal(native.length,commands.length);
-const errors = [];
+const errors = [], before = [], loading = [];
 let decisions = 0;
-for (const [i,[cmd,,,expected,count]] of commands.entries()) {
+for (const [i,[cmd,,,expected,count,activated]] of commands.entries()) {
   if (cmd==="frame" && expected!=null) errors.push(Math.abs(native[i][2]-expected));
+  if (cmd==="move" && expected!=null) {
+    (activated?loading:before).push(Math.abs(native[i][2]-expected));
+  }
   if (count!=null) {
     assert.deepEqual(native[i],[count,0,0,0]);
     decisions++;
@@ -92,11 +97,20 @@ for (const [i,[cmd,,,expected,count]] of commands.entries()) {
 }
 assert.equal(decisions,68);
 assert.equal(errors.length,1261);
-const mean = errors.reduce((sum,e)=>sum+e,0)/errors.length;
-assert(mean<1.2 && Math.max(...errors)<25);
 const round = v=>+v.toFixed(6);
-const report = {samples:commands.length,decisions,swiftui:{frames:errors.length,mean:round(mean),
-  peak:round(Math.max(...errors))},web:[]};
+function measure(values, meanLimit, peakLimit) {
+  const mean = values.reduce((sum,e)=>sum+e,0)/values.length;
+  const peak = Math.max(...values);
+  assert(mean<meanLimit && peak<peakLimit, JSON.stringify({mean,peak,meanLimit,peakLimit}));
+  return {mean:round(mean),peak:round(peak)};
+}
+assert.equal(before.length,607);
+assert.equal(loading.length,217);
+const report = {samples:commands.length,decisions,swiftui:{
+  frames:errors.length,...measure(errors,0.9,13),
+  before:{moves:before.length,...measure(before,0.05,0.25)},
+  loading:{moves:loading.length,...measure(loading,4.8,20)},
+},web:[]};
 const root = resolve(process.argv[2] ?? "ports/web");
 const {outputFiles} = await build({entryPoints:[join(root,"refresh.mjs")],bundle:true,
   write:false,format:"iife",globalName:"refreshModule"});

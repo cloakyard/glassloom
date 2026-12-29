@@ -24,6 +24,17 @@ function displacement(pull, height) {
   return DIRECT_TRAVEL + extra / (1 + extra / height);
 }
 
+// Match refresh/motion.rs. Blend out the loading inset around twice
+// the direct travel without moving backward as the finger moves down.
+function loadingTravel(pull, trigger) {
+  if (trigger === undefined || trigger < DIRECT_TRAVEL) return pull;
+  const after = pull - trigger;
+  const span = 2 * (2 * DIRECT_TRAVEL - trigger);
+  if (after <= 0 || after >= span) return pull;
+  const remaining = 1 - after / span;
+  return pull + 3 * after * remaining * remaining;
+}
+
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
 export function mountRefreshable(target, {refresh, progress, response = "release",
@@ -119,7 +130,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     const extra = Math.min(held - DIRECT_TRAVEL, height - .01);
     const carry = held <= DIRECT_TRAVEL ? held : DIRECT_TRAVEL + extra / (RESISTANCE * (1 - extra / height));
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY,
-      claimed:false, fired:false, scale, height, limit, pickup:Math.min(deadZone, limit / 2),
+      claimed:false, trigger:undefined, scale, height, limit, pickup:Math.min(deadZone, limit / 2),
       measuring:spacious && pickup === undefined && threshold === undefined,
       carry, distance:held, elapsed:0, stroke:0};
     target.addEventListener("scroll",()=>{
@@ -147,7 +158,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
   function move(contact, event) {
     const active = drag;
     if (active.clearing) return;
-    const ready = active.fired || enabled();
+    const ready = active.trigger !== undefined || enabled();
     if (drag!==active) return;
     if (!ready || !target.isConnected || !atTop(active.node) ||
         anyContactPoint(contact,rejectMove)) return cancel();
@@ -189,16 +200,17 @@ export function mountRefreshable(target, {refresh, progress, response = "release
       active.stroke = travel - active.origin;
       active.elapsed = time - active.start;
     }
-    active.distance = displacement(active.carry + travel, active.height);
+    const pull = active.carry + travel;
+    active.distance = Math.min(pull, displacement(loadingTravel(pull, active.trigger), active.height));
     progress(fraction, active.distance);
     // The native action starts while the finger is still down. Keep the
     // same contact through any retreat, even if loading finishes early.
-    if (fraction === 1 && !active.fired) {
+    if (fraction === 1 && active.trigger === undefined) {
       if (!current(active)) {
         if (drag === active) cancel();
         return;
       }
-      active.fired = true;
+      active.trigger = pull;
       refresh();
     }
   }
