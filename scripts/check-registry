@@ -230,6 +230,31 @@ def validate_graph(packages, app_name, host, index, version, names, linux):
     return len(expected)
 
 
+def verify_shared_actions(pages):
+    """Enforce the 0.3 boundary on the installed crate, including module re-exports."""
+    # Public command types are documented in their module. Clipboard and
+    # document types are inlined at the crate root from private modules.
+    for owner, required, retired in (
+        ("GlassButton", ("new",), ()),
+        ("GlassFieldClipboard", ("has_text", "text"), ("paste_button",)),
+        ("GlassDocumentGroup", ("new", "open"), ("new_document_button",)),
+        ("GlassCommandGroup", ("new", "item", "sidebar"), ("inspector", "toolbar", "import_from_devices")),
+        ("GlassCommandMenu", ("view", "place"), ()),
+        ("GlassCommand", ("new", "shortcut"), ()),
+    ):
+        html = "\n".join(path.read_text(encoding="utf-8") for path in pages.rglob(f"struct.{owner}.html"))
+        for name in required:
+            if f'id="method.{name}"' not in html:
+                raise ValueError(f"Missing shared action API {owner}::{name}")
+        for name in retired:
+            if f'id="method.{name}"' in html:
+                raise ValueError(f"Retired action factory {owner}::{name} in installed package")
+    # Applications can declare these actions locally, outside the library.
+    for name in ("TakePhoto", "ScanDocument", "AddSketch"):
+        if any(pages.rglob(f"*.{name}.html")):
+            raise ValueError(f"Application capture action {name} in installed package")
+
+
 def verify_reference(doc, version, *, development):
     """Check the public entry points from the same package as the consumer."""
     pages = doc / "glassloom"
@@ -256,6 +281,8 @@ def verify_reference(doc, version, *, development):
         for method in methods:
             if f'id="method.{method}"' not in content:
                 raise ValueError(f"Missing {name}::{method} in the packaged Rust API")
+    if version not in ("0.1.0", "0.2.0"):
+        verify_shared_actions(pages)
     print(f"Verified the packaged Rust API for glassloom {version}", flush=True)
 
 

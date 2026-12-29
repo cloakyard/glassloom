@@ -88,11 +88,13 @@ For an application, use the versioned crates.io dependency in [the installation 
 
 Place the material after the backdrop primitives and before its foreground children. Preserve the host’s layout, hit targets, keyboard behavior and accessibility roles. Use the opaque treatment for explicit reduced transparency. Keep macOS reference code in `reference/` and the probe so applications can depend on the Rust crate alone.
 
-## Check 0.2 consumer compatibility
+## Check 0.3 consumers
 
-For packaging changes, [reproduce the release checks](../../../release/0.2.0/README.md#reproduce-the-release-checks). Verify the same 13 hashes and both API suites on macOS, Linux and Windows. Check the live slider through AX and AT-SPI, then compare opaque and D3D11 builds on Windows. The [verification record](../../../release/0.2.0/verification.md) describes the host requirements and hardware limits.
+Use [the 0.3 consumer](../../../crates/glassloom/tests/api_0_3.rs) on all three desktops. Add new API cases in `crates/glassloom/tests/api_dev.rs`. Keep application actions in their host apps. Rehearse a fresh package with `python3 scripts/check-registry prepare-dev target/development` in an unused destination and verify it with `python3 scripts/check-registry host --archives target/development/archives` on macOS or Linux. On Windows, use `python scripts/check-registry windows --archives target/development/archives`. The installed API check tests both the shared actions and the absence of retired presets.
 
-Keep the original, versioned consumer test in `crates/glassloom/tests/` identical to the release tag and compiling on all three desktops. Add new API cases to `crates/glassloom/tests/api_dev.rs`. Use `python3 scripts/check-registry prepare-dev target/development` with a fresh destination for a development packaging rehearsal. For installer, dependency or API changes, use `./scripts/check-consumer macos` with Accessibility access and `./scripts/check-consumer linux` with Docker. Confirm each relocated app resolves one local GPUI, test a fresh `cargo add --path` with `--library-only`, and check the installed slider against the archived interaction reports. The [integration guide](../../../docs/integration.md#api-compatibility) explains the compatibility boundary.
+Keep the [archived consumer](../../../release/0.2.0/api_0_2.rs) identical to its release tag. Only the corresponding public package uses that fixture. Follow the [release reproduction guide](../../../release/0.2.0/README.md#reproduce-the-release-checks) when checking historical archives.
+
+For installer, dependency or API changes, use `./scripts/check-consumer macos` with Accessibility access and `./scripts/check-consumer linux` with Docker. Confirm each relocated app resolves one local GPUI, test a fresh `cargo add --path` with `--library-only`, and check the installed slider against the archived interaction reports. The [integration guide](../../../docs/integration.md#api-compatibility) explains the compatibility boundary.
 
 ## Check an optical or renderer change
 

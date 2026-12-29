@@ -125,6 +125,44 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual([p["version"] for p in packages if p["name"] == "lens"], [expected])
                 self.assertEqual(reviewed.read_bytes(), original)
 
+    def test_installed_actions_exclude_factories_and_device_policy(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pages = Path(temp)
+            commands = pages / "commands"
+            commands.mkdir()
+            surfaces = {
+                pages / "struct.GlassButton.html": ("new",),
+                pages / "struct.GlassFieldClipboard.html": ("text", "has_text"),
+                pages / "struct.GlassDocumentGroup.html": ("new", "open"),
+                commands / "struct.GlassCommandGroup.html": ("new", "item", "sidebar"),
+                commands / "struct.GlassCommandMenu.html": ("view", "place"),
+                commands / "struct.GlassCommand.html": ("new", "shortcut"),
+            }
+            for path, methods in surfaces.items():
+                path.write_text("".join(f'<section id="method.{m}"></section>' for m in methods))
+            verify = check["verify_shared_actions"]
+            verify(pages)
+            for owner, method in (("GlassFieldClipboard", "paste_button"),
+                                  ("GlassDocumentGroup", "new_document_button"),
+                                  ("GlassCommandGroup", "inspector"),
+                                  ("GlassCommandGroup", "toolbar"),
+                                  ("GlassCommandGroup", "import_from_devices")):
+                path = next(pages.rglob(f"struct.{owner}.html"))
+                original = path.read_text()
+                path.write_text(original + f'<section id="method.{method}"></section>')
+                with self.subTest(method=method), self.assertRaisesRegex(ValueError, owner + "::" + method):
+                    verify(pages)
+                path.write_text(original)
+            for action in ("TakePhoto", "ScanDocument", "AddSketch"):
+                path = commands / f"struct.{action}.html"
+                path.touch()
+                with self.subTest(action=action), self.assertRaisesRegex(ValueError, action):
+                    verify(pages)
+                path.unlink()
+            (commands / "struct.GlassCommandMenu.html").unlink()
+            with self.assertRaisesRegex(ValueError, "GlassCommandMenu::view"):
+                verify(pages)
+
     def test_windows_surface_matches_the_source_even_before_the_version_bump(self):
         with tempfile.TemporaryDirectory() as temp:
             public, candidate = Path(temp) / "public", Path(temp) / "candidate"
