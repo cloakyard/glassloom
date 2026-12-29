@@ -31,7 +31,7 @@ The [independent app review](independent-apps.md) found direct matches for 94 of
 
 ## Cost of the Web entry
 
-On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. Later builds moved fixed capture commands into the app, validated command targets and protected marked text during editing. The slider changes align slow pickup with the Rust input window, preserve the origin on reversal and share projection between live and delayed releases. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from the latest build.
+On December 29 and 30, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. Later builds moved fixed capture commands into the app, validated command targets and protected marked text during editing. The slider changes align slow pickup with the Rust input window, preserve the origin on reversal and share projection between live and delayed releases. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from the latest build.
 
 | Import | Eager modules | Raw JavaScript bytes |
 | --- | ---: | ---: |
@@ -53,9 +53,13 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After sharing slider and button feedback in the color picker, glassloom-faa2aa551b19b516 | 58 | 911,882 |
 | After Web editor undo, plain draft and mixed direction changes, glassloom-abcd77bdad9aa63f | 58 | 912,952 |
 | After file transfer recovery and shared launcher presentation, glassloom-18dc2c8a3b86caab | 58 | 916,103 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
+| After document launcher fixes, glassloom-41fd6f1ae5b7a19c | 58 | 919,269 |
+| After adaptive layout and focus changes, glassloom-0c462cb79ad71ac8 | 58 | 921,584 |
+| After window and launcher changes, glassloom-e8241688b221d687 | 58 | 925,679 |
+| After shape masks and share previews, glassloom-46f9f90a4b18f93a | 58 | 931,493 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 390,127 |
 
-The default entry now loads 3,267 more bytes of JavaScript than before removal. Direct imports save 528,837 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 18,657 more bytes of JavaScript than before removal. Direct imports save 541,366 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -124,6 +128,12 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+On December 30, 2026 three builds with [shape masks](../../verification/glass-shape-masks/README.md) and [share previews](../../verification/share-preview/README.md) produced identical 499,963-byte ZIPs with SHA-256 `e1334ed522ad50a5a94a20f78ef2426be0f3dbd1cdb18dd7d0204f221edf1317`. All 86 manifest checks passed. The extracted module graph and all 89 exports matched the [Web inventory](web.json). Compared with the previous preview, the compressed ZIP grew by 4,807 bytes. The full entry added 5,814 raw JavaScript bytes and the example form added 2,362.
+
+On macOS 27.3.1, the [standalone consumer](../../web/consumer.json) passed the same test groups from source and the extracted archive with scripted browser input. Chromium 161 passed 24 groups, Firefox 162 and WebKit 27.2 each passed 13. The [React consumer](../../../site/scripts/test-react-consumer.mjs) created an app from the extracted ZIP. Chromium passed strict development mode, backdrop revocation and retry. Both software WebGPU and WebGL 2 handled four panel swaps, a budget change and a protected resume. All three browsers passed solid rendering in production. This replay measures neither hardware performance nor physical touch.
+
+#### Previous window and launcher build
 
 Three builds produced identical 495,156-byte preview ZIPs with SHA-256 `12a2d66269160106cea56c2fe5299c3adc303cc0cfc130923bfdcf0ea777602e`. All 86 manifest checks passed. The default entry contains 58 modules and 925,679 raw JavaScript bytes, up 4,095 bytes. The compressed package grew by 1,447 bytes. The [window checks](../../verification/window-scenes/README.md) cover inline and detached scenes. The [launcher](../../verification/document-launch/README.md) checks wider labels and translations. The [visibility comparison](../../verification/window-visibility/README.md) tracks late-bound SwiftUI controls.
 
