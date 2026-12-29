@@ -6,7 +6,7 @@ use glassloom::{
     GlassTabAccessoryPlacement, GlassTabMotion, GlassTabSection, GlassTabView, GlassTextEditor,
     GlassTextEditorMetrics, GlassTextInputBorderShape, GlassWindow,
     gpui::{
-        App, Bounds, Context, Div, Entity, FillRule, Focusable, FontWeight, Render, Window,
+        App, Axis, Bounds, Context, Div, Entity, FillRule, Focusable, FontWeight, Render, Window,
         WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
     },
 };
@@ -25,9 +25,12 @@ struct Options {
     overlay: bool,
     flip: bool,
     frost: bool,
+    proposal: u8,
 }
 
-struct Atlas {
+pub struct Atlas {
+    study: bool,
+    changes: usize,
     note: Entity<GlassTextEditor>,
     selected: usize,
     stop: usize,
@@ -109,6 +112,27 @@ fn destination(
     opts: Options,
     plate: (GlassSurface, glassloom::gpui::Rgba),
 ) -> impl IntoElement {
+    if opts.proposal > 0 {
+        // The native proposal is 310 × 240 in both size classes.
+        let label = |text: &'static str| centered().size_full().child(text);
+        let layout = GlassArrangementView::new(label("Primary"), label("Companion"))
+            .minimum_sizes(size(px(0.), px(0.)), size(px(0.), px(0.)))
+            .secondary_fraction(0.5)
+            .axis(if opts.proposal == 3 {
+                Axis::Vertical
+            } else {
+                Axis::Horizontal
+            })
+            .compact(opts.proposal == 1)
+            .right_to_left(opts.flip);
+        return centered().size_full().child(
+            div()
+                .w(px(310.))
+                .h(px(240.))
+                .bg(rgb(0xffffff))
+                .child(layout),
+        );
+    }
     let data = match page {
         1 => [
             ("First leg", "2.4 km"),
@@ -154,7 +178,7 @@ fn destination(
 }
 
 impl Atlas {
-    fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let note = cx.new(|cx| {
             let mut note = GlassTextEditor::new("Journal", w, cx)
                 .height(px(216.))
@@ -172,12 +196,15 @@ impl Atlas {
         #[cfg(not(gpui_accesskit))]
         w.focus(&handle);
         Self {
+            study: study(),
+            changes: 0,
             note,
             selected: 0,
             stop: 0,
             motion: std::env::args_os()
                 .skip(1)
                 .find_map(|flag| match flag.to_str()? {
+                    "--atlas-study" if study() => Some(GlassTabMotion::Touch),
                     "--touch-motion" => Some(GlassTabMotion::Touch),
                     "--pointer-motion" => Some(GlassTabMotion::Pointer),
                     _ => None,
@@ -185,6 +212,15 @@ impl Atlas {
                 .unwrap_or_default(),
             options: Options::default(),
         }
+    }
+    pub fn snapshot(&self) -> serde_json::Value {
+        let o = self.options;
+        serde_json::json!({
+            "key": self.selected, "changes": self.changes, "stop": self.stop,
+            "mini": o.mini, "swap": o.swap, "hide": o.hide,
+            "slim": o.slim, "overlay": o.overlay, "flip": o.flip, "frost": o.frost,
+            "proposal": o.proposal,
+        })
     }
     fn change(&mut self, i: usize, value: bool, w: &mut Window, cx: &mut Context<Self>) {
         let o = &mut self.options;
@@ -221,7 +257,11 @@ impl Render for Atlas {
         let strength = if o.frost { 1. } else { 0. };
         let plate = GlassSurface::at_strength(strength, px(14.)).with_adaptive_foreground(w);
         let note = self.note.read(cx);
-        report::report(note);
+        if self.study {
+            println!("atlas state {}", self.snapshot());
+        } else {
+            report::report(note);
+        }
         let r = note.selection_utf16();
         let status = format!(
             "{} words     ·     Selection {}–{}",
@@ -254,6 +294,7 @@ impl Render for Atlas {
         let tabs = GlassTabView::new("atlas-tabs", self.selected, move |key, _, cx| {
             let _ = owner.update(cx, |v, cx| {
                 v.selected = key;
+                v.changes += 1;
                 cx.notify();
             });
         })
@@ -315,6 +356,20 @@ impl Render for Atlas {
             .text_size(px(14.))
             .text_color(rgb(0x153349))
             .bg(rgb(0xf2f4f5))
+            .when(self.study, |view| {
+                view.on_key_down(cx.listener(
+                    |this, event: &glassloom::gpui::KeyDownEvent, _, cx| {
+                        this.options.proposal = match event.keystroke.key.as_str() {
+                            "f2" => 1,
+                            "f3" => 2,
+                            "f4" => 3,
+                            "f5" => 0,
+                            _ => return,
+                        };
+                        cx.notify();
+                    },
+                ))
+            })
             .on_key_down(GlassButton::handle_tab)
             .child(
                 div()
@@ -360,11 +415,21 @@ impl Render for Atlas {
     }
 }
 
+fn study() -> bool {
+    std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+        && std::env::args().any(|arg| arg == "--atlas-study")
+}
+
 pub fn install(cx: &mut App, configure: fn(&Window)) {
     let extent = size(px(704.), px(512.));
     GlassWindow::new(
         move |cx| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
+            titlebar: if study() {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             window_min_size: Some(extent),
             app_id: Some("com.cloakyard.glassloom.Atlas".into()),
             ..Default::default()
