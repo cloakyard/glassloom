@@ -23,6 +23,14 @@ The native first line ended at offset 86. The browser’s fixed-width grid ended
 
 A separate [extracted package run](package.jsonl) matched the same text, selections, paragraph edges and pointer offsets. In dark Firefox at 200% the end-of-document scroll stopped at 2,316 CSS pixels instead of 2,328. The caret reached the final character, the two text layers scrolled together and both returned to zero.
 
+## Checking the first and last visible characters
+
+On December 29, 2026 we ran the same Web package (`glassloom-abcd77bdad9aa63f`) on [macOS 27.3.1](scroll-mac.jsonl) and [Debian 12 ARM64](scroll-linux.jsonl) in a container. Each run used Playwright keyboard input in Chromium, Firefox and WebKit, in both appearances at 100% and 200% text size. The field measured 592 × 216 CSS pixels. All 24 sequences reached both document ends, including the return from a reversed selection.
+
+The [previous CI check](https://github.com/cloakyard/glassloom/actions/runs/52557883092/job/162617067454) required the return scroll offset to be zero. We reproduced the failure in Linux Chromium. Both Chromium and WebKit on Linux scroll 13 px at normal size and 14 px at enlarged size into the top padding and line spacing. The first character starts within 0.5 px of the field edge. Firefox on Linux and all three engines on macOS return to zero. The first visual line also ends at different offsets on the two systems because the available fonts differ.
+
+The [test](../../../../site/scripts/test-text-editor.mjs) now records both scroll positions and the vertical distance from each edge character to its viewport edge. It compares the native and document selections, requires the formatted layer to follow within 1 CSS pixel and checks both character rectangles against the field with the same rounding tolerance. The largest excursion was 0.5 px below the field in Linux WebKit. In separate Chromium checks, clipping either end by 20 px, shifting the formatted layer by 12 px or leaving a stale document selection each caused a failure. This checks the text bounds and leaves the browser in charge of caret scrolling.
+
 ## App replay
 
 On the rebuilt 0.3 site, the [Quill replay](../../../../site/scripts/test-quill.mjs) passed 67 steps per appearance in [Chromium](quill/chromium.json), [Firefox](quill/firefox.json) and [WebKit](quill/webkit.json). These 402 states use the opaque path with a 1,080 × 1,160 viewport. Chromium also selected Blue with an emulated double tap in a narrow viewport. Formatting, scrolling with the decorative layer attached and undo all passed. The [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) hardware tests exercised separate GPU surfaces in the same Web ZIP. They do not measure editor rendering latency.

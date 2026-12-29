@@ -260,21 +260,41 @@ async function wrap(page,{wrap}) {
     const [a,b] = await pos("Shift+ArrowUp");
     assert(a<b && b===next && a<=end+1,"missing reverse selection");
     assert.deepEqual(await pos(mac?"Meta+ArrowDown":"Control+End"),[source.length,source.length]);
-    const settle = async ()=>{
-      await page.evaluate(async ()=>{
+    const settle = async offset=>{
+      // On Linux, Chromium and WebKit can scroll the padding offscreen
+      // while keeping the first character exactly at the viewport edge.
+      // Check the visible text and both selections after the native scroll.
+      const state = await field.evaluate(async (f,offset)=>{
         for(let i=0;i<5;i++) await new Promise(requestAnimationFrame);
-      });
-      const [top,paint] = await field.evaluate(f=>[f.scrollTop,f.previousElementSibling.scrollTop]);
-      assert(Math.abs(top-paint)<=1,"formatted layer drifted during movement");
-      return top;
+        const mirror = f.previousElementSibling;
+        const text = mirror.querySelector("span").firstChild; // One underlined run.
+        const range = document.createRange();
+        const index = offset===0 ? 0 : offset-1;
+        range.setStart(text,index);
+        range.setEnd(text,index+1);
+        const rect = range.getBoundingClientRect();
+        const top = f.getBoundingClientRect().top + f.clientTop;
+        return {
+          selection:[f.selectionStart,f.selectionEnd],
+          model:[note.selection.start,note.selection.end],
+          scroll:f.scrollTop, paint:mirror.scrollTop,
+          above:rect.top-top, below:top+f.clientHeight-rect.bottom, height:rect.height,
+        };
+      },offset);
+      const detail = `${page.context().browser().browserType().name()} ${size}% at ${offset} ${JSON.stringify(state)}`;
+      assert.deepEqual(state.selection,[offset,offset],detail);
+      assert.deepEqual(state.model,state.selection,detail);
+      assert(Math.abs(state.scroll-state.paint)<=1,`formatted layer drifted ${detail}`);
+      assert(state.height>0 && state.above>=-1 && state.below>=-1,`clipped character ${detail}`);
+      return state;
     };
-    const bottom = await settle();
-    assert(bottom>0);
+    const last = await settle(source.length);
     assert.deepEqual(await pos(mac?"Meta+ArrowUp":"Control+Home"),[0,0]);
-    const top = await settle();
-    assert.equal(top,0);
+    const first = await settle(0);
+    assert(first.scroll>=0 && first.scroll<last.scroll,"missing return to the first line");
     assert.equal(await field.inputValue(),source);
-    ranges.push({size,end,next,selection:[a,b],bottom,top});
+    ranges.push({size,end,next,selection:[a,b],bottom:last.scroll,top:first.scroll,
+      firstInset:first.above,lastInset:last.below});
   }
   assert(ranges[1].end<ranges[0].end);
   return ranges;
