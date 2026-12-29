@@ -99,7 +99,7 @@ struct Note {
 }
 
 impl Note {
-    fn draft((name, text): (&str, &str)) -> Self {
+    fn draft((name, text): (&str, impl Into<String>)) -> Self {
         Self {
             name: name.into(),
             text: text.into(),
@@ -554,16 +554,6 @@ impl Folio {
         });
         let in_use = path.as_ref().is_some_and(|p| self.docs.is_open(p));
         let locked = self.busy || editing;
-        let weak = cx.weak_entity();
-        let paste = self
-            .board
-            .paste_button("paste", move |text, _, cx| {
-                let _ = weak.update(cx, |s, cx| {
-                    s.select(Note::draft(("Clipping.txt", &text)), cx);
-                    s.status("Pasted into a new draft", 0x256358, cx);
-                });
-            })
-            .strength(STRENGTH);
         let folder = path
             .as_ref()
             .map(|p| {
@@ -600,7 +590,18 @@ impl Folio {
                 })
                 .disabled(locked || self.current.text.is_empty()),
             ))
-            .child(slot(if locked { paste.disabled(true) } else { paste }))
+            .child(slot(
+                self.action("paste", "Paste", cx, |s, _, cx| {
+                    if s.mode != Mode::Home || s.rename.read(cx).is_editing() {
+                        return;
+                    }
+                    if let Some(text) = s.board.text().filter(|s| !s.is_empty()) {
+                        s.select(Note::draft(("Clipping.txt", text)), cx);
+                        s.status("Pasted into a new draft", 0x256358, cx);
+                    }
+                })
+                .disabled(locked || !self.board.has_text()),
+            ))
             .child(slot(
                 self.action("export", "Export", cx, |s, w, cx| {
                     s.mode(Mode::Export, w, cx)

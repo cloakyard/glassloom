@@ -140,7 +140,6 @@ impl Render for Home {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let data = self.data.read(cx);
         let strength = data.strength;
-        let allocate_in = self.data.clone();
         let buttons = div()
             .flex()
             .h(px(76.))
@@ -148,11 +147,12 @@ impl Render for Home {
             .justify_center()
             .items_center()
             .child(button_slot(
-                self.docs
-                    .new_document_button("new", "New Draft", move |cx| allocate(&allocate_in, cx))
-                    .style(GlassButtonStyle::GlassProminent)
-                    .track_focus(&self.focus)
-                    .strength(strength),
+                GlassButton::new("new", "New Draft", |w, cx| {
+                    w.dispatch_action(Box::new(NewDraft), cx)
+                })
+                .style(GlassButtonStyle::GlassProminent)
+                .track_focus(&self.focus)
+                .strength(strength),
             ))
             .child(button_slot(
                 self.panel

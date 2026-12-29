@@ -1,6 +1,6 @@
 //! Keyed document windows. The host owns identifiers, content and persistence.
-use crate::{GlassButton, GlassWindow};
-use gpui::{App, ElementId, Entity, Render, SharedString, Window, WindowHandle, WindowOptions};
+use crate::GlassWindow;
+use gpui::{App, Entity, Render, Window, WindowHandle, WindowOptions};
 use std::{cell::RefCell, collections::HashMap, hash::Hash, rc::Rc};
 
 type MakeDocument<K, V> = dyn Fn(&K, &mut Window, &mut App) -> Entity<V>;
@@ -77,17 +77,5 @@ impl<K: Clone + Eq + Hash + 'static, V: Render + 'static> GlassDocumentGroup<K, 
         if let Some(scene) = scene {
             scene.dismiss(cx);
         }
-    }
-
-    /// Allocate a key on activation, never on render. A host can disable
-    /// the returned glass button or attach a focus handle like any other button.
-    pub fn new_document_button(
-        &self,
-        id: impl Into<ElementId>,
-        label: impl Into<SharedString>,
-        allocate: impl Fn(&mut App) -> K + 'static,
-    ) -> GlassButton {
-        let group = self.clone();
-        GlassButton::new(id, label, move |_, cx| group.open(allocate(cx), cx))
     }
 }

@@ -194,6 +194,27 @@ mod tests {
     }
 
     #[test]
+    fn clipboard_availability_follows_plain_and_styled_changes_across_handles() {
+        let board = GlassFieldClipboard::default();
+        let other = board.clone();
+        assert!(!board.has_text());
+        other.set_text(Some(String::new()));
+        assert!(!board.has_text());
+        other.set_text(Some(" ".repeat(8192)));
+        assert!(board.has_text());
+        let mut source = note("📝");
+        source.select(0..0);
+        other.copy_from(&source);
+        assert!(!board.has_text());
+        source.select(0..4);
+        other.copy_from(&source);
+        assert!(board.has_text());
+        assert_eq!(board.text().as_deref(), Some("📝"));
+        other.set_text(None);
+        assert!(!board.has_text());
+    }
+
+    #[test]
     fn private_clipboard_clips_and_rebases_styles_without_changing_alignment() {
         let board = GlassFieldClipboard::default();
         let mut source = note("a🌱\nb");

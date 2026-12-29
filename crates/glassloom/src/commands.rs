@@ -11,9 +11,6 @@ gpui::actions!(
         ToggleInspector,
         ToggleToolbar,
         CustomizeToolbar,
-        TakePhoto,
-        ScanDocument,
-        AddSketch,
         Undo,
         Redo,
         Cut,
@@ -126,16 +123,6 @@ impl GlassCommandGroup {
         self
     }
 
-    /// Desktop capture providers register only the actions available on the
-    /// current device. Both the glass menu and the native menu use the same
-    /// actions. Missing handlers leave a visible, disabled command.
-    pub fn import_from_devices() -> Self {
-        Self::new("import-from-devices")
-            .item(GlassCommand::new("Take Photo", TakePhoto))
-            .item(GlassCommand::new("Scan Document", ScanDocument))
-            .item(GlassCommand::new("Add Sketch", AddSketch))
-    }
-
     pub fn sidebar() -> Self {
         Self::new("sidebar").item(GlassCommand::shortcut(
             "Toggle Sidebar",
@@ -143,26 +130,6 @@ impl GlassCommandGroup {
             "ctrl-cmd-s",
             "ctrl-shift-s",
         ))
-    }
-
-    pub fn inspector() -> Self {
-        Self::new("inspector").item(GlassCommand::shortcut(
-            "Toggle Inspector",
-            ToggleInspector,
-            "ctrl-cmd-i",
-            "ctrl-shift-i",
-        ))
-    }
-
-    pub fn toolbar() -> Self {
-        Self::new("toolbar")
-            .item(GlassCommand::shortcut(
-                "Toggle Toolbar",
-                ToggleToolbar,
-                "alt-cmd-t",
-                "ctrl-shift-t",
-            ))
-            .item(GlassCommand::new("Customize Toolbar…", CustomizeToolbar))
     }
 }
 
@@ -253,11 +220,29 @@ impl GlassCommandMenu {
             )
     }
 
+    /// Standard View actions. Use `place` with the `sidebar`, `inspector` or
+    /// `toolbar` anchor to customize a group for the current application.
     pub fn view() -> Self {
         Self::new("View")
             .group(GlassCommandGroup::sidebar())
-            .group(GlassCommandGroup::inspector())
-            .group(GlassCommandGroup::toolbar())
+            .group(
+                GlassCommandGroup::new("inspector").item(GlassCommand::shortcut(
+                    "Toggle Inspector",
+                    ToggleInspector,
+                    "ctrl-cmd-i",
+                    "ctrl-shift-i",
+                )),
+            )
+            .group(
+                GlassCommandGroup::new("toolbar")
+                    .item(GlassCommand::shortcut(
+                        "Toggle Toolbar",
+                        ToggleToolbar,
+                        "alt-cmd-t",
+                        "ctrl-shift-t",
+                    ))
+                    .item(GlassCommand::new("Customize Toolbar…", CustomizeToolbar)),
+            )
     }
 
     pub fn title(&self) -> &str {
@@ -388,11 +373,23 @@ mod tests {
                 GlassCommandGroup::new("hidden"),
             )
             .unwrap()
-            .group(GlassCommandGroup::import_from_devices());
+            .group(
+                GlassCommandGroup::new("selection")
+                    .item(GlassCommand::new("Select All", SelectAll)),
+            );
         assert!(!Rc::ptr_eq(&original.groups, &host.groups));
         assert_eq!(original.commands().count(), 4);
-        assert_eq!(host.commands().count(), 6);
-        assert_eq!(host.commands().nth(1).unwrap().title(), "Toggle Toolbar");
-        assert_eq!(host.commands().last().unwrap().title(), "Add Sketch");
+        assert_eq!(host.commands().count(), 4);
+        let toolbar = host.commands().nth(1).unwrap();
+        assert_eq!(toolbar.title(), "Toggle Toolbar");
+        assert_eq!(
+            toolbar.hint().unwrap().as_ref(),
+            if cfg!(target_os = "macos") {
+                "⌥⌘T"
+            } else {
+                "Ctrl+Shift+T"
+            }
+        );
+        assert_eq!(host.commands().last().unwrap().title(), "Select All");
     }
 }

@@ -1,16 +1,18 @@
 //! A fixture provider supplies local images. No camera, scanner or paired phone is required.
 use glassloom::{
-    GlassButton, GlassCommandGroup, GlassCommandMenu,
+    GlassButton, GlassCommand, GlassCommandGroup, GlassCommandMenu,
     GlassDefaultToolbarItem::{Inspector, Sidebar},
     GlassImage, GlassImageData, GlassMenuBarExtra, GlassMenuBarStyle, GlassSegmentedPicker,
     GlassStatusItem, GlassToolbar, GlassToolbarPlacement, GlassWindow,
-    commands::{AddSketch, ScanDocument, TakePhoto, ToggleInspector, ToggleSidebar},
+    commands::{ToggleInspector, ToggleSidebar},
     gpui::{
-        App, Bounds, Context, Div, FontWeight, KeyDownEvent, Render, Window, WindowBounds,
+        self, App, Bounds, Context, Div, FontWeight, KeyDownEvent, Render, Window, WindowBounds,
         WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
 use std::{io::Write, path::PathBuf};
+
+gpui::actions!(lightbox, [TakePhoto, ScanDocument, AddSketch]);
 
 const DEVICES: [&str; 4] = ["Scanner", "Tablet", "Offline", "Camera"];
 // The sample provider owns device capabilities. The command menu stays the same.
@@ -92,7 +94,12 @@ struct Lightbox {
 
 impl Lightbox {
     fn new(w: &mut Window, cx: &mut Context<Self>, report: Option<PathBuf>) -> Self {
-        let menu = GlassCommandMenu::new("Capture").group(GlassCommandGroup::import_from_devices());
+        let menu = GlassCommandMenu::new("Capture").group(
+            GlassCommandGroup::new("capture")
+                .item(GlassCommand::new("Take Photo", TakePhoto))
+                .item(GlassCommand::new("Scan Document", ScanDocument))
+                .item(GlassCommand::new("Add Sketch", AddSketch)),
+        );
         let extra = GlassMenuBarExtra::new("Capture", menu, size(px(288.), px(162.)), cx)
             .strength(0.68)
             .content_backing(0.72);

@@ -1,7 +1,7 @@
 //! Document launch surfaces. File identity and persistence stay with the app.
 use crate::{
-    GlassButton, GlassDocumentGroup, GlassFieldClipboard, GlassFieldSubmit, GlassText,
-    GlassTextField, GlassWindow, focus::focus,
+    GlassButton, GlassDocumentGroup, GlassFieldSubmit, GlassText, GlassTextField, GlassWindow,
+    focus::focus,
 };
 use gpui::{
     AnyElement, App, Context, ElementId, Entity, EventEmitter, FocusHandle, Focusable,
@@ -139,24 +139,6 @@ impl GlassButton {
             change(!editing, w, cx)
         })
         .prominent(editing)
-    }
-}
-
-impl GlassFieldClipboard {
-    /// A text paste action for this app-local clipboard. Render again on change.
-    /// Re-read the value on activation so a stale control never pastes old text.
-    pub fn paste_button(
-        &self,
-        id: impl Into<ElementId>,
-        paste: impl Fn(String, &mut Window, &mut App) + 'static,
-    ) -> GlassButton {
-        let clipboard = self.clone();
-        GlassButton::new(id, "Paste", move |w, cx| {
-            if let Some(text) = clipboard.text().filter(|s| !s.is_empty()) {
-                paste(text, w, cx);
-            }
-        })
-        .disabled(!self.has_text())
     }
 }
 

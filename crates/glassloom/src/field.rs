@@ -79,8 +79,10 @@ impl GlassFieldClipboard {
     pub fn text(&self) -> Option<String> {
         self.0.borrow().as_ref().map(|item| item.text().to_owned())
     }
-    /// Rendering a paste action only needs availability, even for large documents.
-    pub(crate) fn has_text(&self) -> bool {
+    /// Whether the local clipboard contains nonempty plain or styled text.
+    /// This borrows the text without copying it. Read [Self::text] on activation
+    /// because another field may have changed the clipboard since the last render.
+    pub fn has_text(&self) -> bool {
         self.0
             .borrow()
             .as_ref()

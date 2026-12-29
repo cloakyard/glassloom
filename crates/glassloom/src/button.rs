@@ -1886,21 +1886,6 @@ mod tests {
     use gpui::{Bounds, point, px, size};
 
     #[test]
-    fn paste_uses_the_shared_button_and_tracks_local_clipboard_availability() {
-        let board = crate::GlassFieldClipboard::default();
-        let button = || board.paste_button("paste", |_, _, _| panic!("paste during render"));
-        assert!(button().disabled);
-        board.set_text(Some(String::new()));
-        assert!(button().disabled);
-        board.set_text(Some(" ".repeat(8192)));
-        let ready = button();
-        assert!(!ready.disabled && ready.tab_stop);
-        assert_eq!(ready.label.as_ref(), "Paste");
-        board.clone().set_text(None);
-        assert!(button().disabled);
-    }
-
-    #[test]
     fn queued_toggle_commands_and_clicks_keep_only_an_acknowledged_press() {
         use super::{CheckState::*, DirectAction, Tracking};
         for start in [Off, On, Mixed] {
