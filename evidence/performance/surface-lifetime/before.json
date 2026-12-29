@@ -1,0 +1,158 @@
+{
+  "module": "glassloom-e46deeb8134aaced",
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "redraw": {
+        "observe": 0,
+        "unobserve": 0,
+        "radiusWrites": 768,
+        "paints": 32
+      },
+      "reorder": {
+        "observe": 1152,
+        "unobserve": 0,
+        "radiusWrites": 576,
+        "paints": 24
+      },
+      "replacement": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 25,
+        "paints": 1
+      },
+      "shared": {
+        "observe": 96,
+        "unobserve": 0,
+        "radiusWrites": 50,
+        "paints": 2
+      },
+      "retire": {
+        "observe": 46,
+        "unobserve": 2,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "rejoin": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "retainedFocus": true,
+      "capsules": true,
+      "sharedCapsule": true,
+      "contentResized": true,
+      "borderResized": true,
+      "retiredPaints": 0,
+      "cornersRestored": false,
+      "rejoined": true,
+      "replacementRestored": false,
+      "sharedBeforePaint": false,
+      "repaired": true
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "redraw": {
+        "observe": 0,
+        "unobserve": 0,
+        "radiusWrites": 768,
+        "paints": 32
+      },
+      "reorder": {
+        "observe": 1152,
+        "unobserve": 0,
+        "radiusWrites": 576,
+        "paints": 24
+      },
+      "replacement": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 25,
+        "paints": 1
+      },
+      "shared": {
+        "observe": 96,
+        "unobserve": 0,
+        "radiusWrites": 50,
+        "paints": 2
+      },
+      "retire": {
+        "observe": 46,
+        "unobserve": 2,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "rejoin": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "retainedFocus": true,
+      "capsules": true,
+      "sharedCapsule": true,
+      "contentResized": true,
+      "borderResized": true,
+      "retiredPaints": 0,
+      "cornersRestored": false,
+      "rejoined": true,
+      "replacementRestored": false,
+      "sharedBeforePaint": false,
+      "repaired": true
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "redraw": {
+        "observe": 0,
+        "unobserve": 0,
+        "radiusWrites": 768,
+        "paints": 32
+      },
+      "reorder": {
+        "observe": 1152,
+        "unobserve": 0,
+        "radiusWrites": 576,
+        "paints": 24
+      },
+      "replacement": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 25,
+        "paints": 1
+      },
+      "shared": {
+        "observe": 96,
+        "unobserve": 0,
+        "radiusWrites": 50,
+        "paints": 2
+      },
+      "retire": {
+        "observe": 46,
+        "unobserve": 2,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "rejoin": {
+        "observe": 48,
+        "unobserve": 0,
+        "radiusWrites": 24,
+        "paints": 1
+      },
+      "retainedFocus": true,
+      "capsules": true,
+      "sharedCapsule": true,
+      "contentResized": true,
+      "borderResized": true,
+      "retiredPaints": 0,
+      "cornersRestored": false,
+      "rejoined": true,
+      "replacementRestored": false,
+      "sharedBeforePaint": false,
+      "repaired": true
+    }
+  ]
+}
