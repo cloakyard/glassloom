@@ -2,6 +2,7 @@
 // provide a constructor for hardware NSTouch samples. Stand in for the two
 // objects the responder reads, leaving GPUIView and the rest of the app live.
 #import <AppKit/AppKit.h>
+#import <QuartzCore/CALayer.h>
 #include <math.h>
 #include <stdint.h>
 
@@ -235,6 +236,14 @@ static void advance(size_t index) {
     if (!(view.allowedTouchTypes & NSTouchTypeMaskDirect)) abort();
     if (measureScroll && index) {
         printf("elapsed %.3f\n", (NSProcessInfo.processInfo.systemUptime - lastInput) * 1000);
+    }
+    // A contact can publish a callback before the display link paints
+    // the matching AX peers, especially on a busy runner. Flush one
+    // AppKit layer update before semantic reads. Leave timed scrolling
+    // and synchronous drift samples on their original clock.
+    if (index && !measureScroll && tapLift == SIZE_MAX) {
+        [view.layer setNeedsDisplay];
+        [view.layer displayIfNeeded];
     }
     record(view);
     if (index == steps.count) {
