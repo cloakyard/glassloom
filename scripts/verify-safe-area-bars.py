@@ -45,7 +45,7 @@ def states(folder, system):
         yield step, BARS["rgb"](folder / (step + ".png"))
 
 
-def button_center(frame, x, step, name):
+def measure_button(frame, x, step, name):
     # Compare a narrow strip of the upper rim with the background 4 px
     # above. Both samples avoid labels and the swatches have no vertical
     # gradient. This stays independent of the font and adaptive ink.
@@ -55,7 +55,7 @@ def button_center(frame, x, step, name):
     assert len(xs) >= 28 and np.diff(xs).max() <= 2, (step, name, xs)
     center = (xs[0] + xs[-1] + 1) / 2 + x - 45
     assert abs(center - x) <= 2, (step, name, center, x)
-    return abs(center - x)
+    return abs(center - x), xs[-1] - xs[0] + 1
 
 
 def compare(folder, system, theme):
@@ -78,8 +78,12 @@ def compare(folder, system, theme):
         wide = phase in ("wide", "expanded", "center", "end", "eager-wide")
         leading, trailing = (128, 120) if wide else (96, 96)
         left, right = (trailing, leading) if rtl else (leading, trailing)
+        widths = {}
         for name, x in (("Details", leading // 2), ("Top", 720 - trailing // 2)):
-            errors.append(button_center(frame, 720 - x if rtl else x, step, name))
+            error, widths[name] = measure_button(frame, 720 - x if rtl else x, step, name)
+            errors.append(error)
+        # A mirrored row with unswapped controls has the same two centers.
+        assert widths["Details"] > widths["Top"], (step, widths)
         if phase in ("middle", "expanded", "center"):
             index = 16
             target = (left + 720 - right - 120) // 2

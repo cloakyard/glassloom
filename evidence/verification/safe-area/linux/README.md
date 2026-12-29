@@ -29,14 +29,15 @@ python3 scripts/verify-safe-area-bars.py linux
 For a fresh run in the Linux test environment with the X11 fixture dependencies and software Vulkan installed, use a writable output directory.
 
 ```sh
-./scripts/prepare
-cargo build --locked -p glassloom --example scroll_bars
+./scripts/prepare-linux
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example scroll_bars
+binary="${CARGO_TARGET_DIR:-$PWD/ports/linux/target}/debug/examples/scroll_bars"
 out="$PWD/target/safe-area"
 for theme in light dark; do
-  mkdir -p "$out/$theme"
-  GLASS_SCALE=1 GLASS_APPEARANCE="$theme" GLASS_SCROLL_BARS=1 GLASS_SAFE_AREA=1 \
+  mkdir -p "$out/$theme/home"
+  HOME="$out/$theme/home" GLASS_SCALE=1 GLASS_APPEARANCE="$theme" GLASS_SCROLL_BARS=1 GLASS_SAFE_AREA=1 \
     scripts/ubuntu-software-vulkan dbus-run-session -- bash ports/linux/capture x11 \
-    "$out/$theme" "$PWD/target/debug/examples/scroll_bars"
+    "$out/$theme" "$binary"
 done
 python3 scripts/verify-safe-area-bars.py linux "$out"
 ```
