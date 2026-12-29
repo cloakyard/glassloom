@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/performance/control-usage/README.md", file: "control-usage", label: "Where desktop and Web controls are used" },
+  { path: "evidence/performance/overlay-repair/README.md", file: "overlay-repair", label: "Reusing the backdrop during search and tab motion" },
+  { path: "evidence/performance/selection-cadence/README.md", file: "selection-cadence", label: "Catching moving switches and pickers" },
+  { path: "evidence/performance/inspect-tree/README.md", file: "inspect-tree", label: "Full component trees and input checks in three browsers" },
+  { path: "evidence/performance/table-navigation/README.md", file: "table-navigation", label: "Keyboard navigation in 65,536 rows" },
   { path: "evidence/verification/adaptive-layout/desktop/README.md", file: "adaptive-desktop", label: "Adaptive layout and retained editing on three desktops" },
   { path: "evidence/verification/slider-response/README.md", file: "slider-response", label: "Shared slider release against 144 SwiftUI strokes" },
   { path: "evidence/verification/refresh-desktop/loading/README.md", file: "refresh-loading", label: "Pull resistance during refresh and motion after release" },

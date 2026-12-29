@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+**Web import change.** Import `mountLibrary` from `library.mjs` and `mountLibrarySettings` from `library-settings.mjs` inside the versioned folder. The Preferences demo now lives in the site. Build a custom form with the [shared controls](ports/web/README.md#load-only-the-controls-a-page-uses). This removes three app-specific imports from `index.mjs`.
+
+Catching a moving switch or picker now updates the glass on the first animation tick. Glass in motion, Shapes and Postcard use these same controls. Desktop tables reuse validated cursor and range positions during keyboard navigation. Large Web inspector queries collect the tree in a single browser pass.
+
 Web [grids](evidence/verification/lazy-grid/README.md) keep the active editor and draft visible as the number of rows or columns changes. [Adaptive layouts](evidence/verification/adaptive-layout/README.md) skip unavailable focus targets and report nested scrolling in Web components. [Form subtitles](evidence/verification/labeled/web/README.md) wrap below the label without pushing its editor down.
 
 Cancelling an [image request](evidence/verification/async-image/README.md) resolves the pending call even if the producer ignores its abort signal. The [keyboard ring](evidence/verification/orbit/overlap/README.md) on a live tab dock stays stable as glass moves behind it.
