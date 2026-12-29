@@ -149,6 +149,30 @@ static double now_ms(void) {
     return (CACurrentMediaTime() - epoch) * 1000;
 }
 
+// Probe-only, read and written on the main thread. Record the first eligible
+// callback even if the producer moves the update to the next refresh.
+static BOOL observePressure, relievePressure;
+static unsigned slowDraws, lastYield, samples;
+static double previousEncode;
+static struct { unsigned step; double stamp; BOOL yield; } opportunities[288];
+
+void probe_pressure_enable(bool relieve) {
+    observePressure = YES;
+    relievePressure = relieve;
+}
+
+bool probe_pressure_tick(uint32_t step) {
+    if (!observePressure || samples >= 288) abort();
+    double stamp = now_ms();
+    // Only after GPUI's startup boost, following two consecutive drawable
+    // waits of at least 6 ms and a callback within 1 ms of encoding.
+    BOOL defer = relievePressure && stamp >= (windowOpened - epoch) * 1000 + 1000
+        && slowDraws >= 2 && stamp - previousEncode < 1 && step >= lastYield + 12;
+    opportunities[samples++] = (typeof(opportunities[0])){step, stamp, defer};
+    if (defer) lastYield = step;
+    return defer;
+}
+
 void probe_frame_wheel_queued(uint32_t frame) {
     if (!wheels) {
         atFirstWheel = links;
@@ -179,6 +203,10 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
         @"width": @(drawable.texture.width), @"height": @(drawable.texture.height),
         @"transaction": @(transaction), @"limit": @(drawable.layer.maximumDrawableCount),
         @"synchronized": @(drawable.layer.displaySyncEnabled)} mutableCopy];
+    if (observePressure) {
+        previousEncode = [row[@"encoded"] doubleValue];
+        slowDraws = drawableWait >= 6 ? slowDraws + 1 : 0;
+    }
     if (scheduleBranch) {
         row[@"schedule"] = [NSString stringWithUTF8String:scheduleBranch];
         row[@"schedule_elapsed_ns"] = @(scheduleElapsed);
@@ -238,6 +266,14 @@ bool probe_frame_finish(void *host, const char *path) {
             NSMutableDictionary *info = [trace mutableCopy];
             info[@"window_open_ms"] = @((windowOpened - epoch) * 1000);
             if (displayStart) info[@"display_start"] = @YES;
+            if (observePressure) {
+                NSMutableArray *calls = [NSMutableArray arrayWithCapacity:samples];
+                for (unsigned i = 0; i < samples; i++) {
+                    [calls addObject:@[@(opportunities[i].step), @(opportunities[i].stamp),
+                                       @(opportunities[i].yield)]];
+                }
+                info[@"pressure"] = @{@"relieve": @(relievePressure), @"calls": calls};
+            }
             trace = info;
         }
         if (requestedLatency) {

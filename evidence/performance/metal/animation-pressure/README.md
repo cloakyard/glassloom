@@ -39,9 +39,8 @@ Run from the repository root. The [grader](../../../../scripts/animation_pressur
 
 ```sh
 python3 -m unittest discover -s scripts -p test_animation_pressure.py
-for trial in first repeat; do
-  python3 scripts/animation_pressure.py "evidence/performance/metal/animation-pressure/$trial" --check-recorded
-done
+pressure=evidence/performance/metal/animation-pressure
+python3 scripts/animation_pressure.py "$pressure/repeat" --check-recorded --against "$pressure/first"
 ```
 
 For fresh captures use a 120 Hz Mac with VMs and simulators closed. Keep each window in front without input. Use new output directories and preserve the ordinary display-start baseline separately. The pressure runner records both arms from one binary and keeps the synchronized drawable limit at three.

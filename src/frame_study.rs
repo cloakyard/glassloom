@@ -25,6 +25,8 @@ unsafe extern "C" {
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_display_start();
+    fn probe_pressure_enable(relieve: bool);
+    fn probe_pressure_tick(step: u32) -> bool;
     fn probe_frame_schedule(reason: *const c_char, elapsed_ns: u64, has_input: bool);
     fn probe_frame_receipt(requested: bool);
     fn probe_frame_wait(milliseconds: f64, confirmed: bool);
@@ -54,6 +56,7 @@ struct Study {
     layer_request: bool,
     hz: u32,
     deadline: Option<Instant>,
+    pressure: bool,
     count: usize,
     shared: bool,
     travel: bool,
@@ -83,6 +86,12 @@ impl Study {
         let period = Duration::from_secs_f64(1. / self.hz as f64);
         let mut deadline = self.deadline.unwrap_or(now);
         if now + Duration::from_millis(2) < deadline {
+            self.schedule(w, cx);
+            return;
+        }
+        // Instrument both arms at the first eligible callback. Waiting
+        // preserves the pending step and its original deadline.
+        if self.pressure && self.frame != 0 && unsafe { probe_pressure_tick(self.frame + 1) } {
             self.schedule(w, cx);
             return;
         }
@@ -323,16 +332,24 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Duration::from_millis(ms.into())
     });
     let opaque = mode == "opaque";
-    let display_start = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
-        Err(std::env::VarError::NotPresent) | Ok("0") => false,
-        Ok(mode @ ("1" | "display")) => {
+    let (display_start, pressure) = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => (false, false),
+        Ok(mode @ ("1" | "display" | "observe" | "relieve")) => {
             assert!(!wheel && pacing == GlassFramePacing::Standard);
             gpui::GLASS_SCHEDULE_TRACE
                 .set(probe_frame_schedule)
                 .unwrap();
-            mode == "display"
+            let pressure = matches!(mode, "observe" | "relieve");
+            if pressure {
+                assert_eq!(hz, 120);
+                assert!(gpui::GLASS_REUSE_LINK.get().is_none());
+                assert_eq!(buffering, Some(GlassBuffering::Triple));
+                assert!(!renderer && !travel && !layer_request);
+                unsafe { probe_pressure_enable(mode == "relieve") };
+            }
+            (mode != "1", pressure)
         }
-        _ => panic!("GLASS_FRAME_SCHEDULE must be 0, 1 or display"),
+        _ => panic!("GLASS_FRAME_SCHEDULE must be 0, 1, display, observe or relieve"),
     };
     gpui::GLASS_RECEIPT_TRACE.set(probe_frame_receipt).unwrap();
     gpui::GLASS_DRAWABLE_WAIT_TRACE
@@ -375,6 +392,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                         layer_request,
                         hz,
                         deadline: None,
+                        pressure,
                         count,
                         shared,
                         travel,

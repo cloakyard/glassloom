@@ -25,13 +25,18 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False):
+                 link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False, pressure=None):
     env = os.environ.copy()
     # Extra scheduler observations must not change the cost of an ordinary study.
     env.pop("GLASS_FRAME_SCHEDULE", None)
     if display_start and (not schedule or wheel or link or pacing != "standard"):
         raise ValueError("Display start requires a standard animation scheduling trace")
-    if schedule:
+    if pressure is not None:
+        if (pressure not in ("observe", "relieve") or not display_start or limit != 3
+                or mode not in ("opaque", "independent", "shared") or hz != 120):
+            raise ValueError("Pressure runs require a synchronized 120 Hz animation with three drawables")
+        env["GLASS_FRAME_SCHEDULE"] = pressure
+    elif schedule:
         env["GLASS_FRAME_SCHEDULE"] = "display" if display_start else "1"
     env.pop("GLASS_FRAME_RESTART_MS", None)
     if restart_ms is not None:
@@ -46,6 +51,8 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
         raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
     if trace.get("display_start", False) is not display_start:
         raise ValueError("Probe did not record the requested animation start")
+    if ("pressure" in trace) != (pressure is not None):
+        raise ValueError("Unexpected pressure instrumentation")
     trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
     path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
 

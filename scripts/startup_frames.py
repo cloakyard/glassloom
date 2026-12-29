@@ -121,6 +121,7 @@ def verify(root, smoke=False, display_start=False):
         path = root / name
         assert item == receipt(path, digest), f"Probe, trace or launch order changed at {name}"
         trace = json.loads(path.read_text())
+        assert "pressure" not in trace, "Separate pressure experiments from startup studies"
         assert trace.get("display_start", False) is display_start, "Mixed or unexpected animation starts"
         conditions = conditions or environment(trace)
         assert conditions == environment(trace) and trace["max_hz"] == 120, "Expected one 120 Hz display"
