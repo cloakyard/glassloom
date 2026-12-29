@@ -2,7 +2,8 @@
 //! the rows, and its backdrop reads the final scroll position at paint time.
 use super::dimension;
 use crate::{
-    GlassCalibration, GlassColor, GlassMaterialSurface, GlassMaterialThickness, GlassSurface,
+    GlassCalibration, GlassColor, GlassLayoutDirection, GlassMaterialSurface,
+    GlassMaterialThickness, GlassSurface,
 };
 use gpui::{
     Along, AnyElement, Axis, Bounds, Pixels, ScrollHandle, canvas, div, fill, linear_color_stop,
@@ -144,6 +145,7 @@ impl GlassSafeAreaBar {
 
 #[derive(Default)]
 pub(super) struct Bars {
+    pub direction: GlassLayoutDirection,
     pub start: Option<GlassSafeAreaBar>,
     pub end: Option<GlassSafeAreaBar>,
 }
@@ -182,12 +184,13 @@ impl Bars {
             .h(height)
             .flex_none()
             .child(viewport);
+        let mirrored = axis == Axis::Horizontal && self.direction.is_rtl();
         for (bar, extent, first) in [(self.start, start, true), (self.end, end, false)] {
             if let Some(mut bar) = bar
                 && extent > 0.
             {
                 bar.extent = extent;
-                container = container.child(bar.element(axis, first, handle.clone()));
+                container = container.child(bar.element(axis, first != mirrored, handle.clone()));
             }
         }
         container.into_any_element()

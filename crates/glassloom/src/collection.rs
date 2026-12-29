@@ -1,4 +1,5 @@
 //! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
+use crate::GlassLayoutDirection;
 mod bar;
 mod grid_layout;
 mod intrinsic;
@@ -68,7 +69,13 @@ struct WheelHandoffs(Rc<Cell<u64>>);
 #[derive(Clone, Default)]
 pub struct GlassScrollReader {
     handle: ScrollHandle,
-    pending: Rc<Cell<Option<(usize, GlassScrollAnchor)>>>,
+    state: Rc<ReaderState>,
+}
+
+#[derive(Default)]
+struct ReaderState {
+    pending: Cell<Option<(usize, GlassScrollAnchor)>>,
+    mirrored: Cell<bool>,
 }
 
 impl GlassScrollReader {
@@ -94,14 +101,39 @@ impl GlassScrollReader {
     }
 
     pub(crate) fn set_vertical_offset(&self, offset: Pixels) {
-        self.pending.take();
+        self.state.pending.take();
         self.handle
             .set_offset(point(self.handle.offset().x, -offset));
     }
 
+    // GPUI scrolls from the physical left. Keep that offset through a
+    // change of bar widths, except when pinned to the logical start.
+    // Eager content has no measured width yet. GPUI clamps the sentinel
+    // to its real scroll range in prepaint, before laying out children.
+    fn horizontal_offset(&self, mirrored: bool) -> f32 {
+        let was_mirrored = self.state.mirrored.replace(mirrored);
+        let left = -f32::from(self.handle.offset().x);
+        if !mirrored && !was_mirrored {
+            return left;
+        }
+        let limit = f32::from(self.handle.max_offset().along(Axis::Horizontal));
+        let pinned = if was_mirrored {
+            left >= limit
+        } else {
+            left <= 0.
+        };
+        if mirrored && pinned {
+            f32::MAX
+        } else if mirrored == was_mirrored {
+            left
+        } else {
+            (limit - left).max(0.)
+        }
+    }
+
     /// Preserve the first visible row and the fraction scrolled through it.
     pub(crate) fn rescale_rows(&self, old: f32, new: f32) {
-        if old != new && self.pending.get().is_none() {
+        if old != new && self.state.pending.get().is_none() {
             self.set_vertical_offset(self.vertical_offset() * (new / old));
         }
     }
@@ -120,7 +152,7 @@ impl GlassScrollReader {
     /// Request a jump on the next render. Notify the host after calling.
     /// The last request wins. Removed items clamp to the last available item.
     pub fn scroll_to(&self, index: usize, anchor: GlassScrollAnchor) {
-        self.pending.set(Some((index, anchor)));
+        self.state.pending.set(Some((index, anchor)));
     }
 }
 
@@ -213,14 +245,22 @@ impl GlassScrollView {
         }
     }
 
-    /// Reserve space for a pinned top or left bar. Its inset scrolls away
+    /// Mirror horizontal tracks, jumps and pinned bars, and the lanes of
+    /// vertical grids. Custom subtrees passed to [Self::content] still own
+    /// their internal child order.
+    pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
+        self.bars.direction = direction;
+        self
+    }
+
+    /// Reserve space for a pinned top or leading bar. Its inset scrolls away
     /// with the first item. An oversized start bar takes precedence.
     pub fn start_bar(mut self, bar: GlassSafeAreaBar) -> Self {
         self.bars.start = Some(bar);
         self
     }
 
-    /// Reserve space for a pinned bottom or right bar. End-aligned items
+    /// Reserve space for a pinned bottom or trailing bar. End-aligned items
     /// stop at its inner edge, including a partially filled grid track.
     pub fn end_bar(mut self, bar: GlassSafeAreaBar) -> Self {
         self.bars.end = Some(bar);
@@ -340,7 +380,7 @@ impl GlassScrollView {
     pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
         let cross = px(dimension(cross_extent, 0.));
         let length = px(self.length);
-        self.reader.pending.take();
+        self.reader.state.pending.take();
         let axis = self.axis;
         let (width, height) = match axis {
             Axis::Horizontal => (length, cross),
@@ -349,10 +389,19 @@ impl GlassScrollView {
         let (start, end) = self.bars.insets(self.length);
         let child = div().flex_none().overflow_hidden().flex();
         let (viewport, child) = match axis {
-            Axis::Horizontal => (
-                self.viewport(width, height).flex_row(),
-                child.h(cross).flex_row().pl(px(start)).pr(px(end)),
-            ),
+            Axis::Horizontal => {
+                let direction = self.bars.direction;
+                let (left, right) = direction.edges(start, end);
+                let offset = self.reader.horizontal_offset(direction.is_rtl());
+                self.reader.handle.set_offset(point(px(-offset), px(0.)));
+                let child = child
+                    .h(cross)
+                    .flex_row()
+                    .pl(px(left))
+                    .pr(px(right))
+                    .when(direction.is_rtl(), |d| d.min_w(width).justify_end());
+                (self.viewport(width, height).flex_row(), child)
+            }
             Axis::Vertical => (
                 self.viewport(width, height).flex_col(),
                 child.w(cross).flex_col().pt(px(start)).pb(px(end)),
@@ -430,15 +479,28 @@ impl GlassScrollView {
         } else {
             0.
         };
-        let (full_w, full_h) = xy(leading + tracks.extent() + end_inset + end_bar, across);
-        let handle = &self.reader.handle;
-        let current = handle.offset();
-        let offset = tracks.offset(
-            available,
-            -f32::from(if horizontal { current.x } else { current.y }),
-            self.reader.pending.take(),
-            end_inset,
+        let rtl = self.bars.direction.is_rtl();
+        let mirrored = horizontal && rtl;
+        let total = leading + tracks.extent() + end_inset + end_bar;
+        let (full_w, full_h) = xy(
+            if mirrored {
+                total.max(self.length)
+            } else {
+                total
+            },
+            across,
         );
+        let handle = &self.reader.handle;
+        let current = if horizontal {
+            self.reader.horizontal_offset(mirrored)
+        } else {
+            -f32::from(handle.offset().y)
+        };
+        let jump = self.reader.state.pending.take();
+        let mut offset = tracks.offset(available, current, jump, end_inset);
+        if mirrored && jump.is_some() {
+            offset = (total - self.length - offset).max(0.);
+        }
         let (x, y) = xy(-offset, 0.);
         handle.set_offset(point(x, y));
 
@@ -449,7 +511,9 @@ impl GlassScrollView {
             canvas(
                 move |bounds, window, cx| {
                     let mask = window.content_mask().bounds;
-                    let (start, end) = if horizontal {
+                    let (start, end) = if mirrored {
+                        (bounds.right() - mask.right(), bounds.right() - mask.left())
+                    } else if horizontal {
                         (mask.left() - bounds.left(), mask.right() - bounds.left())
                     } else {
                         (mask.top() - bounds.top(), mask.bottom() - bounds.top())
@@ -466,6 +530,11 @@ impl GlassScrollView {
                             (mask.top() - bounds.top()).into(),
                             (mask.bottom() - bounds.top()).into(),
                         )
+                    } else if rtl {
+                        cross.visible(
+                            (bounds.right() - mask.right()).into(),
+                            (bounds.right() - mask.left()).into(),
+                        )
                     } else {
                         cross.visible(
                             (mask.left() - bounds.left()).into(),
@@ -479,10 +548,13 @@ impl GlassScrollView {
                         if !lanes.contains(&(index % tracks.lanes)) {
                             continue;
                         }
-                        let (dx, dy) = xy(
+                        let (mut dx, dy) = xy(
                             leading + (index / tracks.lanes) as f32 * tracks.stride(),
                             (index % tracks.lanes) as f32 * (breadth + tracks.gap),
                         );
+                        if rtl {
+                            dx = bounds.size.width - dx - cw;
+                        }
                         let mut item = div()
                             .id(key(index))
                             .w(cw)
@@ -701,8 +773,8 @@ mod tests {
         let reader = GlassScrollReader::new();
         reader.scroll_to(7, Start);
         reader.clone().scroll_to(99, End);
-        assert_eq!(reader.pending.take(), Some((99, End)));
-        assert_eq!(reader.pending.get(), None);
+        assert_eq!(reader.state.pending.take(), Some((99, End)));
+        assert_eq!(reader.state.pending.get(), None);
     }
 
     #[test]
