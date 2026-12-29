@@ -22,6 +22,18 @@ on:
       - 'scripts/check-grid-wasm.mjs'
       - 'scripts/check-menu-motion.py'
       - 'scripts/check-menu-motion.mjs'
+      - 'scripts/check-control-defaults.py'
+      - 'scripts/test_control_defaults.py'
+      - 'scripts/check-slider-projection.mjs'
+      - 'scripts/compare-slider-scrubbing.rs'
+      - 'scripts/check-refresh-desktop.mjs'
+      - 'scripts/check-refresh-desktop.rs'
+      - 'crates/glassloom/src/refresh.rs'
+      - 'crates/glassloom/src/refresh/motion.rs'
+      - 'crates/glassloom/src/adaptive_material.rs'
+      - 'crates/glassloom/src/slider_control/momentum.rs'
+      - 'crates/glassloom/src/slider_control/pickup.rs'
+      - 'site/scripts/test-material-history.mjs'
       - 'crates/glassloom/examples/typography.rs'
       - 'crates/glassloom/src/typography.rs'
       - 'crates/glassloom/src/label.rs'
@@ -522,6 +534,10 @@ jobs:
         run: |
           node site/scripts/test-profiles.mjs
           node ports/web/build.mjs "$RUNNER_TEMP/volume"
+      - name: Compare Web and Rust interaction defaults
+        run: |
+          python3 scripts/check-control-defaults.py
+          python3 -m unittest discover -s scripts -p 'test_control_defaults.py'
       - name: Check Web menu phases against the Rust reveal clock
         run: |
           python3 scripts/check-menu-motion.py
@@ -953,6 +969,9 @@ jobs:
           node site/scripts/test-group-box.mjs "${modules[0]}" > "$RUNNER_TEMP/group-box.json"
           node site/scripts/test-safe-area.mjs "${modules[0]}" > "$RUNNER_TEMP/safe-area.json"
           node site/scripts/test-refresh-return.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-return.json"
+          node scripts/check-refresh-desktop.mjs "${modules[0]}"
+          node scripts/check-slider-projection.mjs "${modules[0]}"
+          node site/scripts/test-material-history.mjs "${modules[0]}"
           node site/scripts/test-canvas-contours.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-contours.json"
           node site/scripts/test-refresh-response.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-response.json"
           node site/scripts/test-async-image.mjs "${modules[0]}" > "$RUNNER_TEMP/async-image.json"
