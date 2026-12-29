@@ -1,7 +1,7 @@
 import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
-import {bindDivider} from "./panes.mjs";
+import {bindDivider, paneSpan} from "./panes.mjs";
 import {disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
@@ -378,8 +378,14 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
   const options = {signal: events.signal};
   let concealed = false;
   let preferred = width, draft = width, shown = false, current = width, limit = max;
+  const span = paneSpan(root);
+  let frame = 0, rollingBack = false;
   function layout() {
-    const space = root.clientWidth;
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    const space = span.value;
     const compact = space < contentMin + min;
     limit = Math.max(min, Math.min(max, space - contentMin));
     current = Math.min(limit, draft);
@@ -409,19 +415,13 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
     shown = open;
     panel.hidden = !open;
     opener.setAttribute("aria-expanded", String(open));
+    span.measure();
     layout();
-    (open ? initialFocus : restoreFocus()).focus();
+    if (shown === open && !events.signal.aborted) (open ? initialFocus : restoreFocus()).focus();
   }
-  let frame = 0, rollingBack = false;
   const {cancel, sync} = bindDivider(divider, {sizeInput, pane: panel, container: root, trailing: true, min, step, signal: events.signal,
-    range() {
-      // Input can arrive between a resize notification and the next paint.
-      // Measure the new limits before applying that input.
-      if (frame && !rollingBack) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        layout();
-      }
+    range({measure = false} = {}) {
+      if (!rollingBack && ((measure && span.measure()) || frame)) layout();
       return {current, preferred, limit};
     },
     resize(value) {
@@ -435,18 +435,23 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
   opener.setAttribute("aria-controls", panel.id);
   opener.setAttribute("aria-expanded", "false");
   panel.hidden = true;
-  opener.addEventListener("click", () => setShown(!shown), options);
-  done.addEventListener("click", () => setShown(false), options);
+  // A toolbar opener may live outside the layout. A held Enter must
+  // not also fire the newly focused action after we transfer focus.
+  for (const button of [opener, done]) {
+    button.addEventListener("keydown", preventReturnRepeat, options);
+    button.addEventListener("click", event => {
+      const owner = button === done ? panel : opener.getRootNode();
+      if (canNavigate(event, owner, button)) setShown(button === opener && !shown);
+    }, options);
+  }
   const composing = trackComposition(root,events.signal);
   root.addEventListener("keydown", event => {
     if (!shown || event.defaultPrevented || event.key !== "Escape" || composing(event)) return;
     event.preventDefault();
     setShown(false);
   }, options);
-  let lastWidth = root.clientWidth;
-  const observer = new ResizeObserver(() => {
-    if (lastWidth === root.clientWidth) return;
-    lastWidth = root.clientWidth;
+  const observer = new ResizeObserver(([entry]) => {
+    if (!span.observe(entry.contentRect.width)) return;
     // Stacking changes this same box's height. Revoke capture now but
     // paint the rolled-back width outside the ResizeObserver delivery.
     if (!frame) frame = requestAnimationFrame(() => {
@@ -464,6 +469,7 @@ export function mountInspector(root, {opener, panel, divider, done, min = 164, w
       if (events.signal.aborted || !Number.isFinite(value) || value < min || value > max) return false;
       cancel();
       preferred = draft = value;
+      span.measure();
       layout();
       return true;
     },

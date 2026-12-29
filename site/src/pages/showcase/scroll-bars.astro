@@ -237,6 +237,8 @@ import "../../../../ports/web/layout.css";
   p, #renderer { color: var(--site-ink-secondary); }
   .site-actions { margin-top: 32px; }
   @media (any-pointer: coarse) {
+    /* Clear the center grip and the scrolling panel’s overlay scrollbar. */
+    #layout:not([data-gl-inspector-only]) .content { padding-inline: 22px; }
     .tools :is(button, label, select), #panel :is(button, input[type=range]), .pinned button { min-height: 44px; }
   }
 </style>

@@ -882,7 +882,6 @@ fieldset.gl-box > .gl-box-body {
     border-width: 20px 6px;
     cursor: row-resize;
   }
-  .gl-inspector > [role=separator]::before { width: 24px; border-inline-width: 10px; }
   .gl-splitter[data-dragging]::after, .gl-inspector > [role=separator][data-dragging]::before {
     background-color: Highlight;
   }

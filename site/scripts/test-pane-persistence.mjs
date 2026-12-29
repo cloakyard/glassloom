@@ -116,7 +116,19 @@ async function replay(browser) {
   assert.deepEqual(record.equal, {version:1,listWidth:null,previewHeight:null});
   await resize(740);
   await open("splits");
-  assert.equal(await width(list), await page.locator("#workspace").evaluate(el => (el.clientWidth-1)/2));
+  // clientWidth rounds away fractional CSS pixels. Check the actual
+  // content box, both rendered columns and the 1 px separator instead.
+  const equal = await page.locator("#workspace").evaluate(el => {
+    const style=getComputedStyle(el);
+    const inset=side=>parseFloat(style["padding"+side])+parseFloat(style["border"+side+"Width"]);
+    const content=el.getBoundingClientRect().width-inset("Left")-inset("Right");
+    return {expected:(content-1)/2, widths:[...el.children].map(node=>node.getBoundingClientRect().width)};
+  });
+  const [left,rule,right]=equal.widths;
+  assert.equal(rule,1);
+  for (const measured of [await width(list),left,right]) {
+    assert(Math.abs(measured-equal.expected)<0.02, JSON.stringify({measured,equal}));
+  }
   await page.locator("#forget").tap();
   assert.equal(await storage("notebook"), null);
   assert(await page.locator("#restore").isDisabled());
