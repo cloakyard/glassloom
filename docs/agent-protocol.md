@@ -45,6 +45,28 @@ An agent can follow this instruction directly.
 
 > Inspect the fixture with the Glassloom CLI. Before changing code, verify the named control and identify the topmost interceptor from the hit stack. Fix the owning component. Reload, repeat the same check and prove the action changed the intended state. Include both receipts and any remaining device checks.
 
+## Check the result of an action
+
+A reachable point can still leave a control unchanged. In a `drive` session, look for `check` in `ready.ops`. Use `check` to confirm the starting state, then add `expect` to the action. The following example checks the save button’s size and verifies that tapping it changes its state while leaving the blocker off.
+
+```sh
+node site/scripts/inspect.mjs drive app/dispatch --renderer webgl --capture never <<'JSON'
+{"id":1,"op":"check","expect":{"route.save":{"pressed":false,"visible":true,"minHeight":44}}}
+{"id":2,"op":"tap","target":"route.save","expect":{"route.save":{"pressed":true},"map.block":{"pressed":false}}}
+{"id":3,"op":"quit"}
+JSON
+```
+
+Change the tap target to `route` to try a failure. Tapping the card succeeds geometrically, but `route.save` stays unpressed. The reply has `status:"failed"` and a `failures` entry with the target, field, expected and actual values. You can still send another action in the same session. The session exits 1 after a failed check.
+
+- Give `expect` one to sixteen named targets. Each name must resolve uniquely. Anonymous `n123` positions can change during an action and are rejected. Use `{}` to inspect a target by presence alone, or `{"present":false}` to require its absence. Duplicate names fail either check.
+- Check boolean `visible`, `hidden`, `clipped`, `disabled`, `inert`, `ariaHidden`, `readOnly` and `focused`. For `pressed`, `checked`, `selected` and `expanded`, you can also request `"mixed"` or `null` for an unset state. A missing target fails even when the requested value is false or null.
+- Check the full bounding rectangle with inclusive `minWidth`, `minHeight`, `maxWidth` and `maxHeight` in CSS pixels. Add `clipped:false` to check the inspector’s rectangular clip estimate. Use [edge checks](#check-the-edges-of-a-control) separately for pointer reachability.
+
+Use `expect` on mouse, touch, keyboard, focus, fill, background and wait actions. Malformed expectations fail before input. After input, the inspector checks once, after the requested trace interval if present. It resolves the current controls even if a render replaced the originals. The trace itself follows the original elements. Check the initial state separately to distinguish an actual change from an already satisfied condition.
+
+Read `observed.nodes` for the requested controls and their ancestors in body order. These [smaller replies](../evidence/performance/inspection-state/README.md) retain full node bounds and states. Use `tree` for unrelated siblings and glass composition. Blocked input keeps the original hit diagnostic and full tree. From Playwright, call `await checkState(page, expect)` from [tree.mjs](../site/scripts/inspect/tree.mjs) and assert `passed` on the result.
+
 ## Inspect swipe actions in Inbox
 
 The [Inbox fixture](../examples/inspect/inbox/app.mjs) uses three real `mountSwipeActions` rows. A tap on a message toggles its read state. Swipe left or focus a row and press ArrowRight to reveal its trailing controls. The tray ID stays stable while its buttons are remounted.
@@ -179,6 +201,7 @@ In interactive software sessions Chromium uses CPU rasterization for the page an
 | Operation | Request fields and behavior |
 | --- | --- |
 | `tree`, `snapshot` | Return the current full hierarchy. Snapshot also saves a PNG. |
+| `check` | Read [named controls and their ancestors](#check-the-result-of-an-action) without sending input. Requires `expect`. |
 | `probe`, `verify` | Supply `target` and optional `x`, `y`. Probe observes the point even when blocked. Verify fails an unreachable point and also accepts `targets` for several controls. Without coordinates, verify accepts `edges:true` to check five points per control. Neither sends input. |
 | `click`, `tap`, `down` | Supply `target` and optional `x`, `y`. The inspector checks the point before sending browser mouse or touch input. A blocked target fails the request. |
 | `move`, `up` | Continue a mouse press with `x` and `y`. Omit coordinates on release to use the last position. Use `wait` with `ms` from 0 to 5000 to hold. |

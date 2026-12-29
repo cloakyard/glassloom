@@ -8,7 +8,7 @@ function snapshot({mode,id,point,targets,edges}) {
   // A named target only needs the alias candidates. Anonymous IDs and
   // full snapshots still use body order. Never carry IDs across edits.
   const single = mode==="hit" || mode==="preflight";
-  const partial = mode==="handle" || mode==="handles" || single;
+  const partial = mode==="handle" || mode==="handles" || mode==="state" || single;
   let order;
   const ordered = ()=>order ??= body?.querySelectorAll("*") ?? [];
   let selector = "[data-gl-inspect],button[data-gl-search-back],button[data-gl-search-close],[data-gl-search-field] button";
@@ -237,6 +237,30 @@ function snapshot({mode,id,point,targets,edges}) {
     return exact ? packed : result;
   }
 
+  // A state check follows the current aliases, including replacements.
+  // Visit only their ancestor paths, but retain the same anonymous IDs,
+  // layout context and body order as a full snapshot.
+  if (mode==="state") {
+    const paths = new Set();
+    for (const name of targets) {
+      for (let el=byId.get(name);el && !paths.has(el);el=el.parentElement) {
+        paths.add(el);
+        if (el===body) break;
+      }
+    }
+    const nodes = [];
+    function include(el,index) {
+      if (!paths.delete(el)) return;
+      if (!ids.has(el)) ids.set(el,"n"+index);
+      nodes.push(describe(el));
+    }
+    include(body,0);
+    if (paths.size) {
+      const all = ordered();
+      for (let i=0;i<all.length && paths.size;i++) include(all[i],i+1);
+    }
+    return transfer({viewport,nodes,ambiguous:targets.filter(name=>counts.get(name)>1)});
+  }
   // Geometry and every requested hit are collected in one browser task.
   const nodes = single ? null : elements.map(describe);
   const tree = {viewport,nodes};
@@ -324,6 +348,56 @@ async function readSnapshot(page,request) {
 
 export async function inspectTree(page) {
   return readSnapshot(page,{mode:"tree"});
+}
+
+const flags = new Set(["present","visible","hidden","clipped","disabled","inert","ariaHidden","readOnly","focused"]);
+const states = new Set(["pressed","checked","selected","expanded"]);
+const dimensions = new Map([["minWidth","width"],["maxWidth","width"],["minHeight","height"],["maxHeight","height"]]);
+
+// Validate *before* dispatching input. Limit requests to stable handles and
+// numeric/enum data from the existing redacted tree. Never pass expected
+// values to fixture code or allow arbitrary DOM property access.
+export function validateExpect(expect) {
+  const record = value=>value!==null && typeof value==="object" &&
+    [null,Object.prototype].includes(Object.getPrototypeOf(value));
+  const invalid = ()=>{ throw new TypeError("Invalid inspection expectations"); };
+  if (!record(expect)) invalid();
+  const entries = Object.entries(expect);
+  if (!entries.length || entries.length>16) invalid();
+  for (const [id,fields] of entries) {
+    if (!/^[A-Za-z][\w.-]{0,63}$/.test(id) || /^n\d+$/.test(id) || !record(fields)) invalid();
+    if (fields.present===false && Object.keys(fields).length!==1) invalid();
+    for (const [field,value] of Object.entries(fields)) {
+      if (flags.has(field) && typeof value==="boolean") continue;
+      if (states.has(field) && (typeof value==="boolean" || value==="mixed" || value===null)) continue;
+      if (dimensions.has(field) && Number.isFinite(value) && value>=0) continue;
+      invalid();
+    }
+    if (fields.minWidth>fields.maxWidth || fields.minHeight>fields.maxHeight) invalid();
+  }
+}
+
+export async function checkState(page,expect) {
+  validateExpect(expect);
+  const entries = Object.entries(expect).map(([id,fields])=>[id,Object.entries(fields)]);
+  const observed = await readSnapshot(page,{mode:"state",targets:entries.map(([id])=>id)});
+  const nodes = new Map(observed.nodes.map(node=>[node.id,node]));
+  const failures = [];
+  for (const [target,fields] of entries) {
+    const node = nodes.get(target);
+    const present = fields.find(([key])=>key==="present")?.[1] ?? true;
+    const actual = observed.ambiguous.includes(target) ? "ambiguous" : !!node;
+    if (present!==actual) failures.push({target,field:"present",expected:present,actual});
+    if (!node || !present) continue;
+    for (const [field,expected] of fields) {
+      if (field==="present") continue;
+      const dimension = dimensions.get(field);
+      const actual = dimension ? node.rect[dimension] : node[field];
+      const match = dimension ? (field.startsWith("min") ? actual>=expected : actual<=expected) : actual===expected;
+      if (!match) failures.push({target,field,expected,actual});
+    }
+  }
+  return {observed,failures,passed:failures.length===0};
 }
 
 function pointRequest(mode,id,point) {

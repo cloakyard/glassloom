@@ -1,0 +1,4 @@
+{"id":1,"op":"check","expect":{"route.save":{"pressed":false,"visible":true,"minHeight":44}}}
+{"id":2,"op":"tap","target":"route","expect":{"route.save":{"pressed":true},"map.block":{"pressed":false}}}
+{"id":3,"op":"tap","target":"route.save","expect":{"route.save":{"pressed":true},"map.block":{"pressed":false}}}
+{"id":4,"op":"quit"}

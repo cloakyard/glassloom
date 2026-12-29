@@ -5,7 +5,7 @@ import {basename,join,relative} from "node:path";
 import {after,before,test} from "node:test";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
+import {checkState,diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,verifyTargets} from "./inspect/tree.mjs";
 import {motionReport} from "./inspect/motion.mjs";
 import {renderInspection} from "./view-inspection.mjs";
 
@@ -59,6 +59,74 @@ test("fixture tree includes hidden descendants, native and ARIA states without h
     assert.equal((await diagnoseHit(page,id)).reason,reason);
   }
   assert.doesNotMatch(JSON.stringify(tree),/private-|\.example|placeholder|value|innerHTML|style/);
+});
+
+test("focused checks preserve complete ancestor paths and skip unrelated geometry",async t=>{
+  const page = await fixture(t,`
+    <style>button{width:68px;height:44px}section{overflow:hidden;width:60px;opacity:.6}</style>
+    <main data-gl-inspect="panel">
+      <aside aria-label="private-label">private-data</aside>
+      <section data-gl-live>
+        <button id="edit" aria-pressed="mixed" data-gl-live>private-label</button>
+        <input type="checkbox" id="repeat" disabled checked>
+      </section>
+      <button data-gl-inspect="save" hidden></button>
+    </main>`);
+  await page.focus("#edit");
+  const tree = await inspectTree(page);
+  await page.evaluate(()=>{
+    const measure = Element.prototype.getBoundingClientRect;
+    window.reads = [];
+    Element.prototype.getBoundingClientRect = function() {
+      window.reads.push(this.localName);
+      return measure.call(this);
+    };
+  });
+  let calls = 0;
+  const observedPage = {evaluate:(...args)=>{ calls++; return page.evaluate(...args); }};
+  const {observed,failures,passed} = await checkState(observedPage,{
+    save:{hidden:true},repeat:{checked:true,disabled:true},gone:{present:false},
+    edit:{focused:true,pressed:"mixed",selected:null,visible:true,clipped:true,
+      minHeight:44,maxHeight:44,minWidth:68,maxWidth:68}
+  });
+  assert(passed);
+  assert.deepEqual(failures,[]);
+  assert.equal(calls,1);
+  assert.equal(observed.composition,undefined);
+  assert.deepEqual(observed.viewport,tree.viewport);
+  assert.deepEqual(observed.nodes,tree.nodes.filter(n=>!["style","aside"].includes(n.tag)));
+  assert.deepEqual(await page.evaluate(()=>window.reads),observed.nodes.map(n=>n.tag));
+  assert.doesNotMatch(JSON.stringify(observed),/private-/);
+  assert.deepEqual((await checkState(page,{edit:{minHeight:45,maxWidth:67,clipped:false}})).failures,[
+    {target:"edit",field:"minHeight",expected:45,actual:44},
+    {target:"edit",field:"maxWidth",expected:67,actual:68},
+    {target:"edit",field:"clipped",expected:false,actual:true}
+  ]);
+});
+
+test("state queries resolve new names on each read and never accept duplicates as absent",async t=>{
+  const page = await fixture(t,`<button data-gl-inspect="play" aria-pressed="true"></button>
+    <button id="play"></button>`);
+  for (const present of [false,true]) {
+    const reply = await checkState(page,{play:{present}});
+    assert(!reply.passed);
+    assert.deepEqual(reply.failures,[{target:"play",field:"present",expected:present,actual:"ambiguous"}]);
+    assert.deepEqual(reply.observed.nodes,[]);
+  }
+  await page.locator("#play").evaluate(el=>el.remove());
+  assert((await checkState(page,{play:{pressed:true}})).passed);
+  await page.locator("button").evaluate(el=>{
+    const replacement = el.cloneNode();
+    replacement.setAttribute("aria-pressed","false");
+    el.replaceWith(replacement);
+  });
+  assert((await checkState(page,{play:{pressed:false}})).passed);
+  await page.locator("button").evaluate(el=>el.remove());
+  for (const conditions of [{},{pressed:null},{visible:false}]) {
+    assert.deepEqual((await checkState(page,{play:conditions})).failures,
+      [{target:"play",field:"present",expected:true,actual:false}]);
+  }
+  assert((await checkState(page,{play:{present:false}})).passed);
 });
 
 // Full reports, probes and standalone trees must see the same current
@@ -182,6 +250,10 @@ test("a native modal escapes the wrapper but keeps its own clipping, inertness a
   assert.deepEqual(composition.surfaces,["page","sheet","edit"]);
   assert.deepEqual(composition.nested,[{outer:"sheet",inner:"edit"}]);
   assert(nodes.get("swap").clipped && !nodes.get("swap").visible);
+  const paths = await checkState(page,{play:{inert:true},edit:{visible:true,inert:false},swap:{clipped:true}});
+  assert(paths.passed);
+  assert.deepEqual(paths.observed.nodes,[...nodes.values()].filter(n=>["body","main","dialog","section"].includes(n.tag)
+    || ["play","edit","swap"].includes(n.id)));
   // Browsers can defer blurring the focused control until the next
   // frame on becoming inert. Settle focus before comparing snapshots.
   await dialog.evaluate(el=>{el.inert=true;document.activeElement.blur();});

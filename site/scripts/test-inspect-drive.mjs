@@ -9,6 +9,7 @@ import {join,relative} from "node:path";
 import {createInterface} from "node:readline";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
+import {isDeepStrictEqual} from "node:util";
 
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const output = join(root,"target","inspect");
@@ -142,6 +143,48 @@ test("verify --edges checks each target in the same frame without dispatching in
   await verify.end(0);
 });
 
+test("a reachable tap can fail its effect check and recover in the same session",async t=>{
+  const {receive,send,end} = await cli(t,"drive",app,"--capture","never");
+  assert((await receive()).ops.includes("check"));
+  const initial = await send({op:"check",expect:{"route.save":{pressed:false,minHeight:44}}});
+  assert(initial.passed && !initial.tree);
+  // The card's center is reachable but tapping the card does not save it.
+  const tap = {op:"tap",target:"route"};
+  const unchanged = await send(tap);
+  assert.equal(node(unchanged,"route.save").pressed,false);
+  const expect = {"route.save":{pressed:true},"map.block":{pressed:false}};
+  const miss = await send({...tap,expect},"failed");
+  assert(!miss.passed && !miss.tree);
+  assert.deepEqual(miss.failures,[{target:"route.save",field:"pressed",expected:true,actual:false}]);
+  const good = await send({op:"tap",target:"route.save",expect,trace:{targets:["route.save"],ms:60}});
+  assert(good.passed && !good.tree && good.trace.rows.length>=2);
+  assert.deepEqual(good.failures,[]);
+  const full = await send({op:"tree"});
+  assert.deepEqual(good.observed.nodes,full.tree.nodes.filter(n=>good.observed.nodes.some(m=>m.id===n.id)));
+  await send({op:"click",target:"map.block",expect:{"route.overlay":{hidden:false}}});
+  const blocked = await send({op:"tap",target:"route.save",expect},"failed");
+  assert(!blocked.observed && blocked.tree);
+  assert.equal(blocked.hits[0].interceptedBy,"route.overlay");
+  await end(1);
+});
+
+test("state checks can follow contact, release and keyboard focus without ending a gesture",async t=>{
+  const {receive,send,end} = await cli(t,"drive",app,"--capture","never");
+  await receive();
+  const target = "route.save";
+  const expect = {[target]:{pressed:false}};
+  const down = await send({op:"touchStart",target,expect});
+  assert.deepEqual(down.touch.active,[1]);
+  assert.deepEqual((await send({op:"check",expect})).touch.active,[1]);
+  const up = await send({op:"touchEnd",expect:{[target]:{pressed:true}},trace:{targets:[target],ms:80}});
+  assert.deepEqual(up.touch.active,[]);
+  assert(Number.isFinite(up.trace.touchStartMs));
+  assert.equal(up.touch.pointerEnd,"pointerup");
+  await send({op:"focus",target,expect:{[target]:{focused:true}}});
+  await send({op:"key",key:"Space",expect});
+  await end(0);
+});
+
 test("Aperture keeps the lens under the pointer through pickup, reversal and release",async t=>{
   const script = await readFile(join(root,"evidence/interaction/aperture/gesture.jsonl"),"utf8");
   const commands = script.trim().split(/\r?\n/).map(line=>JSON.parse(line));
@@ -161,6 +204,18 @@ test("Aperture keeps the lens under the pointer through pickup, reversal and rel
   let rest, position, moves=0, released=false;
   assert.equal(commands.pop().op,"quit");
   for (const command of commands) {
+    if (command.op==="snapshot") {
+      // The end of a 400 ms trace can precede the last picker animation
+      // frame. Confirm a stable layout before requesting the PNG. Keep
+      // the inspector's independent post-capture check in place.
+      let before = (await send({op:"tree"})).tree;
+      for (let i=0;;i++) {
+        assert(i<12,"Aperture did not settle after the shape change");
+        const after = (await send({op:"wait",ms:0})).tree;
+        if (isDeepStrictEqual(before,after)) break;
+        before = after;
+      }
+    }
     const row = await send(command);
     const rect = node(row,sample).rect;
     if (command.op==="verify") {
@@ -405,6 +460,12 @@ test("malformed or out-of-scope input emits a sanitized error and the next comma
     [{op:"verify",target:"route.save",x:10,y:10,edges:true},"bad-point"],
     [{op:"verify",target:"route.save",edges:"false"},"bad-edges"],
     [{op:"tap",target:"route.save",edges:true},"bad-edges"],
+    [{op:"check"},"bad-expect"],[{op:"verify",target:"route.save",expect:{play:{}}},"bad-expect"],
+    ...[{},[],null,{n0:{}},{n03:{}},{play:[]},{play:{value:"private-sentinel"}},
+      {play:{visible:"true"}},{play:{pressed:"private-sentinel"}},{play:{present:false,visible:false}},
+      {play:{maxHeight:-1}},{play:{minWidth:44,maxWidth:32}},
+      Object.fromEntries(Array.from({length:17},(_,i)=>["item"+i,{}]))]
+      .map(expect=>[{op:"tap",target:"route.save",expect},"bad-expect"]),
     [{op:"verify",target:"route.save",targets:["map.block"]},"bad-target"],
     [{op:"click",target:"route.save",trace:{targets:["route.save"],ms:0}},"bad-trace"],
     ...[null,{hz:0,stepPx:1},{hz:60,stepPx:-1},{hz:120,stepPx:1,relativeTo:"unknown"},

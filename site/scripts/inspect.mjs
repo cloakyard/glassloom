@@ -5,6 +5,7 @@ import {spawn} from "node:child_process";
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
 node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y | --edges]
   Use drive for newline-delimited JSON on stdin. verify accepts one or more --target IDs.
+  Add expect to a drive action to check the resulting controls, or send {"id":1,"op":"check","expect":{"play":{"visible":true}}}.
   Drive touches with touchStart, touchAdd, touchMove and touchEnd or touchCancel. Use touchStroke for a timed swipe.
   Add --edges to check the center and four edge midpoints of each target.
   Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.

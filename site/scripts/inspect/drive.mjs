@@ -10,14 +10,14 @@ import {verifyAdapter} from "./adapter.mjs";
 import {openTouch} from "./contact.mjs";
 import {sources,build} from "./package.mjs";
 import {failure,saveImages} from "./session.mjs";
-import {diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,verifyTargets} from "./tree.mjs";
+import {checkState,diagnoseHit,inspectTree,preflightInput,targetHandle,traceBounds,validateExpect,verifyTargets} from "./tree.mjs";
 
 const token = value => typeof value==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(value);
 const keys = new Set(["Tab","Shift+Tab","Enter","Escape","Space","Backspace","Delete",
   "ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"]);
 const touchOps = ["touchStart","touchAdd","touchMove","touchEnd","touchCancel","touchStroke"];
-const ops = ["tree","probe","verify","snapshot","click","tap","focus","fill","key","down","move","up",...touchOps,
-  "wait","background","reset","reload","quit"];
+const actions = ["click","tap","focus","fill","key","down","move","up",...touchOps,"wait","background"];
+const ops = ["tree","probe","verify","snapshot","check",...actions,"reset","reload","quit"];
 const reject = reason => { throw new InspectionError("invalid",reason); };
 
 export async function drive(root,command,options,emit,signal) {
@@ -79,9 +79,7 @@ export async function drive(root,command,options,emit,signal) {
     await guard();
     if (req.trace===undefined) return dispatch(req);
     const {targets,ms,motion} = req.trace ?? {};
-    if (!["tap","click","down","move","up",...touchOps,
-          "focus","key","fill","background","wait"].includes(req.op) ||
-        !Array.isArray(targets) || !targets.every(token)) reject("bad-trace");
+    if (!actions.includes(req.op) || !Array.isArray(targets) || !targets.every(token)) reject("bad-trace");
     try {
       const {result,trace,clockStart} = await traceBounds(host.page,targets,()=>dispatch(req),ms,motion);
       if (result.touch) {
@@ -92,7 +90,7 @@ export async function drive(root,command,options,emit,signal) {
       }
       // A transition can continue after dispatch. Publish the settled
       // hierarchy while preserving the exact point of a rejected hit.
-      if (result.passed!==false) result.tree = await inspectTree(host.page);
+      if (result.passed!==false) Object.assign(result,await readState(req));
       return {...result,trace};
     } catch (error) {
       if (error instanceof RangeError) reject("unknown-trace-target");
@@ -133,7 +131,7 @@ export async function drive(root,command,options,emit,signal) {
       if (p && (ids.length!==1 || req.edges)) reject("bad-point");
       return verifyTargets(page,ids,p,{edges:req.edges});
     }
-    if (op==="tree" || op==="snapshot") return observe(req);
+    if (op==="tree" || op==="snapshot" || op==="check") return observe(req);
     if (op==="wait") {
       if (!Number.isInteger(req.ms) || req.ms<0 || req.ms>5000) reject("bad-duration");
       await page.waitForTimeout(req.ms);
@@ -232,7 +230,11 @@ export async function drive(root,command,options,emit,signal) {
     await settle(page);
     return observe(req,ending);
   }
+  async function readState(req) {
+    return req.expect===undefined ? {tree:await inspectTree(host.page)} : checkState(host.page,req.expect);
+  }
   async function observe(req,ending) {
+    const result = {};
     if (touch) {
       const {contacts,active,clockStart} = await touch.read();
       const expected = touch.active;
@@ -251,9 +253,12 @@ export async function drive(root,command,options,emit,signal) {
       // Preserve the original first-finger receipt and trace origin.
       const observed = {...contacts[0],active,...(contacts.length>1 && {contacts})};
       if (req.trace) observed.clockStart = clockStart;
-      return {tree:await inspectTree(host.page),touch:observed};
+      result.touch = observed;
     }
-    return {tree:await inspectTree(host.page)};
+    // A trace takes the final measurement after its observation window.
+    // Don't walk the tree mid-gesture only to discard that snapshot.
+    if (!req.trace) Object.assign(result,await readState(req));
+    return result;
   }
   async function run(req,initial=false) {
     const start = performance.now();
@@ -267,6 +272,10 @@ export async function drive(root,command,options,emit,signal) {
       if (id===null || !op) reject("invalid-command");
       if (req.generation!==undefined && req.generation!==generation) reject("wrong-generation");
       if (req.edges!==undefined && (op!=="verify" || typeof req.edges!=="boolean")) reject("bad-edges");
+      if (req.expect!==undefined || op==="check") {
+        if (op!=="check" && !actions.includes(op)) reject("bad-expect");
+        try { validateExpect(req.expect); } catch { reject("bad-expect"); }
+      }
       if (req.trace!==undefined && ["reload","reset","quit"].includes(op)) reject("bad-trace");
       if (initial || op==="reload" || op==="reset") result = await load(op!=="reset",stop);
       else if (op==="quit") result = {};
