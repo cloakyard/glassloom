@@ -47,9 +47,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After custom overflow commands, glassloom-19d60fe4c7d3a7c1 | 58 | 897,186 |
 | After Clear groups and table fixes, glassloom-637edd3e098190bf | 58 | 899,053 |
 | After touch edges and nested commands, glassloom-0247bec956d5e72f | 58 | 901,756 |
+| After inspector sizing and touch grip fixes, glassloom-e1819de68c1c0fd7 | 58 | 902,717 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 11,080 fewer bytes of JavaScript. Direct imports avoid another 514,490 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 10,119 fewer bytes of JavaScript. Direct imports avoid another 515,451 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -118,6 +119,14 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds with the [inspector sizing and touch grip fixes](../../verification/inspector-replay/README.md) produced byte-identical 487,536-byte ZIPs. SHA-256 was `e56719f308a7e38e5d3da1980ba946af64abd668a0500b06d1ef634bcdf5920c`. All 86 checksums passed. The archive grew by 218 bytes and the default entry added 961 raw JavaScript bytes. The illustrated form stayed at 387,266 bytes.
+
+The [standalone consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit with both source and extracted modules. All 3,848 interaction cases passed. After normalizing the module name, 3,844 traces matched the previous build exactly. Eight edge coordinates in four routed swipes differed by at most 0.21 CSS px. Actions and final states matched. All eleven archived reports reproduced exactly. The packaged inspector, command routing, edge visibility, table reflow, overflow, spacer and badge reports matched the source runs.
+
+On an M2 Max, [Chromium](../../verification/inspector-replay/package/chromium-validation.json) and [WebKit](../../verification/inspector-replay/package/webkit-validation.json) each passed 1,000 GPU restores with the extracted modules. The recovery checks exclude frame timing.
+
+#### Touch edges and nested commands
 
 Three independent builds with [touch scroll edges](../../verification/safe-area/visibility/README.md) and [nested command routing](../../verification/command-scopes/README.md) produced the same 487,318-byte ZIP. SHA-256 was `4352f8d0cf14a630ea03e4dca177f5cb79a072400567a9d41fea67cb9223689f`. All 86 checksums passed. The archive grew by 868 bytes. The default entry grew by 2,703 raw bytes and the form by 871.
 

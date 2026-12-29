@@ -3,7 +3,7 @@
   "entry": {
     "exports": 89,
     "eagerModules": 58,
-    "rawBytes": 901756
+    "rawBytes": 902717
   },
   "commonImports": {
     "files": [
