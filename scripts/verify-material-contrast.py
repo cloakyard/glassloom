@@ -20,6 +20,7 @@ sample, swatches, stripe_contrast = CHART["sample"], CHART["swatches"], CHART["s
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/verification/material-contrast"
+FINISH = ARCHIVE.with_name("material-finish")
 STEPS = [
     "normal",
     "shift s",
@@ -393,17 +394,86 @@ def before(native):
     }
 
 
-def check(platform, source):
+def check(platform, source, *, finish=False):
     """Apply the release limits to a fresh run without replacing evidence."""
     native = references()
     baseline = before(native)
     with tempfile.TemporaryDirectory() as path:
         folder = Path(path)
         archive(platform, source, folder)
+        result = grade_platform(platform, native, baseline, folder, finish=finish)
         if platform == "web":
-            result = web(native, baseline, folder)
             return sum(item["states"] for item in result.values())
-        return desktop(platform, native, baseline, folder)["states"]
+        return result["states"]
+
+
+def check_finish(current, previous):
+    """Check each live ink role and both blur measures against the preceding finish."""
+    for theme in THEMES:
+        for state in ("normal", "shift"):
+            old = previous[theme][state]
+            new = current[theme][state]
+            for role in range(2):
+                assert new["primarySecondaryMAE"][role] < old["primarySecondaryMAE"][role], (
+                    theme,
+                    state,
+                    role,
+                    new,
+                )
+            for metric in ("barSignalMAE", "edgeWidthMAEPt"):
+                assert new[metric] < old[metric], (theme, state, metric, new)
+            assert new["faceMax"] <= old["faceMax"], (theme, state, new)
+
+
+def grade_platform(platform, native, baseline, root, *, finish):
+    previous = read(ARCHIVE / "results.json")[platform] if finish else None
+    if platform == "web":
+        result = web(native, baseline, root)
+        if finish:
+            for name, report in result.items():
+                if report["host"]["surface"] != "Opaque":
+                    check_finish(report, previous[name])
+    else:
+        result = desktop(platform, native, baseline, root)
+        if finish:
+            check_finish(result, previous)
+    return result
+
+
+def grade_finish():
+    native = references()
+    baseline = before(native)
+    results = {
+        name: grade_platform(name, native, baseline, FINISH, finish=True)
+        for name in ("mac", "windows", "ubuntu", "web")
+    }
+    # Equal weight for each live backend, display scale, appearance and chart.
+    def live_scores(record):
+        hosts = [record[k] for k in ("mac", "windows", "ubuntu")]
+        hosts.extend(r for r in record["web"].values() if r["host"]["surface"] != "Opaque")
+        return [r[t][s] for r in hosts for t in THEMES for s in ("normal", "shift")]
+
+    earlier = live_scores(read(ARCHIVE / "results.json"))
+    current = live_scores(results)
+    assert len(earlier) == len(current) == 28
+    results["summary"] = {
+        key: {
+            label: np.mean([s[key] for s in group], axis=0).round(3).tolist()
+            for label, group in (("previous", earlier), ("revised", current))
+        }
+        for key in ("primarySecondaryMAE", "edgeWidthMAEPt", "barSignalMAE", "stripeMAE", "stripMAE")
+    }
+    # Compare each live ink square with the face directly between the two
+    # squares. Sampling a distant band would mix in a different background.
+    luminance = WEB["luminance"]
+    for theme in THEMES:
+        for state in ("normal", "shift"):
+            image = rgb(FINISH / "mac" / theme / (state + ".png"))
+            face = luminance(np.array([sample(image, 216, y) for y in ROWS]))[:, None]
+            ink = luminance(swatches(image)[:, 1:])
+            ratios = (np.maximum(face, ink) + 0.05) / (np.minimum(face, ink) + 0.05)
+            results["mac"][theme][state]["inkContrast"] = ratios.round(2).tolist()
+    return results
 
 
 def grade():
@@ -440,6 +510,7 @@ if __name__ == "__main__":
     action.add_argument("--archive", nargs=2, metavar=("PLATFORM", "SOURCE"))
     action.add_argument("--check", nargs=2, metavar=("PLATFORM", "SOURCE"))
     action.add_argument("--write", action="store_true")
+    parser.add_argument("--finish", action="store_true", help="Use the follow-up live ink and blur study")
     args = parser.parse_args()
     if args.plan:
         save(args.plan, plan())
@@ -448,14 +519,16 @@ if __name__ == "__main__":
     elif args.check:
         platform, source = args.check
         assert platform in ("mac", "windows", "ubuntu", "web")
-        print(platform, check(platform, Path(source)), "fresh states passed")
+        print(platform, check(platform, Path(source), finish=args.finish), "fresh states passed")
     elif args.archive:
         platform, source = args.archive
         assert platform in ("swiftui", "before", "mac", "windows", "ubuntu", "web")
-        archive(platform, Path(source))
+        if args.finish and platform in ("swiftui", "before"):
+            parser.error("The finish study reuses the original SwiftUI and baseline images")
+        archive(platform, Path(source), FINISH if args.finish else ARCHIVE)
     else:
-        report = grade()
-        output = ARCHIVE / "results.json"
+        report = grade_finish() if args.finish else grade()
+        output = (FINISH if args.finish else ARCHIVE) / "results.json"
         if args.write:
             save(output, report)
         assert read(output) == report, "Stored material report differs from recorded pixels"

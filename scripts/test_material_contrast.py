@@ -2,6 +2,7 @@
 
 import runpy
 import unittest
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
@@ -20,6 +21,30 @@ class MaterialComparison(unittest.TestCase):
             row["step"]: rgb(ARCHIVE / "mac/light" / row["image"])
             for row in STUDY["read"](ARCHIVE / "mac/light/states.json")
         }
+
+    def test_each_role_and_each_arrangement_must_improve(self):
+        previous = STUDY["read"](ARCHIVE / "results.json")["mac"]
+        current = STUDY["desktop"]("mac", self.native, self.before, STUDY["FINISH"])
+        STUDY["check_finish"](current, previous)
+        for theme in STUDY["THEMES"]:
+            for state in ("normal", "shift"):
+                for role in range(2):
+                    with self.subTest(theme=theme, state=state, role=role):
+                        changed = deepcopy(current)
+                        old = previous[theme][state]["primarySecondaryMAE"]
+                        changed[theme][state]["primarySecondaryMAE"][role] = old[role]
+                        with self.assertRaises(AssertionError):
+                            STUDY["check_finish"](changed, previous)
+
+    def test_stripe_and_edge_errors_are_independent(self):
+        previous = STUDY["read"](ARCHIVE / "results.json")["mac"]
+        current = STUDY["desktop"]("mac", self.native, self.before, STUDY["FINISH"])
+        for metric in ("barSignalMAE", "edgeWidthMAEPt", "faceMax"):
+            with self.subTest(metric=metric):
+                changed = deepcopy(current)
+                changed["dark"]["shift"][metric] = previous["dark"]["shift"][metric] + 1
+                with self.assertRaises(AssertionError):
+                    STUDY["check_finish"](changed, previous)
 
     def test_slow_gradient_does_not_count_as_bars(self):
         # A large smooth variation can have high peak-to-peak contrast

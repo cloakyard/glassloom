@@ -230,6 +230,7 @@ on:
       - 'crates/glassloom/examples/studio.rs'
       - 'crates/glassloom/examples/studio/**'
       - 'evidence/verification/material-contrast/**'
+      - 'evidence/verification/material-finish/**'
       - 'scripts/verify-material-contrast.py'
       - 'scripts/test_material_contrast.py'
       - 'reference/interaction/MaterialReplay.rs'
@@ -1160,6 +1161,7 @@ jobs:
             evidence/verification/window-scenes
             evidence/verification/document-scenes
             evidence/verification/material-contrast
+            evidence/verification/material-finish
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1243,6 +1245,7 @@ jobs:
           /usr/bin/python3 scripts/verify-document-scenes.py > "$RUNNER_TEMP/document-scenes.json"
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
+          /usr/bin/python3 scripts/verify-material-contrast.py --finish
           /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview

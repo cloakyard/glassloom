@@ -1,0 +1,98 @@
+[
+  {
+    "step": "dark-bare",
+    "image": "dark-bare.png"
+  },
+  {
+    "step": "dark-contrast-reset",
+    "image": "dark-contrast-reset.png"
+  },
+  {
+    "step": "dark-contrast-return",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-contrast-shift",
+    "image": "dark-contrast-shift.png"
+  },
+  {
+    "step": "dark-contrast",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-developer-reset",
+    "image": "dark-contrast-reset.png"
+  },
+  {
+    "step": "dark-developer-shift",
+    "image": "dark-contrast-shift.png"
+  },
+  {
+    "step": "dark-developer",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-normal",
+    "image": "dark-contrast-reset.png"
+  },
+  {
+    "step": "dark-restored",
+    "image": "dark-contrast-reset.png"
+  },
+  {
+    "step": "dark-shift",
+    "image": "dark-shift.png"
+  },
+  {
+    "step": "dark-visible",
+    "image": "dark-contrast-reset.png"
+  },
+  {
+    "step": "light-bare",
+    "image": "dark-bare.png"
+  },
+  {
+    "step": "light-contrast-reset",
+    "image": "light-contrast-reset.png"
+  },
+  {
+    "step": "light-contrast-return",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-contrast-shift",
+    "image": "light-contrast-shift.png"
+  },
+  {
+    "step": "light-contrast",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-developer-reset",
+    "image": "light-contrast-reset.png"
+  },
+  {
+    "step": "light-developer-shift",
+    "image": "light-contrast-shift.png"
+  },
+  {
+    "step": "light-developer",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-normal",
+    "image": "light-contrast-reset.png"
+  },
+  {
+    "step": "light-restored",
+    "image": "light-contrast-reset.png"
+  },
+  {
+    "step": "light-shift",
+    "image": "light-shift.png"
+  },
+  {
+    "step": "light-visible",
+    "image": "light-contrast-reset.png"
+  }
+]

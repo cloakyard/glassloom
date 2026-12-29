@@ -1,0 +1,359 @@
+[
+  {
+    "step": "normal",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "shift",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": true,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "shift.png"
+  },
+  {
+    "step": "restored",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "bare",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": true,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "bare.png"
+  },
+  {
+    "step": "visible",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "sharp",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "sharp.png"
+  },
+  {
+    "step": "reset",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "gray",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "gray.png"
+  },
+  {
+    "step": "gray-reset",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "tint",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "tint.png"
+  },
+  {
+    "step": "tint-reset",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "tone",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "tone.png"
+  },
+  {
+    "step": "tone-reset",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  },
+  {
+    "step": "contrast",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": true
+    },
+    "ax": [],
+    "image": "contrast.png"
+  },
+  {
+    "step": "contrast-shift",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": true,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": true
+    },
+    "ax": [],
+    "image": "contrast-shift.png"
+  },
+  {
+    "step": "contrast-return",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": true
+    },
+    "ax": [],
+    "image": "contrast.png"
+  },
+  {
+    "step": "contrast-opaque",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": true
+    },
+    "ax": [],
+    "image": "contrast.png"
+  },
+  {
+    "step": "opaque",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "opaque.png"
+  },
+  {
+    "step": "opaque-shift",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": true,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "opaque-shift.png"
+  },
+  {
+    "step": "opaque-return",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "opaque.png"
+  },
+  {
+    "step": "live",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "ax": [],
+    "image": "normal.png"
+  }
+]

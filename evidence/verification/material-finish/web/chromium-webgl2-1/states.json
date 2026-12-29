@@ -1,0 +1,234 @@
+[
+  {
+    "step": "dark-bare",
+    "image": "dark-bare.png"
+  },
+  {
+    "step": "dark-blur-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-contrast-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-contrast-return",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-contrast-shift",
+    "image": "dark-contrast-shift.png"
+  },
+  {
+    "step": "dark-contrast",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-developer-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-developer-shift",
+    "image": "dark-developer-shift.png"
+  },
+  {
+    "step": "dark-developer",
+    "image": "dark-developer.png"
+  },
+  {
+    "step": "dark-gray-back",
+    "image": "dark-gray-back.png"
+  },
+  {
+    "step": "dark-gray",
+    "image": "dark-gray-back.png"
+  },
+  {
+    "step": "dark-live",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-normal",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-opaque-restored",
+    "image": "dark-opaque-restored.png"
+  },
+  {
+    "step": "dark-opaque-shift",
+    "image": "dark-opaque-shift.png"
+  },
+  {
+    "step": "dark-opaque",
+    "image": "dark-opaque-restored.png"
+  },
+  {
+    "step": "dark-other",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "dark-reduced-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-reduced-shift",
+    "image": "dark-opaque-shift.png"
+  },
+  {
+    "step": "dark-reduced",
+    "image": "dark-opaque-restored.png"
+  },
+  {
+    "step": "dark-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-restored",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-sharp",
+    "image": "dark-sharp.png"
+  },
+  {
+    "step": "dark-shift",
+    "image": "dark-shift.png"
+  },
+  {
+    "step": "dark-tint-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-tint",
+    "image": "dark-tint.png"
+  },
+  {
+    "step": "dark-tone-reset",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "dark-tone",
+    "image": "dark-tone.png"
+  },
+  {
+    "step": "dark-visible",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "light-bare",
+    "image": "dark-bare.png"
+  },
+  {
+    "step": "light-blur-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-contrast-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-contrast-return",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-contrast-shift",
+    "image": "light-contrast-shift.png"
+  },
+  {
+    "step": "light-contrast",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-developer-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-developer-shift",
+    "image": "light-developer-shift.png"
+  },
+  {
+    "step": "light-developer",
+    "image": "light-developer.png"
+  },
+  {
+    "step": "light-gray-back",
+    "image": "light-gray-back.png"
+  },
+  {
+    "step": "light-gray",
+    "image": "light-gray-back.png"
+  },
+  {
+    "step": "light-live",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-normal",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-opaque-restored",
+    "image": "light-opaque-restored.png"
+  },
+  {
+    "step": "light-opaque-shift",
+    "image": "light-opaque-shift.png"
+  },
+  {
+    "step": "light-opaque",
+    "image": "light-opaque-restored.png"
+  },
+  {
+    "step": "light-other",
+    "image": "dark-blur-reset.png"
+  },
+  {
+    "step": "light-reduced-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-reduced-shift",
+    "image": "light-opaque-shift.png"
+  },
+  {
+    "step": "light-reduced",
+    "image": "light-opaque-restored.png"
+  },
+  {
+    "step": "light-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-restored",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-sharp",
+    "image": "light-sharp.png"
+  },
+  {
+    "step": "light-shift",
+    "image": "light-shift.png"
+  },
+  {
+    "step": "light-tint-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-tint",
+    "image": "light-tint.png"
+  },
+  {
+    "step": "light-tone-reset",
+    "image": "dark-other.png"
+  },
+  {
+    "step": "light-tone",
+    "image": "light-tone.png"
+  },
+  {
+    "step": "light-visible",
+    "image": "dark-other.png"
+  }
+]
