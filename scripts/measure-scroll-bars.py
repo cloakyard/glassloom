@@ -91,7 +91,7 @@ def main():
             folder = args.web / theme
             with contextlib.redirect_stdout(sys.stderr):
                 checks["check_reference"](ROOT / "swiftui" / theme, theme == "dark")
-                checks["check_run"](folder, theme == "dark", expected_scale=1)
+                checks["check_run"](folder, theme == "dark", expected_scale=1, safe_area=True)
             scores[theme] = report(folder, "web")
         print(json.dumps(scores))
         return

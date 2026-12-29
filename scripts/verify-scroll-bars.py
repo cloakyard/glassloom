@@ -48,7 +48,7 @@ def check_access(step, controls, width):
         assert [c["name"] for c in controls if c["focused"]] == [target], (step, controls)
 
 
-def check_run(folder, dark, linux=False, expected_scale=None):
+def check_run(folder, dark, linux=False, expected_scale=None, *, safe_area=False):
     conditions = folder / "conditions.json"
     mac = json.loads(conditions.read_text()) if conditions.exists() else None
     reduced = mac and mac["middle.png"]["reduceTransparency"]
@@ -132,7 +132,16 @@ def check_run(folder, dark, linux=False, expected_scale=None):
             cell, within = divmod(pos-first+offset, stride)
             if 2 <= within <= stride-2:
                 x, y = (pos, 70) if horizontal else (column, pos)
-                expect(x, y, PALETTE[cell % 6])
+                color = PALETTE[cell % 6]
+                if safe_area and not horizontal and step not in ("hard", "solid", "hidden"):
+                    # The soft SwiftUI treatment continues 10 pt past a
+                    # pinned bar, including the first exposed row pixels.
+                    center = pos + 0.5 / scale
+                    top = 1 - center / 66 if offset > 0 else 0
+                    bottom = 1 - (400 - center) / 54 if offset < 1620 else 0
+                    alpha = .85 * max(0, top, bottom)
+                    color = np.rint(color * (1-alpha) + base * alpha)
+                expect(x, y, color)
         if horizontal:
             if offset == 0:
                 expect(94, 70, base)

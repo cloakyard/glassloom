@@ -22,9 +22,9 @@ The [Web replay](../../../site/scripts/test-safe-area.mjs) ran both sequences in
 
 The paired pixel check covers 12 settled positions per appearance. It excludes label ink, focus rings, bar margins and a 1 pt separator strip. Four additional states check geometry and input during style changes. The reversal test moves the outer container while changing the two insets in fixed steps. The fade check compares alpha scanlines for the same local depth as the scroll reverses, plus reduced transparency, hidden edges and hard-layer routing. Those two tests check consistency within the browser. They do not measure presentation timing.
 
-## Edge optics remain open
+## First edge observations
 
-With regular transparency enabled, the [soft](swiftui/ltr-soft.png) and [hard](swiftui/ltr-hard.png) SwiftUI frames differed on 215 of 640 sampled pixels 6 pt inside the vertical strip in light mode, and 214 in dark mode. Restoring the soft treatment reproduced its scanline exactly. The requested hidden sample also matched the soft sample there. It cannot serve as a bare color reference. On the horizontal strip the four samples were identical at the same distance from the edge. These observations are specific to this window and modifier order. Matching the native effect, including its horizontal behavior, is still pending. So are physical touch, screen reader speech, fractional bar sizes and continuous native timing.
+With regular transparency enabled, the [soft](swiftui/ltr-soft.png) and [hard](swiftui/ltr-hard.png) SwiftUI frames differed on 215 of 640 sampled pixels 6 pt inside the vertical strip in light mode, and 214 in dark mode. Restoring the soft treatment reproduced its scanline exactly. The requested hidden sample also matched the soft sample there. It cannot serve as a bare color reference. On the horizontal strip the four samples were identical at the same distance from the edge. These observations are specific to this window and modifier order. The [follow-up study](edges/README.md) measures both edge treatments over 108 native frames and describes the Web safe-area profile. Physical touch, screen reader speech, fractional bar sizes and continuous native timing remain open.
 
 ## Reproduce
 

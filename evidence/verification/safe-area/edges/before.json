@@ -1,0 +1,242 @@
+[
+  {
+    "browser": "chromium",
+    "version": "161.0.8219.4",
+    "mode": "ltr",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 19.534,
+        "peak": 66
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 11.601,
+        "peak": 72
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 40.018,
+        "peak": 180
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 9.048,
+        "peak": 21
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.998,
+        "peak": 21
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 90.759,
+        "peak": 200
+      }
+    }
+  },
+  {
+    "browser": "chromium",
+    "version": "161.0.8219.4",
+    "mode": "rtl",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 17.089,
+        "peak": 58
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 5.875,
+        "peak": 51
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 23.531,
+        "peak": 152
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 10.803,
+        "peak": 14
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.228,
+        "peak": 20
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 52.879,
+        "peak": 172
+      }
+    }
+  },
+  {
+    "browser": "firefox",
+    "version": "162.0.1",
+    "mode": "ltr",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 19.461,
+        "peak": 65
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 11.466,
+        "peak": 72
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 40.141,
+        "peak": 180
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 9.048,
+        "peak": 21
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.998,
+        "peak": 21
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 90.759,
+        "peak": 200
+      }
+    }
+  },
+  {
+    "browser": "firefox",
+    "version": "162.0.1",
+    "mode": "rtl",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 17.222,
+        "peak": 58
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 5.977,
+        "peak": 50
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 23.52,
+        "peak": 151
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 10.803,
+        "peak": 14
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.228,
+        "peak": 20
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 52.879,
+        "peak": 172
+      }
+    }
+  },
+  {
+    "browser": "webkit",
+    "version": "27.2",
+    "mode": "ltr",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 19.428,
+        "peak": 65
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 11.46,
+        "peak": 72
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 40.16,
+        "peak": 180
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 9.048,
+        "peak": 21
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.998,
+        "peak": 21
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 90.759,
+        "peak": 200
+      }
+    }
+  },
+  {
+    "browser": "webkit",
+    "version": "27.2",
+    "mode": "rtl",
+    "hits": 48,
+    "keyboard": 8,
+    "reverse": 16,
+    "summary": {
+      "softFlat": {
+        "pixels": 5616,
+        "mean": 17.253,
+        "peak": 58
+      },
+      "softBands": {
+        "pixels": 15552,
+        "mean": 5.978,
+        "peak": 50
+      },
+      "softHorizontal": {
+        "pixels": 5616,
+        "mean": 23.524,
+        "peak": 151
+      },
+      "hardFlat": {
+        "pixels": 5616,
+        "mean": 10.803,
+        "peak": 14
+      },
+      "hardBands": {
+        "pixels": 15552,
+        "mean": 6.228,
+        "peak": 20
+      },
+      "hardHorizontal": {
+        "pixels": 5616,
+        "mean": 52.879,
+        "peak": 172
+      }
+    }
+  }
+]
