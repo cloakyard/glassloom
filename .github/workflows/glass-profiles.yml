@@ -208,16 +208,35 @@ on:
       - 'evidence/verification/forms/guests/**'
       - 'evidence/verification/labeled/web/swiftui/**'
       - 'scripts/verify-desktop-commands.py'
+      - 'scripts/verify-command-guests.py'
+      - 'scripts/test_command_guests.py'
       - 'reference/interaction/CommandReplay.rs'
       - 'reference/interaction/CommandPeers.m'
       - 'crates/glassloom/src/commands.rs'
+      - 'crates/glassloom/examples/notebook.rs'
       - 'crates/glassloom/examples/notebook/scene.rs'
       - 'evidence/verification/commands/mac/**'
+      - 'evidence/verification/commands/guests/**'
       - 'evidence/performance/editor-offsets/**'
       - 'evidence/performance/editor-words/**'
+      - 'scripts/verify-palette.py'
+      - 'scripts/verify-desktop-palette.py'
+      - 'scripts/verify-palette-guests.py'
+      - 'scripts/test_palette_guests.py'
+      - 'ports/palette.steps'
+      - 'reference/interaction/Palette*'
+      - 'crates/glassloom/src/color_picker.rs'
+      - 'crates/glassloom/src/popover.rs'
+      - 'crates/glassloom/examples/palette.rs'
+      - 'crates/glassloom/examples/palette/**'
       - 'evidence/interaction/palette/swiftui/**'
+      - 'evidence/verification/color-picker/mac/**'
+      - 'evidence/verification/color-picker/guests/**'
       - 'evidence/verification/color-picker/web/package/**'
       - 'site/scripts/test-color-picker.mjs'
+      - 'evidence/interaction/quill/mac/swiftui/**'
+      - 'evidence/verification/text-editor/web/**'
+      - 'site/scripts/test-text-editor.mjs'
       - 'evidence/verification/popover-attachment/**'
       - 'site/scripts/test-popover-attachment.mjs'
       - 'evidence/verification/button-ownership/iPhone/**'
@@ -903,11 +922,16 @@ jobs:
             evidence/verification/forms/guests
             evidence/verification/labeled/web/swiftui
             evidence/verification/commands/mac
+            evidence/verification/commands/guests
             evidence/performance/editor-offsets
             evidence/performance/editor-words
             evidence/verification/popover-attachment/package
             evidence/interaction/palette/swiftui
+            evidence/verification/color-picker/mac
+            evidence/verification/color-picker/guests
             evidence/verification/color-picker/web/package
+            evidence/interaction/quill/mac/swiftui
+            evidence/verification/text-editor/web
             evidence/verification/button-ownership/iPhone
             evidence/verification/button-ownership/iPad
             evidence/interaction/adaptive-toolbar/swiftui
@@ -970,6 +994,8 @@ jobs:
           diff -u evidence/verification/forms/mac/results.json "$RUNNER_TEMP/desktop-forms.json"
           /usr/bin/python3 scripts/verify-desktop-commands.py > "$RUNNER_TEMP/desktop-commands.json"
           diff -u evidence/verification/commands/mac/results.json "$RUNNER_TEMP/desktop-commands.json"
+          /usr/bin/python3 scripts/verify-desktop-palette.py > "$RUNNER_TEMP/desktop-palette.json"
+          diff -u evidence/verification/color-picker/mac/results.json "$RUNNER_TEMP/desktop-palette.json"
           /usr/bin/python3 evidence/performance/editor-offsets/run.py
           /usr/bin/python3 evidence/performance/editor-words/run.py
           /usr/bin/python3 evidence/performance/sidebar-keys/check.py
@@ -979,6 +1005,7 @@ jobs:
       - name: Compare saved Windows and Ubuntu control captures with SwiftUI
         run: |
           /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
+          /usr/bin/python3 -m unittest scripts.test_command_guests scripts.test_palette_guests
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
@@ -995,6 +1022,12 @@ jobs:
             folder="evidence/verification/forms/guests/$guest"
             /usr/bin/python3 scripts/verify-form-guests.py --captures "$folder" > "$RUNNER_TEMP/forms-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/forms-$guest.json"
+            folder="evidence/verification/commands/guests/$guest"
+            /usr/bin/python3 scripts/verify-command-guests.py --captures "$folder" > "$RUNNER_TEMP/commands-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/commands-$guest.json"
+            folder="evidence/verification/color-picker/guests/$guest"
+            /usr/bin/python3 scripts/verify-palette-guests.py --captures "$folder" > "$RUNNER_TEMP/palette-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/palette-$guest.json"
             folder="evidence/verification/table-reflow/guests/$guest"
             /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
@@ -1186,6 +1219,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/sheet-web/handoff/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/popover-attachment/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/color-picker/web/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/text-editor/web/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1288,6 +1322,7 @@ jobs:
           node site/scripts/test-detent-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/detent-handoff.jsonl"
           node site/scripts/test-popover-attachment.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/popover-attachment.json"
           node site/scripts/test-color-picker.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/color-picker.jsonl"
+          node site/scripts/test-text-editor.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/text-editor.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"

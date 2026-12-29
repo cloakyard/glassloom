@@ -6,8 +6,10 @@ python=${PYTHON:-python3}
 "$python" scripts/progress.py
 "$python" scripts/verify-desktop-forms.py | diff -u evidence/verification/forms/mac/results.json -
 "$python" scripts/verify-desktop-commands.py | diff -u evidence/verification/commands/mac/results.json -
+"$python" scripts/verify-desktop-palette.py | diff -u evidence/verification/color-picker/mac/results.json -
 "$python" evidence/performance/editor-words/run.py
 "$python" -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
+"$python" -m unittest scripts.test_command_guests scripts.test_palette_guests
 for guest in windows ubuntu; do
     folder="evidence/verification/stack-reader/guests/$guest"
     "$python" scripts/verify-reader-guests.py --captures "$folder" | diff -u "$folder/results.json" -
@@ -17,6 +19,10 @@ for guest in windows ubuntu; do
     "$python" scripts/verify-toolbar-guests.py --captures "$folder" | diff -u "$folder/results.json" -
     folder="evidence/verification/forms/guests/$guest"
     "$python" scripts/verify-form-guests.py --captures "$folder" | diff -u "$folder/results.json" -
+    folder="evidence/verification/commands/guests/$guest"
+    "$python" scripts/verify-command-guests.py --captures "$folder" | diff -u "$folder/results.json" -
+    folder="evidence/verification/color-picker/guests/$guest"
+    "$python" scripts/verify-palette-guests.py --captures "$folder" | diff -u "$folder/results.json" -
     folder="evidence/verification/table-reflow/guests/$guest"
     "$python" scripts/verify-table-drops.py --captures "$folder" | diff -u "$folder/results.json" -
 done
