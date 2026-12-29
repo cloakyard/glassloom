@@ -85,6 +85,10 @@ class GuestCommands(unittest.TestCase):
         self.reject("windows", "wide", lambda row: row["peers"][0].update(parent="ToolBar"))
         self.reject("windows", "invoke", lambda row: row["status"]["calls"].pop())
 
+    def test_ubuntu_narrow_and_button_state(self):
+        self.reject("ubuntu", "picked", lambda row: row["peers"][2].update(selected=True))
+        self.reject("ubuntu", "wrapped", lambda row: row["peers"][2].update(bounds=[24, 24, 92, 24]))
+
 
 if __name__ == "__main__":
     unittest.main()
