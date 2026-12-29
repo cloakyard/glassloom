@@ -162,3 +162,45 @@ class SwipeSpeedReplay(unittest.TestCase):
         self.assertEqual(times[-1], 600)
         with self.assertRaisesRegex(ValueError, "Too few"):
             grade["release_times"]([[0, 1], [300, 2]])
+
+
+class ContactReplay(unittest.TestCase):
+    def setUp(self):
+        source = grade["SAVED"] / "contact" / "baseline" / "iPhone-17.json"
+        self.row = json.loads(source.read_text())["records"][0]
+
+    def reject(self, reason, index=0):
+        with self.assertRaisesRegex(ValueError, reason):
+            grade["contact_trace"](self.row, index, 0, True)
+
+    def test_swapped_speed_even_with_correct_destination(self):
+        self.reject("travel or lift", index=2)
+
+    def test_missing_intermediate_touch(self):
+        self.row["events"] = self.row["events"][:1] + self.row["events"][-1:]
+        self.reject("Incomplete contact")
+
+    def test_delivery_before_sample(self):
+        self.row["events"][1][1] = self.row["events"][1][0]-10
+        self.reject("travel or lift")
+
+    def test_skipped_lift_frames(self):
+        up = self.row["events"][-1][0]
+        self.row["frames"] = [frame for frame in self.row["frames"] if abs(frame[0]-up) > 50]
+        self.reject("Missing contact")
+
+    def test_reversal_between_callbacks(self):
+        self.row["before"], self.row["launch"] = -40, -32
+        self.reject("direction")
+
+    def test_stale_action(self):
+        self.row["actions"].append("Flag")
+        self.reject("action")
+
+    def test_fake_pointer(self):
+        self.row["trusted"] = False
+        self.reject("delivery")
+
+    def test_invalid_release_frame(self):
+        self.row["frames"][12][1] = float("nan")
+        self.reject("Invalid contact")

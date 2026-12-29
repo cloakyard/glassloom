@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-action touch tracking</title>
+<link rel="stylesheet" href="./current/presentation.css">
+<style>
+  body { margin:0 }
+  .gl-swipe { margin-top:120px }
+  button { width:100%; height:82px }
+</style>
+<div class="gl-swipe"><button type="button">Message</button></div>
+<script type="module">
+  import {mountSwipeActions} from "./current/swipe.mjs";
+  const button = document.querySelector("button");
+  const actions = [], records = [];
+  const row = mountSwipeActions(button.parentElement,{
+    button, actionWidth:70.375, activate:()=>actions.push("read"),
+    trailing:["Later","Flag"].map(label=>({label,color:"blue",run:()=>actions.push(label)}))
+  });
+  const round = value=>Math.round(value*100)/100;
+  const x = ()=>round(button.getBoundingClientRect().left);
+  const tray = document.querySelector(".gl-swipe-actions");
+  let start, trial;
+  function event(e) {
+    trial.trusted &&= e.isTrusted && e.pointerType==="touch";
+    trial.events.push([round(e.timeStamp-start),round(performance.now()-start),e.clientX]);
+  }
+  function frame() {
+    const t = performance.now()-start;
+    trial.frames.push([round(t),x()]);
+    if (trial.launch==null || t<trial.events.at(-1)[0]+680) return requestAnimationFrame(frame);
+    trial.end = [row.open,tray.hidden,tray.inert,button.getAnimations().length,tray.getAnimations().length];
+    trial.actions = [...actions];
+    trial.buttons = [...tray.children].map(item=>item.textContent);
+    records.push(trial);
+    fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
+  }
+  button.addEventListener("pointerdown",e=>{
+    start=e.timeStamp;
+    trial={trusted:true,events:[],frames:[]};
+    event(e);
+    frame();
+  });
+  button.addEventListener("pointermove",e=>{ if (e.buttons) event(e); });
+  // Read immediately on both sides of the document's release handler.
+  // A frame callback can run before the component updates its transform.
+  window.addEventListener("pointerup",e=>{
+    event(e);
+    trial.before=x();
+  },true);
+  button.addEventListener("pointerup",()=>{ trial.launch=x(); });
+</script>
