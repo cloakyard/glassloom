@@ -1,5 +1,6 @@
 import {rowMenu, rowTouch} from "./row-input.mjs";
-import {bindContact, sameBox} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox} from "./contact.mjs";
+import {verticalScale} from "./editing-viewport.mjs";
 
 // A renderer owns the element children of one container. Keys survive
 // reordering. Keep user-edited fields on the node, not in the mount callback.
@@ -484,10 +485,10 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     lists.get(group).update(section.rows);
   });
 
-  function render() {
+  function render(forceFocus = false) {
     touch?.cancel();
     menu?.close();
-    const focused = root.contains(root.getRootNode().activeElement);
+    const focused = forceFocus || root.contains(root.getRootNode().activeElement);
     const previous = cursor?.node;
     const previousTop = focused && previous?.offsetTop;
     rows = new Map();
@@ -502,7 +503,10 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
           expanded: branch && (query ? item.children.some(child => child.matches) : open.has(item.id))};
         rows.set(row.id, row);
         result.push(row);
-        if (row.shown) visible.push(row);
+        if (row.shown) {
+          row.index = visible.length;
+          visible.push(row);
+        }
         if (branch) visit(item.children, row, result, row.shown && row.expanded, level + 1);
       }
     }
@@ -561,8 +565,9 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   let resize;
   function checkInset() {
     const last = visible.at(-1)?.node;
-    if (!last || last.getBoundingClientRect().bottom + root.scrollTop <=
-        root.getBoundingClientRect().top + root.clientTop + root.clientHeight + .5) {
+    const area = root.getBoundingClientRect();
+    const end = last && (last.getBoundingClientRect().bottom - area.top) / verticalScale(root, area);
+    if (!last || end + root.scrollTop <= root.clientTop + root.clientHeight + .5) {
       root.removeAttribute("data-gl-tree-inset");
       resize?.disconnect();
     }
@@ -570,25 +575,29 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   function reveal() {
     if (!cursor) return;
     const box = cursor.node.getBoundingClientRect(), area = root.getBoundingClientRect();
-    const top = area.top + root.clientTop, bottom = top + root.clientHeight;
-    if (box.top < top) root.scrollTop += box.top - top;
-    else if (box.bottom > bottom && root.scrollHeight > root.clientHeight) {
+    // The viewport and rows share the host transform. Convert their
+    // difference to the tree's own scroll units before applying insets.
+    const scale = verticalScale(root, area);
+    const top = (box.top - area.top) / scale - root.clientTop;
+    const bottom = (box.bottom - area.top) / scale - root.clientTop - root.clientHeight;
+    if (top < 0) root.scrollTop += Math.floor(top);
+    else if (bottom > 0 && root.scrollHeight > root.clientHeight) {
       const last = cursor === visible.at(-1);
-      const inset = last ? Math.min(10, Math.max(0, root.clientHeight - box.height)) : 0;
+      const inset = last ? Math.min(10, Math.max(0, root.clientHeight - box.height/scale)) : 0;
       if (last && !root.hasAttribute("data-gl-tree-inset")) {
         root.setAttribute("data-gl-tree-inset", "");
         resize ??= new ResizeObserver(checkInset);
         resize.observe(root);
       }
-      root.scrollTop += box.bottom - bottom + inset;
+      root.scrollTop += Math.ceil(bottom + inset);
     }
   }
-  function choose(row) {
+  function choose(row, forceFocus = false) {
     if (!row) return;
     selected = row.id;
     touch?.cancel();
     menu?.close();
-    const focused = root.contains(root.getRootNode().activeElement);
+    const focused = forceFocus || root.contains(root.getRootNode().activeElement);
     // Selection leaves row order, visibility and disclosure intact. The
     // cursor can be an unselected ancestor of a hidden selection.
     if (cursor !== row) {
@@ -606,11 +615,11 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
     reveal();
     onChange(value());
   }
-  function toggle(row) {
+  function toggle(row, forceFocus = false) {
     if (query || !row.branch) return;
     if (open.has(row.id)) open.delete(row.id);
     else open.add(row.id);
-    render();
+    render(forceFocus);
     onChange(value());
   }
   update(sections);
@@ -631,18 +640,22 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
   }
   root.addEventListener("focus", focusCursor, {signal});
   root.addEventListener("click", event => {
-    if (menu?.active()) return;
+    if (event.defaultPrevented || menu?.active()) return;
     const node = event.target.closest(".gl-item");
     const row = rows.get(node?.dataset.key);
-    if (!row?.shown) return;
-    if (row.branch && event.target.closest(".gl-disclosure") && !query) toggle(row);
-    else choose(row);
-    focusCursor();
+    if (!row?.shown || row.node !== node || disabledRegion(node)) return;
+    // Finish moving the cursor before notifying the host. A callback
+    // may immediately start renaming the selected folder in another field.
+    if (row.branch && event.target.closest(".gl-disclosure") && !query) toggle(row, true);
+    else choose(row, true);
   }, {signal});
+  const keys = new Set(["ContextMenu","F10","Home","End","ArrowUp","ArrowDown"," ","Enter","ArrowLeft","ArrowRight"]);
   root.addEventListener("keydown", event => {
-    if (!cursor || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-    const index = visible.indexOf(cursor);
-    const rtl = getComputedStyle(root).direction === "rtl";
+    if (!cursor || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.isComposing || event.keyCode === 229 || !keys.has(event.key) ||
+        !root.contains(root.getRootNode().activeElement) || disabledRegion(cursor.node)) return;
+    const index = cursor.index;
+    const rtl = (event.key === "ArrowLeft" || event.key === "ArrowRight") && getComputedStyle(root).direction === "rtl";
     switch (event.key) {
       case "ContextMenu": case "F10":
         if (!menu || (event.key === "F10" && !event.shiftKey)) return;
