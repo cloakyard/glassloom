@@ -65,6 +65,11 @@ def measure(theme, frames, other, reduced):
     assert np.array_equal(other, frames["other"]), (theme, "appearance leaked")
     assert np.array_equal(frames["gray"], frames["gray-back"]), (theme, "appearance lost")
     assert np.array_equal(frames["opaque"], frames["opaque-restored"]), theme
+    return measure_chart(theme, frames, reduced)
+
+
+def measure_chart(theme, frames, reduced):
+    normal = frames["normal"]
     native = reference(theme)
     solid = swatches(frames["opaque"])
     error = int(abs(solid-native).max())

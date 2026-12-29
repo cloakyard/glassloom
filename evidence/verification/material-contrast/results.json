@@ -1,0 +1,2802 @@
+{
+  "swiftui": {
+    "light": {
+      "contrast": [
+        [
+          210,
+          0,
+          51
+        ],
+        [
+          220,
+          0,
+          54
+        ],
+        [
+          230,
+          0,
+          56
+        ],
+        [
+          240,
+          0,
+          58
+        ],
+        [
+          250,
+          0,
+          61
+        ]
+      ],
+      "normalEdgeWidthsPt": [
+        113.98,
+        112.41,
+        118.48,
+        114.46,
+        96.15
+      ],
+      "shiftEdgeWidthsPt": [
+        120.84,
+        118.74,
+        119.87,
+        105.82,
+        67.87
+      ],
+      "normalBarSignal": [
+        0.23,
+        0.3,
+        0.18,
+        0.19,
+        0.05
+      ],
+      "shiftBarSignal": [
+        0.19,
+        0.2,
+        0.08,
+        0.11,
+        0.07
+      ],
+      "normalStripes": [
+        25,
+        22,
+        16,
+        13,
+        4
+      ],
+      "shiftStripes": [
+        26,
+        23,
+        18,
+        15,
+        8
+      ]
+    },
+    "dark": {
+      "contrast": [
+        [
+          0,
+          255,
+          178
+        ],
+        [
+          10,
+          255,
+          181
+        ],
+        [
+          20,
+          255,
+          184
+        ],
+        [
+          30,
+          255,
+          187
+        ],
+        [
+          40,
+          255,
+          190
+        ]
+      ],
+      "normalEdgeWidthsPt": [
+        113.64,
+        114.71,
+        109.68,
+        115.57,
+        114.57
+      ],
+      "shiftEdgeWidthsPt": [
+        121.59,
+        118.96,
+        115.89,
+        114.2,
+        115.83
+      ],
+      "normalBarSignal": [
+        0.28,
+        0.2,
+        0.36,
+        0.14,
+        0.14
+      ],
+      "shiftBarSignal": [
+        0.17,
+        0.18,
+        0.13,
+        0.18,
+        0.12
+      ],
+      "normalStripes": [
+        26,
+        25,
+        22,
+        18,
+        14
+      ],
+      "shiftStripes": [
+        22,
+        23,
+        19,
+        14,
+        11
+      ]
+    }
+  },
+  "beforeMetal": {
+    "light": {
+      "normal": {
+        "faceMAE": 21.55,
+        "faceByThickness": [
+          27.92,
+          24.33,
+          21.25,
+          18.0,
+          16.25
+        ],
+        "faceMax": 64,
+        "stripMAE": 24.49,
+        "stripByThickness": [
+          33.23,
+          28.42,
+          24.08,
+          19.85,
+          16.89
+        ],
+        "stripChromaMAE": 14.11,
+        "primarySecondaryMAE": [
+          48.07,
+          14.67
+        ],
+        "inkMax": 52,
+        "edgeWidthsPt": [
+          8.5,
+          10.84,
+          12.45,
+          14.68,
+          20.96
+        ],
+        "edgeWidthMAEPt": 97.61,
+        "barSignal": [
+          59.43,
+          26.12,
+          9.85,
+          0.8,
+          0.0
+        ],
+        "barSignalMAE": 19.07,
+        "stripeContrast": [
+          59,
+          23,
+          12,
+          5,
+          0
+        ],
+        "stripeMAE": 10.2
+      },
+      "shift": {
+        "faceMAE": 26.67,
+        "faceByThickness": [
+          36.17,
+          31.0,
+          26.5,
+          21.75,
+          17.92
+        ],
+        "faceMax": 61,
+        "stripMAE": 25.0,
+        "stripByThickness": [
+          33.32,
+          28.7,
+          24.65,
+          20.63,
+          17.67
+        ],
+        "stripChromaMAE": 12.67,
+        "primarySecondaryMAE": [
+          38.2,
+          17.93
+        ],
+        "inkMax": 50,
+        "edgeWidthsPt": [
+          8.5,
+          10.84,
+          12.45,
+          14.68,
+          20.96
+        ],
+        "edgeWidthMAEPt": 93.14,
+        "barSignal": [
+          59.43,
+          26.12,
+          9.85,
+          0.8,
+          0.0
+        ],
+        "barSignalMAE": 19.14,
+        "stripeContrast": [
+          59,
+          23,
+          12,
+          5,
+          0
+        ],
+        "stripeMAE": 11.4
+      }
+    },
+    "dark": {
+      "normal": {
+        "faceMAE": 28.18,
+        "faceByThickness": [
+          32.33,
+          30.25,
+          28.17,
+          25.92,
+          24.25
+        ],
+        "faceMax": 67,
+        "stripMAE": 26.54,
+        "stripByThickness": [
+          30.05,
+          28.09,
+          26.36,
+          24.57,
+          23.64
+        ],
+        "stripChromaMAE": 15.47,
+        "primarySecondaryMAE": [
+          16.27,
+          14.2
+        ],
+        "inkMax": 33,
+        "edgeWidthsPt": [
+          8.62,
+          10.72,
+          12.47,
+          14.85,
+          20.4
+        ],
+        "edgeWidthMAEPt": 100.22,
+        "barSignal": [
+          49.26,
+          21.57,
+          7.79,
+          0.8,
+          0.0
+        ],
+        "barSignalMAE": 15.72,
+        "stripeContrast": [
+          49,
+          19,
+          10,
+          4,
+          0
+        ],
+        "stripeMAE": 13.8
+      },
+      "shift": {
+        "faceMAE": 23.13,
+        "faceByThickness": [
+          24.08,
+          23.83,
+          23.33,
+          22.33,
+          22.08
+        ],
+        "faceMax": 58,
+        "stripMAE": 25.59,
+        "stripByThickness": [
+          28.53,
+          26.73,
+          25.42,
+          24.1,
+          23.16
+        ],
+        "stripChromaMAE": 10.03,
+        "primarySecondaryMAE": [
+          19.8,
+          14.87
+        ],
+        "inkMax": 27,
+        "edgeWidthsPt": [
+          8.62,
+          10.72,
+          12.47,
+          14.85,
+          20.4
+        ],
+        "edgeWidthMAEPt": 103.88,
+        "barSignal": [
+          49.26,
+          21.57,
+          7.79,
+          0.8,
+          0.0
+        ],
+        "barSignalMAE": 15.78,
+        "stripeContrast": [
+          49,
+          19,
+          10,
+          4,
+          0
+        ],
+        "stripeMAE": 12.2
+      }
+    }
+  },
+  "mac": {
+    "host": "ProductName:\t\tmacOS\nProductVersion:\t\t27.3.1\nBuildVersion:\t\t26C91\nXcode 27.3\nBuild version 27C47\n",
+    "states": 42,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        30,
+        18,
+        9,
+        5,
+        2
+      ],
+      "sharpStripeContrast": [
+        55,
+        46,
+        35,
+        26,
+        16
+      ],
+      "backdropChange": [
+        45.33,
+        37.67,
+        29.67,
+        22.0,
+        14.33
+      ],
+      "brightnessChange": [
+        18.67,
+        19.67,
+        20.0,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 8.36,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.23,
+        "faceByThickness": [
+          9.0,
+          7.58,
+          6.58,
+          4.42,
+          3.58
+        ],
+        "faceMax": 21,
+        "stripMAE": 8.93,
+        "stripByThickness": [
+          14.01,
+          11.39,
+          9.2,
+          6.29,
+          3.74
+        ],
+        "stripChromaMAE": 13.18,
+        "primarySecondaryMAE": [
+          30.73,
+          35.4
+        ],
+        "inkMax": 45,
+        "edgeWidthsPt": [
+          8.59,
+          10.04,
+          10.75,
+          12.27,
+          14.38
+        ],
+        "edgeWidthMAEPt": 99.89,
+        "barSignal": [
+          30.03,
+          18.35,
+          10.15,
+          3.81,
+          0.22
+        ],
+        "barSignalMAE": 12.32,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          5,
+          2
+        ],
+        "stripeMAE": 5.2
+      },
+      "shift": {
+        "faceMAE": 8.02,
+        "faceByThickness": [
+          13.25,
+          10.58,
+          8.5,
+          5.33,
+          2.42
+        ],
+        "faceMax": 24,
+        "stripMAE": 9.69,
+        "stripByThickness": [
+          16.17,
+          12.85,
+          9.92,
+          6.37,
+          3.12
+        ],
+        "stripChromaMAE": 7.45,
+        "primarySecondaryMAE": [
+          25.2,
+          18.8
+        ],
+        "inkMax": 41,
+        "edgeWidthsPt": [
+          8.59,
+          10.04,
+          10.75,
+          12.27,
+          14.38
+        ],
+        "edgeWidthMAEPt": 95.42,
+        "barSignal": [
+          30.03,
+          18.35,
+          10.15,
+          3.81,
+          0.22
+        ],
+        "barSignalMAE": 12.38,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          5,
+          2
+        ],
+        "stripeMAE": 6.8
+      }
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        27,
+        17,
+        9,
+        5,
+        1
+      ],
+      "sharpStripeContrast": [
+        50,
+        43,
+        36,
+        26,
+        17
+      ],
+      "backdropChange": [
+        41.33,
+        35.67,
+        29.67,
+        22.33,
+        14.0
+      ],
+      "brightnessChange": [
+        19.0,
+        19.67,
+        20.67,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 7.93,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.97,
+        "faceByThickness": [
+          8.92,
+          8.08,
+          7.0,
+          6.17,
+          4.67
+        ],
+        "faceMax": 21,
+        "stripMAE": 9.93,
+        "stripByThickness": [
+          13.46,
+          11.88,
+          10.18,
+          8.03,
+          6.1
+        ],
+        "stripChromaMAE": 16.05,
+        "primarySecondaryMAE": [
+          3.27,
+          13.93
+        ],
+        "inkMax": 30,
+        "edgeWidthsPt": [
+          8.75,
+          9.49,
+          10.8,
+          12.28,
+          16.09
+        ],
+        "edgeWidthMAEPt": 102.15,
+        "barSignal": [
+          27.51,
+          17.37,
+          10.37,
+          3.85,
+          0.36
+        ],
+        "barSignalMAE": 11.67,
+        "stripeContrast": [
+          27,
+          17,
+          9,
+          5,
+          1
+        ],
+        "stripeMAE": 9.6
+      },
+      "shift": {
+        "faceMAE": 9.15,
+        "faceByThickness": [
+          12.67,
+          10.83,
+          9.5,
+          7.42,
+          5.33
+        ],
+        "faceMax": 23,
+        "stripMAE": 10.18,
+        "stripByThickness": [
+          15.08,
+          12.43,
+          10.23,
+          7.77,
+          5.39
+        ],
+        "stripChromaMAE": 9.22,
+        "primarySecondaryMAE": [
+          4.8,
+          23.4
+        ],
+        "inkMax": 34,
+        "edgeWidthsPt": [
+          8.75,
+          9.49,
+          10.8,
+          12.28,
+          16.09
+        ],
+        "edgeWidthMAEPt": 105.81,
+        "barSignal": [
+          27.51,
+          17.37,
+          10.37,
+          3.85,
+          0.36
+        ],
+        "barSignalMAE": 11.73,
+        "stripeContrast": [
+          27,
+          17,
+          9,
+          5,
+          1
+        ],
+        "stripeMAE": 8.0
+      }
+    }
+  },
+  "windows": {
+    "host": {
+      "os": "Windows 11",
+      "build": "26300.10251",
+      "dpi": 96,
+      "input": "SendKeys, UI Automation and pointer"
+    },
+    "states": 42,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        30,
+        18,
+        9,
+        3,
+        0
+      ],
+      "sharpStripeContrast": [
+        55,
+        46,
+        35,
+        26,
+        16
+      ],
+      "backdropChange": [
+        45.33,
+        37.67,
+        29.67,
+        22.0,
+        14.33
+      ],
+      "brightnessChange": [
+        18.67,
+        19.67,
+        20.0,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 8.36,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.23,
+        "faceByThickness": [
+          9.0,
+          7.58,
+          6.58,
+          4.42,
+          3.58
+        ],
+        "faceMax": 21,
+        "stripMAE": 8.92,
+        "stripByThickness": [
+          14.04,
+          11.39,
+          9.2,
+          6.29,
+          3.67
+        ],
+        "stripChromaMAE": 13.17,
+        "primarySecondaryMAE": [
+          30.73,
+          35.4
+        ],
+        "inkMax": 45,
+        "edgeWidthsPt": [
+          8.51,
+          9.93,
+          10.5,
+          14.05,
+          16.76
+        ],
+        "edgeWidthMAEPt": 99.15,
+        "barSignal": [
+          30.83,
+          18.64,
+          10.37,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 12.25,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 6.0
+      },
+      "shift": {
+        "faceMAE": 8.02,
+        "faceByThickness": [
+          13.25,
+          10.58,
+          8.5,
+          5.33,
+          2.42
+        ],
+        "faceMax": 24,
+        "stripMAE": 9.68,
+        "stripByThickness": [
+          16.22,
+          12.85,
+          9.93,
+          6.3,
+          3.09
+        ],
+        "stripChromaMAE": 7.44,
+        "primarySecondaryMAE": [
+          25.2,
+          18.8
+        ],
+        "inkMax": 41,
+        "edgeWidthsPt": [
+          8.51,
+          9.93,
+          10.5,
+          14.05,
+          16.76
+        ],
+        "edgeWidthMAEPt": 94.68,
+        "barSignal": [
+          30.83,
+          18.64,
+          10.37,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 12.31,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 7.6
+      }
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        27,
+        17,
+        9,
+        3,
+        0
+      ],
+      "sharpStripeContrast": [
+        50,
+        43,
+        36,
+        26,
+        17
+      ],
+      "backdropChange": [
+        41.33,
+        35.67,
+        29.67,
+        22.33,
+        14.0
+      ],
+      "brightnessChange": [
+        19.0,
+        19.67,
+        20.67,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 7.93,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.97,
+        "faceByThickness": [
+          8.92,
+          8.08,
+          7.0,
+          6.17,
+          4.67
+        ],
+        "faceMax": 21,
+        "stripMAE": 9.93,
+        "stripByThickness": [
+          13.47,
+          11.87,
+          10.18,
+          8.03,
+          6.1
+        ],
+        "stripChromaMAE": 16.07,
+        "primarySecondaryMAE": [
+          3.27,
+          13.93
+        ],
+        "inkMax": 30,
+        "edgeWidthsPt": [
+          8.37,
+          9.6,
+          11.12,
+          13.26,
+          19.43
+        ],
+        "edgeWidthMAEPt": 101.28,
+        "barSignal": [
+          27.46,
+          17.37,
+          10.01,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 11.25,
+        "stripeContrast": [
+          27,
+          17,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 10.2
+      },
+      "shift": {
+        "faceMAE": 9.15,
+        "faceByThickness": [
+          12.67,
+          10.83,
+          9.5,
+          7.42,
+          5.33
+        ],
+        "faceMax": 23,
+        "stripMAE": 10.16,
+        "stripByThickness": [
+          15.09,
+          12.42,
+          10.22,
+          7.71,
+          5.35
+        ],
+        "stripChromaMAE": 9.25,
+        "primarySecondaryMAE": [
+          4.8,
+          23.4
+        ],
+        "inkMax": 34,
+        "edgeWidthsPt": [
+          8.37,
+          9.6,
+          11.12,
+          13.26,
+          19.43
+        ],
+        "edgeWidthMAEPt": 104.94,
+        "barSignal": [
+          27.46,
+          17.37,
+          10.01,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 11.31,
+        "stripeContrast": [
+          27,
+          17,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 8.6
+      }
+    }
+  },
+  "ubuntu": {
+    "host": {
+      "os": "Ubuntu 26.10",
+      "machine": "aarch64",
+      "kernel": "7.3.0-23-generic",
+      "input": "xdotool",
+      "backend": "x11",
+      "display": "Xvfb",
+      "scale": 1,
+      "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
+    },
+    "states": 42,
+    "light": {
+      "solidRGB": [
+        [
+          222,
+          67,
+          95
+        ],
+        [
+          228,
+          69,
+          101
+        ],
+        [
+          234,
+          71,
+          107
+        ],
+        [
+          240,
+          72,
+          113
+        ],
+        [
+          246,
+          74,
+          119
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        30,
+        18,
+        9,
+        3,
+        0
+      ],
+      "sharpStripeContrast": [
+        55,
+        46,
+        35,
+        26,
+        16
+      ],
+      "backdropChange": [
+        45.33,
+        37.67,
+        29.67,
+        22.0,
+        14.33
+      ],
+      "brightnessChange": [
+        18.67,
+        19.67,
+        20.0,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 8.36,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.23,
+        "faceByThickness": [
+          9.0,
+          7.58,
+          6.58,
+          4.42,
+          3.58
+        ],
+        "faceMax": 21,
+        "stripMAE": 8.92,
+        "stripByThickness": [
+          14.04,
+          11.39,
+          9.2,
+          6.28,
+          3.67
+        ],
+        "stripChromaMAE": 13.17,
+        "primarySecondaryMAE": [
+          30.47,
+          35.6
+        ],
+        "inkMax": 45,
+        "edgeWidthsPt": [
+          8.51,
+          9.93,
+          10.5,
+          14.26,
+          16.76
+        ],
+        "edgeWidthMAEPt": 99.11,
+        "barSignal": [
+          30.83,
+          18.64,
+          10.37,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 12.25,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 6.0
+      },
+      "shift": {
+        "faceMAE": 8.02,
+        "faceByThickness": [
+          13.25,
+          10.58,
+          8.5,
+          5.33,
+          2.42
+        ],
+        "faceMax": 24,
+        "stripMAE": 9.68,
+        "stripByThickness": [
+          16.22,
+          12.85,
+          9.93,
+          6.3,
+          3.09
+        ],
+        "stripChromaMAE": 7.44,
+        "primarySecondaryMAE": [
+          25.07,
+          19.0
+        ],
+        "inkMax": 41,
+        "edgeWidthsPt": [
+          8.51,
+          9.93,
+          10.5,
+          14.26,
+          16.76
+        ],
+        "edgeWidthMAEPt": 94.64,
+        "barSignal": [
+          30.83,
+          18.64,
+          10.37,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 12.31,
+        "stripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "stripeMAE": 7.6
+      }
+    },
+    "dark": {
+      "solidRGB": [
+        [
+          32,
+          232,
+          156
+        ],
+        [
+          38,
+          233,
+          162
+        ],
+        [
+          44,
+          233,
+          168
+        ],
+        [
+          50,
+          234,
+          174
+        ],
+        [
+          56,
+          235,
+          180
+        ]
+      ],
+      "swiftuiMaxChannelError": 0,
+      "normalStripeContrast": [
+        27,
+        17,
+        8,
+        3,
+        0
+      ],
+      "sharpStripeContrast": [
+        50,
+        43,
+        36,
+        26,
+        17
+      ],
+      "backdropChange": [
+        41.33,
+        35.67,
+        29.67,
+        22.33,
+        14.0
+      ],
+      "brightnessChange": [
+        19.0,
+        19.67,
+        20.67,
+        21.33,
+        23.0
+      ],
+      "contrastMinRatio": 7.93,
+      "contrastMaxError": 0,
+      "metalMaxPatchChannelError": 0,
+      "normal": {
+        "faceMAE": 6.97,
+        "faceByThickness": [
+          8.92,
+          8.08,
+          7.0,
+          6.17,
+          4.67
+        ],
+        "faceMax": 21,
+        "stripMAE": 9.93,
+        "stripByThickness": [
+          13.47,
+          11.87,
+          10.2,
+          8.03,
+          6.1
+        ],
+        "stripChromaMAE": 16.07,
+        "primarySecondaryMAE": [
+          3.33,
+          14.0
+        ],
+        "inkMax": 30,
+        "edgeWidthsPt": [
+          8.37,
+          9.54,
+          11.29,
+          13.7,
+          19.31
+        ],
+        "edgeWidthMAEPt": 101.19,
+        "barSignal": [
+          27.46,
+          17.37,
+          9.1,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 11.07,
+        "stripeContrast": [
+          27,
+          17,
+          8,
+          3,
+          0
+        ],
+        "stripeMAE": 10.4
+      },
+      "shift": {
+        "faceMAE": 9.15,
+        "faceByThickness": [
+          12.67,
+          10.83,
+          9.5,
+          7.42,
+          5.33
+        ],
+        "faceMax": 23,
+        "stripMAE": 10.16,
+        "stripByThickness": [
+          15.09,
+          12.42,
+          10.22,
+          7.7,
+          5.35
+        ],
+        "stripChromaMAE": 9.25,
+        "primarySecondaryMAE": [
+          5.0,
+          23.6
+        ],
+        "inkMax": 34,
+        "edgeWidthsPt": [
+          8.37,
+          9.54,
+          11.29,
+          13.3,
+          19.31
+        ],
+        "edgeWidthMAEPt": 104.93,
+        "barSignal": [
+          27.46,
+          17.37,
+          9.1,
+          2.23,
+          0.0
+        ],
+        "barSignalMAE": 11.13,
+        "stripeContrast": [
+          27,
+          17,
+          8,
+          3,
+          0
+        ],
+        "stripeMAE": 8.8
+      }
+    }
+  },
+  "web": {
+    "chromium-webgpu-1": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "chromium",
+        "build": "161.0.8219.4",
+        "surface": "WebGPU",
+        "scale": 1
+      },
+      "states": 58,
+      "light": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "sharpStripeContrast": [
+          55,
+          46,
+          36,
+          26,
+          16
+        ],
+        "backdropChange": [
+          45.33,
+          37.67,
+          29.67,
+          22.0,
+          14.33
+        ],
+        "brightnessChange": [
+          18.67,
+          19.67,
+          20.0,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "normal": {
+          "faceMAE": 6.23,
+          "faceByThickness": [
+            9.0,
+            7.58,
+            6.58,
+            4.42,
+            3.58
+          ],
+          "faceMax": 21,
+          "stripMAE": 8.92,
+          "stripByThickness": [
+            14.04,
+            11.39,
+            9.2,
+            6.28,
+            3.67
+          ],
+          "stripChromaMAE": 13.17,
+          "primarySecondaryMAE": [
+            30.47,
+            35.6
+          ],
+          "inkMax": 45,
+          "edgeWidthsPt": [
+            8.51,
+            9.93,
+            10.5,
+            14.05,
+            16.76
+          ],
+          "edgeWidthMAEPt": 99.15,
+          "barSignal": [
+            30.83,
+            18.64,
+            10.37,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 12.25,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 6.0
+        },
+        "shift": {
+          "faceMAE": 8.02,
+          "faceByThickness": [
+            13.25,
+            10.58,
+            8.5,
+            5.33,
+            2.42
+          ],
+          "faceMax": 24,
+          "stripMAE": 9.68,
+          "stripByThickness": [
+            16.22,
+            12.85,
+            9.93,
+            6.3,
+            3.09
+          ],
+          "stripChromaMAE": 7.44,
+          "primarySecondaryMAE": [
+            25.07,
+            19.0
+          ],
+          "inkMax": 41,
+          "edgeWidthsPt": [
+            8.51,
+            9.93,
+            10.5,
+            14.05,
+            16.76
+          ],
+          "edgeWidthMAEPt": 94.68,
+          "barSignal": [
+            30.83,
+            18.64,
+            10.37,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 12.31,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 7.6
+        },
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          27,
+          17,
+          9,
+          3,
+          0
+        ],
+        "sharpStripeContrast": [
+          50,
+          43,
+          36,
+          26,
+          17
+        ],
+        "backdropChange": [
+          41.33,
+          35.67,
+          29.67,
+          22.33,
+          14.0
+        ],
+        "brightnessChange": [
+          19.0,
+          19.67,
+          20.67,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "normal": {
+          "faceMAE": 6.97,
+          "faceByThickness": [
+            8.92,
+            8.08,
+            7.0,
+            6.17,
+            4.67
+          ],
+          "faceMax": 21,
+          "stripMAE": 9.93,
+          "stripByThickness": [
+            13.47,
+            11.87,
+            10.18,
+            8.03,
+            6.1
+          ],
+          "stripChromaMAE": 16.07,
+          "primarySecondaryMAE": [
+            3.33,
+            14.0
+          ],
+          "inkMax": 30,
+          "edgeWidthsPt": [
+            8.37,
+            9.6,
+            11.12,
+            13.3,
+            19.43
+          ],
+          "edgeWidthMAEPt": 101.27,
+          "barSignal": [
+            27.46,
+            17.37,
+            10.01,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 11.25,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 10.2
+        },
+        "shift": {
+          "faceMAE": 9.15,
+          "faceByThickness": [
+            12.67,
+            10.83,
+            9.5,
+            7.42,
+            5.33
+          ],
+          "faceMax": 23,
+          "stripMAE": 10.16,
+          "stripByThickness": [
+            15.09,
+            12.42,
+            10.22,
+            7.7,
+            5.36
+          ],
+          "stripChromaMAE": 9.25,
+          "primarySecondaryMAE": [
+            5.0,
+            23.6
+          ],
+          "inkMax": 34,
+          "edgeWidthsPt": [
+            8.37,
+            9.6,
+            11.12,
+            13.3,
+            19.43
+          ],
+          "edgeWidthMAEPt": 104.93,
+          "barSignal": [
+            27.46,
+            17.37,
+            10.01,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 11.31,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 8.6
+        },
+        "contrastMaxError": 0
+      }
+    },
+    "chromium-webgpu-2": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "chromium",
+        "build": "161.0.8219.4",
+        "surface": "WebGPU",
+        "scale": 2
+      },
+      "states": 58,
+      "light": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          30,
+          18,
+          9,
+          5,
+          2
+        ],
+        "sharpStripeContrast": [
+          55,
+          46,
+          36,
+          26,
+          16
+        ],
+        "backdropChange": [
+          45.33,
+          37.67,
+          29.67,
+          22.0,
+          14.33
+        ],
+        "brightnessChange": [
+          18.67,
+          19.67,
+          20.0,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "normal": {
+          "faceMAE": 6.23,
+          "faceByThickness": [
+            9.0,
+            7.58,
+            6.58,
+            4.42,
+            3.58
+          ],
+          "faceMax": 21,
+          "stripMAE": 8.93,
+          "stripByThickness": [
+            14.01,
+            11.39,
+            9.19,
+            6.29,
+            3.74
+          ],
+          "stripChromaMAE": 13.18,
+          "primarySecondaryMAE": [
+            30.47,
+            35.6
+          ],
+          "inkMax": 45,
+          "edgeWidthsPt": [
+            8.61,
+            10.04,
+            10.75,
+            12.27,
+            14.38
+          ],
+          "edgeWidthMAEPt": 99.89,
+          "barSignal": [
+            30.03,
+            18.35,
+            10.01,
+            3.81,
+            0.22
+          ],
+          "barSignalMAE": 12.29,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            5,
+            2
+          ],
+          "stripeMAE": 5.2
+        },
+        "shift": {
+          "faceMAE": 8.02,
+          "faceByThickness": [
+            13.25,
+            10.58,
+            8.5,
+            5.33,
+            2.42
+          ],
+          "faceMax": 24,
+          "stripMAE": 9.68,
+          "stripByThickness": [
+            16.17,
+            12.85,
+            9.91,
+            6.37,
+            3.12
+          ],
+          "stripChromaMAE": 7.45,
+          "primarySecondaryMAE": [
+            25.07,
+            19.0
+          ],
+          "inkMax": 41,
+          "edgeWidthsPt": [
+            8.61,
+            10.04,
+            10.75,
+            12.27,
+            14.38
+          ],
+          "edgeWidthMAEPt": 95.42,
+          "barSignal": [
+            30.03,
+            18.35,
+            10.01,
+            3.81,
+            0.22
+          ],
+          "barSignalMAE": 12.35,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            5,
+            2
+          ],
+          "stripeMAE": 6.8
+        },
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          27,
+          17,
+          9,
+          5,
+          1
+        ],
+        "sharpStripeContrast": [
+          50,
+          43,
+          36,
+          26,
+          17
+        ],
+        "backdropChange": [
+          41.33,
+          35.67,
+          29.67,
+          22.33,
+          14.0
+        ],
+        "brightnessChange": [
+          19.0,
+          19.67,
+          20.67,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "normal": {
+          "faceMAE": 6.97,
+          "faceByThickness": [
+            8.92,
+            8.08,
+            7.0,
+            6.17,
+            4.67
+          ],
+          "faceMax": 21,
+          "stripMAE": 9.93,
+          "stripByThickness": [
+            13.46,
+            11.87,
+            10.18,
+            8.03,
+            6.1
+          ],
+          "stripChromaMAE": 16.05,
+          "primarySecondaryMAE": [
+            3.33,
+            14.0
+          ],
+          "inkMax": 30,
+          "edgeWidthsPt": [
+            8.77,
+            9.49,
+            10.8,
+            12.28,
+            16.09
+          ],
+          "edgeWidthMAEPt": 102.15,
+          "barSignal": [
+            27.26,
+            17.37,
+            10.37,
+            3.85,
+            0.36
+          ],
+          "barSignalMAE": 11.62,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            5,
+            1
+          ],
+          "stripeMAE": 9.6
+        },
+        "shift": {
+          "faceMAE": 9.15,
+          "faceByThickness": [
+            12.67,
+            10.83,
+            9.5,
+            7.42,
+            5.33
+          ],
+          "faceMax": 23,
+          "stripMAE": 10.18,
+          "stripByThickness": [
+            15.07,
+            12.42,
+            10.23,
+            7.77,
+            5.39
+          ],
+          "stripChromaMAE": 9.22,
+          "primarySecondaryMAE": [
+            5.0,
+            23.6
+          ],
+          "inkMax": 34,
+          "edgeWidthsPt": [
+            8.77,
+            9.49,
+            10.8,
+            12.28,
+            16.09
+          ],
+          "edgeWidthMAEPt": 105.81,
+          "barSignal": [
+            27.26,
+            17.37,
+            10.37,
+            3.85,
+            0.36
+          ],
+          "barSignalMAE": 11.68,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            5,
+            1
+          ],
+          "stripeMAE": 8.0
+        },
+        "contrastMaxError": 0
+      }
+    },
+    "chromium-webgl2-1": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "chromium",
+        "build": "161.0.8219.4",
+        "surface": "WebGL 2",
+        "scale": 1
+      },
+      "states": 58,
+      "light": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          30,
+          18,
+          9,
+          3,
+          0
+        ],
+        "sharpStripeContrast": [
+          55,
+          46,
+          36,
+          26,
+          16
+        ],
+        "backdropChange": [
+          45.33,
+          37.67,
+          29.67,
+          22.0,
+          14.33
+        ],
+        "brightnessChange": [
+          18.67,
+          19.67,
+          20.0,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "normal": {
+          "faceMAE": 6.23,
+          "faceByThickness": [
+            9.0,
+            7.58,
+            6.58,
+            4.42,
+            3.58
+          ],
+          "faceMax": 21,
+          "stripMAE": 8.92,
+          "stripByThickness": [
+            14.04,
+            11.39,
+            9.2,
+            6.28,
+            3.67
+          ],
+          "stripChromaMAE": 13.17,
+          "primarySecondaryMAE": [
+            30.47,
+            35.6
+          ],
+          "inkMax": 45,
+          "edgeWidthsPt": [
+            8.51,
+            9.93,
+            10.5,
+            14.05,
+            16.76
+          ],
+          "edgeWidthMAEPt": 99.15,
+          "barSignal": [
+            30.83,
+            18.64,
+            10.37,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 12.25,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 6.0
+        },
+        "shift": {
+          "faceMAE": 8.02,
+          "faceByThickness": [
+            13.25,
+            10.58,
+            8.5,
+            5.33,
+            2.42
+          ],
+          "faceMax": 24,
+          "stripMAE": 9.68,
+          "stripByThickness": [
+            16.22,
+            12.85,
+            9.93,
+            6.3,
+            3.09
+          ],
+          "stripChromaMAE": 7.44,
+          "primarySecondaryMAE": [
+            25.07,
+            19.0
+          ],
+          "inkMax": 41,
+          "edgeWidthsPt": [
+            8.51,
+            9.93,
+            10.5,
+            14.05,
+            16.76
+          ],
+          "edgeWidthMAEPt": 94.68,
+          "barSignal": [
+            30.83,
+            18.64,
+            10.37,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 12.31,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 7.6
+        },
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          27,
+          17,
+          9,
+          3,
+          0
+        ],
+        "sharpStripeContrast": [
+          50,
+          43,
+          36,
+          26,
+          17
+        ],
+        "backdropChange": [
+          41.33,
+          35.67,
+          29.67,
+          22.33,
+          14.0
+        ],
+        "brightnessChange": [
+          19.0,
+          19.67,
+          20.67,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "normal": {
+          "faceMAE": 6.97,
+          "faceByThickness": [
+            8.92,
+            8.08,
+            7.0,
+            6.17,
+            4.67
+          ],
+          "faceMax": 21,
+          "stripMAE": 9.93,
+          "stripByThickness": [
+            13.47,
+            11.87,
+            10.18,
+            8.03,
+            6.1
+          ],
+          "stripChromaMAE": 16.07,
+          "primarySecondaryMAE": [
+            3.33,
+            14.0
+          ],
+          "inkMax": 30,
+          "edgeWidthsPt": [
+            8.37,
+            9.6,
+            11.12,
+            13.3,
+            19.43
+          ],
+          "edgeWidthMAEPt": 101.27,
+          "barSignal": [
+            27.46,
+            17.37,
+            10.01,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 11.25,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 10.2
+        },
+        "shift": {
+          "faceMAE": 9.15,
+          "faceByThickness": [
+            12.67,
+            10.83,
+            9.5,
+            7.42,
+            5.33
+          ],
+          "faceMax": 23,
+          "stripMAE": 10.16,
+          "stripByThickness": [
+            15.09,
+            12.42,
+            10.22,
+            7.7,
+            5.36
+          ],
+          "stripChromaMAE": 9.25,
+          "primarySecondaryMAE": [
+            5.0,
+            23.6
+          ],
+          "inkMax": 34,
+          "edgeWidthsPt": [
+            8.37,
+            9.6,
+            11.12,
+            13.3,
+            19.43
+          ],
+          "edgeWidthMAEPt": 104.93,
+          "barSignal": [
+            27.46,
+            17.37,
+            10.01,
+            2.23,
+            0.0
+          ],
+          "barSignalMAE": 11.31,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            3,
+            0
+          ],
+          "stripeMAE": 8.6
+        },
+        "contrastMaxError": 0
+      }
+    },
+    "chromium-webgl2-2": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "chromium",
+        "build": "161.0.8219.4",
+        "surface": "WebGL 2",
+        "scale": 2
+      },
+      "states": 58,
+      "light": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          30,
+          18,
+          9,
+          5,
+          2
+        ],
+        "sharpStripeContrast": [
+          55,
+          46,
+          36,
+          26,
+          16
+        ],
+        "backdropChange": [
+          45.33,
+          37.67,
+          29.67,
+          22.0,
+          14.33
+        ],
+        "brightnessChange": [
+          18.67,
+          19.67,
+          20.0,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "normal": {
+          "faceMAE": 6.23,
+          "faceByThickness": [
+            9.0,
+            7.58,
+            6.58,
+            4.42,
+            3.58
+          ],
+          "faceMax": 21,
+          "stripMAE": 8.93,
+          "stripByThickness": [
+            14.01,
+            11.39,
+            9.19,
+            6.29,
+            3.74
+          ],
+          "stripChromaMAE": 13.18,
+          "primarySecondaryMAE": [
+            30.47,
+            35.6
+          ],
+          "inkMax": 45,
+          "edgeWidthsPt": [
+            8.61,
+            10.04,
+            10.75,
+            12.27,
+            14.38
+          ],
+          "edgeWidthMAEPt": 99.89,
+          "barSignal": [
+            30.03,
+            18.35,
+            10.01,
+            3.81,
+            0.22
+          ],
+          "barSignalMAE": 12.29,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            5,
+            2
+          ],
+          "stripeMAE": 5.2
+        },
+        "shift": {
+          "faceMAE": 8.02,
+          "faceByThickness": [
+            13.25,
+            10.58,
+            8.5,
+            5.33,
+            2.42
+          ],
+          "faceMax": 24,
+          "stripMAE": 9.68,
+          "stripByThickness": [
+            16.17,
+            12.85,
+            9.91,
+            6.37,
+            3.12
+          ],
+          "stripChromaMAE": 7.45,
+          "primarySecondaryMAE": [
+            25.07,
+            19.0
+          ],
+          "inkMax": 41,
+          "edgeWidthsPt": [
+            8.61,
+            10.04,
+            10.75,
+            12.27,
+            14.38
+          ],
+          "edgeWidthMAEPt": 95.42,
+          "barSignal": [
+            30.03,
+            18.35,
+            10.01,
+            3.81,
+            0.22
+          ],
+          "barSignalMAE": 12.35,
+          "stripeContrast": [
+            30,
+            18,
+            9,
+            5,
+            2
+          ],
+          "stripeMAE": 6.8
+        },
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 29,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "normalStripeContrast": [
+          27,
+          17,
+          9,
+          5,
+          1
+        ],
+        "sharpStripeContrast": [
+          50,
+          43,
+          36,
+          26,
+          17
+        ],
+        "backdropChange": [
+          41.33,
+          35.67,
+          29.67,
+          22.33,
+          14.0
+        ],
+        "brightnessChange": [
+          19.0,
+          19.67,
+          20.67,
+          21.33,
+          23.0
+        ],
+        "metalMaxPatchChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "normal": {
+          "faceMAE": 6.97,
+          "faceByThickness": [
+            8.92,
+            8.08,
+            7.0,
+            6.17,
+            4.67
+          ],
+          "faceMax": 21,
+          "stripMAE": 9.93,
+          "stripByThickness": [
+            13.46,
+            11.87,
+            10.18,
+            8.03,
+            6.1
+          ],
+          "stripChromaMAE": 16.05,
+          "primarySecondaryMAE": [
+            3.33,
+            14.0
+          ],
+          "inkMax": 30,
+          "edgeWidthsPt": [
+            8.77,
+            9.49,
+            10.8,
+            12.28,
+            16.09
+          ],
+          "edgeWidthMAEPt": 102.15,
+          "barSignal": [
+            27.26,
+            17.37,
+            10.37,
+            3.85,
+            0.36
+          ],
+          "barSignalMAE": 11.62,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            5,
+            1
+          ],
+          "stripeMAE": 9.6
+        },
+        "shift": {
+          "faceMAE": 9.15,
+          "faceByThickness": [
+            12.67,
+            10.83,
+            9.5,
+            7.42,
+            5.33
+          ],
+          "faceMax": 23,
+          "stripMAE": 10.18,
+          "stripByThickness": [
+            15.07,
+            12.42,
+            10.23,
+            7.77,
+            5.39
+          ],
+          "stripChromaMAE": 9.22,
+          "primarySecondaryMAE": [
+            5.0,
+            23.6
+          ],
+          "inkMax": 34,
+          "edgeWidthsPt": [
+            8.77,
+            9.49,
+            10.8,
+            12.28,
+            16.09
+          ],
+          "edgeWidthMAEPt": 105.81,
+          "barSignal": [
+            27.26,
+            17.37,
+            10.37,
+            3.85,
+            0.36
+          ],
+          "barSignalMAE": 11.68,
+          "stripeContrast": [
+            27,
+            17,
+            9,
+            5,
+            1
+          ],
+          "stripeMAE": 8.0
+        },
+        "contrastMaxError": 0
+      }
+    },
+    "firefox-opaque-1": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "firefox",
+        "build": "162.0.1",
+        "surface": "Opaque",
+        "scale": 1
+      },
+      "states": 24,
+      "light": {
+        "frames": 12,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 12,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "contrastMaxError": 0
+      }
+    },
+    "webkit-opaque-1": {
+      "host": {
+        "version": "glassloom-8f12226db05e5809",
+        "browser": "webkit",
+        "build": "27.2",
+        "surface": "Opaque",
+        "scale": 1
+      },
+      "states": 24,
+      "light": {
+        "frames": 12,
+        "solidRGB": [
+          [
+            222,
+            67,
+            95
+          ],
+          [
+            228,
+            69,
+            101
+          ],
+          [
+            234,
+            71,
+            107
+          ],
+          [
+            240,
+            72,
+            113
+          ],
+          [
+            246,
+            74,
+            119
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 8.36,
+        "contrastMaxError": 0
+      },
+      "dark": {
+        "frames": 12,
+        "solidRGB": [
+          [
+            32,
+            232,
+            156
+          ],
+          [
+            38,
+            233,
+            162
+          ],
+          [
+            44,
+            233,
+            168
+          ],
+          [
+            50,
+            234,
+            174
+          ],
+          [
+            56,
+            235,
+            180
+          ]
+        ],
+        "swiftuiMaxChannelError": 0,
+        "increasedContrastMinRatio": 7.93,
+        "contrastMaxError": 0
+      }
+    }
+  }
+}

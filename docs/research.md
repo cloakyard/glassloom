@@ -4064,9 +4064,18 @@ On Wayland, requesting activation after closing the source window lost the input
 
 The [material chart](../evidence/interaction/material/README.md) compares Ultra thin through Ultra thick over a shared backdrop. The [SwiftUI reference](../evidence/interaction/material/swiftui/light-normal.png) ran with Reduce Transparency enabled. Each row has a background, a primary foreground and a secondary foreground. Across two appearances all 30 solid swatches matched exactly on [Mac](../evidence/interaction/material/mac/results.json), [Windows](../evidence/interaction/material/windows/results.json) and [Linux](../evidence/interaction/material/linux/results.json). The samples avoid antialiased text and curved edges.
 
-A thicker material initially let repeating stripes reappear. At 2× the requested sample spacing exceeded the last available mip level. Half-step samples with separable binomial weights now reduce light stripe contrast from 59 through 23, 12 and 5 to 0 on both Linux displays. The corresponding Windows values at 96 DPI are 59, 23, 9, 1 and 0. Swapping the background color still changes every translucent row. Resetting the profile restores every pixel.
+With Reduce Transparency off, [SwiftUI on macOS 27.3.1](../evidence/verification/material-contrast/swiftui/light-normal.png) showed that the light presets painted too brightly and the dark presets too dimly. We adjusted tint opacity, neutral tone, saturation and blur together across all five thicknesses. The [replay](../evidence/verification/material-contrast/README.md) compares four uniform patches per row, text-free strips across the transitions, alternating bars and both ink levels.
 
-The Glassloom chart selects appearance locally and the Mac stays solid throughout the run. A live SwiftUI reference with Reduce Transparency off is still needed to calibrate the translucent presets and foreground vibrancy.
+| Metal vs. SwiftUI, mean absolute RGB error on the 0–255 scale | Previous | Current |
+| --- | ---: | ---: |
+| Light, original bands | 21.55 | 6.23 |
+| Light, swapped bands | 26.67 | 8.02 |
+| Dark, original bands | 28.18 | 6.97 |
+| Dark, swapped bands | 23.13 | 9.15 |
+
+The table covers the uniform background patches. The swapped bands test the same colors at different locations. Every thickness improved in both arrangements. The [full results](../evidence/verification/material-contrast/results.json) also show where the model falls short. Measuring the repeating bars separately from the surrounding gradient shows visible stripes in light Ultra thin. Metal reduced that signal from 59.43 to 30.03 levels, while SwiftUI measured 0.23. The light Regular navy-to-cream transition spans 10.75 pt on Metal versus 118.48 pt in SwiftUI, measured between the 10% and 90% levels. Secondary ink on the original light bands moved farther from SwiftUI. Check actual content over busy backgrounds.
+
+The reference injected increased contrast into the SwiftUI view and confirmed the effective value without changing system settings. All five faces then became solid while retaining two ink levels. The desktop and packaged browser checks exercise that palette, including backdrop swaps and restoration. A real system preference transition remains untested.
 
 ### Desktop controls in Lightbox
 

@@ -27,11 +27,57 @@ def minimum_contrast(frame):
     return round(float(min(ratios)), 2)
 
 
-def grade(root, scale, live):
+CURRENT = chart["ARCHIVE"].parents[1] / "verification/material-contrast"
+
+
+def desktop_error(theme, states):
+    # These patches are centered in uniform bands far from blur edges.
+    # Compare each density to the same unrounded Metal chart. The archive
+    # grader also checks every guest and both browser backends against it.
+    desktop = CURRENT / "mac" / theme
+    return max(int(abs(swatches(states[s])[:, 0] -
+                       swatches(rgb(desktop / f"{s}.png"))[:, 0]).max())
+               for s in ("normal", "shift", "tint", "gray", "tone", "sharp"))
+
+
+def increased(theme, states):
+    solid = states["contrast"]
+    # Chromium at 2x can round a single antialiased corner pixel by one
+    # code value after repainting the background. Keep interiors exact.
+    delta = abs(solid.astype(np.int16) - states["contrast-return"]).max(2)
+    y, x = np.nonzero(delta)
+    scale = len(solid) // 480
+    dx = abs((x + .5) / scale - 320)
+    dy = abs((y + .5) / scale % 96 - 48)
+    corner = (dx >= 288) & (dx < 304) & (dy >= 24) & (dy < 40)
+    assert delta.max() <= 1 and len(x) <= 5 and corner.all(), (theme, "contrast restoration")
+    ratio = minimum_contrast(solid)
+    assert ratio >= 7, (theme, "increased contrast", ratio)
+    expected = swatches(rgb(CURRENT / "swiftui" / f"{theme}-contrast-normal.png"))
+    keys = ["contrast", "contrast-shift"]
+    if "developer" in states:
+        keys.extend(("developer", "developer-shift"))
+        assert np.array_equal(states["developer-reset"], states["normal"]), (theme, "override restoration")
+    for key in keys:
+        frame = states[key]
+        assert abs(swatches(frame) - expected).max() <= 1 and not chart["stripe_contrast"](frame).any()
+        for y, (face, _, _) in zip(chart["ROWS"], expected):
+            for x in (136, 260, 340, 460, 584):
+                assert abs(sample(frame, x, y) - face).max() <= 1, (theme, key, x, y)
+    return ratio
+
+
+def grade(root, scale, live, images=None):
     frames = {theme: {} for theme in chart["THEMES"]}
-    for path in sorted(root.glob("*.png")):
-        theme, state = path.stem.split("-", 1)
-        frame = rgb(path)
+    if images is None:
+        images = {p.stem: p.name for p in sorted(root.glob("*.png"))}
+    cache = {}
+    for step, file in images.items():
+        path = root / file
+        theme, state = step.split("-", 1)
+        if path not in cache:
+            cache[path] = rgb(path)
+        frame = cache[path]
         assert frame.shape == (480*scale, 640*scale, 3), (path.name, frame.shape)
         chart["check_backdrop"](frame, state.endswith("shift"))
         frames[theme][state] = frame
@@ -46,14 +92,9 @@ def grade(root, scale, live):
             assert np.array_equal(states["reduced"], states["opaque"])
             assert np.array_equal(states["reduced-shift"], states["opaque-shift"])
             assert np.array_equal(states["reduced-reset"], normal), (theme, "restore after reduced transparency")
-            # Compare live samples against the same-scale software Vulkan run.
-            # SwiftUI supplied solids only. Do not use it as a live blur reference.
-            desktop = chart["ARCHIVE"] / "linux" / "x11" / str(scale)
-            error = max(int(abs(swatches(states[s])[:, 0] -
-                                swatches(rgb(desktop/f"{theme}-{s}.png"))[:, 0]).max())
-                        for s in ("normal", "shift", "tint", "gray", "tone", "sharp"))
-            assert error <= 3, (theme, "live vs Linux green/coral", error)
-            result["linuxMaxPatchChannelError"] = error
+            error = desktop_error(theme, states)
+            assert error <= 3, (theme, "live vs Metal green/coral", error)
+            result["metalMaxPatchChannelError"] = error
         else:
             samples = swatches(normal)
             assert np.array_equal(samples, swatches(states["shift"]))
@@ -61,9 +102,7 @@ def grade(root, scale, live):
             assert error <= 1 and not chart["stripe_contrast"](normal).any()
             result = dict(solidRGB=samples[:, :, 0].tolist(), swiftuiMaxChannelError=error)
         if "contrast" in states:
-            ratio = minimum_contrast(states["contrast"])
-            assert ratio >= 7, (theme, "increased contrast", ratio)
-            result["increasedContrastMinRatio"] = ratio
+            result["increasedContrastMinRatio"] = increased(theme, states)
         report[theme] = dict(frames=len(states), **result)
     return report
 

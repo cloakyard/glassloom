@@ -1,7 +1,7 @@
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {mkdtemp, readFile, rm} from "node:fs/promises";
+import {cp, mkdtemp, readFile, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -10,16 +10,18 @@ const url = new URL("/showcase/materials/", process.env.SITE_URL || "http://loca
 const grader = fileURLToPath(new URL("../../scripts/verify-web-material.py", import.meta.url));
 const steps = (await readFile(new URL("../../ports/material.steps", import.meta.url), "utf8")).trim().split("\n");
 
-async function record(browser, live, scale) {
+export async function record(browser, live, scale, {setup, output, surface = "WebGPU"} = {}) {
   const dir = await mkdtemp(join(tmpdir(), "glassloom-material-"));
   const page = await browser.newPage({viewport: {width: 1230, height: 970}, deviceScaleFactor: scale, colorScheme: "light"});
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.setDefaultTimeout(10000);
   try {
+    if (setup) await setup(page);
     if (!live) await page.addInitScript(disableGlassAPIs);
     await page.goto(url.href);
-    await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#mode").textContent));
+    await page.waitForFunction(() => /^(WebGPU|WebGL 2|Opaque)/.test(document.querySelector("#mode").textContent));
+    if (live) assert((await page.locator("#mode").textContent()).startsWith(surface));
     const chart = page.locator(".chart");
     const canvas = chart.locator("canvas").last();
     assert.equal(await canvas.isVisible(), live);
@@ -51,10 +53,27 @@ async function record(browser, live, scale) {
       assert.equal(await canvas.isVisible(), live && !state.startsWith("opaque"));
       assert.equal(await page.locator("#blurScale").isEnabled(), live && state !== "bare" && state !== "opaque");
       if (live ? state !== "live" : state !== "restored") continue;
+      if (output) {
+        // Developer override exercises the live GPU route, while the
+        // platform preference below lets the chart bypass it completely.
+        await page.evaluate(() => globalThis.requestMaterialContrast(true));
+        await capture(theme + "-developer");
+        assert.equal(await canvas.isVisible(), live);
+        await page.locator("#swap").check();
+        await capture(theme + "-developer-shift");
+        await page.locator("#swap").uncheck();
+        await page.evaluate(() => globalThis.requestMaterialContrast(false));
+        await capture(theme + "-developer-reset");
+      }
       await page.emulateMedia({contrast: "more"});
       if (await page.evaluate(() => matchMedia("(prefers-contrast: more)").matches)) {
         await capture(theme + "-contrast");
         assert(await page.locator("#saturation").isDisabled());
+        assert(await page.locator("#solid").isDisabled());
+        await page.locator("#swap").check();
+        await capture(theme + "-contrast-shift");
+        await page.locator("#swap").uncheck();
+        await capture(theme + "-contrast-return");
       }
       await page.emulateMedia({contrast: "no-preference"});
       await capture(theme + "-contrast-reset");
@@ -79,6 +98,9 @@ async function record(browser, live, scale) {
       }
     }
     assert.deepEqual(errors, []);
+    if (output) {
+      return await cp(dir, output, {recursive: true, force: false, errorOnExist: true});
+    }
     return JSON.parse(execFileSync(process.env.PYTHON || "python3", [grader, dir, String(scale), ...(live ? ["--live"] : [])]));
   } finally {
     await page.close();
