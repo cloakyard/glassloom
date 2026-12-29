@@ -50,14 +50,41 @@ def sequence(app):
 def check_restored_paint(app, crops):
     import numpy as np
 
+    def changed_columns(first, second, rows=slice(None)):
+        delta = abs(crops[second][rows] - crops[first][rows])
+        return (delta.max(axis=(0, 2)) > 18).sum()
+
     # Typing and pasting must paint the same text. Compare the restored
     # editor as well as the selection so a stale blank frame cannot pass.
     # Allow up to two columns for the blinking caret at a subpixel boundary.
     assert (np.max(abs(crops["typed"] - crops["cut"]), axis=2) > 18).sum() > 24, app
-    for first, *repeats in (("typed", "pasted", "redo-paste"), ("cut", "redo-y", "redo-shift-z", "undo-paste"),
-                            ("selected", "empty-paste", "copied", "undo", "undo-again")):
-        for stage in repeats:
-            changed = np.max(abs(crops[stage] - crops[first]), axis=(0, 2)) > 18
-            assert changed.sum() <= 2, (app, stage)
+    repeats = [
+        ("typed", "pasted", "redo-paste"),
+        ("cut", "redo-y", "redo-shift-z", "undo-paste"),
+        ("selected", "empty-paste", "copied", "undo", "undo-again"),
+    ]
+    if app == "touch_edit":
+        repeats.extend([("all-lines", "undo-lines"), ("replace-lines", "redo-lines"),
+                        ("selected", "field-restored")])
+    for first, *others in repeats:
+        for stage in others:
+            assert changed_columns(first, stage) <= 2, (app, first, stage)
     if app == "touch_edit":
         assert all(np.array_equal(crops["masked"], crops[stage]) for stage in PROTECTED)
+        # The mixed paste replaces "p" with a longer single line in the field
+        # and three lines in Route. Exclude two possible caret positions.
+        for stage in ("focused", "typed", "cut"):
+            assert changed_columns(stage, "field-mixed") > 4, (stage, "field-mixed")
+
+        # Derive line bands and widths from the selected Route on this host.
+        # One or two letters per line must change real ink, but occupy less
+        # than half the old sentence. Undo returns to a selected first line.
+        fill = np.max(abs(crops["all-lines"] - (186, 214, 251)), axis=2) <= 2
+        rows = np.flatnonzero(fill.any(axis=1))
+        for index, band in enumerate(np.array_split(rows, len(ROUTE.splitlines()))):
+            assert band.size, ("all-lines", index)
+            width = fill[band].any(axis=0).sum()
+            changed = changed_columns("redo-lines", "document-mixed", band)
+            assert 4 < changed < width / 2, ("document-mixed", index, changed, width)
+            if index:
+                assert changed_columns("redo-lines", "document-restored", band) <= 2, ("document-restored", index)
