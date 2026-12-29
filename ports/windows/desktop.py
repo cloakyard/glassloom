@@ -12,6 +12,24 @@ from contextlib import ExitStack, contextmanager
 
 from window_pixels import client_image, frame_ready
 
+BACKGROUNDS = {
+    "Place Library": [(246, 246, 248), (36, 36, 38)],
+    "Library Settings": [(255, 255, 255), (37, 36, 36)],
+    "Glass fields": [(240, 240, 240), (41, 41, 41)],
+    "Glass menu": [(56, 143, 163)],
+    "Glass sheet": [(56, 143, 163), (127, 159, 167), (38, 70, 78)],
+    "Glass search": [(255, 255, 255), (44, 44, 43)],
+    "Glass scroll views": [(52, 83, 139), (220, 141, 98), (64, 137, 130),
+                           (241, 206, 129), (132, 69, 111), (99, 172, 193),
+                           (184, 80, 83), (136, 168, 93)],
+    "Glass navigation": [(233, 233, 233), (48, 48, 48)],
+    "Glass forms": [(240, 240, 240), (41, 41, 41)],
+    "Glass stacks": [(240, 240, 240), (41, 41, 41)],
+    "Glass sidebar": [(26, 56, 82)],
+    "Glass button sizes": [(245, 245, 247), (31, 33, 38)],
+    "Glassloom Surface": [(114, 186, 177)],
+}
+
 
 @contextmanager
 def control_reader():
@@ -179,28 +197,13 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     raise ctypes.WinError(ctypes.get_last_error())
                 corners = [(x, y) for x in (2, rect.right // 2, rect.right - 3)
                            for y in (2, rect.bottom // 2, rect.bottom - 3)]
-                allowed = {
-                    "Place Library": [(246, 246, 248), (36, 36, 38)],
-                    "Library Settings": [(255, 255, 255), (37, 36, 36)],
-                    "Glass fields": [(240, 240, 240), (41, 41, 41)],
-                    "Glass menu": [(56, 143, 163)],
-                    "Glass sheet": [(56, 143, 163), (127, 159, 167), (38, 70, 78)],
-                    "Glass search": [(255, 255, 255), (32, 32, 32)],
-                    "Glass scroll views": [(52, 83, 139), (220, 141, 98), (64, 137, 130),
-                                           (241, 206, 129), (132, 69, 111), (99, 172, 193),
-                                           (184, 80, 83), (136, 168, 93)],
-                    "Glass navigation": [(233, 233, 233), (48, 48, 48)],
-                    "Glass forms": [(240, 240, 240), (41, 41, 41)],
-                    "Glass stacks": [(240, 240, 240), (41, 41, 41)],
-                    "Glass sidebar": [(26, 56, 82)],
-                    "Glass button sizes": [(245, 245, 247), (31, 33, 38)],
-                    "Glassloom Surface": [(114, 186, 177)],
-                }.get(title, [])
+                allowed = BACKGROUNDS.get(title, ())
                 if not (allowed or witness_pixels):
                     raise ValueError("Missing capture witness for " + title)
                 if modal:
                     allowed = [*allowed, (201, 199, 200)]
                 time.sleep(.35)
+                image = None
                 for attempt in range(20):
                     time.sleep(.25)
                     if any(user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd for x, y in corners):
@@ -209,7 +212,12 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     if frame_ready(image, allowed, witness_pixels, multicolor=title == "Glass scroll views"):
                         break
                 else:
-                    raise RuntimeError("No unobscured frame with the expected background: " + step)
+                    if image is None:
+                        raise RuntimeError(f"{title} was obscured at {step}")
+                    area = image.width * image.height
+                    count, color = max(image.getcolors(area))
+                    raise RuntimeError(f"Rejected {title} at {step}. Last dominant RGB {color} "
+                                       f"covered {count/area:.1%}. Expected {witness_pixels or allowed}")
                 if active(title, count) != hwnd:
                     raise RuntimeError("Window changed during capture")
                 image.save(output / (step + ".png"))

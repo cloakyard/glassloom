@@ -3,8 +3,10 @@ import json
 from pathlib import Path
 import runpy
 import shutil
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image
@@ -84,6 +86,22 @@ class PartialScanline(unittest.TestCase):
         for bounds in ((0, 277, 553, 280), (32, 80, 608, 81), (0, 160, 360, 161)):
             image.paste((0, 0, 0), bounds)
         self.assertFalse(missing_band(image))
+
+
+class SearchReadback(unittest.TestCase):
+    def test_shared_search_scene_passes_the_windows_capture_gate(self):
+        # Run 52535375769 rejected the repainted dark scene before saving
+        # its first frame. Use the shared example's Metal captures to
+        # exercise its fill independently of DWM and the Windows runner.
+        with patch.object(sys, "path", [str(ROOT / "ports/windows"), *sys.path]):
+            from desktop import BACKGROUNDS
+        colors = BACKGROUNDS["Glass search"]
+        folder = ROOT / "evidence/verification/search-comparison/mac"
+        for theme in ("light", "dark"):
+            for step in ("plain-initial", "plain-focus"):
+                with self.subTest(theme=theme, step=step), Image.open(folder/theme/(step+".png")) as image:
+                    self.assertTrue(frame_ready(image.convert("RGB"), colors))
+        self.assertFalse(frame_ready(Image.new("RGB", (600, 448), (32, 32, 32)), colors))
 
 
 class WindowReadback(unittest.TestCase):

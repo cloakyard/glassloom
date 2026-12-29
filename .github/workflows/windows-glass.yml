@@ -9,6 +9,9 @@ on:
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
       - 'scripts/test_windows_field_ranges.py'
+      - 'scripts/test_windows_readback.py'
+      - 'evidence/verification/search-comparison/mac/*/plain-initial.png'
+      - 'evidence/verification/search-comparison/mac/*/plain-focus.png'
       - 'shaders/glass.wgsl'
       - 'reference/groups/stripes.png'
       - 'reference/groups/brick.png'
@@ -200,6 +203,8 @@ jobs:
             /reference/interaction/toolbar-motion.json
             /reference/interaction/navigation*.steps
             /reference/interaction/search.steps
+            /evidence/verification/search-comparison/mac/*/plain-initial.png
+            /evidence/verification/search-comparison/mac/*/plain-focus.png
             /reference/interaction/nested-scroll-input.json
             /reference/interaction/shapes.points
             /reference/interaction/forms.points
@@ -265,11 +270,13 @@ jobs:
             revision = $env:GITHUB_SHA
             run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
           } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
+      - name: Install image tools
+        run: python -m pip install -r ports/windows/requirements.txt
+      - name: Check dark and light search captures and partial scanline detection
+        run: python -m unittest scripts.test_windows_readback.SearchReadback scripts.test_windows_readback.PartialScanline
       - name: Build native tests and library
         id: build
         run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
-      - name: Install image tools
-        run: python -m pip install -r ports/windows/requirements.txt
       - name: Test the root library and verify calibration against macOS recordings
         run: cargo test --locked -p glassloom --features windows-glass --lib --example calibration --test calibration
       - name: Check the standalone D3D11 probe and its portable fixture pack
