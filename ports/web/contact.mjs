@@ -541,10 +541,14 @@ export function claimTouch(event,lifetime,signal) {
   return guard;
 }
 
+function gestureAxis(dx,dy) {
+  return Math.max(dx,dy)>=6 ? (dx>dy ? "x" : "y") : null;
+}
+
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
 export function bindContact(element, {signal, begin, move, end, cancel, capture = true,
-  coalesced = false, retainPan, nativeClick = false, escapeOwner, onEscape}) {
+  coalesced = false, retainPan, nativeClick = false, escapeOwner, onEscape, axisFor = gestureAxis}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
   // A cancelled release can land on the wrapping label. WebKit then
@@ -623,9 +627,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
   function measure(start,point) {
     start.dx = point.clientX-start.x;
     start.dy = point.clientY-start.y;
-    if (!start.axis && Math.max(Math.abs(start.dx),Math.abs(start.dy)) >= 6) {
-      start.axis = Math.abs(start.dx) > Math.abs(start.dy) ? "x" : "y";
-    }
+    // Use the same decision for a coalesced sample, a move and a lift.
+    if (!start.axis) start.axis = axisFor(Math.abs(start.dx),Math.abs(start.dy));
   }
   function update(start,event) {
     // A host can hide and restore the same control before another move

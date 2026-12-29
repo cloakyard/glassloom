@@ -438,7 +438,6 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   }
   return {
     shoulderLoad,
-    get switching() { return !!impulse?.speed; },
     get returningRim() { return !!rimReturn; },
     get pending() { return !!frame; },
     get value() { return value; },
@@ -1156,6 +1155,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
   }
   const cancel = bindContact(root,{signal,capture:false,coalesced:true,
+    axisFor(dx,dy) {
+      // Match the shared tab lens. A vertical departure must clear
+      // the six-point allowance and dominate horizontal travel.
+      if (dy>6 && dy>dx) return "y";
+      return dx>=drag.threshold ? "x" : null;
+    },
     begin(e,lifetime) {
       flushChanges();
       const tab = e.target.closest(picker ? 'button[role="radio"]' : 'button[role="tab"]');
@@ -1173,7 +1178,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // settles before the translation or a click bypasses the press.
       face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
       face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
-      drag = {area, items, start, rtl:root.matches(":dir(rtl)"),
+      // Keep the switch glide through small movements on a new tab.
+      // A grip on the current tab can start dragging at three pixels.
+      const current = tab === selected();
+      drag = {area, items, start, threshold:current ? 3 : 6, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, origin:e.clientX/area.sx, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
@@ -1206,7 +1214,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         }
         if (drag.grip) {
           place(drag.grip,area,undefined,"catch");
-        } else if (accessoryGrip || tab !== selected()) {
+        } else if (accessoryGrip || !current) {
           place(start.box,drag.area,start.box.left,drag.touch ? "touch" : undefined,started);
         }
         if (signal.aborted) return false;
@@ -1215,7 +1223,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       }
       // Raise the selected tab immediately under a mouse too. An ordinary
       // mouse click on another tab still belongs to the browser.
-      if (drag.direct || tab === selected()) {
+      if (drag.direct || current) {
         root.toggleAttribute("data-gl-pressed",true);
         if (!drag.direct && !reduced.matches) lens.press(start.box,started,glideLift);
       }
@@ -1224,23 +1232,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // the grip first, since a host can unmount during invalidation.
       if (!motion) wake(idle);
     },
-    move({axis,dx,dy,x,y},e,history) {
+    move({axis,dx,x,y},e,history) {
       const up = e.type === "pointerup";
       if (up && flushChanges()) return;
-      if (!drag) return;
-      // A held lens follows the first small horizontal displacements.
-      // During a touch switch, keep the glide and rebound through finger
-      // jitter until the recognizer commits to a drag or a scroll.
-      if (!axis && drag.touch && lens.switching) return;
-      const preview = !axis && drag.direct && !up && !reduced.matches &&
-        (Math.abs(dx)>Math.abs(dy) || root.hasAttribute("data-gl-tracking"));
-      if (!axis && !preview) return;
+      if (!drag || !axis) return;
       const {items,start,area} = drag;
       // Several contact samples can arrive between paints. Reuse the same
       // geometry for that frame, but always recheck the release synchronously.
       const time = doc.timeline.currentTime;
       const check = time == null || time !== drag.checked || e.type === "pointerup";
-      if ((!preview && axis !== "x") || !usable(start.node) ||
+      if (axis !== "x" || !usable(start.node) ||
           (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area.client)))) {
         cancel(e.timeStamp);
         return;
@@ -1248,7 +1249,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.checked = time;
       // Follow the contact continuously. A gap, a disabled destination or
       // a release outside the tabs never changes the selected panel.
-      drag.target = preview ? start : items.find(({node,client}) => contains(client,e.clientX,e.clientY) && usable(node));
+      drag.target = items.find(({node,client}) => contains(client,e.clientX,e.clientY) && usable(node));
       const idle = !lens.pending;
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
