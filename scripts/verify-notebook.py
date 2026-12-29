@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+
+from studio_capture import ClientFrames
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "evidence/interaction/notebook"
@@ -120,10 +121,10 @@ def replay(folder, platform, theme, scale=None):
         assert all(s["windows"] == 1 and s["size"] == [800, 460] and s["dpi"] == 96 for s in states)
         scale = 1
     mac = platform == "mac"
+    frames = ClientFrames(folder, platform, scale)
+    scale = frames.scale
     if mac:
-        conditions = read(folder / "conditions.json")
-        scale = conditions["start.png"]["scale"]
-        data["reduceTransparency"] = conditions["start.png"]["reduceTransparency"]
+        data["reduceTransparency"] = frames.conditions["start.png"]["reduceTransparency"]
         data["nativeAvailable"] = check_native(folder)
     dark = theme == "dark"
     base = [32, 35, 38] if dark else [245, 246, 248]
@@ -134,15 +135,10 @@ def replay(folder, platform, theme, scale=None):
     positions = {}
     pinned = False
     for step in steps:
-        name = step + ".png"
-        with Image.open(folder / name) as image:
-            frame = np.asarray(image.convert("RGB"))
+        frame = frames.read(step, 800, 460)
         if mac:
-            desc = conditions[name]
-            assert desc["scale"] == scale and desc["keyWindow"] and desc["applicationActive"], desc
+            desc = frames.conditions[step + ".png"]
             assert ("Dark" in desc["appearance"]) == dark
-            frame = frame[int(32*scale):]
-        assert frame.shape == (460*scale, 800*scale, 3), (step, frame.shape)
 
         def sample(x, y, color):
             pixel = frame[round(y*scale), round(x*scale)]

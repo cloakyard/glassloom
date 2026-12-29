@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+
+from studio_capture import ClientFrames, mac_windows
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "evidence/interaction/studio"
@@ -22,15 +23,7 @@ def read(path):
 
 def observations(folder, host, scale):
     if host == "mac":
-        settings = read(folder / "conditions.json")
-        rows = []
-        for line in (folder / "windows.tsv").read_text().splitlines():
-            step, title, count, window = line.split("\t")
-            conditions = settings[step + ".png"]
-            assert conditions["applicationActive"] and conditions["keyWindow"], step
-            assert conditions["scale"] == scale, step
-            rows.append(dict(state=step, title=title, windows=int(count), window=window))
-        return rows
+        return mac_windows(folder)
     data = read(folder / "observations.json")
     if host == "windows":
         for row in data["states"]:
@@ -65,7 +58,19 @@ def check_tree(row):
     assert (control["role"], control["name"]) == expected, (step, control)
 
 
+def expected_fill(strength, macos):
+    # The 360 pt tools window has 24 pt margins. On macOS 27 the rail
+    # reaches both edges, but the sample still begins at x=30. Exclude
+    # the 10 pt half-thumb and any filled rail to the left of that crop.
+    inset = 10 if macos == 27 else 15
+    travel = 360 - 2 * (24 + inset)
+    center = 24 + inset + travel * strength
+    return max(0, center - 10 - (30 if macos == 27 else 24 + inset))
+
+
 def replay(folder, host, scale):
+    frames = ClientFrames(folder, host, scale)
+    scale = frames.scale
     print(host, scale, flush=True)
     rows = observations(folder, host, scale)
     assert [(r["state"], r["title"], r["windows"]) for r in rows] == [
@@ -93,11 +98,7 @@ def replay(folder, host, scale):
                 assert grant["requested"] == title and grant["previous"] != title, row
                 assisted[step] = grant
         width, height = SIZES.get(title, (480, 300))
-        with Image.open(folder / (step + ".png")) as image:
-            frame = np.asarray(image.convert("RGB"), dtype=np.int16)
-        top = (32 if host == "mac" else 0) * scale
-        frame = frame[top:]
-        assert frame.shape == (height * scale, width * scale, 3), (step, frame.shape)
+        frame = frames.read(step, width, height).astype(np.int16)
 
         def region(left, y, right, end):
             return frame[y*scale:end*scale, left*scale:right*scale]
@@ -117,7 +118,7 @@ def replay(folder, host, scale):
             line = region(30, 130, 330, 131)
             fill = int((line[:, :, 2] - line[:, :, 0] > 90).sum())
             fills[step] = round(fill / scale**2, 1)
-            assert abs(fills[step] - max(0, 282 * STRENGTH[step] - 10)) < 5, (step, fills)
+            assert abs(fills[step] - expected_fill(STRENGTH[step], frames.macos)) < 5, (step, fills)
         elif title in (REVIEW, CLEAR):
             pixel(10, 10, "898f96")
             red, _, blue = region(88, 128, 332, 194).transpose(2, 0, 1)
@@ -163,8 +164,7 @@ def verify(folder, platform):
     if platform == "linux":
         return {f"{host}/{scale}": replay(folder / host / str(scale), host, scale)
                 for host in ("x11", "wayland", "urgent") for scale in (1, 2)}
-    scale = read(folder / "conditions.json")["start.png"]["scale"] if platform == "mac" else 1
-    return replay(folder, platform, scale)
+    return replay(folder, platform, None if platform == "mac" else 1)
 
 
 if __name__ == "__main__":

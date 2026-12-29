@@ -4,7 +4,7 @@ from functools import partial
 
 import numpy as np
 
-from studio_capture import ROOT, read_rows, rgb, run, step_list, changes_at
+from studio_capture import ROOT, ClientFrames, read_rows, run, step_list, changes_at
 
 ARCHIVE = ROOT / "evidence/interaction/lightbox"
 STEPS = step_list("lightbox")
@@ -84,24 +84,21 @@ def check_access(row):
 
 
 def replay(folder, host, scale):
-    print(host, scale, flush=True)
     rows, conditions = read_rows(folder, host, STEPS)
+    captures = ClientFrames(folder, host, scale, conditions=conditions)
+    scale = captures.scale
+    print(host, scale, flush=True)
     linux = host in ("x11", "wayland")
     status = check_actions(folder, linux)
     frames, focus = {}, {}
     for row in rows:
         step = row["state"]
         assert row["title"] == "Lightbox" and row["windows"] == 1
-        if host == "mac":
-            info = conditions[step + ".png"]
-            assert info["applicationActive"] and info["keyWindow"] and info["scale"] == scale
-        elif host == "windows":
+        if host == "windows":
             assert row["size"] == [680, 456] and row["dpi"] == 96
-        else:
+        elif linux:
             focus[step] = check_access(row)
-        frame = rgb(folder / (step + ".png"))[32 if host == "mac" else 0:]
-        assert frame.shape == (456 * scale, 680 * scale, 3), (step, frame.shape)
-        frames[step] = frame
+        frames[step] = captures.read(step, 680, 456)
 
     def crop(step, x, y, right, bottom):
         return frames[step][y*scale:bottom*scale, x*scale:right*scale].astype(np.int16)
@@ -155,7 +152,7 @@ def verify(folder, host):
     if host == "linux":
         return {f"{name}/{scale}": replay(folder/name/str(scale), name, scale)
                 for name in ("x11", "wayland") for scale in (1, 2)}
-    return replay(folder, host, 1)
+    return replay(folder, host, None if host == "mac" else 1)
 
 
 if __name__ == "__main__":

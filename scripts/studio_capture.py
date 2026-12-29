@@ -2,6 +2,7 @@
 import argparse
 import io
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,49 @@ def rgb(path):
         return np.asarray(out)
 
 
+class ClientFrames:
+    """Read the sRGB client area at the capture's native resolution."""
+
+    def __init__(self, folder, host, scale=None, *, conditions=None):
+        self.folder = folder
+        self.conditions = None
+        self.macos = None
+        self.top = 0
+        if host == "mac":
+            self.conditions = load(folder / "conditions.json") if conditions is None else conditions
+            start = self.conditions["start.png"]
+            backing = start["scale"]
+            assert type(backing) is int and backing in (1, 2), start
+            assert scale is None or scale == backing, (scale, backing)
+            scale = backing
+            version = re.search(r"\b(\d+)\.", start["os"])
+            assert version, start
+            self.macos = int(version[1])
+            # Title chrome changed by one point in the macOS 27 captures.
+            # Derive it from the host, never from a possibly clipped image.
+            title_heights = {26: 32, 27: 33}
+            assert self.macos in title_heights, ("Unmeasured title bar", start["os"])
+            self.top = title_heights[self.macos] * scale
+        assert scale is not None and scale > 0, scale
+        self.scale = scale
+
+    def read(self, step, width, height):
+        name = step + ".png"
+        if self.conditions is not None:
+            info = self.conditions[name]
+            assert info["scale"] == self.scale and info["os"] == self.conditions["start.png"]["os"], (step, info)
+            assert info["applicationActive"] and info["keyWindow"], (step, info)
+        frame = rgb(self.folder / name)[self.top:]
+        assert frame.shape == (height * self.scale, width * self.scale, 3), (step, frame.shape)
+        return frame
+
+
+def mac_windows(folder):
+    lines = (folder / "windows.tsv").read_text(encoding="utf-8").splitlines()
+    return [dict(state=step, title=title, windows=int(count), window=wid)
+            for step, title, count, wid in (line.split("\t") for line in lines)]
+
+
 def changes_at(steps, step, *changes):
     """Look up the most recent expected change, independently of the app."""
     for start, value in reversed(changes):
@@ -41,8 +85,7 @@ def read_rows(folder, host, steps):
     conditions = {}
     if host == "mac":
         conditions = load(folder/"conditions.json")
-        rows = [dict(state=k, title=title, windows=int(count), window=wid) for k, title, count, wid in
-                (line.split("\t") for line in (folder/"windows.tsv").read_text(encoding="utf-8").splitlines())]
+        rows = mac_windows(folder)
     else:
         data = load(folder/"observations.json")
         rows = data["states"] if host == "windows" else data

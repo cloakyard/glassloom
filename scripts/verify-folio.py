@@ -4,8 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
-from PIL import Image
+from studio_capture import ClientFrames, mac_windows
 
 ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "evidence/interaction/folio"
@@ -93,19 +92,14 @@ def check_controls(row):
 
 def rows_for(folder, host):
     if host == "mac":
-        rows = []
-        conditions = read(folder / "conditions.json")
-        for line in (folder / "windows.tsv").read_text().splitlines():
-            step, title, count, wid = line.split("\t")
-            state = conditions[step + ".png"]
-            assert state["keyWindow"] and state["applicationActive"] and state["scale"] == 1
-            rows.append(dict(state=step, title=title, windows=int(count), window=wid))
-        return rows
+        return mac_windows(folder)
     info = read(folder / "observations.json")
     return info["states"] if host == "windows" else info
 
 
 def replay(folder, host, scale):
+    frames = ClientFrames(folder, host, scale)
+    scale = frames.scale
     print(host, scale, flush=True)
     rows = rows_for(folder, host)
     assert [(r["state"], r["title"], r["windows"]) for r in rows] == [
@@ -123,10 +117,8 @@ def replay(folder, host, scale):
         size = (480, 300) if reader else (696, 430)
         if host == "windows":
             assert row["dpi"] == 96 and tuple(row["size"]) == size
-        with Image.open(folder / (step + ".png")) as image:
-            frame = np.asarray(image.convert("RGB"))[32 if host == "mac" else 0:]
+        frame = frames.read(step, *size)
         images[step] = frame
-        assert frame.shape == (size[1]*scale, size[0]*scale, 3), (step, frame.shape)
 
         def pixel(x, y, color):
             rgb = frame[y*scale, x*scale].astype(int)
@@ -183,7 +175,7 @@ def verify(folder, platform):
     if platform == "linux":
         return {f"{host}/{scale}": replay(folder / host / str(scale), host, scale)
                 for host in ("x11", "wayland") for scale in (1, 2)}
-    return replay(folder, platform, 1)
+    return replay(folder, platform, None if platform == "mac" else 1)
 
 
 if __name__ == "__main__":
