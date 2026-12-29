@@ -11,6 +11,7 @@ use std::{
     rc::Rc,
 };
 
+mod fallback;
 #[cfg(gpui_accesskit)]
 mod linux;
 #[cfg(target_os = "macos")]
@@ -40,6 +41,7 @@ impl GlassSharePreview {
         self
     }
 
+    /// When both are supplied, the compact review uses the icon.
     pub fn icon(mut self, icon: GlassImage) -> Self {
         self.icon = Some(icon);
         self
@@ -111,28 +113,16 @@ impl GlassShareItem {
     pub fn review(&self) -> impl IntoElement + use<> {
         let mut tile = div()
             .flex_none()
-            .size(px(68.))
-            .rounded(px(13.))
+            .size(px(64.))
+            .rounded(px(16.))
             .overflow_hidden()
-            .bg(gpui::rgba(0x79869629))
             .flex()
             .items_center()
             .justify_center();
-        tile = if let Some(image) = &self.preview.image {
-            tile.child(image.clone().resizable().scaled_to_fill().clipped())
-        } else if let Some(icon) = &self.preview.icon {
-            tile.child(
-                div()
-                    .size(px(40.))
-                    .child(icon.clone().resizable().scaled_to_fit()),
-            )
+        tile = if let Some(art) = self.preview.icon.as_ref().or(self.preview.image.as_ref()) {
+            tile.child(art.clone().preview_tile())
         } else {
-            tile.child(
-                div()
-                    .text_size(px(16.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(if self.web { "URL" } else { "Aa" }),
-            )
+            tile.child(fallback::marker(self.web))
         };
         div()
             .w_full()

@@ -69,14 +69,18 @@ impl Postcard {
         #[cfg(not(gpui_accesskit))]
         w.focus(link.focus_handle());
         let items = [
-            GlassShareItem::url(ADDRESS).unwrap().preview(
-                GlassSharePreview::new("Evening on the bay")
-                    .icon(icon.clone())
-                    .image(artwork.clone()),
-            ),
+            GlassShareItem::url(ADDRESS)
+                .unwrap()
+                .preview(GlassSharePreview::new("Evening on the bay").image(artwork.clone())),
             GlassShareItem::text(MESSAGE)
                 .unwrap()
-                .preview(GlassSharePreview::new("West jetty").icon(icon)),
+                // The compact preview must prefer the icon even if the
+                // landscape was provided last.
+                .preview(
+                    GlassSharePreview::new("West jetty")
+                        .icon(icon)
+                        .image(artwork.clone()),
+                ),
             GlassShareItem::text(MESSAGE).unwrap(),
             GlassShareItem::url(ADDRESS).unwrap(),
         ];

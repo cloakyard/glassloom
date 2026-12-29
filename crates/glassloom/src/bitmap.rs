@@ -6,7 +6,25 @@ use gpui::{
 use image::{Frame, RgbaImage};
 use std::{io, sync::Arc};
 
-struct Bitmap(Arc<RenderImage>);
+// Lazily retain one center crop per source bitmap, shared by all its reviews.
+// Cropping the destination rectangle alone leaves the sprite's corners outside
+// the visible tile. A square source lets every GPU backend clip the same mask.
+struct Bitmap(Arc<RenderImage>, Option<Entity<Bitmap>>);
+
+fn square_crop(width: u32, height: u32, bytes: &[u8]) -> RgbaImage {
+    let source = image::ImageBuffer::<image::Rgba<u8>, _>::from_raw(width, height, bytes).unwrap();
+    let side = width.min(height);
+    let crop =
+        image::imageops::crop_imm(&source, (width - side) / 2, (height - side) / 2, side, side);
+    // A 64 pt tile at up to 3×. Keep small bitmaps at native resolution.
+    if side > 192 {
+        image::imageops::thumbnail(&*crop, 192, 192)
+    } else {
+        let x = (width - side) / 2;
+        let y = (height - side) / 2;
+        RgbaImage::from_fn(side, side, |i, j| *source.get_pixel(x + i, y + j))
+    }
+}
 
 fn bitmap(pixels: RgbaImage, cx: &mut App) -> Entity<Bitmap> {
     cx.new(|cx| {
@@ -15,7 +33,7 @@ fn bitmap(pixels: RgbaImage, cx: &mut App) -> Entity<Bitmap> {
             cx.defer(move |cx| cx.drop_image(image, None));
         })
         .detach();
-        Bitmap(Arc::new(RenderImage::new([Frame::new(pixels)])))
+        Bitmap(Arc::new(RenderImage::new([Frame::new(pixels)])), None)
     })
 }
 
@@ -74,6 +92,7 @@ pub struct GlassImage {
     fit: Option<&'static ObjectFit>,
     anchor: Point<f32>,
     clip: bool,
+    tile: bool,
 }
 
 impl GlassImage {
@@ -91,6 +110,31 @@ impl GlassImage {
                 .ok()?
                 .into_image(cx),
         )
+    }
+
+    pub(crate) fn preview_tile(mut self) -> Self {
+        self.tile = true;
+        self.resizable()
+    }
+
+    fn tile_source(&self, cx: &mut App) -> Entity<Bitmap> {
+        let source = self.data.read(cx);
+        let size = source.0.size(0);
+        if size.width == size.height {
+            return self.data.clone();
+        }
+        if let Some(tile) = &source.1 {
+            return tile.clone();
+        }
+        let pixels = square_crop(
+            size.width.0 as u32,
+            size.height.0 as u32,
+            source.0.as_bytes(0).unwrap(),
+        );
+        let tile = bitmap(pixels, cx);
+        self.data
+            .update(cx, |source, _| source.1 = Some(tile.clone()));
+        tile
     }
 
     pub fn intrinsic_size(&self) -> Size<Pixels> {
@@ -148,7 +192,11 @@ impl GlassImage {
 }
 
 impl RenderOnce for GlassImage {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        if self.tile {
+            self.data = self.tile_source(cx);
+        }
+        let radius = if self.tile { px(16.) } else { px(0.) };
         let face = canvas(
             |_, _, _| (),
             move |bounds, _, w, cx| {
@@ -165,9 +213,9 @@ impl RenderOnce for GlassImage {
                 let dest = Bounds::new(origin, draw_size);
                 w.with_content_mask(self.clip.then_some(ContentMask { bounds }), |w| {
                     #[cfg(gpui_accesskit)]
-                    let _ = w.paint_image(dest, dest, Default::default(), image, 0, false);
+                    let _ = w.paint_image(dest, dest, radius.into(), image, 0, false);
                     #[cfg(not(gpui_accesskit))]
-                    let _ = w.paint_image(dest, Default::default(), image, 0, false);
+                    let _ = w.paint_image(dest, radius.into(), image, 0, false);
                 });
             },
         );
@@ -221,6 +269,7 @@ impl GlassImageData {
             fit: None,
             anchor: point(0.5, 0.5),
             clip: false,
+            tile: false,
         }
     }
 }
@@ -350,6 +399,22 @@ impl Render for GlassAsyncImage {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn preview_crop_centers_both_orientations_and_bounds_output() {
+        let wide = [1, 2, 3, 4, 5, 6, 7, 8].map(|p| [p, 20, 30, 100]);
+        for (w, h, expected) in [(4, 2, [2, 3, 6, 7]), (2, 4, [3, 4, 5, 6])] {
+            let tile = super::square_crop(w, h, wide.as_flattened());
+            assert_eq!(tile.dimensions(), (2, 2));
+            assert_eq!(
+                tile.into_raw(),
+                expected.map(|p| [p, 20, 30, 100]).as_flattened()
+            );
+        }
+        let high = super::square_crop(400, 300, &vec![255; 400 * 300 * 4]);
+        assert_eq!(high.dimensions(), (192, 192));
+        assert!(high.as_raw().iter().all(|&p| p == 255));
+    }
+
     use super::*;
 
     #[test]

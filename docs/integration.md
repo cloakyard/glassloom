@@ -1963,7 +1963,7 @@ let toggle = self.panel.visibility_toggle("tools", "Tools").strength(data.streng
 ```
 
 - Use `GlassWindow::new` for one ordinary window. On macOS, `GlassWindow::utility` floats above ordinary windows, hides when the app deactivates and can take keyboard focus. Other window managers decide stacking and activation. On Wayland, give related windows the same app ID and request activation while the initiating input surface is alive.
-- Build `visibility_toggle` on each render so its label follows the window’s lifetime. Store settings such as glass strength outside a utility window so closing it and reopening it preserves the value.
+- Build `visibility_toggle` on each render. A minimized scene stays open (`is_open()`) and its button offers Show (`!is_shown()`). Showing it restores the same window and its edits. AppKit, Win32 and X11 report minimization independently of occlusion. On compositors without a minimization signal, including Wayland, the button follows the last requested state. Store settings such as glass strength outside a utility window so closing it and reopening it preserves the value.
 - Use `drafts.open(key, cx)` to return to an existing editor. Both factories receive the key by reference. Keep saved contents in the model and undo history in the editor. Resolve file aliases and unsaved changes in the app before dismissing. Each close discards that editor’s view.
 - Use `GlassAlertScene::new(title, message, confirm, respond)` for a standalone modeless confirmation. Its callback receives a `SheetAction` and the app on release. Return accepts a normal action. Set `.destructive(true)` to require an explicit choice. Pass the current `.strength(value)` before showing a new alert. For a parent-bound prompt, use `GlassSheet`.
 
@@ -2187,7 +2187,7 @@ fn postcard(link: &GlassShareLink, image: GlassImage, icon: GlassImage) -> impl 
 
 Use `GlassShareItem::text` for a nonblank selection or `GlassShareItem::url` for an HTTP or HTTPS link without credentials. Both return `None` for invalid input. Review and copy use the same canonical URL. Text keeps its original whitespace on the clipboard. The compact row condenses whitespace and truncates long values. Show the full content in the host when users need to inspect it before sharing.
 
-The preview prefers a cropped image, then a fitted icon, then a type marker. Neither bitmap travels with the item. Use `item.review()` for an inline copy of the row. The sheet follows the shared glass profile and supports `.strength()`, `.material()` and `.opaque()`.
+The 64 pt preview prefers a fitted icon, then a cropped image, then a text or URL marker. The order of the builder calls does not change that choice. Neither bitmap travels with the item. Use `item.review()` for an inline copy of the row. The sheet follows the shared glass profile and supports `.strength()`, `.material()` and `.opaque()`.
 
 Opening the sheet captures the item, destination and completion handler together. An active review or pending handoff blocks another presentation on the same link. Use `.on_finish()` to handle `Cancelled`, `Copied`, `HandedOff`, `Unavailable` or `Failed`. Escape, Cancel and a click outside the sheet dismiss the review. Use `.destination(label, callback)` to supply an app chooser returning a GPUI task.
 
