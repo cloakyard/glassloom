@@ -49,9 +49,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After touch edges and nested commands, glassloom-0247bec956d5e72f | 58 | 901,756 |
 | After inspector sizing and touch grip fixes, glassloom-e1819de68c1c0fd7 | 58 | 902,717 |
 | After sheet boundary swipes and full-screen cover routing, glassloom-6f0ab540f1976755 | 58 | 907,556 |
+| After popover attachment and anchor tracking, glassloom-68be0c32cde1475e | 58 | 910,705 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 5,280 fewer bytes of JavaScript. Direct imports avoid another 520,290 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 2,131 fewer bytes of JavaScript. Direct imports avoid another 523,439 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -120,6 +121,14 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Four builds with [popover attachment and anchor tracking](../../verification/popover-attachment/README.md) produced identical 490,216-byte ZIPs. SHA-256 was `39c4be032143b4f69d2a089fc643e4ba07b6800b2c6598b2f5d238fe7d478fb5`. All 86 checksums passed. The default entry gained 3,149 raw JavaScript bytes and the ZIP grew by 1,402 bytes. The illustrated form stayed at 387,266 bytes. An idle popover no longer reads geometry every frame.
+
+The [standalone consumer](../../web/consumer.json) passed Chromium, Firefox and WebKit on both source and extracted modules. The archive reproduced all 18 [popover records](../../verification/popover-attachment/after.jsonl) and 24 [sheet and cover cases](../../verification/sheet-web/handoff/after.jsonl). Of 3,848 earlier cases, 3,844 matched the previous ZIP after accounting for the module name. Eight edge samples in four routed swipes differed by at most 0.05 CSS px. Actions and final states matched. All eleven archive reports agreed with the previous build. Menu selection, badge, spacing, command scope, edge visibility, inspector, table and overflow replays also matched after normalizing the build ID.
+
+On the M2 Max, [Chromium](../../verification/popover-attachment/package/chromium-validation.json) and [WebKit](../../verification/popover-attachment/package/webkit-validation.json) each passed 1,000 GPU restores on the extracted ZIP. These are recovery checks. They do not measure frame time.
+
+#### Sheet and full-screen cover gestures
 
 Four builds with the [sheet and cover changes](../../verification/sheet-web/handoff/README.md) produced byte-identical 488,814-byte ZIPs. SHA-256 was `e96c7c88143b62f89db07a6dce18483f257ccd92725fa9c10e7cfc8efcd7b75c`. All 86 checksums passed. The default entry added 4,839 raw JavaScript bytes and the archive grew by 1,278 bytes. The illustrated form stayed at 387,266 bytes.
 
