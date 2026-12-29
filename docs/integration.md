@@ -2933,6 +2933,34 @@ Call `show_selection` from an event handler, then call `cx.notify()` on the view
 
 Each cell gets its zero-based source index. Keep selection and editable values in your data model so they survive leaving the viewport. The example above needs 304 pt of width for three 96 pt columns and two 8 pt gaps. Items share a fixed size. The callback runs during prepaint and can run more than once for the same index.
 
+For a long collection of **different row heights or column widths**, store a `GlassTrackSizes` index beside the reader. Give it the length of each row in a vertical view or each column in a horizontal view, without gaps. In the following example, the seventh item sits alone in the third row. The grid is 304 pt wide and the final row is 80 pt high.
+
+```rust
+use glassloom::{GlassScrollAnchor, GlassScrollReader, GlassScrollView, GlassTrackSizes};
+use glassloom::gpui::{App, div, prelude::*, px};
+
+fn measure_rows() -> GlassTrackSizes {
+    GlassTrackSizes::new([48., 72., 80.].map(px))
+}
+
+fn notes(reader: &GlassScrollReader, rows: &GlassTrackSizes) -> impl IntoElement {
+    GlassScrollView::vertical("notes", reader, px(160.))
+        .lanes(3)
+        .gap(px(8.))
+        .variable_items(7, px(96.), rows.clone(), |index, _, _| {
+            div().size_full().child(format!("Note {}", index + 1))
+        })
+}
+
+fn reveal_last_note(reader: &GlassScrollReader, cx: &App) {
+    reader.scroll_to_animated(6, GlassScrollAnchor::Nearest, cx);
+}
+```
+
+Call `measure_rows()` when you establish the layout. Cloning the index shares its measurements. Rebuild it if lengths change or items move between rows. The number of measurements must equal `item_count.div_ceil(lanes)`, including a partial final row. A mismatch panics. With one lane, supply one length per item. The second argument to `variable_items` gives each column’s width in a vertical view or each row’s height in a horizontal view.
+
+Call `reveal_last_note` once from a handler and notify the host view. `Nearest` moves only far enough to clear the pinned bars. After resizing an editor grid, resolve the focused item’s new index and use `scroll_to(index, GlassScrollAnchor::Nearest)` to keep it visible on the next render. The animated variant uses a smooth 350 ms spring response and jumps immediately when Reduce Motion is on at launch. A pointer press, wheel scroll, key in the collection or replacement jump interrupts the spring. Call `reader.stop()` to cancel it explicitly.
+
 For short tables, `GlassGrid::new(3)` accepts explicit rows such as `GlassGridRow::new().span(2, "Title").cell("Value")`. Set the grid width and gap with GPUI styling. Columns have equal widths. A row may omit trailing cells. Adding cells beyond the declared width panics.
 
 Run the [swatch browser](../crates/glassloom/examples/collections.rs) with `cargo run --locked -p glassloom --example collections` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example collections` on Linux. Click a color or use the arrows, Home and End. First and Last move the viewport while Selected brings the current choice back. Append `-- --study` and press C to cycle through the [reference layouts](../crates/glassloom/examples/collections/scene.rs).
@@ -2966,7 +2994,7 @@ fn palette(reader: &GlassScrollReader, details: impl IntoElement,
 
 Here the first item starts at 56 pt. A centered jump targets 206 pt, halfway through the remaining 300 pt. Rows pass under the controls while scrolling. The bar receives clicks and lets wheel events reach the viewport. These insets also work with `content` for variable-sized children.
 
-For a horizontal `GlassScrollView`, set `.layout_direction(GlassLayoutDirection::RightToLeft)` to put the start bar on the right and the end bar on the left. The first item starts on the right. After scrolling, changing bar widths preserves the offset from the physical left unless you request a jump to a named item. With `.items(...)`, Glassloom mirrors the item order for you. When passing a custom row to `.content(...)`, arrange that row with `.flex_row_reverse()` too.
+For a horizontal `GlassScrollView`, set `.layout_direction(GlassLayoutDirection::RightToLeft)` to put the start bar on the right and the end bar on the left. The first item starts on the right. After scrolling, changing bar widths preserves the offset from the physical left unless you request a jump to a named item. With `.items(...)` or `.variable_items(...)`, Glassloom mirrors the item order for you. When passing a custom row to `.content(...)`, arrange that row with `.flex_row_reverse()` too.
 
 For vertical scrolling, `GlassScrollEdgeStyle::Soft` keeps the fade stationary as rows move underneath it. It extends up to 10 pt into the available content area beyond the bar. `Hard` blurs the area under the bar using the window’s material calibration and draws a one-device-pixel separator. The separator stays visible at rest when there’s room. Neither style tints horizontal content by default. For a background on a horizontal bar, choose `Material(...)` or set `.opaque(true)`.
 
@@ -3025,7 +3053,7 @@ fn color_strip(reader: &GlassScrollReader) -> impl IntoElement {
 
 To try nested wheel input, pass `-- --nested` to the scroll example below, or `-- --horizontal-page` to rotate the outer page. A child consumes a wheel step until it reaches its limit. The next step along the same axis can scroll its parent.
 
-For a column, pass the viewport height to `vertical`, the viewport width to `content`, and a `flex_col()` child. Both forms lay out the entire subtree. For long equal-sized collections, `items` builds visible cells and supports index jumps.
+For a column, pass the viewport height to `vertical`, the viewport width to `content`, and a `flex_col()` child. Both forms lay out the entire subtree. For long collections, use [virtualized cells](#scroll-through-a-collection) with `items` for equal sizes or `variable_items` for measured rows or columns. Both support index jumps.
 
 Run the [scroll example](../crates/glassloom/examples/scroll_glass.rs) with `cargo run --locked -p glassloom --example scroll_glass` on Mac, `cargo run --locked -p glassloom --features windows-glass --example scroll_glass` on Windows, or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example scroll_glass` on Linux. Scroll horizontally over the upper capsules and vertically over the lower ones. The [scene](../crates/glassloom/examples/scroll_glass/scene.rs) shows how to hold glass in place while content moves underneath. The [wheel study](research.md#wheel-input-behind-glass) measures direction, timing and the three materials.
 

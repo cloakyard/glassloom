@@ -186,3 +186,33 @@ fn a_single_tab_search_controller_can_follow_a_resizable_pane() {
     assert!(!bottom.wide);
     assert_eq!(bottom.rail.origin, tabs.rail.origin);
 }
+
+#[test]
+fn measured_tracks_work_in_stacks_and_ragged_grids() {
+    use glassloom::{
+        GlassScrollAnchor, GlassScrollReader, GlassScrollView, GlassTrackSizes,
+        gpui::{div, prelude::*},
+    };
+
+    let rows = GlassTrackSizes::new([48., 72., 80.].map(px));
+    assert_eq!(rows.len(), 3);
+    assert!(!rows.is_empty());
+    let reader = GlassScrollReader::new();
+    let _animate: fn(&GlassScrollReader, usize, GlassScrollAnchor, &App) =
+        GlassScrollReader::scroll_to_animated;
+    reader.scroll_to(6, GlassScrollAnchor::Nearest);
+    let _grid = GlassScrollView::vertical("notes", &reader, px(160.))
+        .lanes(3)
+        .gap(px(8.))
+        .variable_items(7, px(96.), rows.clone(), |index, _, _| {
+            div().size_full().child(format!("Note {}", index + 1))
+        });
+    let strip = GlassScrollReader::new();
+    let _stack = GlassScrollView::horizontal("strip", &strip, px(160.)).variable_items(
+        rows.len(),
+        px(96.),
+        rows,
+        |_, _, _| div(),
+    );
+    strip.stop();
+}
