@@ -1,0 +1,26 @@
+{
+  "link": [
+    214.0,
+    172.0,
+    108.0,
+    24.0
+  ],
+  "panel_reused_after_close": false,
+  "frames": {
+    "filtered": "0c13e0eeed0b357fb90c0f61caac7e73d7ad77dbf68c8e71b8bd2028a4cb8ad6",
+    "linked": "3595e87686985b8ef8ee2510812b39b90b4aef6634ff5f6af310c423d1f1a334",
+    "edited": "057255d49cf9834c18234aa5d0ed0f6a8ad6e3eda27f83aeadb2e3440b0743cc",
+    "owner": "01ed13c21768ab1f28d64340ab5178761f28f689628f7b3afa6d2dd185c54d48",
+    "reused": "3683929788203d9cc5c4e8a53ee36fd844783dbd7f3f10e0a6e4005c6c258a79",
+    "returned": "01ed13c21768ab1f28d64340ab5178761f28f689628f7b3afa6d2dd185c54d48",
+    "guard": "01ed13c21768ab1f28d64340ab5178761f28f689628f7b3afa6d2dd185c54d48",
+    "reopened": "3683929788203d9cc5c4e8a53ee36fd844783dbd7f3f10e0a6e4005c6c258a79",
+    "closed": "01ed13c21768ab1f28d64340ab5178761f28f689628f7b3afa6d2dd185c54d48"
+  },
+  "difference_pt": [
+    0.0,
+    0.5,
+    2.5,
+    0.0
+  ]
+}

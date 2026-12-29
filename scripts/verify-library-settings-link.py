@@ -38,7 +38,10 @@ def measure(report, folder, host, appearance):
         require(report["os"].startswith("Version 27.") and report["keyboardUIMode"] == 0
                 and report["appearance"] == appearance, "SwiftUI host conditions")
     else:
-        require(report["backend"] == "x11" and report["appearance"] == appearance, "Linux host")
+        platform = read(folder / "host.json")
+        require(report["backend"] == platform["backend"] == "x11" and report["appearance"] == appearance
+                and platform["display"] == "Xvfb" and platform["input"] == "xdotool and AT-SPI"
+                and platform["scale"] == scale and "lvp_icd" in platform["driver"], "Linux host")
     require([r["state"] for r in rows] == list(STATES), "checkpoint order")
     owner, panel = rows[0]["window"], rows[1]["window"]
     require(owner and panel and owner != panel, "Settings replaced the library")
@@ -62,8 +65,10 @@ def measure(report, folder, host, appearance):
                 link, = [c for c in row["automation"]["controls"] if c["name"] == "Open Settings"]
             else:
                 link = row["link"]
-            role = "AXButton" if mac else "Button" if host == "windows" else "push button"
-            require(link["role"] == role and link["enabled"] is True, step + " unavailable link")
+            # AT-SPI reports the same PUSH_BUTTON role as “button” on
+            # current Ubuntu and “push button” on earlier runtimes.
+            roles = {"AXButton"} if mac else {"Button"} if host == "windows" else {"button", "push button"}
+            require(link["role"] in roles and link["enabled"] is True, step + " unavailable link")
             if host == "linux":
                 require(link["sensitive"] and "click" in link["actions"], step + " missing click")
             links.append(link["rect"])
@@ -167,7 +172,7 @@ if __name__ == "__main__":
     if args.folder:
         grade(args.folder, args.host, args.check_recorded)
     elif args.check_recorded:
-        for host in ("mac", "windows"):
+        for host in ("mac", "windows", "linux"):
             grade(ARCHIVE / host, host, True)
     else:
         parser.error("provide a fresh recording directory or use --check-recorded")

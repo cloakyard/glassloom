@@ -32,8 +32,14 @@ On build 26300.10251 in UTM at 96 DPI, [UI Automation and SendKeys](windows/obse
 
 Run `ports/windows/settings-link.ps1 -Executable <library.exe> -OutputDirectory <new-folder>` in an isolated 96 DPI session. Grade with `python scripts/verify-library-settings-link.py <new-folder> --host windows`.
 
+## Ubuntu ARM
+
+On [Ubuntu 26.10 ARM64 in UTM](linux/host.json) the public library ran under Xvfb and Openbox at 1× with Mesa software Vulkan. AT-SPI supplied the link actions and xdotool supplied window and keyboard input. The [nine checkpoints](linux/observations.json) used an enabled button at (214, 172) measuring 108 × 24. All [rendered profile and focus checks](linux/results.json) passed.
+
+Run `scripts/capture-search-linux --settings-link <new-folder> <library-binary>` in Ubuntu with Openbox, Xvfb, Mesa lavapipe, xdotool, Pillow and AT-SPI installed. Grade with `python3 scripts/verify-library-settings-link.py <new-folder> --host linux`. This additional Linux sequence covers X11. The separate [two-window recordings](../../interaction/library-settings-return/linux/light/) include Wayland.
+
 ## Reproduce
 
-Use `scripts/compare-library --settings-link` on a Mac with screen recording and accessibility access. Recheck the saved frames with `python3 scripts/verify-library-settings-link.py evidence/verification/settings-link/mac --check-recorded`. Run `python3 scripts/test_library_settings_link.py` to verify that the grader rejects a duplicated panel, stale pixels, lost focus and the previous full-width button.
+Use `scripts/compare-library --settings-link` on a Mac with screen recording and accessibility access. Recheck all 54 matched checkpoints across the six SwiftUI and desktop runs with `python3 scripts/verify-library-settings-link.py --check-recorded`. Run `python3 scripts/test_library_settings_link.py` to verify that the grader rejects a duplicated panel, stale pixels, lost focus and the previous full-width button.
 
 These observations cover settled frames and command delivery. They do not measure window animation timing or speech. See the [separate Settings study](../../interaction/library-settings/results.json) for pointer activation and the [two-window study](../../interaction/library-settings-return/results.json) for independent searches.
