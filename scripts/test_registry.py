@@ -212,11 +212,19 @@ class RegistryTests(unittest.TestCase):
             self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "aperture.rs").read_text())
             for path in ("aperture/symbols.rs", "aperture/prism.jpg"):
                 self.assertEqual((examples / path).read_bytes(), (check["LIB"] / "examples" / path).read_bytes())
-            photo = examples / "fieldwork/river.jpg"
-            self.assertEqual(photo.read_bytes(), (check["LIB"] / "examples/fieldwork/river.jpg").read_bytes())
-            photo.unlink()
-            with self.assertRaisesRegex(ValueError, "fieldwork/river.jpg"):
-                check["installed_starters"](package, root)
+            # These paths come from the Rust entry points. Checking against
+            # STARTERS alone would let staging and verification omit the same file.
+            for path in ("adaptive_toolbar/overflow.rs", "forms/study.rs", "forms/trip.rs",
+                         "fieldwork/river.jpg"):
+                with self.subTest(path=path):
+                    asset = examples / path
+                    data = asset.read_bytes()
+                    if asset.suffix == ".jpg":
+                        self.assertEqual(data, (check["LIB"] / "examples" / path).read_bytes())
+                    asset.unlink()
+                    with self.assertRaisesRegex(ValueError, path):
+                        check["installed_starters"](package, root)
+                    asset.write_bytes(data)
             package["targets"].pop()
             with self.assertRaisesRegex(ValueError, "starter mismatch"):
                 check["installed_starters"](package, root)

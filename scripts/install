@@ -17,9 +17,10 @@ LANDSCAPES = ("fieldwork/coast.jpg", "fieldwork/river.jpg")
 STARTERS = {
     "slider": (),
     "field-cards": ("field_cards/scene.rs",),
-    "adaptive-toolbar": ("adaptive_toolbar/scene.rs", "adaptive_toolbar/sweep.rs", "adaptive_toolbar/bidi.tsv"),
+    "adaptive-toolbar": ("adaptive_toolbar/scene.rs", "adaptive_toolbar/overflow.rs",
+                         "adaptive_toolbar/sweep.rs", "adaptive_toolbar/bidi.tsv"),
     "preferences": ("preferences/scene.rs",),
-    "forms": ("forms/scene.rs",),
+    "forms": ("forms/scene.rs", "forms/study.rs", "forms/trip.rs"),
     "touch-targets": ("touch_targets/scene.rs",),
     "indicators": ("indicators/scene.rs",),
     "scroll-glass": ("scroll_glass/scene.rs",),

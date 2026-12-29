@@ -102,10 +102,14 @@ class Installer(unittest.TestCase):
                     for path in src.rglob("*.rs"):
                         code = path.read_text(encoding="utf-8")
                         self.assertNotIn("gpui_accesskit", code)
-                        for relative in re.findall(r'(?:path = |include_(?:str|bytes)!\()"([^"]+)"', code):
-                            dependency = (path.parent / relative).resolve()
-                            self.assertTrue(dependency.is_relative_to(src.resolve()))
-                            self.assertTrue(dependency.is_file(), relative)
+                        files = re.findall(r'(?:#\[path\s*=\s*|include(?:_str|_bytes)?!\(\s*)"([^"]+)"', code)
+                        for relative in files:
+                            # Report every missing module even when several
+                            # were added to a single starter in the same change.
+                            with self.subTest(source=path.relative_to(src), dependency=relative):
+                                dependency = (path.parent / relative).resolve()
+                                self.assertTrue(dependency.is_relative_to(src.resolve()))
+                                self.assertTrue(dependency.is_file(), relative)
 
     def test_export_refuses_to_replace_existing_directory(self):
         self.dest.mkdir()
