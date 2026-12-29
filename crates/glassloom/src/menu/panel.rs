@@ -618,7 +618,9 @@ impl Panels {
                         active.then(|| focus.clone()),
                         move |request, w, cx| match request.action {
                             Action::Focus if enabled && menu.read(cx).tracking.open => {
-                                crate::focus::focus(&menu.read(cx).focus.clone(), w, cx);
+                                // UI Automation can focus a row before invoking it. Keep
+                                // command capture alive until the action restores the editor.
+                                crate::focus::focus(&menu.read(cx).input().clone(), w, cx);
                                 menu.update(cx, |s, cx| {
                                     let mut next = s.tracking.clone();
                                     next.point(depth, Some(i), false);
