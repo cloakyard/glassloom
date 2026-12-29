@@ -1156,7 +1156,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
   }
   const cancel = bindContact(root,{signal,capture:false,coalesced:true,
-    begin(e) {
+    begin(e,lifetime) {
       flushChanges();
       const tab = e.target.closest(picker ? 'button[role="radio"]' : 'button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
@@ -1183,9 +1183,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();
         const accessory = slot.current?.();
-        // After a cancelled hold, a compatibility mousedown must not move
-        // focus back from the Search field or its keyboard controls.
-        if (accessory && drag.touch) e.preventDefault();
+        // Direct contact moves focus only on a successful lift. A host
+        // can focus a different control during the hold even when the dock
+        // never had focus, so focusout on the dock alone cannot catch it.
+        // Suppress the compatibility mousedown after a cancelled tap too.
+        e.preventDefault();
+        const options = {signal:lifetime,capture:true};
+        doc.addEventListener("focusin",cancel,options);
+        // Changes within one shadow tree can be invisible to the document.
+        const scope = root.getRootNode();
+        if (scope!==doc) scope.addEventListener("focusin",cancel,options);
         if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = local(visible,area);
         if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
         if (accessory && !reduced.matches && !visible && spring.duration) {

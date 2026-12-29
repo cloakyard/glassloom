@@ -322,7 +322,9 @@ export function mountPicker(group, onChange, optics = {}) {
     if ((dock || !e.detail) && available(i)) select(i);
   }, options);
   group.addEventListener("focusout", e => {
-    if (!group.contains(e.relatedTarget)) reset();
+    // A press focuses the current tab stop. Moving to any other radio
+    // while held hands control to the host, even inside the same group.
+    if (!group.contains(e.relatedTarget) || (drag && e.relatedTarget!==choices[cursor()])) reset();
   }, options);
   win.addEventListener("blur", reset, options);
   return {
