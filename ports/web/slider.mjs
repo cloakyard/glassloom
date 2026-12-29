@@ -73,7 +73,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   },{signal});
   // A host can reuse a mounted range for another document or track,
   // even when that track happens to have the same numeric value.
-  let owner = 0;
+  let owner = 0, blurs = 0;
   function syncAxis(writingMode) {
     const next = isVertical(writingMode);
     if (vertical === next) return;
@@ -375,8 +375,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   }
   function restore() {
     if (start == null) return;
-    const original = start, before = owner;
-    if (!releaseTrack()) return;
+    const original = start;
+    if (releaseTrack()) rollback(original);
+  }
+  function rollback(original) {
+    const before = owner;
     if (field.type === "range" && field.value === preview && preview !== original) write(original);
     else preview = field.value;
     if (before === owner) onCancel?.();
@@ -668,19 +671,40 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     }
     // Native range commands operate on the live preview. End ownership
     // without rolling back or synthesizing a second input/change pair.
+    const original = start, focus = blurs;
     const confirm = start != null && preview !== start && field.value === preview;
     if (!releaseTrack()) return event.preventDefault();
     cancel();
+    // onEnd may focus another editor and even return focus synchronously.
+    // The drag is already detached during that callback, so blur could
+    // neither roll it back nor stop the key from seeking the old range.
+    if (blurs !== focus) {
+      event.preventDefault();
+      if (original != null) rollback(original);
+      return;
+    }
     // A key at a limit may leave the thumb in place. If the browser
     // didn't emit change for this key, commit the touch preview once.
     clearAdjustment();
-    adjusting = {replaced:confirm ? watchRelease(field.form) : undefined};
+    adjusting = {event,replaced:confirm ? watchRelease(field.form) : undefined};
     adjusting.timer = win.setTimeout(() => {
+      const {blurred} = adjusting;
       if (clearAdjustment()) replacedPreview();
+      else if (blurred && original != null) rollback(original);
       else if (confirm && !signal.aborted && field.value === preview) notify("change");
     },0);
   },{signal});
-  field.addEventListener("blur",cancel,{signal});
+  field.addEventListener("blur",()=>{
+    blurs++;
+    cancel();
+    // A later keydown listener can also redirect focus before the
+    // browser takes its step. Removal can blur the field before the
+    // DOM changes, so check for replacement before rolling back.
+    if (adjusting?.event.eventPhase) {
+      adjusting.event.preventDefault();
+      adjusting.blurred = true;
+    }
+  },{signal});
   function setValue(value) {
     if (signal.aborted) return;
     if (!Number.isFinite(value)) throw new TypeError("Expected a finite slider value");
