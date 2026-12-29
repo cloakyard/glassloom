@@ -1,4 +1,4 @@
-"""Replay Search startup receipts and reject incomplete timing evidence without Xcode."""
+"""Replay Search rotation and startup receipts and reject incomplete timing evidence without Xcode."""
 import json
 from pathlib import Path
 import runpy
@@ -9,6 +9,77 @@ from PIL import Image
 
 check = runpy.run_path(str(Path(__file__).with_name("check-webkit-search")))
 archive = check["ROOT"] / "evidence/interaction/convergence/search-mobile/compact"
+
+
+class SearchRotation(unittest.TestCase):
+    def report(self, name="phone"):
+        return json.loads((archive / "rotation" / (name + ".json")).read_bytes())
+
+    def test_rotated_touch_targets_and_restoration(self):
+        phone, pad = self.report(), self.report("pad")
+        for report in (phone, pad):
+            check["check_rotation"](report)
+        self.assertEqual(phone["sha256"], pad["sha256"])
+        self.assertEqual(phone["package"], pad["package"])
+
+    def test_portrait_controls_use_the_same_build_and_return_to_glass(self):
+        for name in ("phone", "pad"):
+            with self.subTest(name=name):
+                folder = archive / "rotation" / name
+                portrait = json.loads((folder / "frames.json").read_bytes())
+                rotation = self.report(name)
+                for key in ("model", "runtime", "package", "sha256", "submitted"):
+                    self.assertEqual(portrait[key], rotation[key])
+                check["compare_native"](portrait)
+                self.assertEqual(portrait["frames"]["returned"]["search"],
+                                 rotation["frames"]["returned"]["search"])
+                self.assertEqual(portrait["frames"]["typed"]["field"],
+                                 rotation["frames"]["upright"]["field"])
+                rest = check["resting_search"](folder, portrait, from_strip=True)
+                self.assertEqual(rest, json.loads((folder / "rest.json").read_bytes()))
+                self.assertTrue(rest["matched"])
+
+    def test_reject_invalid_rotations(self):
+        cases = [
+            ("right", "field", [584, -89, 280, 44]),
+            ("left", "result", [217, 164, 440, 51]),
+            ("left", "result", [62, 64, 367, 51]),  # Under the padding above the toolbar.
+            ("right", "result", [532, 33, 280, 44]),
+            ("portrait", "close", [300, 422, 48, 48]),
+            ("upright", "close", None),
+            ("right", "close", [820, 33, 44, 44]),
+            ("right", "field", [532, 33, 280, 43]),
+            ("upright", "result", [20, 126, 362, 51]),
+            ("left", "accessory", None),
+            ("left", "toolbar", None),
+            ("right", "toolbar", [0, 100, 874, 48]),
+            ("right", "keyboard", [75, 222, 724, 277]),
+            ("chosen", "destination", [-900, 193, 369, 95]),
+            ("chosen", "search", None),
+            ("returned", "field", [8, 422, 330, 48]),
+            ("returned", "keyboard", [0, 590, 402, 226]),
+            ("returned", "web", [0, 0, 874, 402]),
+        ]
+        for state, key, value in cases:
+            with self.subTest(state=state, key=key, value=value):
+                report = self.report()
+                frame = report["frames"][state]
+                if value is None:
+                    del frame[key]
+                else:
+                    frame[key] = value
+                with self.assertRaises(ValueError):
+                    check["check_rotation"](report)
+
+    def test_measure_accessory_during_rotation(self):
+        frame = self.report()["frames"]["right"]
+        box = frame.pop("accessory")
+        check["measure_accessory"]([
+            "Search scene right",
+            "  Other, 0x11, {{0.0, 110.0}, {874.0, 68.0}}",
+            "    Toolbar, 0x12, {{0.0, 120.0}, {874.0, 48.0}}",
+        ], {"right": frame})
+        self.assertEqual(frame["accessory"], box)
 
 
 class SearchRestingPixels(unittest.TestCase):

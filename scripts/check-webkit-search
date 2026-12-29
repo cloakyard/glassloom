@@ -5,6 +5,7 @@ from contextlib import contextmanager, nullcontext
 import functools
 import hashlib
 import http.server
+from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -32,7 +33,7 @@ def measure_accessory(lines, frames):
     for index, line in enumerate(lines):
         if line.startswith("Search scene "):
             state = line.split()[2]
-        if state not in ("editing", "typed") or not line.lstrip().startswith("Toolbar,"):
+        if not line.lstrip().startswith("Toolbar,") or "toolbar" not in frames.get(state, {}):
             continue
         parent = re.match(r"\s*Other, [^,]+, \{\{([\d.]+), ([\d.]+)\}, \{([\d.]+), ([\d.]+)\}\}", lines[index - 1])
         if not parent:
@@ -282,10 +283,68 @@ def startup_report(out, report):
                 expansion=launches["expansion"], submission=launches["submission"])
 
 
-def replay(package, kind, source, port, out, video, profile=False):
+ROTATION_STEPS = ["portrait", "left", "upright", "right", "chosen", "returned"]
+
+
+def check_rotation(report):
+    """Validate accessibility geometry independently of the success of the final tap."""
+    frames = report["frames"]
+    if set(frames) != set(ROTATION_STEPS) or report.get("submitted") != "Lake Cove":
+        raise ValueError("Missing rotation stage or destination")
+    phone = report["model"] == "iPhone-17"
+    portrait = frames["portrait"].get("window", [])[2:]
+    for stage in ROTATION_STEPS:
+        frame = frames[stage]
+        if not {"window", "web"} <= frame.keys() or any(
+                len(box) != 4 or not all(math.isfinite(v) for v in box) or min(box[2:]) <= 0
+                for box in frame.values()):
+            raise ValueError(f"{stage} invalid bounds")
+        width, height = frame["window"][2:]
+        landscape = stage in ("left", "right", "chosen")
+        size = portrait[::-1] if landscape else portrait
+        if (width > height) != landscape or frame["web"] != frame["window"] or frame["window"] != [0, 0] + size:
+            raise ValueError(f"{stage} incorrect orientation or viewport")
+        editing = stage not in ("chosen", "returned")
+        controls = ["field", "result"] if editing else ["search", "destination"]
+        if editing and width < 700:
+            controls.append("close")
+        keys = {"keyboard"} if editing else set()
+        if editing and phone:
+            keys.update(("toolbar", "accessory"))
+        if set(frame) != {"window", "web", *controls, *keys}:
+            raise ValueError(f"{stage} unexpected controls")
+        if "accessory" in keys:
+            ax, ay, aw, ah = frame["accessory"]
+            tx, ty, tw, th = frame["toolbar"]
+            if not (ax <= tx and tx + tw <= ax + aw and ay <= ty and ty + th <= ay + ah <= frame["keyboard"][1]):
+                raise ValueError(f"{stage} inconsistent keyboard accessory")
+
+        bottom = min([height] + [frame[key][1] for key in keys])
+        for key in (*controls, *keys):
+            x, y, w, h = frame[key]
+            limit = height if key in keys else bottom
+            if not (0 <= x <= width - w + 1 and 0 <= y <= limit - h + 1):
+                raise ValueError(f"{stage} clipped {key}: {frame[key]}, bottom {limit}")
+            if key in controls and key != "destination" and min(w, h) < 44:
+                raise ValueError(f"{stage} undersized {key}")
+        for first, second in combinations(controls, 2):
+            x, y, w, h = frame[first]
+            left, top, span, high = frame[second]
+            if x < left + span and left < x + w and y < top + high and top < y + h:
+                raise ValueError(f"{stage} {first} overlaps {second}")
+    for a, b in (("portrait", "upright"), ("left", "right")):
+        for key in ("field", "result", "close"):
+            if key in frames[a] and any(abs(x-y) > 1 for x, y in zip(frames[a][key], frames[b][key])):
+                raise ValueError(f"{a}/{b} unstable {key}")
+
+
+def replay(package, kind, source, port, out, video, profile=False, rotate=False):
     steps = ["start", "selected", "editing", "typed", "returned"]
     if kind == "iPad-A16":
         steps.insert(-1, "outside")
+    if rotate:
+        steps = ROTATION_STEPS
+        shutil.copyfile(source / "SearchRotationTests.swift", source / "SearchWebTests.swift")
     host = source / "SearchWeb.swift"
     host.write_text(host.read_text().replace(":PORT/", f":{port}/"))
     subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
@@ -331,6 +390,10 @@ def replay(package, kind, source, port, out, video, profile=False):
                       submitted=submission.removeprefix("Submit verified "),
                       frames={key: frames[key] for key in steps})
         (out / "frames.json").write_text(json.dumps(report, indent=2) + "\n")
+        if rotate:
+            check_rotation(report)
+            print("Verified rotation", kind, version, len(frames), "screens")
+            return
         contact_sheet(out, report)
         compare_native(report)
         if profile:
@@ -361,6 +424,7 @@ def main():
     parser.add_argument("package", type=Path, help="extracted Web ZIP or ports/web/build.mjs output directory")
     parser.add_argument("model", choices=("iPhone-17", "iPad-A16"))
     parser.add_argument("output", type=Path, help="new output folder")
+    parser.add_argument("--rotate", action="store_true", help="rotate while typing, choose a result and return to portrait")
     parser.add_argument("--record-video", action="store_true", help="save the disposable simulator screen to movie.mov")
     parser.add_argument("--require-matched-rest", action="store_true",
                         help="reject Coastline fallback colors or different resting Search pixels")
@@ -373,6 +437,8 @@ def main():
     parser.add_argument("--cache-assets", action="store_true",
                         help="keep versioned WebGL assets fresh for the second navigation and check server requests")
     args = parser.parse_args()
+    if args.rotate and (args.profile_startup or args.require_matched_rest):
+        parser.error("Rotation and portrait startup checks run separately")
     if args.cache_assets and not args.profile_startup:
         parser.error("--cache-assets requires --profile-startup")
     for option, delay in (("--delay-assets-ms", args.delay_assets_ms), ("--delay-glsl-ms", args.delay_glsl_ms)):
@@ -413,9 +479,12 @@ def main():
         shutil.copytree(ROOT / "reference/search-web", source)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            replay(package, args.model, source, server.server_port, out, args.record_video, args.profile_startup)
+            replay(package, args.model, source, server.server_port, out, args.record_video,
+                   args.profile_startup, args.rotate)
         finally:
             server.shutdown()
+    if args.rotate:
+        return
     if args.profile_startup:
         receipt = dict(delayMs=args.delay_assets_ms, glslDelayMs=args.delay_glsl_ms,
                        cache="fresh" if args.cache_assets else "default",
