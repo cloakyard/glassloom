@@ -19,7 +19,7 @@ on:
       - 'crates/glassloom/src/toolbar/defaults.rs'
       - 'crates/glassloom/src/commands.rs'
       - 'crates/glassloom/src/form.rs'
-      - 'crates/glassloom/tests/api_0_2.rs'
+      - 'crates/glassloom/tests/api_0_3.rs'
       - 'crates/glassloom/src/value_range.rs'
       - 'crates/glassloom/src/form/**'
       - 'crates/glassloom/examples/preferences.rs'
@@ -123,7 +123,7 @@ jobs:
         run: |
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
-          cargo test --locked -p glassloom --test api_0_2
+          cargo test --locked -p glassloom --test api_0_3
       - name: Replay grouped settings and capture SwiftUI layouts
         run: |
           set -eo pipefail
@@ -321,7 +321,7 @@ jobs:
         run: |
           ./scripts/prepare
           cargo build --locked -p glassloom --features windows-glass --example studio --example folio --example daybreak --example almanac --example quill --example atlas --example dispatch --example lightbox --example postcard --example material --example preferences
-          cargo test --locked -p glassloom --features windows-glass --test api_0_2
+          cargo test --locked -p glassloom --features windows-glass --test api_0_3
       - name: Play shared pointer and keyboard steps
         shell: pwsh
         run: |

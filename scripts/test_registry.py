@@ -136,6 +136,11 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual([old], list(old.parent.glob("*.rs")))
             self.assertFalse((public / "tests/api_dev.rs").exists())
             self.assertTrue((candidate / "tests/api_dev.rs").is_file())
+            self.assertEqual((public / "tests/api_0_2.rs").read_bytes(),
+                             (check["ROOT"] / "release/0.2.0/api_0_2.rs").read_bytes())
+            self.assertFalse((candidate / "tests/api_0_2.rs").exists())
+            self.assertTrue((candidate / "tests/api_0_3.rs").is_file())
+            self.assertFalse((public / "tests/api_0_3.rs").exists())
             self.assertEqual(old.read_bytes(), (candidate / "src/bin/surface_0_2.rs").read_bytes())
             self.assertEqual((candidate / "src/bin/surface.rs").read_bytes(),
                              (check["LIB"] / "examples/surface.rs").read_bytes())

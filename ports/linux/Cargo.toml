@@ -134,8 +134,8 @@ name = "api_dev"
 path = "../../crates/glassloom/tests/api_dev.rs"
 
 [[test]]
-name = "api_0_2"
-path = "../../crates/glassloom/tests/api_0_2.rs"
+name = "api_0_3"
+path = "../../crates/glassloom/tests/api_0_3.rs"
 
 [[test]]
 name = "api_0_1"

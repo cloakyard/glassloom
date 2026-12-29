@@ -296,10 +296,13 @@ def prepare_examples(app, readme, slider, baseline=ROOT / "release/0.2.0"):
 def prepare_checks(app, version, *, public, windows):
     tests = app / "tests"
     tests.mkdir()
-    for suite in ("api_0_1", "api_0_2"):
-        shutil.copy(LIB / f"tests/{suite}.rs", tests)
-    if not public:
-        shutil.copy(LIB / "tests/api_dev.rs", tests)
+    shutil.copy(LIB / "tests/api_0_1.rs", tests)
+    if public and version == "0.2.0":
+        shutil.copy(ROOT / "release/0.2.0/api_0_2.rs", tests)
+    else:
+        shutil.copy(LIB / "tests/api_0_3.rs", tests)
+        if not public:
+            shutil.copy(LIB / "tests/api_dev.rs", tests)
     if windows:
         binaries = app / "src/bin"
         binaries.mkdir(exist_ok=True)

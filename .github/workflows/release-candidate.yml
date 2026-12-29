@@ -51,6 +51,7 @@ on:
       - 'release/*/SHA256SUMS'
       - 'release/*/crate-README.md'
       - 'release/*/slider.rs'
+      - 'release/*/api_*.rs'
       - 'release/*/surface.rs'
       - 'crates/glassloom/README.md'
       - 'crates/glassloom/src/**'
