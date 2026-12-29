@@ -54,6 +54,10 @@ debug = 0
 opt-level = 2
 
 [[example]]
+name = "stack_reader"
+path = "../../crates/glassloom/examples/stack_reader.rs"
+
+[[example]]
 name = "intrinsic_grid"
 path = "../../crates/glassloom/examples/intrinsic_grid.rs"
 

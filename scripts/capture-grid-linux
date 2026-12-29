@@ -6,9 +6,12 @@ example=intrinsic_grid
 if [[ ${1:-} == --adaptive ]]; then
     example=adaptive
     shift
+elif [[ ${1:-} == --reader ]]; then
+    example=stack_reader
+    shift
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--adaptive] unused-output-directory [example executable]" >&2
+    echo "Usage: $0 [--adaptive|--reader] unused-output-directory [example executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,7 +20,9 @@ binary=${2:-$root/ports/linux/target/debug/examples/$example}
 binary=$(realpath -- "$binary")
 mkdir -- "$1"
 out=$(cd "$1" && pwd)
-if [[ $example == intrinsic_grid ]]; then
+if [[ $example == stack_reader ]]; then
+    python3 "$root/scripts/verify-reader-guests.py" --points "$out/points.json"
+elif [[ $example == intrinsic_grid ]]; then
     python3 "$root/scripts/verify-grid-guests.py" --points "$out/points.json"
 fi
 
@@ -31,7 +36,9 @@ export LP_NUM_THREADS=3 LC_ALL=C.UTF-8
 xvfb-run -a -s '-screen 0 1024x720x24 -nolisten tcp' dbus-run-session -- \
     "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/grid_panel.py" \
     "$binary" "$out" "$example" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
-if [[ $example == adaptive ]]; then
+if [[ $example == stack_reader ]]; then
+    echo "Captured $out. Compare with python3 scripts/verify-reader-guests.py --captures \"$out\""
+elif [[ $example == adaptive ]]; then
     echo "Captured adaptive editor states in $out"
 else
     echo "Captured $out. Compare with python3 scripts/verify-grid-guests.py --captures \"$out\""

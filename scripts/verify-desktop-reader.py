@@ -30,7 +30,8 @@ def capture(out):
     with (cache / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         example = "crates/glassloom/examples/reader.rs"
-        _, files = inspector["sources"]({example: native / "StackReader.rs"})
+        scene = "crates/glassloom/examples/stack_reader/scene.rs"
+        _, files = inspector["sources"]({example: native / "StackReader.rs", scene: ROOT / scene})
         files["crates/glassloom/src/button_access.m"] += b"\n" + (native / "EdgeAppearance.m").read_bytes()
         inspector["prepare"](files, sys.stderr)
         command = ["cargo", "build", "--locked", "--quiet", "-p", "glassloom", "--example",

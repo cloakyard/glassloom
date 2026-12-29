@@ -58,7 +58,7 @@ def accessibility(stack, folder):
 
 
 @contextmanager
-def window(binary, folder, label, *args, title="Glassloom intrinsic grid"):
+def window(binary, folder, label, *args, title="Glassloom intrinsic grid", height=380, width=520):
     with running(folder / (label + ".log"), binary, *args) as app:
         def find():
             if app.poll() is not None:
@@ -68,13 +68,18 @@ def window(binary, folder, label, *args, title="Glassloom intrinsic grid"):
             except subprocess.CalledProcessError:
                 return None
 
-        wid = eventually(find, "No example window")
+        # Cold software Vulkan startup can outlast an accessibility polling cycle.
+        deadline = time.monotonic() + 40
+        while not (wid := find()):
+            if time.monotonic() >= deadline:
+                raise RuntimeError(f"No {title} window")
+            time.sleep(.2)
         time.sleep(.45)
         command("xdotool", "windowfocus", "--sync", wid)
         geometry = command("xdotool", "getwindowgeometry", "--shell", wid)
         print(label, wid, geometry)
-        if "WIDTH=520" not in geometry or "HEIGHT=380" not in geometry:
-            raise RuntimeError("Expected a 520 by 380 window")
+        if f"WIDTH={width}" not in geometry.splitlines() or f"HEIGHT={height}" not in geometry.splitlines():
+            raise RuntimeError(f"Expected a {width} by {height} window")
         yield app.pid, wid
     time.sleep(.1)
 
@@ -91,16 +96,24 @@ def capture(wid, filename):
         ImageGrab.grab(bbox=(x, y, x + WIDTH, y + HEIGHT), xdisplay=os.environ["DISPLAY"]).convert("RGB").save(filename)
 
 
-def tiles(binary, folder):
+def tiles(binary, folder, reader=False):
     poses = json.loads((folder / "points.json").read_text())
     log = folder / "tiles.log"
-    with window(binary, folder, "tiles") as (_, wid):
+    options = dict(title="Glassloom variable tracks", height=480) if reader else {}
+    with window(binary, folder, "tiles", **options) as (_, wid):
         # Wait for each pose to be acknowledged before sampling its pixels.
         for index, pose in enumerate(poses):
             if index:
                 command("xdotool", "key", "--delay", 35, "space")
-                eventually(lambda: f"pose {index}" in log.read_text().splitlines(),
-                           f"No acknowledgement of pose {index}")
+                if reader:
+                    if pose["kind"] == "interrupt":
+                        time.sleep(.085)
+                        command("xdotool", "key", "F3")
+                    if pose["name"].endswith("-animated"):
+                        time.sleep(.55)
+                else:
+                    eventually(lambda: f"pose {index}" in log.read_text().splitlines(),
+                               f"No acknowledgement of pose {index}")
             time.sleep(.18 if index else .5)
             capture(wid, folder / f"{index}.png")
             for x, y, _ in pose["points"]:
@@ -108,10 +121,17 @@ def tiles(binary, folder):
                         "mousedown", 1, "sleep", .012, "mouseup", 1)
                 time.sleep(.025)
             print(index, pose["name"])
+        if reader:
+            command("xdotool", "key", "space")
+            time.sleep(.2)
 
 
-def fields(binary, folder, title):
-    with window(binary, folder, "fields", "--focus-study", title=title) as (pid, wid):
+def fields(binary, folder, title, case=None):
+    if case:
+        folder = folder / case
+        folder.mkdir()
+    with window(binary, folder, "fields", "--focus-study", *([case] if case else []),
+                title=title, height=480 if case else 380) as (pid, wid):
         app = example_application(pid)
         context = GLib.MainContext.default()
 
@@ -155,6 +175,12 @@ if __name__ == "__main__":
         if shutil.which("openbox"):
             session.enter_context(running(output / "wm.log", "openbox"))
         accessibility(session, output)
-        if not adaptive:
-            tiles(executable, output)
-        fields(executable, output, "Glassloom adaptive editors" if adaptive else "Glassloom intrinsic grid")
+        if sys.argv[3:] == ["stack_reader"]:
+            HEIGHT = 408
+            tiles(executable, output, reader=True)
+            for case in ("vertical-stack", "horizontal-stack", "vertical-grid", "horizontal-grid"):
+                fields(executable, output, "Glassloom variable tracks", case)
+        else:
+            if not adaptive:
+                tiles(executable, output)
+            fields(executable, output, "Glassloom adaptive editors" if adaptive else "Glassloom intrinsic grid")

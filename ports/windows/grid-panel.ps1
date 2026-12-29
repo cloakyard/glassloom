@@ -1,6 +1,7 @@
-# Replay intrinsic_grid or the adaptive editor example in a disposable Windows desktop.
+# Replay intrinsic_grid, stack_reader or the adaptive editor example in a disposable Windows desktop.
 param([Parameter(Mandatory=$true)][string]$Executable,
       [Parameter(Mandatory=$true,ParameterSetName='Grid')][string]$Points,
+      [Parameter(ParameterSetName='Grid')][switch]$Reader,
       [Parameter(Mandatory=$true,ParameterSetName='Adaptive')][switch]$Adaptive,
       [Parameter(Mandatory=$true)][string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
@@ -30,7 +31,10 @@ if ($Adaptive) {
     }
 } else {
     $poses = Get-Content -Raw $Points | ConvertFrom-Json
-    if ($poses.Count -ne 36) {throw 'Expected 36 poses'}
+    if ($Reader) {
+        if ($poses.Count -ne 72) {throw 'Expected 72 reader poses'}
+        $height = 408
+    } elseif ($poses.Count -ne 36) {throw 'Expected 36 poses'}
 }
 function Confirm-GridFocus {
     if ([GridWindow]::GetForegroundWindow() -ne $handle) {throw 'Grid window lost focus'}
@@ -41,9 +45,10 @@ function Send-GridKey([string]$Keys) {
 }
 function Get-GridEditors {
     $root = [Windows.Automation.AutomationElement]::FromHandle($handle)
+    $names = if ($Reader) { @('Name','City') } else { @('Enter name','Enter city') }
     $root.FindAll([Windows.Automation.TreeScope]::Descendants,
         [Windows.Automation.Condition]::TrueCondition) | Where-Object {
-            $_.Current.Name -in @('Enter name','Enter city')
+            $_.Current.Name -in $names
         }
 }
 function Save-GridState([string]$Step) {
@@ -60,10 +65,18 @@ function Save-GridState([string]$Step) {
     if ($controls.Count -ne 2) {throw "Missing editors in $Step"}
     $null = $states.Add([ordered]@{step=$Step;controls=$controls})
 }
-foreach ($mode in 'fields','tiles') {
+$modes = if ($Reader) { 'vertical-stack','horizontal-stack','vertical-grid','horizontal-grid','tiles' } else { 'fields','tiles' }
+foreach ($mode in $modes) {
+    $folder = $OutputDirectory
+    if ($Reader -and $mode -ne 'tiles') {
+        $folder = Join-Path $OutputDirectory $mode
+        $null = New-Item -ItemType Directory -Path $folder
+    }
     $options = @{FilePath=$Executable;PassThru=$true;RedirectStandardOutput=(Join-Path $OutputDirectory "$mode.log");
                  RedirectStandardError=(Join-Path $OutputDirectory "$mode.err")}
-    if ($mode -eq 'fields') { $options.ArgumentList = '--focus-study' }
+    if ($mode -ne 'tiles') {
+        $options.ArgumentList = if ($Reader) { "--focus-study $mode" } else { '--focus-study' }
+    }
     if ($Adaptive -and $mode -eq 'tiles') {
         $options.ArgumentList = '--study'
         $offsetX, $offsetY, $width, $height = 0, 0, 584, 364
@@ -87,7 +100,7 @@ foreach ($mode in 'fields','tiles') {
         if (![GridWindow]::ClientToScreen($handle,[ref]$origin)) {throw 'Missing client origin'}
         $left = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),0) + $offsetX*$scale
         $top = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4) + $offsetY*$scale
-        if ($mode -eq 'fields') {
+        if ($mode -ne 'tiles') {
             $states = [System.Collections.ArrayList]::new()
             for ($i=0;$i -lt 40;$i++) {
                 if (@(Get-GridEditors).Count -eq 2) {break}
@@ -101,10 +114,15 @@ foreach ($mode in 'fields','tiles') {
                 Save-GridState $step.Key
             }
             $record = [ordered]@{build="$($os.CurrentBuild).$($os.UBR)";dpi=$dpi;states=$states}
-            $record | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'fields.json')
+            $record | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $folder 'fields.json')
         } else {
             for ($i=0; $i -lt $poses.Count; $i++) {
                 if ($i) {Send-GridKey $advance}
+                if ($Reader -and $poses[$i].kind -eq 'interrupt') {
+                    Start-Sleep -Milliseconds 85
+                    Send-GridKey '{F3}'
+                }
+                if ($Reader -and $poses[$i].name -like '*-animated') {Start-Sleep -Milliseconds 550}
                 Start-Sleep -Milliseconds 180
                 Confirm-GridFocus
                 $bitmap = [Drawing.Bitmap]::new([int]($width*$scale),[int]($height*$scale))
@@ -124,6 +142,10 @@ foreach ($mode in 'fields','tiles') {
                     [GridWindow]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
                     Start-Sleep -Milliseconds 25
                 }
+            }
+            if ($Reader) {
+                Send-GridKey $advance
+                Start-Sleep -Milliseconds 200
             }
         }
     } finally {
