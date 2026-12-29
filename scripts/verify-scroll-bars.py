@@ -133,13 +133,16 @@ def check_run(folder, dark, linux=False, expected_scale=None, *, safe_area=False
             if 2 <= within <= stride-2:
                 x, y = (pos, 70) if horizontal else (column, pos)
                 color = PALETTE[cell % 6]
-                if safe_area and not horizontal and step not in ("hard", "solid", "hidden"):
+                if (safe_area and not horizontal and not reduced
+                        and step not in ("hard", "solid", "hidden", "opaque", "bounded", "bare")):
                     # The soft SwiftUI treatment continues 10 pt past a
                     # pinned bar, including the first exposed row pixels.
                     center = pos + 0.5 / scale
                     top = 1 - center / 66 if offset > 0 else 0
                     bottom = 1 - (400 - center) / 54 if offset < 1620 else 0
-                    alpha = .85 * max(0, top, bottom)
+                    strength = .15 if step == "faint" else (
+                        .85 if step in ("dense", "transparent", "fade") else .5)
+                    alpha = (.7 + .3 * strength) * max(0, top, bottom)
                     color = np.rint(color * (1-alpha) + base * alpha)
                 expect(x, y, color)
         if horizontal:
@@ -180,12 +183,12 @@ def check_run(folder, dark, linux=False, expected_scale=None, *, safe_area=False
           widths["drag"], widths["rtl-drag"])
 
 
-def check_linux(root):
+def check_linux(root, *, safe_area=False):
     for s in ("1", "1.25", "1.5", "2"):
-        check_run(root / "x11" / s, False, True, float(s))
+        check_run(root / "x11" / s, False, True, float(s), safe_area=safe_area)
     for theme in ("light", "dark"):
         for s in ("1", "2"):
-            check_run(root / "wayland" / theme / s, theme == "dark", True, float(s))
+            check_run(root / "wayland" / theme / s, theme == "dark", True, float(s), safe_area=safe_area)
 
 
 def check_reference(folder, dark):
@@ -244,10 +247,10 @@ if __name__ == "__main__":
     mode.add_argument("--swiftui", type=Path)
     args = parser.parse_args()
     if args.linux:
-        check_linux(args.linux)
+        check_linux(args.linux, safe_area=True)
     elif args.desktop:
         for theme in ("light", "dark"):
-            check_run(args.desktop / theme, theme == "dark")
+            check_run(args.desktop / theme, theme == "dark", safe_area=True)
     elif args.swiftui:
         for theme in ("light", "dark"):
             check_reference(args.swiftui / theme, theme == "dark")

@@ -3,20 +3,22 @@
 use super::dimension;
 use crate::{
     GlassCalibration, GlassColor, GlassLayoutDirection, GlassMaterialSurface,
-    GlassMaterialThickness, GlassSurface,
+    GlassMaterialThickness, GlassParameter, GlassProfiles, GlassSurface,
 };
 use gpui::{
-    Along, AnyElement, Axis, Bounds, Pixels, ScrollHandle, canvas, div, fill, linear_color_stop,
-    linear_gradient, prelude::*, px,
+    Along, AnyElement, Axis, Bounds, GlassLens, Pixels, ScrollHandle, canvas, div, fill,
+    linear_color_stop, linear_gradient, prelude::*, px, rgb,
 };
 
 /// Appearance where content scrolls behind a pinned bar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GlassScrollEdgeStyle {
-    /// A continuous fade toward the outside of the viewport.
+    /// A stationary vertical fade extending 10 pt beyond the pinned bar.
+    /// Horizontal bars keep the underlying row visible.
     #[default]
     Soft,
-    /// A bounded, non-refracting glass surface.
+    /// A bounded vertical blur with a one-device-pixel separator.
+    /// Horizontal bars keep the underlying row visible.
     Hard,
     /// A standard material at the chosen thickness, with a solid fallback.
     Material(GlassMaterialThickness),
@@ -63,7 +65,13 @@ impl GlassSafeAreaBar {
         self
     }
 
-    fn element(self, axis: Axis, start: bool, handle: ScrollHandle) -> impl IntoElement {
+    fn element(
+        self,
+        axis: Axis,
+        start: bool,
+        handle: ScrollHandle,
+        room: Pixels,
+    ) -> impl IntoElement {
         let Self {
             extent,
             content,
@@ -73,14 +81,15 @@ impl GlassSafeAreaBar {
         } = self;
         let backing = canvas(
             |_, _, _| (),
-            move |bounds: Bounds<Pixels>, _, window, cx| {
+            move |mut bounds: Bounds<Pixels>, _, window, cx| {
                 let offset = -handle.offset().along(axis);
                 let depth = if start {
                     offset
                 } else {
                     handle.max_offset().along(axis) - offset
                 };
-                if depth <= px(0.) || style == GlassScrollEdgeStyle::Hidden {
+                let hard = style == GlassScrollEdgeStyle::Hard && !opaque;
+                if style == GlassScrollEdgeStyle::Hidden || (depth <= px(0.) && !hard) {
                     return;
                 }
                 if let GlassScrollEdgeStyle::Material(thickness) = style {
@@ -92,10 +101,10 @@ impl GlassSafeAreaBar {
                 // Under Reduce Transparency SwiftUI removes the edge effect
                 // and keeps the controls solid. An explicit opaque background
                 // remains an app choice, independent of the system preference.
-                if !opaque && crate::reduced_transparency(window) {
+                if !opaque && (axis == Axis::Horizontal || crate::reduced_transparency(window)) {
                     return;
                 }
-                if style == GlassScrollEdgeStyle::Hard || opaque {
+                if opaque {
                     GlassSurface::at_strength(strength, px(0.))
                         .opaque(opaque)
                         .refraction(false)
@@ -106,16 +115,50 @@ impl GlassSafeAreaBar {
                         );
                     return;
                 }
-                let angle = match (axis, start) {
-                    (Axis::Vertical, true) => 180.,
-                    (Axis::Vertical, false) => 0.,
-                    (Axis::Horizontal, true) => 90.,
-                    (Axis::Horizontal, false) => 270.,
-                };
+                // Keep this profile in step with scrollEdgeLayer's safeArea path.
+                // The rows move into a fixed veil. Scaling its alpha by the
+                // scroll distance would fade the first row a second time.
                 let tint: gpui::Hsla = GlassColor::adaptive(0xffffff, 0x1e1e1e)
                     .resolve(window)
                     .into();
-                let density = (f32::from(depth) / extent).min(1.) * (0.64 + 0.36 * strength);
+                let density = 0.7 + 0.3 * strength;
+                if hard {
+                    use GlassParameter::*;
+                    let profile = GlassCalibration::for_window(window, cx);
+                    let dark = GlassProfiles::dark(window.appearance());
+                    let lens = GlassLens::standard_material(
+                        px(0.),
+                        px(10. * profile.value(MaterialBlurScale)),
+                        (tint.l + profile.value(MaterialBrightness) / 255.).clamp(0., 1.),
+                        (density * profile.value(MaterialTintScale)).min(1.),
+                        profile.value(MaterialSaturation),
+                    );
+                    if depth > px(0.) && !window.try_paint_glass_surface(bounds, lens) {
+                        window.paint_quad(fill(bounds, tint.opacity(density)));
+                    }
+                    // The separator stays visible at rest. It belongs to
+                    // the viewport, immediately outside the blurred strip.
+                    let scale = window.scale_factor();
+                    let line = px(1. / scale);
+                    if room >= line {
+                        let edge = if start { bounds.bottom() } else { bounds.top() };
+                        bounds.origin.y =
+                            (edge * scale).round() / scale - if start { px(0.) } else { line };
+                        bounds.size.height = line;
+                        let rule: gpui::Hsla = rgb(if dark { 0xffffff } else { 0 }).into();
+                        window.paint_quad(fill(
+                            bounds,
+                            rule.opacity(if dark { 18. / 255. } else { 26. / 255. }),
+                        ));
+                    }
+                    return;
+                }
+                let extra = room.min(px(10.));
+                bounds.size.height += extra;
+                if !start {
+                    bounds.origin.y -= extra;
+                }
+                let angle = if start { 180. } else { 0. };
                 let gradient = linear_gradient(
                     angle,
                     linear_color_stop(tint.opacity(density), 0.),
@@ -129,10 +172,17 @@ impl GlassSafeAreaBar {
 
         let bar = div()
             .absolute()
-            .overflow_hidden()
             .block_mouse_except_scroll()
             .child(backing)
-            .child(content);
+            // Clip the controls to the bar, leaving the backing clipped
+            // by the outer viewport without expanding the hit target.
+            .child(
+                div()
+                    .relative()
+                    .size_full()
+                    .overflow_hidden()
+                    .child(content),
+            );
         let extent = px(extent);
         match (axis, start) {
             (Axis::Vertical, true) => bar.top_0().left_0().h(extent).w_full(),
@@ -185,12 +235,19 @@ impl Bars {
             .flex_none()
             .child(viewport);
         let mirrored = axis == Axis::Horizontal && self.direction.is_rtl();
+        let room = (height - px(start + end)).max(px(0.));
+        let room = if start > 0. && end > 0. {
+            room * 0.5
+        } else {
+            room
+        };
         for (bar, extent, first) in [(self.start, start, true), (self.end, end, false)] {
             if let Some(mut bar) = bar
                 && extent > 0.
             {
                 bar.extent = extent;
-                container = container.child(bar.element(axis, first != mirrored, handle.clone()));
+                container =
+                    container.child(bar.element(axis, first != mirrored, handle.clone(), room));
             }
         }
         container.into_any_element()
