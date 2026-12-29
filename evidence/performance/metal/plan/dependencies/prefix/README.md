@@ -8,6 +8,12 @@ The [previous study](../README.md) found a 2.8–8.1% planning regression in a 2
 * The [mixed profile check](check.rs) matched **67,584 groups** against `defe3bf649ff2751afe9a6946f5ce1f1ac922eaf`. It covers all 33 group sizes, 16 seeded arrangements each, four drawable sizes and 32 steps of fractional travel in both directions. It includes joined, clipped, standard, circular, shadowed and transposed profiles.
 * Each [timing run](../bench.rs) separately checked 14,976 groups on the same baseline. Both checks require exact agreement on pass order, member masks, copy and transfer rectangles and mip counts. Both implementations must also agree with their own uncached plans.
 
+## Metal replay
+
+The [offscreen replay](metal.json) on M2 Max reproduced the [previous Metal comparison](../README.md#offscreen-metal-validation) across 41 margin cases, 156 circle layouts, seven upload cases, 30 regions, 30 batches and 1,584 ordered layer draws. The renderer was built with changes in the working tree. The recorded revision names the checkout at capture time. The planner installed into GPUI matched the source in `6cfd20daf` byte for byte. The report records its SHA-256 digest.
+
+To repeat, run `./scripts/replay-metal target/metal-current` on a Mac and compare each named JSON file with [the earlier data](../offscreen/). Exclude `gpu_ms` from each batch. The recorded checksums use Python's `json.dumps(report, sort_keys=True, separators=(',', ':'))` encoded as UTF-8. The replay validates rendering and draw order. Concurrent builds make these GPU timings unsuitable for performance comparisons.
+
 ## Planning time
 
 On Apple M2 Max, macOS 27.3.1 (26C91), December 29, 2026, Rust 1.101.0, optimized with `rustc -O`. The input was synthetic geometry. The table shows median paired reductions in planning time against `defe3bf64`, using the [same workload and timing method](../README.md#cpu-timings) in three independent builds. Each capture records 12 rounds per case, 4,096 plans per round, rotating through old cache, revised cache and fresh revised planning. Negative values indicate additional time.

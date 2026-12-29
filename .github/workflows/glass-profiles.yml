@@ -105,6 +105,10 @@ on:
       - 'site/scripts/test-calendar-work.mjs'
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
+      - 'site/scripts/test-swipe-motion.mjs'
+      - 'site/scripts/test-column-focus.mjs'
+      - 'site/scripts/test-search-shadow.mjs'
+      - 'site/scripts/test-selection-handoff.mjs'
       - 'site/scripts/test-slider-focus.mjs'
       - 'site/scripts/test-library-shadow.mjs'
       - 'reference/typography/index.html'
@@ -222,6 +226,9 @@ on:
       - 'reference/search-web/MenuSelection*'
       - 'scripts/check-webkit-menu-selection'
       - 'scripts/check-webkit-table-scroll'
+      - 'scripts/check-swipe-motion'
+      - 'reference/search-web/Swipe*'
+      - 'evidence/verification/swipe-motion/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
       - 'evidence/verification/menu-focus/**'
@@ -550,6 +557,7 @@ jobs:
             evidence/verification/dock-feedback/release/scale
             evidence/verification/menu-focus
             evidence/verification/table-scroll
+            evidence/verification/swipe-motion
             evidence/verification/shapes/response
             evidence/verification/shapes/continuous
             evidence/interaction/shapes/motion/mac/light/swiftui
@@ -660,6 +668,7 @@ jobs:
           /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
           /usr/bin/python3 scripts/check-webkit-menu-selection --check-recorded
           /usr/bin/python3 scripts/check-webkit-table-scroll --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 scripts/check-webkit-button --check-recorded
@@ -788,6 +797,10 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
+          node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
+          node site/scripts/test-selection-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/selection-handoff.json"
+          node site/scripts/test-column-focus.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/column-focus.jsonl"
+          node site/scripts/test-search-shadow.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-shadow.jsonl"
           node site/scripts/test-slider-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/slider-focus.json"
           node site/scripts/test-library-shadow.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/library-shadow.jsonl"
           node site/scripts/test-thumb-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/thumb-lift.jsonl"
