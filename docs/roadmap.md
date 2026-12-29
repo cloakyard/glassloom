@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 53 of 134 verified on all 4 platforms. 81 partial and 0 planned.
 
-324 of 536 component–platform pairs still need verification (60.4% pending). 536 have evidence (100.0%), including 324 partial and 212 verified comparisons.
+320 of 536 component–platform pairs still need verification (59.7% pending). 536 have evidence (100.0%), including 320 partial and 216 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
@@ -104,6 +104,9 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
+| Empty search results | [36 browser comparisons](../evidence/verification/unavailable/README.md) restored focus after new results arrived and kept the start of the message visible at 200% text size. Each previously failed all 36 cases. | Compare custom actions on desktop and spoken feedback. |
+| Grid and GridRow | [216 browser captures](../evidence/verification/grid/web/README.md) matched SwiftUI within one channel level. All 72 keyboard and accessibility observations passed during edits. | Explicit natural row heights are required for extreme baseline guides. Automatic sizing shifted the centered example 13 pt. Verify desktop behavior and wrapping. |
+| Default glass shape | [96 Web silhouettes](../evidence/verification/shapes/scroll/README.md) exceeded 97.9% overlap at matching scale. Twelve wheel runs and eight controlled touch runs restored the original pixels. | Two earlier unpaced swipes reversed after large callback gaps. Investigate under load and verify physical inertia and the 1× Windows dark rim. |
 | Contributor tools | The [dependency audit](integration.md#check-the-contributor-toolchain) now covers all three Cargo workspaces. All 128 pins matched 63 stable releases. Rust 1.101.0 passed 478 Mac and 480 Linux ARM64 library tests. | The patched GPUI 0.2.2 Mac build still pulls in `block` 0.1.6. Rust warns that its uninhabited static will become an error. Keep testing the [standalone GPUI port](../.github/workflows/upstream-gpui.yml) separately. |
 | Image tinting | [One-pass conversion](../evidence/performance/bitmap-tint/README.md) saved 24.5% of CPU time for a 64 × 40 translucent tint and 60.8% for opaque. All ten Mac and Linux image comparisons restored the artwork exactly. With preparation, all eight Linux windows showed the right chart at the first 450 ms check. | Check larger images and changing tints during motion. |
 | First Linux reveal | [Eight paired runs](../evidence/performance/reveal/README.md) on software Vulkan put the median time from key handling to settled Clear glass at 449–479 ms cold and 7–38 ms with [opt-in preparation](integration.md#prepare-glass-before-its-first-reveal). All 112 transitions matched the sampled pixels. [72 menu and switch windows](../evidence/performance/reveal/controls/README.md) passed both paint orders, late mounting and fallback checks. | The nine lenses shared 484–522 ms of work before the first key at one second. Measure the cost when the user never opens the surface. |

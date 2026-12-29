@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/shapes/scroll/README.md", file: "shape-scroll", label: "Default glass shape during page scroll and touch" },
+  { path: "evidence/verification/grid/web/README.md", file: "grid-web", label: "Grid measurements and reflow on Web" },
+  { path: "evidence/verification/unavailable/README.md", file: "empty-recovery", label: "Localized empty results and returning focus" },
   { path: "evidence/verification/swipe-motion/contact/sweep/README.md", file: "swipe-sweep", label: "Short and long swipes on phone and tablet" },
   { path: "evidence/verification/swipe-motion/interrupt/README.md", file: "swipe-interrupt", label: "Catching a swipe after a full action" },
   { path: "evidence/verification/inspection-motion/scan/README.md", file: "inspection-scan", label: "Motion analysis on multiple targets" },

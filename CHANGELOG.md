@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+When a [Web search](evidence/verification/unavailable/README.md) finds a match while the recovery action has focus, focus returns to the search field. Large text in an empty result can scroll from the first line. See the [grid examples](evidence/verification/grid/web/README.md) for aligning rows with different baselines.
+
 Catching a [returning row](evidence/verification/swipe-motion/interrupt/README.md) now keeps the committed action visible. A tap or vertical interruption followed by a nudge can no longer run the command a second time. [Short flicks](evidence/verification/swipe-motion/contact/sweep/README.md) now respond to how far the finger travels across the row and how long the row has been moving.
 
 The [headless inspector](evidence/verification/inspection-motion/scan/README.md) reuses each frame’s geometry when comparing adjacent samples. Tracking 15 targets relative to a moving reference over 602 samples took 55–56% less analysis time in two runs on M2 Max.
