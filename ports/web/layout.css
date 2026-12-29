@@ -746,7 +746,8 @@ fieldset.gl-box > .gl-box-body {
 .gl-color-picker[data-gl-touch] :is(input,button) { min-height: 44px; }
 .gl-overflow [role^=menuitem]:disabled { color: GrayText; cursor: default; }
 .gl-overflow [role^=menuitem]:enabled:is(:hover, :focus) { background: Highlight; color: HighlightText; }
-.gl-overflow [aria-checked=true]::after { content: "✓"; margin-inline-start: auto; }
+/* The menu item already announces the state through aria-checked. */
+.gl-overflow [aria-checked=true]::after { content: "✓"; content: "✓" / ""; margin-inline-start: auto; }
 .gl-overflow [aria-haspopup]::after, .gl-overflow [data-back]::before {
   content: ""; width: .4em; height: .4em; flex: none;
   border-block-start: 2px solid; border-inline-end: 2px solid; transform: rotate(45deg);
