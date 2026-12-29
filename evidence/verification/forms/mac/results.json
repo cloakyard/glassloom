@@ -1,0 +1,240 @@
+{
+  "light": {
+    "frames": 51,
+    "before": {
+      "box": {
+        "markerPixels": 1440,
+        "neutralMAE": 0.6958,
+        "neutralOverTwo": 5071,
+        "neutralPeak": 8
+      },
+      "fieldError": 3,
+      "headingOverflow": 72,
+      "maxInkGapErrors": [
+        24.5,
+        4.5,
+        2.0
+      ]
+    },
+    "boxes": {
+      "wide": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0027,
+        "neutralOverTwo": 40,
+        "neutralPeak": 3
+      },
+      "compact": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0027,
+        "neutralOverTwo": 40,
+        "neutralPeak": 3
+      },
+      "rtl": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0027,
+        "neutralOverTwo": 40,
+        "neutralPeak": 3
+      },
+      "restored": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0027,
+        "neutralOverTwo": 40,
+        "neutralPeak": 3
+      }
+    },
+    "fieldError": 0,
+    "trip": {
+      "en-light-0": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "en-light-1": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "en-light-2": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-light-0": {
+        "inkGapErrors": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-light-1": {
+        "inkGapErrors": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-light-2": {
+        "inkGapErrors": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-light-0": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-light-1": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-light-2": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      }
+    }
+  },
+  "dark": {
+    "frames": 51,
+    "before": {
+      "box": {
+        "markerPixels": 1440,
+        "neutralMAE": 0.6901,
+        "neutralOverTwo": 4802,
+        "neutralPeak": 7
+      },
+      "fieldError": 3,
+      "headingOverflow": 72,
+      "maxInkGapErrors": [
+        24.0,
+        4.5,
+        2.0
+      ]
+    },
+    "boxes": {
+      "wide": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0033,
+        "neutralOverTwo": 64,
+        "neutralPeak": 3
+      },
+      "compact": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0033,
+        "neutralOverTwo": 64,
+        "neutralPeak": 3
+      },
+      "rtl": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0033,
+        "neutralOverTwo": 64,
+        "neutralPeak": 3
+      },
+      "restored": {
+        "markerPixels": 0,
+        "neutralMAE": 0.0033,
+        "neutralOverTwo": 64,
+        "neutralPeak": 3
+      }
+    },
+    "fieldError": 0,
+    "trip": {
+      "en-dark-0": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "en-dark-1": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "en-dark-2": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-dark-0": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-dark-1": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "de-dark-2": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-dark-0": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-dark-1": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      },
+      "ar-dark-2": {
+        "inkGapErrors": [
+          0.0,
+          0.5,
+          0.5
+        ],
+        "editorBoundsError": 2
+      }
+    }
+  }
+}
