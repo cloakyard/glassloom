@@ -244,13 +244,16 @@ impl GlassTrackSizes {
         left
     }
 
-    fn start(&self, track: usize, gap: f32) -> f32 {
-        let prefix = if track == 0 { 0. } else { self.0[track - 1] };
-        (prefix + track as f64 * f64::from(gap)) as f32
+    fn prefix(&self, track: usize) -> f64 {
+        if track == 0 { 0. } else { self.0[track - 1] }
     }
 
-    fn end(&self, track: usize, gap: f32) -> f32 {
-        (self.0[track] + track as f64 * f64::from(gap)) as f32
+    fn start(&self, track: usize, gap: f32) -> f64 {
+        self.prefix(track) + track as f64 * f64::from(gap)
+    }
+
+    fn end(&self, track: usize, gap: f32) -> f64 {
+        self.0[track] + track as f64 * f64::from(gap)
     }
 }
 
@@ -272,15 +275,17 @@ impl Tracks {
             return if sizes.is_empty() {
                 0.
             } else {
-                sizes.end(sizes.len() - 1, self.gap)
+                sizes.end(sizes.len() - 1, self.gap) as f32
             };
         }
         (self.count.div_ceil(self.lanes) as f32 * self.stride() - self.gap).max(0.)
     }
     fn position(&self, track: usize) -> (f32, f32) {
         if let Some(sizes) = &self.sizes {
-            let start = sizes.start(track, self.gap);
-            (start, sizes.end(track, self.gap) - start)
+            // Derive the length before rounding the absolute position. At
+            // 2^24 pt, neighboring 1 pt edges can map to the same f32.
+            let size = sizes.0[track] - sizes.prefix(track);
+            (sizes.start(track, self.gap) as f32, size as f32)
         } else {
             (track as f32 * self.stride(), self.cell)
         }
@@ -314,15 +319,18 @@ impl Tracks {
         offset.clamp(0., (self.extent() + end_inset - length).max(0.))
     }
     fn visible(&self, start: f32, end: f32) -> Range<usize> {
-        if end <= start || end <= 0. || start >= self.extent() {
+        if end <= start || end <= 0. {
             return 0..0;
         }
         let (first, last) = if let Some(sizes) = &self.sizes {
             (
-                sizes.boundary(|i| sizes.end(i, self.gap) <= start),
-                sizes.boundary(|i| sizes.start(i, self.gap) < end),
+                sizes.boundary(|i| sizes.end(i, self.gap) <= f64::from(start)),
+                sizes.boundary(|i| sizes.start(i, self.gap) < f64::from(end)),
             )
         } else {
+            if start >= self.extent() {
+                return 0..0;
+            }
             (
                 ((start + self.gap) / self.stride()).floor() as usize,
                 (end / self.stride()).ceil() as usize,
@@ -420,16 +428,7 @@ impl GlassScrollView {
     fn route_scroll(&self, viewport: Stateful<Div>) -> Stateful<Div> {
         let axis = self.axis;
         let handle = self.reader.handle.clone();
-        let motion = self.reader.state.motion.get().map(|_| self.reader.clone());
-        let viewport = if let Some(active) = &motion {
-            let pointer = active.clone();
-            let key = active.clone();
-            viewport
-                .capture_any_mouse_down(move |_, _, _| pointer.stop())
-                .capture_key_down(move |_, _, _| key.stop())
-        } else {
-            viewport
-        };
+        let wheel = self.reader.state.clone();
         let route = Rc::new(OnceCell::new());
         let measured = route.clone();
         // Mouse listeners bubble in reverse paint order. The last child samples
@@ -483,9 +482,7 @@ impl GlassScrollView {
                 }
                 return;
             }
-            if let Some(active) = &motion {
-                active.stop();
-            }
+            wheel.motion.set(None);
             let mut step = delta.along(axis);
             if diagonal && start.get() != handoffs.0.get() {
                 // SwiftUI applies the dominant pixel component twice when a
@@ -703,7 +700,14 @@ impl GlassScrollView {
         let (x, y) = xy(-offset, 0.);
         handle.set_offset(point(x, y));
 
-        let viewport = self.viewport(w, h);
+        // A jump can be requested after this frame is built, then interrupted
+        // before the next draw. The last painted handlers own that input.
+        let pointer = self.reader.state.clone();
+        let keyboard = self.reader.state.clone();
+        let viewport = self
+            .viewport(w, h)
+            .capture_any_mouse_down(move |_, _, _| pointer.motion.set(None))
+            .capture_key_down(move |_, _, _| keyboard.motion.set(None));
         let animating = self.reader.state.motion.get().is_some();
         // Use the live content mask during prepaint. Wheel motion and parent clips
         // can both change the range after the host view has rendered.
@@ -963,6 +967,24 @@ mod tests {
     }
 
     #[test]
+    fn tiny_tracks_keep_their_length_beyond_the_single_precision_integer_range() {
+        let origin = 16_777_216.;
+        let mut tracks = varied(5, 1);
+        tracks.gap = 0.;
+        tracks.sizes = Some(GlassTrackSizes::new([origin, 1., 1., 1.25, 1.25].map(px)));
+        assert_eq!(tracks.visible(origin, origin + 2.), 1..3);
+        for (index, length) in [(1, 1.), (2, 1.), (3, 1.25), (4, 1.25)] {
+            assert_eq!(tracks.position(index).1, length);
+        }
+        // Even the very last item can straddle an otherwise rounded edge.
+        tracks.sizes = Some(GlassTrackSizes::new([origin, 1.].map(px)));
+        tracks.count = 2;
+        assert_eq!(tracks.visible(origin, origin + 2.), 1..2);
+        tracks.gap = 0.125;
+        assert_eq!(tracks.position(1).1, 1.);
+    }
+
+    #[test]
     fn binary_search_agrees_with_each_intersection_in_ragged_grids() {
         for lanes in [1, 2, 3, 4, 8] {
             let tracks = varied(31, lanes);
@@ -1000,7 +1022,7 @@ mod tests {
             98_000
         );
         assert!(hits.get() <= 17);
-        assert_eq!(many.end(99_999, 0.), 230_000.);
+        assert_eq!(many.end(99_999, 0.) as f32, 230_000.);
     }
 
     #[test]

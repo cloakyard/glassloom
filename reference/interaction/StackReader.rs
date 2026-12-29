@@ -183,6 +183,84 @@ fn click(x: f32, y: f32, w: &mut Window, cx: &mut App) {
     w.draw(cx).clear();
 }
 
+// Queue input while the last rendered viewport is still idle. The jump
+// request and the event deliberately share one window update.
+async fn before_first_draw(
+    app: gpui::WindowHandle<Scene>,
+    horizontal: bool,
+    cx: &mut gpui::AsyncApp,
+) -> Vec<f32> {
+    let axis = horizontal as usize;
+    let mut results = vec![];
+    for event in ["mouse", "wheel", "key", "none"] {
+        let (reader, offsets) = app
+            .update(cx, |s, w, cx| {
+                let reader = s.readers[axis].clone();
+                reader.scroll_to(0, Start);
+                w.focus(&s.fields.as_ref().unwrap()[0].focus_handle(cx));
+                cx.notify();
+                (reader, s.offsets.clone())
+            })
+            .unwrap();
+        cx.update(|cx| {
+            cx.update_window(app.into(), |_, w, cx| {
+                w.refresh();
+                w.draw(cx).clear();
+                assert_eq!(offsets.get()[axis], 0.);
+                reader.scroll_to_animated(5, Center, cx);
+                match event {
+                    "mouse" => click(24., 24., w, cx),
+                    "wheel" => {
+                        let delta = if horizontal {
+                            point(px(-16.), px(0.))
+                        } else {
+                            point(px(0.), px(-16.))
+                        };
+                        w.dispatch_event(
+                            PlatformInput::ScrollWheel(ScrollWheelEvent {
+                                position: point(px(24.), px(24.)),
+                                delta: ScrollDelta::Pixels(delta),
+                                ..Default::default()
+                            }),
+                            cx,
+                        );
+                    }
+                    "key" => left_arrow(w, cx),
+                    _ => (),
+                }
+            })
+            .unwrap()
+        })
+        .unwrap();
+        cx.background_executor()
+            .timer(Duration::from_millis(70))
+            .await;
+        cx.update(|cx| {
+            cx.update_window(app.into(), |_, w, cx| {
+                w.inspect_advance(cx);
+                w.refresh();
+                w.draw(cx).clear();
+            })
+            .unwrap()
+        })
+        .unwrap();
+        results.push(offsets.get()[axis]);
+    }
+    results
+}
+
+fn left_arrow(w: &mut Window, cx: &mut App) {
+    let keystroke = Keystroke::parse("left").unwrap();
+    w.dispatch_event(
+        PlatformInput::KeyDown(KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: false,
+        }),
+        cx,
+    );
+    w.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), cx);
+}
+
 async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp) {
     let mode = if dark { "dark" } else { "light" };
     let mut grid_hits = vec![];
@@ -364,6 +442,7 @@ async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp
         }
     }
     let mut key_stops = vec![];
+    let mut early = vec![];
     let mut edits = vec![];
     for horizontal in [false, true] {
         let axis = if horizontal { "horizontal" } else { "vertical" };
@@ -495,15 +574,7 @@ async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp
                             w.refresh();
                             w.draw(cx).clear();
                             let before = marker.get()[axis_index];
-                            let keystroke = Keystroke::parse("left").unwrap();
-                            w.dispatch_event(
-                                PlatformInput::KeyDown(KeyDownEvent {
-                                    keystroke: keystroke.clone(),
-                                    is_held: false,
-                                }),
-                                cx,
-                            );
-                            w.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), cx);
+                            left_arrow(w, cx);
                             before
                         })
                         .unwrap()
@@ -522,13 +593,14 @@ async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp
                 })
                 .unwrap();
                 key_stops.push([before, marker.get()[axis_index]]);
+                early.push(before_first_draw(app, horizontal, cx).await);
             }
             edits.push(json!({"axis":axis,"grid":grid,"states":states}));
         }
     }
     println!(
         "{}",
-        json!({"settings":settings,"hits":hits,"gridHits":grid_hits,"edits":edits,"motion":motion,"interruptions":interruptions,"keys":key_stops,"pinned":pinned})
+        json!({"settings":settings,"hits":hits,"gridHits":grid_hits,"edits":edits,"motion":motion,"interruptions":interruptions,"keys":key_stops,"pinned":pinned,"beforeDraw":early})
     );
     cx.update(|cx| cx.quit()).unwrap();
 }

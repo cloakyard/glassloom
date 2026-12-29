@@ -16,11 +16,19 @@ On December 29, 2026 the [hidden GPUI fixture](../../../../reference/interaction
 
 The [Light](light.json) and [Dark](dark.json) measurements contain the actual control rectangles, focus state, edits, hit indices, motion samples and interruption offsets. Each GPUI field used its real text input handler with direct replacement. Initial focus and forward and backward traversal were dispatched through GPUI. The native reference used an accessibility focus action and keyboard input. The missing-key case leaves the reader unchanged when the host cannot resolve a key. A direct jump to a removed numeric index still clamps to the last item.
 
+## Cancelling before the first draw
+
+The previous reader decided whether to listen for interruptions while it rendered the viewport. A handler could request a jump and receive a mouse press, wheel input or arrow key before the next render. The last painted viewport still considered itself idle and let the jump continue.
+
+The [earlier build](before-draw.json) at `17a67c6d1` missed all 12 interruptions. The two arrays for each appearance correspond to vertical and horizontal scrolling. Each array records the offset 70 ms after a click, a 16 pt wheel event, a left-arrow key in Name and a control run without an interruption. The mouse and keyboard cases reached 98–100 pt. The wheel cases passed 108 pt.
+
+The shared viewport now cancels the active motion at event time. All 12 repeated cases passed before the first draw. Each click and key left the offset at zero. Each wheel moved it exactly 16 pt. All four control runs advanced normally.
+
 ## Motion and work per frame
 
-The smooth jump moved 260 pt on each axis. The [grader](../../../../scripts/verify-desktop-reader.py) compared 176 GPUI layout offsets to the interpolated SwiftUI observations from the [Light](../swiftui/light.json) and [Dark](../swiftui/dark.json) sweeps. It uses the request time as zero and includes the final stationary frames. The spring uses the same 350 ms response as the Web reader. All four traces arrived at 260 pt. The largest absolute error was 5.734 pt on the Light horizontal strip. These are layout samples from hidden GPUI redraws, with no drawable presentation timing.
+The smooth jump moved 260 pt on each axis. The [grader](../../../../scripts/verify-desktop-reader.py) compared 176 GPUI layout offsets to the interpolated SwiftUI observations from the [Light](../swiftui/light.json) and [Dark](../swiftui/dark.json) sweeps. It uses the request time as zero and includes the final stationary frames. The spring uses the same 350 ms response as the Web reader. All four traces arrived at 260 pt. The largest absolute error was 5.620 pt on the Light horizontal strip. These are layout samples from hidden GPUI redraws, with no drawable presentation timing.
 
-The shared index accumulates lengths once. Anchor lookup uses direct indexing. Two binary searches bound visible tracks, then painting visits only intersecting lanes. Previously a clipped grid scanned each lane of each visible track. The [Rust tests](../../../../crates/glassloom/src/collection.rs) check a 100,000-track lower bound in at most 17 comparisons, compare visible cells to a linear scan over fractional boundaries, and exercise oversized, empty and partially filled tracks. The existing equal-size path still uses arithmetic. These measurements do not quantify frame time.
+The shared index accumulates lengths once. Anchor lookup uses direct indexing. Two binary searches bound visible tracks, then painting visits only intersecting lanes. Previously a clipped grid scanned each lane of each visible track. The [Rust tests](../../../../crates/glassloom/src/collection.rs) check a 100,000-track lower bound in at most 17 comparisons, compare visible cells to a linear scan over fractional boundaries, and exercise oversized, empty and partially filled tracks. The existing equal-size path still uses arithmetic. At large offsets, subtracting two rounded coordinates could collapse a 1 pt track to zero. The reader now computes lengths and searches visible boundaries before converting to GPUI coordinates. Tests cover 1 and 1.25 pt lengths beyond 16,777,216 pt. Absolute rendering positions remain subject to single-precision rounding. These measurements do not quantify frame time.
 
 ## Scope and reproduction
 

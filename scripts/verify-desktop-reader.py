@@ -114,6 +114,11 @@ def verify(out):
         # Track five spans 344..416, so its centered offset must be 298.
         expected = [0, 298, 980, 712, 576, 0] * 2
         assert row["pinned"] == [[offset, offset] for offset in expected]
+        # The event travels through the idle viewport, before an animation
+        # frame has been rendered. With no event the spring must advance.
+        assert len(row["beforeDraw"]) == 2
+        for click, wheel, key, control in row["beforeDraw"]:
+            assert click == key == 0 and wheel == 16 and 0 < control < 260
         assert len(row["keys"]) == 2
         for before, after in row["keys"]:
             assert 0 < before < 260 and before == after
@@ -136,6 +141,7 @@ def verify(out):
                          "stackHits": len(row["hits"]), "gridHits": len(row["gridHits"]) * 2,
                          "fieldCheckpoints": sum(len(d["states"]) for d in row["edits"]),
                          "pinnedOffsets": 2 * len(row["pinned"]),
+                         "beforeFirstDraw": 3 * len(row["beforeDraw"]),
                          "interruptions": 2 * len(row["interruptions"]) + len(row["keys"])}
     return report
 
