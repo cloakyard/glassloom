@@ -31,6 +31,7 @@ def capture(out):
         example = "crates/glassloom/examples/search_replay.rs"
         _, files = inspector["sources"]({
             example: native / "SearchReplay.rs",
+            "crates/glassloom/examples/search/study.rs": ROOT / "crates/glassloom/examples/search/study.rs",
             "crates/glassloom/examples/search/scene.rs": ROOT / "crates/glassloom/examples/search/scene.rs",
         })
         files["crates/glassloom/src/button_access.m"] += b"\n" + (native / "EdgeAppearance.m").read_bytes()

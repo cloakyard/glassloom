@@ -495,11 +495,22 @@ impl RenderOnce for GlassContentUnavailableView {
             let state = w.use_keyed_state(self.id.clone(), cx, |w, cx| {
                 let scope = cx.focus_handle();
                 let scroll = gpui::ScrollHandle::new();
-                let reveal = scroll.clone();
-                cx.on_focus_in(&scope, w, move |_, w, _| {
-                    reveal.scroll_to_bottom();
-                    w.refresh();
-                })
+                cx.on_focus_in(
+                    &scope,
+                    w,
+                    move |(scope, scroll): &mut (gpui::FocusHandle, gpui::ScrollHandle), w, _| {
+                        // Focus notifications can arrive during paint, when refresh is
+                        // ignored. Recheck ownership before revealing the action.
+                        let scope = scope.clone();
+                        let scroll = scroll.clone();
+                        w.on_next_frame(move |w, cx| {
+                            if scope.contains_focused(w, cx) {
+                                scroll.scroll_to_bottom();
+                                w.refresh();
+                            }
+                        });
+                    },
+                )
                 .detach();
                 (scope, scroll)
             });

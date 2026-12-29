@@ -1,39 +1,14 @@
 //! Run the public search example without presenting a window.
 use glassloom::gpui::{
-    App, Application, Bounds, Context, Entity, EntityInputHandler, Focusable, KeyDownEvent,
-    KeyUpEvent, Keystroke, MouseButton, MouseDownEvent, MouseUpEvent, PlatformInput, Render,
-    ScrollDelta, ScrollWheelEvent, Window, WindowAppearance, WindowBounds, WindowOptions, div,
-    point, prelude::*, px, rgb, size,
-};
-use glassloom::{
-    GlassButton, GlassButtonSize, GlassContentUnavailableView, GlassSearch, GlassTextStyle,
+    App, Application, Bounds, EntityInputHandler, KeyDownEvent, KeyUpEvent, Keystroke, MouseButton,
+    MouseDownEvent, MouseUpEvent, PlatformInput, ScrollDelta, ScrollWheelEvent, Window,
+    WindowBounds, WindowOptions, point, prelude::*, px, size,
 };
 use serde_json::{Value, json};
 
-mod example {
-    include!("search/scene.rs");
-
-    pub fn water(w: &mut Window, cx: &mut Context<Example>) -> Example {
-        let scene = Example::with_search(w, cx, |s| {
-            s.render_suggestion(|label, selected| {
-                let color = PLACES.iter().find(|p| p.0 == label.as_ref()).unwrap().1;
-                let side = if selected { 12. } else { 10. };
-                div()
-                    .flex()
-                    .gap(px(8.))
-                    .items_center()
-                    .child(div().size(px(side)).bg(rgb(color)).rounded(px(3.)))
-                    .child(label.clone())
-            })
-        });
-        scene.search.update(cx, |s, cx| assert!(s.set_scope(1, cx)));
-        scene
-    }
-
-    pub fn field(s: &Example) -> Entity<GlassSearch> {
-        s.search.clone()
-    }
-}
+#[path = "search/study.rs"]
+mod example;
+use example::Recovery;
 
 unsafe extern "C" {
     fn glassloom_edge_appearance(dark: bool);
@@ -93,52 +68,6 @@ fn read_ax() -> Value {
     serde_json::from_slice(raw.to_bytes()).unwrap()
 }
 
-struct Recovery {
-    field: Entity<GlassSearch>,
-    text: [String; 3],
-    calls: usize,
-    large: bool,
-}
-
-impl Render for Recovery {
-    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let host = cx.weak_entity();
-        let body = div().size_full().bg(rgb(
-            if matches!(
-                w.appearance(),
-                WindowAppearance::Dark | WindowAppearance::VibrantDark
-            ) {
-                0x202020
-            } else {
-                0xffffff
-            },
-        ));
-        if self.calls != 0 {
-            return body.child(self.field.clone());
-        }
-        let [title, description, action] = self.text.clone();
-        let panel = GlassContentUnavailableView::new("empty", title).description(description);
-        let panel = if self.large {
-            panel.text_style(GlassTextStyle::TITLE_3.scaled(2.))
-        } else {
-            panel
-        };
-        body.child(
-            panel.action(
-                GlassButton::new("recover", action, move |w, cx| {
-                    host.update(cx, |s, cx| {
-                        s.calls += 1;
-                        w.focus(&s.field.focus_handle(cx));
-                        cx.notify();
-                    })
-                    .unwrap();
-                })
-                .control_size(GlassButtonSize::Regular),
-            ),
-        )
-    }
-}
-
 fn press(label: &str) {
     let label = std::ffi::CString::new(label).unwrap();
     assert!(unsafe { glassloom_search_press(label.as_ptr()) });
@@ -151,12 +80,7 @@ fn recover(mode: String, options: WindowOptions, cx: &mut App) {
     let large = keyboard || mode.starts_with("empty-large");
     let app = cx
         .open_window(options, |w, cx| {
-            cx.new(|cx| Recovery {
-                field: cx.new(|cx| GlassSearch::new("Find places", w, cx)),
-                text,
-                calls: 0,
-                large,
-            })
+            cx.new(|cx| Recovery::new(text, large, w, cx))
         })
         .unwrap();
     cx.spawn(async move |cx| {

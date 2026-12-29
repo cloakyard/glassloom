@@ -26,6 +26,7 @@ fn matches(query: &str, scope: usize) -> Vec<(&'static str, u32)> {
 pub struct Example {
     search: Entity<GlassSearch>,
     submits: usize,
+    host_keys: bool,
 }
 
 impl Example {
@@ -56,7 +57,11 @@ impl Example {
             cx.notify();
         })
         .detach();
-        Self { search, submits: 0 }
+        Self {
+            search,
+            submits: 0,
+            host_keys: false,
+        }
     }
     pub fn status(&self, cx: &App) -> String {
         let s = self.search.read(cx);
@@ -108,6 +113,18 @@ impl Render for Example {
             println!("search state {}", self.status(cx));
         }
         div()
+            .when(self.host_keys, |el| {
+                let field = self.search.clone();
+                el.on_key_down(move |event, _, cx| {
+                    let scope = match event.keystroke.key.as_str() {
+                        "f2" => 1,
+                        "f3" => 2, // Exercise a stale index supplied by a host.
+                        "f4" => 0,
+                        _ => return,
+                    };
+                    field.update(cx, |s, cx| s.set_scope(scope, cx));
+                })
+            })
             .relative()
             .size_full()
             .bg(rgb(if night { 0x2c2c2b } else { 0xffffff }))
