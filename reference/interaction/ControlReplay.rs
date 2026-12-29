@@ -126,6 +126,14 @@ pub fn replay<T: Render + 'static>(
                                 [phase @ ("hold" | "move" | "release"), x, y] => {
                                     pointer(phase, x.parse().unwrap(), y.parse().unwrap(), w, cx)
                                 }
+                                ["type", text] => {
+                                    // Include the platform text delivery that a raw
+                                    // key event alone omits in a hidden window.
+                                    for ch in text.chars() {
+                                        let key = Keystroke::parse(&ch.to_string()).unwrap();
+                                        assert!(w.dispatch_keystroke(key, cx));
+                                    }
+                                }
                                 [x, y] => {
                                     pointer("click", x.parse().unwrap(), y.parse().unwrap(), w, cx)
                                 }

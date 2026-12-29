@@ -3,11 +3,12 @@ use glassloom::{
     GlassFileExporter, GlassFileImporter, GlassFileMover, GlassFileResult, GlassRenameButton,
     GlassRenameEvent, GlassText, GlassWindow,
     gpui::{
-        self, App, Bounds, Context, Div, Entity, FocusHandle, FontWeight, Render, Task, Window,
-        WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
+        self, App, Bounds, Context, Div, Entity, FocusHandle, Focusable, FontWeight, Render, Task,
+        Window, WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
 use std::{
+    collections::HashSet,
     fs,
     io::{self, Read},
     path::{Path, PathBuf},
@@ -49,11 +50,21 @@ fn folder() -> io::Result<PathBuf> {
     Ok(root)
 }
 
+fn study() -> bool {
+    std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+        && std::env::args().any(|arg| arg == "--folio-study")
+}
+
 fn options(cx: &App, width: f32, height: f32) -> WindowOptions {
     let extent = size(px(width), px(height));
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
         window_min_size: Some(extent),
+        titlebar: if study() {
+            None
+        } else {
+            WindowOptions::default().titlebar
+        },
         app_id: Some("com.cloakyard.glassloom.Folio".into()),
         ..Default::default()
     }
@@ -154,7 +165,7 @@ type Documents = GlassDocumentGroup<PathBuf, Reader>;
 struct Launcher(GlassWindow<Folio>);
 impl gpui::Global for Launcher {}
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Mode {
     Home,
     Import,
@@ -171,13 +182,14 @@ enum Change {
 }
 type Files = GlassFileResult<Vec<Note>>;
 
-struct Folio {
+pub struct Folio {
     root: PathBuf,
     docs: Documents,
     // Only the foreground shares loaded notes. Building a row or selecting one
     // must not copy the entire file, which can be up to 64 KiB per entry.
     current: Rc<Note>,
     recent: Vec<Rc<Note>>,
+    duplicates: HashSet<String>,
     board: GlassFieldClipboard,
     rename: Entity<GlassRenameButton>,
     start: FocusHandle,
@@ -188,6 +200,7 @@ struct Folio {
     busy: bool,
     message: String,
     color: u32,
+    paste_count: Option<usize>,
 }
 
 impl Folio {
@@ -223,6 +236,7 @@ impl Folio {
             docs,
             current: Rc::new(Note::draft(TEMPLATES[0])),
             recent: vec![],
+            duplicates: HashSet::new(),
             board: Default::default(),
             rename,
             start,
@@ -233,7 +247,37 @@ impl Folio {
             busy: false,
             message: "Choose a template or import a file".into(),
             color: 0x526371,
+            paste_count: study().then_some(0),
         }
+    }
+
+    // The hidden Metal replay uses the same launcher and isolated document store.
+    #[allow(dead_code)]
+    pub fn study(w: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::new(folder().unwrap(), documents(|_| {}), w, cx)
+    }
+
+    fn trace(&self, renaming: bool, pastes: usize) {
+        let relative = |note: &Note| {
+            note.path
+                .as_ref()?
+                .strip_prefix(&self.root)
+                .ok()
+                .map(|p| p.to_string_lossy().replace('\\', "/"))
+        };
+        let state = serde_json::json!({
+            "mode": format!("{:?}", self.mode),
+            "busy": self.busy,
+            "renaming": renaming,
+            "pastes": pastes,
+            "clipboard": self.board.has_text(),
+            "name": self.current.name,
+            "path": relative(&self.current),
+            "recents": self.recent.iter().map(|n| relative(n)).collect::<Vec<_>>(),
+            "selected": self.selected,
+            "message": self.message,
+        });
+        println!("folio state {state}");
     }
 
     fn status(&mut self, msg: impl Into<String>, color: u32, cx: &mut Context<Self>) {
@@ -251,6 +295,30 @@ impl Folio {
             .into_owned();
         self.rename.update(cx, |r, _| r.set_name(stem));
         self.current = note;
+    }
+
+    // Rebuild only when Recents changes, never on a hover or key repeat.
+    fn refresh_names(&mut self) {
+        self.duplicates.clear();
+        let mut seen = HashSet::new();
+        for note in &self.recent {
+            if !seen.insert(&note.name) {
+                self.duplicates.insert(note.name.clone());
+            }
+        }
+    }
+
+    fn recent_label(&self, note: &Note) -> String {
+        if self.duplicates.contains(&note.name)
+            && let Some(parent) = note
+                .path
+                .as_deref()
+                .and_then(Path::parent)
+                .and_then(Path::file_name)
+        {
+            return format!("{} · {}", note.name, parent.to_string_lossy());
+        }
+        note.name.clone()
     }
 
     fn run(&mut self, task: Task<Files>, change: Change, cx: &mut Context<Self>) {
@@ -283,6 +351,7 @@ impl Folio {
                             s.recent.retain(|n| n.path != note.path);
                             s.recent.insert(0, Rc::new(note));
                         }
+                        s.refresh_names();
                         s.select(s.recent[0].clone(), cx);
                         let message = match change {
                             Change::Imported => format!("Imported {count}"),
@@ -495,6 +564,14 @@ impl Folio {
         div().px(px(12.)).child(paper)
     }
 
+    fn can_rename(&self) -> bool {
+        self.current.path.as_ref().is_some_and(|path| {
+            (path.starts_with(self.root.join("Shelf"))
+                || path.starts_with(self.root.join("Archive")))
+                && !self.docs.is_open(path)
+        })
+    }
+
     fn detail(&self, cx: &Context<Self>) -> Div {
         let mut details = div().flex().flex_col().child(self.preview(cx));
         if self.mode == Mode::Edit {
@@ -506,6 +583,7 @@ impl Folio {
                             .enumerate()
                             .filter_map(|(i, n)| (!s.selected.contains(&i)).then_some(n))
                             .collect();
+                        s.refresh_names();
                         s.selected.clear();
                         s.status("Removed from Recents only", 0x256358, cx);
                     })
@@ -554,9 +632,7 @@ impl Folio {
         }
         let editing = self.rename.read(cx).is_editing();
         let path = self.current.path.clone();
-        let owned = path.as_ref().is_some_and(|p| {
-            p.starts_with(self.root.join("Shelf")) || p.starts_with(self.root.join("Archive"))
-        });
+        let can_rename = self.can_rename();
         let in_use = path.as_ref().is_some_and(|p| self.docs.is_open(p));
         let locked = self.busy || editing;
         let folder = path
@@ -577,7 +653,7 @@ impl Folio {
             })
             .disabled(locked || path.is_none()),
         ));
-        middle = if owned && !self.busy && !in_use {
+        middle = if can_rename && !self.busy {
             middle.child(slot(self.rename.clone()))
         } else {
             middle.child(slot(div().child(if in_use {
@@ -598,6 +674,9 @@ impl Folio {
             .child(slot(
                 self.action("paste", "Paste", cx, |s, _, cx| {
                     if let Some(text) = s.board.text().filter(|s| !s.is_empty()) {
+                        if let Some(count) = &mut s.paste_count {
+                            *count += 1;
+                        }
                         s.select(Note::draft(("Clipping.txt", text)), cx);
                         s.status("Pasted into a new draft", 0x256358, cx);
                     }
@@ -612,21 +691,42 @@ impl Folio {
             ))
             .child(slot(
                 self.action("move", "Move", cx, |s, w, cx| s.mode(Mode::Move, w, cx))
-                    .disabled(locked || !owned || in_use || folder == "Archive"),
+                    .disabled(locked || !can_rename || folder == "Archive"),
             ));
         details.child(actions)
     }
 }
 
 impl Render for Folio {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // An accepted rename returns focus to its opener. If a later selection
+        // removes that button, keep keyboard navigation in the launcher.
+        if self.mode == Mode::Home
+            && !self.busy
+            && self.rename.read(cx).focus_handle(cx).is_focused(w)
+            && !self.can_rename()
+        {
+            focus(&self.start, w, cx);
+        }
         let editing = self.mode == Mode::Edit;
-        let locked =
-            self.busy || self.rename.read(cx).is_editing() || (!editing && self.mode != Mode::Home);
+        let renaming = self.rename.read(cx).is_editing();
+        if let Some(pastes) = self.paste_count {
+            self.trace(renaming, pastes);
+        }
+        let locked = self.busy || renaming || (!editing && self.mode != Mode::Home);
         let weak = cx.weak_entity();
         let edit = GlassButton::edit("edit", editing, move |active, w, cx| {
             let _ = weak.update(cx, |s, cx| {
-                s.mode(if active { Mode::Edit } else { Mode::Home }, w, cx)
+                // Ignore a deferred Edit or Done if its row has been replaced
+                // by a picker, an inline rename or a running transfer.
+                let expected = if active { Mode::Home } else { Mode::Edit };
+                if s.mode == expected
+                    && !s.busy
+                    && !s.rename.read(cx).is_editing()
+                    && (!active || !s.recent.is_empty())
+                {
+                    s.mode(if active { Mode::Edit } else { Mode::Home }, w, cx)
+                }
             });
         })
         .track_focus(&self.edit)
@@ -635,11 +735,12 @@ impl Render for Folio {
             .edit_control(edit)
             .strength(STRENGTH);
         for (i, n) in self.recent.iter().enumerate() {
+            let label = self.recent_label(n);
             let row = if editing {
-                self.selection(i, &n.name, cx)
+                self.selection(i, &label, cx)
             } else {
                 let note = n.clone();
-                self.action(("recent", i), n.name.clone(), cx, move |s, _, cx| {
+                self.action(("recent", i), label, cx, move |s, _, cx| {
                     if s.mode == Mode::Home
                         && s.recent.get(i).is_some_and(|row| Rc::ptr_eq(row, &note))
                     {
@@ -699,9 +800,8 @@ impl Render for Folio {
     }
 }
 
-pub fn install(cx: &mut App, configure: fn(&Window)) {
-    let root = folder().expect("create a fresh Folio sample directory");
-    let docs = GlassDocumentGroup::new(
+fn documents(configure: fn(&Window)) -> Documents {
+    GlassDocumentGroup::new(
         |_: &PathBuf, cx| options(cx, 480., 300.),
         move |path, w, cx| {
             configure(w);
@@ -726,7 +826,12 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
                 Reader(Note::draft(("Loading…", "")), close)
             })
         },
-    );
+    )
+}
+
+pub fn install(cx: &mut App, configure: fn(&Window)) {
+    let root = folder().expect("create a fresh Folio sample directory");
+    let docs = documents(configure);
     let launch = docs.launch_scene(
         |cx| options(cx, 696., 430.),
         move |docs, w, cx| {
