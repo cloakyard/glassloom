@@ -25,15 +25,37 @@ function note(folder, name, text, blob = new Blob([text], {type: "text/plain;cha
   return Object.freeze({folder, name, text, blob, path});
 }
 
+// Blob.arrayBuffer() cannot be interrupted. Let the caller return on abort
+// and discard the eventual read, including a late provider failure.
+async function readSelection(pending, signal) {
+  const batch = [];
+  const decoder = new TextDecoder("utf-8", {fatal: true});
+  for (const file of pending) {
+    signal?.throwIfAborted();
+    const bytes = await file.arrayBuffer();
+    signal?.throwIfAborted();
+    let text;
+    try { text = decoder.decode(bytes); }
+    catch { throw new Error("Choose a valid UTF-8 file"); }
+    // A disk-backed File can become unreadable after a successful read.
+    // Keep the bytes we decoded, including any UTF-8 signature.
+    batch.push(note("Inbox", file.name, text, new Blob([bytes], {type:file.type})));
+  }
+  return batch;
+}
+
 export function createDocumentLibrary({inbox = []} = {}) {
   const files = new Map();
   let recents = [];
-  function add(batch) {
-    const keys = batch.map(item => identity(item.path));
+  function available(keys) {
     if (new Set(keys).size !== keys.length || keys.some(key => files.has(key))) {
       throw new Error("A file with that name already exists");
     }
-    for (const file of batch) files.set(identity(file.path), file);
+  }
+  function add(batch) {
+    const keys = batch.map(item => identity(item.path));
+    available(keys);
+    batch.forEach((file, index) => files.set(keys[index], file));
   }
   function lookup(path) {
     const file = files.get(identity(path));
@@ -73,22 +95,26 @@ export function createDocumentLibrary({inbox = []} = {}) {
     },
     async importFiles(selection, {signal} = {}) {
       // Validate and decode the entire selection before changing any state.
+      signal?.throwIfAborted();
       const pending = Array.from(selection);
       for (const file of pending) {
         checkType(file.name);
         if (file.size > limit) throw new RangeError("Choose a UTF-8 file up to 64 KiB");
       }
-      const batch = [];
-      const decoder = new TextDecoder("utf-8", {fatal: true});
-      for (const file of pending) {
-        signal?.throwIfAborted();
-        const bytes = await file.arrayBuffer();
-        let text;
-        try { text = decoder.decode(bytes); }
-        catch { throw new Error("Choose a valid UTF-8 file"); }
-        batch.push(note("Inbox", file.name, text, file));
-      }
-      signal?.throwIfAborted();
+      // Reject known conflicts before reading. Check again on commit in
+      // case another import completed while the provider was busy.
+      available(pending.map(file => identity("Inbox/" + file.name)));
+      let batch;
+      if (signal) {
+        let abort;
+        const cancelled = new Promise((_,reject) => {
+          abort = () => reject(signal.reason);
+          signal.addEventListener("abort", abort, {once:true});
+        });
+        try { batch = await Promise.race([readSelection(pending, signal), cancelled]); }
+        finally { signal.removeEventListener("abort", abort); }
+        signal.throwIfAborted();
+      } else batch = await readSelection(pending);
       add(batch);
       return remember(batch);
     },
@@ -108,8 +134,8 @@ export function createDocumentLibrary({inbox = []} = {}) {
       return relocate(path, folder, lookup(path).name);
     },
     forget(paths) {
-      const removed = new Set(paths);
-      recents = recents.filter(path => !removed.has(path));
+      const removed = new Set(Array.from(paths, identity));
+      recents = recents.filter(path => !removed.has(identity(path)));
     },
   };
 }
