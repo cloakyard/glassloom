@@ -1,0 +1,209 @@
+// Replay the same geometry through the extracted package. White on black
+// isolates coverage from tint. The second pass exercises real live optics.
+import assert from "node:assert/strict";
+import {execFileSync} from "node:child_process";
+import {mkdir, readFile, readdir, writeFile} from "node:fs/promises";
+import {basename, join, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import sharp from "sharp";
+import {chromium, firefox, webkit} from "playwright";
+import {tabKey} from "./tab-key.mjs";
+
+const apple = process.argv.includes("--apple-gpu");
+const [folder, output, fixture] = process.argv.slice(2).filter(v => v !== "--apple-gpu");
+assert(folder && output, "Pass the extracted glassloom-HASH directory and an output directory");
+const root = resolve(folder), files = new Set(await readdir(root));
+const source = fixture || fileURLToPath(new URL("../../evidence/verification/glass-shape-masks", import.meta.url));
+const {os, samples} = JSON.parse(await readFile(join(source, "samples.json")));
+assert.equal(samples.length, 16);
+assert.match(os, /Version 27\./);
+await mkdir(output, {recursive:true});
+const html = `<!doctype html><link rel="stylesheet" href="/layout.css">
+<style>body{margin:0}main{position:relative;width:480px;height:160px;background:black}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+button{appearance:none;position:absolute;border:none;padding:0;background:transparent}
+canvas[hidden] ~ button{background:white}</style>
+<main><canvas></canvas><canvas hidden></canvas>
+<button class="gl-shape" data-shape="ellipse" aria-label="Ellipse"></button>
+<button class="gl-shape" data-shape="uneven" aria-label="Uneven corners"></button>
+<button aria-label="Concentric"></button></main>`;
+
+async function setup({backend, samples, scale}) {
+  const {shapeLayer, mountSurface, createContainerShape, loadShader} = await import("/index.mjs");
+  const [art, canvas, ellipse, uneven, concentric] = document.querySelector("main").children;
+  const test = window.test = {frames:0, hits:[], strength:.5, shift:null};
+  document.addEventListener("click", event => test.hits.push(event.target.getAttribute("aria-label") ?? "-"));
+  function bounds(el, x, y, width, height) {
+    Object.assign(el.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"});
+  }
+  function set(i) {
+    const {width:w,height:h,corners,continuous,margins,parent,minimum,rtl} = samples[i];
+    bounds(ellipse,80-w/2,80-h/2,w,h);
+    bounds(uneven,240-w/2,80-h/2,w,h);
+    uneven.dir = rtl ? "rtl" : "ltr";
+    const [topLeading,topTrailing,bottomTrailing,bottomLeading] = corners;
+    const tile = {x:0,y:0,width:w,height:h};
+    const shape = createContainerShape(tile,{topLeading,topTrailing,bottomTrailing,bottomLeading},
+      {direction:uneven.dir,style:continuous?"continuous":"circular"});
+    uneven.style.borderRadius = shape.radiiIn(tile).map(r => r+"px").join(" ");
+    const [top,leading,bottom,trailing] = margins;
+    const box = {x:320,y:0,width:160,height:160};
+    const child = {x:320+(rtl ? trailing : leading),y:top,width:160-leading-trailing,height:160-top-bottom};
+    const container = createContainerShape(box,parent,{direction:uneven.dir});
+    bounds(concentric,child.x,child.y,child.width,child.height);
+    const radii = container.concentricRadiiIn(child,minimum);
+    concentric.style.borderRadius = radii.map(v => v+"px").join(" ");
+    test.continuous = continuous;
+  }
+  const finish = () => test.shift === null ? {brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
+  const layers = [shapeLayer(ellipse,finish), shapeLayer(uneven,() => ({...finish(),continuous:test.continuous})),
+    shapeLayer(concentric,() => ({...finish(),continuous:true}))];
+  set(0);
+  test.surface = mountSurface({art,canvas,layers,shader:loadShader,preferStandalone:true,pixelRatio:scale,
+    webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",opaque:()=>backend==="Opaque",
+    onState(state) { test.state = state; test.frames++; },
+    paintBackdrop(el) {
+      const ctx = el.getContext("2d");
+      ctx.fillStyle = "black";
+      ctx.fillRect(0,0,el.width,el.height);
+      if (test.shift !== null) {
+        for(let x=-32;x<480;x+=32) {
+          ctx.fillStyle = "#d79341";
+          ctx.fillRect((x+test.shift)*scale,0,16*scale,el.height);
+        }
+      }
+    },
+  });
+  test.change = ([i,shift,strength]) => {
+    set(i);
+    test.shift = shift;
+    test.strength = strength;
+    test.surface.invalidate();
+    return test.frames;
+  };
+}
+
+function overlap(frame, reference, row, scale) {
+  const side = 160*scale;
+  return [0,1,2].map(column => {
+    let common=0, either=0;
+    for(let y=0;y<side;y++) for(let x=column*side;x<(column+1)*side;x++) {
+      const k = y*3*side + x;
+      const actual = frame[k] >= 128, target = reference[row*frame.length+k] >= 128;
+      common += actual && target;
+      either += actual || target;
+    }
+    return +(common/either).toFixed(5);
+  });
+}
+
+async function replay(browser,backend,scale,theme) {
+  const engine = browser.browserType().name();
+  const page = await browser.newPage({viewport:{width:480,height:160},colorScheme:theme,hasTouch:true,deviceScaleFactor:scale});
+  page.setDefaultTimeout(20000);
+  const errors = [];
+  page.on("pageerror",err => errors.push(err.message));
+  await page.route("**/*",route => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    if (!file) return route.fulfill({body:html,contentType:"text/html"});
+    if (!files.has(file)) return route.abort();
+    const contentType = file.endsWith(".mjs") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "text/plain";
+    return route.fulfill({path:join(root,file),contentType});
+  });
+  await page.goto("http://127.0.0.1/");
+  await page.evaluate(setup,{backend,samples,scale});
+  const visible = backend !== "Opaque";
+  const native = await sharp(join(source,"swiftui-"+scale+".png")).greyscale().raw().toBuffer();
+  assert.equal(native.length, samples.length*480*160*scale*scale);
+  const scores = [], frames = [];
+  async function capture(i,shift=null,strength=.5) {
+    const count = await page.evaluate(args => test.change(args), [i, shift, strength]);
+    await page.waitForFunction(n => test.state?.reason || (test.frames>n &&
+      (test.state?.backend || test.state?.mode==="Opaque")),count);
+    const state = await page.evaluate(() => test.state);
+    assert.equal(state.backend,visible ? backend : null, JSON.stringify(state));
+    const frame = await page.screenshot();
+    return sharp(frame).greyscale().raw().toBuffer();
+  }
+  for(let i=0;i<samples.length;i++) {
+    const frame = await capture(i);
+    scores.push(overlap(frame,native,i,scale));
+    frames.push(frame);
+  }
+  const label = [engine,backend.replace(" ",""),theme,scale].join("-");
+  await sharp(Buffer.concat(frames),{raw:{width:480*scale,height:160*scale*frames.length,channels:1}})
+    .png().toFile(join(output,label+".png"));
+  const minima = [0,1,2].map(col => Math.min(...scores.map(row => row[col])));
+  console.log(label,minima);
+  const bounds = visible ? [.998,.997,.998] : [.99,.99,.99];
+  for (const [i, value] of minima.entries()) assert(value >= bounds[i], label+" contour "+i+" overlap "+value);
+  assert(frames[0].equals(frames.at(-1)), "Changing shape must not retain the previous mask");
+  const responses = [];
+  if (visible) {
+    for (const strength of [0,.5,1]) {
+      const a = await capture(0,0,strength), b = await capture(0,8,strength);
+      responses.push([80,240,400].map(center => {
+        let sum=0, count=0;
+        for(let y=62*scale;y<98*scale;y++) for(let x=(center-32)*scale;x<(center+32)*scale;x++) {
+          const i=y*480*scale+x;
+          sum+=Math.abs(a[i]-b[i]); count++;
+        }
+        return +(sum/count).toFixed(3);
+      }));
+    }
+    await capture(0);
+  }
+  for (let col=0;col<3 && visible;col++) {
+    const [clear,regular,frosted] = responses.map(row => row[col]);
+    assert(clear > regular && regular > frosted && frosted > 1, label+" unresponsive layer "+col);
+  }
+  let adapter;
+  if (apple) {
+    adapter = await page.evaluate(async () => {
+      if (test.state.backend === "WebGPU") {
+        const {info} = await navigator.gpu.requestAdapter();
+        return {vendor:info.vendor, architecture:info.architecture, fallback:info.isFallbackAdapter};
+      }
+      const gl = document.querySelectorAll("canvas")[1].getContext("webgl2");
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+    });
+    if (backend === "WebGPU") {
+      assert.equal(adapter.vendor, "apple");
+      assert.equal(adapter.fallback,false);
+      assert.match(adapter.architecture,/^metal-/);
+    } else assert.match(adapter,/ANGLE Metal Renderer: Apple M/);
+  }
+  const names = ["Ellipse","Uneven corners","Concentric"];
+  const tab = await tabKey(page);
+  for (const name of names) {
+    await page.keyboard.press(tab);
+    const button = page.getByRole("button",{name,exact:true});
+    assert(await button.evaluate(el => el === document.activeElement && el.matches(":focus-visible")));
+    await page.keyboard.press("Space");
+  }
+  for (const name of names) await page.getByRole("button",{name,exact:true}).tap();
+  for(const [x,y] of [[19,51],[23,80],[179,51],[301,51],[179,109],[301,109],[330,10],[400,80]]) {
+    await page.mouse.click(x,y);
+  }
+  const hits = await page.evaluate(() => {test.surface.destroy();return test.hits;});
+  assert.deepEqual(hits,[...names,...names,"-",names[0],"-",names[1],names[1],"-","-",names[2]]);
+  assert.deepEqual(errors,[]);
+  await page.close();
+  return {engine,version:browser.version(),backend,adapter,theme,scale,minima,scores,responses,hits};
+}
+
+const runs = [];
+const args = ["--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader","--enable-unsafe-swiftshader"];
+for(const engine of apple ? [chromium] : [chromium,firefox,webkit]) {
+  const browser = await engine.launch(apple ? {args:["--enable-gpu"]} : engine===chromium ? {args} : {});
+  try {
+    for(const backend of apple ? ["WebGPU","WebGL 2"] : engine===chromium ? ["WebGPU","WebGL 2","Opaque"] : ["Opaque"]) {
+      for(const [scale,theme] of [[1,"light"],[2,"dark"]]) {
+        runs.push(await replay(browser,backend,scale,theme));
+      }
+    }
+  } finally {await browser.close();}
+}
+const host = process.platform==="darwin" ? execFileSync("sw_vers",[],{encoding:"utf8"}).trim() : process.platform;
+await writeFile(join(output,"results.json"),JSON.stringify({host,os,version:basename(root),runs},null,2)+"\n");
