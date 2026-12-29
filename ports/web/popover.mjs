@@ -444,6 +444,9 @@ export function mountHelpLink({opener, dialog, label, done, invalidate, ...place
     el.setAttribute("aria-label", label);
   }
   const face = opener.ownerDocument.createElement("span");
+  // The opener supplies the accessible name. Exposing the glyph makes
+  // WebKit report the ink bounds instead of the full circular target.
+  face.setAttribute("aria-hidden", "true");
   face.textContent = "?";
   opener.replaceChildren(face);
   const button = mountGlassButton(opener,{invalidate,navigation:true});
