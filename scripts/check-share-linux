@@ -49,5 +49,5 @@ for test in normal denied;do
     if [ "$test" = denied ]; then args=(--config-file="$work/denied.conf");fi
     xvfb-run -a -s "-screen 0 1024x768x24 -nolisten tcp" dbus-run-session "${args[@]}" -- \
         "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/share_portal.py" \
-        "$bin" "$out/$test" "$test"
+        "$bin" "$out/$test" "$test" 2>&1 | tee "$out/$test/session.log"
 done

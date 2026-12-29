@@ -28,6 +28,6 @@ scripts/check-share-linux target/linux/debug/examples/postcard target/portal-run
 python3 scripts/verify-share-linux.py --captures target/portal-run
 ```
 
-The harness creates a temporary home, two private session buses and two [local draft receivers](../../../ports/linux/share_receiver.py). It registers handlers only inside that home and passes a recipient-free mailto URL. It sends no mail and requires no account. The denial comes from session bus policy. Individual providers may impose further restrictions.
+The harness creates a temporary home, two private session buses and two [local draft receivers](../../../ports/linux/share_receiver.py). It registers handlers only inside that home and passes a recipient-free mailto URL. It sends no mail and requires no account. The [two bus refusals](bus.json) identify the destination, interface and method. This distinguishes policy denial from a missing portal, which also reports Unavailable. Keep the raw session logs local because they include process identifiers and filesystem paths. Individual providers may impose further restrictions.
 
 This verifies the X11 path. Native Wayland parent export, other portal backends, real mail accounts, spoken output and GPU frame timing remain outside this run. A completed handoff says nothing about eventual delivery.

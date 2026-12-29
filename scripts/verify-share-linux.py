@@ -57,6 +57,33 @@ def check(rows, *, denied=False, parent=True):
             raise ValueError(f"Review {i + 1}: expected {expected}, received {row}")
 
 
+def refusals(log):
+    # A missing portal also yields Unavailable. Require evidence that the
+    # desktop actually rejected the calls, without recording host PIDs or paths.
+    fields = ("type", "interface", "member", "destination")
+    result = []
+    for line in log.splitlines():
+        if not line.startswith("dbus-daemon[") or "Rejected send message" not in line:
+            continue
+        values = dict(re.findall(r'(\w+)="([^"]*)"', line))
+        if values.get("interface") == "org.freedesktop.portal.OpenURI":
+            result.append({key: values[key] for key in fields})
+    return result
+
+
+def check_bus(events):
+    expected = {
+        "type": "method_call",
+        "interface": "org.freedesktop.portal.OpenURI",
+        "member": "OpenURI",
+        "destination": "org.freedesktop.portal.Desktop",
+    }
+    if events != {"normal": [], "denied": [expected, expected]}:
+        raise ValueError(
+            "Expected two OpenURI policy refusals only on the restricted bus"
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -82,12 +109,14 @@ def main():
         and re.fullmatch("[0-9a-f]{64}", host["binary"])
     ):
         raise ValueError("Missing portal, software driver or binary provenance")
+    events = {}
     for mode in ("normal", "denied"):
         rows = read(live / mode / "result.json" if live else RECORD / f"{mode}.json")
         check(rows, denied=mode == "denied")
         if live:
             if read(live / mode / "host.json") != host:
                 raise ValueError("Both runs must use the same binary and environment")
+            events[mode] = refusals((live / mode / "session.log").read_text())
             log = (live / mode / "app.log").read_text().splitlines()
             if [line for line in log if line.startswith("postcard ")] != [
                 row["outcome"] for row in rows
@@ -98,6 +127,7 @@ def main():
                 in (live / mode / "gtk.log").read_text()
             ):
                 raise ValueError("Chooser lost its parent")
+    check_bus(events if live else read(RECORD / "bus.json"))
     print(
         "Linux ShareLink passed 4 chooser parents, 2 drafts, 2 cancellations, 2 denials and 6 focus returns"
     )

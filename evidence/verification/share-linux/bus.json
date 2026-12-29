@@ -1,0 +1,17 @@
+{
+  "normal": [],
+  "denied": [
+    {
+      "type": "method_call",
+      "interface": "org.freedesktop.portal.OpenURI",
+      "member": "OpenURI",
+      "destination": "org.freedesktop.portal.Desktop"
+    },
+    {
+      "type": "method_call",
+      "interface": "org.freedesktop.portal.OpenURI",
+      "member": "OpenURI",
+      "destination": "org.freedesktop.portal.Desktop"
+    }
+  ]
+}
