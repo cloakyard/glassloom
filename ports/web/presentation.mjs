@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,preventReturnRepeat} from "./contact.mjs";
+import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,watchGesture} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -62,6 +62,92 @@ export function presentationMotion(dialog,signal,spring) {
   return {enter,stop,slide,catchSlide,enabled};
 }
 
+// Let a native scroll finish before offering the *next* outward swipe
+// to the sheet. Don't replace the browser's pan, zoom or momentum.
+function bindSheetScroll(scroller,dialog,grip,signal,{pickup,move,release,restore}) {
+  const doc = dialog.ownerDocument, win = doc.defaultView;
+  let active;
+  function cancel() {
+    if (!active) return;
+    const {events,claimed} = active;
+    active = null;
+    events.abort();
+    if (claimed) restore();
+  }
+  signal.addEventListener("abort",cancel,{once:true});
+  scroller.addEventListener("touchstart",event=>{
+    if (active) return cancel();
+    const node = event.target;
+    if (!dialog.open || event.defaultPrevented || event.touches.length!==1 ||
+        node.closest("dialog")!==dialog || disabledRegion(node) || disabledRegion(grip) ||
+        node.closest("a,button,input,textarea,select,[contenteditable],[role=button],[role=slider],[data-no-pull]")) return;
+    const top = scroller.scrollTop<=0;
+    const bottom = atBottom(scroller);
+    if ((!top && !bottom) || innerScroll(node,scroller)) return;
+    const point = event.touches[0];
+    const events = new AbortController();
+    const options = {signal:events.signal,capture:true};
+    const checkTarget = watchGesture(node,events.signal,cancel);
+    // The handle may be replaced while the scrollable body stays mounted.
+    const checkGrip = watchGesture(grip,events.signal,cancel);
+    active = {point,events,top,bottom,check() { checkTarget(); checkGrip(); }};
+    win.addEventListener("touchstart",cancel,options);
+    win.addEventListener("pointerdown",cancel,options);
+    doc.addEventListener("keydown",e=>{
+      if (e.key==="Escape" && !e.isComposing && active.claimed) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      cancel();
+    },options);
+    // Only a pull starting on an edge needs a non-passive listener.
+    scroller.addEventListener("touchmove",track,{signal:events.signal,passive:false});
+    scroller.addEventListener("touchcancel",cancel,options);
+    scroller.addEventListener("touchend",event=>{
+      const drag = active;
+      drag.check();
+      if (active!==drag || !drag.claimed || event.defaultPrevented || event.touches.length ||
+          disabledRegion(grip) || event.changedTouches[0]?.identifier!==point.identifier) return cancel();
+      active = null;
+      events.abort();
+      if (event.cancelable) event.preventDefault();
+      move(event.changedTouches[0].clientY-point.clientY);
+      release();
+    },{signal:events.signal,passive:false});
+  },{signal,passive:true});
+  function track(event) {
+    if (!active) return;
+    active.check();
+    if (!active) return;
+    const {point,top,bottom} = active;
+    const next = event.touches[0];
+    if (!event.cancelable || event.defaultPrevented || event.touches.length!==1 ||
+        next.identifier!==point.identifier) return cancel();
+    const dy = next.clientY-point.clientY;
+    if (!active.claimed) {
+      const dx = Math.abs(next.clientX-point.clientX);
+      if (Math.max(dx,Math.abs(dy))<6) return;
+      if (dx>=Math.abs(dy) || disabledRegion(grip) ||
+          (dy>0 ? !top || scroller.scrollTop>0 : !bottom || !atBottom(scroller))) return cancel();
+      active.claimed = true;
+      pickup();
+    }
+    event.preventDefault();
+    move(dy);
+  }
+  return cancel;
+}
+
+const atBottom = el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+
+function innerScroll(node,scroller) {
+  for (let el=node;el && el!==scroller;el=el.parentElement) {
+    if (el.clientHeight && el.scrollHeight>el.clientHeight &&
+        ["auto","scroll"].includes(getComputedStyle(el).overflowY)) return true;
+  }
+  return false;
+}
+
 /**
  * Native modal dialogs handle background inertness and nesting. A grip
  * changes the visible height without moving focus out of the sheet.
@@ -70,7 +156,8 @@ export function presentationMotion(dialog,signal,spring) {
  * @param {HTMLElement} options.initial
  * @param {HTMLElement} options.closeButton
  * @param {HTMLElement} [options.grip]
- * @param {HTMLElement} [options.scroller]
+ * @param {HTMLElement} [options.scroller] Native scroll body. A fresh outward
+ *   swipe at either edge adjusts the detent. Exclude content with data-no-pull.
  * @param {number[]} [options.detents] Visible heights in CSS pixels.
  * @param {{duration?: number, bounce?: number}} [options.spring]
  * @param {number} [options.margin=8]
@@ -121,11 +208,16 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     return [...new Set(heights.map(height => Math.min(height,limit)))];
   };
   function resize(pixels) {
+    // Fractional movement still changes the painted edge. Publish a new
+    // accessible value only when the announced whole pixel changes.
+    const value = Math.round(pixels);
+    if (!preview || value!==Math.round(preview)) {
+      grip.setAttribute("aria-valuenow",String(value));
+      grip.setAttribute("aria-valuetext",value + " pixels");
+    }
     preview = pixels;
     if (compact) dialog.style.setProperty("--gl-sheet-expansion",String(expansion(pixels)));
     dialog.style.height = pixels + "px";
-    grip.setAttribute("aria-valuenow",String(Math.round(pixels)));
-    grip.setAttribute("aria-valuetext",Math.round(pixels) + " pixels");
   }
   function select(index,settle = false,sizes = stops()) {
     // A shorter viewport can merge several stops. Keep the requested
@@ -165,9 +257,41 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     const room = Math.max(0,pullLimit-held);
     return side*(held+extra*room/(room+extra));
   }
-  const cancel = grip && bindContact(grip, {
+  function pickup() {
+    // Catch the visible edge if a second press interrupts the return.
+    const offset = sheet ? motion.catchSlide() : 0;
+    translate(offset);
+    const sizes = stops();
+    dragHeight = edge(preview)-offset;
+    dragExpanded = expand;
+    // Both viewport resize listeners cancel the gesture.
+    dragMin = edge(sizes[0]);
+    dragMax = edge(sizes.at(-1));
+    caught = clamp(dragHeight)-dragHeight;
+  }
+  function move(dy) {
+    const raw = dragHeight-dy;
+    const distance = clamp(raw);
+    const height = heightAt(distance);
+    if (height!==preview) resize(height);
+    // A 42.5 pt downward pull displaced the iPad sheet about 31 pt.
+    // Keep overscroll out of the detent list and the scrollable area.
+    translate(resist(distance-raw));
+  }
+  function release() {
+    const sizes = stops();
+    // Resize can arrive after pointerup. A preview measured against
+    // the old stops cannot choose a detent in the new viewport.
+    if (expand!==dragExpanded || edge(sizes[0])!==dragMin || edge(sizes.at(-1))!==dragMax)
+      return select(selected,false,sizes);
+    const nearest = sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0);
+    select(nearest===Math.min(selected,sizes.length-1) ? selected : nearest,true,sizes);
+  }
+  function restore() { select(selected); }
+  const cancelGrip = grip && bindContact(grip, {
     signal,
     begin(event,lifetime) {
+      cancelScroll?.();
       // On iOS, a short pull can replay a click against the moving sheet
       // after pointerup. Keep that contact on the grip through touchend.
       claimTouch(event,lifetime,signal);
@@ -177,38 +301,18 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
       // touch. Keep focus for Escape and the next keyboard adjustment.
       if (sheet) grip.dataset.glGrip = "pointer";
       grip.focus({preventScroll:true,focusVisible:false});
-      // Catch the visible edge if a second press interrupts the return.
-      const offset = sheet ? motion.catchSlide() : 0;
-      translate(offset);
-      const sizes = stops();
-      dragHeight = edge(preview)-offset;
-      dragExpanded = expand;
-      // Both viewport resize listeners cancel the gesture.
-      dragMin = edge(sizes[0]);
-      dragMax = edge(sizes.at(-1));
-      caught = clamp(dragHeight)-dragHeight;
+      pickup();
     },
-    move({dy,axis}) {
-      if (axis !== "y") return;
-      const raw = dragHeight-dy;
-      const distance = clamp(raw);
-      const height = heightAt(distance);
-      if (height!==preview) resize(height);
-      // A 42.5 pt downward pull displaced the iPad sheet about 31 pt.
-      // Keep overscroll out of the detent list and the scrollable area.
-      translate(resist(distance-raw));
-    },
-    end() {
-      const sizes = stops();
-      // Resize can arrive after pointerup. A preview measured against
-      // the old stops cannot choose a detent in the new viewport.
-      if (expand!==dragExpanded || edge(sizes[0])!==dragMin || edge(sizes.at(-1))!==dragMax)
-        return select(selected,false,sizes);
-      const nearest = sizes.reduce((best,h,i) => Math.abs(preview-h) < Math.abs(preview-sizes[best]) ? i : best,0);
-      select(nearest===Math.min(selected,sizes.length-1) ? selected : nearest,true,sizes);
-    },
-    cancel:() => select(selected),
+    move({dy,axis}) { if (axis==="y") move(dy); },
+    end:release,
+    cancel:restore,
   });
+  const cancelScroll = (sheet && scroller) ? bindSheetScroll(scroller,dialog,grip,signal,
+    {pickup,move,release,restore}) : null;
+  function cancel() {
+    cancelGrip?.();
+    cancelScroll?.();
+  }
   function open(source = dialog.getRootNode().activeElement ?? dialog.ownerDocument.activeElement) {
     if (signal.aborted || dialog.open) return;
     // A native form can close the dialog and reopen it before the queued
@@ -230,7 +334,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     presented = undefined;
     resetBackdrop?.();
     motion.stop();
-    cancel?.();
+    cancel();
     translate(0);
     const source = opener;
     opener = null;
@@ -271,25 +375,30 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     // WebKit can deliver both resize events before updating the query.
     if (compact) compact.addEventListener("change",adjust,{signal});
     dialog.addEventListener("wheel",event => {
-      if (event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (!dialog.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+          Math.abs(event.deltaY) <= Math.abs(event.deltaX) || event.target.closest("dialog")!==dialog ||
+          event.target.closest("textarea,select,[contenteditable]") || disabledRegion(grip)) return;
       const down = event.deltaY > 0;
-      if (scroller?.contains(event.target) && (down ?
-        scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1 : scroller.scrollTop > 0)) return;
+      if (scroller?.contains(event.target) &&
+          ((down ? !atBottom(scroller) : scroller.scrollTop>0) || innerScroll(event.target,scroller))) return;
       event.preventDefault();
       cancel();
       step(down ? 1 : -1);
     },{signal,passive:false});
   }
   dialog.addEventListener("keydown",event => {
+    if (!dialog.open || event.target.closest("dialog")!==dialog) return;
     if (event.target.localName === "button") preventReturnRepeat(event);
     if (sheet && event.target === grip) grip.dataset.glGrip = "keyboard";
     if (!dialogNavigation(event)) return;
     if (grip && event.target === grip && ["ArrowUp","ArrowDown","Home","End"].includes(event.key)) {
+      if (disabledRegion(grip)) return;
       // Step from the last committed detent, even during a live resize.
       cancel();
       if (event.key === "Home" || event.key === "End") select(event.key === "Home" ? 0 : heights.length-1);
       else step(event.key === "ArrowUp" ? 1 : -1);
     } else if (scroller && ["PageUp","PageDown"].includes(event.key)) {
+      if (event.target.closest("textarea,select,[contenteditable]")) return;
       scroller.scrollTop += (event.key === "PageUp" ? -1 : 1)*scroller.clientHeight;
     } else if (event.key === "Tab") {
       (dialogTabTarget(dialog,event.shiftKey) ?? initial).focus();
@@ -300,7 +409,9 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   },{signal});
   dialog.addEventListener("cancel",event => { event.preventDefault(); dismiss(); },{signal});
   const resetBackdrop = dismissOutside ? bindBackdropTap(dialog,signal,dismiss) : undefined;
-  closeButton.addEventListener("click",dismiss,{signal});
+  closeButton.addEventListener("click",event=>{
+    if (!event.defaultPrevented && !disabledRegion(closeButton) && !closeButton.matches(":disabled")) dismiss();
+  },{signal});
   return {open, dismiss, get height() { return heights[selected]; }, destroy() {
     events.abort();
     dismiss();
