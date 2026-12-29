@@ -8,6 +8,8 @@ on:
       - '.github/actions/rust-toolchain/**'
       - 'ports/windows/requirements.txt'
       - '.github/workflows/table.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'reference/interaction/TableReference.swift'
       - 'reference/interaction/ControlRecording.swift'
       - 'reference/interaction/table.steps'

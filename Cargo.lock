@@ -1997,6 +1997,8 @@ dependencies = [
  "glassloom",
  "gpui",
  "raw-window-handle",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 
