@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from PIL import Image
+
 study = runpy.run_path(str(Path(__file__).with_name("verify-sidebar.py")))
 ROOT = study["REFERENCE"]
 
@@ -12,6 +14,17 @@ ROOT = study["REFERENCE"]
 class SidebarTest(unittest.TestCase):
     def frame(self, name):
         return study["read"](ROOT/"light/swiftui"/(name+".png"), 2)
+
+    def test_corner_transparency_cannot_create_an_orphan_marker(self):
+        frame = Image.new("RGBA", (520, 384))
+        frame.putpixel((1, 374), (255, 0, 0, 1))
+        frame.putpixel((2, 374), (255, 0, 0, 255))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "edge.png"
+            frame.save(path)
+            rgb = study["read"](path, 1, metal=True)
+            self.assertEqual(rgb[342, 1].tolist(), [1, 0, 0])
+            self.assertEqual(rgb[342, 2].tolist(), [255, 0, 0])
 
     def test_hidden_selection_must_not_highlight_replacement(self):
         image = self.frame("hidden")

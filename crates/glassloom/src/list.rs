@@ -374,12 +374,12 @@ impl SidebarColors {
                 crate::collection::opaque_selection(dark, active),
             )
         } else if cfg!(target_os = "macos") {
-            // SwiftUI's standard sidebar has a warmer neutral than the
-            // opaque material. Keep the system accent independent of it.
+            // Center the opaque approximation between our cool and warm
+            // SwiftUI sidebar samples. Keep active system accents unchanged.
             if dark {
-                (0x4b4a4a, if active { 0x007aff } else { 0x656464 })
+                (0x484848, if active { 0x007aff } else { 0x626262 })
             } else {
-                (0xe6e5e4, if active { 0x0070f5 } else { 0xd0cfce })
+                (0xe3e2e2, if active { 0x0070f5 } else { 0xcdcdcd })
             }
         } else if dark {
             (0x454546, if active { 0x007aff } else { 0x5f5f60 })
@@ -830,6 +830,30 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn sidebar_neutrals_cover_the_two_standard_mac_appearances() {
+        let within_three = |actual: u32, expected: u32| {
+            for shift in [16, 8, 0] {
+                assert!(((actual >> shift) & 255).abs_diff((expected >> shift) & 255) <= 3);
+            }
+        };
+        for (dark, background, inactive, active) in [
+            (false, 0xe0e0e1, 0xcbcbcc, 0x0070f5),
+            (false, 0xe6e5e4, 0xd0cfce, 0x0070f5),
+            (true, 0x454546, 0x5f5f60, 0x007aff),
+            (true, 0x4b4a4a, 0x656464, 0x007aff),
+        ] {
+            let idle = SidebarColors::new(dark, false, false, None);
+            within_three(idle.background, background);
+            within_three(idle.selection, inactive);
+            assert_eq!(
+                SidebarColors::new(dark, true, false, None).selection,
+                active
+            );
         }
     }
 

@@ -23,3 +23,36 @@ The two runs improved 414 of 432 paired rebuild batches. A small disclosure has 
 The [fixture](compare.rs) compares the state, row types, projection and navigation code from `6b78c47cf` and `eadea536f`. It uses borrowed labels and four floating-point components for the color. Before each capture it checks 16 tree and section layouts × 256 expansion masks × ten selections × five keys. Both versions agreed on all 204,800 requests, including 88,320 handled keys. Checks cover moved descendants, missing selections, header positions, rendered metadata, selected display slots, preserved expansion state and, where present, AppKit indices and stable IDs.
 
 The timing workload has four sections and three headings. Each expanded branch has seven children. The dispatch measurement sends the same synthetic input to a prepared model. Rebuild includes cloning and comparing host state, making source rows, flattening, dispatching and dropping the temporary data. The driver alternates order for two warmups and twelve measured pairs per case. Machine load varied during these runs. The benchmark excludes GPUI layout, native accessibility calls, GPU work and physical presentation.
+
+## Mac sidebar colors and actions
+
+A fresh 2× capture on the same Mac exposed a shift in SwiftUI’s neutral fills. The [earlier warm sample](../../verification/outline-menu/README.md#sidebar-appearance) matched the previous renderer. The new neutral sample differed from that renderer by up to six sRGB levels. Repeating the first two SwiftUI steps with a separate [black, white, blue or red test window](appearance/backdrop) behind the fixture gave the same three samples in each appearance. We have not identified the cause of the change.
+
+The revised standard Mac palette fits both sets of measurements within three levels per channel. The active system accent, custom accents, reduced transparency and other platforms keep their existing paths. This is still a fixed approximation. Against the [oldest Light background](../../interaction/sidebar/appearance-repeat/results.json) of (223, 223, 224), the red channel differs by four.
+
+| Fill | Previous Glassloom | Current SwiftUI | Revised Glassloom |
+| --- | --- | --- | --- |
+| Light background | [230, 229, 228](appearance/before/light/initial.png) | [224, 224, 225](appearance/sidebar/light/swiftui/initial.png) | [227, 226, 226](appearance/sidebar/light/gpui/initial.png) |
+| Light inactive | 208, 207, 206 | 203, 203, 204 | 205, 205, 205 |
+| Dark background | [75, 74, 74](appearance/before/dark/initial.png) | [69, 69, 70](appearance/sidebar/dark/swiftui/initial.png) | [72, 72, 72](appearance/sidebar/dark/gpui/initial.png) |
+| Dark inactive | 101, 100, 100 | 95, 95, 96 | 98, 98, 98 |
+
+All [40 paired states](appearance/sidebar/results.json) passed, including four hidden selections per appearance. The largest header center and badge edge errors were 0.25 pt and 0.5 pt. Both active selection colors matched exactly. The fixture dispatched local pointer and arrow events and edited the model. Standard motion, transparency and contrast were enabled. The [short sidebar](appearance/navigation/sidebar) also passed 38 steps with 26 AppKit actions and 308 row observations, including 116 offscreen. No physical keys or screen reader speech were measured.
+
+The [sidebar grader](../../../scripts/verify-sidebar.py) previously treated a single (255, 0, 0, 1) corner pixel at device coordinate (1, 748) as an orphaned red marker. That pixel covers only 1/255 of its background. Metal captures now composite onto black before detecting markers. The [test](../../../scripts/test_sidebar.py) also checks an adjacent opaque red pixel remains detectable.
+
+## Reproduce
+
+Run from the repository root. The first command grades both archived timing pairs. The second requires Pillow and NumPy and verifies the saved sidebar and AppKit captures. New timing runs use the local checkout and need the baseline available in Git history.
+
+```sh
+python3 evidence/performance/sidebar-keys/run.py
+python3 evidence/performance/sidebar-keys/check.py
+out=$(mktemp -d)
+python3 evidence/performance/sidebar-keys/run.py --capture "$out/timing.csv"
+python3 evidence/performance/sidebar-keys/run.py --plain --capture "$out/plain.csv"
+cargo test --locked -p glassloom --lib -- list::tests outline_access::tests
+PYTHONPATH=scripts python3 -m unittest test_sidebar test_outlines test_collections
+```
+
+For a fresh active-window comparison run `scripts/compare-sidebar` on a 2× Mac. For the short window pass `--navigate-sidebar <empty-directory> light` or `dark` to the same probe. The [SwiftUI reference](../../../reference/interaction/SidebarReference.swift) used the first two [steps](../../../reference/interaction/sidebar.steps) for the extra backdrop checks. Place a borderless window 120 pt beyond each edge before ordering the reference window in front. Use black, white, sRGB (0.1, 0.22, 0.32) and sRGB (0.95, 0.16, 0.09) in turn.

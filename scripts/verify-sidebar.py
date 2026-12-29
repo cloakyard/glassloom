@@ -36,6 +36,11 @@ def read(path, scale, metal=False, height=352):
         if "icc_profile" in im.info:
             profile = ImageCms.getOpenProfile(io.BytesIO(im.info["icc_profile"]))
             rgb = ImageCms.profileToProfile(rgb, profile, ImageCms.createProfile("sRGB"))
+        if metal and "A" in im.getbands():
+            # Unpremultiplying a translucent window corner can turn a
+            # neutral 1/255-coverage pixel into (255, 0, 0). Measure its
+            # contribution over black before looking for opaque markers.
+            rgb = Image.composite(rgb, Image.new("RGB", im.size), im.getchannel("A"))
         y = 32*scale if metal else 0
         return np.asarray(rgb.crop((0, y, 248*scale, y+height*scale)), dtype=np.int16)
 
