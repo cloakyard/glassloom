@@ -50,14 +50,23 @@ fn main() {
             cx.activate(true);
             return;
         }
+        let study = std::env::args().any(|arg| arg == "--inspector-study");
         let opened = cx.open_window(
             WindowOptions {
+                titlebar: if study {
+                    None
+                } else {
+                    WindowOptions::default().titlebar
+                },
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 window_min_size: Some(size(px(280.), px(340.))),
                 ..Default::default()
             },
-            |w, cx| {
+            move |w, cx| {
                 w.set_window_title("Color samples");
+                if study {
+                    return cx.new(|cx| scene::Samples::study(w, cx));
+                }
                 let (store, initial) = pane_file::Store::<Width>::open(cx);
                 cx.new(|cx| {
                     scene::Samples::new(w, cx, initial.map(|value| px(value.width)), move |size| {

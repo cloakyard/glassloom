@@ -20,7 +20,12 @@ def nodes(app, sidebar=False):
         role = node.get_role_name()
         if role in ("frame", "application", "filler", "panel", "section", "scroll pane"):
             continue
-        box = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
+        # A live status such as a committed divider value has no layout box.
+        component = node.get_component_iface()
+        if not component:
+            peers.append(dict(role=role, name=node.get_name(), bounds=None))
+            continue
+        box = component.get_extents(Atspi.CoordType.WINDOW)
         states = node.get_state_set()
         name = node.get_name()
         peer = dict(role=role, name=name, bounds=[box.x, box.y, box.width, box.height],
@@ -31,7 +36,7 @@ def nodes(app, sidebar=False):
             peer["description"] = node.get_description()
             peer["expanded"] = (states.contains(Atspi.StateType.EXPANDED)
                                 if states.contains(Atspi.StateType.EXPANDABLE) else None)
-        if role == "slider" and (value := node.get_value_iface()):
+        if role in ("slider", "split pane", "separator") and (value := node.get_value_iface()):
             peer["value"] = value.get_current_value()
         elif node.get_text_iface():
             peer['value'] = Atspi.Text.get_text(node.get_text_iface(), 0, -1)
@@ -58,7 +63,11 @@ def send(wid, app, args, label):
         box = node.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
         prefix = ["hold"] if args[0] == "hold-item" else []
         args = prefix + [box.x + box.width // 2, box.y + box.height // 2]
-    if args[0] == "wheel":
+    if args[0] == "move":
+        panel.command("xdotool", "mousemove", "--window", wid, *args[1:])
+    elif args[0] == "wait":
+        time.sleep(int(args[1]) / 1000)
+    elif args[0] == "wheel":
         panel.command("xdotool", "mousemove", "--window", wid, 150, 80, "click", "--repeat", 9, "--delay", 22, 5)
     elif args[0] == "release":
         panel.command("xdotool", "mouseup", 1)
@@ -97,7 +106,15 @@ def study(binary, output, case):
         title = "Tint studio"
         args = ["--palette-study"]
     sidebar = case.get("sidebar")
-    trace = case.get("commands") or case.get("palette") or sidebar or case.get("drawing")
+    trace = any(case.get(key) for key in ("commands", "palette", "sidebar", "drawing", "daybreak", "inspector"))
+    if case.get("daybreak"):
+        title = "Daybreak"
+        args = ["--daybreak-study"]
+        if case["mode"] == "elastic":
+            args.append("--elastic")
+    if case.get("inspector"):
+        title = "Color samples"
+        args = ["--inspector-study"]
     if sidebar:
         title = "Glass sidebar"
         args = ["--sidebar-study", f"--height={case['height']}"]
@@ -141,7 +158,7 @@ def study(binary, output, case):
                 peers = read_snapshot(lambda: nodes(app, sidebar))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
-                before = (folder / "initial.png").read_bytes() if name == "below" and not case.get("palette") else None
+                before = (folder / "initial.png").read_bytes() if name == "below" and not trace else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
                 if case.get("contours"):

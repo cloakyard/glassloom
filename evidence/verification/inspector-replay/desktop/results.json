@@ -1,0 +1,30 @@
+{
+  "mac/light": {
+    "states": 41,
+    "swatches": 35,
+    "maxEdgeErrorPt": 0.0,
+    "saves": 7,
+    "finalPreferencePt": 164.0
+  },
+  "mac/dark": {
+    "states": 41,
+    "swatches": 35,
+    "maxEdgeErrorPt": 0.0,
+    "saves": 7,
+    "finalPreferencePt": 164.0
+  },
+  "windows": {
+    "states": 41,
+    "swatches": 35,
+    "maxEdgeErrorPt": 0.5,
+    "saves": 7,
+    "finalPreferencePt": 164.0
+  },
+  "ubuntu": {
+    "states": 41,
+    "swatches": 35,
+    "maxEdgeErrorPt": 0.5,
+    "saves": 7,
+    "finalPreferencePt": 164.0
+  }
+}

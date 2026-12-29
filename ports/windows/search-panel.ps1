@@ -53,7 +53,8 @@ function Read-Peers {
     foreach ($node in Get-Peers) {
         $item = $node.Current
         $role = $item.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-        if (!($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
+        $range = ($case.inspector -or $case.daybreak) -and $role -in @('Slider','Separator','CheckBox','ProgressBar','Image')
+        if (!$range -and !($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
         $box=$item.BoundingRectangle
         if ($box.IsEmpty) {continue}
         $record=[ordered]@{role=$role;name=$item.Name;focused=$item.HasKeyboardFocus;enabled=$item.IsEnabled;
@@ -77,7 +78,9 @@ function Read-Peers {
                 $record.expanded=$pattern.Current.ExpandCollapseState -eq 'Expanded'
             }
         }
-        if ($role -eq 'Slider') {
+        if ($range -and $node.TryGetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern,[ref]$pattern)) {
+            $record.value=$pattern.Current.Value
+        } elseif ($role -eq 'Slider') {
             $record.value=$node.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value
         }
         if ($role -eq 'Edit') {
@@ -110,6 +113,11 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         if (!$SidebarDescriptions) {throw 'Specify -SidebarDescriptions for native UIA reads'}
         $launch.ArgumentList = "--sidebar-study --height=$($case.height)"
     }
+    if ($case.daybreak) {
+        $launch.ArgumentList = '--daybreak-study'
+        if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
+    }
+    if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
     if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
     if ($case.contours) {$launch.ArgumentList = '--study --guest'}
     if ($case.commands) {$launch.ArgumentList = '--command-study'}
@@ -120,7 +128,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--recovery "' + $labels + '" ' + $case.width
         if ($case.height -eq 142) {$launch.ArgumentList += ' --large'}
     }
-    $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing
+    $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing -or $case.daybreak -or $case.inspector
     $app=Start-Process @launch
     $held = $false
     try {
@@ -194,6 +202,10 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             } elseif ($action -eq 'wheel') {
                 Move-Pointer 150 80
                 [StudyWindow]::mouse_event(2048,0,0,4294966096,[UIntPtr]::Zero)
+            } elseif ($action -eq 'move') {
+                Move-Pointer $one $two
+            } elseif ($action -eq 'wait') {
+                Start-Sleep -Milliseconds ([int]$one)
             } elseif ($action -eq 'hold') {
                 Move-Pointer $one $two
                 Press-Button 2

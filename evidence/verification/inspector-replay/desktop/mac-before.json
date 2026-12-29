@@ -1,0 +1,109 @@
+{
+  "step": "boundary",
+  "device": "Apple M2 Max",
+  "scale": 2.0,
+  "appearance": "Light",
+  "contrast": false,
+  "reduced": false,
+  "state": {
+    "width": 325.0,
+    "preferred": 240.0,
+    "presented": true,
+    "saved": 3,
+    "rtl": false,
+    "sample": 1
+  },
+  "ax": [
+    {
+      "enabled": false,
+      "focused": false,
+      "frame": [
+        157,
+        0,
+        7,
+        400
+      ],
+      "label": "Resize inspector",
+      "role": "AXSplitter",
+      "value": 164
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        175,
+        139.5,
+        136,
+        26
+      ],
+      "label": "Glass strength",
+      "role": "AXSlider",
+      "value": 0.5
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        257,
+        177.5,
+        54,
+        24
+      ],
+      "label": "Opaque",
+      "role": "AXCheckBox",
+      "value": 0
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        199,
+        213.5,
+        88,
+        28
+      ],
+      "label": "Soft edge",
+      "role": "AXButton",
+      "value": null
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        213,
+        253.5,
+        60,
+        28
+      ],
+      "label": "Done",
+      "role": "AXButton",
+      "value": null
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        45,
+        14,
+        70,
+        28
+      ],
+      "label": "Details",
+      "role": "AXButton",
+      "value": null
+    },
+    {
+      "enabled": true,
+      "focused": false,
+      "frame": [
+        54.5,
+        364,
+        51,
+        28
+      ],
+      "label": "Top",
+      "role": "AXButton",
+      "value": null
+    }
+  ]
+}

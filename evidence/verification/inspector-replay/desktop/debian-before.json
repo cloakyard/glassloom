@@ -1,0 +1,106 @@
+{
+  "step": "boundary",
+  "status": {
+    "width": 325.0,
+    "preferred": 240.0006103515625,
+    "presented": true,
+    "saved": 3,
+    "rtl": false,
+    "sample": 1
+  },
+  "peers": [
+    {
+      "role": "slider",
+      "name": "Glass strength",
+      "bounds": [
+        175,
+        140,
+        136,
+        26
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true,
+      "value": 0.5
+    },
+    {
+      "role": "toggle button",
+      "name": "Opaque",
+      "bounds": [
+        257,
+        178,
+        54,
+        24
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true
+    },
+    {
+      "role": "button",
+      "name": "Soft edge",
+      "bounds": [
+        197,
+        214,
+        91,
+        28
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true
+    },
+    {
+      "role": "button",
+      "name": "Done",
+      "bounds": [
+        211,
+        254,
+        63,
+        28
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true
+    },
+    {
+      "role": "button",
+      "name": "Details",
+      "bounds": [
+        43,
+        14,
+        74,
+        28
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true
+    },
+    {
+      "role": "button",
+      "name": "Top",
+      "bounds": [
+        55,
+        364,
+        50,
+        28
+      ],
+      "focused": false,
+      "selected": false,
+      "enabled": true
+    },
+    {
+      "role": "separator",
+      "name": "Resize inspector",
+      "bounds": [
+        157,
+        0,
+        7,
+        400
+      ],
+      "focused": true,
+      "selected": false,
+      "enabled": true,
+      "value": 164.0
+    }
+  ]
+}

@@ -8,6 +8,8 @@ case ${1:-} in
     --palette) example=palette ;;
     --sidebar) example=sidebar ;;
     --paths) example=paths ;;
+    --daybreak) example=daybreak ;;
+    --inspector) example=scroll_bars ;;
     --forms) example=forms ;;
     --commands) example=notebook ;;
 esac
@@ -16,7 +18,7 @@ if [[ $example != search ]]; then
     shift 2
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json] unused-output-directory [executable]" >&2
+    echo "Usage: $0 [--toolbar plan.json | --forms plan.json | --commands plan.json | --palette plan.json | --sidebar plan.json | --paths plan.json | --daybreak plan.json | --inspector plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)

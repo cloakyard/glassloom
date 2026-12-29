@@ -14,6 +14,11 @@ pub const MIN_WIDTH: f32 = 164.;
 pub const MAX_WIDTH: f32 = 280.;
 const INITIAL_WIDTH: f32 = 200.;
 
+struct Study {
+    width: Pixels,
+    edits: std::rc::Rc<std::cell::Cell<usize>>,
+}
+
 pub struct Samples {
     root: FocusHandle,
     details: FocusHandle,
@@ -29,6 +34,7 @@ pub struct Samples {
     horizontal: bool,
     wide_bars: bool,
     eager: bool,
+    study: Option<Study>,
 }
 
 impl Samples {
@@ -70,7 +76,32 @@ impl Samples {
             horizontal: false,
             wide_bars: false,
             eager: false,
+            study: None,
         }
+    }
+
+    // Exercise the same bounded view on all hosts without resizing their
+    // outer windows or reading a saved layout from the user's profile.
+    pub fn study(w: &mut Window, cx: &mut Context<Self>) -> Self {
+        let edits = std::rc::Rc::new(std::cell::Cell::new(0));
+        let observed = edits.clone();
+        let mut scene = Self::new(w, cx, None, move |_| observed.set(observed.get() + 1));
+        scene.study = Some(Study {
+            width: px(720.),
+            edits,
+        });
+        scene
+    }
+
+    pub fn snapshot(&self) -> serde_json::Value {
+        serde_json::json!({
+            "width": self.study.as_ref().map(|s| f32::from(s.width)),
+            "preferred": f32::from(self.inspector.preferred_width()),
+            "presented": self.inspector.is_presented(),
+            "saved": self.study.as_ref().map(|s| s.edits.get()),
+            "rtl": self.rtl,
+            "sample": self.selected + 1,
+        })
     }
 
     fn panel(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -169,10 +200,14 @@ impl Samples {
 
 impl Render for Samples {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let width = self.study.as_ref().map(|s| s.width);
+        if width.is_some() {
+            println!("inspector state {}", self.snapshot());
+        }
         let inspector = self
             .inspector
             .clone()
-            .adaptive(w.viewport_size().width)
+            .adaptive(width.unwrap_or(w.viewport_size().width))
             .layout_direction(if self.rtl {
                 GlassLayoutDirection::RightToLeft
             } else {
@@ -300,6 +335,7 @@ impl Render for Samples {
             .bg(GlassColor::adaptive(0xffffff, 0x1e1e1e).resolve(w))
             .text_color(GlassColor::adaptive(0x202024, 0xf5f5fa).resolve(w))
             .text_size(px(14.))
+            .when_some(width, |el, width| el.w(width))
             .track_focus(&self.root)
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|s, e: &KeyDownEvent, w, cx| {
@@ -311,6 +347,17 @@ impl Render for Samples {
                         if s.inspector.restore_width(px(INITIAL_WIDTH), w) {
                             (s.save_width)(s.inspector.preferred_width());
                         }
+                    }
+                    "1" | "2" | "3" | "4" => {
+                        let Some(study) = s.study.as_mut() else {
+                            return;
+                        };
+                        study.width = px(match e.keystroke.key.as_str() {
+                            "1" => 324.,
+                            "2" => 325.,
+                            "3" => 360.,
+                            _ => 720.,
+                        });
                     }
                     "m" => s.scroll.scroll_to(16, GlassScrollAnchor::Center),
                     "e" => s.scroll.scroll_to(COUNT - 1, GlassScrollAnchor::End),
