@@ -463,6 +463,12 @@
 .gl-destinations[data-gl-tab-ink] .gl-selection[data-gl-live] .gl-selection-face { background: none; }
 .gl-destinations[data-gl-tab-ink] :where([data-gl-section]) > :is([role=tab],[role=radio]) { -webkit-text-fill-color: transparent; }
 .gl-destinations[data-gl-tab-ink] :where([data-gl-section]) > :is([role=tab],[role=radio]) :is(span,svg) { opacity: 0; transform: none; transition: none; }
+/* Keep a keyboard ring on its own layer while glass moves behind it.
+   Otherwise Chromium can change the antialiased edge when it recomposes
+   a clipped surface below the dock. Release the layer on focus loss. */
+.gl-destinations[data-gl-live][data-gl-tab-ink] :is([role=tab],[role=radio]):focus-visible {
+  will-change: transform;
+}
 @media (prefers-contrast: more), (forced-colors: active) {
   .gl-destinations[data-gl-dock] :where([data-gl-section]) > :is([role=tab],[role=radio]):is([aria-selected=true],[aria-checked=true],[data-gl-highlight]) { color: CanvasText !important; }
   .gl-destinations[data-gl-live] .gl-selection[data-gl-live] .gl-selection-face { background: Canvas; }

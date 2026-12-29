@@ -338,7 +338,7 @@ async function check(engine,backend) {
       // Hide only the DOM paint, leaving geometry and the shader untouched.
       // A CSS keyline or straight progress stroke on top of the lens would
       // change these interior pixels, even if every hit target is correct.
-      const assertBehind = async (selector,clip) => {
+      const assertBehind = async (selector,clip,phase="touch") => {
         // A quiet submission counter does not mean the last draw finished.
         // Drain it in the test only, then allow a full compositor frame.
         await page.waitForFunction(()=>!!window.lastSubmitter);
@@ -373,10 +373,10 @@ async function check(engine,backend) {
         let hidden;
         try { hidden = await settledCrop(); }
         finally { await el(selector).evaluate(e=>e.style.visibility=""); }
-        const dir = process.env.ORBIT_PAINT_FAILURES;
-        if (!shown.equals(hidden) && dir) {
+        const dir = process.env.ORBIT_PAINT_SAMPLES || process.env.ORBIT_PAINT_FAILURES;
+        if (dir && (process.env.ORBIT_PAINT_SAMPLES || !shown.equals(hidden))) {
           await mkdir(dir,{recursive:true});
-          const stem = join(dir,backend.replaceAll(" ","")+"-"+selector.slice(1));
+          const stem = join(dir,backend.replaceAll(" ","")+"-"+selector.slice(1)+"-"+phase);
           await writeFile(stem+"-shown.png",shown);
           await writeFile(stem+"-hidden.png",hidden);
         }
@@ -439,8 +439,18 @@ async function check(engine,backend) {
         const panel = document.querySelector("#player");
         return panel.getBoundingClientRect().bottom>top+18 && panel.style.clipPath;
       },dock.y);
-      await assertBehind("#player",{x:Math.round(dock.x)+36,y:Math.round(dock.y)+3,
-        width:Math.floor(dock.width)-72,height:32});
+      const crop = {x:Math.round(dock.x)+36,y:Math.round(dock.y)+3,
+        width:Math.floor(dock.width)-72,height:32};
+      await assertBehind("#player",crop);
+      // A keyboard ring changes how the browser composites the tab over
+      // the masked player. Exercise it explicitly even on touch-first hosts.
+      await page.keyboard.press("Shift");
+      await el("#listen").focus();
+      const hasRing = () => el("#listen").evaluate(e=>e.matches(":focus-visible") &&
+        getComputedStyle(e).outlineStyle!=="none" && parseFloat(getComputedStyle(e).outlineWidth)>=2);
+      assert(await hasRing(),"Missing keyboard focus on Listen");
+      await assertBehind("#player",crop,"keyboard");
+      assert(await hasRing(),"Lost keyboard focus during overlap check");
       await touch("touchEnd");
       await page.waitForFunction(()=>!document.querySelector("#player").style.transform);
       assert.equal((await el("#player").boundingBox()).y,origin.y);
