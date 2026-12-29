@@ -267,6 +267,9 @@ impl GlassSearch {
 
     fn edit(&mut self, command: EditCommand, cx: &mut Context<Self>) {
         self.contact.interrupt();
+        if command == EditCommand::SelectAll {
+            self.cursor = None;
+        }
         if self.editor.execute(command, None, cx) {
             self.refresh(cx);
         } else {
@@ -292,20 +295,17 @@ impl GlassSearch {
             let step = if key == "pageup" { count - 1 } else { 1 };
             self.switch_scope((self.scope + step) % count, cx);
             w.prevent_default();
-        } else if self.editor.history_key(key, &mods) {
-            self.refresh(cx);
+        } else if let Some(command) = EditCommand::shortcut(key, mods) {
+            self.edit(command, cx);
             w.prevent_default();
+            cx.stop_propagation();
+            return;
         } else if self.editor.word_key(key, &mods, false) {
             if matches!(key, "delete" | "backspace") {
                 self.refresh(cx);
             }
             w.prevent_default();
-        } else if mods.platform || mods.control {
-            if key != "a" {
-                return;
-            }
-            self.editor.select(0..self.editor.text.len());
-        } else if mods.alt {
+        } else if mods.platform || mods.control || mods.alt {
             return;
         } else {
             match key {
@@ -356,7 +356,7 @@ impl GlassSearch {
                 _ => return,
             }
         }
-        if matches!(key, "left" | "right" | "a") {
+        if matches!(key, "left" | "right") {
             self.cursor = None;
         }
         cx.stop_propagation();

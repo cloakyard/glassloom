@@ -4,7 +4,7 @@ use super::Editor;
 use crate::{GlassFieldClipboard, commands};
 use gpui::{App, ClipboardItem, Context, prelude::*};
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum EditCommand {
     Undo,
     Redo,
@@ -12,6 +12,31 @@ pub(crate) enum EditCommand {
     Copy,
     Paste,
     SelectAll,
+}
+
+impl EditCommand {
+    /// GPUI dispatches matching bindings first. Handle standard editing keys
+    /// that reach a standalone field or search view without an Edit menu.
+    pub(crate) fn shortcut(key: &str, mods: gpui::Modifiers) -> Option<Self> {
+        let primary = if cfg!(target_os = "macos") {
+            mods.platform && !mods.control
+        } else {
+            mods.control && !mods.platform
+        };
+        if !primary || mods.alt || mods.function {
+            return None;
+        }
+        match (key, mods.shift) {
+            ("z", false) => Some(Self::Undo),
+            ("z", true) => Some(Self::Redo),
+            ("y", false) if !cfg!(target_os = "macos") => Some(Self::Redo),
+            ("x", false) => Some(Self::Cut),
+            ("c", false) => Some(Self::Copy),
+            ("v", false) => Some(Self::Paste),
+            ("a", false) => Some(Self::SelectAll),
+            _ => None,
+        }
+    }
 }
 
 impl Editor {
@@ -114,7 +139,63 @@ impl Editor {
 
 #[cfg(test)]
 mod tests {
-    use super::{EditCommand::*, Editor};
+    use super::{
+        EditCommand::{self, *},
+        Editor,
+    };
+
+    #[test]
+    fn standalone_edit_keys_match_the_platform_and_leave_other_chords_to_the_host() {
+        let mac = cfg!(target_os = "macos");
+        let primary = gpui::Modifiers {
+            platform: mac,
+            control: !mac,
+            ..Default::default()
+        };
+        let shift = gpui::Modifiers {
+            shift: true,
+            ..primary
+        };
+        for (key, command) in [
+            ("a", SelectAll),
+            ("x", Cut),
+            ("c", Copy),
+            ("v", Paste),
+            ("z", Undo),
+        ] {
+            assert_eq!(EditCommand::shortcut(key, primary), Some(command));
+            assert_eq!(
+                EditCommand::shortcut(key, shift),
+                (key == "z").then_some(Redo)
+            );
+            for other in [
+                gpui::Modifiers::default(),
+                gpui::Modifiers {
+                    platform: !mac,
+                    control: mac,
+                    ..primary
+                },
+                gpui::Modifiers {
+                    platform: true,
+                    control: true,
+                    ..primary
+                },
+                gpui::Modifiers {
+                    alt: true,
+                    ..primary
+                },
+                gpui::Modifiers {
+                    function: true,
+                    ..primary
+                },
+            ] {
+                assert_eq!(EditCommand::shortcut(key, other), None);
+            }
+        }
+        assert_eq!(EditCommand::shortcut("y", primary), (!mac).then_some(Redo));
+        assert_eq!(EditCommand::shortcut("y", shift), None);
+        assert_eq!(EditCommand::shortcut("s", primary), None);
+    }
 
     #[test]
     fn commands_track_selection_history_composition_and_secure_input() {

@@ -344,7 +344,6 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         cx.notify();
     }
     fn edit(&mut self, command: EditCommand, cx: &mut Context<Self>) {
-        self.contact.interrupt();
         self.editor.execute(command, self.clipboard.as_ref(), cx);
         self.refresh(cx);
     }
@@ -396,7 +395,13 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
             cx.notify();
             return;
         }
-        if self.editor.history_key(key, &mods) || self.editor.word_key(key, &mods, M) {
+        if let Some(command) = EditCommand::shortcut(key, mods) {
+            self.edit(command, cx);
+            w.prevent_default();
+            cx.stop_propagation();
+            return;
+        }
+        if self.editor.word_key(key, &mods, M) {
             w.prevent_default();
             cx.stop_propagation();
             self.refresh(cx);
@@ -418,10 +423,6 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
                 "home" | "end" | "up" | "down" if L => {
                     self.edge(matches!(key, "end" | "down"), mods.shift)
                 }
-                "a" => self.select_all(cx),
-                "c" => self.edit(EditCommand::Copy, cx),
-                "x" => self.edit(EditCommand::Cut, cx),
-                "v" => self.edit(EditCommand::Paste, cx),
                 "left" | "right" if cfg!(target_os = "macos") => {
                     self.edge(key == "right", mods.shift)
                 }

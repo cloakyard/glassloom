@@ -142,24 +142,6 @@ impl Editor {
         self.break_group();
     }
 
-    pub(crate) fn history_key(&mut self, key: &str, mods: &gpui::Modifiers) -> bool {
-        let primary = if cfg!(target_os = "macos") {
-            mods.platform && !mods.control
-        } else {
-            mods.control && !mods.platform
-        };
-        if !primary || mods.alt {
-            return false;
-        }
-        let redo = match key {
-            "z" => mods.shift,
-            "y" if !cfg!(target_os = "macos") && !mods.shift => true,
-            _ => return false,
-        };
-        self.replay(redo);
-        true
-    }
-
     pub(crate) fn can_replay(&self, redo: bool) -> bool {
         self.history.as_ref().is_some_and(|history| {
             if redo {
