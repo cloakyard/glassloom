@@ -1,0 +1,63 @@
+--- a/crates/gpui_renderer_wgpu/src/wgpu_context.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_context.rs
+@@ -491,6 +491,9 @@
+     #[cfg(not(target_family = "wasm"))]
+     pub fn instance(display: Option<Box<dyn wgpu::wgt::WgpuHasDisplayHandle>>) -> wgpu::Instance {
+         wgpu::Instance::new(wgpu::InstanceDescriptor {
++            #[cfg(all(test, target_os = "macos"))]
++            backends: wgpu::Backends::METAL,
++            #[cfg(not(all(test, target_os = "macos")))]
+             backends: wgpu::Backends::VULKAN | wgpu::Backends::GL,
+             flags: wgpu::InstanceFlags::default(),
+             backend_options: wgpu::BackendOptions::default(),
+--- a/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
+@@ -3014,10 +3014,10 @@
+         PathPaint, PathTile, Point, PolychromeSprite, Quad, Shadow, Size, SubpixelSprite,
+         Underline, linear_color_stop, linear_gradient,
+     };
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     use gpui::{DevicePixels, PlatformHeadlessRenderer, Scene};
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn device_size(width: i32, height: i32) -> Size<DevicePixels> {
+         Size {
+             width: DevicePixels(width),
+@@ -3025,7 +3025,7 @@
+         }
+     }
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn solid_quad(x: f32, y: f32, width: f32, height: f32, color: Hsla) -> Quad {
+         let bounds = Bounds {
+             origin: Point {
+@@ -3051,7 +3051,7 @@
+ 
+     /// Channels are compared with a small tolerance so the assertions hold across
+     /// drivers without pinning exact rasterizer output.
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     fn assert_pixel(image: &image::RgbaImage, x: u32, y: u32, expected: [u8; 4]) {
+         let actual = image.get_pixel(x, y).0;
+         assert!(
+@@ -3063,14 +3063,14 @@
+         );
+     }
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     const RED: [u8; 4] = [255, 0, 0, 255];
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     const BLUE: [u8; 4] = [0, 0, 255, 255];
+     #[cfg(target_os = "linux")]
+     const BLACK: [u8; 4] = [0, 0, 0, 255];
+ 
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "macos"))]
+     include!("glass_test.rs");
+ 
+     #[cfg(target_os = "linux")]

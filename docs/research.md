@@ -565,7 +565,20 @@ On Linux, run [`scripts/check-gpui`](../scripts/check-gpui) with stable Rust, Py
 
 The [scene patch](../patches/upstream/scene.patch) splits layers at each backdrop read. The [wgpu renderer](../patches/upstream/wgpu.patch) limits its opaque prepass to the quads before the next read. On December 24, 2026, Rust 1.101.0 and GPUI 0.3.0 passed all 54 renderer tests on Linux with SwiftShader. In the [pixel test](../patches/upstream/glass_test.rs), stripes moved nine pixels and returned. An opaque sibling touching or crossing the lens left every exposed pixel within three channel levels of its reference. Set `GLASSLOOM_CAPTURE_DIR` to keep the six PNGs.
 
-The check also runs the Glassloom library tests and type-checks every example listed in the [Linux manifest](../ports/linux/Cargo.toml). All 52 examples compiled with GPUI 0.3.0. Under Xvfb and SwiftShader, simulated mouse input activated the button once after leaving and re-entering, switched the toggle on, dragged the slider to 80% and selected Far in the picker. The slider also responded to the Right arrow key.
+On December 30, 2026, the [test-only Metal backend](../patches/upstream/metal-test.patch) passed all 50 standalone wgpu tests on an Apple M2 Max with macOS 27.3.1, Xcode 27.3 and Rust 1.101.0. Previously the Mac run passed 49 tests without drawing the glass scene. The additional test asserts Metal adapter selection and renders the same 160 × 96 px scene used for Linux. Two runs produced identical files. This is an offscreen renderer check with programmatic scene changes. It leaves the native Apple window renderer, input, presentation timing and SwiftUI appearance comparisons open.
+
+| Stripe offset | Glass alone | Sibling touches the rim | Sibling covers half |
+| --- | --- | --- | --- |
+| 0 px | [Initial](../evidence/installation/upstream-0.3.0/metal/glass-0.png) | [Touch](../evidence/installation/upstream-0.3.0/metal/glass-0-sibling-144.png) | [Overlap](../evidence/installation/upstream-0.3.0/metal/glass-0-sibling-80.png) |
+| 9 px | [Moved](../evidence/installation/upstream-0.3.0/metal/glass-9.png) | [Touch](../evidence/installation/upstream-0.3.0/metal/glass-9-sibling-144.png) | [Overlap](../evidence/installation/upstream-0.3.0/metal/glass-9-sibling-80.png) |
+
+The pixel at (64, 48) changed from RGB (255, 89, 174) to (255, 85, 107). After adding the green foreground rectangle, every exposed pixel matched the corresponding glass-only image. To repeat on a Metal Mac, run this from the checkout. Omit `--version` to test the latest stable release.
+
+```sh
+GLASSLOOM_CAPTURE_DIR="$PWD/target/upstream-frames" python3 scripts/check-gpui --renderer-only --version 0.3.0
+```
+
+The full Linux check also runs the Glassloom library tests and type-checks every example listed in the [Linux manifest](../ports/linux/Cargo.toml). All 52 examples compiled with GPUI 0.3.0. Under Xvfb and SwiftShader, simulated mouse input activated the button once after leaving and re-entering, switched the toggle on, dragged the slider to 80% and selected Far in the picker. The slider also responded to the Right arrow key.
 
 To try a control on a Linux desktop, keep this checkout in place and run the following commands. Substitute `button`, `switch` or `picker` for `slider` to compare interactions.
 
@@ -600,7 +613,7 @@ cargo +stable build --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml 
 scripts/compare-edit-composition-linux /tmp/gpui-review/target/debug/examples
 ```
 
-Physical input under Wayland and X11, Metal, D3D11 and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
+Physical input under Wayland and X11, the native Metal and D3D11 window renderers and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
 
 <a id="where-this-fits-in-zeds-current-gpui"></a>
 

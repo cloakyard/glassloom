@@ -3,6 +3,8 @@
 #[test]
 fn glassloom_ordered_backdrop() -> anyhow::Result<()> {
     let mut renderer = WgpuHeadlessRenderer::new()?;
+    #[cfg(target_os = "macos")]
+    assert_eq!(renderer.context.adapter.get_info().backend, wgpu::Backend::Metal);
     let mut scene = Scene::default();
     let size = device_size(160, 96);
     let mut first = None;

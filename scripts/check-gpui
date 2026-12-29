@@ -50,7 +50,7 @@ def release(index, requested):
 
 
 def apply_layers(tree):
-    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "priority", "ime"):
+    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "priority", "ime", "metal-test"):
         patch = (ROOT / f"patches/zed-linux-{layer}.patch" if layer in SHARED
                  else PORT / f"{layer}.patch")
         print(f"Checking {patch.name}", flush=True)
@@ -209,18 +209,20 @@ def check_desktop(work, controls):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", help="exact release to replay (default latest stable)")
-    parser.add_argument("--desktop", action="store_true",
-                        help="check live preferences, simulated contacts and Wayland text composition")
-    parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--renderer-only", action="store_true",
+                      help="run the ordered glass pixel checks without the Linux desktop build")
+    mode.add_argument("--desktop", action="store_true",
+                      help="check live preferences, simulated contacts and Wayland text composition")
+    mode.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
-    if args.prepare and args.desktop:
-        parser.error("--desktop needs a build, omit --prepare")
     if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
         parser.error("choose an unused destination")
     with tempfile.TemporaryDirectory(dir=args.prepare.parent if args.prepare else None) as name:
         work = Path(name)
         tree = prepare(work, args.version)
-        controls = prepare_controls(tree)
+        if not args.renderer_only:
+            controls = prepare_controls(tree)
         if args.prepare:
             tree.rename(args.prepare)
             return
@@ -238,6 +240,9 @@ def main():
             raise SystemExit("Incomplete glass captures")
         if dest := os.getenv("GLASSLOOM_CAPTURE_DIR"):
             shutil.copytree(captures, dest, dirs_exist_ok=True)
+        if args.renderer_only:
+            print("Verified six ordered glass captures on the standalone wgpu renderer.")
+            return
         subprocess.run(["cargo", "+stable", "check", "--locked", "-p", "gpui_platform_linux",
                         "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
         subprocess.run(["cargo", "+stable", "test", "--target-dir", work / "target", "--lib"],
