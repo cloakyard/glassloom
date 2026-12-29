@@ -13,6 +13,11 @@ use glassloom::{
 use std::{io::Write, path::PathBuf};
 
 const DEVICES: [&str; 4] = ["Scanner", "Tablet", "Offline", "Camera"];
+// The sample provider owns device capabilities. The command menu stays the same.
+const PHOTO: usize = 0;
+const SCAN: usize = 1;
+const SKETCH: usize = 2;
+const CAPTURES: [&[usize]; DEVICES.len()] = [&[SCAN], &[PHOTO, SKETCH], &[], &[PHOTO]];
 const LAYOUTS: [&str; 4] = ["Standard", "Moved", "Hidden", "Replaced"];
 const TITLES: [&str; 3] = ["Delta survey", "Field record", "Contour study"];
 
@@ -149,6 +154,10 @@ impl Lightbox {
     }
 
     fn capture(&mut self, index: usize, cx: &mut Context<Self>) {
+        // A device can disconnect after the command was queued.
+        if !CAPTURES[self.device].contains(&index) {
+            return;
+        }
         self.selected = Some(index);
         self.count += 1;
         self.record(TITLES[index]);
@@ -234,7 +243,7 @@ impl Lightbox {
                 "{}    /    {} imports",
                 DEVICES[self.device], self.count
             ))
-            .child(if self.device == 2 {
+            .child(if CAPTURES[self.device].is_empty() {
                 "No device connected"
             } else {
                 "Sample device connected"
@@ -357,6 +366,7 @@ impl Render for Lightbox {
         let pick = cx.weak_entity();
         let style = cx.weak_entity();
         let layout = cx.weak_entity();
+        let available = CAPTURES[self.device];
         let next = if self.extra.style() == GlassMenuBarStyle::Menu {
             "Use panel"
         } else {
@@ -379,14 +389,14 @@ impl Render for Lightbox {
                 this.record("inspector");
                 cx.notify();
             }))
-            .when(self.device == 0, |d| {
-                d.on_action(cx.listener(|this, _: &ScanDocument, _, cx| this.capture(1, cx)))
+            .when(available.contains(&SCAN), |d| {
+                d.on_action(cx.listener(|this, _: &ScanDocument, _, cx| this.capture(SCAN, cx)))
             })
-            .when(self.device == 1, |d| {
-                d.on_action(cx.listener(|this, _: &AddSketch, _, cx| this.capture(2, cx)))
+            .when(available.contains(&SKETCH), |d| {
+                d.on_action(cx.listener(|this, _: &AddSketch, _, cx| this.capture(SKETCH, cx)))
             })
-            .when(self.device == 1 || self.device == 3, |d| {
-                d.on_action(cx.listener(|this, _: &TakePhoto, _, cx| this.capture(0, cx)))
+            .when(available.contains(&PHOTO), |d| {
+                d.on_action(cx.listener(|this, _: &TakePhoto, _, cx| this.capture(PHOTO, cx)))
             })
             .child(self.toolbar(cx))
             .child(

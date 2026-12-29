@@ -3,7 +3,7 @@
 use super::{GlassToolbar, ToolbarMaterial};
 use crate::{
     GlassButton,
-    commands::{CustomizeToolbar, ToggleInspector, ToggleSidebar},
+    commands::{CustomizeToolbar, ToggleInspector, ToggleSidebar, dispatch_if_available},
 };
 use gpui::{AnyElement, IntoElement};
 
@@ -31,20 +31,19 @@ impl DefaultSlot {
         if let Some(view) = self.replacement {
             return view;
         }
-        let (id, label) = match self.role {
-            GlassDefaultToolbarItem::Sidebar => ("glass-default-sidebar", "Sidebar"),
-            GlassDefaultToolbarItem::Inspector => ("glass-default-inspector", "Inspector"),
-            GlassDefaultToolbarItem::Customize => ("glass-default-customize", "Customize…"),
+        let (id, label, action): (_, _, &'static dyn gpui::Action) = match self.role {
+            GlassDefaultToolbarItem::Sidebar => {
+                ("glass-default-sidebar", "Sidebar", &ToggleSidebar)
+            }
+            GlassDefaultToolbarItem::Inspector => {
+                ("glass-default-inspector", "Inspector", &ToggleInspector)
+            }
+            GlassDefaultToolbarItem::Customize => {
+                ("glass-default-customize", "Customize…", &CustomizeToolbar)
+            }
         };
         GlassButton::new(id, label, move |w, cx| {
-            let action: Box<dyn gpui::Action> = match self.role {
-                GlassDefaultToolbarItem::Sidebar => Box::new(ToggleSidebar),
-                GlassDefaultToolbarItem::Inspector => Box::new(ToggleInspector),
-                GlassDefaultToolbarItem::Customize => Box::new(CustomizeToolbar),
-            };
-            if w.is_action_available(action.as_ref(), cx) {
-                w.dispatch_action(action, cx);
-            }
+            dispatch_if_available(action, w, cx);
         })
         .strength(material.strength())
         .opaque(material.opaque)
