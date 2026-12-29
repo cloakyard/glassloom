@@ -178,12 +178,13 @@ impl GlassPath {
                             to,
                         ],
                         0,
+                        None,
                         &mut emit,
                     );
                     to
                 }
                 Command::Cubic(a, b, to) => {
-                    flatten([last, a, b, to], 0, &mut emit);
+                    flatten([last, a, b, to], 0, None, &mut emit);
                     to
                 }
                 Command::Close => {
@@ -257,12 +258,13 @@ impl GlassPath {
                             to,
                         ],
                         0,
+                        Some(p.y),
                         &mut edge,
                     );
                     last = to;
                 }
                 Command::Cubic(a, b, to) => {
-                    flatten([last, a, b, to], 0, &mut edge);
+                    flatten([last, a, b, to], 0, Some(p.y), &mut edge);
                     last = to;
                 }
                 Command::Close => {
@@ -281,7 +283,22 @@ impl GlassPath {
 
 // Subdivide only curves near which the control polygon departs from the chord.
 // The depth limit bounds work even for pathological coordinates.
-fn flatten([a, b, c, d]: [Position; 4], depth: u8, emit: &mut impl FnMut(Position, Position)) {
+fn flatten(
+    [a, b, c, d]: [Position; 4],
+    depth: u8,
+    scan: Option<Pixels>,
+    emit: &mut impl FnMut(Position, Position),
+) {
+    // A Bézier stays inside its control hull. When every control is on
+    // the same side of the hit ray, no descendant chord can cross it.
+    // Use the same half-open test as the winding counter. Dashes need
+    // the complete arc, so they never supply a scan line.
+    if let Some(y) = scan {
+        let above = a.y > y;
+        if (b.y > y) == above && (c.y > y) == above && (d.y > y) == above {
+            return;
+        }
+    }
     let flat = |v: Position| v.x.abs().max(v.y.abs()) <= px(0.0625);
     if depth >= 12 || (flat(b - a - (d - a) * (1. / 3.)) && flat(c - a - (d - a) * (2. / 3.))) {
         emit(a, d);
@@ -291,8 +308,8 @@ fn flatten([a, b, c, d]: [Position; 4], depth: u8, emit: &mut impl FnMut(Positio
     let (ab, bc, cd) = (mid(a, b), mid(b, c), mid(c, d));
     let (abc, bcd) = (mid(ab, bc), mid(bc, cd));
     let center = mid(abc, bcd);
-    flatten([a, ab, abc, center], depth + 1, emit);
-    flatten([center, bcd, cd, d], depth + 1, emit);
+    flatten([a, ab, abc, center], depth + 1, scan, emit);
+    flatten([center, bcd, cd, d], depth + 1, scan, emit);
 }
 
 /// Draw into a bounded parent in insertion order, clipped to the canvas.
@@ -544,6 +561,27 @@ mod tests {
             assert!(path.contains(p(4., 10.), FillRule::EvenOdd));
             assert!(!path.contains(p(-1., 10.), FillRule::NonZero));
         }
+    }
+
+    #[test]
+    fn pruned_curve_keeps_crossings_at_shared_vertices_and_tangents() {
+        let curve = [p(0., 0.), p(24., 120.), p(80., -120.), p(120., 0.)];
+        let crossings = |y: Pixels, scan| {
+            let mut edges = Vec::new();
+            flatten(curve, 0, scan, &mut |a, b| {
+                if (a.y > y) != (b.y > y) {
+                    edges.push((a, b));
+                }
+            });
+            edges
+        };
+        for i in -160..=160 {
+            let y = px(i as f32 * 0.25);
+            assert_eq!(crossings(y, Some(y)), crossings(y, None));
+        }
+        let mut visited = 0;
+        flatten(curve, 0, Some(px(120.)), &mut |_, _| visited += 1);
+        assert_eq!(visited, 0);
     }
 
     #[test]
