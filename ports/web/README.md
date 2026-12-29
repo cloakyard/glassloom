@@ -848,6 +848,20 @@ const tools = document.querySelector("#tools");
 const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel: "Back"});
 ```
 
+For a command bar without a title, omit the `data-toolbar-title` element and `titleWidth`. Pick a placement for the spacing you want. Both placements keep 44 px targets on desktop and touch screens. Position the bar within the safe area in your app.
+
+- `topBarTrailing` packs groups at the trailing edge. Put two actions in one group and the next action in another to insert a fixed gap between the two surfaces.
+- `bottomBar` shares spare space between flexible gaps. To center the middle of three actions, use three one-button groups and put `data-spacer="flexible"` on the second and third groups.
+
+```js
+const playback = mountToolbar(document.querySelector("#playback"), {
+  placement: "bottomBar",
+  metrics: {flexibleGap: 12},
+});
+```
+
+The outer insets respond to the bar’s own width, including in a split pane. Set `metrics.leadingInset` and `metrics.trailingInset` to pin either inset. With a title, `metrics.titleGap` separates the title from the first visible command. Insets shrink before the More button loses space. See the [SwiftUI measurements](../../evidence/verification/toolbar-spacer/README.md).
+
 Label each icon button with `aria-label` and attach its action to the original button. More uses that button and the group’s name for its submenu. Left and Right change levels, reversed under `dir="rtl"`. Escape returns to the parent or closes the menu. When a highlighted action returns inline during resize, it regains focus.
 
 Menus open at full size with a mouse or keyboard, including Shift+F10 on a row. With touch, the menu expands over its button and opens upward when there’s more room above. Row menus expand from the contact point. Tap to open, or hold and slide to an enabled item. Lift to choose it. Sliding past the rows and lifting clears the preview and keeps the menu open. Tap outside to dismiss. Short lists also support sliding after opening. Longer lists keep native scrolling.

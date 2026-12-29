@@ -1,46 +1,67 @@
 import {mountGeometryReader} from "./adaptive.mjs";
 import {commandAvailable as available, mountPopover} from "./popover.mjs";
 import {menuMotion} from "./menu-motion.mjs";
+import {editorDefaults} from "./editor-space.mjs";
 
 // Match GlassToolbarMetrics in logical pixels. The title budget is separate
 // from the edge insets. A flexible spacer can absorb slack before More.
 const defaults = {
+  leadingInset: 12, titleGap: 12, trailingInset: 8,
   diameter: 36, actionGap: 9, groupGap: 16, flexibleGap: 14,
   overflowGap: 8, flexibleOverflowGap: 7, restoreMargin: 12, liveRestoreMargin: 0,
 };
 
 function arrange(width, slots, titleWidth, trailing, previous, metrics, live) {
   const {diameter, overflowGap, flexibleOverflowGap} = metrics;
-  const inset = Math.min(32, Math.max(0, width - diameter));
+  const nominal = metrics.leadingInset + metrics.titleGap + metrics.trailingInset;
+  const inset = Math.min(nominal, Math.max(0, width - diameter));
   const available = width - inset;
   const visible = new Set(slots);
-  function measure() {
-    let size = 0;
-    for (const slot of visible) size += slot.width + (size ? slot.gap : 0);
-    return size;
+  // Mirror GlassAdaptiveToolbar::arrange. Only the gap before the next
+  // visible group changes when we remove the leading one.
+  let size = 0, flex = 0, ordered = true;
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i];
+    size += slot.width;
+    if (i) {
+      size += slot.gap;
+      if (slot.flexible && !trailing) flex++;
+      if (slot.priority > slots[i - 1].priority) ordered = false;
+    }
   }
-  const full = titleWidth + measure();
+  const full = titleWidth + size;
   const restoreMargin = live ? metrics.liveRestoreMargin : metrics.restoreMargin;
   let moreGap = 0, stretch = false;
   if (full + (previous === full ? restoreMargin : 0) > available) {
-    // Priorities keep whole groups inline. Remove later groups first on a tie.
-    const removal = [...slots].reverse().sort((a, b) => a.priority - b.priority);
-    for (const slot of removal) {
-      visible.delete(slot);
-      const last = slots.findLastIndex(item => visible.has(item));
-      if (last < 0) { moreGap = 0; break; }
-      stretch = slots[last + 1]?.flexible;
+    // Ties collapse from the end. The usual source order needs no sort.
+    const order = ordered ? null : slots.map((_, i) => i).sort((a, b) =>
+      slots[b].priority - slots[a].priority);
+    let first = 0, end = slots.length;
+    for (let n = end - 1; n >= 0; n--) {
+      const i = order ? order[n] : n;
+      visible.delete(slots[i]);
+      size -= slots[i].width;
+      while (first < end && !visible.has(slots[first])) first++;
+      while (first < end && !visible.has(slots[end - 1])) end--;
+      if (first === end) {
+        size = moreGap = 0;
+        stretch = false;
+        break;
+      }
+      const orphan = slots[Math.max(first, i)];
+      size -= orphan.gap;
+      if (orphan.flexible && !trailing) flex--;
+      stretch = !!slots[end]?.flexible;
       moreGap = stretch ? flexibleOverflowGap : overflowGap;
-      if (titleWidth + measure() + moreGap + diameter <= available) break;
+      if (titleWidth + size + moreGap + diameter <= available) break;
     }
   }
   const overflow = visible.size < slots.length;
-  const rest = Math.max(0, available - measure() - (overflow ? diameter + moreGap : 0));
-  const flex = trailing ? 0 : [...visible].slice(1).filter(slot => slot.flexible).length;
+  const rest = Math.max(0, available - size - (overflow ? diameter + moreGap : 0));
   const expandMore = overflow && (trailing || stretch);
   const leading = flex || expandMore ? Math.min(rest, titleWidth) : rest;
   const share = (rest - leading) / Math.max(1, flex + Number(expandMore));
-  return {visible, inset, leading, extra: trailing ? 0 : share,
+  return {visible, scale: nominal ? inset / nominal : 1, leading, extra: trailing ? 0 : share,
     moreGap: moreGap + (expandMore ? share : 0), collapsedAt: overflow ? full : null};
 }
 
@@ -196,13 +217,24 @@ function overflowMenu(more, backLabel, signal) {
 }
 
 export function mountToolbar(root, {
-  titleWidth = 232, trailing = true, metrics = {}, backLabel = "Back", onChange = () => {},
+  placement = "automatic", titleWidth, trailing, metrics = {}, backLabel = "Back", onChange = () => {},
 } = {}) {
   const title = root.querySelector(":scope > [data-toolbar-title]");
   const more = root.querySelector(":scope > [data-more]");
-  const m = {...defaults, ...metrics};
-  if (!title || !more || ![titleWidth, ...Object.values(m)].every(n => Number.isFinite(n) && n >= 0) || !m.diameter) {
-    throw new TypeError("Expected a title, a More button and finite toolbar dimensions");
+  // Choosing a phone/tablet placement on desktop preserves touch diameters.
+  // Only the geometry changes. Priorities, focus and overflow stay shared.
+  const top = placement === "topBarTrailing", bottom = placement === "bottomBar";
+  if (!top && !bottom && placement !== "automatic") throw new TypeError("Unknown toolbar placement");
+  const mobile = top || bottom;
+  titleWidth ??= title ? 232 : 0;
+  trailing ??= top || (!bottom && !!title);
+  const m = {...defaults,
+    ...(!title && {titleGap: 0, trailingInset: defaults.leadingInset}),
+    ...(mobile && {actionGap: 10, groupGap: 13}), ...metrics};
+  const {leadingInset, trailingInset} = metrics;
+  if ((!title && (titleWidth || m.titleGap)) || !more ||
+      ![titleWidth, ...Object.values(m)].every(n => Number.isFinite(n) && n >= 0) || !m.diameter) {
+    throw new TypeError("Expected a More button, finite dimensions and a title for title spacing");
   }
   const events = new AbortController();
   const popup = overflowMenu(more, backLabel, events.signal);
@@ -213,13 +245,13 @@ export function mountToolbar(root, {
   // Size the layout and the targets together. A trackpad can become the
   // primary pointer on a tablet while touch remains available.
   function syncSize() {
-    m.diameter = metrics.diameter ?? (coarse.matches ? 44 : defaults.diameter);
+    m.diameter = metrics.diameter ?? (mobile || coarse.matches ? 44 : defaults.diameter);
     root.style.setProperty("--gl-action-size",px(m.diameter));
     collapsedAt = lastWidth = null;
     liveResize = false;
   }
   syncSize();
-  if (metrics.diameter === undefined) coarse.addEventListener("change",() => {
+  if (!mobile && metrics.diameter === undefined) coarse.addEventListener("change",() => {
     syncSize();
     refresh();
   },{signal:events.signal});
@@ -243,6 +275,15 @@ export function mountToolbar(root, {
       return {node, commands, width, flexible, gap, priority: Number(priority)};
     });
     const width = root.getBoundingClientRect().width;
+    if (mobile) {
+      // Use the bar's own width. A split pane can become compact without
+      // changing the viewport. Blend the outer insets during that resize.
+      const {shortWidth, tablet} = editorDefaults.breakpoints;
+      const compact = Math.min(1, Math.max(0, (tablet - width) / (tablet - shortWidth)));
+      const edge = 10 + compact * (top ? 6 : 20);
+      m.leadingInset = leadingInset ?? edge;
+      m.trailingInset = trailingInset ?? edge;
+    }
     // A scroll or repaint at the same width must not change the threshold.
     if (width !== lastWidth) liveResize = !!live;
     lastWidth = width;
@@ -255,9 +296,12 @@ export function mountToolbar(root, {
     if (highlighted) origin = highlighted;
     const moved = hidden.some(slot => slot.commands.includes(active));
     if (moved) origin = active;
-    root.style.paddingInline = px(plan.inset * .375) + " " + px(plan.inset * .25);
-    title.style.width = px(plan.leading);
-    title.style.marginInlineEnd = px(plan.inset * .375);
+    const start = m.leadingInset * plan.scale + (title ? 0 : plan.leading);
+    root.style.paddingInline = px(start) + " " + px(m.trailingInset * plan.scale);
+    if (title) {
+      title.style.width = px(plan.leading);
+      title.style.marginInlineEnd = px(m.titleGap * plan.scale);
+    }
     more.style.marginInlineStart = px(plan.moreGap);
     if (hidden.length) more.hidden = false;
     if (moved) more.focus({preventScroll: true});
@@ -290,8 +334,10 @@ export function mountToolbar(root, {
     root.style.removeProperty("--gl-action-size");
     root.style.removeProperty("--gl-action-gap");
     root.style.paddingInline = "";
-    title.style.width = "";
-    title.style.marginInlineEnd = "";
+    if (title) {
+      title.style.width = "";
+      title.style.marginInlineEnd = "";
+    }
     more.style.marginInlineStart = "";
     more.hidden = true;
     for (const group of root.querySelectorAll(":scope > .gl-control-group")) {
