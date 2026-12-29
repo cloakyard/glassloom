@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
+import runpy
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/interaction/library-settings-return"
 PLACES = {"Pine", "Lake", "Lagoon", "Larch"}
@@ -14,6 +15,34 @@ STEPS = {
     "second-typed": ("second", 2, LA), "second-refocused": ("second", 2, LAKE),
     "first-return": ("first", 1, PINE), "first-typed": ("first", 1, PINE),
 }
+RETURNED = ("second-return", "second-typed", "first-return", "first-typed")
+
+
+def check_windows(folder, rows, images):
+    access = runpy.run_path(str(Path(__file__).with_name("verify-library-settings-access.py")))
+    assert [row["state"] for row in rows] == ["first", "first-filtered", "second", *list(STEPS)[1:]], folder
+    for i, count in ((0, 1), (2, 2)):
+        row = rows[i]
+        assert row["window"] == rows[i+1]["window"] and row["windows"] == count, folder
+        if images:
+            state = row["state"]
+            assert sha256((folder / (state+".png")).read_bytes()).hexdigest() == images[state]["sha256"], state
+    for row in rows:
+        state = row["state"]
+        if state == "settings":
+            access["check_windows_focus"](folder, row, access["PROFILE"])
+            continue
+        target = access["WINDOW"] if state in RETURNED else access["FIND"]
+        access["check_windows_focus"](folder, row, target)
+        # Ctrl+A replaces the second window's query with k. Bare Z after
+        # dismissal must not change either window's stored field value.
+        if state in ("first", "second"):
+            places, query = PLACES, ""
+        else:
+            places = STEPS[state][2]
+            query = "p" if places == PINE else "k" if places == LAKE else "la"
+        names = [name for name in access["PLACES"] if name in places]
+        access["field_and_rows"](row, names, "No selection" if places == PINE else "Lake", query)
 
 
 def grade(folder, platform="macos", require_images=True):
@@ -24,8 +53,7 @@ def grade(folder, platform="macos", require_images=True):
     if images:
         assert set(images) == {row["state"] for row in rows}, folder
     if platform == "windows":
-        assert [row["state"] for row in rows[:3]] == ["first", "first-filtered", "second"], folder
-        assert rows[0]["window"] == rows[1]["window"] and rows[2]["window"] == rows[3]["window"], folder
+        check_windows(folder, rows, images)
         rows = [row for row in rows if row["state"] not in ("first", "second")]
     assert [row["state"] for row in rows] == list(STEPS), folder
     if platform == "macos":
@@ -38,8 +66,7 @@ def grade(folder, platform="macos", require_images=True):
         if platform == "windows":
             ui = row["automation"]
             semantic = [control["name"] for control in ui["controls"]]
-            focus = (ui["focused"] or {}).get("role", "")
-            assert row["dpi"] == 96, (state, row["dpi"])
+            focus = ui["focused"]["role"]
         else:
             semantic, focus = row["labels"], row["focusedRole"]
         if platform == "linux":
@@ -60,12 +87,10 @@ def grade(folder, platform="macos", require_images=True):
                 assert "Profile" in labels and "Glass strength" in labels, (state, labels)
             else:
                 expected_count = f"{len(places)} place" + ("s" if len(places) != 1 else "")
-                assert expected_count in labels, (state, labels)
-        if state in ("second-return", "second-typed", "first-return", "first-typed"):
-            if platform == "windows":
-                assert focus and focus != "Edit", (state, focus)
-            else:
-                assert focus == ("frame" if platform == "linux" else "AXWindow"), (state, focus)
+                selection = "Selected: No selection" if owner == "first" else "Selected: Lake"
+                assert expected_count in labels and selection in labels, (state, labels)
+        if state in RETURNED and platform != "windows":
+            assert focus == ("frame" if platform == "linux" else "AXWindow"), (state, focus)
         result[state] = dict(window=owner, visible=visible, focused_role=focus)
     assert len(set(handles.values())) == 3, folder
     if platform == "macos":
@@ -74,6 +99,8 @@ def grade(folder, platform="macos", require_images=True):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O to verify the recordings")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?", default=ARCHIVE)
     parser.add_argument("--check-recorded", action="store_true")

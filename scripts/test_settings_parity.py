@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import runpy
+import shutil
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -68,6 +69,80 @@ class SettingsParityTests(unittest.TestCase):
         focus["tab-1"] = focus["tab-3"]
         with self.assertRaises(AssertionError):
             grade["check_tab_order"](focus)
+
+
+class LibrarySettingsAccessTests(unittest.TestCase):
+    @contextmanager
+    def reject_change(self, study="access", platform="windows"):
+        check = runpy.run_path(str(Path(__file__).with_name(f"verify-library-settings-{study}.py")))
+        source = {
+            ("access", "windows"): grade["ARM"] / "settings-access",
+            ("access", "swiftui"): check["ARCHIVE"] / "light/swiftui",
+            ("return", "windows"): grade["RETURN"] / "windows/light",
+            ("return", "linux"): grade["RETURN"] / "linux/light/wayland-1",
+        }[study, platform]
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            data = read(source / "observations.json")
+            frames = read(source / "readback.json")
+            rows = {r["state"]: r for r in data["states"]}
+            swaps = {}
+            yield rows, swaps
+            # Substitute a real frame along with its matching OCR and digest.
+            # The test must fail on the focus mismatch, not the file hash.
+            for state in rows:
+                original = swaps.get(state, state)
+                shutil.copyfile(source / (original+".png"), folder / (state+".png"))
+                frames[state] = frames[original]
+            (folder / "observations.json").write_text(json.dumps(data))
+            (folder / "readback.json").write_text(json.dumps(frames))
+            with self.assertRaises(AssertionError):
+                if study == "access":
+                    check["grade"](folder, windows=platform == "windows")
+                else:
+                    check["grade"](folder, platform=platform)
+
+    def test_native_profile_focus_reads_the_new_value(self):
+        with self.reject_change(platform="swiftui") as (rows, _):
+            rows["previews"]["focusedNames"] = ["Home"]
+
+    def test_painted_ring_must_follow_each_tab(self):
+        for index in range(1, 5):
+            with self.subTest(index=index), self.reject_change() as (_, swaps):
+                swaps[f"tab-{index}"] = "tab-start" if index == 1 else f"tab-{index-1}"
+
+    def test_picker_focus_moves_before_selection(self):
+        with self.subTest("ring"), self.reject_change() as (_, swaps):
+            swaps["picker-left"] = "large"
+        with self.subTest("selection"), self.reject_change() as (rows, _):
+            rows["picker-left"]["automation"]["focused"]["selected"] = True
+
+    def test_painted_thumb_moves_after_arrow_key(self):
+        check = runpy.run_path(str(Path(__file__).with_name("verify-library-settings-access.py")))
+        folder = grade["ARM"] / "settings-access"
+        row, = [r for r in read(folder / "observations.json")["states"] if r["state"] == "slider-right"]
+        row["state"] = "strength"  # Same slider focus, previous thumb position.
+        with self.assertRaises(AssertionError):
+            check["check_windows_focus"](folder, row, ("Slider", "Glass strength"))
+
+    def test_stale_value_on_the_focused_slider(self):
+        with self.reject_change() as (rows, _):
+            rows["slider-right"]["automation"]["focused"]["range"]["value"] = .75
+
+    def test_bare_key_cannot_edit_the_inactive_search(self):
+        with self.subTest("value"), self.reject_change("return") as (rows, _):
+            field, = [p for p in rows["second-typed"]["automation"]["controls"] if p["role"] == "Edit"]
+            field["value"] = "laz"
+        with self.subTest("ring"), self.reject_change("return") as (_, swaps):
+            swaps["second-typed"] = "second-filtered"
+
+    def test_window_cannot_inherit_the_other_library_selection(self):
+        with self.subTest("UIA selection"), self.reject_change("return") as (rows, _):
+            pine, = [p for p in rows["first-return"]["automation"]["controls"] if p["role"] == "TreeItem"]
+            pine["selected"] = True
+        with self.subTest("AT-SPI label"), self.reject_change("return", "linux") as (rows, _):
+            labels = rows["first-return"]["labels"]
+            labels[labels.index("Selected: No selection")] = "Selected: Lake"
 
 
 class PreferencesAccessTests(unittest.TestCase):
