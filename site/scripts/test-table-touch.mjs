@@ -14,6 +14,13 @@ export async function checkTableTouch(browser) {
     const host = page.locator("#releases"), body = host.locator(".gl-table-body");
     const row = id => body.locator('[data-key="'+id+'"]');
     const menu = page.getByRole("menu");
+    async function tapCommand(item) {
+      // A reveal can expose a hit target before the command is painted.
+      // Keep the original node so a replacement cannot inherit the tap.
+      const button = await item.elementHandle();
+      await page.waitForFunction(el => el.isConnected && Number(getComputedStyle(el).opacity) > 0, button);
+      await button.tap();
+    }
     async function assertDismissed(id, command) {
       if (await menu.isHidden()) return;
       // Sample only on failure. Waiting for the popover to close here would
@@ -90,25 +97,47 @@ export async function checkTableTouch(browser) {
     assert(await menu.evaluate(el => el === document.activeElement));
     assert(await original.evaluate(el => el.isConnected),"Duplicate context menu rebuilt the commands");
     assert.equal(await selection(),"2");
-    await move.tap();
+    await tapCommand(move);
     assert.equal(await order(),"1,2,4,3,5,6,7,8,9,10,11,12,13");
     await assertDismissed(4,"Move up");
     const result = {tap:await selection(),cancellations,held:"Fields",moved:await order(),
       moveGrip:handle,rowHeight:sizes[1][1],disclosure:sizes[2],grip:sizes[3]};
     // Use the reordered projection (2, 4, 3), including its range anchor.
     const selected = () => body.locator('[aria-selected="true"]').evaluateAll(rows => rows.map(r => r.dataset.key));
-    async function action(id,name) {
+    async function action(id,name,checkReveal = false) {
       const point = await position(id);
       const contact = {pointerType:"touch",pointerId:19,isPrimary:true,
         clientX:point.x,clientY:point.y,bubbles:true};
+      if (checkReveal) await host.locator(".gl-row-menu").evaluate(panel => {
+        // Pause on the opening task, even when a busy runner would miss the fade.
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          const reveal = panel.getAnimations().find(a => a.effect.target === panel);
+          reveal.pause();
+          reveal.currentTime = 130;
+        });
+        observer.observe(panel, {childList:true});
+      });
       await row(id).dispatchEvent("pointerdown",contact);
       await menu.waitFor();
       await row(id).dispatchEvent("pointerup",contact);
-      await menu.getByRole("menuitem",{name,exact:true}).tap();
+      const item = menu.getByRole("menuitem",{name,exact:true});
+      if (checkReveal) {
+        assert.deepEqual(await item.evaluate(el => {
+          const b = el.getBoundingClientRect();
+          return [Number(getComputedStyle(el).opacity),
+            document.elementFromPoint(b.x+b.width/2,b.y+b.height/2) === el];
+        }), [0,true]);
+        await item.tap();
+        assert(await menu.isVisible());
+        assert.deepEqual(await selected(), ["2"]);
+        await menu.evaluate(panel => panel.getAnimations().find(a => a.effect.target === panel).play());
+      }
+      await tapCommand(item);
       await assertDismissed(id,name);
       return selected();
     }
-    const add = await action(3,"Add to selection");
+    const add = await action(3,"Add to selection",browser.browserType().name() === "chromium");
     const remove = await action(3,"Remove from selection");
     const range = await action(2,"Select range");
     assert.deepEqual([add,remove,range],[["2","3"],["2"],["2","4","3"]]);
@@ -277,7 +306,7 @@ export async function checkTableTouch(browser) {
       await send("touchEnd");
       assert.equal(await menu.getAttribute("aria-label"),"Orbit");
       assert.equal(await selection(),"2");
-      await menu.getByRole("menuitem",{name:"Move down"}).tap();
+      await tapCommand(menu.getByRole("menuitem",{name:"Move down"}));
       assert.equal(await order(),"1,2,4,3,5,6,7,8,10,9,11,12,13");
       result.emulated = {scrolled:true,hold:"Orbit",moved:await order()};
       // Simulate attaching and removing a touchscreen while navigating with

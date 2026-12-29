@@ -1,0 +1,62 @@
+{
+  "browser": "161.0.8219.4",
+  "platform": "macOS 27.3.1 (26C91)",
+  "input": "Playwright touch, simulated row hold, 390 \u00d7 844 at 2\u00d7",
+  "command": "Add to selection",
+  "row": "Dawn",
+  "events": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "defaultPrevented": true,
+      "opacity": 0,
+      "open": true,
+      "panelAnimationMs": 130
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "defaultPrevented": false,
+      "opacity": 0,
+      "open": true,
+      "panelAnimationMs": 130
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "defaultPrevented": false,
+      "opacity": 0,
+      "open": true,
+      "panelAnimationMs": 130
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "defaultPrevented": false,
+      "opacity": 1,
+      "open": true,
+      "panelAnimationMs": 0
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "defaultPrevented": false,
+      "opacity": 1,
+      "open": true,
+      "panelAnimationMs": null
+    },
+    {
+      "type": "click",
+      "trusted": true,
+      "defaultPrevented": false,
+      "opacity": 1,
+      "open": true,
+      "panelAnimationMs": null
+    }
+  ],
+  "selection": [
+    "2",
+    "3"
+  ],
+  "observation": "Pointer events sampled during bubbling. Click sampled during capture before the command handler or suppression. The panel animation may change after the first tap."
+}
