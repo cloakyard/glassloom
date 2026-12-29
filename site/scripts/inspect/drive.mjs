@@ -4,8 +4,10 @@ import {createInterface} from "node:readline";
 import {mkdir,mkdtemp,rm} from "node:fs/promises";
 import {basename,join} from "node:path";
 import {isDeepStrictEqual} from "node:util";
+import {setTimeout as delay} from "node:timers/promises";
 import {catalog,launch,openScene,receipt,ready,settle,InspectionError} from "./browser.mjs";
 import {verifyAdapter} from "./adapter.mjs";
+import {openTouch} from "./contact.mjs";
 import {sources,build} from "./package.mjs";
 import {failure,saveImages} from "./session.mjs";
 import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./tree.mjs";
@@ -13,7 +15,8 @@ import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./
 const token = value => typeof value==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(value);
 const keys = new Set(["Tab","Shift+Tab","Enter","Escape","Space","Backspace","Delete",
   "ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"]);
-const ops = ["tree","probe","verify","snapshot","click","tap","focus","fill","key","down","move","up",
+const touchOps = ["touchStart","touchMove","touchEnd","touchCancel","touchStroke"];
+const ops = ["tree","probe","verify","snapshot","click","tap","focus","fill","key","down","move","up",...touchOps,
   "wait","background","reset","reload","quit"];
 const reject = reason => { throw new InspectionError("invalid",reason); };
 
@@ -28,11 +31,14 @@ export async function drive(root,command,options,emit,signal) {
   const browser = await launch(adapter);
   const backend = {webgpu:"WebGPU",webgl:"WebGL 2",opaque:"Solid"}[renderer];
   const source = app==="aperture" ? "site/src/aperture" : app ? "examples/inspect/"+app : catalog[scene].source;
-  let host, bundle, input, generation=0, capture=0, held=false, gpu;
+  let host, bundle, input, generation=0, capture=0, held=false, touch, gpu;
   const close = async () => {
     const old = host;
     host = undefined;
     held = false;
+    // Closing the context also releases any unfinished contact and its
+    // CDP session, even when a previous command hit the deadline.
+    touch = undefined;
     await old?.context.close().catch(()=>{});
   };
   const interrupt = () => { void close(); };
@@ -72,10 +78,17 @@ export async function drive(root,command,options,emit,signal) {
     await guard();
     if (req.trace===undefined) return dispatch(req);
     const {targets,ms} = req.trace ?? {};
-    if (!["tap","click","down","move","up","focus","key","fill","background","wait"].includes(req.op) ||
+    if (!["tap","click","down","move","up",...touchOps,
+          "focus","key","fill","background","wait"].includes(req.op) ||
         !Array.isArray(targets) || !targets.every(token)) reject("bad-trace");
     try {
-      const {result,trace} = await traceBounds(host.page,targets,()=>dispatch(req),ms);
+      const {result,trace,clockStart} = await traceBounds(host.page,targets,()=>dispatch(req),ms);
+      if (result.touch) {
+        // Browser pointer timestamps and frame samples share a time origin.
+        // A trace started during a hold has a negative contact offset.
+        trace.touchStartMs = Math.round(result.touch.clockStart-clockStart);
+        delete result.touch.clockStart;
+      }
       // A transition can continue after dispatch. Publish the settled
       // hierarchy while preserving the exact point of a rejected hit.
       if (result.passed!==false) result.tree = await inspectTree(host.page);
@@ -86,9 +99,23 @@ export async function drive(root,command,options,emit,signal) {
       throw error;
     }
   }
+  function validateStroke({path,endMs}) {
+    if (!Array.isArray(path) || !path.length || path.length>60) reject("bad-path");
+    let last = 0;
+    for (const p of path) {
+      if (!Number.isInteger(p?.ms) || p.ms<=last || p.ms>5000 || !point(p)) reject("bad-path");
+      last = p.ms;
+    }
+    if (endMs!==undefined && (!Number.isInteger(endMs) || endMs<last || endMs>5000)) reject("bad-duration");
+  }
   async function dispatch(req) {
     const {op,target} = req;
     const {page} = host;
+    if (touchOps.includes(op)) {
+      if (req.targets!==undefined) reject("bad-target");
+      if (op==="touchStroke") validateStroke(req);
+      else if (req.path!==undefined || req.endMs!==undefined) reject("bad-path");
+    }
     if (op==="verify") {
       if (target!==undefined && req.targets!==undefined) reject("bad-target");
       const ids = req.targets===undefined ? [target] : req.targets;
@@ -114,6 +141,18 @@ export async function drive(root,command,options,emit,signal) {
       if (p) await page.mouse.move(p.x,p.y);
       else if (op==="move") reject("bad-point");
       if (op==="up") { await page.mouse.up(); held = false; }
+    } else if (op==="touchMove" || op==="touchEnd" || op==="touchCancel") {
+      if (!touch) reject("no-touch");
+      if (target!==undefined) reject("bad-target");
+      const p = point(req);
+      if (op==="touchMove") {
+        if (!p) reject("bad-point");
+        await touch.move(p.x,p.y);
+      } else {
+        if (p) reject("bad-point");
+        if (op==="touchEnd") await touch.lift();
+        else await touch.cancel();
+      }
     } else {
       if (!token(target)) reject("bad-target");
       if (op==="focus" || op==="fill") {
@@ -133,12 +172,33 @@ export async function drive(root,command,options,emit,signal) {
       } else {
         const p = point(req);
         if (op==="probe") return {hit:{...await diagnoseHit(page,target,p),target}};
+        if (held || touch) reject("already-pressed");
         const check = await verifyTargets(page,[target],p);
         if (!check.passed) return check;
         const [hit] = check.hits;
-        if (held) reject("already-pressed");
         const {x,y} = hit.point;
-        if (op==="tap") await page.touchscreen.tap(x,y);
+        if (op==="touchStart" || op==="touchStroke") {
+          const handle = await targetHandle(page,target);
+          if (!handle) throw new InspectionError("stale","target-changed");
+          try { touch = await openTouch(page,handle); } finally { await handle.dispose(); }
+          const start = performance.now();
+          await touch.start(x,y);
+          if (op==="touchStroke") {
+            if (!(await touch.read()).matched) throw new InspectionError("stale","touch-target-changed");
+            // Avoid a tree walk and two paint waits between motion samples.
+            // Deadlines are relative to dispatch. Never forge input timestamps.
+            const until = async ms=>{
+              const remaining = start+ms-performance.now();
+              if (remaining>0) await delay(remaining,undefined,{signal});
+            };
+            for (const p of req.path) {
+              await until(p.ms);
+              await touch.move(p.x,p.y);
+            }
+            if (req.endMs!==undefined) await until(req.endMs);
+            await touch.lift();
+          }
+        } else if (op==="tap") await page.touchscreen.tap(x,y);
         else if (op==="click" || op==="down") {
           // Hover itself can reveal a blocker or move the intended target.
           await page.mouse.move(x,y);
@@ -151,6 +211,18 @@ export async function drive(root,command,options,emit,signal) {
       }
     }
     await settle(page);
+    if (touch) {
+      const observed = await touch.read();
+      if (!req.trace) delete observed.clockStart;
+      if (!observed.matched) throw new InspectionError("stale","touch-target-changed");
+      if (op==="touchEnd" || op==="touchCancel" || op==="touchStroke") {
+        await touch.close();
+        touch = undefined;
+        if (!observed.pointerEnd || observed.touchEnd!==(op==="touchCancel" ? "touchcancel" : "touchend"))
+          throw new InspectionError("failed","touch-incomplete");
+      }
+      return {tree:await inspectTree(page),touch:observed};
+    }
     return {tree:await inspectTree(page)};
   }
   async function run(req,initial=false) {

@@ -5,6 +5,7 @@ import {spawn} from "node:child_process";
 const usage = `node site/scripts/inspect.mjs list [--backend web|macos] [--json]
 node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y | --edges]
   Use drive for newline-delimited JSON on stdin. verify accepts one or more --target IDs.
+  Drive one finger with touchStart, touchMove and touchEnd or touchCancel. Use touchStroke for timed moves.
   Add --edges to check the center and four edge midpoints of each target.
   Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.
 node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]

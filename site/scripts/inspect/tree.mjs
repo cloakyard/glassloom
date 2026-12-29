@@ -357,14 +357,14 @@ export async function traceBounds(page,targets,act,ms=500) {
           await new Promise(resolve=>setTimeout(resolve,ms));
           cancelAnimationFrame(timer);
           sample();
-          return {actionMs,rows};
+          return {clockStart:start,actionMs,rows};
         },
         cancel:()=>cancelAnimationFrame(timer)
       };
     });
     if (!await sampler.evaluate(rec=>!!rec)) throw new RangeError("Unknown trace target");
     const result = await act();
-    const {actionMs,rows} = await sampler.evaluate((rec,ms)=>rec.end(ms),ms);
+    const {clockStart,actionMs,rows} = await sampler.evaluate((rec,ms)=>rec.end(ms),ms);
     const frames = rows.slice(1,-1);
     const gaps = frames.slice(1).map((r,i)=>r.ms-frames[i].ms).sort((a,b)=>a-b);
     const round = value=>Math.round(value*1000)/1000;
@@ -377,7 +377,7 @@ export async function traceBounds(page,targets,act,ms=500) {
         stretchPx:round(Math.max(...widths)-width),compressionPx:round(width-Math.min(...widths)),
         maxTravelPx:round(Math.max(...rects.map(([a,b,w,h])=>Math.hypot(a-x+(w-width)/2,b-y+(h-height)/2))))};
     });
-    return {result,trace:{targets,actionMs,frames:frames.length,truncated:frames.length>=1799,
+    return {result,clockStart,trace:{targets,actionMs,frames:frames.length,truncated:frames.length>=1799,
       p50Ms:percentile(.5),p95Ms:percentile(.95),summary,rows}};
   } finally {
     if (sampler) {

@@ -73,6 +73,33 @@ JSON
 
 On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` to derive the drag from the live row bounds, check the exposed edge through release and exercise all four actions and Reset. This runs in WebGL and in the solid fallback with reduced motion. For simulator touch comparisons see the [SwiftUI swipe study](../evidence/verification/swipe-motion/speed/carry/README.md).
 
+## Drive a touch gesture
+
+Check that the initial `ready.ops` includes `touchStart`. Run this example to hold a row, drag it 100 CSS px, cancel the drag and retry with a timed swipe. Use the coordinates below at 390 × 520. For other viewports, calculate the starting center and move points from the current `iris.rect`.
+
+```sh
+mkdir -p target/inspect
+node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x520 --capture never > target/inspect/touch.jsonl <<'JSON'
+{"id":1,"op":"touchStart","target":"iris","x":195,"y":354}
+{"id":2,"op":"wait","ms":120}
+{"id":3,"op":"touchMove","x":95,"y":354}
+{"id":4,"op":"touchCancel","trace":{"targets":["iris","iris.tray"],"ms":140}}
+{"id":5,"op":"touchStroke","target":"iris","x":195,"y":354,"path":[{"ms":30,"x":183,"y":354},{"ms":60,"x":135,"y":354},{"ms":90,"x":95,"y":354}],"endMs":110,"trace":{"targets":["iris","iris.tray"],"ms":750}}
+{"id":6,"op":"verify","targets":["iris.later","iris.flag"]}
+{"id":7,"op":"tap","target":"iris.flag"}
+{"id":8,"op":"quit"}
+JSON
+```
+
+On macOS 27.3.1, Chromium's emulated touch exposed 75 CSS px at step 3. The first 25 px went to touch pickup. The tray stayed inert. Cancellation restored the original row at step 4 without marking it read. The second swipe opened the tray. Check `iris.flag-set.visible` and `iris.focused` after step 7.
+
+Each successful touch command reports the browser's trusted events in `touch`. A matching press means the intended element was on the actual pointer-down path. `start` gives the initial coordinates. `moves` contains up to the first 60 delivered `[ms,x,y]` pointer samples, with times relative to pointer down. `pointerMoves` counts all delivered pointer moves. One finger can produce two distinct endings.
+
+- On a normal release, `pointerEnd` is `pointerup` and `touchEnd` is `touchend`.
+- After a scroll takes over, `pointerEnd` can be `pointercancel` while `touchEnd` is still null. Finish the finger with `touchEnd` or `touchCancel` before starting another gesture.
+
+Use `touchStroke` for short strokes. It skips per-move tree reads and frame waits. Compare requested offsets against `touch.moves` and `touch.lastEventMs` before grading speed. A cold browser can delay a stroke and Chromium may combine move events. With [a trace](#measure-a-gesture), add `trace.touchStartMs` to each event time to align it with `trace.rows[].ms`. For a completed stroke, the last event marks the end of contact. A negative start means the finger was already down when sampling began. This measures browser input and layout. Physical touch, frame presentation and mobile Safari timing require separate validation.
+
 ## Read the hierarchy and hit result
 
 `tree.nodes` contains the body and every descendant element in light DOM order, including hidden elements. Follow `parent` IDs to rebuild the tree. Unique `data-gl-inspect` names are durable. Anonymous `n12`-style IDs only identify positions in the current snapshot. Re-read the tree after edits, navigation or reordering. Duplicate aliases fall back to anonymous IDs.
@@ -128,6 +155,9 @@ Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the in
 | `probe`, `verify` | Supply `target` and optional `x`, `y`. Probe observes the point even when blocked. Verify fails an unreachable point and also accepts `targets` for several controls. Without coordinates, verify accepts `edges:true` to check five points per control. Neither sends input. |
 | `click`, `tap`, `down` | Supply `target` and optional `x`, `y`. The inspector checks the point before sending browser mouse or touch input. A blocked target fails the request. |
 | `move`, `up` | Continue a mouse press with `x` and `y`. Omit coordinates on release to use the last position. Use `wait` with `ms` from 0 to 5000 to hold. |
+| `touchStart`, `touchMove` | Start one finger at a verified `target` with optional `x` and `y`. Continue with viewport `x` and `y` only. Use `wait` to hold. Mouse presses and new contacts are rejected while a finger is down. |
+| `touchEnd`, `touchCancel` | End or interrupt the active finger at its last point. Omit coordinates and target. Reset and reload discard active input. |
+| `touchStroke` | Supply the same starting fields as `touchStart` and a `path` of 1–60 viewport points with `x`, `y` and strictly increasing integer `ms` offsets from 1 to 5000. Release follows the last move unless `endMs` schedules a hold through a later offset up to 5000. |
 | `focus`, `fill`, `key` | Focus a target, fill an editable plain text or search field using synthetic `text` up to 256 characters, or send `key`. Supported keys include Tab, Shift+Tab, arrows, Space, Enter, Escape, Home, End, PageUp, PageDown, Delete and Backspace. |
 | `background` | On the player, choose `name` of `light`, `dark` or `detail`. Use a live renderer so a repaint can be confirmed. |
 | `reset`, `reload` | Start a clean context and advance the generation. Reset reuses the built bytes. Reload rebuilds from current source. A source change invalidates the old session until reload. |

@@ -186,8 +186,9 @@ test("a transparent blocker stops clicks and taps until removed, then reload res
   assert.equal(overlay.opacity,0);
   assert.equal(overlay.pointerEvents,"auto");
   assert.equal(node(visible,"map.block").pressed,true);
-  for (const op of ["verify","click","tap"]) {
+  for (const op of ["verify","click","tap","touchStart","touchStroke"]) {
     const request = op==="verify" ? {op,targets:["route.save","map.block","route.save"]} : {...save,op};
+    if (op==="touchStroke") request.path = [{ms:50,x:100,y:100}];
     const blocked = await send(request,"failed");
     const [hit] = blocked.hits;
     assert.equal(hit.reason,"intercepted");
@@ -220,6 +221,67 @@ test("a transparent blocker stops clicks and taps until removed, then reload res
   assert(!node(await send({op:"tree",generation:2}),"route.save").pressed);
   assert(node(await send({op:"tap",target:"route.save",generation:2}),"route.save").pressed);
   await end(1);
+});
+
+test("invalid touch requests preserve the active contact, reset and reload drop it",async t=>{
+  const {receive,send,end} = await cli(t,"drive",app,"--capture","never");
+  const ready = await receive();
+  for (const op of ["touchStart","touchMove","touchEnd","touchCancel","touchStroke"])
+    assert(ready.ops.includes(op));
+  const press = {op:"touchStart",target:"route.save"};
+  const p = {x:100,y:110,ms:10};
+  const stroke = {...press,op:"touchStroke",path:[p]};
+  for (const [request,reason] of [
+    [{op:"touchMove",...p},"no-touch"],[{op:"touchEnd"},"no-touch"],[{op:"touchCancel"},"no-touch"],
+    [{...press,x:390,y:0},"bad-point"],[{...press,targets:["map.block"]},"bad-target"],
+    [{...stroke,path:[]},"bad-path"],[{...stroke,path:[p,p]},"bad-path"],
+    [{...stroke,path:[null]},"bad-path"],[{...stroke,path:[p,{ms:23,x:100,y:520}]},"bad-point"],
+    [{...stroke,path:Array.from({length:61},(_,i)=>({...p,ms:i+1}))},"bad-path"],
+    [{...stroke,endMs:9},"bad-duration"],[{...stroke,endMs:5001},"bad-duration"]
+  ]) assert.equal((await send(request,"invalid")).reason,reason);
+  const start = await send(press);
+  assert(start.touch.matched);
+  assert.equal(start.touch.pointerEnd,null);
+  for (const [request,reason] of [
+    [press,"already-pressed"],[stroke,"already-pressed"],[{op:"down",target:"route.save"},"already-pressed"],
+    [{op:"tap",target:"route.save"},"already-pressed"],[{op:"up"},"no-press"],
+    [{op:"touchMove"},"bad-point"],[{op:"touchMove",x:-1,y:0},"bad-point"],
+    [{op:"touchCancel",x:1,y:1},"bad-point"],[{op:"touchEnd",target:"map.block"},"bad-target"],
+    [{op:"touchEnd",generation:0},"wrong-generation"]
+  ]) assert.equal((await send(request,"invalid")).reason,reason);
+  const cancelled = await send({op:"touchCancel"});
+  assert.equal(cancelled.touch.pointerEnd,"pointercancel");
+  assert.equal(cancelled.touch.touchEnd,"touchcancel");
+  assert(!node(cancelled,"route.save").pressed);
+  for (const op of ["reset","reload"]) {
+    await send(press);
+    await send({op});
+    assert.equal((await send({op:"touchEnd"},"invalid")).reason,"no-touch");
+    assert(!node(await send({op:"tree"}),"route.save").pressed);
+  }
+  await send({op:"down",target:"route.save"});
+  assert.equal((await send(press,"invalid")).reason,"already-pressed");
+  assert.equal((await send({op:"touchEnd"},"invalid")).reason,"no-touch");
+  assert(node(await send({op:"up"}),"route.save").pressed);
+  await end(1);
+});
+
+test("Chromium cancels a control for scrolling while its touch remains active",async t=>{
+  const {receive,send,end} = await cli(t,"drive","scroll/soundings","--capture","never");
+  await receive();
+  const down = await send({op:"touchStart",target:"moving"});
+  const [x,y] = down.touch.start;
+  const top = node(down,"moving").rect.y;
+  await send({op:"touchMove",x,y:y-90});
+  const pan = await send({op:"touchMove",x,y:y-150,trace:{targets:["moving","fixed"],ms:180}});
+  assert.equal(pan.touch.pointerEnd,"pointercancel");
+  assert.equal(pan.touch.touchEnd,null);
+  assert(node(pan,"moving").rect.y < top);
+  assert.deepEqual(node(down,"fixed").rect,node(pan,"fixed").rect);
+  const lift = await send({op:"touchEnd"});
+  assert.equal(lift.touch.pointerEnd,"pointercancel");
+  assert.equal(lift.touch.touchEnd,"touchend");
+  await end(0);
 });
 
 test("malformed or out-of-scope input emits a sanitized error and the next command still runs",async t=>{

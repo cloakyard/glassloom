@@ -62,6 +62,59 @@ async function checkDrag(send) {
   await send("tap",{target:"inbox.reset"});
 }
 
+async function checkTouch(send) {
+  const before = await send("tree");
+  const rect = node(before,"iris").rect;
+  const x = Math.floor(rect.x+rect.width/2), y = Math.floor(rect.y+rect.height/2);
+  const start = await send("touchStart",{target:"iris",x,y});
+  assert.deepEqual(start.touch.start,[x,y]);
+  await send("wait",{ms:120});
+  const held = await send("touchMove",{x:x-100,y});
+  assert.equal(held.touch.pointerEnd,null);
+  assert.equal(held.touch.touchEnd,null);
+  assert.equal(node(held,"iris").rect.x,rect.x-75,"touch retains 25 px of pickup");
+  assert.equal(node(held,"iris.tray").rect.width,75);
+  assert(node(held,"iris.tray").inert);
+  const cancelled = await send("touchCancel",{trace:{targets:["iris","iris.tray"],ms:140}});
+  assert.equal(cancelled.touch.pointerEnd,"pointercancel");
+  assert.equal(cancelled.touch.touchEnd,"touchcancel");
+  assert(cancelled.trace.touchStartMs<0);
+  assert(cancelled.trace.touchStartMs+cancelled.touch.lastEventMs>=-1);
+  assert(!("clockStart" in cancelled.touch));
+  assert.deepEqual(node(cancelled,"iris").rect,rect);
+  assert(node(cancelled,"iris.tray").hidden && !node(cancelled,"iris").pressed);
+
+  // Use only real Chromium timestamps. Event delivery can be slower than
+  // requested, especially at first launch, and move events may coalesce.
+  const path = [12,60,100].map((dx,i)=>({ms:30*(i+1),x:x-dx,y}));
+  const swipe = await send("touchStroke",{target:"iris",x,y,path,endMs:110,
+    trace:{targets:["iris","iris.tray"],ms:750}});
+  assert.equal(swipe.touch.pointerEnd,"pointerup");
+  assert.equal(swipe.touch.touchEnd,"touchend");
+  const {moves,pointerMoves,lastEventMs} = swipe.touch;
+  assert(swipe.trace.touchStartMs>=0);
+  assert(swipe.trace.touchStartMs+lastEventMs<=swipe.trace.actionMs+1);
+  assert(pointerMoves>0 && pointerMoves===moves.length);
+  assert.deepEqual(moves.at(-1).slice(1),[x-100,y]);
+  assert(moves.every(([ms],i)=>ms>=(i ? moves[i-1][0] : 0) && ms<=lastEventMs));
+  assert.equal(swipe.trace.summary[0].detachedAtMs,null);
+  assert(node(swipe,"iris").expanded && !node(swipe,"iris.tray").inert);
+  assert(!node(swipe,"iris").pressed && node(swipe,"iris.flag-set").hidden);
+  // A recording can end before the compositor has advanced the spring.
+  // Require the exact landing independently from the sampled frame count.
+  let landed = swipe;
+  const deadline = performance.now()+4000;
+  while (node(landed,"iris").rect.x!==rect.x-140.75 && performance.now()<deadline)
+    landed = await send("tree");
+  assert.equal(node(landed,"iris").rect.x,rect.x-140.75);
+  assert.equal(node(landed,"iris.tray").rect.width,140.75);
+  await send("verify",{targets:["iris.later","iris.flag"]});
+  const acted = await send("tap",{target:"iris.flag"});
+  assert(node(acted,"iris.flag-set").visible && node(acted,"iris.later-set").hidden);
+  assert(node(acted,"iris").focused && !node(acted,"iris").expanded);
+  await send("tap",{target:"inbox.reset"});
+}
+
 async function checkActions(send) {
   const initial = await send("tree");
   for (const [id,width,names] of rows) for (const key of names) {
@@ -109,11 +162,12 @@ for (const options of [
   try {
     const ready = await send("ready");
     await checkDrag(send);
+    await checkTouch(send);
     await checkActions(send);
     await send("quit");
     assert((await replies.next()).done);
     assert.deepEqual(await closed,[0,null]);
-    console.log(ready.backend,"Inbox passed pointer drag, release, three tray widths, four actions and reset");
+    console.log(ready.backend,"Inbox passed mouse drag, touch cancellation, timed swipe, three tray widths, four actions and reset");
   } finally {
     child.stdin.end();
     await closed;
