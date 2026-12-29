@@ -1,0 +1,142 @@
+// Replay paired WKWebView pointer timestamps and listener delivery times.
+// Only the input schedule and animation clocks are synthetic.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {basename,join} from "node:path";
+import {chromium,firefox,webkit} from "playwright";
+
+const folder = process.argv[2], baseline = process.argv.includes("--baseline");
+assert(folder,"Pass a versioned Web module directory");
+const study = new URL("../../evidence/verification/swipe-motion/contact/",import.meta.url);
+const read = async path=>JSON.parse(await readFile(new URL(path,study),"utf8"));
+const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
+  const wk = await read("baseline/"+model+".json"), native = await read("swiftui/"+model+".json");
+  assert.equal(wk.model,model);
+  assert.equal(native.model,model);
+  assert.equal(wk.runtime,native.runtime);
+  assert.equal(wk.records.length,12);
+  assert.equal(native.samples.length,12);
+  const origin = model==="iPhone-17" ? 16 : 20;
+  return {model,trials:wk.records.map(({trusted,events},index)=>{
+    assert(trusted && events.length>=3);
+    const gesture = native.samples[index], lift = gesture.events.at(-1)[1];
+    const frames = gesture.frames.map(([ms,x])=>[ms-lift,x-origin]);
+    const i = frames.findIndex(([t])=>t>=0);
+    assert(i>0 && frames.at(-1)[0]>=580);
+    const [t,x] = frames[i-1], [u,y] = frames[i];
+    const launch = x-t*(y-x)/(u-t);
+    const opening = index%2===0;
+    assert(Math.abs(events.at(-1)[2]-events[0][2]-(opening ? -100 : 100))<1);
+    assert(events.every(([ms,at,x],j)=>[ms,at,x].every(Number.isFinite) && (!j || events[j-1][1]<=at)));
+    return {events,opening,launch,before:frames.slice(0,i).map(f=>f[1]),
+      frames:frames.filter(([ms])=>ms>0 && ms<=600),
+      speed:[500,900,1600,1600,900,500][Math.floor(index/2)]};
+  })};
+}));
+
+async function replay({trials,dir,hz}) {
+  const {mountSwipeActions} = await import("/swipe.mjs");
+  document.body.dir = dir;
+  document.body.innerHTML = '<div class="gl-swipe" style="width:360px"><button style="width:100%;height:82px">Message</button></div>';
+  const root = document.querySelector(".gl-swipe"), button = root.firstChild;
+  const box = root.getBoundingClientRect(), mirror = dir==="rtl" ? -1 : 1;
+  const x = ()=>mirror*(button.getBoundingClientRect().left-box.left);
+  const round = n=>+n.toFixed(3);
+  const pending = new Map();
+  let id = 0;
+  const native = window.requestAnimationFrame, cancel = window.cancelAnimationFrame;
+  window.requestAnimationFrame = callback=>{ pending.set(++id,callback); return id; };
+  window.cancelAnimationFrame = key=>pending.delete(key);
+  try {
+    return trials.map(({events,opening,launch,before,frames,speed},index)=>{
+      const calls = [];
+      const row = mountSwipeActions(root,{button,actionWidth:70.375,activate:()=>calls.push("read"),
+        trailing:["Later","Flag"].map(label=>({label,color:"blue",run:()=>calls.push(label)}))});
+      try {
+        if (!opening) row.reveal("trailing");
+        const direction = opening ? -1 : 1;
+        const backward = values=>round(Math.max(0,...values.slice(1).map((v,i)=>direction*(values[i]-v))));
+        const path = [x()];
+        let tick = 1;
+        for (const [i,[stamp,delivery,clientX]] of events.entries()) {
+          while (tick*1000/hz<delivery) {
+            const work = [...pending.values()];
+            pending.clear();
+            for (const paint of work) paint(tick*1000/hz);
+            tick++;
+            path.push(x());
+          }
+          const up = i===events.length-1;
+          const event = new PointerEvent(i===0?"pointerdown":up?"pointerup":"pointermove",{
+            bubbles:true,cancelable:true,isPrimary:true,pointerType:"touch",pointerId:7,buttons:up?0:1,
+            clientX:mirror===1?box.left+clientX:box.right-clientX,clientY:box.top+40});
+          Object.defineProperty(event,"timeStamp",{value:stamp});
+          button.dispatchEvent(event);
+        }
+        const effects = root.getAnimations({subtree:true});
+        if (calls.length || pending.size || row.open!==opening || root.lastChild.inert===opening || effects.length!==2)
+          throw Error("Unexpected swipe outcome "+index);
+        function seek(ms) {
+          for (const effect of effects) { effect.pause(); effect.currentTime = ms; }
+          return x();
+        }
+        const start = seek(0);
+        path.push(start);
+        const early = [], late = [];
+        for (const [ms,nativeX] of frames) {
+          const value = seek(ms);
+          path.push(value);
+          (ms<=100 ? early : late).push(Math.abs(value-nativeX));
+        }
+        const end = seek(effects[0].effect.getTiming().duration);
+        if (Math.abs(end-(opening?-140.75:0))>.1 || !early.length || !late.length)
+          throw Error("Missing samples or wrong landing "+index);
+        path.push(end);
+        const mean = values=>round(values.reduce((a,b)=>a+b,0)/values.length);
+        return {index,speed,opening,start:round(start),nativeStart:round(launch),launchError:round(Math.abs(start-launch)),
+          early:early.length,earlyError:mean(early),late:late.length,lateError:mean(late),
+          peakError:round(Math.max(Math.abs(start-launch),...early,...late)),
+          backward:backward(path),nativeBackward:backward([...before,launch,...frames.map(f=>f[1])])};
+      } finally { row.destroy(); }
+    });
+  } finally {
+    window.requestAnimationFrame = native;
+    window.cancelAnimationFrame = cancel;
+  }
+}
+
+const reference = baseline ? [] : (await readFile(new URL("replay/before.jsonl",study),"utf8"))
+  .trim().split("\n").map(line=>JSON.parse(line));
+for (const engine of [chromium,firefox,webkit]) {
+  const browser = await engine.launch();
+  try {
+    const observed = [];
+    const page = await browser.newPage({viewport:{width:820,height:700},reducedMotion:"no-preference"});
+    await page.route("http://localhost/**",route=>{
+      const path = new URL(route.request().url()).pathname;
+      return path==="/" ? route.fulfill({contentType:"text/html",
+        body:'<!doctype html><link rel="stylesheet" href="/presentation.css"><body>'}) :
+        route.fulfill({path:join(folder,path)});
+    });
+    await page.goto("http://localhost/");
+    for (const {model,trials} of devices) for (const dir of ["ltr","rtl"]) for (const hz of [60,120]) {
+      const rows = await page.evaluate(replay,{trials,dir,hz});
+      for (const row of rows) {
+        const result = {module:basename(folder),engine:engine.name(),version:browser.version(),model,dir,hz,...row};
+        observed.push(row);
+        console.log(JSON.stringify(result));
+        if (!baseline) assert(row.backward<=.5,JSON.stringify(result));
+      }
+    }
+    assert.equal(observed.length,96);
+    if (!baseline) {
+      const previous = reference.filter(row=>row.engine===engine.name());
+      assert.equal(previous.length,observed.length);
+      for (const field of ["launchError","earlyError"]) {
+        const mean = rows=>rows.reduce((sum,r)=>sum+r[field],0)/rows.length;
+        assert(mean(observed)<=mean(previous),engine.name()+" regressed on mean "+field);
+      }
+    }
+    assert.deepEqual(await page.pageErrors(),[]);
+  } finally {await browser.close();}
+}
