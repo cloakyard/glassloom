@@ -25,6 +25,7 @@ on:
       - 'ports/linux/renderer/liquid_glass.rs'
       - 'ports/linux/renderer/copy.wgsl'
       - 'patches/glass_sampling.rs'
+      - 'patches/glass_region.rs'
       - 'patches/zed-linux-glass-images.patch'
       - 'patches/zed-linux-glass-batches.patch'
       - 'scripts/prepare-linux'
@@ -103,6 +104,9 @@ on:
       - 'site/scripts/test-calendar-type.mjs'
       - 'site/scripts/test-calendar-work.mjs'
       - 'site/scripts/test-table-type.mjs'
+      - 'site/scripts/test-table-scroll.mjs'
+      - 'site/scripts/test-slider-focus.mjs'
+      - 'site/scripts/test-library-shadow.mjs'
       - 'reference/typography/index.html'
       - 'site/scripts/test-dock-feedback.mjs'
       - 'site/scripts/test-dock-scale.mjs'
@@ -217,6 +221,9 @@ on:
       - 'scripts/check-swiftui-menu-pair'
       - 'reference/search-web/MenuSelection*'
       - 'scripts/check-webkit-menu-selection'
+      - 'scripts/check-webkit-table-scroll'
+      - 'reference/search-web/TableScroll*'
+      - 'evidence/verification/table-scroll/**'
       - 'evidence/verification/menu-focus/**'
       - 'site/scripts/test-default-motion.mjs'
       - 'site/scripts/test-default-sweep.mjs'
@@ -423,6 +430,10 @@ jobs:
             xvfb xauth dbus-x11 fonts-dejavu-core
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           ./scripts/prepare-linux
+      - name: Check shared Metal and D3D11 region planning
+        run: |
+          rustc --edition=2024 --test patches/glass_region.rs -o "$RUNNER_TEMP/glass-regions"
+          "$RUNNER_TEMP/glass-regions"
       - name: Compare browser uniforms against the native Rust resolver
         run: node site/scripts/test-profiles.mjs --native
       - name: Check fractional line advances in Linux GPUI
@@ -538,6 +549,7 @@ jobs:
             evidence/verification/dock-feedback/scale
             evidence/verification/dock-feedback/release/scale
             evidence/verification/menu-focus
+            evidence/verification/table-scroll
             evidence/verification/shapes/response
             evidence/verification/shapes/continuous
             evidence/interaction/shapes/motion/mac/light/swiftui
@@ -647,6 +659,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
           /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
           /usr/bin/python3 scripts/check-webkit-menu-selection --check-recorded
+          /usr/bin/python3 scripts/check-webkit-table-scroll --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 scripts/check-webkit-button --check-recorded
@@ -774,6 +787,9 @@ jobs:
           node site/scripts/test-calendar-type.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-type.log"
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
+          node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
+          node site/scripts/test-slider-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/slider-focus.json"
+          node site/scripts/test-library-shadow.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/library-shadow.jsonl"
           node site/scripts/test-thumb-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/thumb-lift.jsonl"
           node site/scripts/test-picker-motion-work.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-motion.jsonl"
           node site/scripts/test-picker-travel.mjs "${modules[0]}" > "$RUNNER_TEMP/picker-travel.jsonl"
