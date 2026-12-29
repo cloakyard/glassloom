@@ -132,7 +132,7 @@ for (const engine of [chromium,firefox,webkit]) {
     if (!baseline) {
       const previous = reference.filter(row=>row.engine===engine.name());
       assert.equal(previous.length,observed.length);
-      for (const field of ["launchError","earlyError"]) {
+      for (const field of ["launchError","earlyError","lateError"]) {
         const mean = rows=>rows.reduce((sum,r)=>sum+r[field],0)/rows.length;
         assert(mean(observed)<=mean(previous),engine.name()+" regressed on mean "+field);
       }
