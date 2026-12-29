@@ -7,15 +7,20 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-desktop-forms.py | diff -u evidence/verification/forms/mac/results.json -
 "$python" scripts/verify-desktop-commands.py | diff -u evidence/verification/commands/mac/results.json -
 "$python" scripts/verify-desktop-palette.py | diff -u evidence/verification/color-picker/mac/results.json -
-for study in sidebar canvas; do
+"$python" scripts/verify-inspector-layout.py | diff -u evidence/verification/inspector-replay/desktop/results.json -
+folder=evidence/verification/control-group/mac
+"$python" scripts/verify-control-group-guests.py --mac "$folder" | diff -u "$folder/results.json" -
+for study in sidebar canvas daybreak; do
     "$python" "scripts/verify-desktop-$study.py" | diff -u "evidence/verification/$study/mac/results.json" -
 done
+"$python" scripts/verify-daybreak-motion.py | diff -u evidence/verification/daybreak/motion.json -
 "$python" evidence/performance/path-hits/run.py
 "$python" evidence/performance/editor-words/run.py
 "$python" -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
 "$python" -m unittest scripts.test_command_guests scripts.test_palette_guests scripts.test_desktop_palette
 "$python" -m unittest scripts.test_desktop_sidebar scripts.test_desktop_canvas
 "$python" -m unittest scripts.test_sidebar_guests scripts.test_canvas_guests
+"$python" -m unittest scripts.test_inspector_layout scripts.test_control_group scripts.test_daybreak
 for guest in windows ubuntu; do
     folder="evidence/verification/stack-reader/guests/$guest"
     "$python" scripts/verify-reader-guests.py --captures "$folder" | diff -u "$folder/results.json" -
@@ -29,7 +34,9 @@ for guest in windows ubuntu; do
     "$python" scripts/verify-command-guests.py --captures "$folder" | diff -u "$folder/results.json" -
     folder="evidence/verification/color-picker/guests/$guest"
     "$python" scripts/verify-palette-guests.py --captures "$folder" | diff -u "$folder/results.json" -
-    for study in sidebar canvas; do
+    folder="evidence/verification/control-group/$guest"
+    "$python" scripts/verify-control-group-guests.py --captures "$folder" | diff -u "$folder/results.json" -
+    for study in sidebar canvas daybreak; do
         folder="evidence/verification/$study/guests/$guest"
         "$python" "scripts/verify-$study-guests.py" --captures "$folder" | diff -u "$folder/results.json" -
     done

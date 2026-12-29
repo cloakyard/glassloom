@@ -12,6 +12,8 @@ on:
     paths:
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/glass-profiles.yml'
+      - 'rust-toolchain.toml'
+      - 'scripts/check-preview'
       - 'crates/glassloom/src/calibration.rs'
       - 'crates/glassloom/src/collection/grid_layout.rs'
       - 'crates/glassloom/src/collection/intrinsic.rs'
@@ -177,6 +179,14 @@ on:
       - 'evidence/verification/table-reflow/package/**'
       - 'evidence/verification/command-scopes/package/**'
       - 'evidence/verification/inspector-replay/package/**'
+      - 'evidence/verification/inspector-replay/desktop/**'
+      - 'scripts/verify-inspector-layout.py'
+      - 'scripts/test_inspector_layout.py'
+      - 'reference/interaction/InspectorReplay.rs'
+      - 'crates/glassloom/examples/scroll_bars.rs'
+      - 'crates/glassloom/examples/scroll_bars/**'
+      - 'crates/glassloom/src/split.rs'
+      - 'crates/glassloom/src/split/**'
       - 'evidence/verification/sheet-web/handoff/package/**'
       - 'evidence/interaction/scroll-bars/standard/matched/**'
       - 'evidence/interaction/table/columns.json'
@@ -240,6 +250,8 @@ on:
       - 'evidence/interaction/quill/mac/swiftui/**'
       - 'evidence/verification/text-editor/web/**'
       - 'site/scripts/test-text-editor.mjs'
+      - 'evidence/verification/file-transfers/**'
+      - 'site/scripts/test-file-transfers.mjs'
       - 'evidence/verification/popover-attachment/**'
       - 'site/scripts/test-popover-attachment.mjs'
       - 'evidence/verification/button-ownership/iPhone/**'
@@ -251,6 +263,11 @@ on:
       - 'crates/glassloom/src/toolbar.rs'
       - 'crates/glassloom/src/toolbar/**'
       - 'crates/glassloom/src/button_access.m'
+      - 'crates/glassloom/src/button.rs'
+      - 'reference/interaction/ControlGroupReference.swift'
+      - 'scripts/verify-control-group-guests.py'
+      - 'scripts/test_control_group.py'
+      - 'evidence/verification/control-group/**'
       - 'evidence/interaction/adaptive-toolbar/swiftui/**'
       - 'scripts/verify-sidebar.py'
       - 'scripts/verify-sidebar-guests.py'
@@ -390,6 +407,19 @@ on:
       - 'evidence/verification/lazy-grid/swiftui/**'
       - 'evidence/verification/lazy-grid/mobile/**'
       - 'evidence/verification/async-image/swiftui/**'
+      - 'crates/glassloom/examples/daybreak.rs'
+      - 'crates/glassloom/examples/daybreak/**'
+      - 'crates/glassloom/src/animation.rs'
+      - 'ports/daybreak.steps'
+      - 'reference/interaction/Daybreak*'
+      - 'scripts/verify-daybreak.py'
+      - 'scripts/verify-desktop-daybreak.py'
+      - 'scripts/verify-daybreak-guests.py'
+      - 'scripts/verify-daybreak-motion.py'
+      - 'scripts/verify-daybreak-web.mjs'
+      - 'scripts/test_daybreak.py'
+      - 'site/scripts/test-daybreak.mjs'
+      - 'evidence/verification/daybreak/**'
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
@@ -926,6 +956,8 @@ jobs:
             evidence/verification/canvas/swiftui
             evidence/verification/canvas/mac
             evidence/verification/canvas/guests
+            evidence/verification/control-group
+            evidence/verification/daybreak
             evidence/interaction/paths/light/swiftui
             evidence/performance/path-hits
             evidence/verification/group-box/swiftui
@@ -980,6 +1012,7 @@ jobs:
             evidence/verification/table-reflow/package
             evidence/verification/command-scopes/package
             evidence/verification/inspector-replay/package
+            evidence/verification/inspector-replay/desktop
             evidence/verification/sheet-web/handoff/package
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
@@ -1040,10 +1073,18 @@ jobs:
           diff -u evidence/verification/color-picker/mac/results.json "$RUNNER_TEMP/desktop-palette.json"
           /usr/bin/python3 -m unittest scripts.test_desktop_palette
           /usr/bin/python3 -m unittest scripts.test_desktop_sidebar scripts.test_desktop_canvas
-          for study in sidebar canvas; do
+          /usr/bin/python3 -m unittest scripts.test_inspector_layout scripts.test_control_group scripts.test_daybreak
+          /usr/bin/python3 scripts/verify-inspector-layout.py > "$RUNNER_TEMP/inspector-layout.json"
+          diff -u evidence/verification/inspector-replay/desktop/results.json "$RUNNER_TEMP/inspector-layout.json"
+          folder=evidence/verification/control-group/mac
+          /usr/bin/python3 scripts/verify-control-group-guests.py --mac "$folder" > "$RUNNER_TEMP/control-group-mac.json"
+          diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-mac.json"
+          for study in sidebar canvas daybreak; do
             /usr/bin/python3 "scripts/verify-desktop-$study.py" > "$RUNNER_TEMP/desktop-$study.json"
             diff -u "evidence/verification/$study/mac/results.json" "$RUNNER_TEMP/desktop-$study.json"
           done
+          /usr/bin/python3 scripts/verify-daybreak-motion.py > "$RUNNER_TEMP/daybreak-motion.json"
+          diff -u evidence/verification/daybreak/motion.json "$RUNNER_TEMP/daybreak-motion.json"
           /usr/bin/python3 evidence/performance/path-hits/run.py
           /usr/bin/python3 evidence/performance/editor-offsets/run.py
           /usr/bin/python3 evidence/performance/editor-words/run.py
@@ -1078,7 +1119,10 @@ jobs:
             folder="evidence/verification/color-picker/guests/$guest"
             /usr/bin/python3 scripts/verify-palette-guests.py --captures "$folder" > "$RUNNER_TEMP/palette-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/palette-$guest.json"
-            for study in sidebar canvas; do
+            folder="evidence/verification/control-group/$guest"
+            /usr/bin/python3 scripts/verify-control-group-guests.py --captures "$folder" > "$RUNNER_TEMP/control-group-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-$guest.json"
+            for study in sidebar canvas daybreak; do
               folder="evidence/verification/$study/guests/$guest"
               /usr/bin/python3 "scripts/verify-$study-guests.py" --captures "$folder" > "$RUNNER_TEMP/$study-$guest.json"
               diff -u "$folder/results.json" "$RUNNER_TEMP/$study-$guest.json"
@@ -1378,6 +1422,7 @@ jobs:
           node site/scripts/test-popover-attachment.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/popover-attachment.json"
           node site/scripts/test-color-picker.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/color-picker.jsonl"
           node site/scripts/test-text-editor.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/text-editor.jsonl"
+          node site/scripts/test-file-transfers.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/file-transfers.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
