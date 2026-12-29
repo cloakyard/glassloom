@@ -41,6 +41,42 @@ final class CatalogTests: XCTestCase {
         capture("After unsupported contacts")
     }
 
+    func testAcceptedPaste() {
+        let app = launch("acceptedPaste")
+        let paste = app.buttons["paste-route"].firstMatch
+        require(paste)
+        require(app.staticTexts["Pastes 0, matches 0"])
+        XCTAssertTrue(paste.isHittable)
+        print("Supported paste AX enabled=\(paste.isEnabled), frame=\(paste.frame)")
+        capture("Text ready")
+        paste.tap()
+        require(app.staticTexts["Pastes 1, matches 1"])
+        capture("First delivery")
+        // Read settled counts after an asynchronous provider has had time
+        // to finish. A cancelled drag must not deliver a second value.
+        let center = paste.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        center.press(forDuration: 0.6, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 182)),
+                     withVelocity: 180, thenHoldForDuration: 0.2)
+        Thread.sleep(forTimeInterval: 1)
+        require(app.staticTexts["Pastes 1, matches 1"])
+        capture("Released outside")
+        // A long hold is a separate observation. Record whether it
+        // delivered, rejecting multiple deliveries or mismatched text.
+        paste.press(forDuration: 0.6)
+        Thread.sleep(forTimeInterval: 1.5)
+        let afterHold = app.staticTexts["Pastes 2, matches 2"].exists ? 2 : 1
+        require(app.staticTexts["Pastes \(afterHold), matches \(afterHold)"])
+        print("Paste deliveries after hold: \(afterHold)")
+        capture("Held inside")
+        paste.tap()
+        let expected = afterHold + 1
+        require(app.staticTexts["Pastes \(expected), matches \(expected)"])
+        Thread.sleep(forTimeInterval: 1)
+        require(app.staticTexts["Pastes \(expected), matches \(expected)"])
+        print("Paste deliveries after repeat: \(expected)")
+        capture("Repeated delivery")
+    }
+
     func testGlassButton() {
         let app = launch("actions")
         let button = app.buttons["save"], disabled = app.buttons["disabled"]

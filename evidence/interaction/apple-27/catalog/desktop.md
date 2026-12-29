@@ -1,6 +1,6 @@
 # Desktop references and gaps in simulator coverage
 
-The [interaction audit](../../../../scripts/audit_interactions.py) lists 11 of 134 API entries without a directed iPhone or iPad test. All 11 are unavailable in the iOS SDK. This archive also includes `PasteButton`, which has since gained a [directed test for unsupported content](0.3/paste/README.md). Successful paste remains open.
+The [interaction audit](../../../../scripts/audit_interactions.py) lists 11 of 134 API entries without a directed iPhone or iPad test. All 11 are unavailable in the iOS SDK. This archive also includes `PasteButton`, which has since gained a [directed test for unsupported content](0.3/paste/README.md). A [second test](0.3/paste/accepted/README.md) now covers supported text on the simulators. Desktop system paste remains open.
 
 Six entries have a SwiftUI Mac behavior replay. A seventh exposed disabled visibility commands. Five have earlier Glassloom desktop examples only. These checks describe the scope of the archived input and leave platform status unchanged.
 

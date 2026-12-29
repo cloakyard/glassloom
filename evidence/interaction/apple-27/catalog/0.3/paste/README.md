@@ -32,8 +32,9 @@ accessibility state and verifies the callback count directly.
 SwiftUI manages type availability. The fixture never writes or reads
 clipboard contents, loads a provider or changes pasteboard synchronization.
 The simulators were disposable. Host pasteboard isolation was unverified.
-Supported payloads, permission handling, multiple items, hardware touch and
-the Glassloom ports remain untested here.
+A [separate study with supported text](accepted/README.md) uses a fresh
+simulator pasteboard. Permission handling, multiple items, hardware touch
+and the Glassloom ports remain untested here.
 
 ## Repeat
 

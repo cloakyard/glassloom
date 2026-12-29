@@ -1,0 +1,94 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPad-A16",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testAcceptedPaste": {
+      "page": "acceptedPaste",
+      "targets": {
+        "PasteButton": "check exact text after tap, drag outside, hold and tap again"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testAcceptedPaste": "Failed"
+      },
+      "pages": {
+        "acceptedPaste": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "presented": false,
+          "page": "acceptedPaste",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "width": 820,
+          "appearance": "light",
+          "height": 1180
+        }
+      },
+      "conditions": {
+        "testAcceptedPaste": {
+          "reduceMotion": false,
+          "reduceTransparency": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "scale": 2,
+          "presented": false,
+          "page": "acceptedPaste",
+          "increaseContrast": false,
+          "platform": "iPadOS",
+          "windowSample": 1,
+          "width": 820,
+          "appearance": "light",
+          "height": 1180
+        }
+      },
+      "status": 65,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testAcceptedPaste": "Failed"
+      },
+      "pages": {
+        "acceptedPaste": {
+          "height": 1180,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "acceptedPaste",
+          "presented": false,
+          "reduceTransparency": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "appearance": "dark",
+          "scale": 2,
+          "increaseContrast": false,
+          "reduceMotion": false
+        }
+      },
+      "conditions": {
+        "testAcceptedPaste": {
+          "height": 1180,
+          "windowSample": 1,
+          "os": "Version 27.3 (Build 24C64)",
+          "page": "acceptedPaste",
+          "presented": false,
+          "reduceTransparency": false,
+          "width": 820,
+          "platform": "iPadOS",
+          "appearance": "dark",
+          "scale": 2,
+          "increaseContrast": false,
+          "reduceMotion": false
+        }
+      },
+      "status": 65,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  }
+}

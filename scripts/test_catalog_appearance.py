@@ -59,6 +59,27 @@ class AppearanceTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("requires a directed", result.stderr)
 
+    def test_text_fixture_targets_only_the_requested_disposable_device(self):
+        interactions = CATALOG["interactions"]
+        for case in ("testUnsupportedPaste", "testAcceptedPaste"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:
+                sim = Mock(return_value=temp)
+                with patch.dict(interactions.__globals__, sim=sim, device_type=lambda family: family,
+                                test_cases=lambda nodes: [(case, "Passed")]), \
+                        patch.object(subprocess, "run", return_value=Mock(returncode=0)), \
+                        patch.object(subprocess, "check_output", return_value=b'{"testNodes":[]}'):
+                    self.assertEqual(interactions("disposable", "iPad", Path(temp), [case],
+                                                  fresh_device=None), 1)  # No launch receipt.
+                writes = [call for call in sim.call_args_list if call.args[0] == "pbcopy"]
+                if case == "testAcceptedPaste":
+                    self.assertNotIn(case, CATALOG["TESTS"])
+                    self.assertEqual(len(writes), 2)
+                    for call in writes:
+                        self.assertEqual(call.args, ("pbcopy", "disposable"))
+                        self.assertEqual(call.kwargs, {"input": "Lagoon · 03"})
+                else:
+                    self.assertFalse(writes)
+
     def test_fresh_dark_run_does_not_uninstall_a_missing_app(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)

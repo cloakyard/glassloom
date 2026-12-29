@@ -122,7 +122,8 @@ def inventory(groups):
     # This is the static page plan, independent of any capture run.
     catalog = runpy.run_path(str(ROOT / "scripts/compare-catalog"))
     pages = catalog["inventory"]()
-    cases = {**FIXTURES, "catalog": catalog["INTERACTIONS"]}
+    cases = {**FIXTURES, "catalog": catalog["INTERACTIONS"],
+             "accepted-paste": catalog["ACCEPTED_PASTE"]["testAcceptedPaste"][1]}
     if not cases["catalog"].keys() <= pages.keys():
         raise ValueError("Unknown component in the catalog gesture tests")
     sources = {}
@@ -146,8 +147,12 @@ def catalog_results(files):
     A static page can differ from the page on which the action was tested.
     A case result is evidence of simulator execution, never of port parity.
     """
-    tests = runpy.run_path(str(ROOT / "scripts/compare-catalog"))["TESTS"]
+    catalog = runpy.run_path(str(ROOT / "scripts/compare-catalog"))
+    # Both paste studies target the same role. Validate them separately
+    # and retain the duplicate-result guard when callers mix receipts.
+    tests = {**catalog["TESTS"], **catalog["ACCEPTED_PASTE"]}
     records = {}
+    studies = {}
     for path in files:
         data = json.loads(path.read_text())
         if not data.get("plan") or data.get("input") != "XCTest simulated touch and typing":
@@ -177,6 +182,8 @@ def catalog_results(files):
                 if locale := data.get("simulatorLocale"):
                     result["simulatorLocale"] = locale
                 for component in plan["targets"]:
+                    if studies.setdefault(component, name) != name:
+                        raise ValueError(f"Mixed test cases for {component}. Audit each study separately.")
                     device = records.setdefault(component, {}).setdefault(platform, {})
                     if mode in device:
                         raise ValueError(f"Duplicate result for {component} on {platform} in {mode}")
@@ -333,7 +340,8 @@ def main():
             print("  No direct test · " + ", ".join(missing))
         for row in section:
             for case, gestures in row["scripted"].items():
-                mode = {"native": "compare-touch", "catalog": "compare-catalog --interactions"}.get(
+                mode = {"native": "compare-touch", "catalog": "compare-catalog --interactions",
+                        "accepted-paste": "compare-catalog --accepted-paste"}.get(
                     case, "compare-touch --" + case)
                 print(f"  {row['component']} · {mode} · {gestures}")
     print("\nShared glass, input and motion · direct references in crates/glassloom/src and ports/web")

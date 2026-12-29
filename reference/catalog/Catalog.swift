@@ -151,6 +151,7 @@ private struct CatalogPage: View {
     @ViewBuilder private var content: some View {
         switch page {
         case "unsupportedPaste": UnsupportedPaste()
+        case "acceptedPaste": AcceptedPaste()
         case "shortcuts": Color.clear
         case "glass": glass
         case "groups": groups
@@ -443,6 +444,24 @@ private struct CatalogPage: View {
             } }
         }.foregroundStyle(.teal).frame(width: 300, height: 230)
             .padding().containerShape(RoundedRectangle(cornerRadius: 26))
+    }
+}
+
+// Only the separate simulator study supplies text. Report counts, never
+// log the contents of an unexpected provider or put them in a screenshot.
+private struct AcceptedPaste: View {
+    @State private var deliveries = 0
+    @State private var matches = 0
+
+    var body: some View {
+        VStack(spacing: 28) {
+            PasteButton(payloadType: String.self) { values in
+                deliveries += 1
+                if values == ["Lagoon · 03"] { matches += 1 }
+            }
+            .accessibilityIdentifier("paste-route")
+            Text("Pastes \(deliveries), matches \(matches)")
+        }
     }
 }
 

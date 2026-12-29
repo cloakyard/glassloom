@@ -239,7 +239,14 @@ brings the current plan to 52 cases and 123 targets, including 31 Post-1.0
 entries. The other eleven APIs are unavailable on these devices.
 The test taps and holds with a fresh unsupported content type, checks for
 zero deliveries and uses an adjacent action. It never seeds a pasteboard
-or loads a provider. A supported paste still needs an isolated clipboard.
+or loads a provider.
+
+For [supported text](../../evidence/interaction/apple-27/catalog/0.3/paste/accepted/README.md)
+run `./scripts/compare-catalog iPhone --accepted-paste --screenshots` and
+repeat with `iPad`. The extra case uses `simctl pbcopy` on the disposable
+simulator. It checks delivery, cancellation and a subsequent tap. The
+standard run skips it. Grade the supported and unsupported receipts
+separately so one cannot fill a missing appearance for the other.
 The counts describe native reference coverage. Glassloom platform checks
 remain separate.
 

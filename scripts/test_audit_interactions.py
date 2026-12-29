@@ -12,6 +12,25 @@ def point(phase, t, x=0):
 
 
 class InteractionAuditTests(unittest.TestCase):
+    def test_paste_studies_are_independent(self):
+        root = audit.ROOT / "evidence/interaction/apple-27/catalog/0.3/paste"
+        denied, accepted = [[folder / family / "interactions.json" for family in ("iPhone", "iPad")]
+                            for folder in (root, root / "accepted")]
+        for files in (denied, accepted):
+            self.assertTrue(audit.passed_catalog(audit.catalog_results(files)["PasteButton"]))
+        with self.assertRaisesRegex(ValueError, "Mixed test cases"):
+            audit.catalog_results([denied[0], accepted[1]])
+        check = runpy.run_path(str(audit.ROOT / "scripts/compare-catalog"))["accepted_paste_sequence"]
+        for path in accepted:
+            for mode in ("light", "dark"):
+                log = (path.parent / mode / "contacts.txt").read_text()
+                self.assertTrue(check(log))
+                self.assertFalse(check(log.replace("hold: 2", "hold: 1")))
+                self.assertFalse(check(log.replace("repeat: 3", "repeat: 4")))
+                self.assertFalse(check(log + log))
+                self.assertEqual(log.count('s Tap "paste-route" Button'), 2)
+                self.assertEqual(log.count('s Press "paste-route" Button'), 2)
+
     def test_each_target_has_a_review_without_inheriting_fixture_coverage(self):
         groups = audit.components.load_catalog()
         rows = {row["component"]: row for row in audit.inventory(groups)}

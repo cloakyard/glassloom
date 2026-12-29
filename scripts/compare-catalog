@@ -319,7 +319,12 @@ DISTANCE = {
         "ScrollView": "verify stable position after horizontal contacts",
     })
 }
-SUPPLEMENTS = (TRACKING, SWEEP, ORIGINS, DISTANCE)
+ACCEPTED_PASTE = {
+    "testAcceptedPaste": ("acceptedPaste", {
+        "PasteButton": "check exact text after tap, drag outside, hold and tap again",
+    })
+}
+SUPPLEMENTS = (TRACKING, SWEEP, ORIGINS, DISTANCE, ACCEPTED_PASTE)
 
 
 def inventory():
@@ -580,12 +585,19 @@ def automation_warnings(log):
     return warnings
 
 
+def accepted_paste_sequence(log):
+    # Keep observing a final tap even if the preceding hold was ignored.
+    # Grade the two independently logged counts against the settled runs.
+    counts = re.findall(r"^Paste deliveries after (hold|repeat): (\d+)$", log, re.MULTILINE)
+    return counts == [("hold", "2"), ("repeat", "3")]
+
+
 def interactions(device, family, folder, tests, *, fresh_device, first_shortcut=False,
                  speed=False, appearance=None, us_english=False):
     plan = next((case for case in SUPPLEMENTS if tests == list(case)), TESTS)
     if speed and plan is not SWEEP:
         raise ValueError("Run the speed contrast with the timing case alone")
-    tracking = plan is not TESTS
+    tracking = plan in (TRACKING, SWEEP, ORIGINS, DISTANCE)
     expected = tests or list(TEST_PAGES)
     report = {
         "device": device_type(family),
@@ -620,6 +632,10 @@ def interactions(device, family, folder, tests, *, fresh_device, first_shortcut=
             elif "testCommandPanels" in expected:
                 sim("uninstall", device, BUNDLE)
         sim("ui", device, "appearance", mode)
+        if plan is ACCEPTED_PASTE:
+            # Only the disposable catalog device receives this fixture.
+            # Never read the host clipboard or seed the ordinary test plan.
+            sim("pbcopy", device, input="Lagoon · 03")
         bundle = folder/f"{mode}.xcresult"
         command = ["xcodebuild", "test-without-building", "-scheme", "Catalog", "-destination", f"id={device}",
                    "-derivedDataPath", "build", "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle]
@@ -650,6 +666,8 @@ def interactions(device, family, folder, tests, *, fresh_device, first_shortcut=
         log = (folder/f"{mode}-tests.log").read_text()
         if first_shortcut:
             observed = observed and first_sidebar_key(log)
+        if plan is ACCEPTED_PASTE:
+            observed = observed and accepted_paste_sequence(log)
         if tracking:
             rows = [json.loads(line) for line in re.findall(r"^ScrollTracking (\{.*\})$", log, re.MULTILINE)]
             light = report["modes"].get("light", {}).get("tracking")
@@ -972,6 +990,7 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--page", choices=[*PAGES, "files"], help="record a single page in both appearances")
     modes.add_argument("--interactions", action="store_true", help="run XCTest instead of page captures")
+    modes.add_argument("--accepted-paste", action="store_true", help="check text paste on a disposable simulator")
     modes.add_argument("--first-shortcut", action="store_true", help="run the panel case alone without a preparatory arrow")
     modes.add_argument("--scroll-tracking", action="store_true", help="measure vertical and horizontal drags separately from the catalog")
     modes.add_argument("--scroll-timing", action="store_true", help="measure the effect of dwell and slider starting position")
@@ -993,6 +1012,10 @@ if __name__ == "__main__":
         parser.error("--us-english requires --interactions")
     if args.appearance and (not args.interactions or not args.test or args.check):
         parser.error("--appearance requires a directed --interactions --test run")
+    if args.accepted_paste:
+        if args.test:
+            parser.error("--accepted-paste runs the text paste case alone")
+        args.interactions, args.test = True, list(ACCEPTED_PASTE)
     if args.first_shortcut:
         if args.test:
             parser.error("--first-shortcut runs the panel case alone")

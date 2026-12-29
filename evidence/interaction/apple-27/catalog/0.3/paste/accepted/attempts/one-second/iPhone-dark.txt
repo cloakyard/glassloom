@@ -1,0 +1,8 @@
+Supported paste AX enabled=true, frame=(157.33333333333331, 409.6666666666667, 87.33333333333331, 34.33333333333326)
+    t =     3.63s Added attachment named 'Text ready'
+    t =     3.63s Tap "paste-route" Button
+    t =     4.06s Added attachment named 'First delivery'
+    t =     4.06s Press "paste-route" Button[0.50, 0.50] for 0.6 seconds, then drag to "paste-route" Button[0.50, 0.50] -> (0.0, 182.0) with velocity of 180.00 pixels per second, and then hold for 0.2 seconds
+    t =     7.30s Added attachment named 'Released outside'
+    t =     7.30s Press "paste-route" Button for 0.6 seconds
+63: error: -[CatalogTests.CatalogTests testAcceptedPaste] : XCTAssertTrue failed

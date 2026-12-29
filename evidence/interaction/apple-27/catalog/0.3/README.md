@@ -20,7 +20,8 @@ combinations. The remaining five were DocumentGroup, DocumentGroupLaunchScene,
 SidebarCommands, InspectorCommands and TextEditingCommands. The first
 pass omitted 12 entries. [Eleven](../desktop.md) are unavailable on iOS.
 A [separate PasteButton test](paste/README.md) now covers unsupported
-content. A successful paste still requires an isolated clipboard.
+content. The [supported paste study](paste/accepted/README.md) checks
+exact text delivery, drag cancellation and a second tap separately.
 
 The runner recorded cases individually, including missing launch conditions
 when the system document browser failed to open the new document. Keep this

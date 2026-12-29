@@ -1,0 +1,94 @@
+{
+  "device": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+  "input": "XCTest simulated touch and typing",
+  "plan": {
+    "testAcceptedPaste": {
+      "page": "acceptedPaste",
+      "targets": {
+        "PasteButton": "check exact text after tap, drag outside, hold and tap again"
+      }
+    }
+  },
+  "modes": {
+    "light": {
+      "tests": {
+        "testAcceptedPaste": "Passed"
+      },
+      "pages": {
+        "acceptedPaste": {
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "platform": "iOS",
+          "scale": 3,
+          "page": "acceptedPaste",
+          "width": 402
+        }
+      },
+      "conditions": {
+        "testAcceptedPaste": {
+          "os": "Version 27.3 (Build 24C64)",
+          "appearance": "light",
+          "reduceTransparency": false,
+          "reduceMotion": false,
+          "increaseContrast": false,
+          "height": 874,
+          "presented": false,
+          "windowSample": 1,
+          "platform": "iOS",
+          "scale": 3,
+          "page": "acceptedPaste",
+          "width": 402
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    },
+    "dark": {
+      "tests": {
+        "testAcceptedPaste": "Passed"
+      },
+      "pages": {
+        "acceptedPaste": {
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "height": 874,
+          "page": "acceptedPaste",
+          "appearance": "dark",
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false,
+          "reduceTransparency": false
+        }
+      },
+      "conditions": {
+        "testAcceptedPaste": {
+          "increaseContrast": false,
+          "os": "Version 27.3 (Build 24C64)",
+          "width": 402,
+          "platform": "iOS",
+          "reduceMotion": false,
+          "height": 874,
+          "page": "acceptedPaste",
+          "appearance": "dark",
+          "scale": 3,
+          "windowSample": 1,
+          "presented": false,
+          "reduceTransparency": false
+        }
+      },
+      "status": 0,
+      "matchingConditions": true,
+      "automationWarnings": {}
+    }
+  }
+}

@@ -1,0 +1,20 @@
+    t =     4.53s Checking existence of `"Pastes 0, matches 0" StaticText`
+Supported paste AX enabled=true, frame=(157.33333333333331, 409.6666666666667, 87.33333333333331, 34.33333333333326)
+    t =     4.74s Added attachment named 'Text ready'
+    t =     4.75s Tap "paste-route" Button
+    t =     5.18s Checking existence of `"Pastes 1, matches 1" StaticText`
+    t =     5.30s Added attachment named 'First delivery'
+    t =     5.30s Press "paste-route" Button[0.50, 0.50] for 0.6 seconds, then drag to "paste-route" Button[0.50, 0.50] -> (0.0, 182.0) with velocity of 180.00 pixels per second, and then hold for 0.2 seconds
+    t =     8.45s Checking existence of `"Pastes 1, matches 1" StaticText`
+    t =     8.58s Added attachment named 'Released outside'
+    t =     8.58s Press "paste-route" Button for 0.6 seconds
+    t =    11.03s Checking existence of `"Pastes 2, matches 2" StaticText`
+    t =    11.05s Checking existence of `"Pastes 2, matches 2" StaticText`
+Paste deliveries after hold: 2
+    t =    11.25s Added attachment named 'Held inside'
+    t =    11.25s Tap "paste-route" Button
+    t =    11.64s Checking existence of `"Pastes 3, matches 3" StaticText`
+    t =    12.67s Checking existence of `"Pastes 3, matches 3" StaticText`
+Paste deliveries after repeat: 3
+    t =    12.91s Added attachment named 'Repeated delivery'
+Test Case '-[CatalogTests.CatalogTests testAcceptedPaste]' passed (13.185 seconds).
