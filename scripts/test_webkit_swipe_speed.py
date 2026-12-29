@@ -40,6 +40,32 @@ class SwipeSpeedReplay(unittest.TestCase):
         self.rows[7]["buttons"].pop()
         self.reject("changed actions")
 
+    def test_suite_rejects_mixed_or_duplicate_launches(self):
+        complete = {"variant": "wide", "index": 18, "records": self.rows[:18]}
+        other = dict(complete, variant="single")
+        partial = dict(complete, records=self.rows[:17])
+        select = grade["suite_records"]
+        self.assertIs(select([other, complete], "wide", 18), complete["records"])
+        for packets in ([other], [complete, complete], [partial], [dict(partial, index=17)]):
+            with self.assertRaisesRegex(ValueError, "one complete wide"):
+                select(packets, "wide", 18)
+
+    def test_wide_action_identity(self):
+        path = grade["SAVED"] / "speed" / "wide"
+        native, web = (json.loads((path / kind / (self.model + ".json")).read_text())
+                       for kind in ("swiftui", "web"))
+        web["records"][0]["buttons"] = ["Later"]
+        with self.assertRaisesRegex(ValueError, "changed actions"):
+            grade["verify_speed"](native, web, self.model, wide=True)
+
+    def test_native_repeat_changed_stop(self):
+        path = grade["SAVED"] / "speed" / "wide"
+        native, repeat = (json.loads((path / kind / (self.model + ".json")).read_text())
+                          for kind in ("swiftui", "repeat"))
+        repeat["samples"][0][-1][1] += 20
+        with self.assertRaisesRegex(ValueError, "changed native destination"):
+            grade["compare_wide_repeat"](native, repeat, self.model)
+
     def test_before_lift(self):
         self.rows[7]["samples"][0][0] = -1
         self.reject("incomplete swipe")

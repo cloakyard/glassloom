@@ -9,7 +9,11 @@ struct SwipeStudy: App {
                 Text("Message").frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
                     .background(Tracker())
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        #if WIDE_ACTION
+                        Button("Remind Me") {}
+                        #else
                         Button("Later") {}
+                        #endif
                         #if TWO_ACTIONS
                         Button("Flag") {}
                         #endif

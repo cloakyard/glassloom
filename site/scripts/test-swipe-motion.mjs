@@ -197,7 +197,8 @@ for (const engine of [chromium,firefox,webkit]) {
       if (mode==="normal" && process.argv[3]!=="--baseline") {
         const previous = process.argv[3]==="--speed-baseline";
         result.speed = await checkSwipeSpeed(page,dir,previous);
-        result.single = await checkSwipeSpeed(page,dir,previous,true);
+        result.single = await checkSwipeSpeed(page,dir,previous,"narrow");
+        result.wide = await checkSwipeSpeed(page,dir,previous,"wide");
       }
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),...result}));
     }

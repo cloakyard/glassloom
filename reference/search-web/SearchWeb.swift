@@ -21,8 +21,13 @@ struct Browser: UIViewRepresentable {
         #endif
         web.scrollView.contentInsetAdjustmentBehavior = .never
         var url = URL(string: "http://127.0.0.1:PORT/explore.html")!
-        #if TWO_ACTIONS
-        url.append(queryItems: [URLQueryItem(name: "actions", value: "2")])
+        #if SPEED_SUITE
+        let layout = ProcessInfo.processInfo.environment["SWIPE_LAYOUT"]
+        url.append(queryItems: [URLQueryItem(name: "actions", value: layout)])
+        #elseif WIDE_ACTION
+        url.append(queryItems: [URLQueryItem(name: "actions", value: "wide")])
+        #elseif TWO_ACTIONS
+        url.append(queryItems: [URLQueryItem(name: "actions", value: "paired")])
         #endif
         web.load(URLRequest(url: url))
         return web

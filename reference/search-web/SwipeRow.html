@@ -15,10 +15,11 @@
   const button = document.querySelector("button");
   const root = button.parentElement;
   const records = [], actions = [];
-  const paired = new URL(location.href).searchParams.get("actions")==="2";
-  const trailing = [{label:"Later",color:"blue",run:()=>actions.push("later")}];
+  const variant = new URL(location.href).searchParams.get("actions");
+  const paired = variant==="paired", wide = variant==="wide";
+  const trailing = [{label:wide ? "Remind Me" : "Later",color:"blue",run:()=>actions.push("later")}];
   if (paired) trailing.push({label:"Flag",color:"orange",run:()=>actions.push("flag")});
-  const row = mountSwipeActions(root,{button,actionWidth:paired ? 70.375 : 75.5,
+  const row = mountSwipeActions(root,{button,actionWidth:wide ? 111.75 : paired ? 70.375 : 75.5,
     activate:()=>actions.push("read"),
     trailing});
   const tray = document.querySelector(".gl-swipe-actions");
@@ -43,7 +44,7 @@
       trial.actions = [...actions];
       trial.buttons = [...tray.children].map(item=>item.textContent);
       records.push(trial);
-      fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
+      fetch("/trace",{method:"POST",body:JSON.stringify({variant,index:records.length,records})});
     }
     observe();
   });

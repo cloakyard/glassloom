@@ -1,5 +1,7 @@
 # Swipe speed and action trays
 
+The [follow-up comparison](carry/README.md) adds a wider single action, measures catching a row at its furthest stretch and checks the transition from a swipe to a hold.
+
 Release a row while it is moving and the visible edge can trail the finger. The previous [Web row](../../../../ports/web/swipe.mjs) jumped to the finger position at lift, then settled as if the row had stopped. It now uses the finger to decide which actions are available and carries the visible motion into the return. The inner button's color continues across an extended tray.
 
 ## Simulator replay

@@ -17,18 +17,21 @@ const series = (path,count)=>Promise.all(["iPhone-17","iPad-A16"].map(async mode
 
 const paired = await series("",19);
 const narrow = await series("single/",18);
+const wide = await series("wide/",18);
 
-export async function checkSwipeSpeed(page,dir,baseline,single=false) {
-  return page.evaluate(async ({trials,dir,baseline,single})=>{
+export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
+  const trials = {paired,narrow,wide}[variant];
+  return page.evaluate(async ({trials,dir,baseline,variant})=>{
+    const single = variant!=="paired", wide = variant==="wide";
     const {mountSwipeActions} = await import("/swipe.mjs");
     const check = (ok,label)=>{if (!ok) throw Error(dir+" "+label)};
     document.body.dir = dir;
     document.body.innerHTML = '<div class="gl-swipe"><button style="width:100%;height:60px">Message</button></div>';
     const root = document.querySelector(".gl-swipe"), button = root.firstChild;
     const actions = [];
-    const row = mountSwipeActions(root,{button,actionWidth:single ? 75.5 : 70.375,
+    const row = mountSwipeActions(root,{button,actionWidth:wide ? 111.75 : single ? 75.5 : 70.375,
       activate:()=>actions.push("read"),
-      trailing:(single ? ["Later"] : ["Later","Flag"]).map((label,i)=>({label,color:i?"orange":"blue",run:()=>actions.push(label)}))});
+      trailing:(wide ? ["Remind Me"] : single ? ["Later"] : ["Later","Flag"]).map((label,i)=>({label,color:i?"orange":"blue",run:()=>actions.push(label)}))});
     const tray = root.querySelector(".gl-swipe-actions");
     const sign = dir==="rtl"?-1:1;
     const position = ()=>sign*(button.getBoundingClientRect().left-root.getBoundingClientRect().left);
@@ -42,6 +45,7 @@ export async function checkSwipeSpeed(page,dir,baseline,single=false) {
       button.dispatchEvent(e);
     }
     const errors = [], holds = [];
+    let caughtOpen = 0, caughtClosed = 0;
     for (const {origin,samples,records} of trials) {
       for (const [i,{dx,moves,up}] of records.entries()) {
         send("down",0,0);
@@ -57,16 +61,68 @@ export async function checkSwipeSpeed(page,dir,baseline,single=false) {
           for (const a of pair) { a.pause(); a.currentTime=time; }
           (single || i>=7 ? errors : holds).push(Math.abs(x-origin-position()));
         }
+        // Catch the elastic return at its extremum, including a closing
+        // face that crosses rest. Re-gripping must preserve the visible
+        // position and cancellation must restore just the committed stop.
+        const face = button.getAnimations()[0];
+        const keys = face?.effect.getKeyframes();
+        if (single && !baseline && keys?.length===3) {
+          const duration = face.effect.getTiming().duration;
+          const open = row.open, stop = wide ? 111.75 : 75.5;
+          const at = keys[1].computedOffset*duration;
+          for (const a of pair) a.currentTime = at;
+          const apex = position();
+          if (open) {
+            check(apex < -stop && !tray.hidden && !tray.inert,"inner edge missing "+apex);
+            const edge = sign>0 ? root.getBoundingClientRect().right : root.getBoundingClientRect().left;
+            const inside = document.elementFromPoint(edge+sign*(apex+2),30);
+            check(tray.contains(inside),"tray did not cover peak "+apex);
+            caughtOpen++;
+          } else {
+            check(apex>0 && tray.inert,"opposite action became live "+apex);
+            caughtClosed++;
+          }
+          send("down");
+          check(!root.getAnimations({subtree:true}).length && Math.abs(position()-apex)<.1,"jump on catch");
+          if (!open) check(tray.hidden && tray.inert,"opposite edge revealed");
+          send("cancel");
+          check(row.open===open && Math.abs(position()+(open?stop:0))<.1,"lost stop on cancel");
+        }
         if (row.open) row.reveal("trailing");
         else row.close();
       }
     }
     check(!actions.length,"unexpected action during swipe");
     const peak = Math.max(...errors), mean = errors.reduce((a,b)=>a+b,0)/errors.length;
+    // A short burst can leave the rendered row behind the finger even
+    // after 100 ms. Crossing the hold threshold must not skip that gap.
+    let holdJump = 0;
+    for (const closing of [false,true]) {
+      const dx = (closing ? 1 : -1)*(wide ? 128 : single ? 91 : 154);
+      const positions = [];
+      for (const hold of [99,100,101]) {
+        if (closing) row.reveal("trailing");
+        else row.close();
+        send("down",0,0);
+        send("move",Math.sign(dx)*8,10);
+        send("move",dx,26);
+        send("up",dx,26+hold);
+        const pair = root.getAnimations({subtree:true});
+        check(row.open!==closing && tray.inert===closing && pair.length===2,"hold stop");
+        for (const a of pair) { a.pause(); a.currentTime=0; }
+        positions.push(position());
+      }
+      holdJump = Math.max(holdJump, Math.abs(positions[1]-positions[0]), Math.abs(positions[2]-positions[1]));
+    }
+    row.close();
+    if (!baseline) check(holdJump<1.5,"hold threshold jump "+holdJump);
     if (single) {
       row.destroy();
-      if (!baseline) check(peak<36 && mean<3.5,"single motion "+mean+" peak "+peak);
-      return {count:errors.length,mean,peak};
+      if (!baseline) {
+        check(peak<20 && mean<1.25,variant+" motion "+mean+" peak "+peak);
+        check(caughtOpen>0 && caughtClosed>0,"missing elastic return");
+      }
+      return {count:errors.length,mean,peak,caughtOpen,caughtClosed,holdJump};
     }
     const holdPeak = Math.max(...holds);
     if (!baseline) check(holdPeak<6,"held pair "+holdPeak);
@@ -154,6 +210,6 @@ export async function checkSwipeSpeed(page,dir,baseline,single=false) {
     row.destroy();
     await frame();
     check(!actions.length && !button.style.transform && !tray.isConnected,"late action or style after teardown");
-    return {count:errors.length,mean,peak,holdPeak,sweep};
-  },{trials:single?narrow:paired,dir,baseline,single});
+    return {count:errors.length,mean,peak,holdPeak,sweep,holdJump};
+  },{trials,dir,baseline,variant});
 }
