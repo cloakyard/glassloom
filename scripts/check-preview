@@ -30,6 +30,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" -m unittest scripts.test_inherited_corners scripts.test_inherited_actions
 "$python" scripts/verify-inherited-corners.py --check-recorded > /dev/null
 "$python" scripts/capture-inherited-corners.py --check-recorded
+"$python" evidence/performance/path-scene/measure.py > /dev/null
 stroke=evidence/verification/ellipse-stroke
 "$python" scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
 "$python" scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null

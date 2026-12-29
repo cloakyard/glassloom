@@ -492,6 +492,8 @@ on:
       - 'evidence/verification/glass-shape-masks/**'
       - 'site/scripts/test-concentric-window.mjs'
       - 'site/scripts/test-concentric-observers.mjs'
+      - 'site/scripts/test-surface-lifetime.mjs'
+      - 'evidence/performance/path-scene/**'
       - 'scripts/verify-inherited-corners.py'
       - 'scripts/capture-inherited-corners.py'
       - 'scripts/test_inherited_corners.py'
@@ -1088,6 +1090,7 @@ jobs:
             evidence/verification/concentric-web
             evidence/verification/desktop-shape-masks
             evidence/verification/inherited-corners
+            evidence/performance/path-scene
             evidence/verification/ellipse-stroke
             evidence/verification/shape-actions
             evidence/verification/async-image/swiftui
@@ -1248,6 +1251,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inherited_corners scripts.test_inherited_actions
           /usr/bin/python3 scripts/verify-inherited-corners.py --check-recorded > /dev/null
           /usr/bin/python3 scripts/capture-inherited-corners.py --check-recorded
+          /usr/bin/python3 evidence/performance/path-scene/measure.py > /dev/null
           stroke=evidence/verification/ellipse-stroke
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null
@@ -1566,6 +1570,7 @@ jobs:
           node site/scripts/test-material-samples.mjs "${modules[0]}"
           node site/scripts/test-glass-shape-masks.mjs "${modules[0]}" "$RUNNER_TEMP/glass-shape-masks"
           node site/scripts/test-concentric-observers.mjs "${modules[0]}"
+          node site/scripts/test-surface-lifetime.mjs "${modules[0]}"
           node site/scripts/test-canvas-contours.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-contours.json"
           node site/scripts/test-refresh-response.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-response.json"
           node site/scripts/test-async-image.mjs "${modules[0]}" > "$RUNNER_TEMP/async-image.json"
