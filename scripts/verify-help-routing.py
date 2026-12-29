@@ -19,7 +19,7 @@ def grade(folder, web):
             "click",
             "escape",
             "click",
-            "press-done",
+            "click-done",
         ]
         assert [r["step"] for r in rows] == steps
         for i, row in enumerate(rows):
@@ -28,12 +28,15 @@ def grade(folder, web):
             assert row[LABEL] == rows[0][LABEL] and row[LABEL][2:] == [width, width]
             if opened:
                 assert row["Done"] == rows[1]["Done"]
+                assert row["doneCenterInApp"] == ["AXButton", "Done"], row
             if host == "swiftui":
                 assert row["focus"] == ["AXWindow", "Almanac"]
             elif i:
                 assert row["focus"] == ["AXButton", "Done" if opened else LABEL], row
             if row["step"] == "click":
                 assert row["hit"] == ["AXButton", LABEL], row
+            if row["step"] == "click-done":
+                assert row["hit"] == ["AXButton", "Done"], row
             if host == "glassloom":
                 expected = ["AXWindow", "Almanac"] if opened else ["AXButton", LABEL]
                 assert row["helpCenter"] == expected, row

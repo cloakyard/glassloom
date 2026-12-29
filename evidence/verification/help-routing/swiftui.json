@@ -25,6 +25,10 @@
       56,
       24
     ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
     "focus" : [
       "AXWindow",
       "Almanac"
@@ -56,6 +60,10 @@
       399,
       56,
       24
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
     ],
     "focus" : [
       "AXWindow",
@@ -93,6 +101,10 @@
       56,
       24
     ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
     "focus" : [
       "AXWindow",
       "Almanac"
@@ -114,6 +126,10 @@
       "AXWindow",
       "Almanac"
     ],
-    "step" : "press-done"
+    "hit" : [
+      "AXButton",
+      "Done"
+    ],
+    "step" : "click-done"
   }
 ]

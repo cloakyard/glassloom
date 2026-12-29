@@ -2,7 +2,7 @@
 
 **Partial.** On December 30, 2026, [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) opened the local help action three times each. On the built-in 2× display of an Apple M2 Max running macOS 27.3.1 (26C91) with Xcode 27.3, two runs returned identical traces.
 
-The [Mac replay](../../../reference/interaction/HelpReplay.swift) queried each app's accessibility tree for a single enabled button named Calendar help. It performed AXPress on Help and Done, clicked Help with a synthetic Quartz pointer and pressed Escape, then clicked Help again and performed AXPress on Done. All seven checkpoints per host agreed on whether Done was available. Each observation waited 360 ms after input.
+The [Mac replay](../../../reference/interaction/HelpReplay.swift) queried each app's accessibility tree for a single enabled button named Calendar help. It performed AXPress on Help and Done, clicked Help with a synthetic Quartz pointer and pressed Escape, then clicked Help and Done. All seven checkpoints per host agreed on whether Done was available. Each observation waited 360 ms after input.
 
 | Observation | [SwiftUI](swiftui.json) | [Glassloom](glassloom.json) |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ The [Mac replay](../../../reference/interaction/HelpReplay.swift) queried each a
 
 The [SwiftUI action log](swiftui.log) recorded one activation per opening. [Before the fix](before/glassloom.json), the same Help clicks reached the action, but each accessibility query returned the window. The [macOS patch](../../../patches/gpui-0.2.2-mac-accessibility-hit.patch) checks direct button peers against GPUI's most recently rendered hitboxes. Ordinary mouse routing stays on the GPUI view. All four unobstructed Help probes now return the button. With the popover open, all three probes return the window instead of the covered opener.
 
-This checks the direct button path. Nested menu items and other peer types remain outside this comparison. The driver could not verify ownership at Done's center, so mouse dismissal on Done remains unverified. AXPress worked.
+This checks the direct button path. Nested menu items and other peer types remain outside this comparison. In each host, all three in-app queries at the center of Done returned the correct button. A system overlay intercepted the global query at that point on the Glassloom window. The driver placed the pointer three quarters of the way across Done on both hosts, verified global ownership and the button name before posting the click, and confirmed dismissal. The overlay stayed untouched.
 
 ## Web
 

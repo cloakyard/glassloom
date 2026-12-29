@@ -29,6 +29,10 @@
       270,
       28
     ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
     "focus" : [
       "AXButton",
       "Done"
@@ -68,6 +72,10 @@
       578.5,
       270,
       28
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
     ],
     "focus" : [
       "AXButton",
@@ -113,6 +121,10 @@
       270,
       28
     ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
     "focus" : [
       "AXButton",
       "Done"
@@ -142,6 +154,10 @@
       "AXButton",
       "Calendar help"
     ],
-    "step" : "press-done"
+    "hit" : [
+      "AXButton",
+      "Done"
+    ],
+    "step" : "click-done"
   }
 ]

@@ -54,10 +54,10 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         wait(0.1)
         if active(), controls().count == 1 { break }
     }
-    func probe(_ p: CGPoint) throws -> [String] {
+    func probe(_ p: CGPoint, local: Bool = false) throws -> [String] {
         var hit: AXUIElement?
         var owner: pid_t = -1
-        AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
+        AXUIElementCopyElementAtPosition(local ? app : AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
         guard let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid
         else { throw Failure.obstructed }
         return [text(hit, "AXRole"), name(hit)]
@@ -76,8 +76,13 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
                 guard AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
                 else { throw Failure.missing("AXPress") }
             } else {
-                let f = try frame(button), p = CGPoint(x: f.midX, y: f.midY)
+                let f = try frame(button)
+                // Exercise the label and padding separately. Only post to
+                // a point the system identifies as the intended button.
+                let x = target == "Done" ? f.minX + 0.75 * f.width : f.midX
+                let p = CGPoint(x: x, y: f.midY)
                 pointer = try probe(p)
+                guard pointer == ["AXButton", target] else { throw Failure.obstructed }
                 for type in [CGEventType.leftMouseDown, .leftMouseUp] {
                     let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p, mouseButton: .left)!
                     e.setIntegerValueField(.mouseEventClickState, value: 1)
@@ -99,13 +104,16 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
             if host == "glassloom", name(button) == "Calendar help" {
                 row["helpCenter"] = try probe(CGPoint(x: f.midX, y: f.midY))
             }
+            if name(button) == "Done" {
+                row["doneCenterInApp"] = try probe(CGPoint(x: f.midX, y: f.midY), local: true)
+            }
             row[name(button)] = [f.minX, f.minY, f.width, f.height]
         }
         print(host, row)
         return row
     }
     let rows = try [step("start"), step("press"), step("press", "Done"), step("click"),
-                    step("escape"), step("click"), step("press", "Done")]
+                    step("escape"), step("click"), step("click", "Done")]
     try JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
         .write(to: out.appendingPathComponent(host + ".json"))
 }
