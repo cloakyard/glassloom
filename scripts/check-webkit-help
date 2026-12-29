@@ -44,4 +44,4 @@ def verify(report, model):
 
 if __name__ == "__main__":
     run_fixture(__doc__, "Help Route", "evidence/verification/help-web/touch",
-                "glassloom-ff831a8b05f34aab", verify)
+                "glassloom-a629ee335e17194d", verify)

@@ -1,7 +1,7 @@
 {
   "model": "iPad-A16",
   "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
-  "module": "glassloom-ff831a8b05f34aab",
+  "module": "glassloom-a629ee335e17194d",
   "records": [
     {
       "target": "guide",

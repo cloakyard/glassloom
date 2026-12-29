@@ -1,6 +1,6 @@
 {
   "platform": "darwin 27.3.0",
-  "version": "glassloom-c5c70e730525be9a",
+  "version": "glassloom-a629ee335e17194d",
   "runs": [
     {
       "engine": "chromium",
@@ -28,8 +28,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": [
         {
           "role": "link",
@@ -75,8 +75,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": [
         {
           "role": "link",
@@ -124,8 +124,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": []
     },
     {
@@ -152,8 +152,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": []
     },
     {
@@ -182,8 +182,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": []
     },
     {
@@ -210,8 +210,8 @@
         "/calendar?term=winter",
         "/calendar?term=winter"
       ],
-      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival\n  - text: \"?\"",
-      "disabled": "- link \"Calendar guide\" [disabled]: \"?\"",
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
       "accessibility": []
     }
   ]

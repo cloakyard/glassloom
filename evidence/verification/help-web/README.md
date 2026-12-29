@@ -1,6 +1,6 @@
 # Web HelpLink destinations
 
-**Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](local.json) also passed all 18 sequences with the same build. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
+**Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](local.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
 
 ## Choose a destination
 
@@ -32,7 +32,7 @@ For a live surface, supply each controller with an `invalidate` callback that sc
 
 ## Browser and input coverage
 
-On December 30, 2026, Playwright ran `glassloom-c5c70e730525be9a` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](results.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 28 × 28 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 14 and 22 px.
+On December 30, 2026, Playwright ran `glassloom-a629ee335e17194d` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](results.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 28 × 28 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 14 and 22 px.
 
 | Engine | Desktop inputs | Touch viewport inputs | Surface |
 | --- | --- | --- | --- |
@@ -42,22 +42,22 @@ On December 30, 2026, Playwright ran `glassloom-c5c70e730525be9a` on macOS 27.3.
 
 - The browser loaded the app from an intercepted local origin. A separate loopback HTTP server returned the guide. Every visit kept the query and fragment. Every guide tab had a null opener. For the modified click the test removed the blank target first.
 - After each tab closed, the driver brought the source tab to the front and checked focus without refocusing the link. Space left navigation alone. Disabled links lost their URL, focus and Tab stop. A mouse press that lost and regained its destination before lift produced no navigation in all six contexts.
-- All three engines exposed the expected link name and disabled state in Playwright's ARIA snapshot. Chromium's accessibility tree additionally reported the link role, name, disabled state and focus before removal, during removal and after reactivation. The dialog button never submitted its containing form. Destroying both controllers restored the original content and accessible name.
+- All three engines exposed the expected link name and disabled state in Playwright's ARIA snapshot. The decorative question mark is absent from the accessible content in both states. Chromium's accessibility tree additionally reported the link role, name, disabled state and focus before removal, during removal and after reactivation. The dialog button never submitted its containing form. Destroying both controllers restored the original content and accessible name.
 - The [SwiftUI comparison](../help-routing/README.md) uses a 24 pt Mac help button. Keep the size difference visible. These checks do not measure spoken output, physical taps, native Help Book routing or the visual accuracy of a moving glass rim.
 
 ## iPhone and iPad help navigation
 
-On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and Web module `glassloom-ff831a8b05f34aab`. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
+On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and Web module `glassloom-a629ee335e17194d`. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
 
 Each run checked nine taps. Navigation used the browser’s normal fragment and scroll handling.
 
 1. Follow Calendar guide to the arrival section more than one screen below the header. Return to the link. Both transitions must change the URL fragment once and move focus to the matching target.
 2. Disable the destination, tap the old link center and restore the destination. The disabled tap must leave the scroll position and fragment unchanged.
-3. Tap the leading padding 4 px from the left edge of the link, then return again. Then open Calendar help and tap Done. Focus must move to Done and return to the opener without changing the fragment.
+3. Tap the leading padding 4 px from the left edge of the link and return again. Open Calendar help and tap Done. Focus must move to Done and return to the opener without changing the fragment.
 
 [Native accessibility frames](touch/accessibility.txt) were identical on both devices. Calendar help measured 44 × 44 pt and XCTest reported Other (1). An [isolated HTML comparison](../../../reference/search-web/HelpMarkup.html) on the iPhone showed that adding `aria-haspopup="dialog"` to a plain button changes its XCTest type from Button (9) to Other (1) while keeping its accessible name and full frame. Adding only `aria-expanded="false"` left the type unchanged. Keep the dialog relationship and query by accessible name.
 
-Calendar guide was a Link (42). Its frame measured just 10 × 22 pt even though the tap near the edge of the 44 × 44 CSS px target worked. The plain link showed the same frame. In the comparison, setting `aria-hidden="true"` on the decorative question mark span enlarged the link frame to 44 × 44 pt while preserving the accessible name. The packaged build still needs this correction and a fresh measurement.
+The earlier `glassloom-ff831a8b05f34aab` build exposed a 10 × 22 pt accessibility frame for Calendar guide. A tap near the edge still worked. The plain link produced the same small frame. Hiding just the decorative question mark span from accessibility with `aria-hidden="true"` expanded the plain link’s frame to 44 × 44 pt. Repeating the nine taps with the correction in Glassloom confirmed the full frame on both devices. The link kept its name and Link (42) type. XCTest now checks the exposed width and height independently of the CSS size.
 
 The [grader](../../../scripts/check-webkit-help) checks renderer, geometry, focus, visibility and action counts. The trace samples settled states after lift. It does not measure display cadence, physical touch or spoken announcements.
 

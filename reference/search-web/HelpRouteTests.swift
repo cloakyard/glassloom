@@ -23,14 +23,14 @@ final class HelpRouteTests: XCTestCase {
             wait("Recorded \(step)")
         }
         wait("Help ready")
-        XCTAssertTrue(guide.waitForExistence(timeout: 5), app.debugDescription)
-        // Record WebKit's accessible frame independently from the measured
-        // CSS target. A glyph-only accessibility frame can still take taps
-        // in the surrounding anchor padding.
+        // A link can take edge taps with a glyph-only accessibility
+        // frame. Check both the accessible area and the CSS hit target.
         for item in [guide, local] {
             XCTAssertTrue(item.waitForExistence(timeout: 5), app.debugDescription)
             print("Help AX \(item.label) \(item.frame) \(item.elementType.rawValue)")
             XCTAssertTrue(item.isHittable && item.isEnabled)
+            XCTAssertEqual(item.frame.width, 44, accuracy: 0.5)
+            XCTAssertEqual(item.frame.height, 44, accuracy: 0.5)
         }
         let center = app.coordinate(withNormalizedOffset: .zero).withOffset(
             CGVector(dx: guide.frame.midX, dy: guide.frame.midY))
