@@ -66,6 +66,51 @@ fn stops(detents: &[Detent], height: Pixels) -> Stops {
     stops
 }
 
+// Detents cannot change during a session. Keep one resolved list across
+// repaints, grip listeners and keyboard steps, replacing it on host resize.
+#[derive(Default)]
+struct StopCache(RefCell<Option<(Pixels, Rc<Stops>)>>);
+
+impl StopCache {
+    fn resolve(&self, detents: &[Detent], height: Pixels) -> Rc<Stops> {
+        let mut cached = self.0.borrow_mut();
+        if let Some((h, values)) = &*cached
+            && *h == height
+        {
+            return values.clone();
+        }
+        let values = Rc::new(stops(detents, height));
+        *cached = Some((height, values.clone()));
+        values
+    }
+}
+
+enum Step {
+    Up,
+    Down,
+    Minimum,
+    Maximum,
+}
+
+impl Step {
+    fn next(self, values: &Stops, selected: Detent, available: Pixels) -> Option<Detent> {
+        let current = selected.resolve(available)?;
+        let (detent, height) = match self {
+            Self::Up => values.iter().find(|v| v.1 > current),
+            Self::Down => values.iter().rev().find(|v| v.1 < current),
+            Self::Minimum => values.first(),
+            Self::Maximum => values.last(),
+        }?;
+        // A resize can collapse two distinct detents to the same height.
+        // Cancel an active preview at the endpoint without changing its ID.
+        Some(if *height == current {
+            selected
+        } else {
+            *detent
+        })
+    }
+}
+
 fn nearest(stops: &Stops, at: Pixels) -> Detent {
     stops
         .iter()
@@ -146,6 +191,7 @@ impl Travel {
 }
 
 struct Session {
+    stops: StopCache,
     backdrop: crate::touch::Backdrop,
     restore: ReturnFocus,
     scope: FocusHandle,
@@ -211,6 +257,7 @@ pub struct GlassPresentation {
 impl GlassPresentation {
     /// The first valid entry is initially selected. Up and Down traverse the
     /// distinct heights in physical order even when supplied out of order.
+    /// Home and End take the focused grip to the lowest and highest stops.
     /// A direct contact or mouse drag on the grab handle previews the height
     /// until release. Escape cancels an active drag before dismissing the sheet.
     pub fn sheet(
@@ -333,6 +380,7 @@ impl GlassPresentation {
         }
         let scope = cx.focus_handle().tab_stop(!self.full_screen);
         self.session.replace(Some(Rc::new(Session {
+            stops: Default::default(),
             backdrop: Default::default(),
             restore: ReturnFocus::capture(opener, w),
             scope: scope.clone(),
@@ -358,18 +406,13 @@ impl GlassPresentation {
         }
     }
 
-    fn step(&self, up: bool, available: Pixels, w: &mut Window, cx: &mut App) {
-        let values = stops(&self.detents, available);
-        let Some(current) = self.selected().resolve(available) else {
+    fn step(&self, step: Step, available: Pixels, w: &mut Window, cx: &mut App) {
+        let Some(active) = self.session.borrow().clone() else {
             return;
         };
-        let next = if up {
-            values.iter().find(|v| v.1 > current)
-        } else {
-            values.iter().rev().find(|v| v.1 < current)
-        };
-        if let Some((d, _)) = next {
-            self.select(*d, w, cx);
+        let values = active.stops.resolve(&self.detents, available);
+        if let Some(next) = step.next(&values, self.selected(), available) {
+            self.select(next, w, cx);
         }
     }
 
@@ -432,7 +475,7 @@ impl RenderOnce for Panel {
         let available = extent.height;
         let selected = panel.selected();
         let target = selected.resolve(available).unwrap_or(px(0.));
-        let values = stops(&panel.detents, available);
+        let values = active.stops.resolve(&panel.detents, available);
         let (height, moving) = active.travel.get().sample(
             target,
             &values,
@@ -564,7 +607,7 @@ impl RenderOnce for Panel {
                     .flex()
                     .items_center()
                     .justify_center()
-                    .child(div().w(px(46.)).h(px(5.)).rounded_full().bg(if focused {
+                    .child(div().w(px(60.)).h(px(4.)).rounded_full().bg(if focused {
                         rgba(0x187efaff)
                     } else {
                         rgba(0x808080b0)
@@ -583,7 +626,8 @@ impl RenderOnce for Panel {
         let scroll = move |e: &Wheel, w: &mut Window, cx: &mut App| {
             let d = e.delta.pixel_delta(w.line_height());
             if !full && d.y.abs() > d.x.abs() {
-                wheel.step(d.y < px(0.), available, w, cx);
+                let step = if d.y < px(0.) { Step::Up } else { Step::Down };
+                wheel.step(step, available, w, cx);
             }
             cx.stop_propagation();
         };
@@ -677,8 +721,15 @@ impl RenderOnce for Panel {
                         }
                     }
                 }
-                "up" | "down" if !full && scope.is_focused(w) => {
-                    panel.step(key.key == "up", available, w, cx)
+                key if !full && scope.is_focused(w) => {
+                    let step = match key {
+                        "up" => Step::Up,
+                        "down" => Step::Down,
+                        "home" => Step::Minimum,
+                        "end" => Step::Maximum,
+                        _ => return,
+                    };
+                    panel.step(step, available, w, cx)
                 }
                 _ => return,
             }
@@ -717,6 +768,35 @@ mod tests {
         assert_eq!(nearest(&wide, px(350.)), Height(px(300.)));
         assert_eq!(nearest(&wide, px(350.25)), Medium);
         assert_eq!(stops(&values, px(20.)).len(), 1);
+    }
+
+    #[test]
+    fn mounted_stops_reuse_the_list_only_while_the_host_size_matches() {
+        let cache = StopCache::default();
+        let detents = [Large, Height(px(300.)), Medium];
+        let first = cache.resolve(&detents, px(300.));
+        assert_eq!(first.len(), 2);
+        assert!(Rc::ptr_eq(&first, &cache.resolve(&detents, px(300.))));
+        let expanded = cache.resolve(&detents, px(800.));
+        assert_eq!(expanded.len(), 3);
+        assert_eq!(expanded[0], (Height(px(300.)), px(300.)));
+        assert_eq!(first[0], (Medium, px(150.)));
+        assert_eq!(cache.resolve(&detents, px(300.)), first);
+    }
+
+    #[test]
+    fn focused_grip_steps_and_endpoints_preserve_resized_aliases() {
+        let height = px(400.);
+        let tall = Height(px(456.));
+        let values = stops(&[Large, tall, Medium, Height(px(176.))], height);
+        assert_eq!(Step::Maximum.next(&values, tall, height), Some(tall));
+        assert_eq!(
+            Step::Minimum.next(&values, tall, height),
+            Some(Height(px(176.)))
+        );
+        assert_eq!(Step::Down.next(&values, tall, height), Some(Medium));
+        assert_eq!(Step::Up.next(&values, Medium, height), Some(Large));
+        assert_eq!(Step::Up.next(&values, tall, height), None);
     }
 
     #[test]
