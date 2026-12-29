@@ -78,6 +78,7 @@ struct Record {
     source: usize,
     index: usize,
     level: usize,
+    badge: usize,
     kind: u8,
     selected: bool,
     focused: bool,
@@ -132,6 +133,7 @@ impl Part {
 pub(crate) struct Row {
     pub title: SharedString,
     pub level: usize,
+    pub badge: usize,
     pub focused: bool,
     pub expanded: Option<bool>,
 }
@@ -233,6 +235,7 @@ impl Rows {
         r.row = self.ids[index];
         r.index = index;
         r.level = row.level;
+        r.badge = row.badge;
         r.selected = self.selected.contains(r.row);
         r.focused = row.focused;
         r.branch = row.expanded.is_some();
@@ -446,6 +449,28 @@ mod tests {
         Rows::new(ids.clone(), selected, |_| {
             panic!("selection fetched labels")
         })
+    }
+
+    #[test]
+    fn virtual_rows_keep_their_label_and_clear_omitted_badges() {
+        let data = Rows::new(
+            Rc::new(vec![8, 5]),
+            Selection::Single(Some([0, 8])),
+            |index| Row {
+                title: ["Inbox", "Saved"][index].into(),
+                badge: [999, 0][index],
+                level: 1,
+                expanded: (index == 0).then_some(false),
+                focused: index == 0,
+            },
+        );
+        let mut record = Record::default();
+        assert_eq!(data.describe(0, &mut record).as_ref(), "Inbox");
+        assert_eq!(record.badge, 999);
+        assert!(record.branch && record.selected && !record.expanded);
+        assert_eq!(data.describe(1, &mut record).as_ref(), "Saved");
+        assert_eq!(record.badge, 0);
+        assert!(!record.branch && !record.selected);
     }
 
     #[test]

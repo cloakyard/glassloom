@@ -5,7 +5,7 @@
 typedef struct {
     NSRect bounds;
     const uint8_t *text;
-    NSUInteger length, row, source, index, level;
+    NSUInteger length, row, source, index, level, badge;
     uint8_t kind;
     bool selected, focused, branch, expanded, menu, sortable;
 } OutlineRecord;
@@ -71,7 +71,11 @@ typedef bool (*OutlineFetch)(void *, void *, NSUInteger, NSUInteger, bool);
     }
 }
 - (NSString *)accessibilityLabel { return self.text; }
-- (id)accessibilityValue { return _record.kind == Cell ? self.text : nil; }
+- (id)accessibilityValue {
+    if (_record.kind == Cell) return self.text;
+    // Keep the row name stable while the unread count changes.
+    return _record.kind == Row && _record.badge ? @(_record.badge) : nil;
+}
 - (NSInteger)accessibilityIndex { return _record.index; }
 - (NSInteger)accessibilityDisclosureLevel { return _record.level; }
 - (BOOL)isAccessibilityDisclosed { return _record.expanded; }
@@ -258,6 +262,7 @@ void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSR
     NSMutableDictionary<NSNumber *, GlassOutlineNode *> *parents = [NSMutableDictionary dictionary];
     NSMutableDictionary *cells = [NSMutableDictionary dictionary];
     NSMutableDictionary *oldCells = [NSMutableDictionary dictionary];
+    NSMutableArray<GlassOutlineNode *> *badgeChanges = nil, *disclosures = nil;
     tree.cursor = nil;
     tree.active = focused && !tree.hidden;
     // Cell canvases can paint before their row canvas. Attach in two passes.
@@ -273,6 +278,18 @@ void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSR
             } else {
                 node = old[item.kind][key(item)];
                 [old[item.kind] removeObjectForKey:key(item)];
+            }
+            // Notify only retained rows and only after the new projection is
+            // installed. An accessibility client may read children immediately.
+            if (node && item.kind == Row) {
+                if (node.record.badge != item.badge) {
+                    if (!badgeChanges) badgeChanges = [NSMutableArray array];
+                    [badgeChanges addObject:node];
+                }
+                if (item.branch && node.record.expanded != item.expanded) {
+                    if (!disclosures) disclosures = [NSMutableArray array];
+                    [disclosures addObject:node];
+                }
             }
             if (!node) node = [GlassOutlineNode new];
             node.outline = tree;
@@ -329,6 +346,11 @@ void glass_outline_update(void *ptr, const uint8_t *name, NSUInteger length, NSR
     tree.columns = columns;
     tree.painted = children;
     if (changed) NSAccessibilityPostNotification(tree, NSAccessibilityLayoutChangedNotification);
+    for (GlassOutlineNode *node in disclosures)
+        NSAccessibilityPostNotification(node, node.record.expanded
+            ? NSAccessibilityRowExpandedNotification : NSAccessibilityRowCollapsedNotification);
+    for (GlassOutlineNode *node in badgeChanges)
+        NSAccessibilityPostNotification(node, NSAccessibilityValueChangedNotification);
     if (!reuseSelection && ![selection isEqualToData:tree.selection])
         NSAccessibilityPostNotification(tree, NSAccessibilitySelectedRowsChangedNotification);
     id nextFocus = tree.active ? ((id)tree.cursor ?: tree) : nil;

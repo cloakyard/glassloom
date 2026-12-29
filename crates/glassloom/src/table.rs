@@ -802,6 +802,7 @@ impl RenderOnce for GlassTable {
                 let item = model.data.item(id);
                 Row {
                     title: model.row_title(id),
+                    badge: 0,
                     level: item.depth,
                     focused: model.header_focus.is_none() && state.current() == Some(id),
                     expanded: item.branch.then_some(state.is_expanded(id)),

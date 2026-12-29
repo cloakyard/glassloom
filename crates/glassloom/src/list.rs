@@ -766,6 +766,7 @@ impl RenderOnce for GlassList {
                 let selected = state.selection == Some(row.id);
                 Row {
                     title: row.label.clone(),
+                    badge: row.badge,
                     level: *depth,
                     focused: selected,
                     expanded: branch.then(|| state.is_expanded(row.id)),
