@@ -9,7 +9,13 @@ use glassloom::{
 };
 
 const SAMPLE: &str = include_str!("note.txt");
-struct Quill {
+fn study() -> bool {
+    std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+        && std::env::args().any(|arg| arg == "--quill-study")
+}
+
+pub struct Quill {
+    study: bool,
     body: Entity<GlassTextEditor>,
     find: Entity<GlassTextField>,
     replace: Entity<GlassTextField>,
@@ -36,7 +42,7 @@ fn slot(width: f32, child: impl IntoElement) -> Div {
         .child(child)
 }
 impl Quill {
-    fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let board = GlassFieldClipboard::default();
         let body = cx.new(|cx| {
             let mut e = GlassTextEditor::new("Notes", w, cx)
@@ -62,6 +68,7 @@ impl Quill {
         cx.observe(&find, |_, _, cx| cx.notify()).detach();
         cx.observe(&replace, |_, _, cx| cx.notify()).detach();
         let view = Self {
+            study: study(),
             body,
             find,
             replace,
@@ -120,11 +127,54 @@ impl Quill {
 mod report;
 use report::report;
 impl Render for Quill {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body = self.body.read(cx);
         report(body);
         let strength = self.strength;
         let selection = body.selection_utf16();
+        if self.study {
+            let find = self.find.read(cx);
+            let replace = self.replace.read(cx);
+            let focus = [
+                ("Notes", body.focus_handle(cx)),
+                ("Find", find.focus_handle(cx)),
+                ("Replace with", replace.focus_handle(cx)),
+            ]
+            .into_iter()
+            .find(|(_, f)| f.is_focused(w))
+            .map(|(n, _)| n);
+            let spans: Vec<_> = body
+                .spans()
+                .iter()
+                .map(|s| {
+                    let a = s.attributes;
+                    (s.bytes.start, s.bytes.end, a.bold, a.italic, a.underline)
+                })
+                .collect();
+            let commands = [
+                Command::Bold,
+                Command::Italic,
+                Command::Underline,
+                Command::Clear,
+                Command::Align(TextAlign::Left),
+                Command::Align(TextAlign::Center),
+                Command::Align(TextAlign::Right),
+            ];
+            let states = commands.map(|c| format!("{:?}", body.command_state(c)));
+            let fields = [find, replace].map(|f| {
+                let r = f.selection_utf16();
+                (f.text(), r.start, r.end)
+            });
+            println!(
+                "quill state {}",
+                serde_json::json!({
+                    "text": body.text(), "selection": [selection.start, selection.end],
+                    "history": [body.can_undo(), body.can_redo()], "focus": focus,
+                    "fields": fields, "spans": spans, "states": states, "shape": self.shape,
+                    "strength": strength,
+                })
+            );
+        }
         let count = body.text().split_whitespace().count();
         let lines = body.text().split('\n').count();
         let note = if selection.is_empty() {
@@ -292,6 +342,11 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
         move |cx| WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
             window_min_size: Some(extent),
+            titlebar: if study() {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             app_id: Some("com.cloakyard.glassloom.Quill".into()),
             ..Default::default()
         },
