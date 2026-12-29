@@ -78,7 +78,9 @@ pub(crate) struct Pacing {
     // need confirmation for just the current, unchanged scene.
     scene: Option<Presentation>,
     idle_refresh: Option<Instant>,
-    previous_animation: bool,
+    // Zero between animation runs. A successful first submission can
+    // suppress this many speculative ticks while its receipt is pending.
+    animation_grace: u8,
     tracking: Tracking,
     defer_repeats: u8,
     idle_grace: u8,
@@ -99,7 +101,7 @@ impl Pacing {
     }
 
     pub(crate) fn submission_failed(&mut self) {
-        self.previous_animation = false;
+        self.animation_grace = 0;
         self.clear_attempts = self.clear_attempts.saturating_sub(1);
     }
 
@@ -115,7 +117,7 @@ impl Pacing {
     }
 
     pub(crate) fn invalidate(&mut self) {
-        self.previous_animation = false;
+        self.animation_grace = 0;
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
@@ -139,14 +141,15 @@ impl Pacing {
     /// Between animation steps a faster display may ask for the same scene.
     /// Track the original submission instead of drawing a copy to confirm it.
     /// Only receipt() arms the grace period, after successful encoding.
-    pub(crate) fn invalidate_animation(&mut self) {
-        let continuous = self.previous_animation;
+    pub(crate) fn invalidate_animation(&mut self, grace: u8) {
+        debug_assert!(grace > 0);
+        let continuous = self.animation_grace > 0;
         self.invalidate();
         if !self.enabled() && matches!(self.tracking, Tracking::Idle) {
             // At full refresh rate every scene replaces the last one before
             // its receipt can avoid a redraw. Track the first scene and
             // resume tracking as soon as the display asks for a repeat.
-            self.previous_animation = true;
+            self.animation_grace = grace;
             if !continuous {
                 self.begin_idle(Instant::now());
             }
@@ -165,7 +168,7 @@ impl Pacing {
     }
 
     fn repeat_at(&mut self, idle: bool, now: impl Fn() -> Instant) -> bool {
-        self.previous_animation = false;
+        self.animation_grace = 0;
         if idle
             && matches!(self.tracking, Tracking::Idle)
             && let Some(due) = self.idle_refresh
@@ -239,7 +242,12 @@ impl Pacing {
                     && self.idle_refresh.is_some()
                 {
                     self.retrying = scene.begin_retry();
-                    self.idle_grace = 3;
+                    // A speculative retry has its own receipt and the
+                    // standard grace, even after a shortened first wait.
+                    self.idle_grace = match self.animation_grace {
+                        0 => 3,
+                        ticks => ticks,
+                    };
                 }
                 return self.current.as_ref().or(self.scene.as_ref()).cloned();
             }
@@ -321,7 +329,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
-        self.previous_animation = false;
+        self.animation_grace = 0;
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
@@ -338,10 +346,10 @@ mod tests {
     #[test]
     fn full_rate_animation_rearms_on_the_first_repeat() {
         let mut p = Pacing::default();
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         let first = p.receipt().unwrap();
         for _ in 1..120 {
-            p.invalidate_animation();
+            p.invalidate_animation(3);
             assert!(p.receipt().is_none());
         }
         // Slowing or stopping can cost one speculative repeat. A delayed
@@ -354,7 +362,7 @@ mod tests {
         p.receipt().unwrap().presented(2.);
         assert!(!p.repeat_allowed(true));
         for _ in 0..60 {
-            p.invalidate_animation();
+            p.invalidate_animation(3);
             let slow = p.receipt().unwrap();
             assert!(slow.pending());
             assert!(!p.repeat_allowed(true));
@@ -369,11 +377,11 @@ mod tests {
             Pacing::submission_failed,
         ] {
             let mut p = Pacing::default();
-            p.invalidate_animation();
+            p.invalidate_animation(3);
             p.receipt().unwrap().presented(1.);
-            p.invalidate_animation();
+            p.invalidate_animation(3);
             reset(&mut p);
-            p.invalidate_animation();
+            p.invalidate_animation(3);
             assert!(p.receipt().unwrap().pending());
         }
     }
@@ -381,10 +389,10 @@ mod tests {
     #[test]
     fn animation_can_confirm_the_first_draw_between_display_ticks() {
         let mut p = Pacing::default();
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         let first = p.receipt().unwrap();
         assert!(!p.repeat_allowed(true));
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         let next = p.receipt().unwrap();
         first.presented(1.);
         assert!(next.pending());
@@ -402,7 +410,7 @@ mod tests {
     #[test]
     fn failed_skipped_or_silent_animation_draws_still_recover() {
         let mut p = Pacing::default();
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         p.submission_failed();
         assert!(p.repeat_allowed(true));
         let skipped = p.receipt().unwrap();
@@ -419,18 +427,75 @@ mod tests {
     }
 
     #[test]
+    fn late_startup_waits_one_tick_and_retries_a_silent_submission() {
+        let mut p = Pacing::default();
+        p.invalidate_animation(1);
+        let original = p.receipt().unwrap();
+        assert!(!p.repeat_allowed(true));
+        assert!(p.repeat_allowed(true));
+        let replacement = p.receipt().unwrap();
+        // Once retried, use the normal callback guard. A late success
+        // can still retire the unchanged scene.
+        for _ in 0..3 {
+            assert!(!p.repeat_allowed(true));
+        }
+        original.presented(1.);
+        replacement.presented(0.);
+        assert!(!p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn short_wait_never_delays_input_failure_or_known_skip() {
+        let mut p = Pacing::default();
+        p.invalidate_animation(1);
+        let drawn = p.receipt().unwrap();
+        assert!(p.repeat_allowed(false));
+        p.invalidate_animation(1);
+        p.submission_failed();
+        assert!(p.repeat_allowed(true));
+        p.invalidate_animation(1);
+        let skipped = p.receipt().unwrap();
+        drawn.presented(1.);
+        skipped.presented(0.);
+        assert!(p.repeat_allowed(true));
+    }
+
+    #[test]
+    fn animation_can_cross_the_reserve_without_receipts_at_full_rate() {
+        let mut p = Pacing::default();
+        p.invalidate_animation(3);
+        let old = p.receipt().unwrap();
+        for _ in 0..5 {
+            p.invalidate_animation(1);
+            assert!(p.receipt().is_none());
+        }
+        old.presented(1.);
+        assert!(p.repeat_allowed(true));
+        p.receipt().unwrap().presented(2.);
+        assert!(!p.repeat_allowed(true));
+        p.invalidate_animation(1);
+        let last = p.receipt().unwrap();
+        assert!(!p.repeat_allowed(true));
+        // Ordinary dirty frames at the end of the boost retain no guard.
+        p.invalidate();
+        assert!(p.receipt().is_none());
+        last.presented(3.);
+        assert!(p.repeat_allowed(true));
+    }
+
+    #[test]
     fn animation_preserves_ordered_input_and_explicit_pacing() {
         let mut p = Pacing::default();
         assert!(p.request_ordered());
         assert!(!p.advanced_tick());
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         let ordered = p.receipt().unwrap();
         assert!(p.advanced_tick());
         assert!(p.advanced_tick());
         assert!(!p.advanced_tick());
         ordered.presented(1.);
         p.set_enabled(true);
-        p.invalidate_animation();
+        p.invalidate_animation(3);
         let frame = p.receipt().unwrap();
         assert!(p.scene.is_none());
         assert!(p.repeat_allowed(true));

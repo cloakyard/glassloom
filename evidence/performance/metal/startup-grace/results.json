@@ -1,0 +1,1014 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "probe_sha256": "3985c60b345dd13302c4a825b9a9b92f2d998c5c939e35614580523b1f005684",
+  "smoke": false,
+  "runs": [
+    {
+      "order": "forward",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 25,
+      "delivered_hz": 60.0,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 0.688,
+      "latency_median_ms": 27.362,
+      "latency_p95_ms": 29.054,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.002,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "warmup_repeats": 0,
+      "repeats": 2,
+      "total_gpu_ms": 69.673,
+      "repeated_gpu_ms": 0.953,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.461,
+          "p95_ms": 2.796
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.682,
+          "p95_ms": 0.844
+        },
+        "gpu": {
+          "median_ms": 0.492,
+          "p95_ms": 0.688
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.588,
+          "p95_ms": 25.341
+        },
+        "drawable_wait": {
+          "median_ms": 0.055,
+          "p95_ms": 0.15
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.407,
+          "p95_ms": 2.635
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 6,
+      "repeat_handlers": 0,
+      "tracked_positions": 30,
+      "window_open_ms": -496.43495833151974,
+      "branches": {
+        "animation_eligible": 25,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 2,
+        "ordinary": 113
+      },
+      "extra_draws": [
+        {
+          "step": 29,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 963032000,
+          "age_ns": 972533750,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 30,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 980308375,
+          "age_ns": 989943208,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "order": "forward",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 8,
+      "delivered_hz": 112.44,
+      "update_hz": 112.82,
+      "gpu_p95_ms": 0.709,
+      "latency_median_ms": 40.502,
+      "latency_p95_ms": 48.973,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.667,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 72.67,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.171,
+          "p95_ms": 15.155
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.551,
+          "p95_ms": 0.774
+        },
+        "gpu": {
+          "median_ms": 0.491,
+          "p95_ms": 0.709
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.213,
+          "p95_ms": 39.262
+        },
+        "drawable_wait": {
+          "median_ms": 7.162,
+          "p95_ms": 14.083
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.796,
+          "p95_ms": 1.577
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -531.8978333380073,
+      "branches": {
+        "animation_eligible": 44,
+        "short_animation": 6,
+        "retry_reserve": 6,
+        "ordinary": 88
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "forward",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 12,
+      "delivered_hz": 60.0,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 1.591,
+      "latency_median_ms": 27.433,
+      "latency_p95_ms": 29.064,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "warmup_repeats": 0,
+      "repeats": 2,
+      "total_gpu_ms": 179.458,
+      "repeated_gpu_ms": 2.623,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.57,
+          "p95_ms": 2.985
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.775,
+          "p95_ms": 0.973
+        },
+        "gpu": {
+          "median_ms": 1.273,
+          "p95_ms": 1.591
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.831,
+          "p95_ms": 24.658
+        },
+        "drawable_wait": {
+          "median_ms": 0.097,
+          "p95_ms": 0.147
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.461,
+          "p95_ms": 2.855
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 4,
+      "repeat_handlers": 0,
+      "tracked_positions": 28,
+      "window_open_ms": -526.5830416756216,
+      "branches": {
+        "animation_eligible": 23,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 2,
+        "ordinary": 115
+      },
+      "extra_draws": [
+        {
+          "step": 27,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 965420250,
+          "age_ns": 973898542,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 28,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 982150000,
+          "age_ns": 989174209,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "order": "forward",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 4,
+      "delivered_hz": 116.1,
+      "update_hz": 117.08,
+      "gpu_p95_ms": 1.928,
+      "latency_median_ms": 35.81,
+      "latency_p95_ms": 44.098,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 16.667,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 227.089,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 4.162,
+          "p95_ms": 8.751
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.694,
+          "p95_ms": 0.901
+        },
+        "gpu": {
+          "median_ms": 1.68,
+          "p95_ms": 1.928
+        },
+        "gpu_to_screen": {
+          "median_ms": 29.291,
+          "p95_ms": 32.818
+        },
+        "drawable_wait": {
+          "median_ms": 2.768,
+          "p95_ms": 7.03
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.178,
+          "p95_ms": 2.532
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -476.89212500699796,
+      "branches": {
+        "animation_eligible": 51,
+        "short_animation": 6,
+        "retry_reserve": 5,
+        "ordinary": 82
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "forward",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 27,
+      "delivered_hz": 60.0,
+      "update_hz": 59.99,
+      "gpu_p95_ms": 0.143,
+      "latency_median_ms": 27.394,
+      "latency_p95_ms": 27.909,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.002,
+      "lenses": 0,
+      "copies": 0,
+      "pixels_per_draw": 0,
+      "warmup_repeats": 0,
+      "repeats": 2,
+      "total_gpu_ms": 20.129,
+      "repeated_gpu_ms": 0.281,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.021,
+          "p95_ms": 2.753
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.714,
+          "p95_ms": 0.878
+        },
+        "gpu": {
+          "median_ms": 0.138,
+          "p95_ms": 0.143
+        },
+        "gpu_to_screen": {
+          "median_ms": 24.168,
+          "p95_ms": 25.319
+        },
+        "drawable_wait": {
+          "median_ms": 0.103,
+          "p95_ms": 0.142
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.902,
+          "p95_ms": 2.611
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 6,
+      "repeat_handlers": 0,
+      "tracked_positions": 30,
+      "window_open_ms": -492.2858749923762,
+      "branches": {
+        "animation_eligible": 25,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 2,
+        "ordinary": 113
+      },
+      "extra_draws": [
+        {
+          "step": 29,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 960549667,
+          "age_ns": 967240709,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 30,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 976722000,
+          "age_ns": 985636125,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "order": "forward",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 10,
+      "delivered_hz": 110.7,
+      "update_hz": 112.96,
+      "gpu_p95_ms": 0.357,
+      "latency_median_ms": 36.643,
+      "latency_p95_ms": 48.917,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.667,
+      "lenses": 0,
+      "copies": 0,
+      "pixels_per_draw": 0,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 23.14,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 4.424,
+          "p95_ms": 15.346
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.591,
+          "p95_ms": 0.787
+        },
+        "gpu": {
+          "median_ms": 0.139,
+          "p95_ms": 0.357
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.392,
+          "p95_ms": 39.816
+        },
+        "drawable_wait": {
+          "median_ms": 3.299,
+          "p95_ms": 14.421
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.134,
+          "p95_ms": 2.468
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -477.85337499226443,
+      "branches": {
+        "animation_eligible": 51,
+        "short_animation": 6,
+        "retry_reserve": 6,
+        "ordinary": 81
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "reverse",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 10,
+      "delivered_hz": 110.7,
+      "update_hz": 109.7,
+      "gpu_p95_ms": 0.321,
+      "latency_median_ms": 40.625,
+      "latency_p95_ms": 49.015,
+      "over_budget": 120,
+      "interval_p95_ms": 16.667,
+      "longest_interval_ms": 16.67,
+      "lenses": 0,
+      "copies": 0,
+      "pixels_per_draw": 0,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 21.943,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 8.261,
+          "p95_ms": 15.472
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.591,
+          "p95_ms": 0.824
+        },
+        "gpu": {
+          "median_ms": 0.141,
+          "p95_ms": 0.321
+        },
+        "gpu_to_screen": {
+          "median_ms": 31.617,
+          "p95_ms": 39.826
+        },
+        "drawable_wait": {
+          "median_ms": 7.324,
+          "p95_ms": 14.572
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.993,
+          "p95_ms": 1.985
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -525.9157916589174,
+      "branches": {
+        "animation_eligible": 41,
+        "short_animation": 6,
+        "retry_reserve": 5,
+        "ordinary": 92
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "reverse",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "opaque",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 14,
+      "delivered_hz": 60.25,
+      "update_hz": 59.99,
+      "gpu_p95_ms": 0.371,
+      "latency_median_ms": 19.149,
+      "latency_p95_ms": 27.531,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.004,
+      "lenses": 0,
+      "copies": 0,
+      "pixels_per_draw": 0,
+      "warmup_repeats": 0,
+      "repeats": 2,
+      "total_gpu_ms": 24.247,
+      "repeated_gpu_ms": 0.275,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 1.005,
+          "p95_ms": 2.574
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.602,
+          "p95_ms": 0.872
+        },
+        "gpu": {
+          "median_ms": 0.139,
+          "p95_ms": 0.371
+        },
+        "gpu_to_screen": {
+          "median_ms": 17.787,
+          "p95_ms": 25.189
+        },
+        "drawable_wait": {
+          "median_ms": 0.033,
+          "p95_ms": 0.14
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.969,
+          "p95_ms": 2.447
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 4,
+      "repeat_handlers": 0,
+      "tracked_positions": 28,
+      "window_open_ms": -526.7675000068266,
+      "branches": {
+        "animation_eligible": 23,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 2,
+        "ordinary": 115
+      },
+      "extra_draws": [
+        {
+          "step": 27,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 965605125,
+          "age_ns": 973907125,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 28,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 982257667,
+          "age_ns": 990588625,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "order": "reverse",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 0,
+      "delivered_hz": 120.0,
+      "update_hz": 119.99,
+      "gpu_p95_ms": 1.925,
+      "latency_median_ms": 35.808,
+      "latency_p95_ms": 37.427,
+      "over_budget": 120,
+      "interval_p95_ms": 8.338,
+      "longest_interval_ms": 8.339,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 214.957,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 3.601,
+          "p95_ms": 5.448
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.599,
+          "p95_ms": 0.798
+        },
+        "gpu": {
+          "median_ms": 1.51,
+          "p95_ms": 1.925
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.074,
+          "p95_ms": 30.509
+        },
+        "drawable_wait": {
+          "median_ms": 2.724,
+          "p95_ms": 4.495
+        },
+        "other_pre_gpu": {
+          "median_ms": 0.902,
+          "p95_ms": 1.768
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -495.71920835296623,
+      "branches": {
+        "animation_eligible": 49,
+        "short_animation": 6,
+        "retry_reserve": 6,
+        "ordinary": 83
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "reverse",
+      "width": 3840,
+      "height": 2160,
+      "controls": 24,
+      "mode": "shared",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 122,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 19,
+      "delivered_hz": 60.0,
+      "update_hz": 60.0,
+      "gpu_p95_ms": 1.545,
+      "latency_median_ms": 27.457,
+      "latency_p95_ms": 28.493,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.0,
+      "lenses": 3,
+      "copies": 3,
+      "pixels_per_draw": 1234944,
+      "warmup_repeats": 0,
+      "repeats": 2,
+      "total_gpu_ms": 177.939,
+      "repeated_gpu_ms": 2.619,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.55,
+          "p95_ms": 3.024
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.807,
+          "p95_ms": 0.967
+        },
+        "gpu": {
+          "median_ms": 1.281,
+          "p95_ms": 1.545
+        },
+        "gpu_to_screen": {
+          "median_ms": 22.725,
+          "p95_ms": 24.695
+        },
+        "drawable_wait": {
+          "median_ms": 0.106,
+          "p95_ms": 0.144
+        },
+        "other_pre_gpu": {
+          "median_ms": 2.432,
+          "p95_ms": 2.877
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 4,
+      "repeat_handlers": 0,
+      "tracked_positions": 28,
+      "window_open_ms": -524.6955416805577,
+      "branches": {
+        "animation_eligible": 23,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 2,
+        "ordinary": 115
+      },
+      "extra_draws": [
+        {
+          "step": 27,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 963522625,
+          "age_ns": 971803834,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 28,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 980211417,
+          "age_ns": 988454209,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    },
+    {
+      "order": "reverse",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 120,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 120,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 2,
+      "delivered_hz": 118.02,
+      "update_hz": 119.6,
+      "gpu_p95_ms": 0.607,
+      "latency_median_ms": 35.79,
+      "latency_p95_ms": 40.644,
+      "over_budget": 120,
+      "interval_p95_ms": 8.336,
+      "longest_interval_ms": 16.671,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "warmup_repeats": 0,
+      "repeats": 0,
+      "total_gpu_ms": 69.421,
+      "repeated_gpu_ms": 0,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 4.111,
+          "p95_ms": 7.609
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.699,
+          "p95_ms": 0.853
+        },
+        "gpu": {
+          "median_ms": 0.483,
+          "p95_ms": 0.607
+        },
+        "gpu_to_screen": {
+          "median_ms": 30.465,
+          "p95_ms": 31.499
+        },
+        "drawable_wait": {
+          "median_ms": 2.32,
+          "p95_ms": 6.944
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.818,
+          "p95_ms": 2.464
+        }
+      },
+      "warmup_handlers": 1,
+      "measured_handlers": 0,
+      "repeat_handlers": 0,
+      "tracked_positions": 1,
+      "window_open_ms": -528.1673333374783,
+      "branches": {
+        "animation_eligible": 44,
+        "short_animation": 7,
+        "retry_reserve": 5,
+        "ordinary": 88
+      },
+      "extra_draws": []
+    },
+    {
+      "order": "reverse",
+      "width": 1920,
+      "height": 1080,
+      "controls": 24,
+      "mode": "independent",
+      "target_hz": 60,
+      "updates": 120,
+      "presented": 120,
+      "unsubmitted": 0,
+      "unseen": 0,
+      "submissions": 123,
+      "skipped": 0,
+      "missing_callbacks": 0,
+      "idle_submissions": 0,
+      "estimated_missed_slots": 21,
+      "delivered_hz": 60.0,
+      "update_hz": 60.05,
+      "gpu_p95_ms": 0.774,
+      "latency_median_ms": 27.428,
+      "latency_p95_ms": 29.069,
+      "over_budget": 120,
+      "interval_p95_ms": 25.0,
+      "longest_interval_ms": 25.005,
+      "lenses": 24,
+      "copies": 1,
+      "pixels_per_draw": 467712,
+      "warmup_repeats": 0,
+      "repeats": 3,
+      "total_gpu_ms": 72.272,
+      "repeated_gpu_ms": 1.502,
+      "stages": {
+        "update_to_encoded": {
+          "median_ms": 2.069,
+          "p95_ms": 3.238
+        },
+        "encoded_to_gpu": {
+          "median_ms": 0.71,
+          "p95_ms": 0.878
+        },
+        "gpu": {
+          "median_ms": 0.489,
+          "p95_ms": 0.774
+        },
+        "gpu_to_screen": {
+          "median_ms": 23.655,
+          "p95_ms": 25.329
+        },
+        "drawable_wait": {
+          "median_ms": 0.09,
+          "p95_ms": 0.143
+        },
+        "other_pre_gpu": {
+          "median_ms": 1.96,
+          "p95_ms": 3.077
+        }
+      },
+      "warmup_handlers": 24,
+      "measured_handlers": 4,
+      "repeat_handlers": 0,
+      "tracked_positions": 28,
+      "window_open_ms": -528.4191666578408,
+      "branches": {
+        "animation_eligible": 22,
+        "short_animation": 3,
+        "retry_reserve": 3,
+        "repeat_idle": 3,
+        "ordinary": 116
+      },
+      "extra_draws": [
+        {
+          "step": 26,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 950728208,
+          "age_ns": 957501041,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 27,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 967725500,
+          "age_ns": 975641291,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        },
+        {
+          "step": 28,
+          "original": "retry_reserve",
+          "reason": "repeat_idle",
+          "original_age_ns": 984092125,
+          "age_ns": 992324666,
+          "original_receipt": false,
+          "receipt": true,
+          "original_shown": true,
+          "shown": true
+        }
+      ]
+    }
+  ]
+}

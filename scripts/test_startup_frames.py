@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from frame_study import capture_case
-from startup_frames import capture, measure, sequence, verify
+from startup_frames import capture, compare, measure, sequence, summarize, verify
 from test_receipt_frames import sample
 
 
@@ -99,6 +99,25 @@ class StartupFrames(unittest.TestCase):
             invalid["drawables"][index]["schedule"] = "short_animation"
             with self.subTest(index=index), self.assertRaisesRegex(AssertionError, "short animation"):
                 score(invalid)
+
+    def test_compare_only_equivalent_workloads_and_verified_policies(self):
+        trace = scheduled()
+        for index in (23, 24, 25):
+            trace["drawables"][index]["schedule"] = "short_animation"
+        extra(trace, 28)
+        row = dict(order="forward", **score(trace))
+        before = dict(smoke=False, conditions={}, probe_sha256="a", runs=[
+            dict(order="forward", **score(scheduled()))])
+        after = dict(before, probe_sha256="b", runs=[row])
+        summary = summarize([row])
+        self.assertEqual((summary["repeats"], summary["reserve_repeats"]), (1, 1))
+        for change in ({"smoke": True}, {"conditions": {"scale": 1}}, {"probe_sha256": "a"}):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                compare(before, {**after, **change})
+        for change in ({"order":"reverse"}, {"pixels_per_draw": -1}, {"branches": {}},
+                       {"extra_draws": [dict(original="retry_reserve", original_age_ns=949_999_999)]}):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                compare(before, dict(after, runs=[{**row, **change}]))
 
     def test_default_capture_ignores_inherited_opt_in_and_seals_smoke_manifest(self):
         flags = []

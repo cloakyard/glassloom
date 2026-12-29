@@ -6,10 +6,11 @@ import json
 import math
 import os
 from pathlib import Path
+from statistics import median
 
 from animation_frames import sequence as paired_sequence
-from frame_study import capture_case, environment
-from paired_frames import check_focus, receipt
+from frame_study import capture_case, environment, misses_latency
+from paired_frames import check_focus, probe_hashes, receipt
 from receipt_frames import measure_handlers
 
 
@@ -82,6 +83,32 @@ def capture(root, binary, smoke=False):
     (root / "captures.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+def capture_pair(root, before, after):
+    """Alternate probes for every scene, then reverse both probes and scenes."""
+    if "GLASS_BUTTON_DEFER_REPEATS" in os.environ:
+        raise ValueError("Unset GLASS_BUTTON_DEFER_REPEATS before measuring normal startup")
+    probes = dict(before=before.resolve(strict=True), after=after.resolve(strict=True))
+    hashes = probe_hashes(probes)
+    manifests = {build: [] for build in probes}
+    root.mkdir(parents=True, exist_ok=False)
+    for build in probes:
+        (root / build).mkdir()
+    for name, _, width, mode, hz, build in paired_sequence():
+        path = root / build / name.replace(f"-{build}.json", ".json")
+        print("Capturing", name, flush=True)
+        capture_case(path, probes[build], width, 24, mode, hz, schedule=True)
+        check_focus(path)
+        manifests[build].append(receipt(path, hashes[build]))
+    assert hashes == probe_hashes(probes), "Probe changed during capture"
+    reports = {}
+    for build, manifest in manifests.items():
+        folder = root / build
+        (folder / "captures.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        reports[build] = verify(folder)
+        (folder / "results.json").write_text(json.dumps(reports[build], indent=2) + "\n")
+    compare(reports["before"], reports["after"])
+
+
 def verify(root, smoke=False):
     manifest = json.loads((root / "captures.json").read_text())
     digest = manifest[0]["probe_sha256"]
@@ -100,6 +127,36 @@ def verify(root, smoke=False):
     return dict(conditions=conditions, probe_sha256=digest, smoke=smoke, runs=rows)
 
 
+def summarize(rows):
+    return dict(windows=len(rows),
+                repeats=sum(len(row["extra_draws"]) for row in rows),
+                reserve_repeats=sum(draw["original"] == "retry_reserve"
+                                    for row in rows for draw in row["extra_draws"]),
+                repeated_gpu_ms=round(sum(row["repeated_gpu_ms"] for row in rows), 3),
+                total_gpu_ms=round(sum(row["total_gpu_ms"] for row in rows), 3),
+                receipts=sum(row["warmup_handlers"] + row["measured_handlers"] for row in rows),
+                median_p95_ms=round(median(row["latency_p95_ms"] for row in rows), 3),
+                budget_passes=sum(not misses_latency(row) for row in rows))
+
+
+def compare(before, after):
+    """Match both launch orders on one display and check the policy actually ran."""
+    assert not before["smoke"] and not after["smoke"], "Comparison requires both full studies"
+    assert before["conditions"] == after["conditions"], "Different display conditions"
+    assert before["probe_sha256"] != after["probe_sha256"], "Expected different probes"
+    same = ("order", "width", "height", "mode", "target_hz", "controls", "lenses", "copies", "pixels_per_draw")
+    for old, new in zip(before["runs"], after["runs"], strict=True):
+        assert all(old[k] == new[k] for k in same), "Different draw workload or order"
+        assert not old["branches"].get("short_animation") and new["branches"].get("short_animation"), (
+            "Missing policy change")
+        assert all(d["original_age_ns"] >= 950_000_000 for d in new["extra_draws"]
+                   if d["original"] == "retry_reserve"), "Early reserve repeat"
+    for hz in (60, 120):
+        for label, report in (("before", before), ("after", after)):
+            group = [r for r in report["runs"] if r["target_hz"] == hz]
+            print(hz, "Hz", label, json.dumps(summarize(group), sort_keys=True))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
@@ -109,7 +166,17 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--capture", type=Path, metavar="PROBE")
     action.add_argument("--check-recorded", action="store_true")
+    action.add_argument("--capture-pair", nargs=2, type=Path, metavar=("BEFORE", "AFTER"),
+                        help="alternate release probes over the forward and reverse workloads")
+    parser.add_argument("--against", type=Path, metavar="BASELINE",
+                        help="compare with the original 100 ms reserve study on this display")
     args = parser.parse_args()
+    if args.capture_pair:
+        if args.smoke or args.against:
+            parser.error("--capture-pair takes both full probes")
+        return capture_pair(args.root, *args.capture_pair)
+    if args.against and args.smoke:
+        parser.error("Use full captures when comparing schedulers")
     if args.capture:
         capture(args.root, args.capture, args.smoke)
     report = verify(args.root, args.smoke)
@@ -118,6 +185,10 @@ def main():
         assert report == json.loads(dest.read_text()), "Startup evidence changed"
     else:
         dest.write_text(json.dumps(report, indent=2) + "\n")
+    if args.against:
+        baseline = verify(args.against)
+        assert baseline == json.loads((args.against / "results.json").read_text()), "Baseline changed"
+        compare(baseline, report)
     for hz in sorted({r["target_hz"] for r in report["runs"]}):
         rows = [r for r in report["runs"] if r["target_hz"] == hz]
         draws = [d for r in rows for d in r["extra_draws"]]

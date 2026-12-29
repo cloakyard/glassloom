@@ -12,7 +12,7 @@
 +    ) -> (Vec<u8>, String, f64) {
 +        panic!("inspection requires a native Metal window")
 +    }
-     fn draw_idle_animation(&self, scene: &Scene) {
+     fn draw_idle_animation(&self, scene: &Scene, _grace: u8) {
          self.draw(scene);
      }
 --- a/src/platform/mac/platform.rs
@@ -78,8 +78,8 @@
 +    }
 +
      #[cfg(not(feature = "macos-blade"))]
-     fn draw_idle_animation(&self, scene: &crate::Scene) {
-         self.0.lock().renderer.draw_idle_animation(scene);
+     fn draw_idle_animation(&self, scene: &crate::Scene, grace: u8) {
+         self.0.lock().renderer.draw_idle_animation(scene, grace);
 --- a/src/window.rs
 +++ b/src/window.rs
 @@ -1023,9 +1023,10 @@
@@ -195,7 +195,7 @@
 +    }
 +
      #[profiling::function]
-     fn present(&self, idle_animation: bool) {
+     fn present(&self, animation_grace: u8) {
 @@ -4128,8 +4207,8 @@
      }
  

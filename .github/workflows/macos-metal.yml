@@ -46,6 +46,10 @@ on:
       - 'scripts/receipt_frames.py'
       - 'scripts/test_receipt_frames.py'
       - 'evidence/performance/metal/receipts/**'
+      - 'scripts/startup_frames.py'
+      - 'scripts/test_startup_frames.py'
+      - 'evidence/performance/metal/startup-schedule/**'
+      - 'evidence/performance/metal/startup-grace/**'
       - 'src/frame_study.rs'
       - 'reference/FrameTrace.m'
       - 'scripts/replay-metal'
@@ -99,6 +103,8 @@ jobs:
             evidence/performance/focus
             evidence/performance/metal/animation
             evidence/performance/metal/receipts
+            evidence/performance/metal/startup-schedule
+            evidence/performance/metal/startup-grace
             src
             patches
             ports/windows/renderer
@@ -147,6 +153,9 @@ jobs:
           python3 scripts/animation_frames.py evidence/performance/metal/animation --check-recorded
           python3 -m unittest discover -s scripts -p test_receipt_frames.py
           python3 scripts/receipt_frames.py evidence/performance/metal/receipts --check-recorded
+          python3 -m unittest discover -s scripts -p test_startup_frames.py
+          python3 scripts/startup_frames.py evidence/performance/metal/startup-grace --check-recorded \
+            --against evidence/performance/metal/startup-schedule
           python3 scripts/verify-focus-cost.py --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
           python3 scripts/verify-focus-metal.py evidence/performance/focus/repeat --check-recorded
