@@ -1,0 +1,11 @@
+--- a/src/platform/windows/shaders.hlsl
++++ b/src/platform/windows/shaders.hlsl
+@@ -940,5 +940,7 @@
+     float alpha;
+-    if (length(float2(dx.x, dy.x))) {
++    // A constant UV marks an interior fan triangle. Only the varying UV
++    // triangles need the signed distance to the quadratic edge.
++    if (length(float2(dx.x, dy.x)) < 0.001) {
+         alpha = 1.0;
+     } else {
+         float2 gradient = 2.0 * input.st_position.xx * float2(dx.x, dy.x) - float2(dx.y, dy.y);

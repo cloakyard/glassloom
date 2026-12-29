@@ -335,13 +335,39 @@ fn rounded_path(
     continuous: bool,
     stroke: Option<Pixels>,
 ) -> PathBuilder {
+    let mut path = stroke.map_or_else(PathBuilder::fill, PathBuilder::stroke);
+    let mut first = true;
+    trace_rounded(bounds, radii, continuous, stroke, |to, curve| {
+        if let Some([_from, a, b]) = curve {
+            #[cfg(not(gpui_accesskit))]
+            path.cubic_bezier_to(to, a, b);
+            #[cfg(gpui_accesskit)]
+            quadratics::<4>([_from, a, b, to], |end, ctrl| path.curve_to(end, ctrl));
+        } else if first {
+            path.move_to(to);
+            first = false;
+        } else {
+            path.line_to(to);
+        }
+    });
+    path.close();
+    path
+}
+
+// Emit the same shoulder for strokes, analytic fills and tessellated paths.
+fn trace_rounded(
+    bounds: Bounds<Pixels>,
+    radii: [Pixels; 4],
+    continuous: bool,
+    stroke: Option<Pixels>,
+    mut emit: impl FnMut(Point<Pixels>, Option<[Point<Pixels>; 3]>),
+) {
     let inset = stroke.unwrap_or_default() * 0.5;
     let center = bounds.center();
     let half = [
         bounds.size.width * 0.5 - inset,
         bounds.size.height * 0.5 - inset,
     ];
-    let mut path = stroke.map_or_else(PathBuilder::fill, PathBuilder::stroke);
     for i in 0..4 {
         let r = (radii[(i + 1) % 4] - inset).max(Pixels::ZERO);
         let room = half.map(|v| {
@@ -365,35 +391,13 @@ fn rounded_path(
                 }
         };
         let start = p(-room[u], 1.);
-        if i == 0 {
-            path.move_to(start);
-        } else {
-            path.line_to(start);
-        }
+        emit(start, None);
         if r == Pixels::ZERO {
             continue;
         }
-        #[cfg(not(gpui_accesskit))]
-        let mut cubic = |to, a, b| path.cubic_bezier_to(to, a, b);
-        #[cfg(gpui_accesskit)]
         let mut from = start;
-        #[cfg(gpui_accesskit)]
-        let mut cubic = |to: Point<Pixels>, a: Point<Pixels>, b: Point<Pixels>| {
-            // GPUI converts cubics to quadratics at a fixed quarter-point
-            // tolerance. Preserve the shoulder by matching four midpoints.
-            let at = |t: f32| {
-                let u = 1. - t;
-                from + (a - from) * (3. * u * u * t)
-                    + (b - from) * (3. * u * t * t)
-                    + (to - from) * (t * t * t)
-            };
-            let mut prev = from;
-            for j in 0..4 {
-                let mid = at((j as f32 + 0.5) * 0.25);
-                let next = at((j + 1) as f32 * 0.25);
-                path.curve_to(next, mid + (mid - prev) * 0.5 + (mid - next) * 0.5);
-                prev = next;
-            }
+        let mut cubic = |to, a, b| {
+            emit(to, Some([from, a, b]));
             from = to;
         };
         if !continuous {
@@ -417,8 +421,52 @@ fn rounded_path(
             p(1., 0.04 - 0.24307 * room[v]),
         );
     }
-    path.close();
-    path
+}
+
+// Match the midpoint of each subinterval. Keep the joins on the original
+// cubic so rasterization never accumulates drift around the perimeter.
+#[cfg(any(gpui_accesskit, target_os = "macos", target_os = "windows"))]
+fn quadratics<const N: usize>(
+    [from, a, b, to]: [Point<Pixels>; 4],
+    mut emit: impl FnMut(Point<Pixels>, Point<Pixels>),
+) {
+    let at = |t: f32| {
+        let u = 1. - t;
+        from + (a - from) * (3. * u * u * t)
+            + (b - from) * (3. * u * t * t)
+            + (to - from) * (t * t * t)
+    };
+    let mut prev = from;
+    for j in 0..N {
+        let mid = at((j as f32 + 0.5) / N as f32);
+        let next = at((j + 1) as f32 / N as f32);
+        let mut ctrl = mid + (mid - prev) * 0.5 + (mid - next) * 0.5;
+        // Near the shoulder a quadratic fit can bend back past a tangent.
+        // Monotonic controls keep the fan inside even a compressed corner.
+        ctrl.x = ctrl.x.clamp(prev.x.min(next.x), prev.x.max(next.x));
+        ctrl.y = ctrl.y.clamp(prev.y.min(next.y), prev.y.max(next.y));
+        emit(next, ctrl);
+        prev = next;
+    }
+}
+
+// The corner samples form a convex polygon. GPUI can fill its fan and shade the
+// quadratic edges directly without flattening the outline on the CPU.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+fn continuous_fill(bounds: Bounds<Pixels>, radii: [Pixels; 4]) -> gpui::Path<Pixels> {
+    let mut path: Option<gpui::Path<Pixels>> = None;
+    trace_rounded(bounds, radii, true, None, |to, curve| {
+        let Some(path) = path.as_mut() else {
+            path = Some(gpui::Path::new(to));
+            return;
+        };
+        if let Some([from, a, b]) = curve {
+            quadratics::<2>([from, a, b, to], |end, ctrl| path.curve_to(end, ctrl));
+        } else {
+            path.line_to(to);
+        }
+    });
+    path.expect("a rectangle always has four corners")
 }
 
 /// The outside of a solid menu has a continuous shoulder. Draw the rim
@@ -502,6 +550,11 @@ impl Outline {
                 w.paint_path(path, color);
             }
         } else if self.wide || self.continuous {
+            #[cfg(any(target_os = "macos", target_os = "windows"))]
+            if self.continuous && stroke.is_none() {
+                w.paint_path(continuous_fill(self.bounds, self.radii().unwrap()), color);
+                return;
+            }
             if let Ok(path) =
                 rounded_path(self.bounds, self.radii().unwrap(), self.continuous, stroke).build()
             {
@@ -528,6 +581,37 @@ impl Outline {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(any(gpui_accesskit, target_os = "macos", target_os = "windows"))]
+    #[test]
+    fn analytic_edges_stay_inside_compressed_and_asymmetric_corners() {
+        fn check<const N: usize>(bounds: Bounds<Pixels>, radii: [Pixels; 4]) {
+            let mut edges = 0;
+            trace_rounded(bounds, radii, true, None, |end, curve| {
+                let Some([from, a, b]) = curve else { return };
+                let mut prev = from;
+                quadratics::<N>([from, a, b, end], |to, ctrl| {
+                    assert!((prev.x.min(to.x)..=prev.x.max(to.x)).contains(&ctrl.x));
+                    assert!((prev.y.min(to.y)..=prev.y.max(to.y)).contains(&ctrl.y));
+                    for v in [ctrl, to] {
+                        assert!((bounds.left()..=bounds.right()).contains(&v.x));
+                        assert!((bounds.top()..=bounds.bottom()).contains(&v.y));
+                    }
+                    edges += 1;
+                    prev = to;
+                });
+                assert_eq!(prev, end);
+            });
+            assert_eq!(edges, radii.iter().filter(|&&r| r > px(0.)).count() * 3 * N);
+        }
+        for w in [64., 65., 95., 124.] {
+            let bounds = Bounds::new(p(8., 8.), size(px(w), px(64.)));
+            for radii in [[px(32.); 4], [px(0.), px(32.), px(21.), px(4.)]] {
+                check::<2>(bounds, radii);
+                check::<4>(bounds, radii);
+            }
+        }
+    }
+
     #[test]
     fn continuous_corners_are_scoped_to_single_surfaces() {
         let surface = GlassSurface::default_shape(GlassMaterial::Regular);
