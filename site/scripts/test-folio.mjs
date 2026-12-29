@@ -61,8 +61,9 @@ async function replay(page, live) {
       else assert.deepEqual(await field.evaluate(e => [e.value,e.selectionStart,e.selectionEnd]), ["Plan",0,4]);
     }
     if (["cancel","escape","renamed","reader","returned","import","abort","edit","forget","done"].includes(step)) {
-      const target = {escape:"Rename",renamed:"Rename",reader:"Close",returned:"Read",import:"Cancel",edit:"Done",forget:"Done"};
-      assert.equal(focus, target[step] ?? "Notes", step);
+      const target = {cancel:"Export",escape:"Rename",renamed:"Rename",reader:"Close",returned:"Read",
+        import:"Cancel",abort:"Import",edit:"Done",forget:"Done",done:"Edit"};
+      assert.equal(focus, target[step], step);
       report.focus[step] = focus;
     }
     if (step === "reader") assert.equal(await dialog.locator("pre").textContent(), "Route, timing and supplies");
