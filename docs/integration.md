@@ -1630,7 +1630,7 @@ The [Metal comparison](../evidence/interaction/luminance/metal/README.md) shows 
 
 ## Choose a standard material
 
-In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare their measurements](../evidence/web/material.json).
+In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare live blur and ink against SwiftUI](../evidence/verification/material-contrast/README.md).
 
 Use a standard material for a flat, blurred background. The five choices in `GlassMaterialThickness` run from `UltraThin` through `Thin`, `Regular`, `Thick` and `UltraThick`. Thicker materials hide more detail behind the content. Use `GlassSurface` when you want the refracting edges and highlights of Liquid Glass.
 
@@ -1653,11 +1653,13 @@ fn summary(window: &Window) -> impl IntoElement {
 
 Resolve the foreground after configuring the surface on each render. The default follows the window. Use `.appearance(WindowAppearance::Dark)` for a local dark background. The same override selects the matching profile and text colors. Use `.opaque(true)` to request a solid treatment. macOS Reduce Transparency and Windows builds without `windows-glass` also select the solid palette.
 
+For increased contrast, call `.increased_contrast(true)` on the surface before reading its foreground. On the Web, pass `increaseContrast: true` to `mountSurface`. You can also provide a callback and call `surface.invalidate()` after its result changes. A system request takes priority when the host exposes it. This preference selects five distinct solid fills with separate primary and secondary ink, even when Reduce Transparency is also active.
+
 For a sheet, call `.material(GlassMaterialThickness::Regular)` on the presentation. The content callback receives the appropriate primary foreground. Calling `.strength(...)` switches back to Liquid Glass. For a pinned bar, pass `GlassScrollEdgeStyle::Material(GlassMaterialThickness::Thin)` to `edge_style`. The surface appears when content scrolls behind the bar.
 
 ### Tune a material profile
 
-Use the same `GlassProfiles` you install for controls. The following settings adjust only flat materials and leave the solid palette intact.
+Use the same `GlassProfiles` you install for controls. The following settings adjust only flat materials and leave the solid palettes intact. The saturation control maps 0 to grayscale, 1.3 to the calibrated boost and 2 to maximum saturation. For a custom appearance, check both foregrounds against the darkest and brightest parts of your artwork.
 
 | GlassParameter | Saved key | Default | Range |
 | --- | --- | --- | --- |
@@ -1678,9 +1680,9 @@ fn soften_dark_backgrounds(cx: &mut App) -> Result<(), String> {
 }
 ```
 
-Run the [material chart](../crates/glassloom/examples/material/scene.rs) with `cargo run --locked --manifest-path ports/linux/Cargo.toml --example material` on Linux, or `cargo run --locked -p glassloom --example material` on Mac. On Windows add `--features windows-glass` for live backgrounds. Press B for the bare chart, S to swap colors, D for appearance and O for solid fills. Press C to remove color, T to halve tint opacity, P to change brightness or U to remove blur. R restores the profiles. Check text over your actual backdrop, especially after lowering tint opacity.
+Run the [material chart](../crates/glassloom/examples/material/scene.rs) with `cargo run --locked --manifest-path ports/linux/Cargo.toml --example material` on Linux, or `cargo run --locked -p glassloom --example material` on Mac. On Windows add `--features windows-glass` for live backgrounds. Press B for the bare chart, S to swap colors, D for appearance, O for solid fills and H for increased contrast. Press C to remove color, T to halve tint opacity, P to change brightness or U to remove blur. R restores the profiles. Check text over your actual backdrop, especially after lowering tint opacity.
 
-[Compare recorded materials](research.md#standard-material-thicknesses) for the solid SwiftUI reference and the provisional live blur measurements.
+[Compare recorded materials](research.md#standard-material-thicknesses) for the SwiftUI references, live blur and foreground measurements, and remaining visual differences.
 
 ## Edit single-line fields
 
