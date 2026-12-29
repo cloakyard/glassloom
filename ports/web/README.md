@@ -19,6 +19,42 @@ To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
+## Content-sized grids
+
+For a small form with shared column widths, load `layout.css` and give the host a bounded size. Keep each row in logical reading order. If the WebAssembly file cannot load, the ordinary CSS grid remains usable.
+
+```html
+<div id="profile" class="gl-grid" style="width:100%;height:160px;--gl-columns:auto 1fr">
+  <div class="gl-grid-row">
+    <label for="city">City</label>
+    <input id="city" value="Lisbon">
+  </div>
+  <div class="gl-grid-row">
+    <hr data-gl-span="2" data-gl-fill="width" style="--gl-span:2">
+  </div>
+</div>
+```
+
+```js
+import {loadIntrinsicGrid} from "./glassloom/index.mjs";
+
+const host = document.querySelector("#profile");
+const mount = await loadIntrinsicGrid().catch(() => null);
+const grid = mount?.(host, {columns:2, columnGap:12, rowGap:8, trailingColumns:[1]});
+```
+
+Replace `./glassloom/` with the folder printed by the build. Serve `grid-core.wasm` beside the adapter. The first call to `loadIntrinsicGrid()` fetches and compiles it. If the site's policy disallows WebAssembly, keep the CSS layout. Ordinary controls do not request this file.
+
+The [same Rust pass as GPUI](../../docs/control-architecture.md#sharing-layout-with-web) aligns measured cells. Use `data-gl-baseline="12"` for a first baseline 12 CSS pixels from the top. Set `data-gl-fill` to `width` or `height` to fill the measured space along that axis. Vertical fill and a baseline are mutually exclusive. Column numbers start at zero. Use `bottom:true` for bottom alignment.
+
+The adapter observes row edits, element resizing and direction attributes. Call `grid?.update()` for a synchronous layout after a batch of changes or after changing direction through CSS. Call `grid?.destroy()` on unmount. Use a lazy collection for large scrolling data sets.
+
+## Disclosure and search
+
+Pass a native button and a separate panel in the same tree to `mountDisclosure(button, panel, {expanded:false, onChange})`. The returned controller exposes `expanded`, `setExpanded(open)` and `destroy()`. A user toggle calls `onChange(open)`. Setting the state from your model does not echo the callback. The motion can reverse midflight and respects Reduce Motion. For nested navigation use `mountTree`.
+
+Use `renderSuggestion(item, document)` on `mountSearch` to supply a fresh, noninteractive node for each option. Keep the suggestion label available to assistive technology. The search control owns focus, selection and activation. See the [search comparison](../../evidence/verification/search-comparison/README.md) and [disclosure replay](../../evidence/verification/disclosure/README.md).
+
 ## Inspect the packaged controls
 
 From a full development checkout, follow the [headless inspector setup](../../docs/agent-inspection.md#first-replay). Run `node site/scripts/inspect.mjs run material/strength --scenario drag-return --capture frames` from the repository root for the initial, held, overshoot, return and released states. For a moving glass thumb, run `node site/scripts/inspect.mjs run player/position --scenario stretch-return --hz 120 --capture frames`. The sampling rate controls the virtual gesture clock. Use `node site/scripts/inspect.mjs watch audio/volume` to replay a keyboard step on source changes. Only the fresh replay can pass. The inspector and Chromium are development tools and add no dependencies to the package.
