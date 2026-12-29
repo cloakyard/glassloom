@@ -1,0 +1,278 @@
+[
+  {
+    "step": "light-normal",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "light-normal.png"
+  },
+  {
+    "step": "light-protected",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-protected.png"
+  },
+  {
+    "step": "light-protected-shift",
+    "status": {
+      "shifted": true,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-protected-shift.png"
+  },
+  {
+    "step": "light-protected-return",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-protected.png"
+  },
+  {
+    "step": "light-opaque",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-opaque.png"
+  },
+  {
+    "step": "light-plain-opaque",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": true,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "light-plain-opaque.png"
+  },
+  {
+    "step": "light-live",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "light-normal.png"
+  },
+  {
+    "step": "light-contrast",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": true
+    },
+    "peers": [],
+    "image": "light-contrast.png"
+  },
+  {
+    "step": "light-contrast-protected",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": true,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-contrast.png"
+  },
+  {
+    "step": "light-restored",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "light-protected.png"
+  },
+  {
+    "step": "light-default",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": false,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "light-normal.png"
+  },
+  {
+    "step": "dark-normal",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "dark-normal.png"
+  },
+  {
+    "step": "dark-protected",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-protected.png"
+  },
+  {
+    "step": "dark-protected-shift",
+    "status": {
+      "shifted": true,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-protected-shift.png"
+  },
+  {
+    "step": "dark-protected-return",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-protected.png"
+  },
+  {
+    "step": "dark-opaque",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": true,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-opaque.png"
+  },
+  {
+    "step": "dark-plain-opaque",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": true,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "dark-opaque.png"
+  },
+  {
+    "step": "dark-live",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "dark-normal.png"
+  },
+  {
+    "step": "dark-contrast",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": true
+    },
+    "peers": [],
+    "image": "dark-contrast.png"
+  },
+  {
+    "step": "dark-contrast-protected",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": true,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-contrast.png"
+  },
+  {
+    "step": "dark-restored",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false,
+      "protectText": true
+    },
+    "peers": [],
+    "image": "dark-protected.png"
+  },
+  {
+    "step": "dark-default",
+    "status": {
+      "shifted": false,
+      "bare": false,
+      "dark": true,
+      "opaque": false,
+      "contrast": false
+    },
+    "peers": [],
+    "image": "dark-normal.png"
+  }
+]

@@ -66,13 +66,17 @@ class MaterialComparison(unittest.TestCase):
         img = self.group["normal"].copy()
         img[:192] = self.group["sharp"][:192]
         with self.assertRaises(AssertionError):
-            STUDY["compare_live"](img, self.native["light"]["normal"], self.before["light"]["normal"])
+            STUDY["compare_live"](
+                img, self.native["light"]["normal"], self.before["light"]["normal"]
+            )
 
     def test_old_tint_on_one_swapped_row(self):
         img = self.group["shift"].copy()
         img[768:] = rgb(ARCHIVE / "before/light-shift.png")[768:]
         with self.assertRaises(AssertionError):
-            STUDY["compare_live"](img, self.native["light"]["shift"], self.before["light"]["shift"])
+            STUDY["compare_live"](
+                img, self.native["light"]["shift"], self.before["light"]["shift"]
+            )
 
     def test_developer_override_cannot_use_reduced_palette(self):
         group = dict(self.group)
@@ -90,13 +94,17 @@ class MaterialComparison(unittest.TestCase):
         shifted = self.group["contrast-shift"].copy()
         shifted[116:132, 420:444] = 0
         with self.assertRaises(AssertionError):
-            STUDY["WEB"]["increased"]("light", {**self.group, "contrast-shift": shifted})
+            STUDY["WEB"]["increased"](
+                "light", {**self.group, "contrast-shift": shifted}
+            )
 
     def test_one_level_difference_in_interior_breaks_restoration(self):
         changed = self.group["contrast"].copy()
         changed[96, 300, 1] -= 1
         with self.assertRaises(AssertionError):
-            STUDY["WEB"]["increased"]("light", {**self.group, "contrast-return": changed})
+            STUDY["WEB"]["increased"](
+                "light", {**self.group, "contrast-return": changed}
+            )
 
 
 class ProtectedMaterial(unittest.TestCase):
@@ -111,6 +119,24 @@ class ProtectedMaterial(unittest.TestCase):
             row["step"]: rgb(path / row["image"])
             for row in STUDY["read"](path / "states.json")
         }
+
+    def test_color_balance_requires_both_improvements_and_unchanged_fallbacks(self):
+        compare = self.study["compare_balance"]
+        reference = self.reference
+        ideal = {
+            **self.group,
+            "protected": reference["normal"],
+            "protected-shift": reference["shift"],
+        }
+        compare(ideal, self.group, reference, True)
+        for key in ("protected", "protected-shift"):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                compare({**ideal, key: self.group[key]}, self.group, reference, True)
+        for key in ("default", "contrast-protected", "opaque"):
+            changed = ideal[key].copy()
+            changed[50, 50, 1] = 255 - changed[50, 50, 1]
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                compare({**ideal, key: changed}, self.group, reference, True)
 
     def test_live_text_needs_both_ink_roles_on_a_changing_face(self):
         for fail in ("washed-out", "indistinguishable", "frozen"):

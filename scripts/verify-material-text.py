@@ -12,6 +12,7 @@ import numpy as np
 chart = runpy.run_path(str(Path(__file__).with_name("verify-material-contrast.py")))
 root = chart["ARCHIVE"].with_name("material-text")
 read, save, sample = chart["read"], chart["save"], chart["sample"]
+balance_root = root.with_name("material-balance")
 themes = chart["THEMES"]
 steps = [
     "normal",
@@ -142,7 +143,28 @@ def check_pair(theme, frames, native, live):
     return report
 
 
-def check(platform, folder, native):
+def compare_balance(frames, previous, native, live):
+    """Require both arrangements to improve without trading away ordinary pixels."""
+    changes = {"protected": "normal", "protected-shift": "shift"} if live else {}
+    repeats = {"restored", "protected-return"} if live else set()
+    for key in frames.keys() - changes.keys() - repeats:
+        assert np.array_equal(frames[key], previous[key]), ("changed baseline", key)
+    report = {}
+    for key, source in changes.items():
+        scores = report[key] = {}
+        for metric in ["faces", "scan"]:
+            sample_region = chart[metric]
+            reference = sample_region(native[source])
+            old, new = [
+                float(abs(sample_region(group[key]) - reference).mean())
+                for group in (previous, frames)
+            ]
+            assert new < old, (key, metric, old, new)
+            scores[metric] = [round(old, 3), round(new, 3)]
+    return report
+
+
+def check(platform, folder, native, balanced=False):
     base = folder / platform
     mac, web = platform == "mac", platform == "web"
     sources = browsers if web else [(platform, "desktop", 2 if mac else 1)]
@@ -201,11 +223,26 @@ def check(platform, folder, native):
                 frames[key] = chart["frame"](location, row, scale)
             entry["states"] += len(rows)
             entry[theme] = check_pair(theme, frames, native[theme], live)
+            if balanced:
+                original = root / location.relative_to(folder)
+                old_rows = {row["step"]: row for row in read(original / "states.json")}
+                previous = {
+                    key: chart["frame"](original, old_rows[row["step"]], scale)
+                    for key, row in zip(expected, rows, strict=True)
+                }
+                entry[theme]["balance"] = compare_balance(
+                    frames, previous, native[theme], live
+                )
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--balanced",
+        action="store_true",
+        help="Require better live color and unchanged fallback frames against the first protection study",
+    )
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--plan", type=Path)
     options.add_argument("--capture-mac", type=Path)
@@ -213,6 +250,7 @@ def main():
     options.add_argument("--check", nargs=2, metavar=("PLATFORM", "DIR"))
     options.add_argument("--write", action="store_true")
     args = parser.parse_args()
+    destination = balance_root if args.balanced else root
     if args.plan:
         return save(args.plan, plan())
     if args.capture_mac:
@@ -227,19 +265,19 @@ def main():
         platform, source = args.archive or args.check
         assert platform in platforms
         with tempfile.TemporaryDirectory() as tmp:
-            directory = root if args.archive else Path(tmp)
+            directory = destination if args.archive else Path(tmp)
             archive(platform, Path(source), directory)
-            report = check(platform, directory, native)
+            report = check(platform, directory, native, args.balanced)
             print(
                 platform,
                 sum(item["states"] for item in report.values()),
                 "states passed",
             )
         return
-    report = {p: check(p, root, native) for p in platforms}
+    report = {p: check(p, destination, native, args.balanced) for p in platforms}
     if args.write:
-        save(root / "results.json", report)
-    assert report == read(root / "results.json")
+        save(destination / "results.json", report)
+    assert report == read(destination / "results.json")
     print(
         sum(row["states"] for p in report.values() for row in p.values()),
         "material text states passed",

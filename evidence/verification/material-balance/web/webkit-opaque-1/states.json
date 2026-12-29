@@ -1,0 +1,34 @@
+[
+  {
+    "step": "dark-contrast",
+    "image": "dark-contrast.png"
+  },
+  {
+    "step": "dark-default",
+    "image": "dark-default.png"
+  },
+  {
+    "step": "dark-normal",
+    "image": "dark-default.png"
+  },
+  {
+    "step": "dark-protected",
+    "image": "dark-default.png"
+  },
+  {
+    "step": "light-contrast",
+    "image": "light-contrast.png"
+  },
+  {
+    "step": "light-default",
+    "image": "light-default.png"
+  },
+  {
+    "step": "light-normal",
+    "image": "light-default.png"
+  },
+  {
+    "step": "light-protected",
+    "image": "light-protected.png"
+  }
+]

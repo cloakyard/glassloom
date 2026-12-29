@@ -1,0 +1,26 @@
+{
+  "default-primary": {
+    "labels": 500,
+    "pixels": 381500,
+    "below": 18,
+    "minimum": 3.9579
+  },
+  "default-secondary": {
+    "labels": 500,
+    "pixels": 180000,
+    "below": 44,
+    "minimum": 3.5203
+  },
+  "protected-primary": {
+    "labels": 500,
+    "pixels": 381500,
+    "below": 0,
+    "minimum": 4.9139
+  },
+  "protected-secondary": {
+    "labels": 500,
+    "pixels": 180000,
+    "below": 0,
+    "minimum": 4.6299
+  }
+}
