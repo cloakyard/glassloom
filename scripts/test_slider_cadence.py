@@ -8,6 +8,7 @@ import unittest
 
 cadence = runpy.run_path(str(Path(__file__).with_name("compare-slider-cadence.py")))
 scrubbing = runpy.run_path(str(Path(__file__).with_name("compare-slider-scrubbing.py")))
+response = runpy.run_path(str(Path(__file__).with_name("compare-slider-response.py")))
 fixture = cadence["FIXTURE"]
 
 
@@ -51,6 +52,23 @@ class SliderCadenceTests(unittest.TestCase):
         docs[1]["summary"]["callbacks"] -= 1
         with self.assertRaisesRegex(ValueError, "handoff summary"):
             cadence["summarize"](docs)
+
+    def test_read_holds_last_setter_until_next_write(self):
+        stroke = dict(contacts=[[75, 100]], releaseStartMs=102,
+                      writes=[[95, .5, True], [145, .375, True], [410, .25, False]],
+                      frames=[[99, .5, True], [104, .5, True], [387, .375, True]],
+                      settlingFrames=[[410, .25, False]], after100=[293, .375, True],
+                      after600=[600, .25, False])
+        self.assertEqual(list(response["observations"](stroke)), [
+            ("writes", 45, 45, .375), ("writes", 310, 310, .25),
+            ("callbacks", 4, 0, .5), ("callbacks", 287, 45, .375),
+            ("callbacks", 310, 310, .25), ("after100", 295, 45, .375),
+            ("after600", 602, 310, .25)])
+        for changes in (dict(frames=[[109, .375, True]]), dict(settlingFrames=[[410, .25, True]]),
+                        dict(after100=[309, .375, True]), dict(after600=[600, .5, False]),
+                        dict(writes=stroke["writes"][::-1]), dict(writes=stroke["writes"][1:])):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                list(response["observations"]({**stroke, **changes}))
 
     def test_inconsistent_timestamps_or_bindings(self):
         for case in ("early", "late", "lift", "bracket", "coverage", "order"):

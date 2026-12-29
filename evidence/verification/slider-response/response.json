@@ -156,6 +156,11 @@
       "meanAbsolutePt": 0.082698,
       "maximumPt": 0.521971
     },
+    "120 callbacks": {
+      "count": 1102,
+      "meanAbsolutePt": 0.108291,
+      "maximumPt": 1.594317
+    },
     "320 writes": {
       "count": 803,
       "meanAbsolutePt": 0.291902,
@@ -165,11 +170,60 @@
       "count": 1086,
       "meanAbsolutePt": 0.372896,
       "maximumPt": 13.874157
-    },
+    }
+  },
+  "heldWrite": {
     "120 callbacks": {
       "count": 1102,
-      "meanAbsolutePt": 0.108291,
-      "maximumPt": 1.594317
+      "meanAbsolutePt": 0.093972,
+      "maximumPt": 1.000003
+    },
+    "120 after100": {
+      "count": 32,
+      "meanAbsolutePt": 0.006178,
+      "maximumPt": 0.026638
+    },
+    "120 after600": {
+      "count": 32,
+      "meanAbsolutePt": 0.135932,
+      "maximumPt": 0.151381
+    },
+    "320 callbacks": {
+      "count": 1086,
+      "meanAbsolutePt": 0.262624,
+      "maximumPt": 1.290989
+    },
+    "320 after100": {
+      "count": 32,
+      "meanAbsolutePt": 0.938557,
+      "maximumPt": 1.113778
+    },
+    "320 after600": {
+      "count": 32,
+      "meanAbsolutePt": 0.064288,
+      "maximumPt": 0.074879
+    }
+  },
+  "worstReadsFromUp": {
+    "callbacks": {
+      "trial": 1,
+      "family": "iPad",
+      "appearance": "light",
+      "name": "slider-repeat-return",
+      "observedMs": 287.496916,
+      "lastWriteMs": 45.793083,
+      "errorPt": 13.87415714363979,
+      "heldErrorPt": 0.7141561276881592
+    },
+    "after100": {
+      "trial": 1,
+      "family": "iPad",
+      "appearance": "light",
+      "name": "slider-repeat-return",
+      "observedMs": 293.424708,
+      "lastWriteMs": 45.793083,
+      "errorPt": 13.92827926818118,
+      "heldErrorPt": 0.7141561276881592
     }
   }
 }

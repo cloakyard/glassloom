@@ -21,24 +21,46 @@ Mean absolute errors in points compare the old full-speed return and fast period
 
 The 350 ms period improved early mean error over 360 ms in each recording and tracked the setter more closely. It increased display callback error. On the first iPad Light quick return in cadence trial 1, a poll at +293 ms still read the +46 ms write. The error grew from 13.852 to 13.925 pt. This recording still exceeds both the 2.1 pt maximum and the 0.8 pt mean limit (1.034 pt). Separately, 72 of 3,153 move readings differed from the previous delivered position by more than 0.001 pt, all at first pickup. These are binding comparisons. Display latency, physical finger feel and rendered alignment remain unverified.
 
+## What each callback could read
+
+In the four cadence trials on build 24C64, every post-lift display callback (2,188) and poll (128) agreed with the last recorded setter on value and editing state. The [response report](response.json) preserves the original limits and adds a diagnostic under `heldWrite`. This samples Rust at the latest SwiftUI setter available to each read, using the lift value before the first release setter.
+
+| Callback error in points | Mean at read | Mean at last setter | Peak at read | Peak at last setter |
+| --- | ---: | ---: | ---: | ---: |
+| 120 pt/s | 0.108 | 0.094 | 1.594 | 1.000 |
+| 320 pt/s | 0.373 | 0.263 | 13.874 | 1.291 |
+
+The iPad Light callback at +287.497 ms and poll at +293.425 ms both held the +45.793 ms write. The next setter arrived at +313.494 ms. The error at that held write was 0.714 pt. These times start at delivered lift. The original early probe starts 0.331 ms later, so its 13.925 pt error differs slightly from the 13.928 pt in `worstReadsFromUp`. The elapsed-time failure stays open. The shared spring and deadline are unchanged.
+
 ## Browser checks
 
 December 29, 2026 on macOS 27.3.1 ARM64 with Rust 1.101.0 and Node 26.15.1. The [cross-runtime probe](projection.json) sent synthetic touch events to mounted ranges in headless Chromium 161, Firefox 162 and WebKit 27.2. At all six times on each of 15 strokes, default Web and Rust values agreed within 0.001 pt and editing states matched. The [previous maximum](../slider-projection/README.md) was 0.510 pt. An explicit 360 ms override changed the intermediate value while preserving the landing. A custom 300 ms deadline matched an explicit 240 ms response.
 
 The [recorded browser replay](../../interaction/apple-27/sliders/README.md) passed 32 of 32 delivered landings per engine. With delivered pickup the mean absolute release error fell from 0.154 to 0.125 pt. Mean lift error remained 0.500 pt and mean rest error stayed below 0.000002 pt.
 
+### Slow pickup on wide screens
+
+In trial 3 on iPad Dark a 12.5 pt displacement was followed by another 4.5 pt after 33.155 ms. With independent events, Web absorbed that second movement into the grip. All four consecutive drags diverged from Rust. Across each engine the peak difference reached 30 pt during release, 13.694 pt at rest and 111 samples disagreed on editing state. The recorded coalesced packets already passed.
+
+The delivered profile now uses Rust's 25 ms window for that next independent move. The [mounted browser test](cadence-web.json) replayed all 64 strokes with and without packet history, using the recorded input and arrival times. At 3,870 distinct observations per mode per engine, the maximum difference from Rust was below 0.000007 pt. Editing matched throughout. All 72 boundary cases per engine passed, including movement of half a point over 250 ms in both directions, delayed event delivery, automatic pickup and an explicit 10 pt threshold. The test uses synthetic pointer events and a virtual animation clock. Physical latency and compositor timing remain unmeasured.
+
 ## Repeat
 
 Run from the repository root with Python 3.10+, Rust and the site's Playwright browsers installed. The response report retains failures as data. The separate 64-stroke check enforces the original limits.
 
 ```sh
-python3 scripts/compare-slider-response.py
+study=$(mktemp -d)
+python3 scripts/compare-slider-response.py --plan "$study/plan.json"
+python3 -m unittest scripts.test_slider_cadence
+node scripts/check-slider-cadence.mjs "$study/plan.json"
 python3 scripts/compare-slider-scrubbing.py --check
 node scripts/check-slider-projection.mjs
 for engine in chromium firefox webkit; do
   node site/scripts/replay-control-input.mjs evidence/interaction/apple-27/sliders "$engine" --delivered-landings
 done
 ```
+
+To reproduce the independent pickup failure, extract `ports/web` from `3944a6f65` and pass that directory as the second argument to the cadence check. The check prints the results before failing.
 
 To repeat both baseline measurements, use a disposable source copy. The first command after extraction measures the old return. The second measurement changes its fast period to the former Web value.
 

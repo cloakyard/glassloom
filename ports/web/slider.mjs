@@ -16,6 +16,7 @@ const MIN_EXCURSION = 0.01;
 
 const compactPickup = 10;
 const tabletPickup = 12, crossingLimit = 15, fastestPickup = 21;
+const nextMoveMs = 25; // slider_control/pickup.rs NEXT_MOVE
 // Resolve the limit once per grip. Rotation and split-window changes
 // can alter the next gesture, but never one already in progress.
 function pickup(win,threshold) {
@@ -586,13 +587,13 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const path = history && active.step.toLowerCase()==="any";
       const crossingPacket = path && touchThreshold==="delivered" &&
         active.crossing!=null && Math.abs(active.crossing)<compactPickup;
-      // In the iPad traces a crossing delivered on its own could
-      // already engage the thumb before the next packet. Its first
-      // coalesced move then counts as travel, not a second pickup.
-      // Never infer a packet boundary within the history itself.
-      if (path && touchThreshold==="delivered" && Math.abs(active.crossing)>=compactPickup) {
+      // A crossing delivered on its own can already engage the thumb.
+      // An outward coalesced move confirms that. Without history use
+      // the same input-time window as an independent Rust move.
+      if (touchThreshold==="delivered" && Math.abs(active.crossing)>=compactPickup) {
         const crossing = active.crossing;
-        if ((coordinate(history[0])-active.down)*Math.sign(crossing)>Math.abs(crossing)) {
+        if (path ? (coordinate(history[0])-active.down)*Math.sign(crossing)>Math.abs(crossing)
+                 : event.timeStamp-active.crossedAt>nextMoveMs) {
           active.threshold = Math.min(Math.abs(crossing),active.span/2);
           active.crossing = null;
         }
@@ -604,6 +605,8 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         if (track!==active) return;
       }
       const value = position(event,true,crossingPacket);
+      if (touchThreshold==="delivered" && Math.abs(active.crossing)>=compactPickup)
+        active.crossedAt = event.timeStamp;
       if (k) sampleSpeed(event,value);
       if (late) {
         if (event.type==="pointermove") {

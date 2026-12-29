@@ -25,6 +25,14 @@ on:
       - 'scripts/check-control-defaults.py'
       - 'scripts/test_control_defaults.py'
       - 'scripts/check-slider-projection.mjs'
+      - 'scripts/check-slider-cadence.mjs'
+      - 'scripts/compare-slider-cadence.py'
+      - 'scripts/test_slider_cadence.py'
+      - 'scripts/compare-slider-response.py'
+      - 'scripts/compare-slider-scrubbing.py'
+      - 'scripts/compare-slider-momentum.py'
+      - 'scripts/summary-slider-*.py'
+      - 'evidence/macos/inspection/cadence/**'
       - 'scripts/compare-slider-scrubbing.rs'
       - 'scripts/check-refresh-desktop.mjs'
       - 'scripts/check-refresh-desktop.rs'
@@ -690,6 +698,7 @@ jobs:
             evidence/macos/inspection/stepper
             evidence/macos/inspection/focus-transfer
             evidence/macos/inspection/slider-focus
+            evidence/macos/inspection/cadence
             evidence/macos/inspection/tab-focus
             evidence/macos/inspection/split-focus
             evidence/macos/inspection/menu-reveal
@@ -1027,7 +1036,11 @@ jobs:
           node site/scripts/test-safe-area.mjs "${modules[0]}" > "$RUNNER_TEMP/safe-area.json"
           node site/scripts/test-refresh-return.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-return.json"
           node scripts/check-refresh-desktop.mjs "${modules[0]}"
-          node scripts/check-slider-projection.mjs "${modules[0]}"
+          /usr/bin/python3 -m unittest scripts.test_slider_cadence
+          rustc --edition=2024 -Adead_code scripts/compare-slider-scrubbing.rs -o "$RUNNER_TEMP/slider-probe"
+          node scripts/check-slider-projection.mjs "${modules[0]}" "$RUNNER_TEMP/slider-probe"
+          /usr/bin/python3 scripts/compare-slider-response.py --cadence-probe "$RUNNER_TEMP/slider-probe" --plan "$RUNNER_TEMP/slider-plan.json"
+          node scripts/check-slider-cadence.mjs "$RUNNER_TEMP/slider-plan.json" "${modules[0]}"
           node site/scripts/test-material-history.mjs "${modules[0]}"
           node site/scripts/audit-control-usage.mjs --check-entry "${modules[0]}"
           node site/scripts/test-selection-cadence.mjs "${modules[0]}"

@@ -35,8 +35,9 @@ const strokes = [
 async function native() {
   const temp = await mkdtemp(join(tmpdir(),"glassloom-projection-"));
   try {
-    const bin = join(temp, process.platform==="win32" ? "probe.exe" : "probe");
-    execFileSync("rustc", ["--edition=2024","-Adead_code",
+    // The package job shares its compiled probe with the recorded cadence replay.
+    const bin = process.argv[3] ?? join(temp, process.platform==="win32" ? "probe.exe" : "probe");
+    if (!process.argv[3]) execFileSync("rustc", ["--edition=2024","-Adead_code",
       fileURLToPath(new URL("./compare-slider-scrubbing.rs",import.meta.url)),"-o",bin]);
     const input = strokes.flatMap(({points})=>frames.map(ms=>[1,252,500,ms,450,...points.flat()].join(" "))).join("\n");
     const rows = execFileSync(bin,[],{input,encoding:"utf8"}).trim().split(/\r?\n/);
