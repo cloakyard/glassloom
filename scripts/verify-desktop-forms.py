@@ -91,10 +91,12 @@ def capture(out):
     with (cache / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         trip = "crates/glassloom/examples/forms/trip.rs"
+        study = "crates/glassloom/examples/forms/study.rs"
         _, files = inspector["sources"](
             {
                 "crates/glassloom/examples/form_replay.rs": native / "FormReplay.rs",
                 trip: ROOT / trip,
+                study: ROOT / study,
             }
         )
         files["crates/glassloom/src/button_access.m"] += (

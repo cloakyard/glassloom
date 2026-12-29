@@ -1,86 +1,19 @@
 //! Replay shared editors and group boxes in an unpresented Mac window.
-use glassloom::{
-    GlassGroupBox, GlassText, GlassTextStyle,
-    gpui::{
-        App, Application, Bounds, Context, Div, EntityInputHandler, Focusable, KeyDownEvent,
-        KeyUpEvent, Keystroke, MouseButton, MouseDownEvent, MouseUpEvent, PlatformInput, Window,
-        WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, rgba, size,
-    },
+use glassloom::gpui::{
+    App, Application, Bounds, EntityInputHandler, Focusable, KeyDownEvent, KeyUpEvent, Keystroke,
+    MouseButton, MouseDownEvent, MouseUpEvent, PlatformInput, Window, WindowBounds, WindowOptions,
+    point, prelude::*, px, size,
 };
 use serde_json::{Value, json};
-use std::{cell::RefCell, rc::Rc};
 #[path = "forms/trip.rs"]
 mod trip;
 unsafe extern "C" {
     fn glassloom_edge_appearance(dark: bool);
     fn glassloom_search_report() -> *const std::ffi::c_char;
 }
-struct Scene {
-    dark: bool,
-    mode: String,
-    trip: trip::Trip,
-    hits: Rc<RefCell<Vec<usize>>>,
-}
-impl Scene {
-    fn groups(&self) -> Div {
-        let rtl = self.trip.rtl;
-        let tile = |id: usize, width: f32, height: f32| {
-            let hits = self.hits.clone();
-            div()
-                .flex_none()
-                .w(px(width))
-                .h(px(height))
-                .bg(rgb([0xe54441, 0x20a160, 0x2e6ee0, 0xab40bb][id]))
-                .on_mouse_down(MouseButton::Left, move |_, _, _| hits.borrow_mut().push(id))
-        };
-        let body = |index, trailing| {
-            div()
-                .flex()
-                .w_full()
-                .when(rtl != trailing, |row| row.justify_end())
-                .child(tile(index, 60., 44.))
-        };
-        let mut groups = div().flex().flex_col().w(px(self.trip.width)).gap(px(16.));
-        if self.mode == "boxes" {
-            let inner = GlassGroupBox::new(tile(1, 48., 12.))
-                .when(rtl, |g| g.mirrored())
-                .child(body(2, false));
-            groups = groups
-                .child(
-                    GlassGroupBox::new(tile(0, 76., 14.))
-                        .when(rtl, |g| g.mirrored())
-                        .child(inner),
-                )
-                .child(GlassGroupBox::untitled().child(body(3, true)));
-        } else {
-            let title = if self.trip.large {
-                GlassText::new("title", "Destination and arrival")
-                    .text_style(GlassTextStyle::SUBHEADLINE.scaled(2.))
-            } else {
-                GlassText::new("title", "Destination")
-            };
-            groups = groups
-                .child(GlassGroupBox::new(title).child(self.trip.fields[0].clone()))
-                .child(GlassGroupBox::untitled().child(self.trip.fields[1].clone()));
-        }
-        GlassTextStyle::BODY
-            .apply(div())
-            .size_full()
-            .p(px(24.))
-            .bg(rgb(if self.dark { 0x202020 } else { 0xf6f6f6 }))
-            .text_color(rgba(if self.dark { 0xffffffd9 } else { 0x000000d9 }))
-            .child(groups)
-    }
-}
-impl Render for Scene {
-    fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if matches!(self.mode.as_str(), "boxes" | "fields") {
-            self.groups()
-        } else {
-            self.trip.panel(w, cx)
-        }
-    }
-}
+#[path = "forms/study.rs"]
+mod study;
+use study::Scene;
 fn key(name: &str, w: &mut Window, cx: &mut App) {
     let keystroke = Keystroke::parse(name).unwrap();
     w.dispatch_event(
@@ -142,12 +75,7 @@ fn main() {
                     if grouped {
                         trip.width = 372.;
                     }
-                    Scene {
-                        trip,
-                        dark,
-                        mode: mode.clone(),
-                        hits: Rc::default(),
-                    }
+                    Scene::new(trip, mode.clone(), dark)
                 })
             })
             .unwrap();

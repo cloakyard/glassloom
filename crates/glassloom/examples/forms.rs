@@ -2,6 +2,8 @@
 //! Use --trip, optionally with --de, --ar or --large, for a resizable editor.
 #[path = "forms/scene.rs"]
 mod scene;
+#[path = "forms/study.rs"]
+mod study;
 #[path = "forms/trip.rs"]
 mod trip;
 use glassloom::gpui::{
@@ -42,12 +44,62 @@ impl Render for trip::Trip {
     }
 }
 
+fn labels(lang: &str) -> [String; 4] {
+    match lang {
+        "ar" => ["اسم المكان", "يظهر على الخريطة", "الوجهة", "الوصول"],
+        "de" => [
+            "Name des Ortes",
+            "Wird auf der Karte angezeigt",
+            "Reiseziel",
+            "Ankunft",
+        ],
+        "en" => ["Place name", "Shown on the map", "Destination", "Arrival"],
+        "fields" | "boxes" => ["Name", "", "City", ""],
+        _ => panic!("expected en, de, ar, fields or boxes"),
+    }
+    .map(str::to_owned)
+}
+
 fn main() {
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args().nth(1).as_deref() == Some("--form-study") {
+            let mode = std::env::args().nth(2).expect("expected mode");
+            let panes = std::env::args().nth(3).expect("expected pane widths");
+            let grouped = matches!(mode.as_str(), "boxes" | "fields");
+            let size = if grouped {
+                size(px(420.), px(288.))
+            } else {
+                size(px(472.), px(540.))
+            };
+            let opened = cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size, cx))),
+                    titlebar: None,
+                    ..Default::default()
+                },
+                move |w, cx| {
+                    w.set_window_title("Form comparison");
+                    cx.new(|cx| {
+                        let mut trip =
+                            trip::Trip::new(labels(&mode), mode == "ar", !grouped, w, cx);
+                        if grouped {
+                            trip.width = 372.;
+                        }
+                        study::Scene::new(trip, mode, false).interactive(&panes, w, cx)
+                    })
+                },
+            );
+            #[cfg(gpui_accesskit)]
+            opened.detach_and_log_err(cx);
+            #[cfg(not(gpui_accesskit))]
+            opened.unwrap();
+            cx.activate(true);
+            return;
+        }
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         if std::env::args().any(|arg| arg == "--trip") {
             let opened = cx.open_window(
@@ -60,19 +112,14 @@ fn main() {
                     w.set_window_title("Trip");
                     cx.new(|cx| {
                         let rtl = std::env::args().any(|arg| arg == "--ar");
-                        let labels = if rtl {
-                            ["اسم المكان", "يظهر على الخريطة", "الوجهة", "الوصول"]
+                        let lang = if rtl {
+                            "ar"
                         } else if std::env::args().any(|arg| arg == "--de") {
-                            [
-                                "Name des Ortes",
-                                "Wird auf der Karte angezeigt",
-                                "Reiseziel",
-                                "Ankunft",
-                            ]
+                            "de"
                         } else {
-                            ["Place name", "Shown on the map", "Destination", "Arrival"]
+                            "en"
                         };
-                        let mut trip = trip::Trip::new(labels.map(str::to_owned), rtl, true, w, cx);
+                        let mut trip = trip::Trip::new(labels(lang), rtl, true, w, cx);
                         trip.large = std::env::args().any(|arg| arg == "--large");
                         trip
                     })
