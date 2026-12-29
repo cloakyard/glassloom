@@ -1324,13 +1324,17 @@ Leading and trailing follow the row's direction. The first action on an edge can
 
 A [fresh touch swipe](../../evidence/verification/swipe-motion/travel/README.md) reserves the first 25 CSS pixels. Pull past that point to open an action tray or pull back to close it. With a 75.5 px action slot, a 120 px drag stretches the row about 8 px past the open stop. A full swipe still requires the visible row to cross the full threshold. Catch a moving row to continue from the visible position without another pickup. Mouse, pen and interrupted drags use a 40% threshold.
 
-On a [moving release](../../evidence/verification/swipe-motion/speed/README.md), the finger position chooses the destination. The row follows a fresh swipe with a 150 ms spring and carries its motion into the return. Full-swipe activation and a second drag on a moving row track the finger directly. The default return has a 500 ms period and zero bounce, with a 25% settling tail. Hold still for at least 100 ms before lifting to ease into the return over the first 67 ms.
+On a [moving release](../../evidence/verification/swipe-motion/speed/carry/README.md), the finger chooses the destination and the row settles from its visible position. The response adapts to the available tray width. A short tray picks up gradually and can travel a little past the stop before returning. The exposed buttons follow the moving edge. Catch a moving row to drag it directly. Full-swipe activation also tracks the finger directly.
+
+The default return uses a 500 ms period with zero bounce and a 25% settling tail. Hold still for at least 100 ms before lifting to ease into the return over the first 67 ms. The hold keeps the current position even if the row is still catching up. Try all three widths in the [headless Inbox example](../../docs/agent-protocol.md#inspect-swipe-actions-in-inbox).
 
 To track the finger directly and choose a custom return, pass `spring: {duration: 350, bounce: 0}`. Set `spring: {duration: 0}` or enable Reduce Motion to skip edge stretch and settling. Keyboard commands, `reveal(side)` and `close()` take effect immediately.
 
 ## Review a share request
 
 [Postcard](../../site/src/pages/showcase/postcard.astro) uses `share.css` and an empty native dialog. Pass `mountShareLink(button, {dialog, item, onResult})` a function that returns either `{text}` or `{url}` with optional title, image and icon. The image takes precedence over the icon. Neither is sent. The browser receives the displayed text or HTTP(S) URL and optional title only when the user chooses a destination. Copy writes the exact value.
+
+Inside a form, give the launcher `type="button"`. Supply the current draft in `item` each time the preview opens. Closing the dialog retires its Copy and Choose buttons, even if you [reopen it immediately](../../evidence/verification/share-handoff/README.md). Call `destroy()` on the mounted control before replacing it.
 
 `onResult` receives Cancelled, Copied, Failed or HandedOff. A handoff means the browser accepted the request. It cannot confirm delivery to a recipient. Clipboard and Web Share support depend on the browser, permissions, secure context and user activation. The [browser replay](../../evidence/web/postcard.json) exercises these branches through local adapters without publishing anything.
 

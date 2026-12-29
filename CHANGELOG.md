@@ -6,6 +6,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Swipe rows](evidence/verification/swipe-motion/speed/carry/README.md) now adapt to the width of the action tray. You can catch the row as it stretches past a stop. A short pause before lifting keeps the visible position. Agents can exercise all three tray widths in [Inbox](docs/agent-protocol.md#inspect-swipe-actions-in-inbox).
+
+[Share dialogs](evidence/verification/share-handoff/README.md) ignore buttons from a dismissed draft. You can immediately open the next draft without losing its preview or submitting the surrounding form.
+
+When the [first lens in a group moves](evidence/performance/metal/plan/dependencies/groups/lead/README.md), the renderer can reuse its transfer plan. Planning time fell 68.5–82.2% on an M2 Max with alternating group sizes. Moving entire groups took up to 1.5% longer.
+
 [Web swipe rows](evidence/verification/swipe-motion/speed/README.md) carry motion through release and keep the inner action’s color visible when you pull past the open stop. The same drag now follows the same path when the browser delivers several moves together.
 
 [Calendar swipes](evidence/verification/calendar-handoff/README.md) cancel when you turn to scroll, change focus or use the keyboard. [Confirmation dialogs](evidence/verification/confirmation-handoff/README.md) keep destructive actions out of initial focus. Use `fallbackFocus` to choose where to continue if the launcher disappears.

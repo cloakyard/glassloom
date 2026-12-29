@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/speed/carry/README.md", file: "swipe-carry", label: "Swiping through a stop and catching the row" },
+  { path: "evidence/verification/share-handoff/README.md", file: "share-handoff", label: "Share dialog dismissal and reopening" },
+  { path: "evidence/performance/metal/plan/dependencies/groups/lead/README.md", file: "first-lens", label: "Moving the first lens in a glass group" },
   { path: "evidence/verification/swipe-motion/speed/README.md", file: "swipe-speed", label: "Swipe speed and action trays" },
   { path: "evidence/verification/calendar-handoff/README.md", file: "calendar-handoff", label: "Calendar swipes and scrolling" },
   { path: "evidence/verification/confirmation-handoff/README.md", file: "confirmation-handoff", label: "Confirmation focus and form submission" },

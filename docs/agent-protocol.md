@@ -71,7 +71,7 @@ node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x52
 JSON
 ```
 
-On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` for all four actions and Reset with WebGL and the solid fallback. These checks cover browser input. For simulator touch comparisons see the [SwiftUI swipe study](../evidence/verification/swipe-motion/speed/README.md).
+On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` to derive the drag from the live row bounds, check the exposed edge through release and exercise all four actions and Reset. This runs in WebGL and in the solid fallback with reduced motion. For simulator touch comparisons see the [SwiftUI swipe study](../evidence/verification/swipe-motion/speed/carry/README.md).
 
 ## Read the hierarchy and hit result
 
