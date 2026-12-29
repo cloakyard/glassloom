@@ -73,7 +73,7 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
     root.id = "library-return";
     root.style.cssText = "position:fixed;inset:0;z-index:1000;background:Canvas";
     root.innerHTML = `<button data-open-settings>Settings</button><span data-summary></span>
-      <input type="search" aria-label="Find places" aria-controls="place-results">
+      <input type="search" autocomplete="off" spellcheck="false" aria-label="Find places" aria-controls="place-results">
       <div role="listbox" id="place-results" tabindex="0">
         <div role="option" id="lake" aria-label="Lake" data-preview="Still" aria-selected="true">Lake</div>
         <div role="option" id="pine" aria-label="Pine" data-preview="Green">Pine</div>
@@ -83,7 +83,7 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
       <button data-previous>Previous</button><button data-next>Next</button><button data-actions>Actions</button>
       <div role="menu" hidden><button data-review>Review</button><button data-remove>Remove</button></div>
       <dialog data-settings><form method="dialog">
-        <label>Profile<input name="profile" maxlength="40" autofocus></label>
+        <label>Profile<input name="profile" type="text" autocomplete="off" maxlength="40" autofocus></label>
         <label>Previews<input name="previews" type="checkbox" checked></label>
         <div role="radiogroup">
           <button type="button" role="radio">Small</button><button type="button" role="radio">Medium</button>
@@ -100,8 +100,11 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
     const host = page.locator("#library-return"), search = host.getByRole("searchbox");
     const list = host.getByRole("listbox"), profile = host.getByRole("textbox");
     const opener = host.getByRole("button",{name:"Settings",exact:true});
-    const check = async target => {
-      assert(await target.evaluate(el => document.activeElement===el));
+    const check = async (target, expectEscape = false) => {
+      const [focused,delivered] = await target.evaluate(el => [document.activeElement===el,
+        el.closest("section").querySelector("[name=profile]").dataset.escape]);
+      if (expectEscape) assert.equal(delivered,"trusted","Profile did not receive a trusted Escape keydown outside composition");
+      assert(focused,"Settings did not restore focus");
       await page.keyboard.press("z");
       assert.equal(await search.inputValue(),"p");
       assert.equal(await list.getAttribute("aria-activedescendant"),"pine");
@@ -134,8 +137,17 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
     }),{first:["pine aria-selected"],repeated:[],renamed:[null,true,"false"],restored:["pine",false,"true"]});
     await list.press("Home");
     await search.press("Control+,");
-    await profile.fill("Atlas");
-    await profile.evaluate(el=>el.setSelectionRange(1,4,"backward"));
+    // Type over the selected profile without refocusing it. Firefox can send
+    // only Escape keyup after a resize. Distinguish missing input from a
+    // failure to restore focus without waiting or sending a second Escape.
+    await page.keyboard.type("Atlas");
+    await profile.evaluate(el=>{
+      el.setSelectionRange(1,4,"backward");
+      el.addEventListener("keydown",event=>{
+        if (event.key==="Escape" && event.isTrusted && !event.isComposing && event.keyCode!==229)
+          el.dataset.escape = "trusted";
+      },{once:true});
+    });
     await page.setViewportSize({width:390,height:600});
     // WebKit can dispatch this first resize after setViewportSize resolves.
     // Let it reach the dialog before starting the pen gesture below. Only
@@ -144,7 +156,7 @@ export async function checkLibraryReturn(page, src, {baseline = false} = {}) {
     assert.deepEqual(await profile.evaluate(el=>[el===document.activeElement,el.value,
       el.selectionStart,el.selectionEnd,el.selectionDirection]),[true,"Atlas",1,4,"backward"]);
     await page.keyboard.press("Escape");
-    await check(list);
+    await check(list,true);
     await list.press("Control+,");
     assert.equal(await profile.inputValue(),"Atlas");
     // Resize with an active pen preview. A delayed up must not publish
