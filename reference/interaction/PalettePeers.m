@@ -11,6 +11,10 @@ const char *glassloom_palette(const char *action) {
     for (NSWindow *w in NSApp.windows) palette_peers(w.contentView, peers);
     NSMutableArray *items = [NSMutableArray array];
     for (NSView *node in peers) {
+        if (action && [@(action) isEqualToString:[@"focus " stringByAppendingString:node.accessibilityLabel ?: @""]]) {
+            [node setAccessibilityFocused:YES];
+            return "true";
+        }
         if (action && [node.accessibilityLabel isEqualToString:@(action)]) {
             BOOL performed = [node.accessibilityRole isEqualToString:NSAccessibilitySliderRole]
                 ? node.accessibilityPerformIncrement : node.accessibilityPerformPress;

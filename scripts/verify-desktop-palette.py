@@ -66,7 +66,11 @@ def capture(out):
         example = "crates/glassloom/examples/palette_replay.rs"
         scene = "crates/glassloom/examples/palette/scene.rs"
         _, files = inspector["sources"](
-            {example: native / "PaletteReplay.rs", scene: ROOT / scene}
+            {
+                example: native / "PaletteReplay.rs",
+                "crates/glassloom/examples/control_replay.rs": native / "ControlReplay.rs",
+                scene: ROOT / scene,
+            }
         )
         for file in ("EdgeAppearance.m", "PalettePeers.m"):
             files["crates/glassloom/src/button_access.m"] += (
