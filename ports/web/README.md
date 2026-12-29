@@ -1500,7 +1500,17 @@ const scene = mountCanvas(canvas, {width: 160, height: 128, draw(layer) {
 canvas.onclick = e => select(scene.hitTest(e.clientX, e.clientY));
 ```
 
-`relative` makes circular corners. `concentric` uses a continuous curve. Both subtract the smallest edge gap, clamp to the child size and return a path. Supply the nearest enclosing shape for nested geometry. Set `rule: "evenodd"` for alternating holes. Fills with an ID are tested in reverse paint order with their original transform and clip. Strokes are visual only. Use `clipped(path, paint)` and `translated(x, y, paint)` to limit changes to one group. Provide accessible HTML actions for interactive regions.
+For a rounded rectangle, `relative(child)` subtracts the smallest edge gap from each radius and clamps to the child size. Pass a number for equal radii or an object with `topLeading`, `topTrailing`, `bottomLeading` and `bottomTrailing`. The third argument to `createContainerShape` accepts `{direction: "rtl", style: "continuous"}` for mirrored continuous corners. Defaults are left to right and circular. Use `{shape: "circle"}` or `{shape: "capsule"}` for a shape sized from the child. Both ignore the radius argument. The explicit `concentric(child)` method always makes a continuous rounded rectangle.
+
+To inherit the nearest container, wrap a group in `layer.container(parent, group => ...)` and call `group.relative(child)` inside it. Keep parent and child frames in the same drawing space. Wrap the whole group in `translated(x, y, paint)`, `transformed([a,b,c,d,tx,ty], paint)` or `clipped(path, paint)` to position or mask it.
+
+```js
+layer.stroke(path, "#1fcc80", 10, {
+  id: "route", cap: "round", join: "round", dash: [24, 16], dashPhase: 7
+});
+```
+
+Interactive fills and strokes need an `id`. Hit tests follow reverse paint order and preserve the original [clip, stroke style and transform](../../evidence/verification/shape-parity/README.md). Set `rule: "evenodd"` on a fill for alternating holes. Provide accessible HTML actions for interactive regions.
 
 Call `redraw()` when content changes and `destroy()` when removing the canvas. The default draws at device scale up to 3×. For fine strokes, `minRasterScale: 2` or `4` allocates a separate raster before downsampling. The [SwiftUI comparison](../../evidence/web/paths.json) uses 4× internally for a 560 × 360 CSS pixel drawing, about 12.3 MiB of extra RGBA storage.
 

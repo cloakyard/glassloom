@@ -7,30 +7,50 @@ function frame({x, y, width, height}) {
   return {x, y, width, height};
 }
 
-export function createContainerShape(bounds, radius) {
+// Named radii follow the layout direction. Path2D takes physical corners in
+// clockwise order from the top left. Snapshot the values before the next draw.
+export function createContainerShape(bounds, radius, {direction = "ltr", style = "circular", shape = "rectangle"} = {}) {
   const parent = frame(bounds);
-  if (!Number.isFinite(radius)) throw new RangeError("Invalid corner radius");
-  const limit = Math.min(radius, parent.width / 2, parent.height / 2);
-  function radiusIn(child) {
+  if (!["ltr", "rtl"].includes(direction) || !["circular", "continuous"].includes(style)
+      || !["rectangle", "circle", "capsule"].includes(shape)) throw new RangeError("Invalid container shape");
+  const limit = Math.min(parent.width, parent.height) / 2;
+  const uniform = shape !== "rectangle" || typeof radius === "number";
+  const values = uniform ? Array(4).fill(shape === "rectangle" ? radius : limit)
+    : [radius?.topLeading, radius?.topTrailing, radius?.bottomTrailing, radius?.bottomLeading];
+  if (!values.every(Number.isFinite)) throw new RangeError("Invalid corner radius");
+  const [tl, tr, br, bl] = values;
+  const corners = direction === "rtl" ? [tr, tl, bl, br] : values;
+  function radiiIn(child) {
     const {x, y, width, height} = frame(child);
     const gap = Math.max(0, Math.min(x - parent.x, y - parent.y,
       parent.x + parent.width - x - width, parent.y + parent.height - y - height));
-    return Math.max(0, Math.min(limit - gap, width / 2, height / 2));
+    const max = Math.min(width, height) / 2;
+    return corners.map(value => shape === "rectangle" ? Math.max(0, Math.min(Math.min(limit, value) - gap, max)) : max);
+  }
+  function radiusIn(child) {
+    if (!uniform) throw new RangeError("Use radiiIn for uneven corners");
+    return radiiIn(child)[0];
   }
   function relative(child) {
+    if (style === "continuous" && shape !== "circle") return concentric(child);
     const path = new Path2D();
-    path.roundRect(child.x, child.y, child.width, child.height, radiusIn(child));
+    const radii = radiiIn(child);
+    if (shape === "circle") {
+      path.arc(child.x + child.width/2, child.y + child.height/2, radii[0], 0, Math.PI * 2);
+    } else {
+      path.roundRect(child.x, child.y, child.width, child.height, radii);
+    }
     return path;
   }
   function concentric(child) {
-    const r = radiusIn(child);
-    if (!r) return relative(child);
+    const radii = radiiIn(child);
     // Same three cubic segments per shoulder as shape.rs. Compress the
     // shoulders independently when two corners approach on a short edge.
     const half = [child.width/2, child.height/2];
-    const room = half.map(h => Math.min(.528665, h/r - 1));
     const path = new Path2D();
     for (let i = 0; i < 4; i++) {
+      const r = radii[(i+1)%4];
+      const room = half.map(h => r ? Math.min(.528665, h/r - 1) : 0);
       const u = i % 2, v = 1-u;
       function point(x, y) {
         const a = half[u] - r + r*x, b = half[v] - r + r*y;
@@ -46,7 +66,7 @@ export function createContainerShape(bounds, radius) {
     path.closePath();
     return path;
   }
-  return {radiusIn, relative, concentric};
+  return {radiusIn, radiiIn, relative, concentric};
 }
 
 // Register hit regions while painting. A region retains the transform, fill
@@ -57,7 +77,7 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
   const raster = minRasterScale === 1 ? canvas : document.createElement("canvas");
   const ctx = raster.getContext("2d");
   const clips = [], regions = [];
-  let disposed = false;
+  let disposed = false, container;
   function contour(path, rule) {
     const fixed = new Path2D();
     fixed.addPath(path, ctx.getTransform());
@@ -69,6 +89,14 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
     try { change(); paint(drawing); }
     finally { clips.length = depth; ctx.restore(); }
   }
+  function lineStyle(style) {
+    ctx.lineWidth = style.width;
+    ctx.lineCap = style.cap;
+    ctx.lineJoin = style.join;
+    ctx.miterLimit = style.miterLimit;
+    ctx.setLineDash(style.dash);
+    ctx.lineDashOffset = style.dashPhase;
+  }
   const drawing = {
     context: ctx,
     fill(path, color, {rule = "nonzero", id} = {}) {
@@ -76,16 +104,49 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
       ctx.fill(path, rule);
       if (id !== undefined) regions.push({id, shapes: [...clips, contour(path, rule)]});
     },
-    stroke(path, color, thickness) {
-      ctx.lineWidth = thickness;
-      ctx.strokeStyle = color;
-      ctx.stroke(path);
+    stroke(path, color, thickness, options) {
+      // A plain stroke keeps the caller's context settings. No hit snapshot.
+      if (options === undefined) {
+        ctx.lineWidth = thickness;
+        ctx.strokeStyle = color;
+        ctx.stroke(path);
+        return;
+      }
+      const {cap = "butt", join = "miter", miterLimit = 10, dash = [], dashPhase = 0, id} = options;
+      if (!Number.isFinite(thickness) || thickness <= 0 || !Number.isFinite(miterLimit) || miterLimit <= 0
+          || !Number.isFinite(dashPhase) || !["butt", "square", "round"].includes(cap)
+          || !["miter", "bevel", "round"].includes(join) || !dash.every(v => Number.isFinite(v) && v >= 0)) {
+        throw new RangeError("Invalid stroke style");
+      }
+      const style = {width: thickness, cap, join, miterLimit, dash: [...dash], dashPhase};
+      scoped(() => lineStyle(style), () => {
+        ctx.strokeStyle = color;
+        ctx.stroke(path);
+        // Transforming a centerline loses the nonuniform scale of its pen.
+        // Keep the untransformed path and replay the original stroke instead.
+        if (id !== undefined) regions.push({id, shapes: clips.slice(),
+          stroke: {path: new Path2D(path), matrix: ctx.getTransform(), style}});
+      });
+    },
+    container(shape, paint) {
+      const previous = container;
+      container = shape;
+      try { paint(drawing); }
+      finally { container = previous; }
+    },
+    relative(child) {
+      if (!container) throw new Error("Missing container shape");
+      return container.relative(child);
     },
     clipped(path, paint, rule = "nonzero") {
       scoped(() => {
         ctx.clip(path, rule);
         clips.push(contour(path, rule));
       }, paint);
+    },
+    transformed(matrix, paint) {
+      if (matrix.length !== 6 || !matrix.every(Number.isFinite)) throw new RangeError("Invalid drawing transform");
+      scoped(() => ctx.transform(...matrix), paint);
     },
     translated(x, y, paint) { scoped(() => ctx.translate(x, y), paint); },
   };
@@ -121,10 +182,17 @@ export function mountCanvas(canvas, {width, height, draw, minRasterScale = 1}) {
     if (!bounds.width || !bounds.height) return null;
     const x = (clientX - bounds.x) * raster.width / bounds.width;
     const y = (clientY - bounds.y) * raster.height / bounds.height;
-    if (x < 0 || y < 0 || x >= raster.width || y >= raster.height) return null;
+    if (!(x >= 0 && y >= 0 && x < raster.width && y < raster.height)) return null;
     for (let i = regions.length - 1; i >= 0; i--) {
-      const {shapes, id} = regions[i];
-      if (shapes.every(s => ctx.isPointInPath(s.path, x, y, s.rule))) return id;
+      const {shapes, id, stroke} = regions[i];
+      if (!shapes.every(s => ctx.isPointInPath(s.path, x, y, s.rule))) continue;
+      if (!stroke) return id;
+      ctx.save();
+      try {
+        ctx.setTransform(stroke.matrix);
+        lineStyle(stroke.style);
+        if (ctx.isPointInStroke(stroke.path, x, y)) return id;
+      } finally { ctx.restore(); }
     }
     return null;
   }
