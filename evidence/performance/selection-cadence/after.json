@@ -1,0 +1,14 @@
+[
+  {"engine":"chromium","version":"161.0.8219.4","hz":60,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"chromium","version":"161.0.8219.4","hz":60,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"chromium","version":"161.0.8219.4","hz":120,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"chromium","version":"161.0.8219.4","hz":120,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"firefox","version":"162.0.1","hz":60,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"firefox","version":"162.0.1","hz":60,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"firefox","version":"162.0.1","hz":120,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"firefox","version":"162.0.1","hz":120,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"webkit","version":"27.2","hz":60,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"webkit","version":"27.2","hz":60,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"webkit","version":"27.2","hz":120,"rtl":false,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0},
+  {"engine":"webkit","version":"27.2","hz":120,"rtl":true,"idle":0,"reset":true,"pickups":24,"missed":0,"changes":0}
+]
