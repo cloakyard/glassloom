@@ -60,6 +60,7 @@ fn odd_halo(extent: u32, block: u32) -> f32 {
 }
 
 impl Lens {
+    #[inline(always)]
     fn footprint(self, viewport: [u32; 2]) -> Footprint {
         let [x, y, w, h] = self.bounds;
         let inward = self.inward_padding();
@@ -137,6 +138,7 @@ impl Lens {
 // Only the Metal circular-corner shader has this scheduling proof.
 // Continuous corners, sheet rays and special flags must opt out before
 // reducing the renderer's attributes to the portable Lens description.
+#[inline(always)]
 fn radial_read(lens: Lens, viewport: [u32; 2], footprint: &mut Footprint) -> bool {
     let [x, y, width, height] = lens.bounds;
     let radius = 0.5 * width;
@@ -272,6 +274,9 @@ struct Resolved {
     radial: bool,
 }
 
+// Keep resolution and its two footprint calculations together in the
+// moving-lens loop so the intermediate geometry need not cross calls.
+#[inline(always)]
 fn resolve(viewport: [u32; 2], (lens, circular): (Lens, bool)) -> Resolved {
     let mut footprint = lens.footprint(viewport);
     let radial = circular && radial_read(lens, viewport, &mut footprint);
@@ -335,6 +340,7 @@ impl PlanCache {
                 .zip(profiles)
                 .enumerate()
                 .filter(|(_, (old, next))| **old != *next);
+            let mut moved_write = None;
             let mut changed = false;
             for (index, (old, next)) in dirty {
                 let bounds = &mut self.resolved[index];
@@ -344,12 +350,37 @@ impl PlanCache {
                 // footprint, then refresh all remaining dirty entries.
                 let updated = resolve(viewport, next);
                 if changed || *bounds != updated {
+                    // A single change to raster coverage can preserve all
+                    // sampling and transfer bounds. A second dirty entry
+                    // after that change takes the general path.
+                    let mut projected = *bounds;
+                    projected.footprint.write = updated.footprint.write;
+                    moved_write = (!changed && projected == updated)
+                        .then_some((index, bounds.footprint.write));
                     *bounds = updated;
                     changed = true;
                 }
             }
             if !changed {
                 return &self.passes;
+            }
+            // All other reads and writes stayed fixed. When neither the old
+            // nor new write can touch another lens, every pairwise dependency
+            // and merge barrier is unchanged. Use one conservative envelope.
+            if let Some((index, write)) = moved_write {
+                let next = self.resolved[index].footprint.write;
+                let swept = [
+                    write[0].min(next[0]),
+                    write[1].min(next[1]),
+                    write[2].max(next[2]),
+                    write[3].max(next[3]),
+                ];
+                if self.resolved.iter().enumerate().all(|(i, other)| {
+                    let fp = other.footprint;
+                    i == index || (!intersects(swept, fp.read) && !intersects(swept, fp.write))
+                }) {
+                    return &self.passes;
+                }
             }
         }
         // Any changed lens may affect paint dependencies in both directions.
@@ -684,6 +715,32 @@ mod tests {
                 check(viewport, &profiles);
             }
         }
+    }
+
+    #[test]
+    fn isolated_write_motion_reuses_passes_until_a_dependency_or_transfer_changes() {
+        let viewport = [1920, 1080];
+        let mut cache = PlanCache::default();
+        let mut check = |x, neighbor, rebuilds| {
+            let group = [
+                (circle(160., 324.), true),
+                (circle(x, 324.), true),
+                (circle(neighbor, 324.), true),
+            ];
+            let fresh = plan_tagged(viewport, group.into_iter()).collect::<Vec<_>>();
+            assert_eq!(cache.prepare(viewport, group.into_iter()), fresh);
+            assert_eq!(cache.rebuilds, rebuilds, "x={x}, neighbor={neighbor}");
+            assert!(cache.resolved[1] == resolve(viewport, group[1]));
+        };
+        check(528., 800., 1);
+        check(529., 800., 1);
+        check(528., 800., 1);
+        check(544., 800., 2);
+        // A read begins at x=624. The center lens ends at 624 at rest.
+        // Expanding its write by one pixel now crosses that dependency.
+        check(528., 632., 3);
+        check(529., 632., 4);
+        check(528., 632., 5);
     }
 
     #[test]
