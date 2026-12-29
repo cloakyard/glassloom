@@ -1,0 +1,8 @@
+#!/bin/sh
+# Requires rustup target add wasm32-unknown-unknown. No network or JS bundler.
+set -eu
+cd "$(dirname "$0")/.."
+out=${1:-ports/web/grid-core.wasm}
+rustc --edition=2024 --target wasm32-unknown-unknown --crate-type=cdylib \
+  -C panic=abort -C opt-level=z -C lto -C strip=symbols \
+  --remap-path-prefix="$PWD"=. ports/web/grid_wasm.rs -o "$out"

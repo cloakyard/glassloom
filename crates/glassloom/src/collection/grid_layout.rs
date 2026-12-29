@@ -154,3 +154,122 @@ impl Grid {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture() -> Grid {
+        Grid {
+            width: 100.,
+            height: 90.,
+            column_gap: 4.,
+            row_gap: 6.,
+            rtl: false,
+            bottom: true,
+        }
+    }
+
+    #[test]
+    fn spans_follow_their_tracks_and_fill_does_not_feed_back_into_measurement() {
+        let mut grid = fixture();
+        let a = Cell {
+            span: 1,
+            width: 20.,
+            height: 12.,
+            flags: TRAILING,
+            ..Cell::default()
+        };
+        let mut cells = [
+            a,
+            Cell {
+                column: 1,
+                width: 16.,
+                ..a
+            },
+            Cell {
+                row: 1,
+                span: 2,
+                width: 60.,
+                ..a
+            },
+            Cell {
+                row: 2,
+                span: 2,
+                width: 500.,
+                height: 2.,
+                flags: FILL_WIDTH,
+                ..a
+            },
+        ];
+        let mut tracks = [0.; 3];
+        let mut rows = [Row::default(); 3];
+        assert!(grid.place(&mut cells, &mut tracks, &mut rows));
+        assert_eq!(cells.map(|c| c.x), [30., 64., 20., 20.]);
+        assert_eq!(cells[3].width, 60.);
+        assert_eq!(cells[3].y, 88.);
+        grid.rtl = true;
+        cells[2].width = 28.;
+        assert!(grid.place(&mut cells, &mut tracks, &mut rows));
+        assert_eq!(cells.map(|c| c.x), [50., 30., 30., 30.]);
+        assert_eq!(cells[3].width, 40.);
+    }
+
+    #[test]
+    fn raised_baseline_does_not_displace_the_next_row() {
+        let a = Cell {
+            span: 1,
+            height: 20.,
+            flags: BASELINE,
+            guide: 17.,
+            ..Cell::default()
+        };
+        let mut cells = [
+            a,
+            Cell {
+                column: 1,
+                guide: 4.,
+                ..a
+            },
+            Cell {
+                row: 1,
+                flags: 0,
+                ..a
+            },
+        ];
+        assert!(fixture().place(&mut cells, &mut [0.; 3], &mut [Row::default(); 2]));
+        assert_eq!(cells[0].y + 17., cells[1].y + 4.);
+        assert_eq!(cells.map(|c| c.y), [31., 44., 70.]);
+    }
+
+    #[test]
+    fn reject_invalid_inputs_before_track_indexing() {
+        let a = Cell {
+            span: 1,
+            ..Cell::default()
+        };
+        for cell in [
+            Cell::default(),
+            Cell {
+                span: u32::MAX,
+                ..a
+            },
+            Cell { row: 1, ..a },
+            Cell {
+                column: u32::MAX,
+                ..a
+            },
+            Cell { height: -1., ..a },
+            Cell {
+                guide: f32::NAN,
+                ..a
+            },
+            Cell {
+                width: f32::INFINITY,
+                ..a
+            },
+        ] {
+            assert!(!fixture().place(&mut [cell], &mut [0.; 3], &mut [Row::default()]));
+        }
+    }
+}

@@ -256,6 +256,21 @@
 }
 .gl-grid-row > * { grid-column: span var(--gl-span, 1); min-inline-size: 0; }
 
+/* Only opt-in intrinsic grids need the shared Rust layout. Keep DOM order,
+   input and accessibility in the host browser, including during row edits. */
+[data-gl-intrinsic]:not([hidden]) { position: relative; display: block; padding: 0; }
+[data-gl-intrinsic] > :not([hidden]) { display: contents; }
+:where([data-gl-intrinsic] > * > :not([hidden])) {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  left: var(--gl-cell-x, 0px);
+  top: var(--gl-cell-y, 0px);
+  width: max-content;
+}
+[data-gl-intrinsic] > * > [data-gl-fill="width"] { width: var(--gl-fill-w, 0px); }
+[data-gl-intrinsic] > * > [data-gl-fill="height"] { height: var(--gl-fill-h, 0px); }
+
 [data-gl-scroll] {
   padding: 0;
   overflow: hidden;

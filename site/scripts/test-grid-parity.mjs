@@ -7,8 +7,9 @@ import {join,resolve} from "node:path";
 import {chromium, firefox, webkit} from "playwright";
 import sharp from "sharp";
 
+const shared = process.argv.includes("--shared");
 const intrinsic = process.argv.includes("--intrinsic");
-const [modulePath,reference] = process.argv.slice(2).filter(arg=>arg!=="--intrinsic");
+const [modulePath,reference] = process.argv.slice(2).filter(arg=>arg!=="--intrinsic" && arg!=="--shared");
 const native = new URL("../../evidence/verification/grid/web/swiftui/",import.meta.url);
 const read = name => readFile(reference ? resolve(reference,name) : new URL(name,native));
 const fields = JSON.parse(await read("fields.json"));
@@ -76,8 +77,31 @@ const editors = shell("ltr",2,`<style>
   });
 </script>`);
 
+async function show(page, html, columns, mode) {
+  if (!shared) return page.setContent(html);
+  await page.evaluate(()=>window.grid?.destroy());
+  await page.setContent(html);
+  await page.evaluate(async ({columns, mode})=>{
+    const mod = await import("https://grid.test/intrinsic-grid.mjs");
+    const mount = await mod.loadIntrinsicGrid();
+    const host = document.querySelector("main");
+    host.style.cssText = "width:440px;height:312px";
+    if (mode) {
+      document.querySelector(".guide").style.cssText = "block-size:auto;align-content:normal";
+      for (const [i, guide] of [36,28,mode === "center" ? 40 : 10].entries())
+        document.querySelector('[data-tile="'+i+'"]').dataset.glBaseline = guide;
+      for (const [i, axis, span] of [[5,"height",1],[8,"width",3],[9,"width",2]]) {
+        const item = document.querySelector('[data-tile="'+i+'"]');
+        item.dataset.glFill = axis;
+        item.dataset.glSpan = span;
+      }
+    }
+    window.grid = mount(host,{columns,columnGap:12,trailingColumns:mode?[1]:[],bottom:mode==="overhang"});
+  },{columns,mode});
+}
+
 async function compareTiles(page,appearance,dir,mode) {
-  await page.setContent(tiles(dir,mode));
+  await show(page,tiles(dir,mode),3,mode);
   const results = [];
   for (const step of ["initial","inserted","restored"]) {
     const inserted = step==="inserted";
@@ -90,6 +114,7 @@ async function compareTiles(page,appearance,dir,mode) {
       });
       if (step==="inserted") document.querySelector(".rule").insertAdjacentHTML("beforebegin",added);
       if (step==="restored") document.querySelector(".added").remove();
+      window.grid?.update();
       const frames = [snap()];
       for (let n=0;n<2;++n) {
         await new Promise(requestAnimationFrame);
@@ -145,7 +170,7 @@ async function compareTiles(page,appearance,dir,mode) {
 }
 
 async function compareFields(page) {
-  await page.setContent(editors);
+  await show(page,editors,2);
   const states = [];
   for (const {step,controls,appFocus} of fields.states) {
     if (step==="focus-first") await page.getByRole("textbox",{name:"Enter name"}).focus();
@@ -177,18 +202,83 @@ async function compareFields(page) {
   return states;
 }
 
+async function checkLifecycle(page) {
+  await page.setContent(shell("ltr", 2,
+    '<main style="width:300px;height:120px"><div><b></b><b></b></div></main>' +
+    '<section style="width:400px;height:120px"><div></div></section>'));
+  const checks = await page.evaluate(async () => {
+    const {loadIntrinsicGrid} = await import("https://grid.test/intrinsic-grid.mjs");
+    const mount = await loadIntrinsicGrid();
+    const a = document.querySelector("main"), b = document.querySelector("section");
+    const [first, second] = a.querySelectorAll("b");
+    for (const node of [first, second]) node.style.cssText = "width:40px;height:16px;box-sizing:content-box";
+    const old = mount(a,{columns:2});
+    old.destroy();
+    const grid = mount(a,{columns:2});
+    old.destroy();
+    const alive = a.hasAttribute("data-gl-intrinsic");
+    const settle = () => new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const x = node => parseFloat(node.style.getPropertyValue("--gl-cell-x"));
+    await settle();
+    const ltr = x(first);
+    document.documentElement.dir = "rtl";
+    await settle();
+    const rtl = x(first);
+    second.style.borderLeft = "8px solid";
+    await settle();
+    const resized = x(first);
+    const other = mount(b,{columns:1});
+    b.firstElementChild.append(first);
+    other.update();
+    grid.update();
+    const moved = x(first);
+    grid.destroy();
+    const kept = x(first);
+    other.destroy();
+    first.dataset.glFill = "height";
+    first.dataset.glBaseline = 10;
+    let rejected = false;
+    try { mount(b,{columns:1}); } catch(e) { rejected = e instanceof RangeError; }
+    return {alive,ltr,rtl,resized,moved,kept,rejected,clean:!document.querySelector("[data-gl-intrinsic]")};
+  });
+  assert.deepEqual(checks, {alive:true,ltr:106,rtl:154,resized:158,moved:180,kept:180,rejected:true,clean:true});
+  return checks;
+}
+
 const report = {os:process.platform==="darwin"?execFileSync("sw_vers",["-buildVersion"],{encoding:"utf8"}).trim():process.platform,
-  viewport,deviceScaleFactor,intrinsic,engines:{}};
+  viewport,deviceScaleFactor,intrinsic,...(shared ? {shared:true} : {}),engines:{}};
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   const result = report.engines[engine.name()] = {version:browser.version(),cases:{}};
   try {
     for (const colorScheme of ["light","dark"]) for (const reducedMotion of ["no-preference","reduce"]) {
       const page = await browser.newPage({viewport,deviceScaleFactor,colorScheme,reducedMotion,hasTouch:true});
+      const errors = [];
+      page.on("pageerror",error=>errors.push(error.message));
+      if (shared) {
+        await page.route("https://grid.test/**",async route=>{
+          const name = new URL(route.request().url()).pathname.slice(1);
+          if (!name) return route.fulfill({contentType:"text/html",body:"<body></body>"});
+          if (!["intrinsic-grid.mjs","grid-core.wasm"].includes(name)) return route.abort();
+          const source = modulePath ? join(modulePath,name) : new URL("../../ports/web/"+name,import.meta.url);
+          return route.fulfill({contentType:name.endsWith(".wasm")?"application/wasm":"text/javascript",
+            body:await readFile(source)});
+        });
+        await page.goto("https://grid.test/");
+      }
       const study = result.cases[colorScheme+"-"+reducedMotion] = {};
       for (const dir of ["ltr","rtl"]) for (const mode of ["center","overhang","centered-overhang"])
         study[dir+"-"+mode] = await compareTiles(page,colorScheme,dir,mode);
       study.fields = await compareFields(page);
+      if (shared) {
+        assert(await page.evaluate(()=>{
+          const host = document.querySelector("main");
+          window.grid.destroy();
+          return !host.hasAttribute("data-gl-intrinsic") && !host.querySelector('[style*="--gl-cell-"]');
+        }));
+        study.lifecycle = await checkLifecycle(page);
+      }
+      assert.deepEqual(errors,[]);
       console.error(engine.name(),colorScheme,reducedMotion,intrinsic?"measured":"passed");
       await page.close();
     }

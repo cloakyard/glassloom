@@ -56,6 +56,7 @@ export {createWindowGroup, showAlert} from "./windows.mjs";
 export {createTimeline, createPhases, createKeyframes} from "./animation.mjs";
 export {createAsyncImage} from "./async-image.mjs";
 export {mountRefreshable} from "./refresh.mjs";
+export {loadIntrinsicGrid} from "./intrinsic-grid.mjs";
 export {mountCanvas, createContainerShape} from "./canvas.mjs";
 export {drawBitmap, tintBitmap, createGradient, createMeshGradient} from "./drawing.mjs";
 export {mountPopover, mountColorPicker, mountHelpLink} from "./popover.mjs";
@@ -67,6 +68,8 @@ const integrity = "sha256-${digest.toString("base64")}";
 
 const files = new Map([["index.mjs", entry], ["shader.mjs",loader], [filename, shader], ["LICENSE", await read("../../LICENSE")]]);
 files.set("layout.css", await read("layout.css"));
+files.set("intrinsic-grid.mjs", await read("intrinsic-grid.mjs"));
+files.set("grid-core.wasm", await read("grid-core.wasm"));
 // React stays optional. No React dependency or import in the plain entry.
 for (const name of ["react.mjs","react.d.mts","react-glass.mjs","react-glass.d.mts"]) {
   files.set(name, await read(name));
