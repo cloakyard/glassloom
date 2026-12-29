@@ -2,15 +2,15 @@
 
 <!-- Generated from swiftui-components.json by scripts/progress.py --write. -->
 
-**53 of 134 verified on all 4 platforms. 81 partial and 0 planned.**
+**55 of 134 verified on all 4 platforms. 79 partial and 0 planned.**
 
-296 of 536 component–platform pairs still need verification (55.2% pending). 536 have evidence (100.0%), including 296 partial and 240 verified comparisons.
+292 of 536 component–platform pairs still need verification (54.5% pending). 536 have evidence (100.0%), including 292 partial and 244 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
 | macOS | 55 | 79 | 0 | 79 |
-| Linux | 53 | 81 | 0 | 81 |
-| Windows | 53 | 81 | 0 | 81 |
+| Linux | 55 | 79 | 0 | 79 |
+| Windows | 55 | 79 | 0 | 79 |
 | Web | 79 | 55 | 0 | 55 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -30,7 +30,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 6 | 212/212 | 161 |
+| Good to have | 53 | 8 | 212/212 | 157 |
 | Post-1.0 | 36 | 2 | 144/144 | 135 |
 
 ## Glass and grouping
@@ -173,8 +173,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`ZStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Must have | `GlassLayers` | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/layout/README.md) | [Verified](../evidence/verification/web-layout/README.md) | Check intrinsic sizing, noncenter alignment and focus during animated changes. |
 | [`LazyHStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/stack-reader/README.md) | Web verified variable widths, mirrored layouts and editor retention. Compare desktop widths, prefetching and pinned sections. |
 | [`LazyVStack`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/stack-reader/README.md) | Web verified variable heights, pinned bars, edits and keyboard paging. Compare desktop variable heights and dynamic pinning. |
-| [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGrid` | [Verified](../evidence/verification/grid/shared/README.md) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/grid/web/README.md) | Mac and Web verified shared intrinsic tracks, spans and unsized axes. Compare Linux, Windows and wrapped content. |
-| [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGridRow` | [Verified](../evidence/verification/grid/shared/README.md) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/grid/web/README.md) | Mac and Web verified insertion, raised baselines and retained field focus. Compare Windows, Linux and wrapped text. |
+| [`Grid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGrid` | [Verified](../evidence/verification/grid/shared/README.md) | [Verified](../evidence/verification/grid/guests/README.md) | [Verified](../evidence/verification/grid/guests/README.md) | [Verified](../evidence/verification/grid/web/README.md) | All four platforms verified intrinsic tracks, spans and unsized axes. Check fractional scales and wrapped content. |
+| [`GridRow`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassGridRow` | [Verified](../evidence/verification/grid/shared/README.md) | [Verified](../evidence/verification/grid/guests/README.md) | [Verified](../evidence/verification/grid/guests/README.md) | [Verified](../evidence/verification/grid/web/README.md) | All four platforms verified row insertion, raised baselines and retained editor focus. Check multiline guides and screen reader speech. |
 | [`LazyHGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::horizontal` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/lazy-grid/README.md) | Verified adaptive Web rows, tab order, active options and retained edits. Compare variable heights, pinned sections and desktop reflow. |
 | [`LazyVGrid`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassScrollView::vertical` | [Partial](../evidence/interaction/collections/results.json) | [Partial](../evidence/interaction/collections/linux/light/results.json) | [Partial](../evidence/interaction/collections/windows/light/results.json) | [Verified](../evidence/verification/lazy-grid/README.md) | Verified adaptive Web columns, focus through resize and wheel reversal. Compare pinned transitions, variable widths and desktop reflow. |
 | [`HSplitView`](https://developer.apple.com/documentation/swiftui/layout-fundamentals) | Good to have | `GlassSplitView::horizontal` | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | [Verified](../evidence/verification/splits/README.md) | Check short drag reversals inside the grip, spoken values in WebKitGTK and higher Windows scales. |

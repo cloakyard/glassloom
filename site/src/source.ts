@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/verification/grid/guests/README.md", file: "grid-guests", label: "Grid layout, clicks and focus on Windows and Ubuntu ARM64" },
   { path: "evidence/verification/disclosure/README.md", file: "disclosure", label: "Reversing disclosure motion and deep outline navigation" },
   { path: "evidence/verification/search-comparison/README.md", file: "search-comparison", label: "Search scope and custom suggestion alignment" },
   { path: "evidence/verification/safe-area/edges/README.md", file: "edge-profile", label: "Soft and hard scroll edges in both directions" },
