@@ -1,8 +1,22 @@
+import {verticalScale} from "./editing-viewport.mjs";
 import {anyContactPoint, auxiliaryPen, disabledRegion, watchGesture} from "./contact.mjs";
+
+// The observed iOS scroll view starts tracking after 10 pt, then pulls
+// directly for the first 60 pt. Resistance beyond that depends on the
+// height of the pane. Keep travel in the same space as CSS translations.
+function displacement(distance, height, threshold) {
+  const pull = Math.max(0, distance - Math.min(10, threshold / 2));
+  if (pull <= 60) return pull;
+  const extra = (pull - 60) * 0.55;
+  return 60 + extra / (1 + extra / height);
+}
 
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
-export function mountRefreshable(target, {refresh, progress, threshold = 64, enabled = () => true}) {
+export function mountRefreshable(target, {refresh, progress, response = "release",
+    threshold = response === "elastic" ? 96 : 64, enabled = () => true}) {
+  const elastic = response === "elastic";
+  if (!elastic && response !== "release") throw new RangeError("Unknown refresh response");
   if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError("Invalid pull threshold");
   const events = new AbortController();
   const doc = target.ownerDocument, win = doc.defaultView;
@@ -11,13 +25,14 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
   let drag = null;
   const excluded = node => node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]");
 
+  const reset = () => elastic ? progress(0, 0) : progress(0);
   function cancel() {
     if (!drag) return;
     const {pointer, id, listeners, clearing} = drag;
     drag = null;
     listeners.abort();
     if (pointer && target.hasPointerCapture(id)) target.releasePointerCapture(id);
-    if (!clearing) progress(0);
+    if (!clearing) reset();
   }
   function atTop(node) {
     for (let current = node; current; current = current.parentElement) {
@@ -35,7 +50,12 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     const listeners = new AbortController();
     const options = {signal:listeners.signal,capture:true};
     const checkRemoval = watchGesture(node,listeners.signal,cancel);
-    drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY, claimed:false};
+    // Read layout once per press, never for each move. A window resize
+    // cancels this gesture through watchGesture.
+    const scale = verticalScale(target, target.getBoundingClientRect());
+    const height = elastic ? Math.max(1, target.clientHeight) : 0;
+    drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY,
+      claimed:false, fired:false, scale, height};
     target.addEventListener("scroll",()=>{
       if (!atTop(node)) cancel();
     },options);
@@ -61,7 +81,7 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
   function move(contact, event) {
     const active = drag;
     if (active.clearing) return;
-    const ready = enabled();
+    const ready = active.fired || enabled();
     if (drag!==active) return;
     if (!ready || !target.isConnected || !atTop(active.node) ||
         anyContactPoint(contact,rejectMove)) return cancel();
@@ -70,7 +90,20 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
       if (!event.cancelable) return cancel();
       event.preventDefault();
     }
-    progress(Math.max(0, Math.min(1, (contact.clientY - drag.y) / threshold)));
+    const distance = (contact.clientY - active.y) / active.scale;
+    const fraction = Math.max(0, Math.min(1, distance / threshold));
+    if (!elastic) return progress(fraction);
+    progress(fraction, displacement(distance, active.height, threshold));
+    // The native action starts while the finger is still down. Keep the
+    // same contact through any retreat, even if loading finishes early.
+    if (fraction === 1 && !active.fired) {
+      if (!current(active)) {
+        if (drag === active) cancel();
+        return;
+      }
+      active.fired = true;
+      refresh();
+    }
   }
   // Both progress callbacks can scroll, replace or disable the content.
   // Even enabled() can synchronously cancel or unmount the controller.
@@ -90,7 +123,7 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
       active.checkRemoval();
       if (drag!==active || !active.claimed) return;
       move(contact);
-      if (contact.clientY-active.y<threshold || !current(active)) return;
+      if (elastic || (contact.clientY - active.y) / active.scale < threshold || !current(active)) return;
       // Retain the original observer through the reset. A cancellation
       // from inside progress(0) must not publish a second reset.
       active.clearing = true;
