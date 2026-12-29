@@ -91,7 +91,8 @@ impl GlassTableData {
             return None;
         }
         let selected = state.selection();
-        let parent = self.0.items.get(selected.first()?)?.parent;
+        let first_id = selected.first()?;
+        let parent = self.0.items.get(first_id)?.parent;
         let mut ancestor = parent;
         while let Some(id) = ancestor {
             if !state.is_expanded(id) {
@@ -103,11 +104,32 @@ impl GlassTableData {
         if selected.len() >= siblings.len() {
             return None;
         }
-        let indices: Vec<_> = siblings
-            .iter()
-            .enumerate()
-            .filter_map(|(i, id)| selected.contains(id).then_some(i))
-            .collect();
+        // The lowest selected ID can be anywhere in a Shift selection.
+        // Find it by equality, then test only its neighbors. Sibling IDs
+        // are unique, so a run of the requested length proves membership.
+        let pivot = siblings.iter().position(|id| id == first_id)?;
+        let mut start = pivot;
+        while start > 0
+            && pivot + 1 - start < selected.len()
+            && selected.contains(&siblings[start - 1])
+        {
+            start -= 1;
+        }
+        let end = start + selected.len();
+        let indices: Vec<_> = if end <= siblings.len()
+            && siblings[pivot + 1..end]
+                .iter()
+                .all(|id| selected.contains(id))
+        {
+            (start..end).collect()
+        } else {
+            siblings
+                .iter()
+                .enumerate()
+                .filter_map(|(i, id)| selected.contains(id).then_some(i))
+                .take(selected.len())
+                .collect()
+        };
         // Do not silently move the visible subset of a stale or mixed selection.
         if indices.len() != selected.len() {
             return None;
@@ -172,23 +194,56 @@ impl GlassTableData {
         })
     }
 
+    // Move a validated contiguous run, preserving both internal row order
+    // and snapshots held by another view. Resolve the anchor before writing.
+    pub(super) fn move_block(
+        &mut self,
+        parent: Option<usize>,
+        start: usize,
+        len: usize,
+        before: Option<usize>,
+    ) -> bool {
+        let siblings = &self.0.groups[&parent].ids;
+        let end = start + len;
+        // Alt-Up inserts before the previous sibling. Alt-Down skips
+        // the next sibling. Check both against the current snapshot.
+        let boundary = match before {
+            None => siblings.len(),
+            Some(id) if start > 0 && siblings[start - 1] == id => start - 1,
+            Some(id) if siblings.get(end + 1) == Some(&id) => end + 1,
+            Some(target) => {
+                let Some(i) = siblings.iter().position(|&id| id == target) else {
+                    return false;
+                };
+                i
+            }
+        };
+        // Anchoring inside the block is invalid. The next gap is a no-op.
+        if (start..=end).contains(&boundary) {
+            return false;
+        }
+        let source = Rc::make_mut(&mut self.0);
+        // Release our cached root order before checking for other owners.
+        source.projection.get_mut().take();
+        let ids = Rc::make_mut(&mut source.groups.get_mut(&parent).unwrap().ids);
+        if boundary < start {
+            ids[boundary..end].rotate_right(len);
+        } else {
+            ids[start..boundary].rotate_left(len);
+        }
+        true
+    }
+
     /// Apply one request from [crate::GlassTable::on_move_rows]. Keep
     /// source order, descendants, cell builders and other snapshots intact.
     /// Reject duplicate or missing IDs, cross-parent moves, an anchor in the
     /// selection and no-ops without modifying the projection cache.
     pub fn move_rows(&mut self, request: GlassTableGroupMove) -> bool {
         let GlassTableGroupMove {
-            rows,
+            mut rows,
             parent,
             before,
         } = request;
-        if let [row] = rows.as_slice() {
-            return self.move_row(GlassTableMove {
-                row: *row,
-                parent,
-                before,
-            });
-        }
         let Some(group) = self.0.groups.get(&parent) else {
             return false;
         };
@@ -196,21 +251,46 @@ impl GlassTableData {
         if rows.is_empty() || rows.len() >= siblings.len() {
             return false;
         }
-        let selected: HashSet<_> = rows.iter().copied().collect();
-        if selected.len() != rows.len() || before.is_some_and(|id| selected.contains(&id)) {
+        let Some(start) = siblings.iter().position(|&id| id == rows[0]) else {
             return false;
+        };
+        if siblings[start..].starts_with(&rows) {
+            return self.move_block(parent, start, rows.len(), before);
         }
-        let mut moving = Vec::with_capacity(rows.len());
+        // A request from the table lists IDs in sibling order, even
+        // when gathering a scattered selection. Scan the two lists once.
         let mut remaining = Vec::with_capacity(siblings.len());
-        for &id in siblings.iter() {
-            if selected.contains(&id) {
-                moving.push(id);
-            } else {
-                remaining.push(id);
+        remaining.extend_from_slice(&siblings[..start]);
+        let mut rest = &siblings[start + 1..];
+        let ordered = rows[1..].iter().all(|row| {
+            let Some(i) = rest.iter().position(|id| id == row) else {
+                return false;
+            };
+            remaining.extend_from_slice(&rest[..i]);
+            rest = &rest[i + 1..];
+            true
+        });
+        if ordered {
+            remaining.extend_from_slice(rest);
+        } else {
+            // A caller can supply IDs in any order. Reject duplicates,
+            // then reconstruct the original manual order from the source.
+            let selected: HashSet<_> = rows.iter().copied().collect();
+            if selected.len() != rows.len() {
+                return false;
             }
-        }
-        if moving.len() != rows.len() {
-            return false;
+            rows.clear();
+            remaining.clear();
+            for &id in siblings.iter() {
+                if selected.contains(&id) {
+                    rows.push(id);
+                } else {
+                    remaining.push(id);
+                }
+            }
+            if rows.len() != selected.len() {
+                return false;
+            }
         }
         let index = match before {
             Some(id) => {
@@ -221,10 +301,10 @@ impl GlassTableData {
             }
             None => remaining.len(),
         };
-        if siblings[index..index + moving.len()] == moving {
+        if siblings[index..index + rows.len()] == rows {
             return false;
         }
-        remaining.splice(index..index, moving);
+        remaining.splice(index..index, rows);
         let source = Rc::make_mut(&mut self.0);
         source.groups.get_mut(&parent).unwrap().ids = Rc::new(remaining);
         source.projection.get_mut().take();

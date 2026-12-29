@@ -388,19 +388,24 @@ fn sibling_moves_match_removal_and_insertion_at_every_gap() {
                 assert!(request.is_none());
                 continue;
             }
-            let mut moved = data.clone();
-            let request = request.unwrap();
+            let mut request = request.unwrap();
             assert_eq!(request.rows, selected);
             assert_eq!(request.before, rest.get(index).copied());
-            assert!(moved.move_rows(request.clone()));
             expected.insert(0, 20);
             expected.insert(expected.iter().position(|&id| id == 4).unwrap() + 1, 40);
             expected.push(30);
-            let projection = moved.visible_rows(&state);
-            assert_eq!(*projection, expected);
-            assert!(!moved.move_rows(request));
-            assert!(Rc::ptr_eq(&projection, &moved.visible_rows(&state)));
-            assert!(Rc::ptr_eq(&original, &data.visible_rows(&state)));
+            // Host commands can enumerate the selection backwards. Both
+            // orders must preserve sibling order and the old projection.
+            for _ in 0..2 {
+                let mut moved = data.clone();
+                assert!(moved.move_rows(request.clone()));
+                let projection = moved.visible_rows(&state);
+                assert_eq!(*projection, expected);
+                assert!(!moved.move_rows(request.clone()));
+                assert!(Rc::ptr_eq(&projection, &moved.visible_rows(&state)));
+                assert!(Rc::ptr_eq(&original, &data.visible_rows(&state)));
+                request.rows.reverse();
+            }
         }
     }
 }
@@ -434,6 +439,9 @@ fn mixed_hidden_and_stale_selections_never_move_a_subset() {
         (vec![5, 2], None, None),
         (vec![5, 6], Some(1), None),
         (vec![5, 6], None, Some(6)),
+        (vec![7, 5], None, Some(7)),
+        (vec![6, 5], None, Some(7)),
+        (vec![6, 5, 6], None, None),
         (vec![5, 6], None, Some(2)),
         (vec![5, 6], None, Some(99)),
     ] {

@@ -449,28 +449,13 @@ impl GlassTableData {
     /// false for a stale ID, a different parent or a move with no effect.
     /// Other snapshots retain their original order and share all cell builders.
     pub fn move_row(&mut self, request: GlassTableMove) -> bool {
-        let Some((from, to)) = self.indices(request) else {
+        let Some(group) = self.0.groups.get(&request.parent) else {
             return false;
         };
-        let source = Rc::make_mut(&mut self.0);
-        // Release the cached root order before deciding whether another
-        // snapshot still requires a private copy of the sibling IDs.
-        source.projection.get_mut().take();
-        let siblings = Rc::make_mut(&mut source.groups.get_mut(&request.parent).unwrap().ids);
-        siblings.remove(from);
-        siblings.insert(to, request.row);
-        true
-    }
-
-    fn indices(&self, request: GlassTableMove) -> Option<(usize, usize)> {
-        let siblings = &self.0.groups.get(&request.parent)?.ids;
-        let from = siblings.iter().position(|&id| id == request.row)?;
-        let boundary = match request.before {
-            Some(target) => siblings.iter().position(|&id| id == target)?,
-            None => siblings.len(),
+        let Some(start) = group.ids.iter().position(|&id| id == request.row) else {
+            return false;
         };
-        let to = boundary - usize::from(from < boundary);
-        (from != to).then_some((from, to))
+        self.move_block(request.parent, start, 1, request.before)
     }
 
     /// Build the same request as Alt-Up or Alt-Down for a host menu or button.
