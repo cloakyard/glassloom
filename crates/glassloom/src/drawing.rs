@@ -71,6 +71,133 @@ impl GlassPath {
         }
     }
 
+    /// Return an affine copy, preserving quadratic and cubic segments. The
+    /// coefficients map (x, y) to (a*x + c*y + tx, b*x + d*y + ty).
+    pub fn transformed(&self, [a, b, c, d, tx, ty]: [f32; 6]) -> Option<Self> {
+        if ![a, b, c, d, tx, ty].into_iter().all(f32::is_finite) {
+            return None;
+        }
+        let map = |p: Position| {
+            let (x, y) = (f32::from(p.x), f32::from(p.y));
+            let output = point(px(a * x + c * y + tx), px(b * x + d * y + ty));
+            finite(output).then_some(output)
+        };
+        let mut commands = Vec::with_capacity(self.commands.len());
+        for &command in &self.commands {
+            commands.push(match command {
+                Command::Move(to) => Command::Move(map(to)?),
+                Command::Line(to) => Command::Line(map(to)?),
+                Command::Quad(c, to) => Command::Quad(map(c)?, map(to)?),
+                Command::Cubic(a, b, to) => Command::Cubic(map(a)?, map(b)?, map(to)?),
+                Command::Close => Command::Close,
+            })
+        }
+        Some(Self { commands })
+    }
+
+    /// Split a stroke into reusable dashes measured along the path in points.
+    /// Each subpath starts at the given phase. An odd pattern repeats twice.
+    /// Curves are flattened to 1/16 pt tolerance. Returns None for invalid
+    /// lengths, nonfinite phase, or more than 32,768 output commands.
+    pub fn dashed(&self, pattern: &[Pixels], phase: Pixels) -> Option<Self> {
+        if !f32::from(phase).is_finite()
+            || pattern
+                .iter()
+                .any(|&v| !f32::from(v).is_finite() || v <= px(0.))
+        {
+            return None;
+        }
+        if pattern.is_empty() {
+            return Some(self.clone());
+        }
+        let length = |i: usize| f64::from(f32::from(pattern[i % pattern.len()]));
+        let cycle = (0..pattern.len()).map(length).sum::<f64>()
+            * if pattern.len() % 2 == 1 { 2. } else { 1. };
+        let mut offset = f64::from(f32::from(phase)).rem_euclid(cycle);
+        let mut initial = 0;
+        while offset >= length(initial) {
+            offset -= length(initial);
+            initial += 1;
+        }
+        let mut result = Self::new();
+        let mut first = Position::default();
+        let mut last = first;
+        let reset = (initial, length(initial) - offset, false);
+        let (mut index, mut remaining, mut drawing) = reset;
+        for &cmd in &self.commands {
+            if let Command::Move(to) = cmd {
+                first = to;
+                last = to;
+                (index, remaining, drawing) = reset;
+                continue;
+            }
+            let mut valid = true;
+            let mut emit = |a: Position, b: Position| {
+                let delta = b - a;
+                let span = f64::from(f32::from(delta.x)).hypot(f64::from(f32::from(delta.y)));
+                if !span.is_finite() {
+                    valid = false;
+                    return;
+                }
+                let mut pos = 0.;
+                while pos < span {
+                    let end = (pos + remaining).min(span);
+                    if end <= pos || result.commands.len() >= 32768 {
+                        valid = false;
+                        return;
+                    }
+                    if index % 2 == 0 {
+                        if !drawing {
+                            result.move_to(a + delta * ((pos / span) as f32));
+                            drawing = true;
+                        }
+                        result.line_to(a + delta * ((end / span) as f32));
+                    }
+                    if end == pos + remaining {
+                        index += 1;
+                        remaining = length(index);
+                        drawing = false;
+                    } else {
+                        remaining -= end - pos;
+                    }
+                    pos = end;
+                }
+            };
+            last = match cmd {
+                Command::Move(_) => unreachable!(),
+                Command::Line(to) => {
+                    emit(last, to);
+                    to
+                }
+                Command::Quad(c, to) => {
+                    flatten(
+                        [
+                            last,
+                            last + (c - last) * (2. / 3.),
+                            to + (c - to) * (2. / 3.),
+                            to,
+                        ],
+                        0,
+                        &mut emit,
+                    );
+                    to
+                }
+                Command::Cubic(a, b, to) => {
+                    flatten([last, a, b, to], 0, &mut emit);
+                    to
+                }
+                Command::Close => {
+                    emit(last, first);
+                    first
+                }
+            };
+            if !valid || result.commands.len() > 32768 {
+                return None;
+            }
+        }
+        Some(result)
+    }
+
     fn paint(&self, mut builder: PathBuilder, origin: Position, color: Hsla, window: &mut Window) {
         if self.commands.is_empty() || !finite(origin) {
             return;
@@ -330,6 +457,76 @@ mod tests {
     }
     fn square(x: f32, y: f32, side: f32) -> Bounds<Pixels> {
         Bounds::new(p(x, y), size(px(side), px(side)))
+    }
+
+    #[test]
+    fn transform_moves_controls_and_hits_together() {
+        let mut path = GlassPath::new();
+        path.move_to(p(0., 20.));
+        path.cubic_to(p(0., 0.), p(40., 0.), p(40., 20.));
+        path.quad_to(p(20., 60.), p(0., 20.));
+        path.close();
+        let rotated = path.transformed([0., 1., -1., 0., 80., 4.]).unwrap();
+        assert!(
+            matches!(rotated.commands[1],Command::Cubic(a,b,c) if a==p(80.,4.) && b==p(80.,44.) && c==p(60.,44.))
+        );
+        for y in [4., 6., 20., 39., 41.] {
+            assert_eq!(
+                path.contains(p(20., y), FillRule::EvenOdd),
+                rotated.contains(p(80. - y, 24.), FillRule::EvenOdd)
+            );
+        }
+        assert!(
+            path.transformed([1., 0., 0., f32::INFINITY, 0., 0.])
+                .is_none()
+        );
+        assert!(path.transformed([f32::MAX, 0., 0., 1., 0., 0.]).is_none());
+    }
+
+    #[test]
+    fn odd_dashes_and_signed_phase_restart_at_each_subpath() {
+        let mut path = GlassPath::new();
+        for y in [0., 9.] {
+            path.move_to(p(0., y));
+            path.line_to(p(12., y));
+        }
+        for phase in [-1., 5., 11.] {
+            let dashed = path.dashed(&[px(3.)], px(phase)).unwrap();
+            assert_eq!(dashed.commands.len(), 8);
+            for (i, command) in dashed.commands.iter().enumerate() {
+                let y = if i < 4 { 0. } else { 9. };
+                let at = p([1., 4., 7., 10.][i % 4], y);
+                assert!(match *command {
+                    Command::Move(q) => i % 2 == 0 && q == at,
+                    Command::Line(q) => i % 2 == 1 && q == at,
+                    _ => false,
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn dashes_join_at_vertices_and_include_closing_edge() {
+        let path = GlassPath::rect(square(0., 0., 8.));
+        let dashed = path.dashed(&[px(12.), px(16.)], px(0.)).unwrap();
+        assert_eq!(dashed.commands.len(), 5);
+        assert!(matches!(dashed.commands[1],Command::Line(q) if q==p(8.,0.)));
+        assert!(matches!(dashed.commands[2],Command::Line(q) if q==p(8.,4.)));
+        assert!(matches!(dashed.commands[3],Command::Move(q) if q==p(0.,4.)));
+        assert!(matches!(dashed.commands[4],Command::Line(q) if q==p(0.,0.)));
+    }
+
+    #[test]
+    fn invalid_and_excessive_dashes_are_bounded() {
+        let path = GlassPath::rect(square(0., 0., 8.));
+        for invalid in [0., -1., f32::INFINITY, f32::NAN, 1e-20] {
+            assert!(path.dashed(&[px(invalid)], px(0.)).is_none());
+        }
+        assert!(path.dashed(&[], px(f32::NAN)).is_none());
+        assert_eq!(
+            path.dashed(&[], px(0.)).unwrap().commands.len(),
+            path.commands.len()
+        );
     }
 
     #[test]

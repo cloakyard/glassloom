@@ -78,7 +78,7 @@ fn target(even: bool, reversed: bool) -> impl IntoElement {
     })
 }
 
-pub fn study(w: &Window, state: usize) -> Div {
+pub fn panels(w: &Window, state: usize) -> Div {
     let shifted = STATES[state] == "offset";
     let reversed = STATES[state] == "reversed";
     let (radius, inset, inner) = if shifted {
@@ -88,6 +88,26 @@ pub fn study(w: &Window, state: usize) -> Div {
     } else {
         (38., 8., 6.)
     };
+    let frame = |x, y, h| div().absolute().left(px(x)).top(px(y)).w(px(160.)).h(px(h));
+    let dark = matches!(
+        w.appearance(),
+        WindowAppearance::Dark | WindowAppearance::VibrantDark
+    );
+    div()
+        .relative()
+        .size_full()
+        .bg(rgb(if dark { 0x292929 } else { 0xf0f0f0 }))
+        .children(
+            [24., 200., 376.]
+                .into_iter()
+                .enumerate()
+                .map(|(index, x)| frame(x, 40., 128.).child(panel(index, radius, inset, inner))),
+        )
+}
+
+pub fn study(w: &Window, state: usize) -> Div {
+    let shifted = STATES[state] == "offset";
+    let reversed = STATES[state] == "reversed";
     let drawing = GlassCanvas::new(move |draw, _| {
         let a = GlassPath::rect(rect(8., 14., 96., 72.));
         let b = GlassPath::rect(rect(50., 48., 102., 78.));
@@ -108,20 +128,7 @@ pub fn study(w: &Window, state: usize) -> Div {
         draw.stroke(&curve, rgb(CORAL), px(if reversed { 12. } else { 6. }));
     });
     let frame = |x, y, h| div().absolute().left(px(x)).top(px(y)).w(px(160.)).h(px(h));
-    let dark = matches!(
-        w.appearance(),
-        WindowAppearance::Dark | WindowAppearance::VibrantDark
-    );
-    div()
-        .relative()
-        .size_full()
-        .bg(rgb(if dark { 0x292929 } else { 0xf0f0f0 }))
-        .children(
-            [24., 200., 376.]
-                .into_iter()
-                .enumerate()
-                .map(|(index, x)| frame(x, 40., 128.).child(panel(index, radius, inset, inner))),
-        )
+    panels(w, state)
         .child(frame(24., 192., 136.).child(target(false, reversed)))
         .child(frame(200., 192., 136.).child(target(true, reversed)))
         .child(frame(376., 192., 136.).child(drawing))

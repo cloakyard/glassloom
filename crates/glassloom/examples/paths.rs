@@ -2,6 +2,8 @@
 //! In --study mode press C to change padding, winding and drawing order.
 #[path = "paths/scene.rs"]
 mod scene;
+#[path = "paths/stamps.rs"]
+mod stamps;
 use glassloom::gpui::{
     App, Application, Bounds, Context, Div, FillRule, FocusHandle, KeyDownEvent, Render, Window,
     WindowBounds, WindowOptions, div, point, prelude::*, px, rgb, size,
@@ -130,26 +132,43 @@ fn main() {
     let app = Application::new();
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(560.), px(360.)), cx);
-        let opened = cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..Default::default()
-            },
-            |window, cx| {
+        let mut opts = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            ..Default::default()
+        };
+        let stamps = std::env::args().any(|a| a == "--drawing-study");
+        if stamps
+            || (std::env::args().any(|a| a == "--study")
+                && std::env::args().any(|a| a == "--guest"))
+        {
+            opts.titlebar = None;
+        }
+        if stamps {
+            let opened = cx.open_window(opts, |window, cx| {
                 window.set_window_title("Glass paths");
-                let root = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
-                window.focus(&root, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&root);
-                cx.new(|_| Example {
-                    state: 0,
-                    root,
-                    study: std::env::args().any(|a| a == "--study"),
-                    amplitude: 65.,
-                })
-            },
-        );
+                cx.new(|cx| stamps::Stamps::new(window, cx, true))
+            });
+            #[cfg(gpui_accesskit)]
+            opened.detach_and_log_err(cx);
+            #[cfg(not(gpui_accesskit))]
+            opened.unwrap();
+            cx.activate(true);
+            return;
+        }
+        let opened = cx.open_window(opts, |window, cx| {
+            window.set_window_title("Glass paths");
+            let root = cx.focus_handle().tab_stop(false);
+            #[cfg(gpui_accesskit)]
+            window.focus(&root, cx);
+            #[cfg(not(gpui_accesskit))]
+            window.focus(&root);
+            cx.new(|_| Example {
+                state: 0,
+                root,
+                study: std::env::args().any(|a| a == "--study"),
+                amplitude: 65.,
+            })
+        });
         #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
         #[cfg(not(gpui_accesskit))]

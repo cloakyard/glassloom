@@ -2667,12 +2667,16 @@ pub fn wave() -> impl IntoElement {
     path.line_to(point(px(180.), px(96.)));
     path.line_to(point(px(0.), px(96.)));
     path.close();
+    let reflection = path.transformed([-1., 0., 0., 1., 180., 0.]).unwrap();
+    let dashes = reflection.dashed(&[px(8.), px(4.)], px(2.)).unwrap();
     div().w(px(180.)).h(px(96.)).child(GlassCanvas::new(move |draw, _| {
         draw.fill(&path, rgb(0x1ba8bb), FillRule::NonZero);
-        draw.stroke(&path, rgb(0x89e2da), px(2.));
+        draw.stroke(&dashes, rgb(0x89e2da), px(2.));
     }))
 }
 ```
+
+The example mirrors the wave around its horizontal midpoint and strokes that copy with an 8 pt dash, a 4 pt gap and a 2 pt phase. Build reusable paths outside the paint closure. The affine coefficients `[a, b, c, d, tx, ty]` map `(x, y)` to `(a*x + c*y + tx, b*x + d*y + ty)`. Apply the transform before dashing to keep lengths in display points. Each contour restarts at the same phase. Odd patterns repeat twice. With runtime input, handle `None` for invalid transforms, nonpositive dash lengths, nonfinite arguments or excessive output. Try `-- --drawing-study` on the wave example and press Next to see rotation, reflection, clipping and phase changes.
 
 The canvas fills and clips to its parent. Use `draw.clipped(bounds, |layer| ...)` for a rectangular clip or `draw.translated(offset, |layer| ...)` to move a group. Both restore the previous drawing state after the closure. Place a glass surface after the canvas so the renderer can sample the drawing.
 
