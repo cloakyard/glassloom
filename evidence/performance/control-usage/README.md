@@ -52,9 +52,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After popover attachment and anchor tracking, glassloom-68be0c32cde1475e | 58 | 910,705 |
 | After sharing slider and button feedback in the color picker, glassloom-faa2aa551b19b516 | 58 | 911,882 |
 | After Web editor undo, plain draft and mixed direction changes, glassloom-abcd77bdad9aa63f | 58 | 912,952 |
+| After file transfer recovery and shared launcher presentation, glassloom-18dc2c8a3b86caab | 58 | 916,103 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 116 more bytes of JavaScript than before removal. Direct imports save 525,686 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 3,267 more bytes of JavaScript than before removal. Direct imports save 528,837 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -123,6 +124,18 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds with the [file transfer fixes](../../verification/file-transfers/README.md) produced identical 492,109-byte preview ZIPs. SHA-256 was `2fcbbf9a219e46241e9707f1be76d39741bd98978a794c243a2e483bd26a9b2c`. All 86 manifest checks passed. The default entry grew by 3,151 raw JavaScript bytes and the ZIP by 1,106 bytes. The number of eager modules and the illustrated form's imports stayed the same.
+
+The [standalone consumer](../../web/consumer.json) produced identical reports from source and from the extracted ZIP in Chromium, Firefox and WebKit. The [React consumer](../../../site/scripts/test-react-consumer.mjs) passed with software WebGPU and WebGL 2 in Chromium and solid rendering in all three browsers.
+
+The [file transfer replay](../../verification/file-transfers/after.jsonl) from the extracted ZIP matched the direct build byte for byte. Across 12 configurations it passed 204 recovery checks, 48 invalid batch checks and 96 download comparisons. The [editor replay](../../verification/text-editor/web/README.md#checking-the-first-and-last-visible-characters) matched all 120 reference text and selection states and 72 pointer offsets. Firefox scrolled 12 CSS px farther at the end than in the earlier Mac run. All 12 scroll sequences kept the first and last characters visible when they reached each end.
+
+All 3,848 swipe, picker, search, tree and window cases passed. After accounting for the module ID, 3,844 traces matched the previous ZIP. Twelve edge coordinates across four [Chromium swipes](../../verification/swipe-motion/interrupt/routed.mjs) differed by at most 0.08 CSS px. Five more runs of each build agreed on input events, labels, actions and final states across 40 cases. Median edge positions differed by at most 0.05 CSS px.
+
+The ZIP also reproduced 18 [popover](../../verification/popover-attachment/after.jsonl), 18 [color picker](../../verification/color-picker/web/after.jsonl) and 24 [sheet and cover](../../verification/sheet-web/handoff/after.jsonl) records after accounting for the module ID. All eleven archived reports for disclosure, edge profiles, grid layout, materials, refresh, safe areas, search and slider projection matched byte for byte.
+
+#### Web editor
 
 Four builds with the [Web editor changes](../../verification/text-editor/web/README.md) produced identical 491,003-byte ZIPs. SHA-256 was `109dd99c74c67448285bd8e794e712de23702aa7e6677727671021f4dc9184e0`. All 86 checksums passed in each archive. The default entry gained 1,070 raw JavaScript bytes and the ZIP grew by 346 bytes. The illustrated form stayed at 387,266 bytes.
 
