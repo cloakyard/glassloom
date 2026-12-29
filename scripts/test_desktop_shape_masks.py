@@ -80,12 +80,31 @@ class DesktopShapeMasks(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "return frame"):
             self.check()
 
+    def test_mac_separator_exception_requires_all_four_top_lines(self):
+        self.frames[::4, :, 0] = 18
+        study["contours"](self.frames, self.target, 1, "masks", dark_separator=True)
+        for key in ((0, 1, 0, 5), (0, 1, 1, 5)):
+            with self.subTest(key=key), self.assertRaisesRegex(AssertionError, "return frame"):
+                bad = self.frames.copy()
+                bad[key] = 16
+                study["contours"](bad, self.target, 1, "masks", dark_separator=True)
+
     def stripes(self):
         # Deliberately different gains for the three strength rows.
         bars = (np.arange(160) % 32 < 16).astype(np.uint8)
         values = np.array([154, 68, 28, 154], dtype=np.uint8)[:, None, None, None]
-        first = np.broadcast_to(values * bars, (4, 3, 160, 160)).copy()
-        return first, np.roll(first, 8, axis=-1)
+        def make(offset):
+            raw = np.broadcast_to(values * np.roll(bars, offset), (4, 3, 160, 160)).copy()
+            raw[:3] = np.where(self.target[0], raw[:3] + 24, raw[3])
+            return raw
+        return make(0), make(8)
+
+    def test_correct_center_does_not_excuse_a_square_footprint(self):
+        start, end = self.stripes()
+        for frame in (start, end):
+            frame[1, 0, ~self.target[0, 0]] = 32
+        with self.assertRaisesRegex(AssertionError, "stripe footprint"):
+            study["response"](start, end, self.target, 1)
 
     def test_frozen_lens_with_moving_backdrop(self):
         start, end = self.stripes()

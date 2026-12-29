@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/verification/desktop-shape-masks"
 REF = ROOT / "evidence/verification/glass-shape-masks"
 RGB = runpy.run_path(str(ROOT / "scripts/studio_capture.py"))["rgb"]
-HOSTS = ("mac", "windows", "linux")
+HOSTS = ("mac", "mac-dark", "windows", "linux")
 SHAPES = ("ellipse", "uneven", "concentric")
 CELL = 160
 STEPS = 16
@@ -60,16 +60,21 @@ def scores(array):
     return {name: round(float(v), 6) for name, v in zip(SHAPES, array, strict=True)}
 
 
-def contours(frames, target, scale, mode, hits=None):
+def contours(frames, target, scale, mode, hits=None, *, dark_separator=False):
     """Grade geometry independently of the selected lens's flat-field brightness."""
     assert mode in ("masks", "opaque", "hits")
     assert frames.shape == target.shape
-    assert np.array_equal(frames[0], frames[-1]), (mode, "return frame")
+    # The macOS dark title separator covers exactly one scanline of every
+    # captured page. Verify that line separately. Keep it in all mask tests.
+    separator = dark_separator and np.all(frames[::4, :, 0] == 18) and np.all(frames[-1, :, 0] == 0)
+    first_line = int(separator)
+    assert np.array_equal(frames[0, :, first_line:], frames[-1, :, first_line:]), (mode, "return frame")
     n = 80 * scale
     center = frames[:, :, n-2*scale:n+2*scale, n-2*scale:n+2*scale]
     white = np.median(center, axis=(2, 3), keepdims=True)
     assert np.all(white >= 32), (mode, "missing face")
     observed = frames >= white * 0.5
+    assert np.array_equal(observed[0], observed[-1]), (mode, "return mask")
     overlap = iou(observed, target)
     # Test the changed region alone. A static or lagging corner can otherwise
     # borrow most of its score from a large rectangle common to both states.
@@ -95,6 +100,7 @@ def contours(frames, target, scale, mode, hits=None):
         "transitions": int(changes.size),
         "minimumTransitionOverlap": scores(changes.min(axis=0)),
         "restored": True,
+        "separatorLines": first_line,
     }
     if hits is not None:
         # Independently compare the submitted pixels with the shared Rust hit
@@ -138,7 +144,14 @@ def response(first, shifted, target, scale):
     rim = target[0] & ~erode(target[0], 2 * scale)
     edge = (diff[:3] * rim).sum(axis=(2, 3)) / rim.sum(axis=(1, 2))
     assert np.all(edge > 1), ("stale rim", edge)
-    return {name: {"interior": scores(face[i]), "innerRim": scores(edge[i])}
+    # A dimmed rectangle could track the stripes too. Check the footprint
+    # against each native silhouette, using the uncovered row as a control.
+    visible = []
+    for frame in (first, shifted):
+        visible.append(iou(abs(frame[:3].astype(np.int16) - frame[3]) > 4, target[0]))
+    footprint = np.minimum(*visible)
+    assert np.all(footprint >= .90), ("stripe footprint", footprint)
+    return {name: {"interior": scores(face[i]), "innerRim": scores(edge[i]), "footprint": scores(footprint[i])}
             for i, name in enumerate(("clear", "regular", "frosted"))}
 
 
@@ -160,7 +173,8 @@ def grade(folder, *, hits_folder=None):
     result = {"host": host}
     for mode in ("masks", "opaque"):
         pages = np.concatenate([read(f"{mode}{page}") for page in range(4)])
-        result[mode] = contours(pages, target, scale, mode, hits)
+        result[mode] = contours(pages, target, scale, mode, hits, dark_separator=(
+            "macOS" in host["os"] and host.get("appearance") == "dark" and scale == 2))
     result["response"] = response(read("stripes0"), read("stripes8"), target, scale)
     return result
 
