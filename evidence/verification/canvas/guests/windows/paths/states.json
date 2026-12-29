@@ -1,0 +1,18 @@
+[
+  {"step": "start", "status": {"index": 0, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "miss", "status": {"index": 0, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "hit", "status": {"index": 0, "hit": 0}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "top", "status": {"index": 0, "hit": 1}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "rotated", "status": {"index": 0, "hit": 2}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "flipped", "status": {"index": 0, "hit": 3}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "sheared", "status": {"index": 0, "hit": 4}, "peers": [{"role": "Button", "name": "Next", "focused": false, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "tab", "status": {"index": 0, "hit": 4}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "next", "status": {"index": 1, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "offset", "status": {"index": 1, "hit": 0}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "reverse", "status": {"index": 2, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "mirrored", "status": {"index": 2, "hit": 0}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "restored", "status": {"index": 0, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "again", "status": {"index": 1, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "back", "status": {"index": 2, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]},
+  {"step": "home", "status": {"index": 0, "hit": -1}, "peers": [{"role": "Button", "name": "Next", "focused": true, "enabled": true, "selected": false, "bounds": [246, 5, 55, 28]}]}
+]

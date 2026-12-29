@@ -1974,7 +1974,9 @@ Three issues appeared in the [original run](../evidence/interaction/windows-comp
 * The [narrow proposal](../evidence/interaction/windows-components/before/adaptive/light/narrow.png) placed the first tile one pixel right of center. The parent and child both rounded a half pixel up. Resolving ties at the final absolute origin with round-to-even centered the [same tile](../evidence/interaction/adaptive/windows/light/narrow.png). A fresh replay on X11 and Wayland at 1× and 2× kept all measured edges aligned.
 * The [original 6 pt curve](../evidence/interaction/windows-components/before/paths/dark/standard.png) scored 90.85% in light and 90.54% in dark. Finer stroke tessellation and [eight samples per pixel](../patches/gpui-0.2.2-windows-path-coverage.patch) brought these to 92.19% and 92.14%. The 1× binary mask ceilings are 92.57% and 92.58%. The original tolerance of 0.6 percentage points below each ceiling still applies. The extra samples apply only to the path surface. It stays at four samples if the eight-sample texture would exceed 64 MiB, the device lacks support or allocation fails.
 
-The slider measures Windows input against the painted track. It has no new matched SwiftUI image comparison. Higher display scales, alternate adapters, four-sample fallback quality, Narrator speech and live drag timing need separate runs. [Replay instructions](integration.md#replay-windows-layout-and-range-controls).
+On a [Windows 11 ARM64 adapter with four samples](../evidence/verification/canvas/guests/README.md), rendering small solid curves at double resolution in the existing path texture raised light stroke overlap from 90.82% to 92.28%. The dark appearance and frame cost of this fallback still need measurement.
+
+The slider measures Windows input against the painted track. It has no new matched SwiftUI image comparison. Higher display scales, additional adapters, Narrator speech and live drag timing need separate runs. [Replay instructions](integration.md#replay-windows-layout-and-range-controls).
 
 ### Windows text ranges
 
