@@ -1,0 +1,128 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 3,
+    "layout": 0,
+    "mean": 23.084,
+    "worst": 86.67,
+    "preMean": 8.293,
+    "preMax": 12,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 1,
+    "layout": 0,
+    "mean": 30.55,
+    "worst": 86.67,
+    "preMean": 19.944,
+    "preMax": 42,
+    "actions": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 3,
+    "layout": 0,
+    "mean": 23.084,
+    "worst": 86.67,
+    "preMean": 8.293,
+    "preMax": 12,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 1,
+    "layout": 0,
+    "mean": 30.55,
+    "worst": 86.67,
+    "preMean": 19.944,
+    "preMax": 42,
+    "actions": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 3,
+    "layout": 0,
+    "mean": 23.084,
+    "worst": 86.67,
+    "preMean": 8.293,
+    "preMax": 12,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 1,
+    "layout": 0,
+    "mean": 30.55,
+    "worst": 86.67,
+    "preMean": 19.944,
+    "preMax": 42,
+    "actions": [
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "keyboard": true
+  }
+]

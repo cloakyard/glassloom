@@ -1,0 +1,128 @@
+[
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "webkit",
+    "version": "27.2",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "scale": 1,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  },
+  {
+    "engine": "firefox",
+    "version": "162.0.1",
+    "scale": 2,
+    "samples": 554,
+    "before": 355,
+    "correct": 20,
+    "layout": 20,
+    "mean": 2.298,
+    "worst": 29.502,
+    "preMean": 0.029,
+    "preMax": 0.246,
+    "actions": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "keyboard": true
+  }
+]

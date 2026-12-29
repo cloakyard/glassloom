@@ -25,7 +25,7 @@ def stage_module(package, dest):
 
 
 @contextmanager
-def host(source, fixture):
+def host(source, fixture, *, app="SearchWeb.swift"):
     """Serve only the staged page. Keep each simulator's last complete trace."""
     traces = []
 
@@ -43,7 +43,7 @@ def host(source, fixture):
     handler = functools.partial(Handler, directory=source / "pages")
     with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         shutil.copyfile(SOURCE / "project.yml", source / "project.yml")
-        swift = (SOURCE / "SearchWeb.swift").read_text().replace(":PORT/", f":{server.server_port}/")
+        swift = (SOURCE / app).read_text().replace(":PORT/", f":{server.server_port}/")
         (source / "SearchWeb.swift").write_text(swift)
         shutil.copyfile(SOURCE / fixture, source / "SearchWebTests.swift")
         subprocess.run(["xcodegen", "generate"], cwd=source, check=True)

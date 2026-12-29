@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Measure the same contacts in a SwiftUI ScrollView and a Web scroll pane."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+from webkit_fixture import MODELS, SOURCE, capture, host, stage_module
+
+SAVED = SOURCE.parents[1] / 'evidence/verification/refresh-handoff/response'
+DISTANCES = [36, 64, 80, 90, 100, 108, 120, 150, 220, 290, 0, -112]
+
+
+def measure(destination, package):
+    out = destination.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / 'pages'
+        pages.mkdir()
+        app = 'RefreshProbe.swift'
+        if package:
+            app = 'SearchWeb.swift'
+            stage_module(package, pages / 'current')
+            shutil.copyfile(SOURCE / 'RefreshProbe.html', pages / 'explore.html')
+        with host(source, 'RefreshProbeTests.swift', app=app) as traces:
+            for model in MODELS:
+                capture(model, source, out, traces, name='Refresh response')
+                if [t['index'] for t in traces] != list(range(1, len(DISTANCES)+1)):
+                    raise ValueError(f'{model} missed or duplicated a trial')
+                rows = [t['records'][0] for t in traces]
+                (out / (model+'.json')).write_text(json.dumps(rows, indent=2)+'\n')
+                print(model, [r['count'] for r in rows], flush=True)
+
+
+
+def check(native, web):
+    if not __debug__:
+        raise SystemExit("Run without -O to check every contact")
+    differences = []
+    for model in MODELS:
+        expected, actual = [json.loads((root/(model + '.json')).read_text()) for root in (native, web)]
+        assert len(expected) == len(actual) == len(DISTANCES)
+        for distance, apple, browser in zip(DISTANCES, expected, actual):
+            case = model, distance
+            assert browser['trusted'] and browser['rest'] == 0 and not browser['errors'], case
+            assert browser['ended'] and browser['points'], case
+            for row in (apple, browser):
+                assert (row['width'], row['height']) == (320, 360), case
+                assert row['scale'] == (3 if model == MODELS[0] else 2), case
+                assert row['count'] in (0, 1), case
+                assert (row['activation'] >= 0) == (row['count'] == 1), case
+                if distance == 0:
+                    assert row['count'] == 1 and row['offset'] == 0, case
+                elif distance < 0:
+                    assert row['count'] == 0 and row['offset'] > 50, case
+                else:
+                    assert row['ended'] and row['offset'] == 0 and row['points'], case
+                    if row['count']:
+                        assert 0 < row['activation'] < len(row['points']), case
+            if distance == 0:
+                assert browser.get('manual'), case
+            else:
+                assert not browser.get('manual') and abs(browser['start']-270) <= 2, case
+                assert abs(browser['points'][-1][0] - distance) <= 2, case
+            if distance > 0:
+                assert browser['count'] == int(distance >= 96), case
+                if browser['count']:
+                    assert browser['beforeLift'], case
+                    first = browser['activation']
+                    assert browser['points'][first][0] >= 96, case
+                    assert all(d < 96 for d, _ in browser['points'][:first]), case
+                # Check actual pane translation after every delivered move.
+                for finger, y in browser['points']:
+                    direct = max(0, finger - 10)
+                    delta = max(0, direct - 60)
+                    predicted = min(direct, 60) + 360*delta/(delta + 360/0.55)
+                    assert abs(y - predicted) < 0.1, (case, finger, y, predicted)
+            if apple['count'] != browser['count']:
+                differences.append(case)
+    print(f"{2*len(DISTANCES)-len(differences)}/{2*len(DISTANCES)} actions matched SwiftUI. Differences {differences}")
+    # Report the one observed disagreement explicitly. Reject any new one.
+    assert not differences or differences == [('iPad-A16', 100)], differences
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument('--check-recorded', action='store_true')
+    modes.add_argument('--swiftui', type=Path, help='record SwiftUI to a new directory')
+    modes.add_argument('--web', type=Path, help='record WKWebView to a new directory')
+    parser.add_argument('--package', type=Path, help='extracted standalone preview for --web')
+    parser.add_argument('--reference', type=Path, help='alternative SwiftUI traces for --web')
+    args = parser.parse_args()
+    if bool(args.web) != bool(args.package) or (args.reference and not args.web):
+        parser.error('use --web with --package and optionally --reference')
+    if args.check_recorded:
+        check(SAVED/'swiftui', SAVED/'web')
+    elif args.swiftui:
+        measure(args.swiftui, None)
+    else:
+        measure(args.web, args.package)
+        check(args.reference or SAVED/'swiftui', args.web)

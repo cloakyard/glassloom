@@ -4,6 +4,8 @@ Pull 90 CSS px down from the top of a scroll pane. When the progress bar clears,
 
 The [controller](../../../ports/web/refresh.mjs) keeps the original gesture observer through the last progress sample and the reset to zero. It rechecks ownership and availability after both callbacks and clears progress only once. Scrolling a nested pane away from the top cancels the hold even if the pane returns before release. Touch detection now also covers the tested Chromium configuration. The controller claims only a downward pull, leaving an upward swipe available for native scrolling.
 
+For the opt-in elastic mode, see [starting a refresh during a pull](response/README.md).
+
 ## Results
 
 The [baseline](before.json) used Web module `glassloom-8c471841db215c12`. The [revision](after.json) used `glassloom-6aea22b6140638f7`. The [replay](../../../site/scripts/test-refresh-handoff.mjs) ran on December 29, 2026 on an Apple M2 Max with macOS 27.3.1 (26C91). It used Playwright mouse input in Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 plus Chromium emulated touch through the browser input queue. The viewport was 390 × 844 at 2×.
