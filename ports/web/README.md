@@ -1124,13 +1124,23 @@ const table = mountTable(document.querySelector("#music"), {
 
 Use permanent nonempty string IDs, unique across the whole tree. Give each row a readable `label` or supply it through the first column. Columns read the property named by their ID unless you pass `value(item)`. Click a header to sort siblings, or call `table.update(items, {sort: {id: "tracks", descending: true}})`. Missing values stay last. Pass `{sort: null}` to restore the source order. Set `sortable: false` to omit a sort action. Use `min` and `max` to constrain pointer and keyboard resizing. `table.toggleColumn("tracks")` redistributes the width and keeps at least one column visible.
 
+Give each column a `resizeLabel` string and a `widthText(pixels)` formatter to localize its divider. The numeric width and limits remain available to assistive technology. The divider follows the column when you reorder the headings.
+
+```js
+const digits = new Intl.NumberFormat("ar");
+const title = {
+  id: "label", label: "اسم الألبوم", resizeLabel: "تغيير عرض اسم الألبوم",
+  widthText: pixels => digits.format(pixels) + " بكسل",
+};
+```
+
 `table.ids` returns every expanded ID in display order. `table.value` reports selection, cursor, expanded IDs, sort and fitted columns. Use `onChange(state)` for user changes. Shift extends a range and Control or Command toggles a row in multiple selection mode. A collapsed child remains selected. Replacing the data drops deleted IDs.
 
 `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. [Scrolling](../../evidence/web/selection/table.md) runs `patch` only for rows entering the viewport, preserving unfinished edits in rows that remain visible. Call `table.update(items)` after a data or label change, even if the same objects remain in the array. Sorting, disclosure and column changes can also run `patch` again. Keep drafts in the app if they must survive these updates or scrolling out of view.
 
 When the app [scrolls the rows during a drag](../../evidence/verification/table-scroll/README.md), the insertion line follows the gap nearest the pointer. You can continue dragging at the viewport edge after the original row leaves the screen. Escape restores the starting scroll position without sending a move request.
 
-Use `aria-disabled="true"` on the table or its container while the host locks row order. Disabling the table during release cancels the operation even if the host re-enables it in the same event. After unlocking, start a new drag or issue a new keyboard or form command. See the [interrupted reorder checks](../../evidence/web/selection/reorder.md).
+Use `aria-disabled="true"` on the table or its container while the host locks row order. Disabling the table during release cancels the operation even if the host re-enables it in the same event. This also closes an open row menu and retires its commands. After unlocking, start a new drag or issue a new keyboard or form command. See the [interrupted reorder checks](../../evidence/web/selection/reorder.md).
 
 If focus returns to a cell editor, the table shifts or the page freezes while the grid takes focus, the press leaves selection unchanged. Losing pointer capture also cancels the press. If `onChange` moves focus away or calls `table.update(items)` after selection, the pending drag ends. A late release sends no move request, even if the row IDs match.
 

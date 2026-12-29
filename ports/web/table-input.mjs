@@ -59,13 +59,15 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   const options = {signal};
   let drag, frame, revision = 0;
   function sync() {
-    const height = body.clientHeight, limit = body.scrollHeight - height;
+    const height = body.clientHeight, content = body.scrollHeight, limit = content - height;
     const track = height - 6;
-    thumb.hidden = limit <= 0 || track <= 24;
-    if (thumb.hidden) return;
-    const size = clamp(24, track * height / body.scrollHeight + 5, track - 1);
+    const hidden = limit <= 0 || track <= 24;
+    if (thumb.hidden !== hidden) thumb.hidden = hidden;
+    if (hidden) return;
+    const size = clamp(24, track * height / content + 5, track - 1);
+    const top = body.offsetTop + 3 + (track - size) * body.scrollTop / limit;
     thumb.style.height = size + "px";
-    thumb.style.top = body.offsetTop + 3 + (track - size) * body.scrollTop / limit + "px";
+    thumb.style.top = top + "px";
     return limit / (track - size);
   }
   function scroll(top) {

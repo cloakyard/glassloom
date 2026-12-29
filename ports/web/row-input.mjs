@@ -1,4 +1,4 @@
-import {anyContactPoint,sameBox,watchGesture} from "./contact.mjs";
+import {anyContactPoint,disabledRegion,sameBox,watchGesture} from "./contact.mjs";
 import {menuMotion} from "./menu-motion.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -112,16 +112,18 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
   const motion = menuMotion(menu,signal);
   let anchor;
   function close(restore = true) {
-    if (!menu.matches(":popover-open")) return;
-    const anchored = anchor?.node.isConnected && sameBox(anchor.box,anchor.node.getBoundingClientRect());
+    if (!anchor) return;
+    anchor.guard.abort();
+    const anchored = anchor.node.isConnected && sameBox(anchor.box,anchor.node.getBoundingClientRect());
     anchor = undefined;
     motion.stop(anchored ? undefined : "anchorHidden");
-    menu.hidePopover();
+    if (menu.matches(":popover-open")) menu.hidePopover();
     menu.replaceChildren();
     delete host.dataset.popup;
     if (restore) host.focus({preventScroll: true});
   }
   function open(node, x, y, touch = false) {
+    if (!node.isConnected || disabledRegion(node)) return false;
     const key = node.dataset.key;
     const item = itemFor(key);
     if (!item) return false;
@@ -135,7 +137,14 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
       button.setAttribute("role", "menuitem");
       button.textContent = label;
       button.disabled = !!disabled;
-      button.onclick = () => { close(); run(); };
+      button.onclick = () => {
+        // A host may lock and immediately reopen the panel in capture.
+        // Retiring a menu also retires its commands, even on the same row.
+        anchor?.check();
+        if (!menu.contains(button) || !active()) return;
+        close();
+        if (!signal.aborted && !disabledRegion(node)) run();
+      };
       menu.append(button);
     }
     // Leave room on small touchscreens for the focus ring and shadow.
@@ -144,7 +153,8 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     menu.toggleAttribute("data-touch",touch);
     menu.setAttribute("aria-label", item.label ?? item.name ?? key);
     host.dataset.popup = "";
-    anchor = {node, box: node.getBoundingClientRect()};
+    const guard = new AbortController();
+    anchor = {node, box: node.getBoundingClientRect(), guard, check:watchGesture(node,guard.signal,close)};
     menu.showPopover();
     menu.style.left = clamp(inset, x, doc.documentElement.clientWidth - menu.offsetWidth - inset) + "px";
     menu.style.top = clamp(inset, y, doc.documentElement.clientHeight - menu.offsetHeight - inset) + "px";
@@ -158,6 +168,7 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     return active() ? motion.hold() ?? true : true;
   }
   function at(node) {
+    if (!node) return false;
     const box = node.getBoundingClientRect();
     return open(node, box.left + box.width / 2, box.top + box.height / 2);
   }

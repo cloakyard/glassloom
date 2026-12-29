@@ -72,7 +72,6 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     const active = reader.get(cursor);
     if (!active) grid.removeAttribute("aria-activedescendant");
     else if (grid.getAttribute("aria-activedescendant") !== active.id) grid.setAttribute("aria-activedescendant", active.id);
-    input?.sync();
   }
   function pick(id, event, beforeChange) {
     return changeSelection(id, {toggle:event.ctrlKey || event.metaKey, extend:event.shiftKey}, beforeChange);
@@ -145,8 +144,10 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     }
     grid.setAttribute("aria-rowcount", model.rows.length + 1);
     revision++;
+    // Updating the collection already syncs selection through onRangeChange.
+    // Only data and geometry changes need to remeasure the scroll thumb.
     reader.update(model.rows, {preserveOffset: true});
-    syncSelection();
+    input.sync();
     syncMove();
   }
   function update(next, {sort: order = sort} = {}) {
@@ -289,8 +290,9 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     for (const [i, cell] of [...header.children].entries()) {
       const grip = cell.querySelector(".gl-table-grip");
       if (!grip) continue;
-      dividers[i].sync({...limits(slots, i), current:slots[i].width});
-      grip.setAttribute("aria-valuetext", slots[i].width + " pixels");
+      const {width, widthText} = slots[i];
+      dividers[i].sync({...limits(slots, i), current:width});
+      grip.setAttribute("aria-valuetext", widthText?.(width) ?? width + " pixels");
     }
     input?.sync();
   }
@@ -330,7 +332,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       } else if (column.sortable!==false) bindActivation(button,signal);
       if (i < slots.length - 1) {
         const grip = element("grip");
-        grip.setAttribute("aria-label", "Resize " + column.label);
+        grip.setAttribute("aria-label", column.resizeLabel ?? "Resize " + column.label);
         cell.append(grip);
         let start;
         dividers.push(bindDivider(grip, {pane: cell, container: grid, sizeInput: column.sizeInput, min: column.min, step: 8, signal,
@@ -341,7 +343,11 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
             slots = resize(start, i, Math.max(min, Math.min(limit, width)));
             layout();
           },
-          commit() { remember(columns, slots); changed(); }}));
+          commit() {
+            remember(columns, slots);
+            if (grip.hasAttribute("data-keyboard")) revealHeader(grip);
+            changed();
+          }}));
       }
       header.append(cell);
     }
@@ -376,10 +382,22 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       const cell = header.children[slots.findIndex(c => c.id === focused.dataset.key)];
       const grip = active.matches(".gl-table-grip") && cell?.querySelector(".gl-table-grip");
       const title = cell?.firstElementChild;
-      (grip || (title?.tabIndex === 0 && title) || grid).focus({preventScroll: true});
+      if (grip || title?.tabIndex === 0) focusHeader(grip || title);
+      else grid.focus({preventScroll:true});
     }
     changed();
     return true;
+  }
+
+  // A table can be wider than its scrolling host. Restoring focus to
+  // the same column after a move may put the entire ring offscreen.
+  function revealHeader(control) {
+    if (grid.getRootNode().activeElement === control)
+      control.scrollIntoView({block:"nearest", inline:"nearest", behavior:"instant"});
+  }
+  function focusHeader(control) {
+    control.focus({preventScroll:true});
+    revealHeader(control);
   }
 
   function headerKey(event) {
@@ -389,7 +407,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
       event.preventDefault();
       const sorted = slots.findIndex(c => c.id === sort?.id);
       stopHeaderMoves();
-      if (!event.repeat) header.children[Math.max(0, sorted)].firstElementChild.focus();
+      if (!event.repeat) focusHeader(header.children[Math.max(0, sorted)].firstElementChild);
       return;
     }
     if (!target.matches(".gl-table-title") || !header.contains(target)) return;
@@ -407,7 +425,7 @@ export function mountTable(root, {label, columns: specs, items, selection = [], 
     // A key at a boundary can leave both the order and focus unchanged.
     stopHeaderMoves();
     if (altKey) moveColumn(slots[index].id, to + 1);
-    else header.children[to]?.firstElementChild.focus();
+    else if (header.children[to]) focusHeader(header.children[to].firstElementChild);
   }
 
   function keydown(event) {
