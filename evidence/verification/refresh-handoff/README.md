@@ -22,6 +22,10 @@ Chromium reported one touch point. The baseline reached full progress but missed
 
 The revised routes also check a disabled panel, scrolling away and back during a hold, a 40 px pull below the 64 px threshold and a sideways exit. Physical touchscreens, trackpad momentum and native SwiftUI motion remain unverified.
 
+## WKWebView touch
+
+Xcode 27.3 ran [five XCTest drags](../../../reference/search-web/RefreshPullTests.swift) on each of the [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators with iOS and iPadOS 27.3. The [scrollable fixture](../../../reference/search-web/RefreshPull.html) used `glassloom-6aea22b6140638f7`. Both devices reported trusted touch input. A 108 px pull refreshed once. Cancelling during the reset suppressed the second refresh, and the next pull refreshed once. The 36 px pull reached 56.25% and cleared without refreshing. A 112 px upward swipe scrolled the pane 102 px on iPhone and 97 px on iPad. The controller claimed none of the 26 upward moves on either device.
+
 ## Repeat
 
 Install the [browser dependencies](../../../docs/agent-inspection.md#first-replay), then run from the project root.
@@ -31,3 +35,5 @@ node site/scripts/test-refresh-handoff.mjs
 ```
 
 Append a versioned module directory to check an extracted Web package. Add `--baseline` after the directory to record an older build. A route that misses the ordinary refresh skips the callback cases in baseline mode only.
+
+Run `scripts/check-webkit-refresh --check-recorded` to grade both saved traces without Xcode. With XcodeGen and the 27.3 simulator runtime installed, run `scripts/check-webkit-refresh /path/to/glassloom-web target/refresh-run` using an extracted package and a new output directory. The runner creates and removes one simulator at a time.

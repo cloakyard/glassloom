@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pull to refresh</title>
+<link rel="stylesheet" href="./current/layout.css">
+<style>
+  body { margin:0; overflow:hidden; font:17px system-ui; -webkit-user-select:none; user-select:none }
+  header,main { position:fixed; left:24px; width:320px }
+  header { top:72px }
+  p { margin:0 0 12px }
+  progress { width:100% }
+  main { top:130px; height:360px; overflow-y:auto; overscroll-behavior:contain }
+  article { min-height:1200px; line-height:48px }
+</style>
+<header>
+  <p>Preparing</p>
+  <progress class="gl-progress" aria-label="Pull progress" max="1" value="0"></progress>
+</header>
+<main><article></article></main>
+<script type="module">
+  import {mountRefreshable} from "./current/refresh.mjs";
+
+  const pane=document.querySelector("main"), bar=document.querySelector("progress");
+  const status=document.querySelector("p"), records=[], faults=[];
+  const phases=["fresh","interrupt","retry","short","pan"];
+  document.querySelector("article").innerText=Array.from({length:25},(_,i)=>"Item "+(i+1)).join("\n");
+  window.addEventListener("error",event=>faults.push(event.message));
+  let pointer, trial;
+  pane.addEventListener("pointerdown",e=>{
+    pointer={input:e.pointerType,trusted:e.isTrusted && e.isPrimary};
+  },true);
+  pane.addEventListener("touchstart",e=>{
+    const y=e.changedTouches[0].clientY;
+    trial={phase:phases[records.length],viewport:[innerWidth,innerHeight,devicePixelRatio],
+      start:y,end:y,trusted:e.isTrusted && e.touches.length===1,
+      offset:pane.scrollTop,moves:0,claimed:0,events:[]};
+  },{capture:true,passive:true});
+  pane.addEventListener("touchend",()=>{trial.ending=true},true);
+  const pull=mountRefreshable(pane,{
+    progress(fraction) {
+      trial.events.push(fraction);
+      bar.value=fraction;
+      if (trial.phase==="interrupt" && trial.ending && !fraction && !trial.interrupted) {
+        // Cancel from inside the terminal progress reset, while the
+        // controller still has to decide whether to publish a refresh.
+        trial.interrupted=true;
+        trial.events.push("cancel");
+        pull.cancel();
+      }
+    },
+    refresh(){trial.events.push("refresh")}
+  });
+  // Observe after the real control has handled each move.
+  pane.addEventListener("touchmove",e=>{
+    trial.trusted &&= e.isTrusted;
+    trial.moves++;
+    if (e.defaultPrevented) trial.claimed++;
+    trial.end=e.changedTouches[0].clientY;
+  },{passive:true});
+  for (const type of ["touchend","touchcancel"]) pane.addEventListener(type,async e=>{
+    const row=trial;
+    row.stop=type;
+    row.input=pointer?.input;
+    row.trusted &&= e.isTrusted && pointer?.trusted;
+    pointer=undefined;
+    row.end=e.changedTouches[0]?.clientY ?? row.end;
+    // Native scrolling can present its offset after touchend.
+    await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+    row.scrolled=pane.scrollTop;
+    row.rest=bar.value;
+    row.faults=faults.splice(0);
+    records.push(row);
+    const index=records.length;
+    const sent=await fetch("/trace",{method:"POST",body:JSON.stringify({index,records})});
+    if (sent.ok) status.textContent="Recorded "+index;
+  },{passive:true});
+  status.textContent="Pull ready";
+</script>
+</html>

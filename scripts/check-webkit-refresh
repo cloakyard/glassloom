@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Check packaged pull-to-refresh and native upward scrolling with XCTest in WKWebView."""
+import math
+
+from webkit_fixture import MODELS, RUNTIME, run_fixture
+
+
+def verify(report, model):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected WKWebView configuration")
+    viewport = [402, 874, 3] if model == MODELS[0] else [820, 1180, 2]
+    expected = [
+        ("fresh", 108, ["refresh"]),
+        ("interrupt", 108, ["cancel"]),
+        ("retry", 108, ["refresh"]),
+        ("short", 36, []),
+        ("pan", -112, []),
+    ]
+    if len(report["records"]) != len(expected):
+        raise ValueError(f"{model} expected five refresh gestures")
+    for row, (phase, delta, actions) in zip(report["records"], expected):
+        if (row["phase"] != phase or row["input"] != "touch" or row["trusted"] is not True
+                or row["viewport"] != viewport or row["faults"] or row["offset"] != 0 or row["rest"] != 0):
+            raise ValueError(f"{model} invalid input or uncleared progress in {phase}")
+        events = row["events"]
+        values = [v for v in events if type(v) in (int, float)]
+        if (any(not 0 <= value <= 1 for value in values) or events != values + actions
+                or row.get("interrupted", False) != (phase == "interrupt") or abs(row["start"] - 270) > 2):
+            raise ValueError(f"{model} unexpected contact or callbacks in {phase}")
+        if phase == "pan":
+            if (row["stop"] not in ("touchend", "touchcancel") or row["claimed"] or row["end"] >= row["start"]
+                    or any(values) or row["scrolled"] < 20):
+                raise ValueError(f"{model} upward swipe did not remain with the scroll pane")
+            continue
+        travel = row["end"] - row["start"]
+        if (row["stop"] != "touchend" or not row.get("ending") or abs(travel - delta) > 2
+                or not 0 < row["claimed"] <= row["moves"] or row["scrolled"] != 0):
+            raise ValueError(f"{model} missing downward drag or unexpected scroll in {phase}")
+        # Each claimed move sends progress. The lift sends its final
+        # position and then a single reset before the action, if any.
+        peak = min(1, travel / 64)
+        if (len(values) != row["claimed"] + 2 or values[-1] != 0 or values.count(0) != 1
+                or not math.isclose(values[-2], peak, abs_tol=.001)
+                or not math.isclose(max(values), peak, abs_tol=.02)):
+            raise ValueError(f"{model} wrong terminal progress in {phase}")
+    print(model, "passed initial refresh, reset cancellation, retry, short pull and native scroll", flush=True)
+
+
+if __name__ == "__main__":
+    run_fixture(__doc__, "Refresh Pull", "evidence/verification/refresh-handoff",
+                "glassloom-6aea22b6140638f7", verify)
