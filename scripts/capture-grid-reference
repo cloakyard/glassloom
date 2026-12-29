@@ -1,0 +1,20 @@
+#!/bin/bash
+# Capture the SwiftUI geometry and traverse the live panel with the existing
+# AX client. Only the test process receives keyboard events.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass an unused output directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/grid-reference.XXXXXX")
+trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi
+      for binary in "$run/native" "$run/client"; do
+          if [ -e "$binary" ]; then rm "$binary"; fi
+      done
+      rmdir "$run"' EXIT
+xcrun swiftc -parse-as-library reference/interaction/GridReference.swift -o "$run/native"
+xcrun swiftc reference/interaction/StackPanelAX.swift -o "$run/client"
+"$run/native" "$1"
+"$run/native" &
+pid=$!
+sleep 1
+"$run/client" "$pid" fields > "$1/fields.json"
