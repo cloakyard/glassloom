@@ -43,7 +43,7 @@ impl GlassMenuSurface {
         depth: usize,
     ) -> std::time::Duration {
         self.duration.unwrap_or(if touch || point || depth > 0 {
-            std::time::Duration::from_millis(400)
+            std::time::Duration::from_millis(super::motion::REVEAL_MS)
         } else {
             std::time::Duration::ZERO
         })

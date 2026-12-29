@@ -1,7 +1,23 @@
 import {createSpring} from "./spring.mjs";
 import {bindContact,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
-const period = 320;
+// BEGIN shared menu timing
+// Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
+const REVEAL_MS = 400;
+const PERIOD_MS = 320;
+const BOUNCE = 0.16;
+const CARRY = [0.0, 78.0];
+const LEAD = [12.0, 310.0];
+const ACROSS = [43.0, 285.0];
+const NEAR = [83.0, 230.0];
+const ROUND = [112.0, 234.0];
+const DIFFUSION = [98.0, 204.0];
+const INK = [155.0, 100.0];
+// END shared menu timing
+
+const period = PERIOD_MS;
+const segments = 40;
+const stepMs = REVEAL_MS / segments;
 
 // Inside a shadow tree only the local listener sees the real target.
 // Watch each outer tree for departures, including from closed roots.
@@ -39,15 +55,15 @@ export function menuTiming(options = {}) {
   return sampleTiming(options,0);
 }
 
-export function sampleTiming({duration = period, bounce = .16} = {}, ramp, velocity = 0) {
+export function sampleTiming({duration = period, bounce = BOUNCE} = {}, ramp, velocity = 0) {
   const spring = createSpring({duration,bounce});
-  const span = duration * 1.25 + ramp/2;
-  const stops = Array.from({length:41},(_,i) => {
+  const span = (duration === period ? REVEAL_MS : duration * (REVEAL_MS / period)) + ramp/2;
+  const stops = Array.from({length:segments+1},(_,i) => {
     // A stationary release can ease into the spring clock. Integrate
     // a linear speed ramp so progress and velocity meet continuously.
-    const t = i*span/40;
+    const t = i*span/segments;
     const elapsed = t<ramp ? t*t/(2*ramp) : t-ramp/2;
-    return i === 40 ? 1 : +spring.sample(0,1,velocity,elapsed).value.toFixed(4);
+    return i === segments ? 1 : +spring.sample(0,1,velocity,elapsed).value.toFixed(4);
   });
   return {duration:span,easing:"linear("+stops.join(",")+")"};
 }
@@ -62,7 +78,7 @@ const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
 // a few frames earlier barely changes when the waist reaches the button.
 const returnTime = ms => -.9*period*Math.expm1(-Math.pow(ms/(period/4),1.25));
 function triggerReturn(win,end) {
-  const duration = returnTime(end*10);
+  const duration = returnTime(end*stepMs);
   if (!win.CSS.supports("animation-timing-function",standard.easing))
     return {duration,easing:"ease-out"};
   // Map the original offsets through the effect's easing so a re-open
@@ -93,24 +109,26 @@ export function touchMenuPosition(anchor,width,height,box) {
 // Sample once for all menus. Opening a row menu should need only the
 // current placement, even when many context menus share one document.
 function samples() {
-  const response = createSpring({duration:period,bounce:.16});
-  return Array.from({length:41},(_,i)=>{
-    const ms = i*10;
+  const response = createSpring({duration:period,bounce:BOUNCE});
+  return Array.from({length:segments+1},(_,i)=>{
+    const ms = i*stepMs;
     const progress = (delay,span) => ms<=delay ? 0 : ms>=delay+span ? 1 :
-      response.sample(0,1,0,(ms-delay)*400/span).value;
+      response.sample(0,1,0,(ms-delay)*REVEAL_MS/span).value;
     // In the 60 Hz touch reference the near edge travels *away* for
     // about five frames, then springs back. The corner closest to the
     // button turns first, while the opposite edge is still round.
-    const carry = smooth(ms/78);
-    const round = progress(112,234);
+    const ramp = ([delay,span]) => smooth((ms-delay)/span);
+    const carry = ramp(CARRY);
+    const round = progress(...ROUND);
     // The first drop is taller than it is wide. Draw in the shoulder
     // nearest the trigger before the body spreads across the commands.
     const pinch = smooth(ms/40)*Math.max(0,1-progress(40,160));
-    return {carry,pinch,returnMs:returnTime(ms),lead:progress(12,310),widen:progress(43,285),unfurl:progress(83,230),
+    return {carry,pinch,returnMs:returnTime(ms),lead:progress(...LEAD),widen:progress(...ACROSS),unfurl:progress(...NEAR),
       round,tip:round+1.16*smooth(ms/48)*(1-progress(65,190)),
-      ink:smooth((ms-155)/100),
+      ink:ramp(INK),
+      // Clip clearance for the Web shadow grows once the panel has unfolded.
       shadow:24*progress(200,200),opacity:Math.min(1,ms/55),
-      filter:"blur("+Math.max(0,3.5*(1-progress(98,204)))+"px)"};
+      filter:"blur("+Math.max(0,3.5*(1-progress(...DIFFUSION)))+"px)"};
   });
 }
 let phases;
@@ -192,7 +210,7 @@ function reveal(panel,box,source) {
     for (let i=1;i<last;i++) {
       const phase = phases[i];
       if (phase.pinch || phase.tip>phase.round)
-        frames[i] = frame(phase,smooth((last-i)*10/(period/4)));
+        frames[i] = frame(phase,smooth((last-i)*stepMs/(period/4)));
     }
   }};
 }
@@ -617,11 +635,11 @@ export function menuMotion(panel,signal,keys=panel) {
       const from = origin;
       const elapsed = running?.effect?.target===panel ?
         Math.min(standard.duration,running.currentTime ?? 0) : standard.duration;
-      // Keep the painted outline between the ten-millisecond samples.
+      // Keep the painted outline between the sampled frames.
       // Read it before cancelling the reveal. A closed dialog may have
       // already discarded its mask, in which case use the nearest sample.
       let first;
-      if (from && elapsed>0 && elapsed%10 && !reduced.matches) {
+      if (from && elapsed>0 && elapsed%stepMs && !reduced.matches) {
         const {clipPath,opacity,filter} = win.getComputedStyle(panel);
         if (clipPath!=="none") first = {clipPath,opacity,filter,offset:0};
       }
@@ -629,7 +647,7 @@ export function menuMotion(panel,signal,keys=panel) {
       if (!from || signal.aborted || reduced.matches || elapsed<=0 ||
           reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
       const {button,box,source,path} = from;
-      const end = first ? elapsed/10 : Math.round(elapsed/10);
+      const end = first ? elapsed/stepMs : Math.round(elapsed/stepMs);
       if (!end) return;
       if (!panel.isConnected ||
           (button && (!button.isConnected || !sameBox(button.getBoundingClientRect(),source)))) return;
@@ -660,16 +678,16 @@ export function menuMotion(panel,signal,keys=panel) {
         const {clipPath,opacity,filter} = path.frames[i];
         reverse.push({clipPath,opacity,filter,offset:1-i/end});
       }
-      const timing = button ? triggerReturn(win,end) : {duration:Math.min(240,end*7),easing:"ease-out"};
+      const timing = button ? triggerReturn(win,end) : {duration:Math.min(240,end*(stepMs*.7)),easing:"ease-out"};
       running = shell.animate(reverse,timing);
       // Return the trigger ink as the lens reaches it. Use the same
       // clock as the shell and let the underlying opacity win at rest.
       if (button && !from.detached) {
         // An early reversal starts partway through the opener fade. Keep
         // that fraction even when the button has its own resting opacity.
-        const fade = end*10 < 55 ?
-          [{opacity:Number(win.getComputedStyle(button).opacity)*(1-end*10/55)},{offset:1}] :
-          [{opacity:0,offset:0},{opacity:0,offset:1-55/(end*10)},{offset:1}];
+        const fade = end*stepMs < 55 ?
+          [{opacity:Number(win.getComputedStyle(button).opacity)*(1-end*stepMs/55)},{offset:1}] :
+          [{opacity:0,offset:0},{opacity:0,offset:1-55/(end*stepMs)},{offset:1}];
         returning.fade = button.animate?.(fade,timing);
       }
       const animation = running;
@@ -704,7 +722,7 @@ export function menuMotion(panel,signal,keys=panel) {
       const box = panel.getBoundingClientRect();
       const elapsed = progress!=null && button===previous.button &&
         sameBox(source,previous.source) && sameBox(box,previous.box) ?
-        previous.end*10*(1-progress) : 0;
+        previous.end*stepMs*(1-progress) : 0;
       const path = elapsed ? previous.path : reveal(panel,box,source);
       // A row context menu has a point origin and no button. Preserve
       // that geometry too so dismissal can return to the original touch.

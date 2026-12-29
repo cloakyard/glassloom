@@ -7,6 +7,21 @@ use gpui::{
 };
 use std::time::Duration;
 
+// Regenerate the Web mirror with python3 scripts/check-menu-motion.py --write.
+// Phase pairs give the delay and span in milliseconds.
+// BEGIN shared menu timing
+pub(super) const REVEAL_MS: u64 = 400;
+const PERIOD_MS: u64 = 320;
+const BOUNCE: f64 = 0.16;
+const CARRY: (f64, f64) = (0., 78.);
+const LEAD: (f64, f64) = (12., 310.);
+const ACROSS: (f64, f64) = (43., 285.);
+const NEAR: (f64, f64) = (83., 230.);
+const ROUND: (f64, f64) = (112., 234.);
+const DIFFUSION: (f64, f64) = (98., 204.);
+const INK: (f64, f64) = (155., 100.);
+// END shared menu timing
+
 #[derive(Clone, Copy)]
 pub(super) struct Reveal {
     pub source: Bounds<Pixels>,
@@ -34,19 +49,21 @@ impl Reveal {
             return None;
         }
         // Match the separate edges of the Web reveal, independent of FPS.
-        let time = 400. * elapsed.as_secs_f64() / duration.as_secs_f64();
-        let spring = GlassSpring::new(Duration::from_millis(320), 0.16).unwrap();
-        let progress = |delay: f64, span: f64| {
+        let time = REVEAL_MS as f64 * elapsed.as_secs_f64() / duration.as_secs_f64();
+        let spring = GlassSpring::new(Duration::from_millis(PERIOD_MS), BOUNCE).unwrap();
+        let progress = |(delay, span): (f64, f64)| {
             let t = (time - delay) / span;
             if t >= 1. {
                 1.
             } else {
-                spring.at_seconds(0., 1., 0., 0.4 * t.max(0.)).value as f32
+                spring
+                    .at_seconds(0., 1., 0., REVEAL_MS as f64 / 1000. * t.max(0.))
+                    .value as f32
             }
         };
         // Carry both ends away from the trigger together for the
         // first few frames. The trailing edge then returns separately.
-        let ramp = |delay: f64, span: f64| {
+        let ramp = |(delay, span): (f64, f64)| {
             let u = ((time - delay) / span).clamp(0., 1.) as f32;
             u * u * (3. - 2. * u)
         };
@@ -54,17 +71,17 @@ impl Reveal {
             source,
             horizontal,
             reverse,
-            carry: ramp(0., 78.),
-            lead: progress(12., 310.),
-            across: progress(43., 285.),
-            near: progress(83., 230.),
-            round: progress(112., 234.),
+            carry: ramp(CARRY),
+            lead: progress(LEAD),
+            across: progress(ACROSS),
+            near: progress(NEAR),
+            round: progress(ROUND),
             // Diffuse the backing before bringing the type into focus.
             // Keep the fade gradual even if the mask clears in one frame.
-            diffusion: progress(98., 204.).clamp(0., 1.),
-            ink: ramp(155., 100.),
-            // A small lens over the trigger has no full-panel shadow.
-            shadow: progress(65., 235.).clamp(0., 1.),
+            diffusion: progress(DIFFUSION).clamp(0., 1.),
+            ink: ramp(INK),
+            // Desktop fades the shadow itself. Web animates clip clearance.
+            shadow: progress((65., 235.)).clamp(0., 1.),
         })
     }
 
