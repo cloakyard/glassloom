@@ -173,7 +173,6 @@ impl GlassValueRange {
 #[derive(Clone, Copy)]
 pub(crate) enum Input {
     Pointer(f64),
-    Drag(f64),
     Set(f64),
     Key(&'static str),
 }
@@ -188,7 +187,7 @@ impl Input {
         let next = match self {
             // macOS repeats a stationary drag. The host may have rounded the
             // last continuous request before rendering it back to us.
-            Self::Pointer(n) | Self::Drag(n) => {
+            Self::Pointer(n) => {
                 if last_pointer.replace(n) == Some(n) {
                     return None;
                 }
@@ -200,7 +199,7 @@ impl Input {
         if next == old {
             return None;
         }
-        if !matches!(self, Self::Pointer(_) | Self::Drag(_)) {
+        if !matches!(self, Self::Pointer(_)) {
             *last_pointer = None;
         }
         Some(next)

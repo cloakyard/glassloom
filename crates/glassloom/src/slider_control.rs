@@ -699,7 +699,7 @@ impl RenderOnce for GlassSlider {
         let white = if mac26 && dark { 0.85 } else { 1. };
         let fixed_thumb = mac26 && reduced && self.opaque;
         let touch_change = self.change.clone();
-        let change = self.change;
+        let change = self.change.clone();
         let target = state.downgrade();
         let adjust: Adjust = Rc::new(move |input, w, cx| {
             if disabled {
@@ -718,36 +718,59 @@ impl RenderOnce for GlassSlider {
                     s.end(w, cx);
                 }
                 let next = input.resolve(scale, s.value, &mut s.last_pointer_value)?;
-                let previous = s.value;
-                let follow = smooth && s.thumb.is_pressed() && matches!(input, Input::Drag(_));
-                s.follow = follow.then(|| {
+                s.follow = None;
+                s.value = next;
+                cx.notify();
+                Some(next)
+            });
+            if let Some(next) = next {
+                change(next, w, cx);
+            }
+        });
+        // Resolve the lens and binding in one entity update. A duplicate
+        // touch still carries a clock sample for pickup and release velocity.
+        let drag = move |owner: &gpui::Entity<State>,
+                         x: Pixels,
+                         time: Option<Duration>,
+                         w: &mut Window,
+                         cx: &mut App| {
+            let next = owner.update(cx, |s, cx| {
+                let value = match time {
+                    Some(at) => s.touch.as_mut()?.position(scale, s.bounds, x, Some(at)),
+                    None => scale.at(s.bounds, x),
+                };
+                let next = Input::Pointer(value).resolve(scale, s.value, &mut s.last_pointer_value);
+                if s.thumb.track_drag(x, reduced) || next.is_some() {
+                    cx.notify();
+                }
+                let next = next?;
+                s.follow = smooth.then(|| {
                     Follow::retarget(
                         s.follow,
-                        scale.fraction(previous),
+                        scale.fraction(s.value),
                         scale.fraction(next),
                         Rail::new(s.bounds).travel,
                         Instant::now(),
                     )
                 });
                 s.value = next;
-                cx.notify();
-                Some((next, follow))
+                Some(next)
             });
-            if let Some((next, follow)) = next {
-                change(next, w, cx);
-                if follow {
+            if let Some(next) = next {
+                (self.change)(next, w, cx);
+                if smooth {
                     // The visual response uses the same curve whether or
                     // not this window accepts an early frame.
                     crate::frame::request_tracking_frame(w);
-                } else if matches!(input, Input::Drag(_)) {
+                } else {
                     // The binding has been published. Merge with any wake
                     // requested by the host during the same edit.
                     crate::request_glass_frame(w);
                 }
             }
-        });
+        };
         let tracking = state.clone();
-        let drag = adjust.clone();
+        let publish = adjust.clone();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let peer_spec = (self.label, focus.clone(), adjust.clone());
         let touch_focus = focus.clone();
@@ -764,7 +787,7 @@ impl RenderOnce for GlassSlider {
                 let contact = contact && !detached;
                 let accent = rail_accent(accent, dark, contact);
                 let displayed = if momentum {
-                    State::sample_coast(&tracking, bounds, now, &drag, w, _cx).unwrap_or(value)
+                    State::sample_coast(&tracking, bounds, now, &publish, w, _cx).unwrap_or(value)
                 } else {
                     value
                 };
@@ -859,7 +882,8 @@ impl RenderOnce for GlassSlider {
                 if !disabled {
                     {
                         use crate::touch::{self, Capture, Drag};
-                        let update = drag.clone();
+                        let update = publish;
+                        let touch_drag = drag.clone();
                         // A vertical exit belongs to the thumb immediately,
                         // or to the rail after a hold. Neither starts an edit.
                         touch::ScrollGrip::Slider.on_thumb(
@@ -933,22 +957,7 @@ impl RenderOnce for GlassSlider {
                                     });
                                     update(Input::Pointer(next), w, cx);
                                 }
-                                Drag::Move(x) => {
-                                    let next = pressed.update(cx, |s, cx| {
-                                        let next = s.touch.as_mut()?.position(
-                                            scale,
-                                            bounds,
-                                            x,
-                                            Some(time),
-                                        );
-                                        s.thumb.move_to(x);
-                                        cx.notify();
-                                        Some(next)
-                                    });
-                                    if let Some(next) = next {
-                                        update(Input::Drag(next), w, cx);
-                                    }
-                                }
+                                Drag::Move(x) => touch_drag(pressed, x, Some(time), w, cx),
                                 Drag::End(x) => {
                                     let next = pressed.update(cx, |s, _| {
                                         Some(s.touch.as_mut()?.position(scale, bounds, x, None))
@@ -1018,11 +1027,11 @@ impl RenderOnce for GlassSlider {
                             tracking.update(cx, |s, cx| s.end(w, cx));
                             return;
                         }
-                        tracking.update(cx, |s, cx| {
-                            s.thumb.move_to(e.position.x);
-                            cx.notify();
-                        });
-                        drag(Input::Drag(scale.at(bounds, e.position.x)), w, cx);
+                        // Lost buttons and focus transfers above must still end
+                        // the edit, even when only the vertical coordinate changed.
+                        if !s.thumb.pointer_at(e.position.x) {
+                            drag(&tracking, e.position.x, None, w, cx);
+                        }
                     });
                 }
             },
@@ -1374,7 +1383,7 @@ mod tests {
     fn rounded_host_echo_does_not_repeat_a_stationary_request() {
         let scale = GlassValueRange::new(0.0..=100.);
         let mut last = None;
-        let drag = Input::Drag(37.125);
+        let drag = Input::Pointer(37.125);
         assert_eq!(drag.resolve(scale, 50., &mut last), Some(37.125));
         for _ in 0..60 {
             assert_eq!(drag.resolve(scale, 37., &mut last), None);

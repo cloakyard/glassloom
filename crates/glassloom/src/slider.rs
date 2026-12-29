@@ -146,6 +146,24 @@ impl GlassSliderThumb {
         };
     }
 
+    pub(super) fn pointer_at(&self, x: Pixels) -> bool {
+        self.pointer.is_some_and(|(previous, _)| previous == x)
+    }
+
+    // A sub-step drag can stretch a held thumb without changing the value.
+    // Keep the grip current under Reduce Motion without storing latent strain.
+    pub(super) fn track_drag(&mut self, x: Pixels, reduced: bool) -> bool {
+        if self.pointer.is_none() || self.pointer_at(x) {
+            return false;
+        }
+        if reduced {
+            self.pointer = Some((x, Instant::now()));
+            return false;
+        }
+        self.move_to(x);
+        true
+    }
+
     pub fn move_to(&mut self, x: Pixels) {
         self.move_at(x, Instant::now());
     }
@@ -423,6 +441,53 @@ mod tests {
         profile.set(GlassParameter::SliderGrowth, 0.).unwrap();
         assert_eq!(frame.size(&profile), size(px(20.), px(16.)));
         assert_eq!(frame.size(&GlassCalibration::default()), size_before);
+    }
+
+    #[test]
+    fn repeated_moves_do_not_restart_strain_or_request_more_paints() {
+        let mut thumb = GlassSliderThumb::default();
+        assert!(!thumb.track_drag(px(84.), false));
+        thumb.press(px(80.));
+        let down = thumb.pointer.unwrap().1;
+        for _ in 0..120 {
+            assert!(!thumb.track_drag(px(80.), false));
+        }
+        assert_eq!(thumb.pointer, Some((px(80.), down)));
+        // A small movement in the same stepped stop must still stretch.
+        assert!(thumb.track_drag(px(82.), false));
+        let moving = thumb;
+        let moved = moving.pointer.unwrap().1;
+        for offset in 0..=480 {
+            assert!(!thumb.track_drag(px(82.), false));
+            let sample = moved + Duration::from_millis(offset);
+            assert_eq!(
+                thumb.geometry(sample, false),
+                moving.geometry(sample, false)
+            );
+        }
+        assert_eq!(thumb.pointer, moving.pointer);
+        assert!(thumb.track_drag(px(80.), false));
+        thumb.release();
+        assert!(!thumb.track_drag(px(100.), false));
+    }
+
+    #[test]
+    fn reduced_motion_keeps_the_latest_grip_without_storing_hidden_travel() {
+        let mut thumb = GlassSliderThumb::default();
+        thumb.press(px(30.));
+        thumb.settle_motion();
+        for x in [40., 40., 120., 110., 90., 90.] {
+            assert!(!thumb.track_drag(px(x), true));
+            assert!(thumb.pointer_at(px(x)));
+            assert_eq!(
+                thumb.geometry(Instant::now(), false),
+                (GlassSliderThumbFrame::HELD, false)
+            );
+        }
+        // Restoring motion tracks from the new grip, not the original press.
+        assert!(!thumb.track_drag(px(90.), false));
+        assert!(thumb.track_drag(px(91.), false));
+        assert!(thumb.travel > 0. && thumb.travel <= 1.);
     }
 
     #[test]
