@@ -2199,7 +2199,9 @@ The 64 pt preview prefers a fitted icon, then a cropped image, then a text or UR
 
 Opening the sheet captures the item, destination and completion handler together. An active review or pending handoff blocks another presentation on the same link. Use `.on_finish()` to handle `Cancelled`, `Copied`, `HandedOff`, `Unavailable` or `Failed`. Escape, Cancel and a click outside the sheet dismiss the review. Use `.destination(label, callback)` to supply an app chooser returning a GPUI task.
 
-On macOS the system picker reports the chosen service or cancellation. Windows reports when the share flyout requests the data. Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. On X11 the chooser belongs to the window that requested it. Wayland requests currently omit the parent. [Ubuntu tests](../evidence/verification/share-linux/README.md) cover local drafts, cancellation and portal refusal. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
+On macOS the [system picker](../evidence/verification/share-mac/README.md) attaches to the visible Share button when the review closes. A request without a mounted opener uses the window center. Selecting a service reports `HandedOff` even if the user later discards the draft. Escape reports `Cancelled`.
+
+Windows reports when the share flyout requests the data. Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. On X11 the chooser belongs to the window that requested it. Wayland requests currently omit the parent. [Ubuntu tests](../evidence/verification/share-linux/README.md) cover local drafts, cancellation and portal refusal. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
 
 Try the [Postcard example](../crates/glassloom/examples/postcard/scene.rs) or [compare the recorded reviews](research.md#sharing-in-postcard).
 

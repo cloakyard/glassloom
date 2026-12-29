@@ -1,4 +1,4 @@
-"""Reject stale or partial Web Share destination reports."""
+"""Reject stale or partial Web and Mac share destination reports."""
 
 import json
 import runpy
@@ -53,6 +53,46 @@ class ShareDestination(unittest.TestCase):
                     elif error == "outcome":
                         rows[3]["result"] = "Cancelled"
                     STUDY["verify"](report, model)
+
+
+class MacDestination(unittest.TestCase):
+    def setUp(self):
+        mac = runpy.run_path(str(Path(__file__).with_name("verify-share-mac.py")))
+        self.check = mac["verify_picker"]
+        self.path = mac["ARCHIVE"]
+
+    def read(self, name):
+        return json.loads((self.path / f"{name}.json").read_text())
+
+    def test_placement_and_opening(self):
+        native = self.read("native")
+        self.check(self.read("system"), native=native)
+        with self.assertRaises(ValueError):
+            self.check(self.read("placement-before"), native=native)
+        for key, value in [("dy", 189), ("dx", -260.5), ("samples", 1), ("maxAnchorDrift", 2)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                rows = self.read("system")
+                rows[0]["geometry"][key] = value
+                self.check(rows, native=native)
+
+    def test_focus_retries_and_discard(self):
+        self.check(self.read("picker"))
+        for index, key, value in [
+            (0, "active", False), (1, "outcome", "postcard 2 Cancelled"),
+            (2, "waiting", {"focused": False, "enabled": True}),
+            (3, "received", "https://example.org/"), (4, "receipt", {}),
+            (5, "returned", {"focused": False, "enabled": True}),
+        ]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                rows = self.read("picker")
+                rows[index][key] = value
+                self.check(rows)
+        rows = self.read("picker")
+        with self.assertRaises(ValueError):
+            self.check(rows[:-1])
+        rows[1]["receipt"]["saved"] = rows[1]["received"]
+        with self.assertRaises(ValueError):
+            self.check(rows)
 
 
 if __name__ == "__main__":

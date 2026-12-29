@@ -1,6 +1,34 @@
-# Preserve the reviewed item in the Mac share picker
+# ShareLink on macOS
 
-**Partial.** The AppKit picker received the exact UTF-8 value for **11 of 11** reviewed items, up from [eight](before.json). The [Mac bridge](../../../crates/glassloom/src/share/mac.m) keeps a typed URL whenever Foundation returns the identical address. If Foundation changes the query, Glassloom supplies the original text to the picker. The user's approved value stays intact.
+**Verified for the Postcard text and URL paths.** The [SwiftUI reference](../../../reference/interaction/ShareReference.swift) and the [Glassloom example](../../../crates/glassloom/examples/postcard/scene.rs) open the AppKit picker directly below the Share button. The [original comparison](placement-before.json) found the popover 260 pt left and 189 pt below its SwiftUI position. The bridge now reads the last painted, clipped bounds of the opener in the same window when the review closes. A programmatic request with no available opener retains the window-center fallback.
+
+## Picker placement and recovery
+
+On December 30, 2026, two runs produced identical reports on an Apple M2 Max with macOS 27.3.1 (26C91), Xcode 27.3 and Rust 1.101.0. The [2× display](conditions.json) was in dark appearance with standard contrast, transparency and motion. The [driver](../../../reference/interaction/SharePicker.swift) used AXPress and scripted keyboard events in foreground windows with 640 × 480 pt content. Each picker opened twice per run across text and URL. Horizontal offset measures the popover center relative to the button center. Vertical gap measures its top edge relative to the button’s lower edge.
+
+| Run | Button | Panel width | Horizontal offset | Vertical gap |
+| --- | --- | --- | --- | --- |
+| [SwiftUI](native.json) | 63 × 28 pt | 266 pt | −0.5 pt | 0 pt |
+| [Original Postcard](placement-before.json) | 63 × 28 pt | 266 pt | −260.5 pt | 189 pt |
+| [Updated Postcard](system.json) | 63 × 28 pt | 266 pt | −0.5 pt | 0 pt |
+
+The driver sampled the accessible panel 13 times per opening, starting when the popover became available and waiting 1/24 s between queries. Neither horizontal center nor top edge moved in the SwiftUI and updated Glassloom runs. These are accessibility bounds. The compositor can animate visible pixels independently. The hidden bridge tests also cover flipped coordinates, offset origins, clipped and offscreen openers, missing bounds, empty bounds and nonfinite values.
+
+The unmodified Postcard opened the installed chooser for both items and dismissed it with Escape. A second copy linked a [local service](../../../reference/interaction/ShareLocal.m) through the AppKit delegate. It offered one named test destination that launched a separate temporary draft app through NSWorkspace. The driver only selected that exact test button, never a suggested contact or account.
+
+| [Local action](picker.json) | Cases | Result |
+| --- | ---: | --- |
+| Escape | 2 | Cancelled once each, no receiver receipt |
+| Discard in the draft app | 2 | HandedOff once each, correct incoming value, empty saved value |
+| Keep in the draft app | 3 | HandedOff once each, exact saved text or URL including query and fragment |
+
+All nine Postcard interactions per run disabled and unfocused Share during the picker, then returned focus to the enabled opener in the active Postcard window. Space reopened the review without a focus adjustment. A handoff records selection, even when the receiver later discards the item. No message was sent and the driver did not use the clipboard or save a list of installed services.
+
+The [desktop comparison](../postcard-preview/README.md) covers light and dark preview appearance, pointer and keyboard input, and local dismissal. The [clipboard replay](../../interaction/postcard/README.md) records local actions and outcomes. Real accounts, permission prompts, spoken VoiceOver feedback, physical input and displayed animation timing remain outside this check.
+
+## Preserve the reviewed item
+
+The AppKit picker received the exact UTF-8 value for **11 of 11** reviewed items, up from [eight](before.json). The [Mac bridge](../../../crates/glassloom/src/share/mac.m) keeps a typed URL whenever Foundation returns the identical address. If Foundation changes the query, Glassloom supplies the original text to the picker. The user's approved value stays intact.
 
 | Reviewed query | Previous picker query | Revised item type |
 | --- | --- | --- |
@@ -15,7 +43,7 @@ The [replay](after.json) includes the seven accepted strings from the [shared Ru
 
 For each payload the probe asked four AppKit services whether they could accept the item. Mail and Messages accepted all eleven. AirDrop and Reading List accepted the five typed links. The latter two ceased to be options for the three URLs now supplied as literal text. Other machines may offer different services.
 
-This measures eligibility only. No service performed a share. No recipient, clipboard, permissions prompt or visible share sheet was involved.
+The hidden availability probe measures eligibility only. In that probe no service performed a share. No recipient, clipboard, permissions prompt or visible share sheet was involved.
 
 ## Retrying from a completion
 
@@ -45,4 +73,9 @@ python3 scripts/verify-share-mac.py --live --lifecycle-only
 python3 scripts/verify-share-mac.py --live
 ```
 
-The [Postcard review](../postcard-preview/README.md) covers preview appearance and local dismissal. Physical selection, actual destination handoff, denied access, external application focus return and spoken feedback remain unverified.
+For the visible replay, use an unlocked Mac with Rust, Xcode and Accessibility access for the driver. Leave the pointer and keyboard idle until both apps close. The optional output path must be new. It receives only the four reports. The draft app and its working files live in a temporary directory.
+
+```sh
+python3 scripts/verify-share-mac.py --live --picker --output target/postcard-picker
+python3 scripts/test_share_destination.py
+```

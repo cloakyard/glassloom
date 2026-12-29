@@ -12,6 +12,32 @@ use gpui::{
 };
 use std::rc::Rc;
 
+// A system popover can open well after activation (for example, after
+// reviewing a share). Retain neither the button nor its window. Track the
+// clipped face before optical lift while the original control is mounted.
+#[cfg(target_os = "macos")]
+#[derive(Clone, Default)]
+pub(crate) struct ButtonAnchor(Rc<std::cell::RefCell<Option<PaintedButton>>>);
+
+#[cfg(target_os = "macos")]
+struct PaintedButton {
+    window: gpui::WindowId,
+    owner: gpui::WeakEntity<ButtonState>,
+    bounds: gpui::Bounds<gpui::Pixels>,
+}
+
+#[cfg(target_os = "macos")]
+impl ButtonAnchor {
+    pub(crate) fn bounds(&self, window: &Window) -> Option<gpui::Bounds<gpui::Pixels>> {
+        let current = self.0.borrow();
+        let face = current.as_ref()?;
+        if window.window_handle().window_id() != face.window || face.owner.upgrade().is_none() {
+            return None;
+        }
+        Some(face.bounds)
+    }
+}
+
 pub(crate) type PressAction = Rc<dyn Fn(&mut Window, &mut App)>;
 
 pub(crate) fn keyboard_navigation(_cx: &App) -> bool {
@@ -544,6 +570,8 @@ impl RenderOnce for GlassHelpLink {
 /// An ordinary desktop action button. Provide a stable ID unique among its siblings.
 #[derive(IntoElement)]
 pub struct GlassButton {
+    #[cfg(target_os = "macos")]
+    pub(crate) anchor: Option<ButtonAnchor>,
     #[cfg(target_os = "windows")]
     windows_parent: Option<gpui::windows_accesskit::NodeId>,
     id: ElementId,
@@ -675,6 +703,8 @@ impl GlassButton {
             id: id.into(),
             label: label.into(),
             press: Rc::new(press),
+            #[cfg(target_os = "macos")]
+            anchor: None,
             #[cfg(target_os = "windows")]
             windows_parent: None,
             toggle: None,
@@ -1650,7 +1680,17 @@ impl RenderOnce for GlassButton {
                         });
                     }
                     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                    let ax_hitbox = hitbox.id;
+                    let (ax_hitbox, visible) = {
+                        let visible = bounds.intersect(&window.content_mask().bounds);
+                        if let Some(anchor) = self.anchor {
+                            anchor.0.replace(Some(PaintedButton {
+                                window: window.window_handle().window_id(),
+                                owner: state.downgrade(),
+                                bounds: visible,
+                            }));
+                        }
+                        (hitbox.id, visible)
+                    };
                     if !disabled || tracking != Tracking::Idle {
                         Tracking::observe_mouse(
                             window,
@@ -1670,7 +1710,6 @@ impl RenderOnce for GlassButton {
                         let peer = window.use_keyed_state("glass-button-ax", cx, |w, cx| {
                             crate::button_access::Peer::new(w, cx, focus.clone(), action.clone())
                         });
-                        let visible = bounds.intersect(&window.content_mask().bounds);
                         peer.update(cx, |peer, _| {
                             if let Some(peer) = peer {
                                 peer.set_hitbox(ax_hitbox);

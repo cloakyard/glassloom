@@ -4100,6 +4100,8 @@ The Mac and Windows runs registered native status items and activated the contro
 
 ### Sharing in Postcard
 
+The [Mac share picker](../evidence/verification/share-mac/README.md) now follows the Share button after review. The previous window-centered placement missed the SwiftUI position by 260 pt horizontally and 189 pt vertically. The same text and URL now match the native anchor within half a point of the button center. In each of two runs, all nine cancellations or returns from a local draft app restored keyboard focus to Share.
+
 The [original Postcard study](../evidence/interaction/postcard/README.md) used a 68 pt image when both artwork choices were present and a 40 pt icon when only the icon was supplied. The same message and URL each survived six clipboard round trips, including the bullet, ampersand, query parameters and fragment.
 
 In the [SwiftUI comparison](../evidence/verification/share-preview/README.md), iOS and iPadOS 27.3 both preferred the icon. Postcard now uses a 64 pt slot for both assets. Photo supplies only the landscape. Icon supplies the square icon first and the landscape last. The [desktop replay](../scripts/verify-postcard.py) checks the size and a 4 × 4 pt patch near the lower left. The square source shows dark shoreline there. The landscape crop shows open water. This detects a reversed choice even when both previews occupy the same area. For items without artwork, the text and URL marks use white plates measuring 64 and 58 pt respectively.

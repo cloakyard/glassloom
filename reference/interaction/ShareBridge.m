@@ -42,7 +42,7 @@ static void finish(void *context, bool selected) {
 static bool openPicker(NSView *host, NSString *value, bool web, Reply *reply) {
     anchorHost = host;
     NSData *bytes = [value dataUsingEncoding:NSUTF8StringEncoding];
-    return glass_show_share_picker((__bridge void *)host, bytes.bytes, bytes.length, web, reply, finish);
+    return glass_show_share_picker((__bridge void *)host, bytes.bytes, bytes.length, web, NULL, reply, finish);
 }
 
 // The Rust item has already passed through the shared canonicalizer when
@@ -104,7 +104,7 @@ static NSDictionary *lifecycle(NSView *host, NSSharingService *choice, bool sele
     anchorHost = host;
     const uint8_t bytes[] = "First";
     NSCAssert(glass_show_share_picker((__bridge void *)host, bytes, sizeof(bytes) - 1,
-                                      false, &state, restart), @"First host unavailable");
+                                      false, NULL, &state, restart), @"First host unavailable");
     GlassShareDelegate *first = objc_getAssociatedObject(host, &pickerKey);
     BOOL otherPreserved = NO;
     @autoreleasepool {
@@ -158,7 +158,28 @@ static void encode(NSDictionary *report) {
     puts("");
 }
 
+static void verifyAnchors(void) {
+    NSRect host = NSMakeRect(10, 20, 640, 480);
+    NSRect center = NSMakeRect(330, 260, 1, 1);
+    double face[] = {549, 24, 63, 28};
+    double clipped[] = {-5, 470, 44, 44};
+    double outside[] = {650, 20, 44, 44};
+    double empty[] = {52, 70, 0, 28};
+    double invalid[] = {NAN, 20, 44, 44};
+    NSCAssert(NSEqualRects(glass_share_anchor(host, YES, face), NSMakeRect(559, 44, 63, 28)), @"Flipped");
+    NSCAssert(NSEqualRects(glass_share_anchor(host, NO, face), NSMakeRect(559, 448, 63, 28)), @"Bottom up");
+    NSCAssert(NSEqualRects(glass_share_anchor(host, YES, clipped), NSMakeRect(10, 490, 39, 10)), @"Clip");
+    NSCAssert(NSEqualRects(glass_share_anchor(host, NO, clipped), NSMakeRect(10, 20, 39, 10)), @"Reverse clip");
+    for (int flipped = 0; flipped <= 1; flipped++) {
+        NSCAssert(NSEqualRects(glass_share_anchor(host, flipped, NULL), center), @"Programmatic");
+        NSCAssert(NSEqualRects(glass_share_anchor(host, flipped, outside), center), @"Offscreen");
+        NSCAssert(NSEqualRects(glass_share_anchor(host, flipped, empty), center), @"Empty");
+        NSCAssert(NSEqualRects(glass_share_anchor(host, flipped, invalid), center), @"Nonfinite");
+    }
+}
+
 int main(int argc, const char **argv) {
+    verifyAnchors();
     @autoreleasepool {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];

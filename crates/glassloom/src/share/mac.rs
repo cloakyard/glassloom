@@ -12,6 +12,7 @@ unsafe extern "C" {
         bytes: *const u8,
         len: usize,
         web: bool,
+        anchor: *const f64,
         context: *mut c_void,
         complete: extern "C" fn(*mut c_void, bool),
     ) -> bool;
@@ -27,7 +28,12 @@ extern "C" fn complete(context: *mut c_void, chosen: bool) {
     });
 }
 
-pub(super) fn share(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task<GlassShareResult> {
+pub(super) fn share(
+    item: &GlassShareItem,
+    anchor: Option<gpui::Bounds<gpui::Pixels>>,
+    w: &mut Window,
+    cx: &mut App,
+) -> Task<GlassShareResult> {
     let Some(RawWindowHandle::AppKit(host)) =
         HasWindowHandle::window_handle(w).ok().map(|h| h.as_raw())
     else {
@@ -36,6 +42,15 @@ pub(super) fn share(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task
     let (tx, rx) = oneshot::channel::<GlassShareResult>();
     let context = Box::into_raw(Box::new(tx));
     let value = item.value();
+    let rect = anchor.map(|bounds| {
+        [
+            bounds.origin.x,
+            bounds.origin.y,
+            bounds.size.width,
+            bounds.size.height,
+        ]
+        .map(|v| f32::from(v) as f64)
+    });
     // AppKit copies the bytes synchronously. A false return leaves ownership here.
     if !unsafe {
         glass_show_share_picker(
@@ -43,6 +58,7 @@ pub(super) fn share(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task
             value.as_ptr(),
             value.len(),
             item.is_url(),
+            rect.as_ref().map_or(std::ptr::null(), |r| r.as_ptr()),
             context.cast(),
             complete,
         )

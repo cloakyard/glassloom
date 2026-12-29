@@ -181,6 +181,8 @@ struct Review {
 /// bounded root. Clones share one review and at most one pending handoff.
 #[derive(Clone)]
 pub struct GlassShareLink {
+    #[cfg(target_os = "macos")]
+    anchor: crate::button::ButtonAnchor,
     opener: FocusHandle,
     sheet: GlassPresentation,
     review: Rc<RefCell<Option<Rc<Review>>>>,
@@ -201,7 +203,11 @@ impl GlassShareLink {
                     (request.finish)(GlassShareResult::Cancelled, w, cx);
                 }
             });
+        #[cfg(target_os = "macos")]
+        let anchor = crate::button::ButtonAnchor::default();
         Self {
+            #[cfg(target_os = "macos")]
+            anchor: anchor.clone(),
             opener: cx.focus_handle().tab_stop(true),
             sheet,
             review,
@@ -212,6 +218,9 @@ impl GlassShareLink {
                 "Share…"
             }
             .into(),
+            #[cfg(target_os = "macos")]
+            destination: Rc::new(move |item, w, cx| mac::share(item, anchor.bounds(w), w, cx)),
+            #[cfg(not(target_os = "macos"))]
             destination: Rc::new(system),
             finish: Rc::new(|_, _, _| {}),
         }
@@ -268,11 +277,18 @@ impl GlassShareLink {
         item: GlassShareItem,
     ) -> GlassButton {
         let link = self.clone();
-        GlassButton::new(id, label, move |w, cx| {
+        let button = GlassButton::new(id, label, move |w, cx| {
             link.present(item.clone(), w, cx);
         })
         .track_focus(&self.opener)
-        .disabled(self.is_busy())
+        .disabled(self.is_busy());
+        #[cfg(target_os = "macos")]
+        let button = {
+            let mut button = button;
+            button.anchor = Some(self.anchor.clone());
+            button
+        };
+        button
     }
 
     /// Snapshot the item, destination and completion handler together.
@@ -368,15 +384,12 @@ impl GlassShareLink {
     }
 }
 
+#[cfg(not(target_os = "macos"))]
 #[allow(unused_variables)]
 fn system(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task<GlassShareResult> {
     #[cfg(gpui_accesskit)]
     {
         linux::share(item, w, cx)
-    }
-    #[cfg(target_os = "macos")]
-    {
-        mac::share(item, w, cx)
     }
     #[cfg(target_os = "windows")]
     {

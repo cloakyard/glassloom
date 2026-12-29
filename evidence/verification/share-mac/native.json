@@ -1,0 +1,20 @@
+{
+  "text" : {
+    "dx" : -0.5,
+    "dy" : 0,
+    "height" : 28,
+    "maxAnchorDrift" : 0,
+    "panelWidth" : 266,
+    "samples" : 13,
+    "width" : 63
+  },
+  "URL" : {
+    "dx" : -0.5,
+    "dy" : 0,
+    "height" : 28,
+    "maxAnchorDrift" : 0,
+    "panelWidth" : 266,
+    "samples" : 13,
+    "width" : 63
+  }
+}
