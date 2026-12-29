@@ -1,0 +1,1738 @@
+[
+  {
+    "step": "frame0",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame1",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame2",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame3",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame4",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame5",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame6",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame7",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame8",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame9",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame10",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "frame11",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "clock",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "outerOutside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "outerInside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          121,
+          338,
+          72,
+          28
+        ],
+        "label": "Outer 1",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          209,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          295,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "outerSpace",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "insetOutside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          120,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210,
+          338,
+          70,
+          28
+        ],
+        "label": "Inset 0",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          296,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "insetInside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          121,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          211,
+          338,
+          68,
+          28
+        ],
+        "label": "Inset 1",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          295,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "insetSpace",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "rtlOutside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 0",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "rtlInside",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          121.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          211.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          296.5,
+          338,
+          62,
+          28
+        ],
+        "label": "RTL 1",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "rtlSpace",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 2",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "press",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 2",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "leave",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 2",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "cancel",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 2",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 2",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "activate",
+    "scale": 2.0,
+    "status": {
+      "title": "Shapes",
+      "windows": 1,
+      "window": 4294967297
+    },
+    "appearance": "Light",
+    "reduced": false,
+    "native": [
+      {
+        "hidesOnDeactivate": false,
+        "key": true,
+        "level": 0,
+        "minimized": false,
+        "number": 82549,
+        "title": "Shapes"
+      }
+    ],
+    "peers": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          120.5,
+          338,
+          74,
+          28
+        ],
+        "label": "Outer 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          210.5,
+          338,
+          69,
+          28
+        ],
+        "label": "Inset 2",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          295.5,
+          338,
+          64,
+          28
+        ],
+        "label": "RTL 3",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  }
+]
