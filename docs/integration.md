@@ -2021,6 +2021,10 @@ For a standalone search bar, mount the entity with `.child(self.search.clone())`
 
 Use a descriptive prompt such as “Find places”. It names the field for accessibility clients on macOS, Windows and Linux. The scopes act as radio buttons. Clients can activate a scope or a completion while the same editor keeps the query.
 
+Call `.set_scope(index, cx)` when another view changes the filter. It returns `true` for a new, valid index and leaves keyboard focus where it is. Passing the current scope or an out-of-range index preserves the selected suggestion.
+
+To customize a row, add `.render_suggestion(|label, selected| …)` to the builder. Return a fresh, noninteractive element that fits the 24 pt row. Use `selected` to keep the text legible over the keyboard highlight. The provider’s original string supplies the accessible name and the submitted value. A press that outlives its suggestion will not activate the replacement.
+
 Glassloom displays up to eight suggestions. Call `.refresh(cx)` when the underlying data changes. `.set_query(text, cx)` replaces the text and closes suggestions without submitting. Keep expensive lookups outside the render path.
 
 - **Ctrl+Page Down** and **Ctrl+Page Up** cycle forward and backward through the scopes, wrap at either end and refresh suggestions for the current query.
