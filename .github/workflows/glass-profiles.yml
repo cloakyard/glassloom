@@ -199,6 +199,29 @@ on:
       - 'scripts/verify-folio-desktop.py'
       - 'scripts/test_folio_desktop.py'
       - 'reference/interaction/FolioReplay.rs'
+      - 'scripts/verify-atlas.py'
+      - 'scripts/verify-quill.py'
+      - 'ports/quill.steps'
+      - 'ports/atlas.steps'
+      - 'reference/interaction/TablePeers.m'
+      - 'evidence/verification/atlas-desktop/**'
+      - 'scripts/verify-atlas-desktop.py'
+      - 'scripts/test_atlas_desktop.py'
+      - 'reference/interaction/AtlasReplay.rs'
+      - 'crates/glassloom/examples/atlas.rs'
+      - 'crates/glassloom/examples/atlas/**'
+      - 'evidence/verification/text-editor/desktop/**'
+      - 'scripts/verify-quill-desktop.py'
+      - 'scripts/test_quill_desktop.py'
+      - 'reference/interaction/QuillReplay.rs'
+      - 'crates/glassloom/examples/quill.rs'
+      - 'crates/glassloom/examples/quill/**'
+      - 'evidence/verification/disclosure-table/**'
+      - 'scripts/verify-disclosure-table.py'
+      - 'scripts/test_disclosure_table.py'
+      - 'reference/interaction/DisclosureReplay.rs'
+      - 'crates/glassloom/examples/table.rs'
+      - 'crates/glassloom/examples/table/**'
       - 'reference/interaction/InspectorReplay.rs'
       - 'crates/glassloom/examples/scroll_bars.rs'
       - 'crates/glassloom/examples/scroll_bars/**'
@@ -808,7 +831,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
             libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers \
-            xvfb xauth dbus-x11 fonts-dejavu-core fonts-noto-core openbox xdotool imagemagick \
+            xvfb xauth dbus-x11 fonts-dejavu-core fonts-dejavu-extra fonts-noto-core openbox xdotool imagemagick \
             at-spi2-core python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 python3-numpy python3-pil \
             xdg-desktop-portal xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend libglib2.0-bin
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
@@ -1038,6 +1061,10 @@ jobs:
             evidence/verification/almanac
             evidence/verification/dispatch-replay
             evidence/verification/folio
+            crates/glassloom/examples/quill
+            evidence/verification/atlas-desktop
+            evidence/verification/text-editor/desktop
+            evidence/verification/disclosure-table
             evidence/verification/sheet-web/handoff/package
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
@@ -1110,6 +1137,13 @@ jobs:
           diff -u evidence/verification/dispatch-replay/results.json "$RUNNER_TEMP/dispatch-layout.json"
           /usr/bin/python3 scripts/verify-folio-desktop.py > "$RUNNER_TEMP/folio-desktop.json"
           diff -u evidence/verification/folio/desktop/results.json "$RUNNER_TEMP/folio-desktop.json"
+          /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
+          /usr/bin/python3 scripts/verify-atlas-desktop.py > "$RUNNER_TEMP/atlas-desktop.json"
+          diff -u evidence/verification/atlas-desktop/results.json "$RUNNER_TEMP/atlas-desktop.json"
+          /usr/bin/python3 scripts/verify-quill-desktop.py > "$RUNNER_TEMP/quill-desktop.json"
+          diff -u evidence/verification/text-editor/desktop/results.json "$RUNNER_TEMP/quill-desktop.json"
+          /usr/bin/python3 scripts/verify-disclosure-table.py > "$RUNNER_TEMP/disclosure-table.json"
+          diff -u evidence/verification/disclosure-table/results.json "$RUNNER_TEMP/disclosure-table.json"
           folder=evidence/verification/control-group/mac
           /usr/bin/python3 scripts/verify-control-group-guests.py --mac "$folder" > "$RUNNER_TEMP/control-group-mac.json"
           diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-mac.json"
