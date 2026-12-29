@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "backend": "macos",
+  "phase": "diff",
+  "status": "changed",
+  "baselineBuild": "a94f71607ded3815af85a91c21f3d2b6ceb913df2bb57103d66c25c606c44a70",
+  "build": "b048ff834328dd45ad5fa3f4380edb2c04340b7ceae424f111446a5aff7f6829",
+  "cases": 447,
+  "checkpoints": 3432,
+  "changedCheckpoints": 10,
+  "maxEdgeDeltaPt": 0.5,
+  "entries": {
+    "nodes": 64960,
+    "hitboxes": 17893
+  },
+  "changes": {
+    "nodes.boundsPt": 10
+  },
+  "examples": [
+    {
+      "scene": "native/range",
+      "scenario": "touch-shared-catch-inner-right",
+      "stage": "returning",
+      "group": "nodes",
+      "index": 7,
+      "field": "boundsPt",
+      "before": [
+        166.5,
+        76.0,
+        251.5,
+        124.0
+      ],
+      "after": [
+        167.0,
+        76.0,
+        252.0,
+        124.0
+      ]
+    },
+    {
+      "scene": "native/range",
+      "scenario": "touch-shared-catch-inner-right",
+      "stage": "catch",
+      "group": "nodes",
+      "index": 7,
+      "field": "boundsPt",
+      "before": [
+        166.5,
+        76.0,
+        251.5,
+        124.0
+      ],
+      "after": [
+        167.0,
+        76.0,
+        252.0,
+        124.0
+      ]
+    },
+    {
+      "scene": "native/range",
+      "scenario": "touch-shared-catch-inner-right",
+      "stage": "resume",
+      "group": "nodes",
+      "index": 7,
+      "field": "boundsPt",
+      "before": [
+        181.5,
+        76.0,
+        266.5,
+        124.0
+      ],
+      "after": [
+        182.0,
+        76.0,
+        267.0,
+        124.0
+      ]
+    },
+    {
+      "scene": "native/range",
+      "scenario": "touch-shared-catch-inner-right",
+      "stage": "reverse",
+      "group": "nodes",
+      "index": 7,
+      "field": "boundsPt",
+      "before": [
+        166.5,
+        76.0,
+        251.5,
+        124.0
+      ],
+      "after": [
+        167.0,
+        76.0,
+        252.0,
+        124.0
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "off-center",
+      "stage": "regrip",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        354.0,
+        441.5,
+        386.0,
+        445.5
+      ],
+      "after": [
+        354.0,
+        442.0,
+        386.0,
+        446.0
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "off-center",
+      "stage": "release",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        239.0,
+        351.5,
+        271.0,
+        355.5
+      ],
+      "after": [
+        239.0,
+        352.0,
+        271.0,
+        356.0
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "river-circle",
+      "stage": "delta",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        470.0,
+        491.0,
+        502.0,
+        495.0
+      ],
+      "after": [
+        470.0,
+        491.5,
+        502.0,
+        495.5
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "river-tile",
+      "stage": "delta",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        470.0,
+        491.0,
+        502.0,
+        495.0
+      ],
+      "after": [
+        470.0,
+        491.5,
+        502.0,
+        495.5
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "river-tile",
+      "stage": "return",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        149.0,
+        397.0,
+        181.0,
+        401.0
+      ],
+      "after": [
+        149.0,
+        397.5,
+        181.0,
+        401.5
+      ]
+    },
+    {
+      "scene": "native/studio",
+      "scenario": "river-tile",
+      "stage": "home",
+      "group": "nodes",
+      "index": 96,
+      "field": "boundsPt",
+      "before": [
+        232.0,
+        297.0,
+        264.0,
+        301.0
+      ],
+      "after": [
+        232.0,
+        297.5,
+        264.0,
+        301.5
+      ]
+    }
+  ],
+  "omitted": 0
+}

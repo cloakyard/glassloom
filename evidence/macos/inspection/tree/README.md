@@ -31,6 +31,14 @@ python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/s
 
 To capture all ten stages on a Mac, run `python3 scripts/inspect-macos.py run native/scroll --scenario wheel-return --tree --capture frames`. The [offline tests](../../../../scripts/test_inspect_macos.py) compare the four saved images with the replay’s hashes. This verifies how the rectangular blocker in the [scroll fixture](../../../../reference/inspection/scroll.rs) affects the button. It leaves rounded corner routing and physical trackpad input open.
 
+## Compare the same gesture
+
+Two hidden Metal runs on December 29, 2026 passed all 32,668 checks each. The runs used the first startup change and the revised reserve check on the same M2 Max, in Light appearance at 2×. Each replay used `python3 scripts/inspect-macos.py suite --jobs 3 --capture failure --tree`.
+
+The [full comparison](comparison.json) covered 447 scenarios in 16 scenes, 3,432 checkpoints, 64,960 element records and 17,893 hitboxes per run. Ten checkpoints had a single node whose bounds differed by 0.5 pt, one backing pixel. Four were in Range and six in Studio. No focus, clip, parent, hitbox or native probe changed. A frame can move as its spring advances between scheduled samples. The two runs alone cannot attribute these shifts to the scheduler.
+
+The [earlier](range-before.json) and [later](range-after.json) one-case extracts retain the original build, settings and every checkpoint from the same range gesture. Each extract contains just this case with its own check totals. The [offline command](../../../../docs/agent-inspection.md#compare-native-component-trees-offline) should report four changed checkpoints and exit 1. Each change moves both horizontal edges of node 7 by 0.5 pt. No image file is required.
+
 ## Reproduce the catalog
 
 On a Mac, [prepare the native inspector](../../../../docs/agent-inspection.md#run-a-native-suite), then run the following commands.

@@ -98,6 +98,84 @@ class NativeQuery(unittest.TestCase):
                 positionPt=[20, 20], mouseHitboxes=[3, 2], scrollHitboxes=[3, 2, 1]))
         return case
 
+    def compare(self, before, after, exit_code, *args):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            path.write_text(json.dumps(before))
+            process = subprocess.run([sys.executable, mac.__file__, "diff", *args,
+                                      "--against", path, "--report", "-"],
+                                     input=json.dumps(after), text=True, capture_output=True)
+        self.assertEqual(process.returncode, exit_code, process.stderr or process.stdout[:600])
+        result = json.loads(process.stdout)
+        self.assertEqual(result["phase"], "diff")
+        return result
+
+    def test_diff_recorded_range_at_second_grip(self):
+        folder = mac.ROOT / "evidence/macos/inspection/tree"
+        left, right = (json.loads((folder / f"range-{side}.json").read_text())
+                       for side in ("before", "after"))
+        result = self.compare(left, right, 1)
+        self.assertEqual(result["changedCheckpoints"], 4)
+        self.assertEqual(result["changes"], {"nodes.boundsPt": 4})
+        self.assertEqual(result["maxEdgeDeltaPt"], .5)
+        self.assertEqual([e["stage"] for e in result["examples"]], ["returning", "catch", "resume", "reverse"])
+        self.assertTrue(all(e["index"] == 7 for e in result["examples"]))
+
+    def test_diff_tracks_bounds_focus_clip_and_hitbox_ownership(self):
+        before, after = self.tree_case(), self.tree_case()
+        after["build"] = "2" * 64
+        after["observations"]["checkpoints"][1]["atMs"] = 800
+        result = self.compare(before, after, 0)
+        self.assertEqual((result["status"], result["changedCheckpoints"]), ("matched", 0))
+        self.assertEqual(result["entries"], dict(nodes=6, hitboxes=12))
+        tree = after["observations"]["checkpoints"][1]["componentTree"]
+        tree["nodes"][1].update(focused=False, boundsPt=[10.5, 5, 60.5, 35])
+        tree["hitboxes"][1].update(node=1, clipPt=[0, 0, 55, 199])
+        result = self.compare(before, after, 1)
+        self.assertEqual((result["status"], result["changedCheckpoints"]), ("changed", 1))
+        self.assertEqual(result["maxEdgeDeltaPt"], 1)
+        self.assertEqual(result["changes"], {"nodes.boundsPt": 1, "nodes.focused": 1,
+                                             "hitboxes.node": 1, "hitboxes.clipPt": 1})
+        self.assertEqual(result["examples"][0], dict(scene="native/context", scenario="mouse-transfer",
+                         stage="press", index=1, group="nodes", field="boundsPt",
+                         before=[10, 5, 60, 35], after=[10.5, 5, 60.5, 35]))
+
+    def test_diff_pairs_suite_by_scenario_and_limits_examples(self):
+        cases = [dict(self.tree_case(), scenario=f"trial-{i}") for i in range(30)]
+        before = dict(self.tree_case(), phase="suite", results=cases)
+        after = json.loads(json.dumps(before))
+        after["results"].reverse()
+        self.assertEqual(self.compare(before, after, 0)["cases"], 30)
+        for case in after["results"]:
+            case["observations"]["checkpoints"][2]["componentTree"]["nodes"].pop()
+            # A missing owner is invalid, even in a frame outside the sample cap.
+        self.assertEqual(self.compare(before, after, 2)["reason"], "invalid-report")
+        for case in after["results"]:
+            case["observations"]["checkpoints"][2]["componentTree"]["hitboxes"][2]["node"] = 0
+        result = self.compare(before, after, 1)
+        self.assertEqual(result["changes"], {"nodes.count": 30, "hitboxes.node": 30})
+        self.assertEqual((len(result["examples"]), result["omitted"]), (24, 36))
+        after["results"].pop()
+        self.assertEqual(self.compare(before, after, 2)["reason"], "different-cases")
+        selected = self.compare(before, after, 1, "native/context", "--scenario", "trial-5")
+        self.assertEqual(selected["cases"], 1)
+
+    def test_diff_rejects_missing_or_incomparable_evidence(self):
+        before = self.tree_case()
+        for reason, change in [
+                ("report-unavailable", lambda r: r.update(status="stale")),
+                ("failed-replay", lambda r: r.update(status="failed", failures=["wrong-value"])),
+                ("different-settings", lambda r: r["settings"].update(scale=1)),
+                ("different-input", lambda r: r["observations"]["checkpoints"][1].update(input={})),
+                ("different-stages", lambda r: r["observations"]["checkpoints"][1].update(stage="hold")),
+                ("invalid-report", lambda r: r["observations"]["checkpoints"][1]["componentTree"]
+                 ["probe"].update(mouseHitboxes=[]))]:
+            after = self.tree_case()
+            change(after)
+            with self.subTest(reason=reason):
+                self.assertEqual(self.compare(before, after, 2)["reason"], reason)
+        self.assertEqual(self.compare(before, self.receipt(), 2)["reason"], "tree-required")
+
     def test_hitboxes_respect_order_clip_and_separate_scroll_routing(self):
         case = self.tree_case()
         answer = self.query(case, "--stage", "press", "--at", "24,24")

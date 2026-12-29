@@ -879,62 +879,144 @@ def profile_frames(frames):
                 isolatedCenterTravelPt=math.fsum(shifts) if shifts else None)
 
 
+class ReceiptError(ValueError):
+    def __init__(self, reason, **details):
+        self.reason, self.details = reason, details
+
+
+def matching_cases(report, args):
+    if (not isinstance(report, dict) or type(report.get("schema")) is not int
+            or report["schema"] != 1 or report.get("backend") != "macos"
+            or report.get("phase") not in ("suite", "replay")):
+        raise ValueError("invalid report")
+    if report.get("status") not in ("passed", "failed"):
+        raise ReceiptError("report-unavailable", reportStatus=report.get("status"))
+    cases = report["results"] if report["phase"] == "suite" else [report]
+    if (not isinstance(cases, list) or not cases
+            or not re.fullmatch("session-[a-zA-Z0-9_-]+", report["session"])
+            or type(report["generation"]) is not int or report["generation"] < 1
+            or not re.fullmatch("[0-9a-f]{64}", report["build"])):
+        raise ValueError("invalid report")
+    matches = {}
+    for case in cases:
+        scene, scenario = case["scene"], case["scenario"]
+        if not re.fullmatch(r"native/[a-z0-9-]+", scene) or not re.fullmatch(r"[a-z0-9-]+", scenario):
+            raise ValueError("invalid case")
+        if (args.scene is None or scene == args.scene) and (args.scenario is None or scenario == args.scenario):
+            if (scene, scenario) in matches:
+                raise ValueError("duplicate case")
+            matches[scene, scenario] = case
+    if not matches:
+        raise ReceiptError("case-not-found")
+    return matches
+
+
+def checked_case(report, case):
+    if "observations" not in case or case["status"] not in ("passed", "failed"):
+        raise ReceiptError("case-unavailable", caseStatus=case.get("status"))
+    settings = case["settings"]
+    capture = settings["capture"]
+    if (capture not in ("always", "frames", "failure", "never")
+            or settings.get("backend", "macos") != "macos"
+            or not isinstance(case["artifacts"], list)
+            or not all(isinstance(case[k], str) and case[k] for k in ("source", "implementation"))
+            or (report["status"] == "passed" and case["status"] != "passed")
+            or (case["status"] == "passed") != (not case["failures"])
+            or not number(settings["scale"]) or settings["scale"] <= 0):
+        raise ValueError("invalid case")
+    images = [a["stage"] for a in case["artifacts"]]
+    validate_report(dict(case, images=images), capture)
+    return case["observations"]["checkpoints"]
+
+
+def tree_changes(before, after):
+    # Indices describe the recorded paint order. Never match by type alone,
+    # since siblings of the same type can have different focus and owners.
+    for group in ("nodes", "hitboxes", "probe"):
+        left, right = before[group], after[group]
+        if group == "probe":
+            left, right = [left], [right]
+        if len(left) != len(right):
+            yield group, None, "count", len(left), len(right)
+        for index, (old, new) in enumerate(zip(left, right)):
+            if old != new:
+                for field in sorted(set(old) | set(new)):
+                    if field not in old or field not in new or old[field] != new[field]:
+                        yield group, index, field, old.get(field), new.get(field)
+
+
+def compare_trees(args):
+    """Compare two successful replays without opening any referenced files."""
+    before, after = (read_receipt(p) for p in (args.against, args.report))
+    previous, current = (matching_cases(r, args) for r in (before, after))
+    if before["status"] != "passed" or after["status"] != "passed":
+        raise ReceiptError("failed-replay")
+    if previous.keys() != current.keys():
+        raise ReceiptError("different-cases", added=sorted(current.keys() - previous.keys()),
+                           removed=sorted(previous.keys() - current.keys()))
+    frames = changed = 0
+    counts, fields, examples = Counter(), Counter(), []
+    maximum = 0
+    for key, case in current.items():
+        old = previous[key]
+        a, b = checked_case(before, old), checked_case(after, case)
+        where = dict(scene=key[0], scenario=key[1])
+        if not all(c["settings"].get("componentTree") for c in (old, case)):
+            raise ReceiptError("tree-required", **where)
+        if {**old["settings"], "capture": None, "watch": None} != {**case["settings"], "capture": None, "watch": None}:
+            raise ReceiptError("different-settings", **where)
+        if [f["stage"] for f in a] != [f["stage"] for f in b]:
+            raise ReceiptError("different-stages", **where)
+        for first, second in zip(a, b):
+            where["stage"] = first["stage"]
+            if (first.get("window") != second.get("window")
+                    or frame_viewport(key[0], old["settings"], first, key[1])
+                    != frame_viewport(key[0], case["settings"], second, key[1])):
+                raise ReceiptError("different-viewport", **where)
+            if first.get("input") != second.get("input"):
+                raise ReceiptError("different-input", **where)
+            left, right = first["componentTree"], second["componentTree"]
+            frames += 1
+            for group in ("nodes", "hitboxes"):
+                counts[group] += len(right[group])
+            if left == right:
+                continue
+            changed += 1
+            for group, index, field, x, y in tree_changes(left, right):
+                fields[group + "." + field] += 1
+                if field in ("boundsPt", "clipPt"):
+                    maximum = max(maximum, max(abs(u - v) for u, v in zip(x, y)))
+                if len(examples) < 24:
+                    examples.append(dict(**where, group=group, index=index, field=field, before=x, after=y))
+    emit(backend="macos", phase="diff", status="changed" if changed else "matched",
+         baselineBuild=before["build"], build=after["build"], cases=len(current), checkpoints=frames,
+         changedCheckpoints=changed, maxEdgeDeltaPt=maximum, entries=counts, changes=fields,
+         examples=examples, omitted=sum(fields.values()) - len(examples))
+    return int(bool(changed))
+
+
 def query_receipt(args):
     """Offline only. Never open a binary, source or image path from a receipt."""
     def reject(reason, **details):
-        emit(backend="macos", phase="query", status="failed", reason=reason, **details)
+        emit(backend="macos", phase=args.command, status="failed", reason=reason, **details)
         return 2
 
     try:
+        if args.command == "diff":
+            return compare_trees(args)
         report = read_receipt(args.report)
-        if (not isinstance(report, dict) or type(report.get("schema")) is not int
-                or report["schema"] != 1 or report.get("backend") != "macos"
-                or report.get("phase") not in ("suite", "replay")):
-            return reject("invalid-report")
-        if report.get("status") not in ("passed", "failed"):
-            return reject("report-unavailable", reportStatus=report.get("status"))
-        cases = report["results"] if report["phase"] == "suite" else [report]
-        if (not isinstance(cases, list) or not cases
-                or not re.fullmatch("session-[a-zA-Z0-9_-]+", report["session"])
-                or type(report["generation"]) is not int or report["generation"] < 1
-                or not re.fullmatch("[0-9a-f]{64}", report["build"])):
-            return reject("invalid-report")
-        matches = {}
-        for case in cases:
-            scene, scenario = case["scene"], case["scenario"]
-            if not re.fullmatch(r"native/[a-z0-9-]+", scene) or not re.fullmatch(r"[a-z0-9-]+", scenario):
-                return reject("invalid-report")
-            if (args.scene is None or scene == args.scene) and (args.scenario is None or scenario == args.scenario):
-                if (scene, scenario) in matches:
-                    return reject("invalid-report")
-                matches[scene, scenario] = case
-        if not matches:
-            return reject("case-not-found")
+        matches = matching_cases(report, args)
         if len(matches) > 1:
             return reject("case-required", cases=[dict(scene=s, scenario=n) for s, n in matches])
         (scene, scenario), case = next(iter(matches.items()))
-        if "observations" not in case or case["status"] not in ("passed", "failed"):
-            return reject("case-unavailable", caseStatus=case.get("status"))
+        frames = checked_case(report, case)
         settings = case["settings"]
-        capture = settings["capture"]
-        if (capture not in ("always", "frames", "failure", "never")
-                or settings.get("backend", "macos") != "macos"
-                or not isinstance(case["artifacts"], list)
-                or not all(isinstance(case[k], str) and case[k] for k in ("source", "implementation"))
-                or (report["status"] == "passed" and case["status"] != "passed")
-                or (case["status"] == "passed") != (not case["failures"])):
-            return reject("invalid-report")
-        images = [a["stage"] for a in case["artifacts"]]
-        validate_report(dict(case, images=images), capture)
-        artifacts = dict(zip(images, case["artifacts"]))
-        frames = case["observations"]["checkpoints"]
+        artifacts = {a["stage"]: a for a in case["artifacts"]}
         stages = {f["stage"]: f for f in frames}
         stage = args.stage if args.stage is not None else "final"
         if stage not in stages:
             return reject("stage-not-found", stages=list(stages))
         scale = settings["scale"]
-        if not number(scale) or scale <= 0:
-            return reject("invalid-report")
         position = None
         if args.at is not None:
             try:
@@ -962,6 +1044,8 @@ def query_receipt(args):
              caseStatus=case["status"], failures=case["failures"], stages=list(stages),
              scale=scale, settings=settings, **result)
         return 0
+    except ReceiptError as exc:
+        return reject(exc.reason, **exc.details)
     except OSError:
         return reject("report-unreadable")
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError, RecursionError):
@@ -970,11 +1054,12 @@ def query_receipt(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=("list", "run", "watch", "suite", "query"))
+    parser.add_argument("command", choices=("list", "run", "watch", "suite", "query", "diff"))
     parser.add_argument("scene", nargs="?", choices=CATALOG)
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
     parser.add_argument("--report", type=Path, help="query a saved native JSON/JSONL report, or - for stdin")
+    parser.add_argument("--against", type=Path, help="baseline JSON or JSONL report for a component tree diff")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--stage", help="recorded checkpoint to query (default: final)")
     selection.add_argument("--timeline", action="store_true",
@@ -992,6 +1077,14 @@ def main():
     args = parser.parse_args()
     if args.tree and args.command not in ("run", "watch", "suite"):
         parser.error("--tree requires run, watch or suite")
+    if args.command == "diff":
+        if (not args.report or not args.against or args.report == args.against == Path("-")
+                or args.starter_src or args.jobs or args.capture or args.stage is not None
+                or args.timeline or args.profile or args.at is not None):
+            parser.error("diff requires --report and --against, at most one stdin, and no build or query options")
+        return query_receipt(args)
+    if args.against:
+        parser.error("--against requires diff")
     if args.command == "query":
         if not args.report or args.starter_src is not None or args.jobs is not None or args.capture:
             parser.error("query requires --report and takes no build or capture options")

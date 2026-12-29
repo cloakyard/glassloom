@@ -523,6 +523,30 @@ python3 scripts/inspect-macos.py suite native/context --capture never > target/c
 node site/scripts/inspect.mjs query native/context --backend macos --report target/contexts.json --scenario mouse-key-before-paint --stage late-up --at 61,84
 ```
 
+### Compare native component trees offline
+
+To find which control moved after an edit, save a report with `--tree` before and after the edit. Use the same input sequence, display and appearance. Start with the [saved range control](../evidence/macos/inspection/tree/README.md#compare-the-same-gesture) to try this without a Mac, a rebuild or any screenshots.
+
+```sh
+trees=evidence/macos/inspection/tree
+python3 scripts/inspect-macos.py diff --against "$trees/range-before.json" --report "$trees/range-after.json"
+python3 scripts/inspect-macos.py query --report "$trees/range-after.json" --stage catch
+```
+
+The example intentionally exits 1. At `catch`, node 7 shifted 0.5 pt horizontally. Inspect the same index in both recorded trees, then follow `parent` to find its container. Indices describe paint order within one frame. Inserting an element can shift several later indices.
+
+| Exit | Meaning | Next step |
+| --- | --- | --- |
+| 0 | Recorded component trees match exactly | Use `query --profile` to check lens motion and timings separately. |
+| 1 | Tree differences were found | Read `changes`, `changedCheckpoints` and `maxEdgeDeltaPt`. Use the first 24 examples to select a scene, scenario and stage. |
+| 2 | The reports cannot be compared | Check `reason`. Capture both runs with matching settings, successful checks and complete trees. |
+
+Compare a whole suite or limit it to one interaction. The command pairs cases by scene and scenario, checks stage and input order and compares hierarchy, focus, bounds, clips, native hitboxes and the recorded pointer probe. It ignores timestamps and screenshot capture policy. A matching tree alone cannot establish visual parity or gesture timing. Use `-` for either file to stream a report from an agent. For a watch log the last generation must be complete.
+
+```sh
+node site/scripts/inspect.mjs diff native/range --backend macos --scenario touch-shared-catch-inner-right --against "$trees/range-before.json" --report "$trees/range-after.json"
+```
+
 ### Distinguish a blocked click from scrolling
 
 Try these two points in the saved [Soundings replay](../evidence/macos/inspection/tree/README.md#check-what-a-glass-panel-blocks).
