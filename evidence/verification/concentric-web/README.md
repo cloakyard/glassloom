@@ -18,18 +18,27 @@ The 224 concentric masks form one column of the 672 comparisons. The other two c
 
 ## Motion and lifetime
 
-The [window checks](../../../site/scripts/test-concentric-window.mjs) changed the parent’s size, direction and radii independently, translated the child and inserted a nested container across a shadow slot. Each run reversed a CSS transition while the radius was growing, interrupted its next expansion and checked the final radius and retained focus. The samples record elapsed callback milliseconds, computed frame radius and computed child radius in CSS pixels. With an 8 px inset the largest absolute error across 588 samples was 0.001 CSS px. These measurements describe browser geometry during transitions. They do not measure physical display intervals or SwiftUI’s spring timing.
+The [window checks](../../../site/scripts/test-concentric-window.mjs) changed the parent’s size, direction and radii independently, translated the child and inserted a nested container across a shadow slot. Each run reversed a CSS transition while the radius was growing, interrupted its next expansion and checked the final radius and retained focus. The samples record elapsed callback milliseconds, computed frame radius and computed child radius in CSS pixels. With an 8 px inset the largest absolute error across 580 samples was 0.001 CSS px. These measurements describe browser geometry during transitions. They do not measure physical display intervals or SwiftUI’s spring timing.
+
+When a wrapper translated 12 px in Chromium WebGPU, the previous package left the control’s left corners at 29.5233 CSS px. The expected radius was 18 px. All 14 profiles now reached 18 px and retained focus. The largest tracking error during the translation was 0.0286 CSS px, with 382 intermediate samples across the profiles. After five frames detached, the same control moved into another frame’s shadow root. Its radii followed the new frame from 46 to 10 px, then returned to 30 px in the first frame. Changing the abandoned frame caused zero paints.
 
 Each run also checked immediate reduced-motion geometry, replacement with a 120 px minimum clamped to 72 px, and restoration of the original inline corner after removing the layer. A repeating opacity animation triggered zero additional surface paints in six settled animation frames. Changing the retired frame triggered zero paints in four more. The opaque CSS shoulder is circular. Browser window chrome beyond the document, speech and physical touch remain unverified.
 
+## Observer reuse
+
+The [registration replay](../../../site/scripts/test-concentric-observers.mjs) used the solid fallback in Chromium, Firefox and WebKit. It toggled a class 32 times on the same container, waiting two animation callbacks per change. Both builds registered three resize and three mutation observations on the control, wrapper and frame at mount. In each engine, [the original module and current module](observers.json) both updated the control’s radius 32 times between 34 and 30 CSS px. The original repeated 32 resize and 96 mutation registrations. The current module reused the existing observations, with zero additional registrations. These are counts of calls to `observe()`. Rendering speed and memory usage were outside this test.
+
 ## Repeat
 
-The extracted 501,871-byte development ZIP contained `glassloom-72e228b518c2b1e8`. All 86 checksums passed. All 75 module files matched a separate source build. ZIP SHA-256 was `b511f3bddb8f492b87325ee16a594ad41e5fe3993037e1e6c7d2132b63d111f0`.
+The extracted 502,272-byte development ZIP contained `glassloom-e46deeb8134aaced`. All 86 checksums passed. All 75 module files matched a separate source build. ZIP SHA-256 was `2b163ab47e6753fdb4ffc2c6ce6ef8f73731066ced18ebce91c66c752950e909`.
+
+The previous package for the registration replay contained `glassloom-72e228b518c2b1e8`. To repeat that comparison, use its module path and append `--baseline` to the observer command.
 
 The offline check compares both reports to the explicit-frame baseline and rejects stale direction, motion, clamping, teardown and idle readings. To repeat live, extract the preview, set `PACKAGE_DIR` to its `glassloom-web` folder and run from the repository root with the project Playwright browsers installed. The last command requires Apple Silicon.
 
 ```sh
 node site/scripts/test-concentric-window.mjs --check
+node site/scripts/test-concentric-observers.mjs "$PACKAGE_DIR"/glassloom-*
 out=$(mktemp -d)
 node site/scripts/test-glass-shape-masks.mjs "$PACKAGE_DIR"/glassloom-* "$out/browser"
 node site/scripts/test-glass-shape-masks.mjs "$PACKAGE_DIR"/glassloom-* "$out/metal" --apple-gpu

@@ -79,7 +79,63 @@ export async function checkConcentricWindow(page) {
     const idle = test.frames;
     for (let i=0; i<6; i++) await next();
     if (test.frames !== idle) throw new Error("Idle geometry loop");
-    return {readings, samples, reversedAt, idleFrames:test.frames-idle};
+    const idleFrames = test.frames-idle;
+    // A CSS class update on the same path should reuse all observers.
+    const beforeClass = test.frames;
+    host.classList.add("retained-frame");
+    for (let i=0; i<6; i++) await next();
+    const classFrames = test.frames-beforeClass;
+    if (classFrames !== 1) throw new Error("Unexpected unchanged-path paints "+classFrames);
+
+    // An intermediate wrapper can translate without either endpoint
+    // receiving a ResizeObserver notification or transition event.
+    let tracked = 0, error = 0;
+    test.sample = () => {
+      const inset = button.getBoundingClientRect().left - host.getBoundingClientRect().left;
+      error = Math.max(error, Math.abs(radii()[0] - (38-inset)));
+      if (inset > 8.1 && inset < 19.9) tracked++;
+    };
+    holder.style.transition = "transform .42s linear";
+    holder.style.transform = "translateX(12px)";
+    await wait(() => Math.abs(radii()[0]-18) < .05, "Stale wrapper translation");
+    test.sample = null;
+    if (!tracked || error > .08 || document.activeElement !== button)
+      throw new Error("Missed wrapper motion "+JSON.stringify({tracked,error}));
+    holder.style.transition = holder.style.transform = "";
+    await wait(() => radii()[0] === 30, "Wrapper did not return");
+
+    // Detach for several frames, then move into a different window's shadow
+    // tree. Moving straight back keeps the same button dimensions.
+    const panel = document.createElement("div");
+    panel.setAttribute("data-gl-container","");
+    Object.assign(panel.style,{position:"absolute",inset:"0",borderRadius:"54px"});
+    const root = panel.attachShadow({mode:"open"});
+    root.innerHTML = "<style>button{appearance:none;position:absolute;border:none;padding:0;background:transparent}</style>";
+    host.append(panel);
+    button.remove();
+    for (let i=0; i<5; i++) await next();
+    root.append(button);
+    const owners = [];
+    async function owner(value) {
+      await wait(() => radii().every(r => Math.abs(r-value)<.05), "Wrong host");
+      owners.push(radii()[0]);
+    }
+    await owner(46);
+    panel.style.borderRadius = "18px";
+    await owner(10);
+    holder.append(button);
+    await owner(30);
+    button.focus();
+    for (let i=0; i<5; i++) await next();
+    const beforeOld = test.frames;
+    panel.style.borderRadius = "12px";
+    for (let i=0; i<5; i++) await next();
+    const oldFrames = test.frames-beforeOld;
+    if (oldFrames || radii()[0] !== 30) throw new Error("Previous owner still active");
+    panel.remove();
+    host.classList.remove("retained-frame");
+    const lifetime = {classFrames,tracked,error:+error.toFixed(4),owners,oldFrames};
+    return {readings, samples, reversedAt, idleFrames, lifetime};
   });
   await page.emulateMedia({reducedMotion:"reduce"});
   const reduced = await page.evaluate(async () => {
@@ -126,13 +182,18 @@ if (process.argv.includes("--check")) {
     resized:[26,10,10,26], parentOnly:[26,26,26,26], outerAgain:[30,30,30,30],
     slot:[12,12,12,12], shadowWindow:[30,30,30,30], reversed:[6,6,6,6], cancelled:[30,30,30,30],
   };
-  function verify({samples,readings,reversedAt,idleFrames,reduced}) {
+  function verify({samples,readings,reversedAt,idleFrames,reduced,lifetime}) {
     assert.deepEqual(Object.keys(readings).sort(),Object.keys(expected).sort());
     for (const [key,values] of Object.entries(expected)) {
       assert.equal(readings[key].length,4);
       for (let i=0;i<4;i++) assert(Math.abs(readings[key][i]-values[i]) < .05,key);
     }
     assert.equal(idleFrames,0);
+    assert.equal(lifetime.classFrames,1);
+    assert(Number.isInteger(lifetime.tracked) && lifetime.tracked > 0);
+    assert(Number.isFinite(lifetime.error) && lifetime.error >= 0 && lifetime.error <= .08);
+    assert.deepEqual(lifetime.owners,[46,10,30]);
+    assert.equal(lifetime.oldFrames,0);
     assert.deepEqual(reduced,{radius:36,parent:26,clamped:72,retiredFrames:0});
     assert(reversedAt > 30.5 && reversedAt < 53.5);
     let last = 0, drift = 0;
@@ -169,10 +230,25 @@ if (process.argv.includes("--check")) {
       row => row.samples[0][2] += 1, row => row.readings.rtl = row.readings.offset,
       row => row.idleFrames++, row => row.reduced.clamped = 120,
       row => row.reduced.retiredFrames++, row => row.samples.length = 0,
+      row => row.lifetime.owners[0] = 0, row => row.lifetime.tracked = 0,
+      row => row.lifetime.classFrames++, row => row.lifetime.oldFrames++,
     ]) {
       const row = structuredClone(state);
       change(row);
       assert.throws(() => verify(row),assert.AssertionError);
+    }
+  }
+  const {before,after} = await data("concentric-web/observers.json");
+  assert.notEqual(before.module,after.module);
+  assert.equal(after.module,module);
+  const engines = ["chromium","firefox","webkit"];
+  for (const run of [before,after]) {
+    assert.deepEqual(run.runs.map(row => row.engine),engines);
+    for (const [i,row] of run.runs.entries()) {
+      assert.equal(row.version,before.runs[i].version);
+      assert.deepEqual(row.initial,{resize:3,mutation:3});
+      assert.deepEqual(row.counts,run === before ? {resize:32,mutation:96} : {resize:0,mutation:0});
+      assert.deepEqual(row.readings,Array.from({length:32},(_,i) => i%2 ? 30 : 34));
     }
   }
   console.log(module,count,"matching profiles,",samples,"motion samples, largest radius error",largest.toFixed(3),"CSS px");
