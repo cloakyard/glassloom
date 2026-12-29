@@ -7,19 +7,33 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "ports/windows/renderer/glass.hlsl"
 
 
+def expand_kernels(wgsl):
+    # Expand the two fixed kernels before Naga adds 64-bit loop guards.
+    # Keep signed offsets and sample order, including the zero offset.
+    start = wgsl.index("        for (var y = -1; y <= 1; y++) {")
+    body = wgsl.index("                let weight =", start)
+    closing = "            }\n        }\n"
+    end = wgsl.index(closing, body)
+    taps = "".join(f"    {{ let x = {x}; let y = {y};\n" + wgsl[body:end] + "    }\n"
+                   for y in (-1, 0, 1) for x in (-1, 0, 1))
+    wgsl = wgsl[:start] + taps + wgsl[end+len(closing):]
+
+    # Pull sheet dispersion samples red and blue on opposite sides of
+    # the ray. Translating the guarded loop via SPIR-V corrupted this edge.
+    loop = "                for (var i = -1; i <= 1; i++) {\n"
+    start = wgsl.index(loop)
+    closing = "                }\n"
+    end = wgsl.index(closing, start)
+    body = wgsl[start+len(loop):end]
+    taps = "".join(f"                {{ let i = {i};\n" + body + closing for i in (-1, 0, 1))
+    return wgsl[:start] + taps + wgsl[end+len(closing):]
+
+
 def generate():
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory)/"glass.hlsl"
-        # Expand the fixed 3×3 kernel before Naga adds nested 64-bit loop guards.
-        wgsl = (ROOT/"shaders/glass.wgsl").read_text()
-        start = wgsl.index("        for (var y = -1; y <= 1; y++) {")
-        body = wgsl.index("                let weight =", start)
-        closing = "            }\n        }\n"
-        end = wgsl.index(closing, body)
-        taps = "".join(f"    {{ let x = {x}; let y = {y};\n" + wgsl[body:end] + "    }\n"
-                       for y in (-1, 0, 1) for x in (-1, 0, 1))
         expanded = path.with_suffix(".wgsl")
-        expanded.write_text(wgsl[:start] + taps + wgsl[end+len(closing):])
+        expanded.write_text(expand_kernels((ROOT/"shaders/glass.wgsl").read_text()))
         subprocess.run(["naga", "--shader-model", "50", expanded, path], check=True)
         source = path.read_text()
     # D3D11 has fixed slots. Naga emits descriptor heaps and register spaces
