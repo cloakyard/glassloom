@@ -173,6 +173,56 @@ fn ranges_follow_the_anchor_across_sort_and_toggles_remove_individual_rows() {
 }
 
 #[test]
+fn navigation_rechecks_both_positions_across_shared_orders_and_reordering() {
+    let mut data = GlassTableData::new(
+        [column("n")],
+        [91, 4, 28, 15].map(|id| GlassTableRow::new(id).number("n", id as i64)),
+    );
+    let mut a = GlassTableState::default();
+    let mut b = GlassTableState::default();
+    a.select(Some(28));
+    b.sort_by("n", false);
+    b.select(Some(4));
+    let step = |table: &GlassTableData, state: &mut GlassTableState, key, shift| {
+        state.navigate(table, &table.visible_rows(state), key, shift, 2)
+    };
+    assert_eq!(step(&data, &mut a, "up", true), Some(1));
+    assert_eq!(*a.selection(), [4, 28].into());
+    assert_eq!(step(&data, &mut b, "down", true), Some(1));
+    assert_eq!(*b.selection(), [4, 15].into());
+    // Same index, different IDs in each view. Both the end and start of
+    // this selection must be found in a's original manual order.
+    assert_eq!(step(&data, &mut a, "up", true), Some(0));
+    assert_eq!(*a.selection(), [4, 28, 91].into());
+    let old = data.clone();
+    assert!(data.move_to_start(15));
+    assert_eq!(step(&data, &mut a, "down", true), Some(2));
+    assert_eq!(*a.selection(), [4, 28].into());
+    assert_eq!(step(&old, &mut a, "up", true), Some(0));
+    assert_eq!(*a.selection(), [4, 28, 91].into());
+}
+
+#[test]
+fn a_hidden_anchor_restarts_the_range_even_after_an_absolute_jump() {
+    let row = GlassTableRow::new;
+    let folder = GlassDisclosureTableRow::new(row(1), [row(2), row(3), row(4)]);
+    let data = GlassTableData::new([column("n")], [folder.into(), row(5)]);
+    let mut state = GlassTableState::default();
+    state.set_expanded(1, true);
+    state.select(Some(4));
+    let ids = data.visible_rows(&state);
+    assert_eq!(state.navigate(&data, &ids, "end", true, 2), Some(4));
+    assert_eq!(*state.selection(), [4, 5].into());
+    state.set_expanded(1, false);
+    let ids = data.visible_rows(&state);
+    assert_eq!(state.navigate(&data, &ids, "home", true, 2), Some(0));
+    assert_eq!(*state.selection(), [1].into());
+    assert_eq!(state.current(), Some(1));
+    assert_eq!(state.navigate(&data, &ids, "end", true, 2), Some(1));
+    assert_eq!(*state.selection(), [1, 5].into());
+}
+
+#[test]
 fn resize_is_measured_from_the_press_and_preserves_hidden_preferences() {
     let data = GlassTableData::new(
         [

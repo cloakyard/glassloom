@@ -323,12 +323,36 @@ struct Siblings {
 
 type Groups = BTreeMap<Option<usize>, Siblings>;
 
+// Keep one index per endpoint, independent of table length.
+// IDs are unique within a source. Always check the current slice before
+// trusting a hint: another view can use the same source in a different order.
+#[derive(Clone, Default)]
+struct PositionHint(std::cell::Cell<usize>);
+
+impl PositionHint {
+    fn remember(&self, index: usize) {
+        self.0.set(index);
+    }
+
+    fn find(&self, ids: &[usize], id: usize) -> Option<usize> {
+        let index = self.0.get();
+        if ids.get(index) == Some(&id) {
+            return Some(index);
+        }
+        let index = ids.iter().position(|&row| row == id)?;
+        self.remember(index);
+        Some(index)
+    }
+}
+
 #[derive(Clone)]
 struct Source {
     columns: Rc<Vec<GlassTableColumn>>,
     items: Rc<HashMap<usize, Item>>,
     groups: Groups,
     projection: RefCell<Option<Projection>>,
+    cursor_hint: PositionHint,
+    anchor_hint: PositionHint,
 }
 
 impl GlassTableData {
@@ -402,6 +426,8 @@ impl GlassTableData {
             items: Rc::new(items),
             groups,
             projection: RefCell::new(None),
+            cursor_hint: PositionHint::default(),
+            anchor_hint: PositionHint::default(),
         }))
     }
 
@@ -608,12 +634,12 @@ impl GlassTableData {
             }
             Range | AddRange => {
                 let ids = self.visible_rows(state);
-                let Some(end) = ids.iter().position(|&row| row == id) else {
+                let Some(end) = self.0.cursor_hint.find(&ids, id) else {
                     return false;
                 };
                 let start = state
                     .anchor
-                    .and_then(|anchor| ids.iter().position(|&row| row == anchor));
+                    .and_then(|anchor| self.0.anchor_hint.find(&ids, anchor));
                 if start.is_none() {
                     state.anchor = Some(id);
                 }
@@ -1029,11 +1055,20 @@ impl GlassTableState {
         if ids.is_empty() {
             return None;
         }
-        let mut cursor = self.cursor;
+        // Absolute navigation already knows the destination. A shifted
+        // jump still resolves its anchor in select_row.
+        let mut cursor = if matches!(key, "home" | "end") {
+            None
+        } else {
+            self.cursor
+        };
         let mut current = None;
         while let Some(id) = cursor {
-            current = ids.iter().position(|&i| i == id);
-            if current.is_some() {
+            if let Some(index) = data.0.cursor_hint.find(ids, id) {
+                current = Some(index);
+                if shift && self.anchor == Some(id) {
+                    data.0.anchor_hint.remember(index);
+                }
                 break;
             }
             cursor = data.0.items.get(&id).and_then(|item| item.parent);
@@ -1072,6 +1107,8 @@ impl GlassTableState {
         } else {
             GlassTableSelection::Replace
         };
+        // The next key event, or the range below, asks for this same ID.
+        data.0.cursor_hint.remember(next);
         data.select_row(self, ids[next], action);
         Some(next)
     }
