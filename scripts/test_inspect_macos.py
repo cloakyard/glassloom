@@ -134,6 +134,44 @@ class NativeQuery(unittest.TestCase):
             index = node["parent"]
         self.assertTrue(any("GlassSlider" in kind for kind in path), path)
 
+    def test_recorded_panel_blocks_the_button_but_allows_wheel_events(self):
+        folder = mac.ROOT / "evidence/macos/inspection/tree"
+        saved = (folder / "scroll.json").read_text()
+        hashes = {a["stage"]: a["sha256"] for a in json.loads(saved)["artifacts"]}
+        for stage in ("initial", "covered-press", "exposed", "press"):
+            image = (folder / (stage + ".png")).read_bytes()
+            self.assertEqual(hashlib.sha256(image).hexdigest(), hashes[stage])
+        self.assertEqual(hashes["rest"], hashes["covered-press"])
+        self.assertEqual(hashes["rest"], hashes["covered-release"])
+        self.assertNotEqual(hashes["press"], hashes["exposed"])
+        self.assertEqual(hashes["final"], hashes["initial"])
+        covered = self.query(saved, "--stage", "covered-press", "--at", "180,48")
+        tree, point = covered["componentTree"], covered["point"]
+        self.assertEqual(tree["probe"], dict(positionPt=[180, 48], mouseHitboxes=[3],
+                                             scrollHitboxes=[3, 2, 1, 0]))
+        self.assertEqual(tree["hitboxes"][3]["behavior"], "BlockMouseExceptScroll")
+        for key in ("positionPt", "mouseHitboxes", "scrollHitboxes"):
+            self.assertEqual(point[key], tree["probe"][key])
+        self.assertEqual([(s["stage"], s["value"], s["changes"]) for s in point["samples"]], [
+            ("wheel", 102, 0), ("covered-press", 102, 0), ("covered-release", 102, 0),
+            ("exposed", 48, 0), ("final", 0, 1),
+        ])
+        exposed = self.query(saved, "--stage", "press", "--at", "180,102")["point"]
+        self.assertEqual(exposed["mouseHitboxes"], [2, 1, 0])
+        self.assertEqual(exposed["scrollHitboxes"], exposed["mouseHitboxes"])
+        self.assertEqual([(s["stage"], s["changes"]) for s in exposed["samples"]],
+                         [("press", 0), ("release", 1)])
+
+    def test_only_located_wheel_events_are_queryable(self):
+        case = self.receipt()
+        event = dict(kind="wheel", args=-48)
+        case["observations"]["checkpoints"][1]["input"] = event
+        self.assertEqual(self.query(case, "--at", "180,48")["point"]["samples"], [])
+        event["positionPt"] = [180, False]
+        self.query(case, "--at", "180,48", error="invalid-report")
+        event.update(positionPt=[180, 48], args="down")
+        self.query(case, "--at", "180,48", error="invalid-report")
+
     def test_tree_is_local_to_each_frame_and_profile_is_compact(self):
         case = self.tree_case()
         first = case["observations"]["checkpoints"][0]["componentTree"]

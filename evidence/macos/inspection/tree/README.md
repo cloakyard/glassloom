@@ -1,4 +1,6 @@
-# Inspect a slider without a running app
+# Inspect native controls without a running app
+
+## Trace a slider drag
 
 The [saved touch replay](slider.json) contains 14 checkpoints from a hidden Metal window on an Apple M2 Max running macOS 27.3.1. It used simulated touch contacts and activation. The slider reaches 100, cancels back to 50 and commits 25 on a second drag.
 
@@ -10,6 +12,25 @@ python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/s
 
 At this point both stacks contain hitboxes `[2, 1, 0]` in front-to-back order. Hitbox 2 belongs to node 6. Follow its parents to find the `GlassSlider` at node 4. The empty `areaIndices` means no painted lens or named probe covers this point. Use the callback counts and values to check what the drag actually did.
 
+## Check what a glass panel blocks
+
+In this [scroll replay](scroll.json), a fixed Regular glass panel sits above the moving Soundings button. The 360 × 200 pt window ran on macOS 27.3.1, Apple M2 Max, Metal at 2×, in dark appearance. GPUI received scripted mouse and wheel events with normal motion and transparency.
+
+| Initial | Covered press | Exposed | Exposed press |
+| --- | --- | --- | --- |
+| ![Button below fixed panel](initial.png) | ![Button seen through the fixed panel](covered-press.png) | ![Button below panel again](exposed.png) | ![Visible press feedback](press.png) |
+
+```sh
+python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/scroll.json --stage covered-press --at 180,48
+python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/scroll.json --stage press --at 180,102
+```
+
+1. A wheel delta of −102 centers Soundings behind the panel. At (180, 48) the native mouse stack is `[3]` and the scroll stack is `[3, 2, 1, 0]`. The panel’s `BlockMouseExceptScroll` hitbox stops the click. The covered press and release leave the pixels unchanged and the callback count at zero.
+2. A wheel delta of +54 at that same point moves the viewport back to a 48 pt offset. At the exposed button’s center both queried stacks contain `[2, 1, 0]`. Pressing changes the button pixels and releasing fires one callback. Another +48 restores the original frame exactly.
+3. Compare the signed wheel deltas in `point.samples[].events[].args` with the resulting offsets in `point.samples[].value`. Older replays without a recorded wheel position omit these events from point results.
+
+To capture all ten stages on a Mac, run `python3 scripts/inspect-macos.py run native/scroll --scenario wheel-return --tree --capture frames`. The [offline tests](../../../../scripts/test_inspect_macos.py) compare the four saved images with the replay’s hashes. This verifies how the rectangular blocker in the [scroll fixture](../../../../reference/inspection/scroll.rs) affects the button. It leaves rounded corner routing and physical trackpad input open.
+
 ## Reproduce the catalog
 
 On a Mac, [prepare the native inspector](../../../../docs/agent-inspection.md#run-a-native-suite), then run the following commands.
@@ -20,6 +41,6 @@ python3 scripts/inspect-macos.py suite --tree --capture never > target/trees.jso
 python3 evidence/macos/inspection/tree/summarize.py target/trees.json
 ```
 
-The [summary by scene](summary.json) covers all 447 scenarios across 16 scenes on December 29, 2026. All 32,605 scenario assertions passed. At each of 3,426 checkpoints the [verifier](summarize.py) checked one root, parent order, geometry, focus and hitbox references. The recorded trees contained 64,816 element instances and 17,832 hitboxes. A single node held focus at 2,084 checkpoints.
+The [summary by scene](summary.json) covers all 447 scenarios across 16 scenes on December 29, 2026. All 32,668 scenario assertions passed. At each of 3,432 checkpoints the [verifier](summarize.py) checked one root, parent order, geometry, focus and hitbox references. The recorded trees contained 64,960 element instances and 17,893 hitboxes. A single node held focus at 2,084 checkpoints.
 
-The [native patch](../../../../reference/inspection/tree.patch) calls GPUI’s hit test at the center of the last nonempty clipped hitbox, or at the origin when none exists. The [offline query](../../../../scripts/inspect-macos.py) reproduced both ordered stacks at every sampled position. This checks one position per checkpoint. No native sample produced different mouse and scroll stacks. [Synthetic tests](../../../../scripts/test_inspect_macos.py) cover that case. The inspector forces a redraw, so cached subtree reuse remains untested. These replays do not establish event delivery, accessibility focus or display latency.
+The [native patch](../../../../reference/inspection/tree.patch) calls GPUI’s hit test at the center of the last nonempty clipped hitbox, or at the origin when none exists. The [offline query](../../../../scripts/inspect-macos.py) reproduced both ordered stacks at every sampled position. This checks one position per checkpoint. All 43 samples in the four scroll scenarios produced distinct mouse and scroll stacks. The verifier rejects a catalog with no such sample. [Synthetic tests](../../../../scripts/test_inspect_macos.py) also cover clipping and independent blockers. The inspector forces a redraw, so cached subtree reuse remains untested. A geometric match alone cannot establish event delivery, accessibility focus or display latency. Check the input and callbacks for each scenario.

@@ -53,9 +53,10 @@ impl Scroll {
             .overflow_y_scroll()
             .track_scroll(&self.handle)
             .child(content);
-        // No foreground label or input handler. Wheel input over the glass
-        // still reaches the scroll view and the sample contains only glass.
+        // The glass covers the button at a 102 pt offset. It blocks pointer
+        // presses but leaves the underlying scroll view reachable by wheel.
         let panel = div()
+            .block_mouse_except_scroll()
             .absolute()
             .left(px(84.))
             .top(px(20.))

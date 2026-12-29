@@ -1,6 +1,6 @@
 {
-  "build": "caa1ff8d06eebbb207f3bbb8fba0f2d1c383decf40d643e436e9b4d9e46429d2",
-  "input": "2442d23f9a433c94b5fbaf652edb1d5bfe952e1be98d54bd5b2a3dfd8272d556",
+  "build": "4e822834099273f8ab089fedb50b99eeb29be3e508d313979409d3e1079a0651",
+  "input": "14ae100b7bb948dbd87f4e657995f5a2901c4b40da5a23e619611d435db6f50d",
   "scenes": {
     "native/check": {
       "Normal": 588,
@@ -72,14 +72,16 @@
       "unowned": 0
     },
     "native/scroll": {
-      "Normal": 111,
+      "BlockMouseExceptScroll": 43,
+      "Normal": 129,
       "cases": 4,
-      "checkpoints": 37,
-      "checks": 383,
+      "checkpoints": 43,
+      "checks": 446,
       "focused": 0,
-      "hitboxes": 111,
-      "nodes": 888,
+      "hitboxes": 172,
+      "nodes": 1032,
       "reused": 0,
+      "separateHitStacks": 43,
       "unowned": 0
     },
     "native/soundings": {
@@ -188,15 +190,16 @@
   },
   "totals": {
     "BlockMouse": 795,
-    "BlockMouseExceptScroll": 137,
-    "Normal": 16900,
+    "BlockMouseExceptScroll": 180,
+    "Normal": 16918,
     "cases": 447,
-    "checkpoints": 3426,
-    "checks": 32605,
+    "checkpoints": 3432,
+    "checks": 32668,
     "focused": 2084,
-    "hitboxes": 17832,
-    "nodes": 64816,
+    "hitboxes": 17893,
+    "nodes": 64960,
     "reused": 0,
+    "separateHitStacks": 43,
     "unowned": 0
   }
 }

@@ -750,6 +750,13 @@ def pointer_events(event, path=()):
             if not isinstance(item, dict):
                 raise ValueError("invalid burst child")
             yield from pointer_events(item, path + (index,))
+    elif kind == "wheel" and "positionPt" in event:
+        # Older reports only supply the signed delta. Do not invent a hit
+        # position from the current fixture for an earlier recording.
+        x, y = event["positionPt"]
+        if not all(map(number, (x, y, args))):
+            raise ValueError("invalid wheel sample")
+        yield (x, y), event, path
     elif kind in ("contact", "press", "release", "drag", "hover", "right-click"):
         x, y = (args["x"], args["y"]) if kind == "contact" else args
         if not number(x) or not number(y):

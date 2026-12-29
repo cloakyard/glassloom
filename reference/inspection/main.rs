@@ -69,6 +69,22 @@ impl Frame {
         {
             self.check("pixelsChanged", json!(true), json!(changed));
         }
+        if scene == "native/scroll" && scenario == "wheel-return" {
+            let previous = prior.last().unwrap_or(self);
+            match self.stage {
+                "covered-press" | "covered-release" => self.check(
+                    "coveredPixelsStable",
+                    json!(true),
+                    json!(self.rgba == previous.rgba),
+                ),
+                "press" => self.check(
+                    "exposedPressVisible",
+                    json!(true),
+                    json!(self.changed_in(previous, [134, 88, 226, 116])),
+                ),
+                _ => {}
+            }
+        }
         if scene == "native/scroll"
             && self.stage == "travel"
             && self.settings["reducedTransparency"] == false

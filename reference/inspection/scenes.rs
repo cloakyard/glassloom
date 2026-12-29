@@ -62,6 +62,7 @@ enum Control {
 pub(super) const FLAT_TOP: u16 = 20;
 pub(super) const FLAT_ROW: u16 = FLAT_TOP + 11;
 const FLAT_EDGE: u16 = FLAT_TOP + 1;
+const PANEL_CENTER: (u16, u16) = (180, 48);
 
 struct Viewer {
     root: FocusHandle,
@@ -562,9 +563,27 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
     let mut steps = match (scene, scenario) {
         ("native/scroll", "wheel-return") => vec![
             scroll("initial", Initial, 0., 0),
-            scroll("wheel", Wheel(-48), 48., 0),
-            scroll("rest", WaitMs(120), 48., 0),
-            scroll("final", Wheel(48), 0., 0),
+            // Center the button under the fixed panel. A click must not
+            // reach it, but a wheel event at the same point must pass.
+            scroll("wheel", Wheel(-102), 102., 0),
+            scroll("rest", WaitMs(120), 102., 0),
+            scroll(
+                "covered-press",
+                Press(PANEL_CENTER.0, PANEL_CENTER.1),
+                102.,
+                0,
+            ),
+            scroll(
+                "covered-release",
+                Release(PANEL_CENTER.0, PANEL_CENTER.1),
+                102.,
+                0,
+            ),
+            scroll("exposed", Wheel(54), 48., 0),
+            scroll("press", Press(180, 102), 48., 0),
+            scroll("release", Release(180, 102), 48., 1),
+            scroll("settle", WaitMs(450), 48., 1),
+            scroll("final", Wheel(48), 0., 1),
         ],
         ("native/scroll", "touch-scroll" | "touch-cancel" | "touch-hold-scroll") => {
             let hold = if scenario == "touch-hold-scroll" {
@@ -2324,7 +2343,7 @@ impl Input {
             Wheel(dy) => {
                 window.dispatch_event(
                     PlatformInput::ScrollWheel(gpui::ScrollWheelEvent {
-                        position: at(180, 48),
+                        position: at(PANEL_CENTER.0, PANEL_CENTER.1),
                         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(dy as f32))),
                         ..Default::default()
                     }),
@@ -2475,6 +2494,10 @@ impl Action {
         let entity = viewer(window);
         let host = entity.read(cx);
         let mut observed = json!({"input": self.input});
+        if matches!(self.input, Input::Wheel(_)) {
+            // Keep args as the signed pixel delta for existing readers.
+            observed["input"]["positionPt"] = json!(PANEL_CENTER);
+        }
         if let Some(values) = &host.toggle_requests {
             observed["toggleRequests"] = json!(values);
         }

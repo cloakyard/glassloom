@@ -32,10 +32,15 @@ for case in cases:
                       reused=sum(n["reused"] for n in nodes),
                       unowned=sum(b["node"] is None for b in boxes))
         counts.update(b["behavior"] for b in boxes)
+        probe = tree["probe"]
+        if probe["mouseHitboxes"] != probe["scrollHitboxes"]:
+            counts.update(separateHitStacks=1)
 totals = Counter()
 for counts in scenes.values():
     totals.update(counts)
 if totals["checks"] != report["checked"]:
     raise ValueError("incorrect check count")
+if not scenes["native/scroll"]["separateHitStacks"]:
+    raise ValueError("no native scroll probe distinguished mouse and wheel routing")
 print(json.dumps(dict(build=report["build"], input=report["input"], totals=totals,
                       scenes=scenes), sort_keys=True, indent=2))
