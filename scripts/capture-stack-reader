@@ -1,0 +1,23 @@
+#!/bin/bash
+# Keep the study windows active. AX and keystrokes address the study PID only.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 1 ]; then echo "Pass an unused output directory" >&2; exit 2; fi
+mkdir "$1"
+run=$(mktemp -d "${TMPDIR:-/tmp}/stack-reader.XXXXXX")
+trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || true; fi
+      rm -f "$run/native" "$run/client"
+      rmdir "$run"' EXIT
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/StackReader.swift \
+    -target "$(uname -m)-apple-macos27.0" -o "$run/native"
+xcrun swiftc reference/interaction/StackPanelAX.swift -o "$run/client"
+for mode in light dark; do "$run/native" "$mode" "$1"; done
+for axis in vertical horizontal; do
+    "$run/native" "$axis" &
+    pid=$!
+    sleep 1
+    "$run/client" "$pid" fields > "$1/$axis.json"
+    kill "$pid"
+    wait "$pid" || true
+    unset pid
+done
