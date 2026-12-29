@@ -1,0 +1,107 @@
+"""Negative controls for automatic shape inheritance and ordered geometry changes."""
+
+import json
+import runpy
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+VERIFY = runpy.run_path(str(Path(__file__).with_name("verify-inherited-corners.py")))
+
+
+class InheritedCorners(unittest.TestCase):
+    def setUp(self):
+        self.native = VERIFY["reference"](1)
+        self.sample = self.native.copy()
+
+    def grade(self):
+        return VERIFY["contours"](self.sample, self.native, 1, live=False, dark=False)
+
+    def test_native_samples_and_four_coverage_levels(self):
+        for scale in (1, 2):
+            native = VERIFY["reference"](scale)
+            quantized = np.rint(
+                np.rint(native.astype(float) * 4 / 255) * 255 / 4
+            ).astype(np.uint8)
+            result = VERIFY["contours"](
+                quantized, native, scale, live=False, dark=False
+            )
+            self.assertEqual(result["masks"], 36)
+            self.assertEqual(result["changes"], 27)
+
+    def test_solid_stand_in_for_a_lens(self):
+        with self.assertRaisesRegex(AssertionError, "center level"):
+            VERIFY["contours"](self.sample, self.native, 1, live=True, dark=False)
+
+    def test_parent_only_change_stalls(self):
+        self.sample[3, 0] = self.sample[2, 0]
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_nested_scope_ignored(self):
+        self.sample[1:9, 1] = self.sample[0, 1]
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_scope_survives_removal(self):
+        self.sample[9:, 1] = self.sample[8, 1]
+        with self.assertRaisesRegex(AssertionError, "restoration"):
+            self.grade()
+
+    def test_minimum_lost(self):
+        tile = self.sample[4, 1]
+        tile[12:148, 12:148] = 255
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_reversed_leading_corners_with_correct_child_frame(self):
+        cell = self.sample[0, 2]
+        cell[:, 6:138] = cell[:, 6:138][:, ::-1].copy()
+        self.sample[9:, 2] = cell
+        with self.assertRaises(AssertionError):
+            self.grade()
+
+    def test_single_backing_pixel_translation(self):
+        for scale in (1, 2):
+            native = VERIFY["reference"](scale)
+            sample = native.copy()
+            sample[3, 2] = np.roll(sample[3, 2], 1, axis=0)
+            with self.assertRaises(AssertionError):
+                VERIFY["contours"](sample, native, scale, live=False, dark=False)
+
+    def test_one_backing_pixel_difference_after_reversal(self):
+        self.sample[8, 0, 100, 100] -= 1
+        with self.assertRaisesRegex(AssertionError, "reversal return"):
+            self.grade()
+
+    def test_missing_smallest_step(self):
+        self.sample[5, 1] = self.sample[4, 1]
+        native = self.native / 255
+        with self.assertRaisesRegex(AssertionError, "signed area change"):
+            VERIFY["verify_steps"](
+                self.sample / 255, native, np.ones_like(native, dtype=bool)
+            )
+
+    def test_changed_region_wrong_but_area_still_correct(self):
+        self.sample[5, 1] = np.roll(self.sample[5, 1], 1, axis=0)
+        native = self.native / 255
+        with self.assertRaisesRegex(AssertionError, "changed region"):
+            VERIFY["verify_steps"](
+                self.sample / 255, native, np.ones_like(native, dtype=bool)
+            )
+
+    def test_dim_interior_above_the_binary_cutoff(self):
+        self.sample[3, 0, 45:75, 45:75] = 200
+        with self.assertRaisesRegex(AssertionError, "fractional coverage"):
+            self.grade()
+
+    def test_truncated_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "host.json").write_text(json.dumps({"os": "Ubuntu", "scale": 1}))
+            Image.new("RGB", (480, 383)).save(root / "frame0.png")
+            with self.assertRaisesRegex(AssertionError, "frame0"):
+                VERIFY["grade"](root, "linux")
