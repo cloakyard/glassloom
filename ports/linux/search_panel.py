@@ -1,4 +1,4 @@
-"""Exercise the search and toolbar examples through X11 and AT-SPI."""
+"""Exercise the search, toolbar and form examples through X11 and AT-SPI."""
 from contextlib import ExitStack
 import json
 import os
@@ -35,6 +35,10 @@ def nodes(app):
 
 def send(wid, app, args, label):
     if not args:
+        return
+    if args[0] == "edit":
+        panel.command("xdotool", "key", "ctrl+a")
+        panel.command("xdotool", "type", "--delay", 40, "--", args[1])
         return
     if args[0] in ("click", "invoke", "hold-item"):
         target = label if len(args) == 1 or args[1] == "action" else args[1].replace("_", " ")
@@ -83,6 +87,9 @@ def study(binary, output, case):
     if "toolbar" in case:
         title = "Toolbar overflow"
         args = ["--overflow-study", *case["toolbar"]]
+    if "form" in case:
+        title = "Form comparison"
+        args = ["--form-study", case["mode"], case["form"]]
     if "text" in case:
         labels = folder / "labels.json"
         labels.write_text(json.dumps(case["text"]))
@@ -96,7 +103,9 @@ def study(binary, output, case):
     with panel.window(binary, folder, "app", *args, title=title, width=panel.WIDTH, height=panel.HEIGHT) as (pid, wid):
         app = example_application(pid)
         app.set_cache_mask(Atspi.Cache.NONE)
-        eventually(lambda: read_snapshot(lambda: nodes(app)), "Expected accessibility controls")
+        # The box geometry probe has colored hit markers only.
+        if case["mode"] != "boxes":
+            eventually(lambda: read_snapshot(lambda: nodes(app)), "Expected accessibility controls")
         history = []
         try:
             for line in case["steps"]:
@@ -113,7 +122,11 @@ def study(binary, output, case):
                 before = (folder / "initial.png").read_bytes() if name == "below" else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if "toolbar" in case:
+                if "form" in case:
+                    width, rtl, large = next(l for l in reversed(log) if l.startswith("form pane ")).split()[2:]
+                    state = dict(width=int(width), rtl=rtl == "true", large=large == "true",
+                                 hits=[int(l.split()[-1]) for l in log if l.startswith("group hit ")])
+                elif "toolbar" in case:
                     state = dict(width=float(next(l.split()[-1] for l in reversed(log) if l.startswith("toolbar pane "))),
                                  calls=[l.removeprefix("toolbar action ") for l in log if l.startswith("toolbar action ")])
                 else:

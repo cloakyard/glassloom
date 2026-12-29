@@ -146,6 +146,11 @@ def pixels(path):
         return np.asarray(image.convert("RGB"), dtype=np.int16)
 
 
+def group_masks(image):
+    r, g, b = image.transpose(2, 0, 1)
+    return [r > b + 70, g > r + 65, b > r + 80, (b > r) & (r > g + 60)]
+
+
 def group_metric(folder, theme, step, enforce=True):
     # SwiftUI's Display P3 markers and GPUI's sRGB markers share geometry.
     # Compare each chromatic mask separately and grade every neutral pixel.
@@ -153,11 +158,7 @@ def group_metric(folder, theme, step, enforce=True):
     test = pixels(folder / f"boxes-{step}.png")[:380]
     assert real.shape == test.shape == (380, 840, 3)
 
-    def masks(image):
-        r, g, b = image.transpose(2, 0, 1)
-        return [r > b + 70, g > r + 65, b > r + 80, (b > r) & (r > g + 60)]
-
-    changes = [int(np.count_nonzero(a != b)) for a, b in zip(masks(real), masks(test))]
+    changes = [int(np.count_nonzero(a != b)) for a, b in zip(group_masks(real), group_masks(test))]
     neutral = (np.ptp(test, axis=2) == 0) & (np.ptp(real, axis=2) == 0)
     diff = np.abs(test[:, :, 0] - real[:, :, 0])[neutral]
     stats = {

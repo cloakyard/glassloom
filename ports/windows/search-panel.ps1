@@ -1,4 +1,4 @@
-# Drive only the foreground search or toolbar window on a disposable Windows desktop at 96 dpi.
+# Drive only the foreground search, toolbar or form window on a disposable Windows desktop at 96 dpi.
 param([Parameter(Mandatory=$true)][string]$Executable,
       [Parameter(Mandatory=$true)][string]$Plan,
       [Parameter(Mandatory=$true)][string]$OutputDirectory)
@@ -71,7 +71,7 @@ function Click-Point([int]$X,[int]$Y) {
 
 $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space=' ';backspace='{BACKSPACE}';
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
-        left='{LEFT}';right='{RIGHT}';'shift-Tab'='+{TAB}'}
+        left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}'}
 foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
     $folder = Join-Path $OutputDirectory $mode
@@ -80,6 +80,7 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                 RedirectStandardError=(Join-Path $folder 'app.err')}
     if ($mode -eq 'water') {$launch.ArgumentList = '--water'}
     if ($case.toolbar) {$launch.ArgumentList = '--overflow-study ' + ($case.toolbar -join ' ')}
+    if ($case.form) {$launch.ArgumentList = "--form-study $mode " + $case.form}
     if ($case.text) {
         $labels = Join-Path $folder 'labels.json'
         [IO.File]::WriteAllText($labels,($case.text | ConvertTo-Json),[Text.UTF8Encoding]::new($false))
@@ -152,6 +153,10 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
                         $peer.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
                     }
                 }
+            } elseif ($action -eq 'edit') {
+                if ($one -notmatch '^[a-zA-Z]+$') {throw 'Expected plain test text'}
+                [Windows.Forms.SendKeys]::SendWait('^a')
+                [Windows.Forms.SendKeys]::SendWait($one)
             } elseif ($action -eq 'wheel') {
                 Move-Pointer 150 80
                 [StudyWindow]::mouse_event(2048,0,0,4294966096,[UIntPtr]::Zero)
@@ -176,7 +181,13 @@ foreach ($case in (Get-Content -Raw $Plan | ConvertFrom-Json)) {
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content (Join-Path $folder 'app.log')
-            if ($case.toolbar) {
+            if ($case.form) {
+                $pane=$log | Where-Object {$_ -match '^form pane '} | Select-Object -Last 1
+                if (!$pane) {throw "Missing form state at $name"}
+                $fields=$pane -split ' '
+                $hits=@($log | Where-Object {$_ -match '^group hit '} | ForEach-Object {[int]($_ -split ' ')[2]})
+                $status=[ordered]@{width=[int]$fields[2];rtl=$fields[3] -eq 'true';large=$fields[4] -eq 'true';hits=$hits}
+            } elseif ($case.toolbar) {
                 $pane=$log | Where-Object {$_ -match '^toolbar pane '} | Select-Object -Last 1
                 if (!$pane) {throw "Missing toolbar state at $name"}
                 $calls=@($log | Where-Object {$_ -match '^toolbar action '} | ForEach-Object {$_ -replace '^toolbar action ',''})

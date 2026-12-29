@@ -2,17 +2,17 @@
 # Run a public desktop example against its own X11, accessibility bus and software Vulkan device.
 set -euo pipefail
 plan=
-if [[ ${1:-} == --toolbar ]]; then
-    plan=${2:?Expected a toolbar plan from scripts/verify-toolbar-guests.py}
+example=search
+if [[ ${1:-} == --toolbar || ${1:-} == --forms ]]; then
+    if [[ $1 == --toolbar ]]; then example=adaptive_toolbar; else example=forms; fi
+    plan=${2:?Expected a plan from the guest verifier}
     shift 2
 fi
 if (( $# < 1 || $# > 2 )); then
-    echo "Usage: $0 [--toolbar plan.json] unused-output-directory [executable]" >&2
+    echo "Usage: $0 [--toolbar plan.json | --forms plan.json] unused-output-directory [executable]" >&2
     exit 2
 fi
 root=$(cd "$(dirname "$0")/.." && pwd)
-example=search
-if [[ -n "$plan" ]]; then example=adaptive_toolbar; fi
 binary=${2:-$root/ports/linux/target/debug/examples/$example}
 [[ -f "$binary" && -x "$binary" ]] || { echo "Missing executable $binary" >&2; exit 1; }
 binary=$(realpath -- "$binary")
