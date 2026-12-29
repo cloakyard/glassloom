@@ -18,11 +18,12 @@ The [developer catalog](../../../docs/controls.md) lists 104 entries. The [verif
 
 The [desktop inventory](desktop.md) traces starter projects and illustrative apps separately from studies, integration tests and internal references. Its 134 catalog rows map to 105 Rust types in 46 modules. The narrower sample misses 40 roles that appear elsewhere in examples. Notebook's View menu assembles the sidebar, inspector and toolbar command groups. Paths exercises relative and concentric geometry. Those roles share two types.
 
-The [Web inventory](web.json) counts direct named imports in application files. Of 89 exports, 24 occur in multiple files, 57 in one and eight have no direct match. The most frequent are mountSurface (29), mountTouchSlider (20) and shapeLayer (19). Static imports can be unused. A single import can serve many pages. React wrappers, dynamic calls, local re-exports and use inside Glassloom can hide dependencies. Neither inventory measures external app usage.
+The [Web inventory](web.json) counts direct named imports in application files. Of 90 exports, 24 occur in multiple files, 57 in one and nine have no direct match. The most frequent are mountSurface (29), mountTouchSlider (20) and shapeLayer (19). Static imports can be unused. A single import can serve many pages. React wrappers, dynamic calls, local re-exports and use inside Glassloom can hide dependencies. Neither inventory measures external app usage.
 
 | Web exports absent from direct app imports | Reason to keep |
 | --- | --- |
 | arrangementFrames, editorDefaults | Pane layout and editor, slider and refresh policies use these internally. |
+| concentricLayer | Nested glass surfaces can [inherit corners from a window or frame](../../verification/concentric-web/README.md) as the layout changes. |
 | createGlassRenderer, lensParameters | Low-level rendering and material packing underlie the surface and GPU checks. |
 | mountLazyCollection | Tables and virtual pickers use the same scrolling engine. |
 | loadIntrinsicGrid, mountDisclosure, mountStepper | Content-sized forms, expandable sections and numeric input have independent interaction checks and integration instructions. |
@@ -57,9 +58,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After adaptive layout and focus changes, glassloom-0c462cb79ad71ac8 | 58 | 921,584 |
 | After window and launcher changes, glassloom-e8241688b221d687 | 58 | 925,679 |
 | After shape masks and share previews, glassloom-46f9f90a4b18f93a | 58 | 931,493 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 390,127 |
+| After automatic concentric corners, glassloom-72e228b518c2b1e8 | 58 | 937,418 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 390,475 |
 
-The default entry now loads 18,657 more bytes of JavaScript than before removal. Direct imports save 541,366 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 24,582 more bytes of JavaScript than before removal. Direct imports save 546,943 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -129,9 +131,17 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-On December 30, 2026 three builds with [shape masks](../../verification/glass-shape-masks/README.md) and [share previews](../../verification/share-preview/README.md) produced identical 499,963-byte ZIPs with SHA-256 `e1334ed522ad50a5a94a20f78ef2426be0f3dbd1cdb18dd7d0204f221edf1317`. All 86 manifest checks passed. The extracted module graph and all 89 exports matched the [Web inventory](web.json). Compared with the previous preview, the compressed ZIP grew by 4,807 bytes. The full entry added 5,814 raw JavaScript bytes and the example form added 2,362.
+On December 30, 2026 three builds with [automatic concentric corners](../../verification/concentric-web/README.md) produced identical 501,871-byte ZIPs with SHA-256 `b511f3bddb8f492b87325ee16a594ad41e5fe3993037e1e6c7d2132b63d111f0`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 1,908 bytes. The full entry added 5,925 raw JavaScript bytes and the illustrated form added 348. Both module counts stayed the same.
 
-On macOS 27.3.1, the [standalone consumer](../../web/consumer.json) passed the same test groups from source and the extracted archive with scripted browser input. Chromium 161 passed 24 groups, Firefox 162 and WebKit 27.2 each passed 13. The [React consumer](../../../site/scripts/test-react-consumer.mjs) created an app from the extracted ZIP. Chromium passed strict development mode, backdrop revocation and retry. Both software WebGPU and WebGL 2 handled four panel swaps, a budget change and a protected resume. All three browsers passed solid rendering in production. This replay measures neither hardware performance nor physical touch.
+The [packaged consumer](../../web/consumer.json) passed 24 test groups in Chromium 161 and 13 each in Firefox 162 and WebKit 27.2 on macOS 27.3.1. The [React app](../../../site/scripts/test-react-consumer.mjs) passed solid rendering in all three browsers. Chromium also passed strict development mode, backdrop revocation and retry, and four panel swaps on both WebGPU and WebGL 2.
+
+The [window replay](../../verification/window-scenes/README.md) covered 18 browser profiles, 144 handoffs and 24 Settings open and return cycles. All [90 visibility states](../../verification/window-visibility/README.md) matched the previous build. These checks used keyboard and pointer input, emulated taps and scripted actions. The [typography probe](../../../site/scripts/test-typography.mjs) matched the recorded sizes across all 36 browser profiles with a mounted Share button and passed six held picker checks. These browser runs do not measure physical touch latency.
+
+#### Previous shape and share build
+
+On December 30, 2026 three builds with [shape masks](../../verification/glass-shape-masks/README.md) and [share previews](../../verification/share-preview/README.md) produced identical 499,963-byte ZIPs with SHA-256 `e1334ed522ad50a5a94a20f78ef2426be0f3dbd1cdb18dd7d0204f221edf1317`. All 86 manifest checks passed. The extracted module graph and all 89 exports matched the inventory for that build. Compared with the previous preview, the compressed ZIP grew by 4,807 bytes. The full entry added 5,814 raw JavaScript bytes and the example form added 2,362.
+
+On macOS 27.3.1, the standalone consumer passed the same test groups from source and the extracted archive with scripted browser input. Chromium 161 passed 24 groups, Firefox 162 and WebKit 27.2 each passed 13. The [React consumer](../../../site/scripts/test-react-consumer.mjs) created an app from the extracted ZIP. Chromium passed strict development mode, backdrop revocation and retry. Both software WebGPU and WebGL 2 handled four panel swaps, a budget change and a protected resume. All three browsers passed solid rendering in production. This replay measures neither hardware performance nor physical touch.
 
 #### Previous window and launcher build
 
