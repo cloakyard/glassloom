@@ -301,6 +301,13 @@ class InteractionAuditTests(unittest.TestCase):
 
     def test_shared_helpers_exclude_their_definitions(self):
         users = dict(audit.shared_calls())
+        self.assertIn("refresh.rs", users["touch::watch_drag"])
+        self.assertIn("refresh.mjs", users["watchGesture"])
+        self.assertIn("collection/intrinsic.rs", users["grid.place"])
+        for consumer in ("list.rs", "navigation.rs", "navigation/lens.rs", "slider_control.rs", "table.rs"):
+            self.assertIn(consumer, users["GlassControlPresentation"])
+        for files in users.values():
+            self.assertFalse(any(name.endswith(".test.mjs") for name in files))
         self.assertIn("slider.rs", users["spring::lift"])
         self.assertIn("switch.rs", users["spring::lift"])
         self.assertIn("picker.mjs", users["selectionMotion"])

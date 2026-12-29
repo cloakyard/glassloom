@@ -202,16 +202,23 @@ def shared_calls():
     for base, paths, patterns in (
         (RUST, RUST.rglob("*.rs"), {"GlassSurface": r"GlassSurface::(?:new|at_strength)\(",
                                   "touch::on_drag": r"touch::on_drag\(",
+                                  "touch::watch_drag": r"touch::watch_drag\(",
+                                  "GlassControlPresentation": r"GlassControlPresentation::current\(",
+                                  "grid.place": r"grid\.place\(",
                                   "GlassSpring": r"GlassSpring::", "spring::lift": r"spring::lift\("}),
         (WEB, WEB.glob("*.mjs"), {fn: rf"{fn}\(" for fn in
                                  ("controlProfile", "bindContact", "createSpring", "createLift",
-                                  "controlLift", "dragSpeed", "selectionMotion")}),
+                                  "controlLift", "dragSpeed", "selectionMotion", "watchGesture")}),
     ):
         files = {}
         for path in sorted(paths):
-            if path.name in ("spring.rs", "spring.mjs"):
+            if path.name in ("spring.rs", "spring.mjs", "tests.rs") or path.name.endswith(".test.mjs"):
                 continue
-            source = path.read_text().partition("#[cfg(test)]\nmod tests")[0]
+            source = path.read_text()
+            if base == RUST:
+                # Remove top-level inline tests through their unindented brace.
+                # A separate "mod tests;" can precede the actual implementation.
+                source = re.sub(r"(?ms)^#\[cfg\(test\)\]\nmod tests \{.*?^\}", "", source)
             files[str(path.relative_to(base))] = re.sub(r"//.*|export function \w+", "", source)
         for helper, pattern in patterns.items():
             yield helper, [name for name, code in files.items() if re.search(r"\b" + pattern, code)]
