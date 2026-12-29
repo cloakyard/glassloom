@@ -1,4 +1,4 @@
-import {bindContact} from "./contact.mjs";
+import {bindContact, changedAttribute, disabledRegion, sameBox} from "./contact.mjs";
 import {shapeLayer} from "./surface.mjs";
 
 // Compare civil days as canonical ISO strings. All arithmetic uses UTC,
@@ -147,7 +147,7 @@ function mountCalendar(host, options, multiple) {
     const desktop = state.size === "desktop", rtl = state.dir === "rtl";
     const disabled = blocked();
     const labels = state.labels ?? {};
-    grid.style.touchAction = state.swipe === false ? "" : "pan-y pinch-zoom";
+    grid.style.touchAction = disabled || state.swipe === false ? "" : "pan-y pinch-zoom";
     element.dir = state.dir;
     element.lang = state.locale;
     element.dataset.size = state.size;
@@ -234,6 +234,8 @@ function mountCalendar(host, options, multiple) {
   }
   function navigate(iso, paging = false) {
     if (signal.aborted || blocked() || !range.allowed(iso)) return false;
+    // A host reveal or key can take over without replacing the grid.
+    if (press) cancelSwipe();
     const previous = cursor, oldPreferred = preferred;
     if (!paging) preferred = dayOf(iso);
     cursor = iso;
@@ -253,7 +255,7 @@ function mountCalendar(host, options, multiple) {
   }
   function choose(iso) {
     if (blocked() || !range.allowed(iso)) return;
-    const previous = state.value;
+    const binding = state, previous = state.value;
     const changed = multiple || previous !== iso;
     if (multiple) {
       if (!state.value.delete(iso)) state.value.add(iso);
@@ -263,22 +265,24 @@ function mountCalendar(host, options, multiple) {
     }
     if (changed) syncPressed(iso);
     navigate(iso);
-    if (changed) state.onChange?.(value());
+    // Moving focus can synchronously load another calendar or unmount it.
+    if (changed && !signal.aborted && state===binding) state.onChange?.(value());
   }
   header.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (button?.dataset.target) navigate(button.dataset.target, button !== today);
+    if (button?.dataset.target && button.matches(":enabled") && !disabledRegion(button))
+      navigate(button.dataset.target, button !== today);
   }, {signal});
   element.addEventListener("pointerdown", event => {
     if (event.target.closest("button:disabled")) event.preventDefault();
   }, {signal});
   grid.addEventListener("click", event => {
-    const iso = event.target.closest("button")?.dataset.date;
-    if (iso) choose(iso);
+    const day = event.target.closest("button:enabled");
+    if (day?.dataset.date && !disabledRegion(day)) choose(day.dataset.date);
   }, {signal});
   grid.addEventListener("keydown", event => {
     const {key, shiftKey} = event;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || blocked()) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing || blocked() || disabledRegion(event.target)) return;
     const paging = key === "PageDown" || key === "PageUp";
     if (shiftKey && !paging) return;
     const right = state.dir === "rtl" ? -1 : 1;
@@ -290,41 +294,86 @@ function mountCalendar(host, options, multiple) {
     } else if (key === "Home" || key === "End") target = range.edge(cursor, key === "End");
     else if (paging) target = range.page(cursor, preferred, (shiftKey ? 12 : 1) * (key === "PageDown" ? 1 : -1));
     else if (key === "Enter" || key === " ") {
+      if (press) cancelSwipe();
       if (event.repeat) event.preventDefault();
       return; // Let the native button dispatch one click.
     } else return;
     event.preventDefault();
+    if (press) cancelSwipe();
     if (target) navigate(target, paging);
   }, {signal});
   // Paging never commits a day. Share the keyboard paging path, including
   // preferred dates, skipped months, limits and mirrored navigation.
-  let pressedDay;
+  let press;
+  const win = doc.defaultView;
+  const gridDirection = () => win.getComputedStyle(grid).direction;
   const cancelSwipe = bindContact(grid, {
-    signal, capture:false,
-    begin(event) {
+    signal, capture:false, coalesced:true,
+    begin(event,lifetime) {
       if (event.pointerType !== "touch" || blocked()) return false;
-      pressedDay = event.target.closest("button:enabled");
+      // A compatibility mousedown must not steal focus back after a
+      // cancelled tap. Native panning and pinch zoom use touch-action.
+      event.preventDefault();
+      const day = event.target.closest("button");
+      const box = grid.getBoundingClientRect(), dir = gridDirection();
+      const moved = () => !sameBox(box,grid.getBoundingClientRect()) || gridDirection()!==dir;
+      const layout = () => { if (moved()) cancelSwipe(); };
+      const size = new win.ResizeObserver(layout);
+      size.observe(grid);
+      // Watch the original cell and grid, not unrelated day labels. A
+      // transient disable, remount or mirror must also retire the grip.
+      const changed = records => records.some(r=>r.type==="childList" || changedAttribute(r));
+      const edits = new win.MutationObserver(records=>{
+        if (changed(records)) cancelSwipe();
+      });
+      const mirror = {attributeOldValue:true,attributeFilter:["dir"]};
+      edits.observe(element,mirror);
+      edits.observe(grid,{...mirror,childList:true});
+      if (day) edits.observe(day,{attributeOldValue:true,
+        attributeFilter:["disabled","aria-disabled","inert","hidden","data-date"]});
+      const options = {signal:lifetime,capture:true};
+      const scope = grid.getRootNode();
+      for (const root of scope===doc ? [doc] : [doc,scope]) {
+        root.addEventListener("scroll",layout,options);
+        root.addEventListener("focusin",cancelSwipe,options);
+      }
+      lifetime.addEventListener("abort",()=>{
+        size.disconnect();
+        edits.disconnect();
+      },{once:true});
+      const {clientX:x,clientY:y} = event;
+      const pan = point => {
+        const dy = Math.abs(point.clientY-y);
+        return dy>=6 && dy>=Math.abs(point.clientX-x);
+      };
+      press = {day,pan,valid:()=>!changed(edits.takeRecords()) && !moved()};
     },
-    move() {},
+    move({axis},event,history) {
+      // A turn into vertical scrolling wins even if a later sample in
+      // the same packet comes back across the horizontal page threshold.
+      if (axis==="y" || (axis==="x" && (press.pan(event) || history?.some(press.pan)))) return cancelSwipe();
+      // Drain mutations before bindContact disconnects the observers.
+      if (event.type==="pointerup" && !press.valid()) cancelSwipe();
+    },
     end({axis,dx,dy},event) {
+      const {day} = press;
+      press = null;
       // A browser can omit the compatibility click on the first tap after
       // a swipe. Accept release in the original cell and consume that click.
       if (!axis) {
-        const day = pressedDay;
-        pressedDay = null;
-        if (day && day.getRootNode().elementFromPoint(event.clientX,event.clientY)?.closest("button") === day) {
+        if (day?.matches(":enabled") && !disabledRegion(day) &&
+            day.getRootNode().elementFromPoint(event.clientX,event.clientY)?.closest("button") === day) {
           choose(day.dataset.date);
         }
         return false;
       }
-      pressedDay = null;
       if (state.swipe === false || axis !== "x" || Math.abs(dx) < Math.max(32, grid.clientWidth*.18) ||
           Math.abs(dx) <= Math.abs(dy)) return;
       const direction = (dx < 0) !== (state.dir === "rtl") ? 1 : -1;
       const target = range.page(cursor, preferred, direction);
       if (target) navigate(target,true);
     },
-    cancel() { pressedDay = null; },
+    cancel() { press = null; },
   });
   update(options);
   host.append(element);
