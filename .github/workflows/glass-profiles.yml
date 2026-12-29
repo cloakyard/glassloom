@@ -106,10 +106,13 @@ on:
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-swipe-motion.mjs'
+      - 'site/scripts/test-swipe-late-lift.mjs'
+      - 'site/scripts/test-swipe-focus.mjs'
       - 'site/scripts/test-swipe-speed.mjs'
       - 'site/scripts/test-swipe-full.mjs'
       - 'site/scripts/test-window-handoff.mjs'
       - 'site/scripts/test-tree-handoff.mjs'
+      - 'site/scripts/test-lazy-picker-handoff.mjs'
       - 'site/scripts/test-search-handoff.mjs'
       - 'site/scripts/test-calendar-handoff.mjs'
       - 'site/scripts/test-confirmation-handoff.mjs'
@@ -250,6 +253,7 @@ on:
       - 'evidence/verification/share-handoff/**'
       - 'evidence/verification/window-handoff/**'
       - 'evidence/verification/tree-handoff/**'
+      - 'evidence/verification/lazy-picker-handoff/**'
       - 'evidence/verification/search-handoff/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
@@ -838,11 +842,14 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
+          node site/scripts/test-swipe-late-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-lift.jsonl"
+          node site/scripts/test-swipe-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-focus.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-full.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"
           node site/scripts/test-search-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-handoff.jsonl"
           node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
           node site/scripts/test-tree-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/tree-handoff.jsonl"
+          node site/scripts/test-lazy-picker-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/lazy-picker-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
           node site/scripts/test-share-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-handoff.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"

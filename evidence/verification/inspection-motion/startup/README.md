@@ -21,6 +21,8 @@ Both first WebGL swipes still stepped about 26 CSS px in one interval. After a d
 
 A [second series](after-lift.jsonl) with the corrected release on `glassloom-fc02c3341c1ba04b` opened the tray on all 24 swipes without any backward step or callback gap over 25 ms. **All 24 still crossed the 16 CSS px forward step diagnostic**, up from two of 24 immediately after the inspector change. The largest step was 25.969 px. Review the forward travel against matched iPhone and iPad input before drawing a conclusion about fluidity. The original [isolated hardware delay](../README.md) did not recur here. Two repeats cannot rule it out.
 
+A [final replay](final.jsonl) on `glassloom-4c19128f4a2a2198` included the focus changes. All 24 gestures opened the row, the longest callback gap was 19.2 ms and the largest forward step was 25.710 CSS px. Each gesture still exceeded the distance diagnostic. No sample reversed direction. The two follow-up series ran during local validation and are separate from the paired comparison.
+
 ## Pixel check
 
 In a separate [comparison](pixels.jsonl) both Apple GPU frames matched exactly. Each 780 × 1040 software frame differed. Mean absolute RGB errors ranged from 0.201 to 0.215 on a 0–255 scale. At most 1,087 pixels per frame had a channel difference greater than eight, with a peak difference of 61. Keep the same raster configuration for pixel comparisons. These snapshots isolate the inspector change and predate the [swipe focus fix](../../swipe-motion/focus/README.md).
