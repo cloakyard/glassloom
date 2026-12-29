@@ -1160,7 +1160,7 @@ Reduce Transparency, forced colors and GPU loss select the opaque treatment. Inc
 
 Open the [tint studio](../../site/src/pages/showcase/palette.astro) at `/showcase/palette/`. Use `mountPopover({opener, dialog, initial, boundary, edge, fallbackFocus, onClose})` with a button and a labeled native dialog. The optional boundary limits placement inside the viewport. The default edge is `bottom`. Anchored panels try the opposite side and then the other axis if space runs out.
 
-Use `top`, `leading`, `trailing` or `center` for other placements. A centered dialog follows the visible viewport and any keyboard bounds the browser reports. If `edge` is a callback, call `reposition()` when its result changes. Use `open({returnFocus: field})` for a shortcut that should return to a specific element. Plain `open()` returns to the opener. Supply `fallbackFocus` if the opener can disappear. Call `dismiss()` to close. The optional `onClose` receives the reason.
+Use `top`, `leading`, `trailing` or `center` for other placements. A centered dialog follows the visible viewport and any keyboard bounds the browser reports. If `edge` is a callback, call `reposition()` when its result changes. Use `open({returnFocus: field})` for a shortcut that should return to a specific element. Plain `open()` returns to the opener. Supply `fallbackFocus` if the opener can disappear, become disabled or move inside an inert container. A [focus change made by your app](../../evidence/verification/modal-handoff/README.md) during dismissal takes precedence. Call `dismiss()` to close. The optional `onClose` receives the reason.
 
 Use `adaptive: true` for a searchable panel that should stay open when zoom or a keyboard covers its opener. The panel can move into a wider space beside a floating keyboard when the browser reports its bounds. Without a custom boundary, it follows the opener through browser layout notifications. Removing the opener still dismisses the panel. The editor sidebar enables this automatically.
 
@@ -1300,7 +1300,7 @@ const swipe = mountSwipeActions(row, {
 });
 ```
 
-Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Dismissing it returns focus to its opener. `onDismiss` runs once per session, including when a form with `method="dialog"` closes the sheet.
+Give the grip an accessible name. On touch devices its target is at least 44 CSS pixels tall. Sheet heights clamp to the visual viewport. Up and Down step through the stops. Page Up and Page Down move the scroll content. The wheel changes height at a scroll boundary. Escape during a drag restores the committed height. Use a second dialog with class `gl-cover`, a focus target and a close button to open a nested viewport cover. Use `sheet.open(button)` to name the return target. If your app moves focus to an editor during dismissal, [the editor keeps focus](../../evidence/verification/modal-handoff/README.md). `onDismiss` runs once per session, even when a form with `method="dialog"` closes the sheet and you reopen it immediately.
 
 A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short title inside the grip to make the whole heading draggable. Keep action buttons outside it.
 
@@ -1318,9 +1318,9 @@ For a centred two-action alert, give the dialog class `gl-confirmation` and put 
 
 Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 
-A [fresh touch swipe](../../evidence/verification/swipe-motion/README.md) reserves the first 25 CSS pixels of travel. Drag 40% of the tray width beyond that distance to reveal or close it. A full swipe still requires the visible row to cross the full threshold. After release the row and the clipping edge settle together. Catch a moving row to continue from its current position without another pickup delay.
+A [fresh touch swipe](../../evidence/verification/swipe-motion/travel/README.md) reserves the first 25 CSS pixels. Pull past that point to open an action tray or pull back to close it. With a 75.5 px action slot, a 120 px drag stretches the row about 8 px past the open stop. A full swipe still requires the visible row to cross the full threshold. Catch a moving row to continue from the visible position without another pickup. Mouse, pen and interrupted drags use a 40% threshold.
 
-Use `spring: {duration: 500, bounce: 0}` to specify the default critically damped response in milliseconds. The animation includes a 25% settling tail. Set `spring: {duration: 0}` to land immediately. Reduce Motion also skips settling. Keyboard commands and the `reveal(side)` and `close()` methods take effect immediately.
+The default spring has a 500 ms period and zero bounce, with a 25% settling tail. On a fresh touch that has been still for at least 100 ms, the spring eases in over the first 67 ms. To specify your own response, pass e.g. `spring: {duration: 350, bounce: 0}`. Custom springs start at full speed. Set `spring: {duration: 0}` or enable Reduce Motion to skip edge stretch and settling. Keyboard commands, `reveal(side)` and `close()` take effect immediately.
 
 ## Review a share request
 
@@ -1459,7 +1459,7 @@ refreshButton.addEventListener("click", refresh);
 
 `refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. Use `clear()` when [replacing a file](#revoke-artwork-before-switching-files). Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
-Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The [pull controller](../../evidence/verification/refresh-handoff/README.md) clears progress before calling `refresh()`. Cancelling, disabling or removing the view in that final `progress(0)` callback also cancels the pending refresh. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
 
 ## Draw paths and test their contents
 

@@ -6,7 +6,11 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-[Swipe actions](evidence/verification/swipe-motion/README.md) follow the measured touch pickup and release of SwiftUI lists on iPhone and iPad. Catch the row during its return to continue dragging. The `spring` option controls settling and respects Reduce Motion.
+[Swipe actions](evidence/verification/swipe-motion/travel/README.md) open on short touch pulls, stretch at both stops and settle from a hold. Catch a moving row to continue dragging. Pulling through the closed position leaves the opposite action hidden. Custom springs and Reduce Motion remain available.
+
+[Sheets and popovers](evidence/verification/modal-handoff/README.md) keep the editor you focused during dismissal. [Pull to refresh](evidence/verification/refresh-handoff/README.md) handles Chromium touch input and cancels a pending refresh if the view disappears while clearing progress.
+
+[Moving a single glass control](evidence/performance/metal/plan/dependencies/coverage/README.md) can reuse the existing transfer plan while its sampling bounds and paint dependencies stay fixed. In M2 Max benchmarks, planning time fell by 27.5–51.3% for groups of 3–32 lenses.
 
 [Tabs and pickers](evidence/verification/selection-handoff/README.md) cancel held selections when focus moves. [Tablet Search](evidence/verification/search-shadow/README.md) stays active inside closed Web components. [Navigation columns](evidence/verification/column-focus/README.md) keep the next keystroke in the editor the app selected.
 

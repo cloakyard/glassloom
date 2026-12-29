@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/travel/README.md", file: "swipe-travel", label: "Swipe thresholds and edge resistance" },
+  { path: "evidence/verification/refresh-handoff/README.md", file: "refresh-handoff", label: "Pull to refresh and native scrolling" },
+  { path: "evidence/verification/modal-handoff/README.md", file: "modal-handoff", label: "Keyboard focus after a sheet or popover closes" },
+  { path: "evidence/performance/metal/plan/dependencies/coverage/README.md", file: "isolated-lens-motion", label: "Reusing plans while one glass control moves" },
   { path: "evidence/verification/swipe-motion/README.md", file: "swipe-motion", label: "Swipe actions and SwiftUI row motion" },
   { path: "evidence/verification/selection-handoff/README.md", file: "selection-handoff", label: "Focus changes during a tab or picker drag" },
   { path: "evidence/verification/column-focus/README.md", file: "column-focus", label: "Navigation column focus redirects" },
