@@ -62,9 +62,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After wrapper motion and observer reuse, glassloom-e46deeb8134aaced | 58 | 938,569 |
 | After retaining control observers and corner ownership, glassloom-47a24928d647e41d | 58 | 939,660 |
 | After tab grip and standard ink changes, glassloom-0760028d00538ae0 | 58 | 939,956 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 391,862 |
+| After drag and text protection changes, glassloom-46e54e5d8846beee | 58 | 941,642 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 393,548 |
 
-The default entry now loads 27,120 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 28,806 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -133,6 +134,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of the [tab drag](../tab-lens/web-exit/README.md) and [small text](../../verification/material-text/README.md) preview produced the same 503,431-byte ZIP. SHA-256 was `91d5206fe472c0b866a9b3c79fddbddc946df6ba48b67087ebc4e84948141203`. All 86 checksums and the 90-export inventory passed. The extracted module ran the React consumer, 18 window profiles, the material chart at both scales and the drag and fallback tests on macOS 27.3.1.
 
 The [tab grip](../tab-lens/web-grip/README.md) and [material finish](../../verification/material-finish/README.md) build produced three identical 502,808-byte archives with SHA-256 `594955e7d9a36721b3dbdf04d25e3c602cf46456bb3d622de0ca8ecc5f8bcd38`. The ZIP passed 86 checksums, the React editor and the material chart on December 30, 2026.
 
