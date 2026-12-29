@@ -926,6 +926,14 @@ impl Motion {
         (height, width, 0.25 + 0.2 * pace)
     }
 
+    // A held tab can sleep. Retain small displacements for release without
+    // waking the view until a drag starts or the gesture cancels. The lift
+    // already requests its own frames while it is moving.
+    fn move_needs_paint(&mut self, at: Position, now: Instant) -> bool {
+        self.track(at, now);
+        self.grip.as_ref().is_none_or(|g| g.dragging)
+    }
+
     fn track(&mut self, at: Position, now: Instant) {
         if let Some(grip) = &mut self.grip {
             let dx = (at.x - grip.start.x).abs();
@@ -1567,22 +1575,28 @@ impl BarLens {
                     move |state: &Entity<Motion>, input: Input, w: &mut Window, cx: &mut App| {
                         let next = state.update(cx, |s, cx| {
                             let now = Instant::now();
-                            cx.notify();
                             if s.observe_focus(focus.as_ref().is_some_and(|h| h.is_focused(w)), now)
                             {
+                                cx.notify();
                                 return None;
                             }
+                            let mut next = None;
                             match input {
                                 Input::Begin(index, at, touch) => s.begin(index, at, touch, now),
-                                Input::Move(at) => s.track(at, now),
+                                Input::Move(at) => {
+                                    if !s.move_needs_paint(at, now) {
+                                        return None;
+                                    }
+                                }
                                 Input::End(at) => {
                                     let at = at.filter(|_| w.is_window_active());
                                     let hit =
                                         at.and_then(|p| visible_target(p, &targets.borrow(), w));
-                                    return s.finish_input(at, hit, now);
+                                    next = s.finish_input(at, hit, now);
                                 }
                             }
-                            None
+                            cx.notify();
+                            next
                         });
                         if let Some((i, changed)) = next {
                             if let Some(handle) = &focus {
@@ -4088,6 +4102,52 @@ mod tests {
             } else {
                 assert_eq!(lift, 0.);
                 assert!(s.sample(caught + Duration::from_millis(8), style).lift > 0.);
+            }
+        }
+    }
+
+    #[test]
+    fn a_held_tab_keeps_small_movements_without_requesting_repaints() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        for mode in [GlassTabMotion::Pointer, GlassTabMotion::Touch] {
+            for direct in [false, true] {
+                for reduced in [false, true] {
+                    let mut s = Motion {
+                        motion: mode,
+                        ..two_tabs()
+                    };
+                    let style = GlassTabLens {
+                        duration: if reduced {
+                            Duration::ZERO
+                        } else {
+                            Duration::from_millis(350)
+                        },
+                        ..GlassTabLens::default()
+                    };
+                    s.sample(start, style);
+                    let pos = s.boxes[1].center();
+                    s.begin(1, pos, direct, start);
+                    let held = s.sample(at(800), style);
+                    assert!(!s.needs_frame(held, true, !reduced, at(800)));
+                    for i in 1..=120 {
+                        let tiny = pos + point(px(i as f32 % 5. - 2.), px(i as f32 % 13. - 6.));
+                        let now = at(800 + 8 * i);
+                        assert!(!s.move_needs_paint(tiny, now));
+                        assert_eq!(s.grip.as_ref().unwrap().at, tiny);
+                        assert_eq!(s.sample(now, style), held);
+                    }
+                    // Crossing either threshold must wake the idle bar.
+                    let vertical = pos + point(px(1.), px(7.));
+                    assert!(s.move_needs_paint(vertical, at(1780)));
+                    assert!(s.grip.is_none());
+                    assert_eq!(s.finish(Some(pos), at(1781)), None);
+                    s.begin(1, pos, direct, at(1800));
+                    let horizontal = pos + point(px(3.), px(1.));
+                    assert!(s.move_needs_paint(horizontal, at(1808)));
+                    assert!(s.move_needs_paint(pos, at(1816)));
+                    assert_eq!(s.finish(Some(pos), at(1824)), Some(1));
+                }
             }
         }
     }
