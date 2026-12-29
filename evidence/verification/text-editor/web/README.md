@@ -21,7 +21,15 @@ On December 29, 2026 we compared a 592 × 216 editor in headless Chromium 161.0.
 
 The native first line ended at offset 86. The browser’s fixed-width grid ended it at 60 and at 28 with enlarged text. Both moved through a visual break without changing the underlying paragraph. The decorative text layer followed the native field within 1 CSS pixel on scrolling to the end and back. The browser and SwiftUI use different typefaces, padding, insets and focus painting. The pixel comparison checks paragraph placement only. These runs do not verify real candidate windows, physical touch selection handles, assistive range geometry, screen reader speech, mobile keyboards or animation timing.
 
+A separate [extracted package run](package.jsonl) matched the same text, selections, paragraph edges and pointer offsets. In dark Firefox at 200% the end-of-document scroll stopped at 2,316 CSS pixels instead of 2,328. The caret reached the final character, the two text layers scrolled together and both returned to zero.
+
+## App replay
+
+On the rebuilt 0.3 site, the [Quill replay](../../../../site/scripts/test-quill.mjs) passed 67 steps per appearance in [Chromium](quill/chromium.json), [Firefox](quill/firefox.json) and [WebKit](quill/webkit.json). These 402 states use the opaque path with a 1,080 × 1,160 viewport. Chromium also selected Blue with an emulated double tap in a narrow viewport. Formatting, scrolling with the decorative layer attached and undo all passed. The [Chromium](package/chromium-validation.json) and [WebKit](package/webkit-validation.json) hardware tests exercised separate GPU surfaces in the same Web ZIP. They do not measure editor rendering latency.
+
 ## Plain note cost
+
+The [paired command check](compare.mjs) matched 45,000 model states across 500 seeded mixed-language notes. Every step compared the returned value, text, selection, saved state, undo and redo availability, alignment and style runs.
 
 Plain revisions no longer allocate a formatting byte for every UTF-16 code unit. The first style change creates the style map. The [model benchmark](measure.mjs) replaces the last character of a fixed-length mixed-language note and reads its formatted runs. It also checks undo and redo. Node 26.15.1 ran four warmup pairs and twelve measured pairs per case in alternating order. These medians include JavaScript model work only. They exclude DOM, input event delivery, layout and painting.
 
@@ -42,7 +50,22 @@ study=evidence/verification/text-editor/web
 node ports/web/build.mjs target/editor-preview
 node site/scripts/test-text-editor.mjs target/editor-preview
 git show f4af62d8e:ports/web/text-document.mjs >target/previous-text-document.mjs
+node "$study/compare.mjs" target/previous-text-document.mjs ports/web/text-document.mjs
 node "$study/measure.mjs" target/previous-text-document.mjs ports/web/text-document.mjs
+```
+
+To repeat the app replay, start the site on port 4321. Run the following from the site directory. For a different port, set SITE_URL to the local preview origin.
+
+```sh
+node --input-type=module <<'JS'
+import {chromium, firefox, webkit} from "playwright";
+import {checkQuill} from "./scripts/test-quill.mjs";
+for (const engine of [chromium, firefox, webkit]) {
+  const browser = await engine.launch();
+  try { await checkQuill(browser, false); }
+  finally { await browser.close(); }
+}
+JS
 ```
 
 To repeat the comparison with the previous build, run its Web build at commit `f4af62d8e` and pass its output to the current test with `--baseline`. On macOS with a 2× display the following commands record the native side without activating a window.
