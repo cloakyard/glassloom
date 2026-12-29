@@ -198,13 +198,26 @@ on:
       - 'crates/glassloom/examples/adaptive_toolbar.rs'
       - 'crates/glassloom/examples/adaptive_toolbar/**'
       - 'scripts/verify-desktop-forms.py'
+      - 'scripts/verify-form-guests.py'
+      - 'scripts/test_form_guests.py'
       - 'reference/interaction/FormReplay.rs'
       - 'crates/glassloom/src/form.rs'
+      - 'crates/glassloom/examples/forms.rs'
       - 'crates/glassloom/examples/forms/**'
       - 'evidence/verification/forms/mac/**'
+      - 'evidence/verification/forms/guests/**'
       - 'evidence/verification/labeled/web/swiftui/**'
+      - 'scripts/verify-desktop-commands.py'
+      - 'reference/interaction/CommandReplay.rs'
+      - 'reference/interaction/CommandPeers.m'
+      - 'crates/glassloom/src/commands.rs'
+      - 'crates/glassloom/examples/notebook/scene.rs'
+      - 'evidence/verification/commands/mac/**'
       - 'evidence/performance/editor-offsets/**'
+      - 'evidence/performance/editor-words/**'
       - 'evidence/interaction/palette/swiftui/**'
+      - 'evidence/verification/color-picker/web/package/**'
+      - 'site/scripts/test-color-picker.mjs'
       - 'evidence/verification/popover-attachment/**'
       - 'site/scripts/test-popover-attachment.mjs'
       - 'evidence/verification/button-ownership/iPhone/**'
@@ -887,10 +900,14 @@ jobs:
             evidence/verification/toolbar-overflow/mac
             evidence/verification/toolbar-overflow/guests
             evidence/verification/forms/mac
+            evidence/verification/forms/guests
             evidence/verification/labeled/web/swiftui
+            evidence/verification/commands/mac
             evidence/performance/editor-offsets
+            evidence/performance/editor-words
             evidence/verification/popover-attachment/package
             evidence/interaction/palette/swiftui
+            evidence/verification/color-picker/web/package
             evidence/verification/button-ownership/iPhone
             evidence/verification/button-ownership/iPad
             evidence/interaction/adaptive-toolbar/swiftui
@@ -941,7 +958,7 @@ jobs:
         run: |
           /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
           node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
-      - name: Regrade desktop reader, search, table, toolbar, sidebar and edge captures
+      - name: Regrade desktop controls, commands and editor performance evidence
         run: |
           /usr/bin/python3 scripts/verify-desktop-reader.py
           /usr/bin/python3 scripts/verify-desktop-search.py > "$RUNNER_TEMP/desktop-search.json"
@@ -951,14 +968,17 @@ jobs:
           diff -u evidence/verification/toolbar-overflow/mac/results.json "$RUNNER_TEMP/desktop-toolbar.json"
           /usr/bin/python3 scripts/verify-desktop-forms.py > "$RUNNER_TEMP/desktop-forms.json"
           diff -u evidence/verification/forms/mac/results.json "$RUNNER_TEMP/desktop-forms.json"
+          /usr/bin/python3 scripts/verify-desktop-commands.py > "$RUNNER_TEMP/desktop-commands.json"
+          diff -u evidence/verification/commands/mac/results.json "$RUNNER_TEMP/desktop-commands.json"
           /usr/bin/python3 evidence/performance/editor-offsets/run.py
+          /usr/bin/python3 evidence/performance/editor-words/run.py
           /usr/bin/python3 evidence/performance/sidebar-keys/check.py
           /usr/bin/python3 evidence/performance/sidebar-keys/run.py
           /usr/bin/python3 evidence/performance/table-moves/run.py
           /usr/bin/python3 scripts/verify-edge-visibility.py
-      - name: Compare saved Windows and Ubuntu grids, readers, search and table drops with SwiftUI
+      - name: Compare saved Windows and Ubuntu control captures with SwiftUI
         run: |
-          /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests
+          /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
           for guest in windows ubuntu; do
             folder="evidence/verification/grid/guests/$guest"
             /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
@@ -972,6 +992,9 @@ jobs:
             folder="evidence/verification/toolbar-overflow/guests/$guest"
             /usr/bin/python3 scripts/verify-toolbar-guests.py --captures "$folder" > "$RUNNER_TEMP/toolbar-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/toolbar-$guest.json"
+            folder="evidence/verification/forms/guests/$guest"
+            /usr/bin/python3 scripts/verify-form-guests.py --captures "$folder" > "$RUNNER_TEMP/forms-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/forms-$guest.json"
             folder="evidence/verification/table-reflow/guests/$guest"
             /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
             diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
@@ -1162,6 +1185,7 @@ jobs:
           node site/scripts/check-apple-gpu.mjs evidence/verification/inspector-replay/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/sheet-web/handoff/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/popover-attachment/package --validation-only
+          node site/scripts/check-apple-gpu.mjs evidence/verification/color-picker/web/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
           node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
@@ -1263,6 +1287,7 @@ jobs:
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"
           node site/scripts/test-detent-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/detent-handoff.jsonl"
           node site/scripts/test-popover-attachment.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/popover-attachment.json"
+          node site/scripts/test-color-picker.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/color-picker.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
