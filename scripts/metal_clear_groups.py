@@ -47,7 +47,7 @@ def verify_clear_groups(metal, output, *, timing=False):
             row["gpu_ms"] = times
 
     with Image.open(image) as photo:
-        for x, y in [(128, 64), (136, 80), (144, 88), (180, 108)]:
+        for x, y in [(127, 64), (128, 64), (128, 76), (136, 80), (144, 88), (180, 108)]:
             width, height = 16*x, 12*y
             art = photo.convert("RGBA").resize((width, height))
             lenses = [lens_parameters(width, (i+.5)*y*2, 0., cx=(j+.5)*x*2, dark=True,
@@ -56,13 +56,33 @@ def verify_clear_groups(metal, output, *, timing=False):
             check(key, art, lenses, timed=True)
             row = results[key]
             assert row["pixels"] < row["before_pixels"]
-            if x == 136:
+            if (x, y) == (128, 64):
+                assert row["passes"] == 6
+            elif x == 136:
                 assert row["before_passes"] == 48 and row["passes"] == 2
 
     y, x = np.ogrid[:721, :1023]
     grid = np.stack([((x + 3*y) // 3) % 2, ((3*x - y) // 7) % 2,
                      ((x // 19) ^ (y // 13)) % 2], -1)
     art = Image.fromarray(grid.astype(np.uint8) * 255).convert("RGBA")
+    # Sweep two rows across a device pixel at the tightest sharing
+    # boundary, including the return path through cached plans. A one
+    # point decrease in pitch must restore the dependency in each row.
+    for vertical in (False, True):
+        for pitch in (254, 256):
+            for phase, shift in enumerate((0., .25, .5, .75, 1., .75, .5, .25, 0.)):
+                layers = []
+                for i in range(2):
+                    for j in range(2):
+                        cx, cy = 208 + pitch*j + shift, 115 + 128*i + shift
+                        if vertical:
+                            cx, cy = cy, cx
+                        layers.append(lens_parameters(art.width, cy, 0., cx=cx, dark=vertical,
+                                                      scale=2, vertical=vertical, group=(2, 8, 32)))
+                key = f"slide-{int(vertical)}-{pitch}-{phase}"
+                check(key, art, layers)
+                assert results[key]["passes"] == (4 if pitch == 254 else 2), key
+
     for scale in (1, 1.5, 2, 3):
         for vertical in (True, False):
             def lens(cx, cy, strength=0., **options):

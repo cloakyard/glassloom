@@ -181,14 +181,23 @@ fn clear_group_read(lens: Lens, footprint: &mut Footprint) -> bool {
         return false;
     }
     let limit = (1.30 * lens.radius / (45. * lens.scale)).min(1.);
-    // Cover fractional rasterization, both bilinear neighbors and
-    // coordinate rounding. Preserve the original texture and UVs.
-    let pad = limit * lens.bend + lens.frost + lens.edge() + 2.;
+    // Mirror quad_vertex: each group expands by ceil(scale). Round the
+    // expanded quad out once. Even a join with a long reach cannot write
+    // outside this rectangle. At level zero every fragment starts at the
+    // texel center. A displacement of d can touch at most ceil(d) adjacent
+    // texels under bilinear filtering. Reserve half a texel for coordinate
+    // error before rounding out, including for integral displacements.
+    let edge = lens.scale.ceil();
+    let reach = (limit * lens.bend + lens.frost + 0.5).ceil();
     for i in 0..2 {
         let start = lens.bounds[i];
         let end = start + lens.bounds[i + 2];
-        footprint.read[i] = footprint.read[i].max((start - pad).floor());
-        footprint.read[i + 2] = footprint.read[i + 2].min((end + pad).ceil());
+        let first = (start - edge).floor();
+        let last = (end + edge).ceil();
+        footprint.write[i] = first;
+        footprint.write[i + 2] = last;
+        footprint.read[i] = footprint.read[i].max(first - reach);
+        footprint.read[i + 2] = footprint.read[i + 2].min(last + reach);
     }
     true
 }
@@ -789,6 +798,88 @@ mod tests {
         assert!(!circular_profile(0, 1, 32., 1., [0.; 3]));
         assert!(!circular_profile(0, 1, 32., 0., [0., 0., -1.]));
         assert!(!circular_profile(0, 2, -1., 0., [0.; 3]));
+    }
+
+    #[test]
+    fn moving_clear_rows_share_at_the_filter_boundary_but_do_not_cross_it() {
+        let mut cache = PlanCache::default();
+        let viewport = [2048, 768];
+        for vertical in [false, true] {
+            for shift in [0., 0.25, 0.5, 0.75, 1., -0.25, 0.] {
+                for (pitch, expected) in [(256., 1), (254., 2), (256., 1)] {
+                    let row = [0., pitch].map(|dx| {
+                        let mut bounds = [112. + dx + shift, 96. + shift, 192., 88.];
+                        if vertical {
+                            bounds.swap(0, 1);
+                            bounds.swap(2, 3);
+                        }
+                        let lens = Lens {
+                            bounds,
+                            single: false,
+                            flags: u8::from(vertical),
+                            radius: 44.,
+                            strength: 0.,
+                            frost: 0.9,
+                            ..circle(0., 0.)
+                        };
+                        (lens, true)
+                    });
+                    let passes = cache.prepare(viewport, row.into_iter());
+                    assert_eq!(passes.len(), expected, "{vertical} {shift} {pitch}");
+                    assert_eq!(
+                        passes,
+                        plan_tagged(viewport, row.into_iter()).collect::<Vec<_>>()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn clear_group_transfers_cover_the_outermost_bilinear_taps() {
+        let viewport = [2048, 1536];
+        for scale in [0.5_f32, 1., 1.25, 1.5, 2.] {
+            for radius in [12., 22., 34.6, 38.] {
+                for gain in [0., 0.5, 1., 2.] {
+                    for shift in [0., 0.01, 0.5, 0.99] {
+                        let lens = Lens {
+                            scale,
+                            bounds: [
+                                412. + shift,
+                                312. - shift,
+                                290. * scale,
+                                2. * radius * scale,
+                            ],
+                            single: false,
+                            radius: radius * scale,
+                            strength: 0.,
+                            frost: 0.45 * scale,
+                            bend: gain * 45. * scale,
+                            ..circle(0., 0.)
+                        };
+                        let input = resolve(viewport, (lens, true));
+                        assert!(input.radial);
+                        let fp = input.footprint;
+                        let blit = radial_blit(&fp);
+                        let ray = (1.30 * radius).min(45.) * gain * scale + lens.frost;
+                        for axis in 0..2 {
+                            let lo = (lens.bounds[axis] - scale.ceil()).floor();
+                            let hi =
+                                (lens.bounds[axis] + lens.bounds[axis + 2] + scale.ceil()).ceil();
+                            assert_eq!((fp.write[axis], fp.write[axis + 2]), (lo, hi));
+                            // Include both neighbors even if a shifted join
+                            // points outwards on the first or last pixel.
+                            for u in [lo + 0.5 - ray, hi - 0.5 + ray] {
+                                let first = (u - 0.5).floor();
+                                assert!(fp.read[axis] <= first && first + 2. <= fp.read[axis + 2]);
+                                assert!(blit[axis] as f32 <= first);
+                                assert!(first + 2. <= (blit[axis] + blit[axis + 2]) as f32);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]
