@@ -1,4 +1,7 @@
 //! Resize the window to change the caption and the length of its progress line.
+//! Pass --focus-study for the editable row, or --study for the size and hit sweep.
+#[path = "adaptive/editors.rs"]
+mod editors;
 #[path = "adaptive/scene.rs"]
 mod scene;
 use glassloom::{
@@ -62,6 +65,27 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args().any(|arg| arg == "--focus-study") {
+            let bounds = Bounds::centered(None, size(px(520.), px(380.)), cx);
+            let opened = cx.open_window(
+                WindowOptions {
+                    #[cfg(target_os = "macos")]
+                    titlebar: None,
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    ..Default::default()
+                },
+                |w, cx| {
+                    w.set_window_title("Glassloom adaptive editors");
+                    cx.new(|cx| editors::Address::new(w, cx))
+                },
+            );
+            #[cfg(gpui_accesskit)]
+            opened.detach_and_log_err(cx);
+            #[cfg(not(gpui_accesskit))]
+            opened.unwrap();
+            cx.activate(true);
+            return;
+        }
         let study = std::env::args().any(|a| a == "--study");
         let bounds = Bounds::centered(
             None,

@@ -1,7 +1,7 @@
 //! Proposal-dependent layout inside a bounded parent.
 use gpui::{
-    AnyElement, App, AvailableSpace, Bounds, Pixels, Size, Window, canvas, point, prelude::*, px,
-    size,
+    AnyElement, App, AvailableSpace, Bounds, Pixels, Size, Window, canvas, div, point, prelude::*,
+    px, size,
 };
 
 #[derive(Clone, Copy)]
@@ -34,7 +34,12 @@ impl Fit {
 #[derive(IntoElement)]
 pub struct GlassViewThatFits {
     axes: Fit,
-    children: Vec<AnyElement>,
+    children: Vec<Alternative>,
+}
+
+enum Alternative {
+    Measured(AnyElement),
+    Fixed(Size<Pixels>, Box<dyn FnOnce() -> AnyElement>),
 }
 
 impl GlassViewThatFits {
@@ -56,11 +61,47 @@ impl GlassViewThatFits {
             children: Vec::new(),
         }
     }
+
+    /// Test a known size without building or measuring rejected alternatives.
+    /// Only the selected builder runs, once per element instance. It receives
+    /// a fixed frame centered in the slot. Use `.size_full()` on the child to
+    /// fill that frame. As with `child`, the final option may overflow.
+    ///
+    /// Use `child` for intrinsic sizes such as translated labels. Keep stateful
+    /// controls in the parent and pass the same entities to each builder.
+    ///
+    /// # Panics
+    ///
+    /// Panics if either dimension is negative or nonfinite.
+    pub fn fixed<E: IntoElement>(
+        mut self,
+        extent: Size<Pixels>,
+        build: impl FnOnce() -> E + 'static,
+    ) -> Self {
+        assert!(
+            [extent.width, extent.height]
+                .into_iter()
+                .all(|v| f32::from(v).is_finite() && v >= px(0.)),
+            "Expected finite, nonnegative dimensions"
+        );
+        self.children.push(Alternative::Fixed(
+            extent,
+            Box::new(move || {
+                div()
+                    .w(extent.width)
+                    .h(extent.height)
+                    .child(build())
+                    .into_any_element()
+            }),
+        ));
+        self
+    }
 }
 
 impl ParentElement for GlassViewThatFits {
     fn extend(&mut self, children: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(children);
+        self.children
+            .extend(children.into_iter().map(Alternative::Measured));
     }
 }
 
@@ -77,10 +118,20 @@ impl RenderOnce for GlassViewThatFits {
         canvas(
             move |bounds, w, cx| {
                 let mut options = self.children.into_iter().enumerate().peekable();
-                while let Some((index, mut child)) = options.next() {
+                while let Some((index, candidate)) = options.next() {
                     let last = options.peek().is_none();
+                    // Reject fixed alternatives before entering their ID scope.
+                    let (mut child, measure) = match candidate {
+                        Alternative::Fixed(extent, build) => {
+                            if !last && !self.axes.accepts(extent, bounds.size) {
+                                continue;
+                            }
+                            (build(), false)
+                        }
+                        Alternative::Measured(child) => (child, !last),
+                    };
                     let selected = w.with_id(("fit", index), |w| {
-                        if !last {
+                        if measure {
                             let ideal = child.layout_as_root(self.axes.ideal(bounds.size), w, cx);
                             if !self.axes.accepts(ideal, bounds.size) {
                                 return false;
@@ -167,6 +218,26 @@ impl RenderOnce for GlassGeometryReader {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn declaring_an_alternative_does_not_construct_its_contents() {
+        let option = GlassViewThatFits::both().fixed(size(px(0.), px(12.5)), || -> gpui::Div {
+            panic!("builder ran without a proposal")
+        });
+        assert_eq!(option.children.len(), 1);
+    }
+
+    #[test]
+    #[should_panic(expected = "finite, nonnegative")]
+    fn fixed_rejects_negative_width() {
+        GlassViewThatFits::horizontal().fixed(size(px(-1.), px(12.)), div);
+    }
+
+    #[test]
+    #[should_panic(expected = "finite, nonnegative")]
+    fn fixed_rejects_nonfinite_height_even_when_testing_width() {
+        GlassViewThatFits::horizontal().fixed(size(px(1.), px(f32::NAN)), div);
+    }
+
     #[test]
     fn center_snaps_the_final_origin_at_device_scale() {
         assert_eq!(center(px(172.), px(239.), px(144.), 1.), px(220.));

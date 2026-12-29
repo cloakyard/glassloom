@@ -2475,6 +2475,10 @@ pub fn sync_status() -> impl IntoElement {
 
 Give each alternative an intrinsic or explicit size on the tested axes. The reader builds its child at the top left after layout. Use `g.local()` for a zero origin, `g.frame` for window coordinates and `g.relative_to(outer)` for the offset from an enclosing reader in the same frame. A one-pixel line has height `px(1.0 / g.scale_factor)`. Keep shared state outside the alternatives and manage keyboard focus in the host when the selected view changes.
 
+For a layout with known dimensions, `.fixed(size(px(348.), px(24.)), move || build_row())` tests the size before calling its builder. Construct the row **inside** the closure to skip that work when it loses. Use `.size_full()` on its root to fill the fixed frame. You can mix these alternatives with `.child(...)` for content that must be measured, such as translated text.
+
+Keep editable fields in the parent and clone their entity handles into each layout. In the [two-field example](../crates/glassloom/examples/adaptive/editors.rs), type in the first field to stack both fields, press Tab, then type in the second to restore the row. Run it with `cargo run --locked -p glassloom --example adaptive -- --focus-study`. Press F2 to switch the control presentation while editing.
+
 Resize the [sync example](../crates/glassloom/examples/adaptive.rs) with `cargo run --locked -p glassloom --example adaptive` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example adaptive` on Linux. Append `-- --study` and press C to cycle through the [SwiftUI comparison](research.md#adaptive-layout-and-coordinates).
 
 ## Place color behind glass

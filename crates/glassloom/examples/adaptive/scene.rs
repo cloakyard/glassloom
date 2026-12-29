@@ -1,6 +1,6 @@
 use glassloom::{
     GlassGeometryReader, GlassViewThatFits,
-    gpui::{Div, MouseButton, Window, WindowAppearance, div, prelude::*, px, rgb},
+    gpui::{Div, MouseButton, Window, WindowAppearance, div, prelude::*, px, rgb, size},
 };
 
 pub const STEPS: &str = include_str!("../../../../reference/interaction/adaptive.steps");
@@ -13,7 +13,7 @@ fn rect(x: f32, y: f32, w: f32, h: f32) -> Div {
 }
 
 fn options(fit: GlassViewThatFits, axis: &'static str) -> GlassViewThatFits {
-    let tile = |name: &'static str, color, width, height| {
+    let tile = move |name: &'static str, color, width, height| {
         div()
             .w(px(width))
             .h(px(height))
@@ -23,9 +23,14 @@ fn options(fit: GlassViewThatFits, axis: &'static str) -> GlassViewThatFits {
                 cx.stop_propagation();
             })
     };
-    fit.child(tile("wide", BLUE, 240., 52.))
-        .child(tile("medium", MINT, 144., 32.))
-        .child(tile("small", CORAL, 72., 20.))
+    // Mix declared and intrinsic alternatives. The final tile can overflow.
+    fit.fixed(size(px(240.), px(52.)), move || {
+        tile("wide", BLUE, 240., 52.)
+    })
+    .child(tile("medium", MINT, 144., 32.))
+    .fixed(size(px(72.), px(20.)), move || {
+        tile("small", CORAL, 72., 20.)
+    })
 }
 
 pub fn study(window: &Window, step: usize) -> Div {
