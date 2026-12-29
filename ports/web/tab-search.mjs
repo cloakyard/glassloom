@@ -491,13 +491,20 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   },{signal});
   // On a tablet, tapping outside the field returns to the Search
   // destination. Do not steal focus from the control being tapped.
-  doc.addEventListener("pointerdown",e=>{
-    if (wide && stage==="editing" && e.isPrimary && e.button===0 && !e.composedPath().includes(root)) {
+  // A closed shadow root hides even an input tap from the document's
+  // event path. Check each host from outside and its contents from inside.
+  function watchOutside(node) {
+    const tree = node.getRootNode();
+    const scope = tree.host ? tree : doc;
+    scope.addEventListener("pointerdown",e=>{
+      if (!wide || stage!=="editing" || !e.isPrimary || e.button!==0 || e.composedPath().includes(node)) return;
       // iPad WebKit keeps the keyboard on a tap on non-focusable art.
       if (root.getRootNode().activeElement===input) input.blur();
       if (stage==="editing") change("selected",e.timeStamp,"outside");
-    }
-  },{signal,capture:true});
+    },{signal,capture:true});
+    if (tree.host) watchOutside(tree.host);
+  }
+  watchOutside(root);
   bar.addEventListener("click",e=>{
     if (wide && stage==="selected" && !e.defaultPrevented && tabNavigation.get(e)===bar &&
         e.target.closest('[role="tab"][aria-selected=true]'))
