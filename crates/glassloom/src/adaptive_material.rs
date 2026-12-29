@@ -3,6 +3,14 @@
 use crate::calibration::{luminance, solid_host};
 use gpui::{App, Rgba};
 
+// Linear relative luminance. Each surface holds its last tone between the
+// switching limits. A new surface starts at the midpoint.
+// BEGIN shared material defaults
+const DARK_LIMIT: f32 = 0.099;
+const INITIAL_LIMIT: f32 = 0.101;
+const LIGHT_LIMIT: f32 = 0.103;
+// END shared material defaults
+
 /// Application policy for surfaces with known backgrounds. Controls without
 /// samples keep their usual appearance. The policy never reads the display.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -69,9 +77,9 @@ impl GlassMaterialHistory {
     // must not flip the surface back and forth while the backdrop scrolls.
     fn choose(&self, y: f32) -> bool {
         match self.dark {
-            Some(true) => y < 0.103,
-            Some(false) => y < 0.099,
-            None => y < 0.101,
+            Some(true) => y < LIGHT_LIMIT,
+            Some(false) => y < DARK_LIMIT,
+            None => y < INITIAL_LIMIT,
         }
     }
 }

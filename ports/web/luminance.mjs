@@ -18,6 +18,7 @@ function preferences(doc) {
 
 export function watchMaterial(doc, invalidate, signal) {
   const state = preferences(doc);
+  if (signal.aborted) return state;
   state.views.add(invalidate);
   signal.addEventListener("abort",()=>state.views.delete(invalidate),{once:true});
   return state;
@@ -34,7 +35,11 @@ export function linearSRGB() {
 // At most one 16 KiB read per new painting. Geometry-only updates can
 // move a control across the cached grid without reading the canvas again.
 const size = 64;
-const darkLimit = .099, lightLimit = .103;
+// BEGIN shared material defaults
+const DARK_LIMIT = 0.099;
+const INITIAL_LIMIT = 0.101;
+const LIGHT_LIMIT = 0.103;
+// END shared material defaults
 function brightness(pixels,i,linear) {
   return .2126*linear[pixels[i]] + .7152*linear[pixels[i+1]] + .0722*linear[pixels[i+2]];
 }
@@ -65,7 +70,7 @@ function estimate(pixels, dark, x, y, right, bottom) {
   for (let v = y; v < bottom; v++) for (let u = x; u < right; u++) {
     const i = (v*size+u)*4;
     const value = brightness(pixels,i,linear);
-    if (pixels[i+3]!==255 || (dark ? value >= lightLimit : value < darkLimit))
+    if (pixels[i+3]!==255 || (dark ? value >= LIGHT_LIMIT : value < DARK_LIMIT))
       return dark ? onDark : onLight;
     // A narrow highlight can fall between grid samples even when every
     // sampled cell agrees on tone. Treat a stop of local luminance range
@@ -73,7 +78,7 @@ function estimate(pixels, dark, x, y, right, bottom) {
     // within the existing hysteresis band, particularly near black.
     low = Math.min(low,value);
     high = Math.max(high,value);
-    if (high >= 2*low && high-low > lightLimit-darkLimit)
+    if (high >= 2*low && high-low > LIGHT_LIMIT-DARK_LIMIT)
       return dark ? onDark : onLight;
   }
   return dark ? white : black;
@@ -135,7 +140,7 @@ export function trackMaterial(art) {
       // Reverse only after crossing the band. Swap ink with the glass,
       // avoiding a gray-on-gray frame as a bright edge scrolls underneath.
       // These are source values. The glass itself lifts dark midtones.
-      const threshold = item ? (item.dark ? lightLimit : darkLimit) : .101;
+      const threshold = item ? (item.dark ? LIGHT_LIMIT : DARK_LIMIT) : INITIAL_LIMIT;
       const dark = value < threshold;
       if (!item) {
         item = {original:target.getAttribute("data-gl-tone")};
@@ -154,7 +159,12 @@ export function trackMaterial(art) {
       }
       return dark;
     },
-    dark(target, fallback) { return managed.get(target)?.dark ?? fallback; },
+    dark(target, fallback) {
+      // A lifted lens can still be visible when its plate is skipped this
+      // frame. Use the host appearance immediately, before finish() sweeps.
+      const item = managed.get(target);
+      return item?.generation === generation ? item.dark : fallback;
+    },
     // The plate can switch tone before a read of the finished glass returns.
     // Bridge that gap using the same artwork grid, restricted to this label.
     // If a cell crosses the opposite threshold, protect the text locally.
