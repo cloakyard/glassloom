@@ -473,12 +473,14 @@
 .gl-unavailable:not([hidden]) {
   display: grid;
   justify-items: center;
-  align-content: center;
+  /* A centered overflowing message loses its first lines above scrollTop 0. */
+  align-content: safe center;
   text-align: center;
   gap: .5em;
   overflow-wrap: anywhere;
 }
 .gl-unavailable > * { min-inline-size: 0; max-inline-size: 100%; margin: 0; }
+.gl-unavailable > p { max-inline-size: min(100%, 24em); }
 .gl-unavailable [data-query] { unicode-bidi: isolate; }
 
 /* Each alternative measures at its intrinsic size on the requested axes.

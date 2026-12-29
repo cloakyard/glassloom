@@ -124,15 +124,29 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
     if (!events.signal.aborted) onSubmit({query, scope, item});
   }
 
-  function clear() {
-    if (events.signal.aborted || composing) return;
-    const doc = input.ownerDocument, before = active(), outer = doc.activeElement;
-    input.value = query = "";
-    refresh();
-    // Clearing can remove its own button or move focus to a new editor.
+  function restoreEditor(before, outer) {
+    // The result callback may move focus to a different editor or unmount.
     if (events.signal.aborted || !available(input)) return;
+    const doc = input.ownerDocument;
     const unchanged = active() === before && doc.activeElement === outer;
     if (unchanged || doc.activeElement === doc.body) input.focus({preventScroll: true});
+  }
+
+  function clear() {
+    if (events.signal.aborted || composing) return;
+    const before = active(), outer = input.ownerDocument.activeElement;
+    input.value = query = "";
+    refresh();
+    restoreEditor(before, outer);
+  }
+
+  function refreshResults() {
+    // New results can arrive while a recovery action has keyboard focus.
+    // Keep it on that action through repeated misses, then return to Search.
+    const before = active(), outer = input.ownerDocument.activeElement;
+    const recovering = empty && !empty.hidden && empty.contains(before);
+    refresh();
+    if (recovering && empty.hidden) restoreEditor(before, outer);
   }
 
   const editing = node => node === input || group?.contains(node) || node?.matches?.("[data-clear]");
@@ -230,7 +244,7 @@ export function mountSearch(root, {matches, onChange = () => {}, onHighlight = (
   if (scopes.length) scopes[scope].checked = true;
   if (group) group.hidden = !editing(active());
   refresh();
-  return {refresh: () => refresh(), clear, destroy() {
+  return {refresh: refreshResults, clear, destroy() {
     events.abort();
     close();
     if (group) group.hidden = true;
