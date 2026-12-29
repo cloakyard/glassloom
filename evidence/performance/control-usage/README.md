@@ -64,9 +64,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After tab grip and standard ink changes, glassloom-0760028d00538ae0 | 58 | 939,956 |
 | After drag and text protection changes, glassloom-46e54e5d8846beee | 58 | 941,642 |
 | After pen cancellation and color balance, glassloom-0739c9e97c467abf | 58 | 941,894 |
+| After share input validation, glassloom-67ec106dc39ec3c7 | 58 | 942,374 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 393,800 |
 
-The default entry now loads 29,058 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 29,538 more bytes of JavaScript than before removal. Direct imports save 548,574 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -135,6 +136,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds with [share input validation](../../verification/share-preview/destination/README.md) produced identical 503,660-byte ZIPs with SHA-256 `b52d1795ae762fa588c4aecf12feba203975ac6feec0b4739e06a11df5743d18`. All 86 checksums and the 90-export inventory passed. The [consumer report](../../web/consumer.json) was identical from source and the extracted ZIP on macOS 27.3.1 across Chromium, Firefox and WebKit. The extracted package passed the React example, 18 window profiles, 144 handoff checks, six visibility checks, 18 help sequences, the device import replay and the share comparisons. The module also matched the copy used for the iPhone and iPad Files exports byte for byte.
 
 Three builds of the [tab drag](../tab-lens/web-exit/README.md) and [small text](../../verification/material-text/README.md) preview produced the same 503,431-byte ZIP. SHA-256 was `91d5206fe472c0b866a9b3c79fddbddc946df6ba48b67087ebc4e84948141203`. All 86 checksums and the 90-export inventory passed. The extracted module ran the React consumer, 18 window profiles, the material chart at both scales and the drag and fallback tests on macOS 27.3.1.
 

@@ -19,7 +19,7 @@ The controller returned focus, removed the reviewed text and cleared both busy f
 
 ## Other browser paths
 
-The [preview comparisons](../README.md) exercise the icon and image order, voice labels in the accessible tree, 44 px controls, light and dark appearance, motion and reduced motion, Escape and Return. The [handoff replay](../../share-handoff/README.md) covers competing dialogs and stale actions. The [shared Rust and Web fixtures](../../../../crates/glassloom/tests/share-items.json) check canonical URLs and exact text snapshots. The browser suite adds four invalid JavaScript inputs and tries both actions, giving 46 checks per browser.
+The [preview comparisons](../README.md) exercise the icon and image order, accessible names, 44 px controls, light and dark appearance, motion and reduced motion, Escape and Return. The [handoff replay](../../share-handoff/README.md) covers competing dialogs and stale actions. The [shared Rust and Web fixtures](../../../../crates/glassloom/tests/share-items.json) check canonical URLs and exact text snapshots. The browser suite adds four invalid JavaScript inputs and tries both actions, giving 46 checks per browser.
 
 This evidence covers Web Share to a local installed destination. System policy denial and user cancellation are separate outcomes. It does not establish remote delivery, speech output, physical touch timing or native desktop sharing. Browser tests outside the simulators use isolated adapters.
 
