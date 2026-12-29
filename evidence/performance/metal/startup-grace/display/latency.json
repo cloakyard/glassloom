@@ -1,0 +1,1719 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "probes": {
+    "before": "041901ff516ba3d5d1be67c45851a24ccb3198ab23a90cadafffea154db1619e",
+    "after": "f859cb146c5458745a1977f00e587ef41f92997351b048a028c435d858b127f5"
+  },
+  "rates": {
+    "60": {
+      "before": {
+        "full": {
+          "positions": 720,
+          "extras": 27,
+          "earliest_age_ns": 882529125,
+          "median_window_p95_ms": 28.886,
+          "pooled_p95_ms": 29.041,
+          "start": {
+            "intervals": 714,
+            "rate_hz": 59.998,
+            "drift_ms": 0.383,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 714,
+            "rate_hz": 60.042,
+            "drift_ms": -8.367,
+            "long_gaps": 13
+          }
+        },
+        "last_60": {
+          "positions": 360,
+          "extras": 0,
+          "earliest_age_ns": 1882861541,
+          "median_window_p95_ms": 28.341,
+          "pooled_p95_ms": 28.662,
+          "start": {
+            "intervals": 354,
+            "rate_hz": 60.013,
+            "drift_ms": -1.292,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 354,
+            "rate_hz": 60.17,
+            "drift_ms": -16.681,
+            "long_gaps": 5
+          }
+        },
+        "post_startup_gap_ms": {
+          "under_1": {
+            "positions": 0,
+            "medians_ms": null
+          },
+          "1_to_5": {
+            "positions": 4,
+            "medians_ms": {
+              "total": 35.802,
+              "drawable_wait": 2.912,
+              "execution": 0.315,
+              "after_gpu": 31.191
+            }
+          },
+          "at_least_5": {
+            "positions": 684,
+            "medians_ms": {
+              "total": 27.383,
+              "drawable_wait": 0.093,
+              "execution": 0.493,
+              "after_gpu": 22.814
+            }
+          }
+        },
+        "warmup_extras": 6
+      },
+      "after": {
+        "full": {
+          "positions": 720,
+          "extras": 18,
+          "earliest_age_ns": 878044667,
+          "median_window_p95_ms": 28.734,
+          "pooled_p95_ms": 29.021,
+          "start": {
+            "intervals": 714,
+            "rate_hz": 59.988,
+            "drift_ms": 2.455,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 714,
+            "rate_hz": 60.084,
+            "drift_ms": -16.699,
+            "long_gaps": 8
+          }
+        },
+        "last_60": {
+          "positions": 360,
+          "extras": 0,
+          "earliest_age_ns": 1878051209,
+          "median_window_p95_ms": 28.261,
+          "pooled_p95_ms": 28.56,
+          "start": {
+            "intervals": 354,
+            "rate_hz": 59.998,
+            "drift_ms": 0.163,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 354,
+            "rate_hz": 60.085,
+            "drift_ms": -8.35,
+            "long_gaps": 4
+          }
+        },
+        "post_startup_gap_ms": {
+          "under_1": {
+            "positions": 0,
+            "medians_ms": null
+          },
+          "1_to_5": {
+            "positions": 2,
+            "medians_ms": {
+              "total": 35.85,
+              "drawable_wait": 3.0,
+              "execution": 0.828,
+              "after_gpu": 30.302
+            }
+          },
+          "at_least_5": {
+            "positions": 682,
+            "medians_ms": {
+              "total": 27.092,
+              "drawable_wait": 0.038,
+              "execution": 0.486,
+              "after_gpu": 22.167
+            }
+          }
+        },
+        "warmup_extras": 0
+      }
+    },
+    "120": {
+      "before": {
+        "full": {
+          "positions": 720,
+          "extras": 0,
+          "earliest_age_ns": 709369542,
+          "median_window_p95_ms": 39.069,
+          "pooled_p95_ms": 47.625,
+          "start": {
+            "intervals": 714,
+            "rate_hz": 117.613,
+            "drift_ms": 120.769,
+            "long_gaps": 14
+          },
+          "presented": {
+            "intervals": 714,
+            "rate_hz": 116.572,
+            "drift_ms": 174.984,
+            "long_gaps": 21
+          }
+        },
+        "last_60": {
+          "positions": 360,
+          "extras": 0,
+          "earliest_age_ns": 1227031292,
+          "median_window_p95_ms": 38.992,
+          "pooled_p95_ms": 48.52,
+          "start": {
+            "intervals": 354,
+            "rate_hz": 115.992,
+            "drift_ms": 101.93,
+            "long_gaps": 12
+          },
+          "presented": {
+            "intervals": 354,
+            "rate_hz": 115.122,
+            "drift_ms": 124.989,
+            "long_gaps": 15
+          }
+        },
+        "post_startup_gap_ms": {
+          "under_1": {
+            "positions": 161,
+            "medians_ms": {
+              "total": 40.457,
+              "drawable_wait": 7.144,
+              "execution": 0.161,
+              "after_gpu": 31.196
+            }
+          },
+          "1_to_5": {
+            "positions": 174,
+            "medians_ms": {
+              "total": 35.804,
+              "drawable_wait": 2.58,
+              "execution": 0.478,
+              "after_gpu": 30.671
+            }
+          },
+          "at_least_5": {
+            "positions": 190,
+            "medians_ms": {
+              "total": 27.47,
+              "drawable_wait": 0.029,
+              "execution": 1.276,
+              "after_gpu": 24.574
+            }
+          }
+        },
+        "warmup_extras": 0
+      },
+      "after": {
+        "full": {
+          "positions": 720,
+          "extras": 0,
+          "earliest_age_ns": 692071875,
+          "median_window_p95_ms": 41.582,
+          "pooled_p95_ms": 47.215,
+          "start": {
+            "intervals": 714,
+            "rate_hz": 117.612,
+            "drift_ms": 120.821,
+            "long_gaps": 14
+          },
+          "presented": {
+            "intervals": 714,
+            "rate_hz": 116.572,
+            "drift_ms": 174.988,
+            "long_gaps": 21
+          }
+        },
+        "last_60": {
+          "positions": 360,
+          "extras": 0,
+          "earliest_age_ns": 1192093583,
+          "median_window_p95_ms": 39.002,
+          "pooled_p95_ms": 47.64,
+          "start": {
+            "intervals": 354,
+            "rate_hz": 117.495,
+            "drift_ms": 62.904,
+            "long_gaps": 8
+          },
+          "presented": {
+            "intervals": 354,
+            "rate_hz": 117.673,
+            "drift_ms": 58.334,
+            "long_gaps": 7
+          }
+        },
+        "post_startup_gap_ms": {
+          "under_1": {
+            "positions": 202,
+            "medians_ms": {
+              "total": 40.533,
+              "drawable_wait": 7.362,
+              "execution": 0.569,
+              "after_gpu": 30.668
+            }
+          },
+          "1_to_5": {
+            "positions": 141,
+            "medians_ms": {
+              "total": 35.802,
+              "drawable_wait": 2.565,
+              "execution": 1.573,
+              "after_gpu": 29.235
+            }
+          },
+          "at_least_5": {
+            "positions": 176,
+            "medians_ms": {
+              "total": 27.459,
+              "drawable_wait": 0.108,
+              "execution": 0.138,
+              "after_gpu": 25.009
+            }
+          }
+        },
+        "warmup_extras": 0
+      }
+    }
+  },
+  "windows": {
+    "forward-1920-independent-60.json": {
+      "before": {
+        "warmup_extras": 2,
+        "full": {
+          "p95_ms": {
+            "step": 91,
+            "total": 29.029625,
+            "age_ns": 2037254209,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.638708,
+            "drawable_wait": 0.155334,
+            "other_to_encode": 2.697749,
+            "encode_to_gpu": 0.726708,
+            "execution": 0.486167,
+            "after_gpu": 24.963667
+          },
+          "extras": 4,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 60.008,
+            "drift_ms": -0.252,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 85,
+            "total": 29.005917,
+            "age_ns": 1937272000,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.150667,
+            "drawable_wait": 0.127667,
+            "other_to_encode": 2.643166,
+            "encode_to_gpu": 0.894333,
+            "execution": 0.242125,
+            "after_gpu": 25.098625
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": 0.002,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 2
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 72,
+            "total": 29.066458,
+            "age_ns": 1682203959,
+            "schedule": "ordinary",
+            "previous_encode_gap": 13.034333,
+            "drawable_wait": 0.113292,
+            "other_to_encode": 2.505333,
+            "encode_to_gpu": 0.685625,
+            "execution": 0.472958,
+            "after_gpu": 25.28925
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": 0.011,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 0
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 140,
+            "total": 27.50175,
+            "age_ns": 2817107084,
+            "schedule": "ordinary",
+            "previous_encode_gap": 15.575833,
+            "drawable_wait": 0.126083,
+            "other_to_encode": 2.449792,
+            "encode_to_gpu": 0.767792,
+            "execution": 0.469125,
+            "after_gpu": 23.688958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 59.999,
+            "drift_ms": 0.015,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "forward-1920-independent-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 130,
+            "total": 40.730375,
+            "age_ns": 1611692625,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.047458,
+            "drawable_wait": 8.565792,
+            "other_to_encode": 0.702541,
+            "encode_to_gpu": 0.622167,
+            "execution": 0.477208,
+            "after_gpu": 30.362667
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 118.395,
+            "drift_ms": 13.445,
+            "long_gaps": 1
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 117.049,
+            "drift_ms": 24.997,
+            "long_gaps": 3
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 126,
+            "total": 44.149292,
+            "age_ns": 1574941666,
+            "schedule": "ordinary",
+            "previous_encode_gap": 4.504,
+            "drawable_wait": 3.517875,
+            "other_to_encode": 0.746208,
+            "encode_to_gpu": 0.636375,
+            "execution": 0.491375,
+            "after_gpu": 38.757458
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 116.711,
+            "drift_ms": 13.857,
+            "long_gaps": 1
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 114.194,
+            "drift_ms": 24.999,
+            "long_gaps": 3
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 99,
+            "total": 49.018458,
+            "age_ns": 1398315334,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.052417,
+            "drawable_wait": 8.782625,
+            "other_to_encode": 0.867583,
+            "encode_to_gpu": 0.561625,
+            "execution": 0.484542,
+            "after_gpu": 38.322083
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 111.892,
+            "drift_ms": 71.86,
+            "long_gaps": 8
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 110.698,
+            "drift_ms": 83.332,
+            "long_gaps": 10
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 95,
+            "total": 49.010042,
+            "age_ns": 1356659709,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.053542,
+            "drawable_wait": 8.521458,
+            "other_to_encode": 0.764917,
+            "encode_to_gpu": 0.554917,
+            "execution": 0.504,
+            "after_gpu": 38.66475
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 110.642,
+            "drift_ms": 41.586,
+            "long_gaps": 5
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 112.381,
+            "drift_ms": 33.333,
+            "long_gaps": 4
+          }
+        }
+      }
+    },
+    "forward-3840-shared-60.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 124,
+            "total": 28.741583,
+            "age_ns": 2531269125,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.172958,
+            "drawable_wait": 0.113166,
+            "other_to_encode": 3.006126,
+            "encode_to_gpu": 0.9475,
+            "execution": 1.242125,
+            "after_gpu": 23.432667
+          },
+          "extras": 5,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.998,
+            "drift_ms": 0.076,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 132,
+            "total": 28.662167,
+            "age_ns": 2664682000,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.25825,
+            "drawable_wait": 0.116291,
+            "other_to_encode": 2.913126,
+            "encode_to_gpu": 0.856917,
+            "execution": 1.317875,
+            "after_gpu": 23.457958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.016,
+            "drift_ms": -0.256,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 2
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 55,
+            "total": 29.067125,
+            "age_ns": 1399955250,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.48375,
+            "drawable_wait": 0.06825,
+            "other_to_encode": 2.129958,
+            "encode_to_gpu": 0.706417,
+            "execution": 1.401,
+            "after_gpu": 24.7615
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.972,
+            "drift_ms": 0.932,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.253,
+            "drift_ms": -8.339,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 113,
+            "total": 28.489292,
+            "age_ns": 2367200750,
+            "schedule": "ordinary",
+            "previous_encode_gap": 15.9265,
+            "drawable_wait": 0.116583,
+            "other_to_encode": 2.614834,
+            "encode_to_gpu": 0.91575,
+            "execution": 0.907125,
+            "after_gpu": 23.935
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.006,
+            "drift_ms": -0.102,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.513,
+            "drift_ms": -8.336,
+            "long_gaps": 1
+          }
+        }
+      }
+    },
+    "forward-3840-shared-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 130,
+            "total": 35.816167,
+            "age_ns": 1609926792,
+            "schedule": "ordinary",
+            "previous_encode_gap": 4.872625,
+            "drawable_wait": 3.705291,
+            "other_to_encode": 0.907334,
+            "encode_to_gpu": 0.629417,
+            "execution": 1.2975,
+            "after_gpu": 29.276625
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 119.833,
+            "drift_ms": 1.379,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 118.017,
+            "drift_ms": 16.664,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 98,
+            "total": 36.843708,
+            "age_ns": 1342230333,
+            "schedule": "ordinary",
+            "previous_encode_gap": 6.5385,
+            "drawable_wait": 0.021542,
+            "other_to_encode": 0.761666,
+            "encode_to_gpu": 0.566458,
+            "execution": 1.338417,
+            "after_gpu": 34.155625
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 119.612,
+            "drift_ms": 1.596,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 116.067,
+            "drift_ms": 16.66,
+            "long_gaps": 2
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 66,
+            "total": 47.542208,
+            "age_ns": 1093624541,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.067292,
+            "drawable_wait": 14.637,
+            "other_to_encode": 0.961417,
+            "encode_to_gpu": 0.65675,
+            "execution": 1.326875,
+            "after_gpu": 29.960167
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 116.586,
+            "drift_ms": 29.037,
+            "long_gaps": 3
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 115.161,
+            "drift_ms": 41.665,
+            "long_gaps": 5
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 110,
+            "total": 40.602125,
+            "age_ns": 1467228208,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.045375,
+            "drawable_wait": 8.823375,
+            "other_to_encode": 0.905125,
+            "encode_to_gpu": 0.665625,
+            "execution": 1.315417,
+            "after_gpu": 28.892583
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 119.896,
+            "drift_ms": 0.428,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": -0.0,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "forward-1920-opaque-60.json": {
+      "before": {
+        "warmup_extras": 1,
+        "full": {
+          "p95_ms": {
+            "step": 96,
+            "total": 28.34825,
+            "age_ns": 2114760500,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.686333,
+            "drawable_wait": 0.131667,
+            "other_to_encode": 2.625291,
+            "encode_to_gpu": 0.758708,
+            "execution": 0.137708,
+            "after_gpu": 24.694875
+          },
+          "extras": 4,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 60.001,
+            "drift_ms": -0.018,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 3
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 116,
+            "total": 28.021292,
+            "age_ns": 2448416792,
+            "schedule": "ordinary",
+            "previous_encode_gap": 15.887292,
+            "drawable_wait": 0.113834,
+            "other_to_encode": 2.071166,
+            "encode_to_gpu": 0.749583,
+            "execution": 0.138875,
+            "after_gpu": 24.947833
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.004,
+            "drift_ms": -0.07,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.513,
+            "drift_ms": -8.336,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 101,
+            "total": 28.034333,
+            "age_ns": 2194436917,
+            "schedule": "ordinary",
+            "previous_encode_gap": 13.342542,
+            "drawable_wait": 0.109083,
+            "other_to_encode": 2.311084,
+            "encode_to_gpu": 0.913792,
+            "execution": 0.139042,
+            "after_gpu": 24.561333
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.96,
+            "drift_ms": 1.339,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.253,
+            "drift_ms": -8.337,
+            "long_gaps": 1
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 101,
+            "total": 28.034333,
+            "age_ns": 2194436917,
+            "schedule": "ordinary",
+            "previous_encode_gap": 13.342542,
+            "drawable_wait": 0.109083,
+            "other_to_encode": 2.311084,
+            "encode_to_gpu": 0.913792,
+            "execution": 0.139042,
+            "after_gpu": 24.561333
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": 0.007,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.001,
+            "long_gaps": 1
+          }
+        }
+      }
+    },
+    "forward-1920-opaque-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 56,
+            "total": 40.804417,
+            "age_ns": 984188542,
+            "schedule": "retry_reserve",
+            "previous_encode_gap": 0.04075,
+            "drawable_wait": 8.896542,
+            "other_to_encode": 0.691083,
+            "encode_to_gpu": 0.585292,
+            "execution": 0.138542,
+            "after_gpu": 30.492958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 117.937,
+            "drift_ms": 17.343,
+            "long_gaps": 2
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 118.017,
+            "drift_ms": 16.665,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 92,
+            "total": 40.576333,
+            "age_ns": 1284416042,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.053542,
+            "drawable_wait": 8.296917,
+            "other_to_encode": 0.813458,
+            "encode_to_gpu": 0.585375,
+            "execution": 0.13775,
+            "after_gpu": 30.742833
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.078,
+            "drift_ms": -0.318,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": 0.001,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 93,
+            "total": 29.103375,
+            "age_ns": 1257107666,
+            "schedule": "ordinary",
+            "previous_encode_gap": 4.711833,
+            "drawable_wait": 0.055292,
+            "other_to_encode": 1.635625,
+            "encode_to_gpu": 0.52175,
+            "execution": 0.138125,
+            "after_gpu": 26.752583
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 119.999,
+            "drift_ms": 0.009,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 120.0,
+            "drift_ms": -0.003,
+            "long_gaps": 0
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 130,
+            "total": 29.102458,
+            "age_ns": 1565443416,
+            "schedule": "ordinary",
+            "previous_encode_gap": 4.869792,
+            "drawable_wait": 0.077042,
+            "other_to_encode": 1.634625,
+            "encode_to_gpu": 0.707125,
+            "execution": 0.137708,
+            "after_gpu": 26.545958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.001,
+            "drift_ms": -0.005,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": -0.001,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "reverse-1920-opaque-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 86,
+            "total": 37.406875,
+            "age_ns": 1237498292,
+            "schedule": "ordinary",
+            "previous_encode_gap": 2.4725,
+            "drawable_wait": 3.722708,
+            "other_to_encode": 1.7565,
+            "encode_to_gpu": 0.232542,
+            "execution": 0.142,
+            "after_gpu": 31.553125
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 120.001,
+            "drift_ms": -0.008,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 118.017,
+            "drift_ms": 16.66,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 96,
+            "total": 37.409417,
+            "age_ns": 1320826542,
+            "schedule": "ordinary",
+            "previous_encode_gap": 3.164667,
+            "drawable_wait": 4.563042,
+            "other_to_encode": 1.555791,
+            "encode_to_gpu": 0.686083,
+            "execution": 0.139083,
+            "after_gpu": 30.465417
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.015,
+            "drift_ms": -0.063,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": -0.001,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 96,
+            "total": 28.854458,
+            "age_ns": 1321167333,
+            "schedule": "ordinary",
+            "previous_encode_gap": 5.244958,
+            "drawable_wait": 0.088958,
+            "other_to_encode": 1.541125,
+            "encode_to_gpu": 0.718042,
+            "execution": 0.246458,
+            "after_gpu": 26.259875
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 120.059,
+            "drift_ms": -0.489,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 119.0,
+            "drift_ms": 8.33,
+            "long_gaps": 1
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 112,
+            "total": 29.065542,
+            "age_ns": 1454293667,
+            "schedule": "ordinary",
+            "previous_encode_gap": 3.805667,
+            "drawable_wait": 0.057625,
+            "other_to_encode": 1.414958,
+            "encode_to_gpu": 0.419583,
+            "execution": 0.141,
+            "after_gpu": 27.032375
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.21,
+            "drift_ms": -0.86,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": 0.001,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "reverse-1920-opaque-60.json": {
+      "before": {
+        "warmup_extras": 1,
+        "full": {
+          "p95_ms": {
+            "step": 33,
+            "total": 29.089,
+            "age_ns": 1060163084,
+            "schedule": "ordinary",
+            "previous_encode_gap": 13.958,
+            "drawable_wait": 0.205542,
+            "other_to_encode": 2.112541,
+            "encode_to_gpu": 0.699625,
+            "execution": 0.138375,
+            "after_gpu": 25.932917
+          },
+          "extras": 4,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.979,
+            "drift_ms": 0.706,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.253,
+            "drift_ms": -8.343,
+            "long_gaps": 3
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 105,
+            "total": 27.615542,
+            "age_ns": 2261631875,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.352042,
+            "drawable_wait": 0.125625,
+            "other_to_encode": 2.265875,
+            "encode_to_gpu": 0.756583,
+            "execution": 0.1365,
+            "after_gpu": 24.330958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.055,
+            "drift_ms": -0.895,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.513,
+            "drift_ms": -8.336,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 64,
+            "total": 28.326917,
+            "age_ns": 1541340250,
+            "schedule": "ordinary",
+            "previous_encode_gap": 13.831375,
+            "drawable_wait": 0.124041,
+            "other_to_encode": 2.214751,
+            "encode_to_gpu": 0.656417,
+            "execution": 0.13775,
+            "after_gpu": 25.193958
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.997,
+            "drift_ms": 0.086,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.253,
+            "drift_ms": -8.339,
+            "long_gaps": 1
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 89,
+            "total": 27.489042,
+            "age_ns": 1958839541,
+            "schedule": "ordinary",
+            "previous_encode_gap": 16.315708,
+            "drawable_wait": 0.10225,
+            "other_to_encode": 1.619375,
+            "encode_to_gpu": 0.6985,
+            "execution": 0.136125,
+            "after_gpu": 24.932792
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.016,
+            "drift_ms": -0.26,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 1
+          }
+        }
+      }
+    },
+    "reverse-3840-shared-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 26,
+            "total": 28.084208,
+            "age_ns": 742826458,
+            "schedule": "animation_eligible",
+            "previous_encode_gap": 8.129333,
+            "drawable_wait": 0.023125,
+            "other_to_encode": 1.16425,
+            "encode_to_gpu": 0.5815,
+            "execution": 1.297,
+            "after_gpu": 25.018333
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 119.802,
+            "drift_ms": 1.64,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 120.0,
+            "drift_ms": 0.0,
+            "long_gaps": 0
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 98,
+            "total": 27.50775,
+            "age_ns": 1343401625,
+            "schedule": "ordinary",
+            "previous_encode_gap": 7.334042,
+            "drawable_wait": 0.019166,
+            "other_to_encode": 0.729834,
+            "encode_to_gpu": 0.612083,
+            "execution": 1.381,
+            "after_gpu": 24.765667
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.028,
+            "drift_ms": -0.113,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": -0.001,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 74,
+            "total": 37.412292,
+            "age_ns": 1141124000,
+            "schedule": "ordinary",
+            "previous_encode_gap": 2.216625,
+            "drawable_wait": 3.88725,
+            "other_to_encode": 2.207125,
+            "encode_to_gpu": 0.890292,
+            "execution": 1.611875,
+            "after_gpu": 28.81575
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 119.978,
+            "drift_ms": 0.184,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 119.0,
+            "drift_ms": 8.331,
+            "long_gaps": 1
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 141,
+            "total": 37.401833,
+            "age_ns": 1699460083,
+            "schedule": "ordinary",
+            "previous_encode_gap": 1.74825,
+            "drawable_wait": 4.164667,
+            "other_to_encode": 1.44825,
+            "encode_to_gpu": 0.659042,
+            "execution": 1.629292,
+            "after_gpu": 29.500583
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 120.005,
+            "drift_ms": -0.019,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 120.0,
+            "drift_ms": -0.001,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "reverse-3840-shared-60.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 95,
+            "total": 29.077083,
+            "age_ns": 2065651792,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.451875,
+            "drawable_wait": 0.107083,
+            "other_to_encode": 2.381334,
+            "encode_to_gpu": 0.757833,
+            "execution": 1.314875,
+            "after_gpu": 24.515958
+          },
+          "extras": 6,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 1
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 95,
+            "total": 29.077083,
+            "age_ns": 2065651792,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.451875,
+            "drawable_wait": 0.107083,
+            "other_to_encode": 2.381334,
+            "encode_to_gpu": 0.757833,
+            "execution": 1.314875,
+            "after_gpu": 24.515958
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.001,
+            "long_gaps": 0
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 117,
+            "total": 29.097792,
+            "age_ns": 2409760875,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.199167,
+            "drawable_wait": 0.115834,
+            "other_to_encode": 2.465791,
+            "encode_to_gpu": 0.734375,
+            "execution": 1.29925,
+            "after_gpu": 24.482542
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.998,
+            "drift_ms": 0.057,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 98,
+            "total": 29.088792,
+            "age_ns": 2093107000,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.244833,
+            "drawable_wait": 0.119875,
+            "other_to_encode": 2.294708,
+            "encode_to_gpu": 0.909333,
+            "execution": 1.039542,
+            "after_gpu": 24.725333
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 59.997,
+            "drift_ms": 0.051,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 0
+          }
+        }
+      }
+    },
+    "reverse-1920-independent-120.json": {
+      "before": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 138,
+            "total": 48.987083,
+            "age_ns": 1747024875,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.066667,
+            "drawable_wait": 8.693625,
+            "other_to_encode": 0.925667,
+            "encode_to_gpu": 0.576667,
+            "execution": 0.47875,
+            "after_gpu": 38.312375
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 110.325,
+            "drift_ms": 86.969,
+            "long_gaps": 11
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 109.008,
+            "drift_ms": 99.997,
+            "long_gaps": 12
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 129,
+            "total": 49.040167,
+            "age_ns": 1655301542,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.058542,
+            "drawable_wait": 8.640208,
+            "other_to_encode": 0.934084,
+            "encode_to_gpu": 0.60825,
+            "execution": 0.469625,
+            "after_gpu": 38.388
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 101.964,
+            "drift_ms": 86.971,
+            "long_gaps": 11
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 102.609,
+            "drift_ms": 83.332,
+            "long_gaps": 10
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 104,
+            "total": 45.75325,
+            "age_ns": 1389160417,
+            "schedule": "ordinary",
+            "previous_encode_gap": 1.522,
+            "drawable_wait": 12.117542,
+            "other_to_encode": 1.699208,
+            "encode_to_gpu": 0.703875,
+            "execution": 0.4875,
+            "after_gpu": 30.745125
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 117.602,
+            "drift_ms": 20.221,
+            "long_gaps": 3
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 116.098,
+            "drift_ms": 33.334,
+            "long_gaps": 4
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 133,
+            "total": 48.708792,
+            "age_ns": 1636203500,
+            "schedule": "ordinary",
+            "previous_encode_gap": 0.10225,
+            "drawable_wait": 7.140292,
+            "other_to_encode": 0.930791,
+            "encode_to_gpu": 0.271333,
+            "execution": 0.47675,
+            "after_gpu": 39.889625
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 114.911,
+            "drift_ms": 21.774,
+            "long_gaps": 3
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 114.193,
+            "drift_ms": 25.002,
+            "long_gaps": 3
+          }
+        }
+      }
+    },
+    "reverse-1920-independent-60.json": {
+      "before": {
+        "warmup_extras": 2,
+        "full": {
+          "p95_ms": {
+            "step": 129,
+            "total": 28.202375,
+            "age_ns": 2667836958,
+            "schedule": "ordinary",
+            "previous_encode_gap": 15.027167,
+            "drawable_wait": 0.150875,
+            "other_to_encode": 2.116667,
+            "encode_to_gpu": 0.677917,
+            "execution": 0.481333,
+            "after_gpu": 24.775583
+          },
+          "extras": 4,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 60.004,
+            "drift_ms": -0.124,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 60.0,
+            "drift_ms": -0.005,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 137,
+            "total": 27.632792,
+            "age_ns": 2801743125,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.58125,
+            "drawable_wait": 0.08675,
+            "other_to_encode": 1.751167,
+            "encode_to_gpu": 0.682542,
+            "execution": 0.491,
+            "after_gpu": 24.621333
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 60.004,
+            "drift_ms": -0.068,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 1
+          }
+        }
+      },
+      "after": {
+        "warmup_extras": 0,
+        "full": {
+          "p95_ms": {
+            "step": 75,
+            "total": 28.4025,
+            "age_ns": 1769858042,
+            "schedule": "ordinary",
+            "previous_encode_gap": 14.382042,
+            "drawable_wait": 0.099334,
+            "other_to_encode": 2.615249,
+            "encode_to_gpu": 0.478833,
+            "execution": 0.592625,
+            "after_gpu": 24.616458
+          },
+          "extras": 3,
+          "start": {
+            "intervals": 119,
+            "rate_hz": 59.999,
+            "drift_ms": 0.029,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 119,
+            "rate_hz": 59.749,
+            "drift_ms": 8.326,
+            "long_gaps": 2
+          }
+        },
+        "last_60": {
+          "p95_ms": {
+            "step": 90,
+            "total": 29.069167,
+            "age_ns": 2019187250,
+            "schedule": "ordinary",
+            "previous_encode_gap": 12.709542,
+            "drawable_wait": 0.134708,
+            "other_to_encode": 2.611959,
+            "encode_to_gpu": 0.701,
+            "execution": 0.518375,
+            "after_gpu": 25.103125
+          },
+          "extras": 0,
+          "start": {
+            "intervals": 59,
+            "rate_hz": 59.972,
+            "drift_ms": 0.452,
+            "long_gaps": 0
+          },
+          "presented": {
+            "intervals": 59,
+            "rate_hz": 60.0,
+            "drift_ms": -0.003,
+            "long_gaps": 1
+          }
+        }
+      }
+    }
+  },
+  "matched": {
+    "60": {
+      "full": {
+        "lower": 2,
+        "higher": 4,
+        "equal": 0,
+        "median_delta_ms": 0.029
+      },
+      "last_60": {
+        "lower": 3,
+        "higher": 3,
+        "equal": 0,
+        "median_delta_ms": -0.058
+      }
+    },
+    "120": {
+      "full": {
+        "lower": 3,
+        "higher": 3,
+        "equal": 0,
+        "median_delta_ms": 2.527
+      },
+      "last_60": {
+        "lower": 3,
+        "higher": 3,
+        "equal": 0,
+        "median_delta_ms": 1.714
+      }
+    }
+  }
+}
