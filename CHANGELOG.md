@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web [grids](evidence/verification/lazy-grid/README.md) keep the active editor and draft visible as the number of rows or columns changes. [Adaptive layouts](evidence/verification/adaptive-layout/README.md) skip unavailable focus targets and report nested scrolling in Web components. [Form subtitles](evidence/verification/labeled/web/README.md) wrap below the label without pushing its editor down.
+
+Cancelling an [image request](evidence/verification/async-image/README.md) resolves the pending call even if the producer ignores its abort signal. The [keyboard ring](evidence/verification/orbit/overlap/README.md) on a live tab dock stays stable as glass moves behind it.
+
 When a [Web search](evidence/verification/unavailable/README.md) finds a match while the recovery action has focus, focus returns to the search field. Large text in an empty result can scroll from the first line. See the [grid examples](evidence/verification/grid/web/README.md) for aligning rows with different baselines.
 
 Web [swipe buttons](evidence/verification/swipe-motion/appearance/README.md) now have separate rounded faces and retain the full tap area. You can give the leading and trailing actions different widths. Pressing an exposed action takes focus immediately, with activation on click.

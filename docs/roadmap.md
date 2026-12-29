@@ -3,7 +3,7 @@
 <!-- progress:start -->
 **[SwiftUI component parity](components.md)** · 53 of 134 verified on all 4 platforms. 81 partial and 0 planned.
 
-319 of 536 component–platform pairs still need verification (59.5% pending). 536 have evidence (100.0%), including 319 partial and 217 verified comparisons.
+313 of 536 component–platform pairs still need verification (58.4% pending). 536 have evidence (100.0%), including 313 partial and 223 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
@@ -104,6 +104,11 @@ For each control, keep a reference recording, the input path, timestamps, measur
 
 | Area | Verified this run | Next check |
 | --- | --- | --- |
+| Adaptive grids | [All 96 images](../evidence/verification/lazy-grid/README.md) matched SwiftUI. All 12 first edits retained focus after reflow and application patches fell from 720 to 192. | Compare pinned sections, mixed cell sizes and physical input. |
+| Adaptive layout | [252 localized layouts](../evidence/verification/adaptive-layout/README.md) and 126 transform samples passed. All 36 missed scroll updates and 36 failed focus transfers now pass. | Check slot reassignment and physical device insets. |
+| Field labels | [162 Web comparisons](../evidence/verification/labeled/web/README.md) put title and editor text within 0.5 pt of the native relative alignment. | Check the remaining Arabic width and vertical differences, plus spoken hints. |
+| Image loading | [All 30 cancellations](../evidence/verification/async-image/README.md) settled, up from four. The three browsers matched SwiftUI in 36 image comparisons. | Check custom transitions, wide-gamut images and physical touch. |
+| Dock focus | The [Orbit overlap check](../evidence/verification/orbit/overlap/README.md) kept every pixel stable under keyboard focus and direct input on WebGPU and WebGL 2. | Repeat on hosted Linux and hardware compositors. |
 | Empty search results | [36 browser comparisons](../evidence/verification/unavailable/README.md) restored focus after new results arrived and kept the start of the message visible at 200% text size. Each previously failed all 36 cases. | Compare custom actions on desktop and spoken feedback. |
 | Grid and GridRow | [216 browser captures](../evidence/verification/grid/web/README.md) matched SwiftUI within one channel level. All 72 keyboard and accessibility observations passed during edits. | Explicit natural row heights are required for extreme baseline guides. Automatic sizing shifted the centered example 13 pt. Verify desktop behavior and wrapping. |
 | Default glass shape | [96 Web silhouettes](../evidence/verification/shapes/scroll/README.md) exceeded 97.9% overlap at matching scale. Twelve wheel runs and eight controlled touch runs restored the original pixels. | Two earlier unpaced swipes reversed after large callback gaps. Investigate under load and verify physical inertia and the 1× Windows dark rim. |

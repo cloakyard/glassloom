@@ -1,4 +1,9 @@
 export const sources = [
+  { path: "evidence/verification/orbit/overlap/README.md", file: "orbit-overlap", label: "Orbit keyboard rings above moving glass" },
+  { path: "evidence/verification/lazy-grid/README.md", file: "lazy-grid", label: "Adaptive grid layout, keyboard focus and draft retention" },
+  { path: "evidence/verification/labeled/web/README.md", file: "labeled-content", label: "Labels, subtitles and editing across languages" },
+  { path: "evidence/verification/async-image/README.md", file: "async-cancel", label: "Browser image replacement, failure and cancellation" },
+  { path: "evidence/verification/adaptive-layout/README.md", file: "adaptive-layout", label: "Focus and geometry as localized controls change size" },
   { path: "evidence/verification/swipe-motion/appearance/README.md", file: "swipe-appearance", label: "Swipe action shapes and activation on phone and tablet" },
   { path: "evidence/verification/shapes/scroll/README.md", file: "shape-scroll", label: "Default glass shape during page scroll and touch" },
   { path: "evidence/verification/grid/web/README.md", file: "grid-web", label: "Grid measurements and reflow on Web" },
