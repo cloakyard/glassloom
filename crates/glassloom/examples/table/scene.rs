@@ -28,7 +28,50 @@ fn album(id: usize, title: &'static str, genre: &'static str, tracks: i64) -> Gl
         .number("tracks", tracks)
 }
 
+fn columns() -> [GlassTableColumn; 3] {
+    [
+        GlassTableColumn::new("title", "Title", px(242.))
+            .min_width(px(154.))
+            .max_width(px(334.)),
+        GlassTableColumn::new("genre", "Genre", px(172.))
+            .min_width(px(114.))
+            .max_width(px(244.)),
+        GlassTableColumn::new("tracks", "Tracks", px(109.))
+            .min_width(px(84.))
+            .max_width(px(194.)),
+    ]
+}
+
+fn releases(removed: &std::collections::BTreeSet<usize>) -> GlassTableData {
+    let keep =
+        |rows: Vec<GlassTableRow>| rows.into_iter().filter(|row| !removed.contains(&row.id()));
+    let live = GlassDisclosureTableRow::new(
+        album(3, "Live", "Folder", 18),
+        keep(vec![
+            album(4, "Shore", "Ambient", 10),
+            album(5, "Pine", "Folk", 8),
+        ]),
+    );
+    let coastal = GlassDisclosureTableRow::new(
+        album(2, "Coastal", "Folder", 23),
+        keep(vec![live.into(), album(6, "Foam", "Jazz", 5)]),
+    );
+    let records = GlassDisclosureTableRow::new(
+        album(1, "Records", "Folder", 32),
+        keep(vec![coastal.into(), album(7, "Tide", "Electronic", 9)]),
+    );
+    GlassTableData::new(
+        columns(),
+        keep(vec![
+            records.into(),
+            album(8, "Drift", "Folk", 4),
+            album(9, "Reed", "Ambient", 11),
+        ]),
+    )
+}
+
 pub struct Library {
+    removed: Option<std::collections::BTreeSet<usize>>,
     data: GlassTableData,
     state: GlassTableState,
     study: bool,
@@ -49,17 +92,7 @@ impl Library {
             ],
         );
         let data = GlassTableData::new(
-            [
-                GlassTableColumn::new("title", "Title", px(242.))
-                    .min_width(px(154.))
-                    .max_width(px(334.)),
-                GlassTableColumn::new("genre", "Genre", px(172.))
-                    .min_width(px(114.))
-                    .max_width(px(244.)),
-                GlassTableColumn::new("tracks", "Tracks", px(109.))
-                    .min_width(px(84.))
-                    .max_width(px(194.)),
-            ],
+            columns(),
             [
                 folder.into(),
                 album(2, "Cascade", "Ambient", 12),
@@ -78,12 +111,70 @@ impl Library {
         );
         Self {
             data,
+            removed: None,
             state,
             study,
             focus: None,
             moved: false,
             menu: None,
         }
+    }
+
+    pub fn nested() -> Self {
+        let mut app = Self::new(false);
+        app.reset_records();
+        app
+    }
+
+    fn reset_records(&mut self) {
+        let removed = std::collections::BTreeSet::new();
+        self.data = releases(&removed);
+        self.removed = Some(removed);
+        self.state = GlassTableState::default();
+        for id in 1..=3 {
+            self.state.set_expanded(id, true);
+        }
+        self.moved = false;
+    }
+
+    pub fn snapshot(&self) -> serde_json::Value {
+        serde_json::json!({
+            "visible": self.data.visible_rows(&self.state).as_ref(),
+            "selected": self.state.selection(),
+            "current": self.state.current(),
+            "cursor": self.data.visible_current(&self.state),
+            "expanded": (1..=3).filter(|&id| self.state.is_expanded(id)).collect::<Vec<_>>(),
+            "sort": self.state.sort(),
+        })
+    }
+
+    fn change_records(
+        &mut self,
+        e: &glassloom::gpui::KeyDownEvent,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.focus.as_ref().is_some_and(|h| h.is_focused(w)) || e.is_held {
+            return;
+        }
+        match e.keystroke.key.as_str() {
+            "f4" => self.reset_records(),
+            "delete" | "backspace" => {
+                let Some(removed) = self.removed.as_mut() else {
+                    return;
+                };
+                if self.state.selection().is_empty() {
+                    return;
+                }
+                removed.extend(self.state.selection().iter().copied());
+                let next = releases(removed);
+                next.reconcile_after_removal(&self.data, &mut self.state);
+                self.data = next;
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
+        cx.notify();
     }
 
     /// Start a new replay in manual order, with two siblings before the album.
@@ -272,6 +363,9 @@ impl Library {
 
 impl Render for Library {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.removed.is_some() && std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
+            println!("table state {}", self.snapshot());
+        }
         let menu = cx.weak_entity();
         let reorder = cx.weak_entity();
         let view = cx.weak_entity();
@@ -399,6 +493,9 @@ impl Render for Library {
             .flex_col()
             .size_full()
             .on_key_down(GlassButton::handle_tab)
+            .when(self.removed.is_some(), |el| {
+                el.on_key_down(cx.listener(Self::change_records))
+            })
             .child(bar)
             .child(table)
             .children(self.menu.clone())

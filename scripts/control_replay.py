@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def capture(out, example, inputs, *, scene=None, extra=(), launch=None, observe=None):
+def capture(out, example, inputs, *, scene=None, extra=(), launch=None, observe=None, outline=False):
     native = ROOT / "reference/interaction"
     inspector = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))
     cache = inspector["CACHE"]
@@ -37,6 +37,8 @@ def capture(out, example, inputs, *, scene=None, extra=(), launch=None, observe=
             })
             for source in ("EdgeAppearance.m", "ControlPeers.m"):
                 files["crates/glassloom/src/button_access.m"] += b"\n" + (native / source).read_bytes()
+            if outline:
+                files["crates/glassloom/src/outline_access.m"] += b"\n" + (native / "TablePeers.m").read_bytes()
             inspector["prepare"](files, sys.stderr)
             command = ["cargo", "build", "--locked", "--quiet", "-p", "glassloom",
                        "--example", name, "--message-format=json-render-diagnostics"]
