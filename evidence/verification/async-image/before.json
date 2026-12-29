@@ -1,0 +1,641 @@
+{
+  "sha256": "becde077955c3d452b3b5fe01dfe0ff3c0d3576c31254e65eeee62e6e13d5f9c",
+  "rows": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "dark": false,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": "pending"
+      },
+      "cacheRequests": 1
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "dark": true,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": "pending"
+      },
+      "cacheRequests": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dark": false,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": false
+      },
+      "cacheRequests": 1
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "dark": true,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": false
+      },
+      "cacheRequests": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "dark": false,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": false
+      },
+      "cacheRequests": 1
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "dark": true,
+      "inputs": [
+        "keyboard",
+        "touch"
+      ],
+      "states": [
+        {
+          "name": "empty",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        },
+        {
+          "name": "failed",
+          "phase": "failed",
+          "key": null,
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "first",
+          "phase": "ready",
+          "key": "first",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "8fb5acc31dfffff4a247bcf713aa670ded3a83fb88a0bb27956d7698acf519f1",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "second",
+          "phase": "ready",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "nil",
+          "phase": "cancelled",
+          "key": "second",
+          "bounds": [
+            24,
+            16,
+            160,
+            80
+          ],
+          "rgbaSha256": "03ab504df861845ecc3c4d5e14999cc0280ba929c4021be735acaec6efe1d331",
+          "tree": "- status:\n  - img \"Two tones\""
+        },
+        {
+          "name": "failAgain",
+          "phase": "failed",
+          "key": "second",
+          "tree": "- status: Image unavailable"
+        },
+        {
+          "name": "clear",
+          "phase": "empty",
+          "key": null,
+          "tree": "- status: Waiting for content"
+        }
+      ],
+      "phases": [
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty",
+        "loading",
+        "failed",
+        "loading",
+        "ready",
+        "loading",
+        "ready",
+        "loading",
+        "cancelled",
+        "loading",
+        "failed",
+        "empty"
+      ],
+      "cancelled": {
+        "cancel": "pending",
+        "replace": "pending",
+        "clear": "pending",
+        "destroy": "pending",
+        "decode": false
+      },
+      "cacheRequests": 1
+    }
+  ]
+}
