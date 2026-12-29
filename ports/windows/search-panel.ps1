@@ -12,6 +12,9 @@ public static class StudyWindow {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int command);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, [Out] int[] rectangle);
     [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref long p);
     [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpi);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -115,7 +118,8 @@ $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
         pageup='{PGUP}';pagedown='{PGDN}';home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
         left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}';delete='{DEL}';
-        'ctrl-a'='^a';'ctrl-b'='^b';'ctrl-c'='^c';'ctrl-i'='^i';'ctrl-u'='^u';'ctrl-v'='^v';'ctrl-x'='^x';
+        'ctrl-shift-i'='^+i';'ctrl-shift-t'='^+t';'ctrl-1'='^1';'ctrl-2'='^2';'ctrl-n'='^n';'ctrl-l'='^l';'ctrl-w'='^w';'ctrl-s'='^s';
+        'ctrl-r'='^r';'ctrl-d'='^d';'ctrl-t'='^t';'ctrl-k'='^k';'ctrl-a'='^a';'ctrl-b'='^b';'ctrl-c'='^c';'ctrl-i'='^i';'ctrl-u'='^u';'ctrl-v'='^v';'ctrl-x'='^x';
         'ctrl-y'='^y';'ctrl-home'='^{HOME}';'ctrl-end'='^{END}';'ctrl-shift-z'='^+z';
         'shift-home'='+{HOME}';'shift-end'='+{END}';'shift-left'='+{LEFT}';'shift-down'='+{DOWN}';
         'shift-right'='+{RIGHT}';'shift-up'='+{UP}'}
@@ -136,13 +140,17 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--daybreak-study'
         if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
     }
-    $extended = $case.quill -or $case.atlas -or $case.table
-    foreach ($study in 'almanac','dispatch','folio','quill','atlas','table') {
+    $extended = $case.material -or $case.desk -or $case.studio -or $case.quill -or $case.atlas -or $case.table
+    foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','material') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
     if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
     if ($case.contours) {$launch.ArgumentList = '--study --guest'}
+    if ($case.desk) {
+        $layout = Join-Path $OutputDirectory 'toolbar.json'
+        $launch.ArgumentList = "--desk-study $($case.width) --layout `"$layout`""
+    }
     if ($case.commands) {$launch.ArgumentList = '--command-study'}
     if ($case.form) {$launch.ArgumentList = "--form-study $mode " + $case.form}
     if ($case.text) {
@@ -200,7 +208,11 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             Write-Output "$mode $line"
             $name,$action,$one,$two=$line -split ' '
             Confirm-Focus
-            if ($action -in @('invoke','click','hold-item')) {
+            if ($case.studio -and $action -eq 'minimize') {
+                if (![StudyWindow]::ShowWindowAsync($handle,6)) {throw 'Cannot minimize the study window'}
+            } elseif ($case.studio -and $action -eq 'native-close') {
+                if (![StudyWindow]::PostMessage($handle,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) {throw 'Cannot close the study window'}
+            } elseif ($action -in @('invoke','click','hold-item')) {
                 $label=if ($case.toolbar -or $trace) {$one.Replace('_',' ')} elseif ($action -eq 'click' -or $one -eq 'action') {$case.text[2]} else {$one}
                 $peer=Get-Peers | Where-Object {
                     $_.Current.Name -eq $label -and $_.Current.ControlType.ProgrammaticName -ne 'ControlType.Menu'
@@ -254,14 +266,40 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
             } else {
                 Start-Sleep -Milliseconds 300
             }
+            if ($case.studio) {
+                $expected = $case.front.$name
+                $processFilter = [Windows.Automation.PropertyCondition]::new(
+                    [Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$app.Id)
+                for ($i=0;$i -lt 40;$i++) {
+                    $handle = [StudyWindow]::GetForegroundWindow()
+                    $front = [Windows.Automation.AutomationElement]::FromHandle($handle).Current
+                    if ($front.ProcessId -eq $app.Id -and $front.Name -eq $expected) {break}
+                    Start-Sleep -Milliseconds 140
+                }
+                if ($i -eq 40) {throw "Expected $expected at $name"}
+                Start-Sleep -Milliseconds 250
+                $visible = [Windows.Automation.AutomationElement]::RootElement.FindAll(
+                    [Windows.Automation.TreeScope]::Children, $processFilter)
+                $count = @($visible | Where-Object {$_.Current.Name -in $case.titles}).Count
+                [long]$origin=0
+                if (![StudyWindow]::ClientToScreen($handle,[ref]$origin)) {throw 'Missing client origin'}
+                $left=[BitConverter]::ToInt32([BitConverter]::GetBytes($origin),0)
+                $top=[BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4)
+                [int[]]$rectangle = @(0,0,0,0)
+                if (![StudyWindow]::GetClientRect($handle,$rectangle)) {throw 'Missing client size'}
+                $case.width=$rectangle[2]
+                $case.height=$rectangle[3]
+            }
             Confirm-Focus
             $peers=@(Read-Peers)
             $log=Get-Content -Encoding UTF8 (Join-Path $folder 'app.log')
-            if ($case.contours) {
+            if ($case.studio) {
+                $status=[ordered]@{title=$front.Name;window=$handle.ToInt64();windows=$count}
+            } elseif ($case.contours) {
                 $events=@($log | Where-Object {$_.StartsWith('path hit ')} | ForEach-Object {$_.Substring(9)})
                 $status=[ordered]@{hits=$events}
             } elseif ($trace) {
-                $prefix=if ($case.sidebar) {'sidebar state '} else {"$mode state "}
+                $prefix=if ($case.sidebar) {'sidebar state '} elseif ($case.desk) {'desk state '} else {"$mode state "}
                 $message=$log | Where-Object {$_.StartsWith($prefix)} | Select-Object -Last 1
                 if (!$message) {throw "Missing $mode state at $name"}
                 $status=$message.Substring($prefix.Length) | ConvertFrom-Json

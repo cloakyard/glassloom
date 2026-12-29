@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import subprocess
 import sys
 import time
 
@@ -111,13 +112,15 @@ def study(binary, output, case):
         args = ["--palette-study"]
     sidebar = case.get("sidebar")
     groups = any(case.get(key) for key in ("dispatch", "atlas", "table", "quill"))
-    named = ("almanac", "dispatch", "folio", "atlas", "table", "quill")
+    named = ("almanac", "dispatch", "folio", "atlas", "table", "quill", "studio", "material", "desk")
     trace = any(case.get(key) for key in ("commands", "palette", "sidebar", "drawing", "daybreak", "inspector",
                                         *named))
     for flag in named:
         if case.get(flag):
-            title = "Glass table" if flag == "table" else flag.title()
+            title = {"table": "Glass table", "studio": "Writing Desk", "material": "Materials", "desk": "Field Notes"}.get(flag, flag.title())
             args = [f"--{flag}-study"]
+    if case.get("desk"):
+        args.extend([str(case["width"]), "--layout", str((output / "toolbar.json").resolve())])
     if case.get("daybreak"):
         title = "Daybreak"
         args = ["--daybreak-study"]
@@ -155,30 +158,56 @@ def study(binary, output, case):
         app = example_application(pid)
         app.set_cache_mask(Atspi.Cache.NONE)
         # The box geometry probe has colored hit markers only.
-        if case["mode"] != "boxes" and not case.get("contours"):
+        if case["mode"] != "boxes" and not case.get("contours") and not case.get("material"):
             eventually(lambda: read_snapshot(lambda: nodes(app, sidebar, groups, case.get("table"))), "Expected accessibility controls")
         history = []
         try:
             for line in case["steps"]:
                 name, *action = line.split()
                 print(case["mode"], name)
-                send(wid, app, action, label)
+                if case.get("studio") and action == ["minimize"]:
+                    panel.command("xdotool", "windowminimize", wid)
+                elif case.get("studio") and action == ["native-close"]:
+                    assert panel.command("xdotool", "getactivewindow") == wid
+                    panel.command("xdotool", "key", "alt+F4")
+                else:
+                    send(wid, app, action, label)
                 if trace:
                     time.sleep(.5)
                 elif "toolbar" in case:
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
                 else:
                     time.sleep(.27 if action else .65)
+                if case.get("studio"):
+                    expected = case["front"][name]
+                    def foreground():
+                        try:
+                            active = panel.command("xdotool", "getactivewindow")
+                            title = panel.command("xdotool", "getwindowname", active)
+                            ids = panel.command("xdotool", "search", "--onlyvisible", "--name",
+                                                "^(" + "|".join(case["titles"]) + ")$").splitlines()
+                            if title != expected or active not in ids:
+                                return None
+                            return active, title, len(ids)
+                        except subprocess.CalledProcessError:
+                            return None
+                    wid, title, count = eventually(foreground, f"Expected {expected} at {name}")
+                    geometry = dict(l.split("=", 1) for l in panel.command(
+                        "xdotool", "getwindowgeometry", "--shell", wid).splitlines())
+                    panel.WIDTH, panel.HEIGHT = int(geometry["WIDTH"]), int(geometry["HEIGHT"])
+                    time.sleep(.25)
                 peers = read_snapshot(lambda: nodes(app, sidebar, groups, case.get("table")))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
                 before = (folder / "initial.png").read_bytes() if name == "below" and not trace else None
                 eventually(lambda: rendered(wid, path, before), f"No new rendered content in {path}")
                 log = (folder / "app.log").read_text().splitlines()
-                if case.get("contours"):
+                if case.get("studio"):
+                    state = dict(title=title, window=wid, windows=count)
+                elif case.get("contours"):
                     state = dict(hits=[l.removeprefix("path hit ") for l in log if l.startswith("path hit ")])
                 elif trace:
-                    prefix = ("sidebar" if sidebar else case["mode"]) + " state "
+                    prefix = ("sidebar" if sidebar else "desk" if case.get("desk") else case["mode"]) + " state "
                     state = json.loads(next(l for l in reversed(log) if l.startswith(prefix))[len(prefix):])
                 elif "form" in case:
                     width, rtl, large = next(l for l in reversed(log) if l.startswith("form pane ")).split()[2:]
