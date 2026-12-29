@@ -17,11 +17,13 @@ pub struct Library {
     state: GlassListState,
     favorites: Vec<usize>,
     study: bool,
+    record_details: bool,
+    inbox: usize,
 }
 
-fn folder(id: usize) -> GlassListRow {
+fn folder(id: usize, inbox: usize) -> GlassListRow {
     let count = match id {
-        1 => 12,
+        1 => inbox,
         4 => 5,
         8 => 3,
         10 => 103,
@@ -45,12 +47,24 @@ impl Library {
             state: GlassListState::new(Some(1)),
             favorites: vec![1, 2],
             study,
+            record_details: study && std::env::args().any(|arg| arg == "--sidebar-study"),
+            inbox: 12,
         };
         library.record();
         library
     }
 
     fn record(&self) {
+        if self.record_details {
+            let expanded = [3, 6, 7].map(|id| self.state.is_expanded(id));
+            println!(
+                r#"sidebar state {{"selection":{},"expanded":{:?},"favorites":{:?},"inbox":{}}}"#,
+                self.state.selection.unwrap_or(0),
+                expanded,
+                self.favorites,
+                self.inbox
+            );
+        }
         if self.study {
             println!(
                 "sidebar {} {}",
@@ -62,6 +76,13 @@ impl Library {
 
     fn edit(&mut self, key: &str, cx: &mut Context<Self>) {
         match key {
+            "b" => {
+                self.inbox = match self.inbox {
+                    12 => 0,
+                    0 => 999,
+                    _ => 12,
+                }
+            }
             "m" => self.favorites.reverse(),
             "i" if !self.favorites.contains(&10) => self.favorites.insert(0, 10),
             "d" => {
@@ -115,6 +136,7 @@ impl Library {
 impl Render for Library {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let owner = cx.weak_entity();
+        let folder = |id| folder(id, self.inbox);
         let folders = GlassList::new("folders", &self.state, move |next, _, cx| {
             let _ = owner.update(cx, |view, cx| {
                 view.state = next;

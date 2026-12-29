@@ -472,7 +472,7 @@ impl RenderOnce for GlassList {
             lines.len(),
             size(self.width, row_height),
             px(10.),
-            move |index, _, _| {
+            move |index, _w, _cx| {
                 let Line::Row {
                     row, depth, branch, ..
                 } = &lines[index]
@@ -512,6 +512,8 @@ impl RenderOnce for GlassList {
                     return header.into_any_element();
                 };
                 let id = row.id;
+                #[cfg(target_os = "windows")]
+                let row_id = crate::windows_access::node_id(("sidebar-row", id), _w, _cx);
                 let selected = state.selection == Some(id);
                 let open = *branch && state.is_expanded(id);
                 let indent = *depth as f32 * 12.;
@@ -567,7 +569,10 @@ impl RenderOnce for GlassList {
                         next.set_expanded(id, !open);
                         change(next, w, cx);
                     };
-                    #[cfg(gpui_accesskit)]
+                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
+                    let accessible_label =
+                        format!("{} {}", if open { "Collapse" } else { "Expand" }, row.label);
+                    #[cfg(any(gpui_accesskit, target_os = "windows"))]
                     let accessible_toggle = toggle.clone();
                     let touch = toggle.clone();
                     let disclosure = div()
@@ -597,15 +602,31 @@ impl RenderOnce for GlassList {
                     let disclosure = disclosure
                         .role(gpui::Role::Button)
                         // The pinned AT-SPI adapter does not forward the expanded flag.
-                        .aria_label(format!(
-                            "{} {}",
-                            if open { "Collapse" } else { "Expand" },
-                            row.label
-                        ))
+                        .aria_label(accessible_label)
                         .aria_expanded(open)
                         .on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
                             accessible_toggle(w, cx)
                         });
+                    #[cfg(target_os = "windows")]
+                    let disclosure = {
+                        // The pinned UIA adapter lacks ExpandCollapsePattern.
+                        // Keep the painted button operable independently of selection.
+                        use crate::windows_access::*;
+                        let mut node = Node::new(Role::Button);
+                        node.set_label(accessible_label);
+                        node.add_action(Action::Click);
+                        disclosure.child(control(
+                            None,
+                            Some(row_id),
+                            node,
+                            None,
+                            move |request, w, cx| {
+                                if request.action == Action::Click {
+                                    accessible_toggle(w, cx)
+                                }
+                            },
+                        ))
+                    };
                     line = line.child(disclosure);
                 }
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -638,11 +659,25 @@ impl RenderOnce for GlassList {
                     let mut node = Node::new(Role::TreeItem);
                     node.set_label(row.label.to_string());
                     node.set_selected(selected);
+                    if *branch {
+                        node.set_expanded(open);
+                    }
+                    if row.badge != 0 {
+                        node.set_description(row.badge.to_string());
+                    }
                     node.add_action(Action::Click);
                     let activate = select.clone();
-                    line.child(control(None, Some(tree_id), node, None, move |_, w, cx| {
-                        activate(w, cx)
-                    }))
+                    line.child(control(
+                        Some(row_id),
+                        Some(tree_id),
+                        node,
+                        None,
+                        move |request, w, cx| {
+                            if request.action == Action::Click {
+                                activate(w, cx)
+                            }
+                        },
+                    ))
                 };
                 if let Some(open_menu) = self.row_menu.clone() {
                     line =
