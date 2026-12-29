@@ -31,7 +31,7 @@ The [independent app review](independent-apps.md) found direct matches for 94 of
 
 ## Cost of the Web entry
 
-On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The sixth aligns slow slider pickup with the Rust input window. The seventh keeps a quick reversal or lift from shifting the slider's origin. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
+On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. Later builds moved fixed capture commands into the app, validated command targets and protected marked text during editing. The slider changes align slow pickup with the Rust input window, preserve the origin on reversal and share projection between live and delayed releases. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from the latest build.
 
 | Import | Eager modules | Raw JavaScript bytes |
 | --- | ---: | ---: |
@@ -42,9 +42,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After editing fixes, glassloom-34da3d01636d58ea | 57 | 889,865 |
 | After slider pickup alignment, glassloom-8106b9ff0ad6389b | 57 | 890,054 |
 | After slider reversal and lift fixes, glassloom-e712b4a7a0c33a69 | 57 | 890,427 |
-| Surface, shader loader, button, slider, switch and picker | 19 | 383,691 |
+| After sharing live and delayed slider projection, glassloom-253304f501b38f03 | 57 | 890,372 |
+| Surface, shader loader, button, slider, switch and picker | 19 | 383,636 |
 
-The default entry now loads 22,409 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 22,464 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -114,9 +115,15 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-Three builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file. The module counts and JavaScript sizes in the extracted ZIP matched the source inventory above.
+Three builds following the [delayed slider fix](../../verification/slider-response/README.md#delayed-delivery-after-a-fast-drag) produced the same 481,795-byte preview ZIP. Its SHA-256 is `37086dd796c0fd62dfb78feb5b0aecad84c2b0d1fcf5a70743717a4c5e5ff6af`. All 85 manifest entries passed and covered every payload file. Module counts and sizes matched the source inventory above.
 
-The [standalone consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The package reproduced both slider reports byte for byte. Each browser passed [34 release paths and 18 interruptions by a fresh grip](../../verification/slider-response/projection.json), plus [64 recorded strokes in each delivery mode](../../verification/slider-response/cadence-web.json). The replay uses synthetic touch events and a virtual clock.
+The [standalone consumer](../../web/consumer.json) passed from source and the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The ZIP reproduced both slider reports byte for byte. Each browser passed [40 release paths, 18 fresh grips and 208 delayed deliveries](../../verification/slider-response/projection.json) and replayed [64 recorded strokes in each delivery mode](../../verification/slider-response/cadence-web.json). Both sets of seven-contact returns and the repeated grips at 60 and 120 Hz passed on the extracted package. The tests use synthetic touch events and a virtual clock.
+
+#### Slider reversal and lift build
+
+Three builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file.
+
+The standalone consumer passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The package reproduced both slider reports byte for byte. Each browser passed 34 release paths and 18 interruptions by a fresh grip, plus 64 recorded strokes in each delivery mode. The replay used synthetic touch events and a virtual clock.
 
 The extracted package also passed 3,848 interaction cases. Comparing with the slow pickup build below, 3,844 traces matched after normalizing the module name. Eleven edge coordinates in four [Chromium swipe traces](../../verification/swipe-motion/interrupt/routed.mjs) differed by at most 0.18 CSS px. Five additional runs per build covered both reading directions and both sides. All 40 cases agreed on every event, target, label and action. The largest shift in a median edge coordinate was 0.02 CSS px. Ten other reports matched the previous build byte for byte and the expanded slider projection matched the new saved report.
 
