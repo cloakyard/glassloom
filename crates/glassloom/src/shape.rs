@@ -457,7 +457,10 @@ fn continuous_fill(bounds: Bounds<Pixels>, radii: [Pixels; 4]) -> gpui::Path<Pix
     let mut path: Option<gpui::Path<Pixels>> = None;
     trace_rounded(bounds, radii, true, None, |to, curve| {
         let Some(path) = path.as_mut() else {
-            path = Some(gpui::Path::new(to));
+            // Two interior triangles, plus six edges per rounded
+            // corner with one interior and one curve triangle each.
+            let rounded = radii.iter().filter(|&&r| r > Pixels::ZERO).count();
+            path = Some(gpui::Path::with_capacity(to, 6 + 36 * rounded));
             return;
         };
         if let Some([from, a, b]) = curve {
@@ -507,16 +510,21 @@ pub(super) fn paint_continuous(
     let Ok(path) = continuous_path(bounds, r).build() else {
         return false;
     };
-    w.paint_path(path, color);
     if let Some((width, ink)) = rim {
-        for y in [bounds.top(), bounds.bottom() - width] {
+        // Only ink and clip change between the three passes. Reuse the
+        // tessellation within this paint, including during a resize.
+        w.paint_path(path.clone(), color);
+        for (y, edge) in [
+            (bounds.top(), path.clone()),
+            (bounds.bottom() - width, path),
+        ] {
             let strip = Bounds::new(point(bounds.left(), y), size(bounds.size.width, width));
             w.with_content_mask(Some(gpui::ContentMask { bounds: strip }), |w| {
-                if let Ok(path) = continuous_path(bounds, r).build() {
-                    w.paint_path(path, ink);
-                }
+                w.paint_path(edge, ink);
             });
         }
+    } else {
+        w.paint_path(path, color);
     }
     true
 }

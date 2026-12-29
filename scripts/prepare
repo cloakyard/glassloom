@@ -119,7 +119,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-windows-path-tiles.patch" \
         "$PWD/patches/gpui-0.2.2-metal-clear-group-reads.patch" \
         "$PWD/patches/gpui-0.2.2-glass-mask.patch" \
-        "$PWD/patches/gpui-0.2.2-windows-path-curves.patch"
+        "$PWD/patches/gpui-0.2.2-windows-path-curves.patch" \
+        "$PWD/patches/gpui-0.2.2-path-scene.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
     cmp -s patches/glass_pacing.rs "$target" || cp patches/glass_pacing.rs "$target"
     for file in glass_upload.rs glass_paths.rs; do
