@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-071387ad40bd2ea2",
+  "version": "glassloom-827f5224ebe13c85",
   "sha256": "681042c13e0912343d69ccbf4138ef0f9f44834d0c88959801aaac895b26acac",
   "reproducible": true,
   "browsers": {
@@ -194,13 +194,14 @@
         ],
         "order": [
           "Mark",
-          "Take Photo",
-          "Scan Document",
-          "Add Sketch"
+          "Export",
+          "Archive"
         ],
         "stale": false,
+        "revoked": false,
         "actions": [
           "mark",
+          "export",
           "pin",
           "choose"
         ],
@@ -1351,13 +1352,14 @@
         ],
         "order": [
           "Mark",
-          "Take Photo",
-          "Scan Document",
-          "Add Sketch"
+          "Export",
+          "Archive"
         ],
         "stale": false,
+        "revoked": false,
         "actions": [
           "mark",
+          "export",
           "pin",
           "choose"
         ],
@@ -1875,13 +1877,14 @@
         ],
         "order": [
           "Mark",
-          "Take Photo",
-          "Scan Document",
-          "Add Sketch"
+          "Export",
+          "Archive"
         ],
         "stale": false,
+        "revoked": false,
         "actions": [
           "mark",
+          "export",
           "pin",
           "choose"
         ],
