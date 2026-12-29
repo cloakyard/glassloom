@@ -1,0 +1,90 @@
+{
+  "conditions": {
+    "appearance": "NSAppearanceNameAqua",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "gpu": "Apple M2 Max",
+    "increase_contrast": false,
+    "max_hz": 120,
+    "os": "Version 27.3.1 (Build 26C91)",
+    "reduce_transparency": false,
+    "scale": 2,
+    "screen_height": 2234,
+    "screen_width": 3456
+  },
+  "groups": {
+    "standard-120Hz-3": {
+      "counts": {
+        "after_gpu_only": 1822,
+        "both": 98,
+        "combined": 0,
+        "drawable_wait_over": 2,
+        "excluding_execution_over": 1920,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 0,
+        "over_budget": 1920,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 1920,
+        "warmup_missing": 2,
+        "warmup_repeats": 0,
+        "windows": 16
+      },
+      "repeated_steps": {}
+    },
+    "standard-60Hz-3": {
+      "counts": {
+        "after_gpu_only": 1920,
+        "both": 0,
+        "combined": 0,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 1920,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 75,
+        "over_budget": 1920,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 1920,
+        "warmup_missing": 0,
+        "warmup_repeats": 382,
+        "windows": 16
+      },
+      "repeated_steps": {
+        "1": 15,
+        "10": 16,
+        "11": 16,
+        "12": 16,
+        "13": 15,
+        "14": 16,
+        "15": 16,
+        "16": 16,
+        "17": 16,
+        "18": 16,
+        "19": 16,
+        "2": 16,
+        "20": 16,
+        "21": 16,
+        "22": 16,
+        "23": 16,
+        "24": 16,
+        "25": 16,
+        "26": 16,
+        "27": 16,
+        "28": 16,
+        "29": 5,
+        "3": 16,
+        "30": 4,
+        "31": 2,
+        "4": 16,
+        "5": 16,
+        "6": 16,
+        "7": 16,
+        "8": 16,
+        "9": 16
+      }
+    }
+  },
+  "study": "matrix"
+}
