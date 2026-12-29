@@ -1,0 +1,726 @@
+{
+  "light": [
+    {
+      "step": "context",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "dismiss",
+      "action": "",
+      "menu": [],
+      "focusedRows": [
+        "Albums"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "keyboard",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "first",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "hidden",
+      "action": "Hide Genre",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "reopen",
+      "action": "",
+      "menu": [
+        [
+          "Show Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "show",
+      "action": "",
+      "menu": [
+        [
+          "Show Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "shown",
+      "action": "Show Genre",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-menu",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-first",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-command",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          true
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "manual",
+      "action": "Move to top",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-top",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          false,
+          false
+        ],
+        [
+          "Move up",
+          false,
+          false
+        ],
+        [
+          "Move down",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "menu-down",
+      "action": "Move down",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-middle",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ],
+        [
+          "Move up",
+          true,
+          false
+        ],
+        [
+          "Move down",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "menu-up",
+      "action": "Move up",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-bottom",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ],
+        [
+          "Move up",
+          true,
+          false
+        ],
+        [
+          "Move down",
+          false,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-dismiss",
+      "action": "",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    }
+  ],
+  "dark": [
+    {
+      "step": "context",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "dismiss",
+      "action": "",
+      "menu": [],
+      "focusedRows": [
+        "Albums"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "keyboard",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "first",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "hidden",
+      "action": "Hide Genre",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "reopen",
+      "action": "",
+      "menu": [
+        [
+          "Show Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "show",
+      "action": "",
+      "menu": [
+        [
+          "Show Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "shown",
+      "action": "Show Genre",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-menu",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-first",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          true
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "move-command",
+      "action": "",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          true
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title, ascending",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "manual",
+      "action": "Move to top",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-top",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          false,
+          false
+        ],
+        [
+          "Move up",
+          false,
+          false
+        ],
+        [
+          "Move down",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "menu-down",
+      "action": "Move down",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-middle",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ],
+        [
+          "Move up",
+          true,
+          false
+        ],
+        [
+          "Move down",
+          true,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "menu-up",
+      "action": "Move up",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-bottom",
+      "action": "Cascade",
+      "menu": [
+        [
+          "Hide Genre",
+          true,
+          false
+        ],
+        [
+          "Move to top",
+          true,
+          false
+        ],
+        [
+          "Move up",
+          true,
+          false
+        ],
+        [
+          "Move down",
+          false,
+          false
+        ]
+      ],
+      "focusedRows": [],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    },
+    {
+      "step": "command-dismiss",
+      "action": "",
+      "menu": [],
+      "focusedRows": [
+        "Cascade"
+      ],
+      "columns": [
+        "Title",
+        "Genre",
+        "Tracks"
+      ]
+    }
+  ]
+}
