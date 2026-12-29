@@ -1,7 +1,7 @@
 import {mountTouchSlider} from "./slider.mjs";
 import {mountPicker} from "./picker.mjs";
 import {mountSwitch} from "./switch.mjs";
-import {dialogNavigation,dialogTabTarget,preventReturnRepeat,trackComposition} from "./contact.mjs";
+import {disabledRegion,dialogNavigation,dialogTabTarget,preventReturnRepeat,trackComposition} from "./contact.mjs";
 
 const initial = {profile: "Home", previews: true, size: "Medium", strength: 50};
 const sizes = ["Small", "Medium", "Large"];
@@ -63,7 +63,7 @@ function share(channelName, apply, signal) {
 // This controller owns the settings dialog, never the Library's query or selection.
 export function mountLibrarySettings(root, {channelName, onChange} = {}) {
   const dialog = root.querySelector("[data-settings]");
-  const trigger = root.querySelector("[data-open-settings]");
+  const triggers = root.querySelectorAll("[data-open-settings]");
   const {profile, previews, strength} = dialog.querySelector("form").elements;
   const events = new AbortController();
   const {signal} = events;
@@ -110,7 +110,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     toggle?.cancel();
   }
   function open() {
-    if (dialog.open || root.querySelector("dialog[open], [role=menu]:not([hidden])")) return;
+    if (signal.aborted || !dialog.isConnected || disabledRegion(root) || dialog.open || root.querySelector("dialog[open], [role=menu]:not([hidden])")) return;
     // close() releases the modal synchronously but queues its close event.
     // Retire the previous presentation before a new one can start editing.
     cancelPreviews();
@@ -128,7 +128,7 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     profile.focus();
     profile.select();
   }
-  trigger.addEventListener("keydown", preventReturnRepeat, {signal});
+
   dialog.addEventListener("keydown", event => {
     if (event.target.closest("dialog") !== dialog || composing(event) || !dialogNavigation(event)) return;
     preventReturnRepeat(event);
@@ -137,18 +137,31 @@ export function mountLibrarySettings(root, {channelName, onChange} = {}) {
     event.stopPropagation();
     dialogTabTarget(dialog,event.shiftKey)?.focus();
   }, {signal});
-  trigger.addEventListener("click", () => {
-    // Tapping a button does not focus it in every browser. Give the modal
-    // a consistent return target without changing keyboard shortcut focus.
-    trigger.focus({preventScroll: true});
-    open();
-  }, {signal});
+  for (const trigger of triggers) {
+    trigger.addEventListener("keydown",preventReturnRepeat,{signal});
+    trigger.addEventListener("click",event=>{
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (!root.contains(trigger) || disabledRegion(trigger) || trigger.matches(":disabled") ||
+          !trigger.getClientRects().length || getComputedStyle(trigger).visibility!=="visible") return;
+      // Tapping a button does not focus it in every browser. Give the
+      // modal the actual requester as the native return target.
+      trigger.focus({preventScroll:true});
+      open();
+    },{signal});
+  }
   dialog.addEventListener("close", () => {
-    if (!dialog.open) cancelPreviews();
+    if (dialog.open) return;
+    cancelPreviews();
+    // A responsive toolbar can unmount the original link during an edit.
+    // Leave a host-directed handoff intact, otherwise recover at the list.
+    const current = root.getRootNode().activeElement;
+    if (!current || dialog.contains(current) || current===root.ownerDocument.body)
+      root.querySelector('[role="listbox"]')?.focus({preventScroll:true});
   }, {signal});
   root.addEventListener("keydown", event => {
     if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
-        composing(event) || event.defaultPrevented) return;
+        composing(event) || event.defaultPrevented || event.repeat || disabledRegion(event.target)) return;
     event.preventDefault();
     open();
   }, {signal});
