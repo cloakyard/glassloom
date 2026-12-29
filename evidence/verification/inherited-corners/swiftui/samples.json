@@ -1,0 +1,54 @@
+{
+  "appearances" : [
+    "light",
+    "dark"
+  ],
+  "input" : "Offscreen ImageRenderer, prescribed layout samples without input",
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "samples" : [
+    {
+      "delta" : 0
+    },
+    {
+      "delta" : 4,
+      "inner" : 44
+    },
+    {
+      "delta" : 12,
+      "inner" : 36
+    },
+    {
+      "delta" : 22,
+      "inner" : 26
+    },
+    {
+      "delta" : 28,
+      "inner" : 20
+    },
+    {
+      "delta" : 24,
+      "inner" : 24
+    },
+    {
+      "delta" : 16,
+      "inner" : 32
+    },
+    {
+      "delta" : 8,
+      "inner" : 40
+    },
+    {
+      "delta" : 4,
+      "inner" : 44
+    },
+    {
+      "delta" : 0
+    },
+    {
+      "delta" : 0
+    },
+    {
+      "delta" : 0
+    }
+  ]
+}
