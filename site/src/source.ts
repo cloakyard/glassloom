@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/interaction/apple-27/button-motion/rolloff/README.md", file: "button-rolloff", label: "Moving button reflections" },
+  { path: "evidence/verification/tree-handoff/README.md", file: "tree-handoff", label: "Tree scrolling and editor focus" },
+  { path: "evidence/verification/inspection-motion/README.md", file: "inspection-motion", label: "First swipe and repeat swipes" },
+  { path: "evidence/performance/metal/mip-views/README.md", file: "mip-views", label: "Reusing Metal textures as blur decreases" },
   { path: "evidence/verification/swipe-motion/paired/README.md", file: "swipe-paired", label: "Fast swipes with two actions" },
   { path: "evidence/verification/search-handoff/README.md", file: "search-handoff", label: "Search suggestions and editor focus" },
   { path: "evidence/performance/metal/plan/dependencies/groups/compact/README.md", file: "compact-rows", label: "Planning short moving rows on Metal" },

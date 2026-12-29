@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Glass buttons](evidence/interaction/apple-27/button-motion/rolloff/README.md) now soften the reflection as the rim curves and keep moving detail quieter along the light edge. Windows also expands the three pull-sheet samples during shader generation. [Metal](evidence/performance/metal/mip-views/README.md) skips unused blur levels when reusing deeper textures.
+
+[Web folder trees](evidence/verification/tree-handoff/README.md) keep the selected row visible under scaling. Starting Rename from a selection change leaves focus in the editor. [Headless motion traces](docs/agent-protocol.md#find-jumps-and-delayed-callbacks) can now flag delayed callbacks and large moves relative to a parent.
+
 [Fast swipes](evidence/verification/swipe-motion/paired/README.md) now carry motion through lift on Web rows with full swipe enabled. They keep the chosen action visible during the return. Return and clicks on exposed buttons ignore commands that changed while the row was open.
 
 [Search suggestions](evidence/verification/search-handoff/README.md) keep their record when reordered. Arrow keys skip unavailable choices. Clearing Search respects a transfer to a new editor and leaves the surrounding form unsubmitted.
