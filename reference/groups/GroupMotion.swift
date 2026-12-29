@@ -7,7 +7,8 @@ let appReducedMotion = ProcessInfo.processInfo.environment["GLASSLOOM_APP_REDUCE
 
 @available(macOS 26, *)
 @MainActor func startGroupMotion(window: NSWindow, directory: URL,
-                                 scrolling: Bool = false, settle: Bool = false, preference: (() -> Bool?)? = nil,
+                                 scrolling: Bool = false, settle: Bool = false, sample: String? = nil,
+                                 preference: (() -> Bool?)? = nil,
                                  completion: @escaping () -> Void = {}, change: @escaping (Int32) -> Void) {
     Task { @MainActor in
         do {
@@ -19,6 +20,7 @@ let appReducedMotion = ProcessInfo.processInfo.environment["GLASSLOOM_APP_REDUCE
             config.minimumFrameInterval = CMTime(value: 1, timescale: 120)
             config.pixelFormat = kCVPixelFormatType_32BGRA
             config.queueDepth = 6
+            if sample != nil { config.colorSpaceName = CGColorSpace.sRGB }
             let stream = SCStream(filter: recording.filter, configuration: config, delegate: nil)
             let frames = ControlFrames(x: 160, y: 336, width: 320, height: 128, sourceWidth: 640)
             try stream.addStreamOutput(frames, type: .screen, sampleHandlerQueue: frames.queue)
@@ -77,6 +79,10 @@ let appReducedMotion = ProcessInfo.processInfo.environment["GLASSLOOM_APP_REDUCE
                 "reduceTransparency": ws.accessibilityDisplayShouldReduceTransparency,
                 "increaseContrast": ws.accessibilityDisplayShouldIncreaseContrast
             ]
+            if let sample {
+                receipt["material"] = sample
+                receipt["colorSpace"] = "sRGB"
+            }
             if settle { receipt["stops"] = stops }
             if let preference {
                 guard let value = preference(), value == ws.accessibilityDisplayShouldReduceMotion else {

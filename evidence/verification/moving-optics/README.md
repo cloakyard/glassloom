@@ -2,6 +2,8 @@
 
 The lower edge of the dark toolbar is too bright when the coffee photo reaches 22 pt. On the two archived renderers, the lower arc's absolute error peaks at 28.69 and 28.86 out of 255. **These scenes informed the fit.** This regrade identifies where to inspect a new capture. It cannot close the independent moving-content check.
 
+See [the current Metal and WGSL results](samples/README.md) for a separate test on macOS 27.3.1.
+
 ## What the existing average hides
 
 The [original grader](../../../scripts/toolbar_motion.py) combines the inner 2 pt of the exposed rim with the adjacent 1 pt outside it. Here we separate the inner 2 pt and mirror the grader's upper highlight mask across each control's center to sample the lower arc. Both arcs exclude the toolbar join. Scores are mean absolute differences per sRGB channel against SwiftUI, on a 0–255 scale.
@@ -25,4 +27,4 @@ Run `python3 evidence/verification/moving-optics/compare.py` with NumPy and Pill
 - [Original Metal](../../macos/metal-motion/environment.json) and [revised Metal](../../macos/metal-motion/color/environment.json) ran offscreen on a paravirtual device on macOS 26.7.3. The table uses the revised archive without the optional shadow.
 - [WebGPU](../../web/motion/results.json) ran in Chromium 160.0.8195.19 on SwiftShader. These historical captures do not test current binaries, display timing, touch or button presses.
 
-Before fitting another change, reserve a new colored photo and a new page. On the current shader record both appearances at the original offsets and independently grade Clear, Regular and Frosted, including the lower arc and exterior shadow. The [separate button study](../../interaction/apple-27/button-motion/rolloff/README.md) covers another geometry and grayscale content.
+The [new moving samples](samples/README.md) use a second photo and a different page. They cover three materials and both appearances on a physical M2 Max. The [separate button study](../../interaction/apple-27/button-motion/rolloff/README.md) covers another geometry and grayscale content.

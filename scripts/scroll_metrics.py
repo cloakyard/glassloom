@@ -47,6 +47,13 @@ def registration(scene, theme):
     name = "coffee" if scene == "photo" else "page-"+theme
     source = np.asarray(Image.open((Path(__file__).resolve().parents[1]/"reference/groups")/(name+".png")).convert("RGB"))
 
+    return register_pixels(source)
+
+
+def register_pixels(source):
+    """Align 2× toolbar crops against an unscaled 600 × 400 backdrop."""
+    assert source.shape == (400, 600, 3)
+
     def signatures(images):
         # Sample uncovered columns on both sides. Normalize for display profile differences.
         pixels = images[:, :, np.r_[4:40:2, 280:316:2]].mean(axis=-1).reshape(len(images), -1)

@@ -3,6 +3,7 @@ import SwiftUI
 
 private final class Model: ObservableObject {
     var systemReduceMotion: Bool?
+    var finish = "regular"
     @Published var gap: CGFloat = 48
     @Published var secondGap: CGFloat?
     @Published var bare = true
@@ -44,8 +45,8 @@ private struct Specimen: View {
     let vertical: Bool
     let mixed: Bool
 
-    private func tool(_ index: Int, diameter: CGFloat) -> some View {
-        Button {
+    @ViewBuilder private func tool(_ index: Int, diameter: CGFloat) -> some View {
+        let button = Button {
             model.actions[index] += 1
         } label: {
             ZStack {
@@ -56,7 +57,13 @@ private struct Specimen: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(model.tools[index])
-        .glassEffect(.regular, in: Circle())
+        if model.finish == "frosted" {
+            // Same composition as SwiftUIGlass.swift, within each circular control.
+            button.background { Circle().fill(.thickMaterial).opacity(0.7) }
+                .glassEffect(.regular, in: Circle())
+        } else {
+            button.glassEffect(model.finish == "clear" ? .clear : .regular, in: Circle())
+        }
     }
 
     // Each pair has its own GlassEffectContainer. Preserve layer identity across order changes.
@@ -186,7 +193,8 @@ private final class FixtureWindow: NSWindow {
         let live = settle || args[3] == "--live-text"
         let layers = args.contains("--layers") || field || lines
         let page = args[3] == "--text"
-        let scrolling = live || page || args[3] == "--photo" || args[3] == "--scroll"
+        let sample = args[3] == "--sample"
+        let scrolling = sample || live || page || args[3] == "--photo" || args[3] == "--scroll"
         let motion = scrolling || args[3] == "--motion"
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
@@ -196,7 +204,13 @@ private final class FixtureWindow: NSWindow {
         let trio = mixed || args.contains("--three")
         let model = Model(trio: trio)
         var photos = [String: NSImage]()
-        if lines {
+        if sample {
+            precondition(args.count == 6 && ["clear", "regular", "frosted"].contains(args[5]))
+            model.finish = args[5]
+            model.artwork = NSImage(contentsOfFile: args[4])!
+            let bitmap = model.artwork!.representations[0]
+            precondition(bitmap.pixelsWide == 600 && bitmap.pixelsHigh == 400)
+        } else if lines {
             model.lineBackground = "slate"
         } else if field || live {
             model.live = true
@@ -231,7 +245,7 @@ private final class FixtureWindow: NSWindow {
         app.activate(ignoringOtherApps: true)
         if motion {
             startGroupMotion(window: window, directory: directory, scrolling: scrolling, settle: settle,
-                             preference: { model.systemReduceMotion }) { gap in
+                             sample: sample ? model.finish : nil, preference: { model.systemReduceMotion }) { gap in
                 if scrolling {
                     model.stripeOffset = CGFloat(model.artwork == nil && !model.live ? gap % 32 : gap)
                     return

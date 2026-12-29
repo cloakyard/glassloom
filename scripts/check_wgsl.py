@@ -41,6 +41,7 @@ parser.add_argument("--group-refraction-scale", type=float,
                     help="only compare a group scale with 1 on the recorded SwiftUI texture studies")
 parser.add_argument("--group-edge", nargs=2, type=float, metavar=("FALLOFF", "FILTER"),
                     help="compare two 0–1 group edge blends with the original SwiftUI texture study")
+parser.add_argument("--moving-toolbar", type=Path, help="replay all materials in a packed SwiftUI toolbar study")
 args = parser.parse_args()
 if args.save_capsules and (not args.web_capsules or args.hlsl):
     parser.error("--save-capsules requires WGSL and --web-capsules")
@@ -56,9 +57,13 @@ if args.group_refraction_scale is not None:
         parser.error("Use a group scale from 0 to 2 on its own with an active reference")
 language = "HLSL" if args.hlsl else "WGSL"
 directory = args.directory
-conditions = json.loads((directory / "conditions.json").read_text())
-dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
-increased_contrast = conditions["glass.png"]["increaseContrast"]
+if args.moving_toolbar:
+    # The fixture supplies both fields on each render, independent of capsule charts.
+    dark = increased_contrast = False
+else:
+    conditions = json.loads((directory / "conditions.json").read_text())
+    dark = conditions["glass.png"]["appearance"] == "NSAppearanceNameDarkAqua"
+    increased_contrast = conditions["glass.png"]["increaseContrast"]
 adapter = wgpu.gpu.request_adapter_sync(power_preference="high-performance")
 device = adapter.request_device_sync()
 if args.hlsl:
@@ -147,6 +152,15 @@ def render(source, cy, strength, *, stripe_mips=False, **material):
     raw = device.queue.read_texture({"texture": output}, layout, extent)
     return np.frombuffer(raw, dtype=np.uint8).reshape(h, w, 4)[:, :, :3].astype(float)
 
+
+if args.moving_toolbar:
+    from hashlib import sha256
+    from moving_toolbar import capture
+    if args.hlsl or args.capsule or args.web_capsules or args.group_diffusion or args.group_refraction_scale is not None:
+        parser.error("Run --moving-toolbar alone with WGSL")
+    capture(args.moving_toolbar, render, "wgsl", dict(device=adapter.info["device"],
+            backend=adapter.info["backend_type"], shader_sha256=sha256(shader.encode()).hexdigest()))
+    raise SystemExit
 
 if args.capsule or args.web_capsules:
     if args.inactive or args.group_diffusion or args.group_refraction_scale is not None or args.export_steps:

@@ -1,0 +1,5 @@
+{
+  "device": "Apple M2 Max",
+  "backend": "Metal",
+  "shader_sha256": "681042c13e0912343d69ccbf4138ef0f9f44834d0c88959801aaac895b26acac"
+}
