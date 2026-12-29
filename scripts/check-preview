@@ -17,6 +17,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
+node site/scripts/test-profiles.mjs
 node site/scripts/test-window-visibility.mjs
 "$python" -m unittest scripts.test_share_preview
 "$python" scripts/verify-share-preview.py

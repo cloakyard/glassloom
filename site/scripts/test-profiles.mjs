@@ -119,11 +119,35 @@ assert.throws(()=>lensParameters({...box,magnification:1.5}),RangeError);
 assert.throws(()=>lensParameters({...box,controlBevel:"selection"}),RangeError);
 assert.throws(()=>lensParameters({...box,group:{},dispersion:.1}),RangeError);
 assert.throws(()=>lensParameters({...box,group:{},lensOpacity:.5}),RangeError);
-const standard = lensParameters({...box, profiles: tuned, standard: {thickness: "regular"}});
-assert.equal(standard[7], 15);
-assert.equal(standard[8], Math.fround(.35));
-assert.equal(standard[12], Math.fround(240 / 255));
-assert.equal(lensParameters({...box, profiles: tuned, standard: {thickness: "regular", blurScale: 0}})[7], 0);
+// Match the calibrated material.rs lens inputs independently of the JS
+// resolver. The tuned profile scales blur and tint in both appearances but
+// subtracts 12 tone levels in light appearance only.
+const finishes = [
+  // thickness, logical blur, light tint, dark tint, light tone, dark tone
+  ["ultraThin", 6, .77, .79, 180, 86],
+  ["thin",      7, .81, .82, 193, 77],
+  ["regular",   8, .85, .85, 205, 69],
+  ["thick",    10, .89, .89, 215, 60],
+  ["ultraThick", 13, .93, .93, 222, 54],
+];
+for (const [index, [thickness, blur, lightTint, darkTint, lightTone, darkTone]] of finishes.entries()) {
+  for (const dark of [false, true]) {
+    const lens = {...box, dark, profiles: tuned, standard: {thickness}};
+    const standard = lensParameters(lens);
+    const scaledBlur = Math.fround(blur * Math.fround(1.2));
+    assert.equal(standard[7], Math.fround(scaledBlur * box.scale));
+    assert.equal(standard[8], Math.fround((dark ? darkTint : lightTint) * .5));
+    assert.equal(standard[12], Math.fround((dark ? darkTone : lightTone - 12) / 255));
+    // Profiles store the input saturation of 1.3 as a float32 before mapping it.
+    assert.equal(standard[24], Math.fround(Math.fround(1.3) * (1.85 / 1.3)));
+    assert.equal(lensParameters({...lens, standard: {thickness, blurScale: 0}})[7], 0);
+
+    // Increased Contrast uses a solid, neutral face even with custom tuning.
+    const solid = lensParameters({...lens, contrast: true});
+    const face = (dark ? 0 : 210) + index * 10;
+    assert.deepEqual([solid[7], solid[8], solid[12], solid[24]], [0, 1, Math.fround(face / 255), 1]);
+  }
+}
 
 const extremes = new GlassProfiles();
 for (const [name, {min, max}] of Object.entries(glassParameters)) {
