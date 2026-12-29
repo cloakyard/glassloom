@@ -885,7 +885,11 @@ When [the lane count changes](../../evidence/verification/lazy-grid/README.md), 
 
 Use `reader.setCellSize(size, across)` to resize a custom collection in place. The first argument is the length along the scrolling axis. Omit the second to leave the other dimension unchanged. The reader preserves the leading item and the fraction of its track already scrolled. `reader.viewportSize` excludes pinned bars, so Page Up and Page Down move by the number of whole tracks that fit between them.
 
-Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. The scrolling dimension is fixed in CSS pixels. For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
+Set `lanes: 1` and `cellWidth: "fill"` for a vertical stack. For a horizontal stack use `axis: "horizontal"` and `cellHeight: "fill"`. By default the scrolling dimension is fixed in CSS pixels. For [variable row heights or column widths](../../evidence/verification/stack-reader/README.md), pass `itemSize: (item, index) => item.length` alongside the regular dimensions. Supply a finite positive length in CSS pixels for every item, excluding the gap. The reader evaluates it once per record on mount and each data update. Supply your own estimates while waiting for measurements and call `reader.update(items)` after the sizes change. Multiple lanes require equal sizes.
+
+Use `reader.scrollTo(id, "center", {animated: true})` to animate a jump. A wheel, pointer press, key, data update or a newer jump interrupts the spring. With Reduce Motion enabled the reader jumps directly to the target. During reordering the reader keeps a focused editor in view unless the caller requests `reader.update(items, {preserveOffset: true})`.
+
+For small, fully mounted grids, set `--gl-columns: repeat(3, 1fr)` on `.gl-grid`. Its `.gl-grid-row` children share those tracks through CSS subgrid. Set `--gl-span: 2` on a cell to span two columns and use `--gl-row-gap` and `--gl-column-gap` on the grid to adjust spacing.
 
 ### Edit a pane or column size without dragging
 
@@ -1485,7 +1489,25 @@ refreshButton.addEventListener("click", refresh);
 
 `refresh` declines concurrent work. `load` replaces an active request. Both accept an image URL, blob or producer receiving an abort signal. The last decoded image and its key survive cancellation and failure. [Cancelled requests](../../evidence/verification/async-image/README.md) resolve to `false`. Pass the abort signal through to your producer so it can stop work promptly. Use `clear()` when [replacing a file](#revoke-artwork-before-switching-files). Keep cross-origin assets readable by canvas. Call `cancel()` to interrupt loading and `destroy()` on both controllers at teardown.
 
-Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The [pull controller](../../evidence/verification/refresh-handoff/README.md) clears progress before calling `refresh()`. Cancelling, disabling or removing the view in that final `progress(0)` callback also cancels the pending refresh. The default pull threshold is 64 CSS pixels. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+Attach the gesture to a bounded region and provide a keyboard-accessible Refresh button. The [pull controller](../../evidence/verification/refresh-handoff/README.md) clears progress before calling `refresh()`. Cancelling, disabling or removing the view in that final `progress(0)` callback also cancels the pending refresh. The default pull threshold is 64 local CSS pixels, including inside a scaled container. A downward drag must start at the top. Move sideways, add another contact, release below the threshold or press Escape to cancel. A window resize or removal of the original contact target also cancels a pull. Mark additional interactive regions with `data-no-pull`. The [browser replay](../../evidence/web/daybreak.json) uses simulated contacts. Physical touchscreens and trackpad momentum remain open.
+
+### Follow a finger through a refresh
+
+Use `response: "elastic"` to begin the action during a pull, as in the [SwiftUI measurements](../../evidence/verification/refresh-handoff/response/README.md). Keep the scrolling viewport stationary. Translate a child that contains the rows. Give keyboard and assistive users a Refresh button that invokes the same action.
+
+```js
+const pull = mountRefreshable(viewport, {
+  refresh,
+  enabled: () => images.state.phase !== "loading",
+  response: "elastic",
+  progress(fraction, travel) {
+    bar.style.width = 100 * fraction + "%";
+    rows.style.transform = travel ? `translateY(${travel}px)` : "";
+  },
+});
+```
+
+The second argument is vertical displacement in local CSS pixels. Resistance grows with travel and depends on the viewport height at pickup. Crossing `threshold` (96 local pixels by default in this mode) invokes the action once. Retreating after that point leaves the request running. The callback receives `(0, 0)` on cancellation or lift. Use `images.cancel()` to stop an active request. Keep `response: "release"` for interactions where retreating before lift should prevent a refresh.
 
 ## Draw paths and test their contents
 
