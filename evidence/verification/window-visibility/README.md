@@ -18,7 +18,7 @@ The in-process Accessibility client invokes AXPress on each SwiftUI button. A bi
 
 ## Paired Web results
 
-The [browser replay](../../../site/scripts/test-window-visibility.mjs) compares [90 Web states](web.jsonl) to the 30 native states above. Each of Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 ran the same 15 actions in each appearance at 1180 × 900 CSS pixels and 2× on the same host. The module was `glassloom-8f12226db05e5809` from the extracted preview ZIP.
+The [browser replay](../../../site/scripts/test-window-visibility.mjs) compares [90 Web states](web.jsonl) to the 30 native states above. Each of Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 ran the same 15 actions in each appearance at 1180 × 900 CSS pixels and 2× on the same host. The module was `glassloom-e8241688b221d687` from the extracted preview ZIP.
 
 The Web fixture uses a mounted glass button and a menu item bound to each scene. It calls DOM click on the command to preserve the editor’s focus during activation. All 90 states matched for visibility, both labels and the scene owning keyboard focus. Both bindings remained enabled, and expanded state followed actual visibility. The same editor instance survived minimization in every run. Each target array records its observed state, button label and menu label, in that order.
 
