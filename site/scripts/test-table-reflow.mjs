@@ -259,7 +259,59 @@ async function exercise(page,profile) {
   return {...profile,visible,width,resizeLabel,widthText,axTree:!!cdp,disabled,disabledTree,stale,replayed,counts,...work};
 }
 
-const results = [];
+// Closing a popover synchronously focuses its owner. The application can
+// replace the data in that very callback, before the command is delivered.
+async function focusHandoff() {
+  const {mountTable} = await import("/table.mjs");
+  const {mountTree} = await import("/collections.mjs");
+  const cases = [];
+  for (const kind of ["table","tree"]) {
+    const root = document.body.appendChild(document.createElement("div"));
+    root.style.cssText = "width:300px;height:180px";
+    for (const change of ["replace","same-key","same-object","lock","reopen","detach","fresh"]) {
+      const host = root.appendChild(document.createElement("div"));
+      host.style.height = "100%";
+      const items = [{id:"x",label:"Album",name:"Album"}], calls = [];
+      const actions = item=>[{label:"Play",run:()=>calls.push(item.id)}];
+      const sections = items=>[{id:"library",name:"Library",items}];
+      const isTable = kind==="table";
+      const owner = isTable ? mountTable(host,{label:"Songs",columns:[{id:"label"}],selection:["x"],items,actions})
+        : mountTree(host,{sections:sections(items),actions});
+      const target = isTable ? host.firstElementChild : host;
+      const popup = root.querySelector(".gl-row-menu");
+      const open = ()=>target.dispatchEvent(new KeyboardEvent("keydown",{
+        key:"F10",shiftKey:true,bubbles:true,cancelable:true}));
+      const update = data=>owner.update(isTable ? data : sections(data));
+      target.focus();
+      open();
+      let restored = false;
+      target.addEventListener("focus",()=>{
+        restored = true;
+        if (change==="replace" || change==="same-key")
+          update([{id:change==="replace" ? "new" : "x",label:"Other",name:"Other"}]);
+        if (change==="same-object") update(items);
+        if (change==="lock") {
+          target.setAttribute("aria-disabled","true");
+          target.removeAttribute("aria-disabled");
+        }
+        if (change==="reopen") open();
+        if (change==="detach") {
+          target.remove();
+          (isTable ? host : root).prepend(target);
+        }
+      },{once:true});
+      popup.firstElementChild.click();
+      cases.push({kind,change,restored,calls,open:popup.matches(":popover-open")});
+      owner.destroy();
+      host.remove();
+    }
+    root.remove();
+  }
+  return cases;
+}
+
+const results = [], handoffs = [];
+const focusBefore = process.argv.includes("--focus-before");
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   try {
@@ -275,9 +327,18 @@ for (const engine of [chromium,firefox,webkit]) {
       page.on("pageerror",error=>errors.push(error.message));
       page.setDefaultTimeout(5000);
       results.push({engine:engine.name(),version:browser.version(),...await exercise(page,profile)});
+      if (profile.density==="compact" && !baseline) {
+        const cases = await page.evaluate(focusHandoff);
+        for (const row of cases) {
+          assert.ok(row.restored,JSON.stringify(row));
+          assert.equal(row.open,row.change==="reopen");
+          assert.deepEqual(row.calls,focusBefore || row.change==="fresh" ? ["x"] : [],JSON.stringify(row));
+        }
+        handoffs.push({engine:engine.name(),version:browser.version(),cases});
+      }
       assert.deepEqual(errors,[]);
       await page.close();
     }
   } finally { await browser.close(); }
 }
-console.log(JSON.stringify(results,null,2));
+console.log(JSON.stringify(focusBefore || process.argv.includes("--focus") ? handoffs : results,null,2));

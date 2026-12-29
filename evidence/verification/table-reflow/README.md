@@ -28,6 +28,12 @@ The [showcase replay](../../../site/scripts/test-table.mjs) repeated 28 navigati
 
 Chromium Light at 1× used WebGPU with SwiftShader. The other configurations used the opaque fallback. The [results](showcase.json) also include touch selection, cancellation and holds on all three engines. Chromium additionally exercised browser-routed touch and pen drags, interruption, disclosure and edge scrolling. The two runs agreed with the [preceding replay](../../web/table.json) apart from browser version strings. The [type tests](../typography/table/README.md) and [scroll tests](../table-scroll/README.md) passed again. Physical touch and pen handoff, mobile keyboard entry, native drag speed, displayed frame timing and spoken output remain open.
 
+## Restoring focus before dispatch
+
+The first lock fix still let a command run against an old row when the host replaced the data during focus restoration. The [shared table and tree menu](../../../ports/web/row-input.mjs) now keeps the row under observation until focus handlers finish. A new snapshot invalidates the command even if its key and object are unchanged.
+
+On the same Mac and browser versions, a scripted Shift + F10 opened each menu. A programmatic click returned focus to the host. Its focus handler either replaced the key, reused the key, updated with the same objects, locked and unlocked the host, opened a new menu or detached and reinserted the owner. [Before](focus-before.json), all 36 interrupted commands ran. [After](focus.json), none did. All six replacement menus stayed open and all six uninterrupted commands ran exactly once. The emitted modules produced the same results. This is a synchronous dispatch test. The rendered comparison above predates this extra guard.
+
 ## Repeat
 
 Run from the repository root with site dependencies and Playwright browsers installed. To test an extracted build, pass its directory containing `table.mjs`. The screenshot variable is optional. The source and built module tests produced identical results.
@@ -38,6 +44,9 @@ git archive e97d80570 ports/web | tar -x -C "$out"
 export GLASSLOOM_TABLE_REFLOW="$out"
 node site/scripts/test-table-reflow.mjs "$out/ports/web" --baseline > "$out/before.json"
 node site/scripts/test-table-reflow.mjs > "$out/current.json"
+git archive 85071782e ports/web | tar -x -C "$out"
+node site/scripts/test-table-reflow.mjs "$out/ports/web" --focus-before > "$out/focus-before.json"
+node site/scripts/test-table-reflow.mjs ports/web --focus > "$out/focus.json"
 node site/scripts/test-table-type.mjs
 node site/scripts/test-table-scroll.mjs
 python3 scripts/verify-table.py --check-recorded
