@@ -1,0 +1,81 @@
+{
+  "modules": [
+    "glassloom-e46deeb8134aaced",
+    "glassloom-47a24928d647e41d"
+  ],
+  "version": "161.0.8219.4",
+  "actions": [
+    "initial",
+    "reorder",
+    "compact",
+    "tall",
+    "replace",
+    "return"
+  ],
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "deviceScaleFactor": 1,
+      "colorScheme": "light",
+      "adapter": [
+        "apple",
+        "metal-3",
+        false
+      ],
+      "hashes": [
+        "f9f663322a242fd83a814257c249cf4190ce5cd41dad7696c48b18e960403e13",
+        "d8a199816838cbdea5ee7402636a4fa7896380c98bef76420c4ceaa9c82fb807",
+        "7ee6582edb70eccfa6a90f4c8b47dbfc87babc453701072aded4983b197a54f2",
+        "f7e3d824396d8b2c2e9f3e1cbb272ae5ed5ee90ae8181d5e0d595b3465315a08",
+        "f7e3d824396d8b2c2e9f3e1cbb272ae5ed5ee90ae8181d5e0d595b3465315a08",
+        "f9f663322a242fd83a814257c249cf4190ce5cd41dad7696c48b18e960403e13"
+      ]
+    },
+    {
+      "backend": "WebGPU",
+      "deviceScaleFactor": 2,
+      "colorScheme": "dark",
+      "adapter": [
+        "apple",
+        "metal-3",
+        false
+      ],
+      "hashes": [
+        "89cdac495639f83c3daa1ce770c1f6526c7fc7608c962f0bab39953846d6367c",
+        "ec95c6a8a2dff7bea31a40531facf1a638efe01023216332b6fccd6d7779e98b",
+        "6c094974f51d7872b64b0515f922f9ebd8a31a492edd57e9f588e044f1442830",
+        "53d163b13302661e5fd5a5a2dd5541539cad4333625fbe9eb7bb7c2d0914d51b",
+        "53d163b13302661e5fd5a5a2dd5541539cad4333625fbe9eb7bb7c2d0914d51b",
+        "89cdac495639f83c3daa1ce770c1f6526c7fc7608c962f0bab39953846d6367c"
+      ]
+    },
+    {
+      "backend": "WebGL 2",
+      "deviceScaleFactor": 1,
+      "colorScheme": "light",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+      "hashes": [
+        "f9f663322a242fd83a814257c249cf4190ce5cd41dad7696c48b18e960403e13",
+        "d8a199816838cbdea5ee7402636a4fa7896380c98bef76420c4ceaa9c82fb807",
+        "7ee6582edb70eccfa6a90f4c8b47dbfc87babc453701072aded4983b197a54f2",
+        "f7e3d824396d8b2c2e9f3e1cbb272ae5ed5ee90ae8181d5e0d595b3465315a08",
+        "f7e3d824396d8b2c2e9f3e1cbb272ae5ed5ee90ae8181d5e0d595b3465315a08",
+        "f9f663322a242fd83a814257c249cf4190ce5cd41dad7696c48b18e960403e13"
+      ]
+    },
+    {
+      "backend": "WebGL 2",
+      "deviceScaleFactor": 2,
+      "colorScheme": "dark",
+      "adapter": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+      "hashes": [
+        "de9525fe31cc2268fe11f9e7980bed31335527af7b7da2fb4abdf931bdc95c24",
+        "ec95c6a8a2dff7bea31a40531facf1a638efe01023216332b6fccd6d7779e98b",
+        "a1cc8003a67876107d79db1aac09e411776c71999f6bb1e91cb3ad8feb524a67",
+        "c1d26b7b499532c56e02f03487bc5535cd9a6c8d2017e1c36372c346739d4fa0",
+        "c1d26b7b499532c56e02f03487bc5535cd9a6c8d2017e1c36372c346739d4fa0",
+        "de9525fe31cc2268fe11f9e7980bed31335527af7b7da2fb4abdf931bdc95c24"
+      ]
+    }
+  ]
+}
