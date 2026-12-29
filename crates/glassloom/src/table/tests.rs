@@ -681,3 +681,77 @@ fn snapshots_share_unchanged_rows_and_isolate_edits_during_drags() {
     assert_eq!(host.current(), Some(511));
     assert!(host.is_expanded(0));
 }
+
+#[test]
+fn deleting_the_last_selected_row_uses_display_order_then_the_parent() {
+    let row = |id| GlassTableRow::new(id).number("n", id as i64);
+    let snapshot = |children: &[usize]| {
+        let folder = GlassDisclosureTableRow::new(row(1), children.iter().copied().map(row));
+        GlassTableData::new([column("n")], [folder.into(), row(5)])
+    };
+    let mut state = GlassTableState::default();
+    state.sort_by("n", true);
+    state.set_expanded(1, true);
+    state.select(Some(3));
+    let old = snapshot(&[2, 3, 4]);
+    let next = snapshot(&[2, 4]);
+    next.reconcile_after_removal(&old, &mut state);
+    assert_eq!(state.current(), Some(2));
+    let previous = snapshot(&[4]);
+    previous.reconcile_after_removal(&next, &mut state);
+    assert_eq!(state.current(), Some(4));
+    let empty = snapshot(&[]);
+    empty.reconcile_after_removal(&previous, &mut state);
+    assert_eq!(state.current(), Some(1));
+    assert!(!state.is_expanded(1));
+    let none = GlassTableData::new([column("n")], []);
+    none.reconcile_after_removal(&empty, &mut state);
+    assert_eq!(state.current(), None);
+}
+
+#[test]
+fn deletion_preserves_other_members_and_never_replaces_an_empty_selection() {
+    let row = GlassTableRow::new;
+    let folder = GlassDisclosureTableRow::new(row(2), [row(3)]);
+    let old = GlassTableData::new([column("n")], [row(1), folder.into(), row(4)]);
+    let next = GlassTableData::new([column("n")], [row(1), row(4)]);
+    let mut state = GlassTableState::default();
+    next.reconcile_after_removal(&old, &mut state);
+    assert!(state.selection().is_empty());
+    state.set_expanded(2, true);
+    state.select(Some(3));
+    let mut multi = state.clone();
+    multi.select(Some(1));
+    old.select_row(&mut multi, 3, GlassTableSelection::Add);
+    next.reconcile_after_removal(&old, &mut multi);
+    assert_eq!(multi.selection(), &[1].into());
+    assert_eq!(multi.current(), Some(1));
+    next.reconcile_after_removal(&old, &mut state);
+    assert_eq!(state.current(), Some(4));
+    assert_eq!(state.selection(), &[4].into());
+}
+
+#[test]
+fn collapsed_ancestors_share_one_visible_cursor_and_keep_the_hidden_selection() {
+    let row = GlassTableRow::new;
+    let inner = GlassDisclosureTableRow::new(row(2), [row(3)]);
+    let outer = GlassDisclosureTableRow::new(row(1), [inner.into()]);
+    let data = GlassTableData::new([column("n")], [outer.into(), row(4)]);
+    let mut state = GlassTableState::default();
+    state.select(Some(3));
+    assert_eq!(data.visible_current(&state), Some(1));
+    state.set_expanded(1, true);
+    assert_eq!(data.visible_current(&state), Some(2));
+    state.set_expanded(2, true);
+    assert_eq!(data.visible_current(&state), Some(3));
+    state.set_expanded(1, false);
+    assert_eq!(state.current(), Some(3));
+    assert_eq!(data.visible_current(&state), Some(1));
+    let mut moving = state.clone();
+    moving.navigate(&data, &data.visible_rows(&state), "down", false, 4);
+    assert_eq!(moving.current(), Some(4));
+    let next = GlassTableData::new([column("n")], [row(1), row(4)]);
+    next.reconcile_after_removal(&data, &mut state);
+    assert!(state.selection().is_empty());
+    assert_eq!(next.visible_current(&state), None);
+}

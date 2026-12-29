@@ -98,6 +98,10 @@ impl GlassTableRow {
             children: Vec::new(),
         }
     }
+    /// The stable identifier shared with selection, moves and disclosure.
+    pub fn id(&self) -> usize {
+        self.id
+    }
     pub fn text(mut self, key: impl Into<SharedString>, text: impl Into<SharedString>) -> Self {
         let label = text.into();
         self.cells.insert(
@@ -673,6 +677,79 @@ impl GlassTableData {
         }
     }
 
+    /// Resolve the keyboard cursor for presentation without disturbing an
+    /// offscreen selection. When a branch is closed, the outermost closed
+    /// ancestor is the visible cursor until the branch is opened again.
+    pub fn visible_current(&self, state: &GlassTableState) -> Option<usize> {
+        let mut current = state.current()?;
+        let mut item = self.0.items.get(&current)?;
+        while let Some(parent) = item.parent {
+            if !state.is_expanded(parent) {
+                current = parent;
+            }
+            item = self.item(parent);
+        }
+        Some(current)
+    }
+
+    /// Reconcile a host deletion and continue at a surviving row. Use this
+    /// on the replacement data before dropping the previous snapshot.
+    ///
+    /// A surviving selection takes priority. When the last selected row
+    /// disappears, prefer its next sibling in the previous display order,
+    /// then its previous sibling, then its parent. Removing a whole subtree
+    /// applies the same rule at the top of that subtree. A hidden selection
+    /// never transfers to an unrelated branch. For other data changes use
+    /// [`Self::reconcile`] to avoid selecting a new row.
+    pub fn reconcile_after_removal(&self, previous: &Self, state: &mut GlassTableState) {
+        let removed = state
+            .current()
+            .filter(|id| state.selection.contains(id) && !self.0.items.contains_key(id));
+        // Keep the old projection alive through reconciliation. Its sort,
+        // expansion and ids are needed only when a selected row disappeared.
+        let order = removed.map(|_| previous.visible_rows(state));
+        self.reconcile(state);
+        let (Some(mut id), Some(order)) = (removed, order) else {
+            return;
+        };
+        if !state.selection.is_empty() {
+            return;
+        }
+        while let Some(parent) = previous.0.items.get(&id).and_then(|item| item.parent)
+            && !self.0.items.contains_key(&parent)
+        {
+            id = parent;
+        }
+        let Some(index) = previous.0.cursor_hint.find(&order, id) else {
+            return;
+        };
+        let parent = previous.item(id).parent;
+        let depth = previous.item(id).depth;
+        let within_branch = |row: &&usize| previous.item(**row).depth >= depth;
+        let sibling = |row: &&usize| {
+            previous.item(**row).parent == parent
+                && self
+                    .0
+                    .items
+                    .get(*row)
+                    .is_some_and(|item| item.parent == parent)
+        };
+        let target = order[index + 1..]
+            .iter()
+            .take_while(within_branch)
+            .find(sibling)
+            .or_else(|| {
+                order[..index]
+                    .iter()
+                    .rev()
+                    .take_while(within_branch)
+                    .find(sibling)
+            })
+            .copied()
+            .or(parent);
+        state.select(target);
+    }
+
     /// Resolve the full display order for persistence, including hidden keys.
     pub fn column_order(&self, state: &GlassTableState) -> Vec<SharedString> {
         self.ordered_keys(&state.column_order)
@@ -1042,22 +1119,17 @@ impl GlassTableState {
         }
         // Absolute navigation already knows the destination. A shifted
         // jump still resolves its anchor in select_row.
-        let mut cursor = if matches!(key, "home" | "end") {
+        let current = if matches!(key, "home" | "end") {
             None
         } else {
-            self.cursor
-        };
-        let mut current = None;
-        while let Some(id) = cursor {
-            if let Some(index) = data.0.cursor_hint.find(ids, id) {
-                current = Some(index);
+            data.visible_current(self).and_then(|id| {
+                let index = data.0.cursor_hint.find(ids, id)?;
                 if shift && self.anchor == Some(id) {
                     data.0.anchor_hint.remember(index);
                 }
-                break;
-            }
-            cursor = data.0.items.get(&id).and_then(|item| item.parent);
-        }
+                Some(index)
+            })
+        };
         let last = ids.len() - 1;
         let next = match key {
             "up" | "pageup" => current.map_or(last, |i| {
@@ -1080,7 +1152,9 @@ impl GlassTableState {
                     return Some(i);
                 } else if key == "left" {
                     let parent = item.parent?;
-                    ids.iter().position(|&row| row == parent)?
+                    // A parent precedes its child. Search the local branch
+                    // instead of scanning every row above the viewport.
+                    ids[..i].iter().rposition(|&row| row == parent)?
                 } else {
                     return None;
                 }

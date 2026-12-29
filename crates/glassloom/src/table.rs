@@ -348,6 +348,8 @@ struct View {
     live: Entity<Interaction>,
     reorderable: bool,
     header_focus: Option<SharedString>,
+    #[cfg(any(target_os = "macos", gpui_accesskit))]
+    visible_current: Option<usize>,
     data: GlassTableData,
     change: Change,
     multiple: bool,
@@ -701,6 +703,8 @@ impl RenderOnce for GlassTable {
         let view = Rc::new(View {
             reorderable: self.reorderable,
             header_focus,
+            #[cfg(any(target_os = "macos", gpui_accesskit))]
+            visible_current: self.data.visible_current(&live.read(cx).state),
             grips,
             // The outline and row name belong to the first declared visible
             // column, even after it moves away from the leading edge.
@@ -804,7 +808,7 @@ impl RenderOnce for GlassTable {
                     title: model.row_title(id),
                     badge: 0,
                     level: item.depth,
-                    focused: model.header_focus.is_none() && state.current() == Some(id),
+                    focused: model.header_focus.is_none() && model.visible_current == Some(id),
                     expanded: item.branch.then_some(state.is_expanded(id)),
                 }
             });
