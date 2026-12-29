@@ -26,6 +26,60 @@ def frames(height=10):
 
 
 class EditReplayTest(unittest.TestCase):
+    def test_uia_caret_tracks_selection_end(self):
+        check_carets = replay["check_uia_carets"]
+        crops = frames()
+        rows = {"typed": dict(field="Find places", value="p", selected=""),
+                "selected": dict(value="p", selected="p", rectangles=[dict(x=2, y=3, w=10, h=10)])}
+        caret = dict(x=12, y=3, w=0, h=10)
+        rows["typed"]["rectangles"] = [caret]
+        check_carets(rows, crops)
+        for bad in ([], [caret, caret], [dict(caret, x=2)], [dict(caret, y=13)],
+                    [dict(caret, w=2)], [dict(caret, x=-1)], [dict(caret, h=0)]):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                rows["typed"]["rectangles"] = bad
+                check_carets(rows, crops)
+
+    def test_mixed_document_caret_uses_final_line(self):
+        check_carets = replay["check_uia_carets"]
+        lines = [dict(x=2, y=y, w=50, h=10) for y in (3, 13, 23)]
+        caret = dict(x=13, y=23, w=0, h=10)
+        rows = {"all-lines": dict(value="abc", selected="abc", rectangles=lines),
+                "document-mixed": dict(field="Route", value="A\nB\tC\nD", selected="", rectangles=[caret])}
+        check_carets(rows, frames())
+        for bad in (dict(caret, y=3), dict(caret, x=25)):
+            with self.subTest(bad=bad), self.assertRaises(AssertionError):
+                rows["document-mixed"]["rectangles"] = [bad]
+                check_carets(rows, frames())
+
+    def test_atspi_rejects_incorrect_role_and_protected_content(self):
+        check_focus = replay["check_atspi_focus"]
+        row = dict(focus="Gate code", role="password text", textInterface=False,
+                   children=0, range="selection code 0 5")
+        check_focus("touch_edit", "protected-copy", row)
+        for changed in (dict(role="entry"), dict(value="private"), dict(selection=[]),
+                        dict(textInterface=True), dict(children=1), dict(focus="Route")):
+            with self.subTest(changed=changed), self.assertRaises(AssertionError) as caught:
+                check_focus("touch_edit", "protected-copy", dict(row, **changed))
+            self.assertNotIn("private", str(caught.exception))
+        with self.assertRaises(AssertionError):
+            check_focus("library", "typed", dict(focus="Find places", role="button"))
+
+    def test_render_trace_allows_coalesced_clicks_but_requires_commits(self):
+        check_events = replay["check_trail_selections"]
+        title = ["11 11", "0 11", "1 1", "0 1", "0 0", "0 1", "0 0", "0 1", "0 0", "1 1", "0 0", "1 1"]
+        lines = [f"selection title {span}" for span in title]
+        lines += [f"selection route {span}" for span in ["0 42", "1 1", "0 42", "1 1"]]
+        lines += ["selection code 0 5", "selection title 8 8", "selection title 0 1",
+                  "selection route 7 7", "selection route 0 1"]
+        self.assertEqual(len(check_events(lines)), 21)
+        lines[12:12] = ["selection route 11 11"]
+        self.assertEqual(len(check_events(lines)), 22)
+        for bad in (lines[1:], lines[:-1], lines + ["selection code 5 5"],
+                    lines[:-4] + ["selection title 7 7"] + lines[-3:]):
+            with self.assertRaises(AssertionError):
+                check_events(bad)
+
     def test_caret_blink_and_host_line_heights(self):
         for height in (10, 19):
             crops = frames(height)

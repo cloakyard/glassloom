@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regrade both desktop captures, then compare focus, selection and rendered bounds at 1×."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from edit_replay import PROTECTED, SCENES, sequence
+from edit_replay import PROTECTED, SCENES, check_trail_selections, sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,8 +55,19 @@ def compare(app, win, linux):
     # these deltas independently from the exact text and focus assertions.
     maximum = [max(abs(box["windows"][i] - box["linux"][i]) for box in highlights.values())
                for i in range(4)]
-    return {"checks": len(rows[0]), "focus": focus, "systemClipboard": clipboard,
-            "maxAbsDeltaXYWH": maximum, "selectionXYWH": highlights}
+    result = {"checks": len(rows[0]), "focus": focus, "systemClipboard": clipboard,
+              "atspiRoles": Counter(row["role"] for row in rows[1].values()),
+              "uiaCaretStages": [stage for stage, row in rows[0].items()
+                                 if stage not in PROTECTED and row["value"] and not row["selected"]],
+              "maxAbsDeltaXYWH": maximum, "selectionXYWH": highlights}
+    if app == "touch_edit":
+        # Click and select-all preparation may paint together. Each host
+        # must preserve all committed states even when event counts differ.
+        traces = [check_trail_selections(path.read_text(encoding="utf-8").splitlines())
+                  for path in (win / "app.log", linux / "window.log")]
+        result["selectionChangesUTF16"] = {"windows": len(traces[0]), "linux": len(traces[1]),
+                                           "sameSequence": traces[0] == traces[1]}
+    return result
 
 
 def main():

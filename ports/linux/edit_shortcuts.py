@@ -11,17 +11,8 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from edit_replay import MIXED, PROTECTED, SCENES, check_restored_paint, sequence
-
-
-def focus_at(app, stage):
-    if app != "touch_edit":
-        return "Find places"
-    if stage in PROTECTED:
-        return "Gate code"
-    if stage.endswith("-lines") or stage.startswith("document-"):
-        return "Route"
-    return "Trail name"
+from edit_replay import (MIXED, PROTECTED, SCENES, check_atspi_focus, check_restored_paint,
+                         check_trail_selections, focus_at, sequence)
 
 
 def read_tree(root, app, stage, folder):
@@ -34,7 +25,11 @@ def read_tree(root, app, stage, folder):
     for node in nodes:
         node.clear_cache()
     focused, = [node for node in nodes if node.get_state_set().contains(Atspi.StateType.FOCUSED)]
-    row = dict(focus=focused.get_name(), role=focused.get_role_name())
+    # Use the enum for live checks, retaining a locale-independent name for replay.
+    roles = {Atspi.Role.PASSWORD_TEXT: "password text", Atspi.Role.ENTRY: "entry"}
+    row = dict(focus=focused.get_name(), role=roles.get(focused.get_role()))
+    assert row["focus"] == focus_at(app, stage), (stage, "focus")
+    assert row["role"] == ("password text" if stage in PROTECTED else "entry"), (stage, "role")
     if stage in PROTECTED:
         # Never request password text. The study reports only a synthetic UTF-16 range.
         row.update(textInterface=focused.get_text_iface() is not None, children=focused.get_child_count())
@@ -142,13 +137,10 @@ def check(app, folder):
         assert image.size == size
     for stage, chord, value, selected in sequence(app):
         row = history[stage]
-        assert row["focus"] == focus_at(app, stage), (stage, row)
+        check_atspi_focus(app, stage, row)
         if chord in ("Ctrl+C", "Ctrl+X"):
-            assert row["systemClipboardIsP"], (stage, row)
-        if stage in PROTECTED:
-            assert not row["textInterface"] and row["children"] == 0, row
-            assert row["range"] == "selection code 0 5", row
-        else:
+            assert row["systemClipboardIsP"] is True, (stage, "clipboard")
+        if stage not in PROTECTED:
             assert row["value"] == value, (stage, row)
             # AT-SPI reports scalar offsets, independently of GPUI's internal UTF-16 ranges.
             assert row["selection"] == ([[0, len(value)]] if selected else []), (stage, row)
@@ -175,6 +167,8 @@ def check(app, folder):
             assert blue < 12, (stage, blue)
         crops[stage] = crop.copy()
     check_restored_paint(app, crops)
+    if app == "touch_edit":
+        check_trail_selections((folder / "window.log").read_text(encoding="utf-8").splitlines())
     print(app, len(history) + 1, "frames,", len(history), "edit and focus checks")
 
 

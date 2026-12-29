@@ -10,7 +10,8 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from edit_replay import MIXED, PROTECTED, SCENES, check_restored_paint, sequence
+from edit_replay import (MIXED, PROTECTED, SCENES, check_restored_paint, check_trail_selections,
+                         check_uia_carets, focus_at, sequence)
 
 
 def prepare_clipboard(text):
@@ -131,24 +132,26 @@ def check(app, folder):
             field, bounds = "Route", (21, 129, 375, 231)
         row = rows[stage]
         if chord in ("Ctrl+C", "Ctrl+X"):
-            assert row["systemClipboardIsP"], stage
-        focus = "Gate code" if stage in PROTECTED else field
-        assert (row["field"], row["focus"], row["value"]) == (field, focus, value), (stage, row)
+            assert row["systemClipboardIsP"] is True, stage
+        focus = focus_at(app, stage)
+        assert (row["field"], row["focus"], row["value"]) == (field, focus, value), (stage, "field or focus")
         start = 0 if selected else len(value.encode("utf-16-le")) // 2
-        assert (row["start_utf16"], row["selected"]) == (start, value if selected else ""), (stage, row)
+        assert (row["start_utf16"], row["selected"]) == (start, value if selected else ""), (stage, "selection")
         if app == "library":
             assert row["matches"] == (["Pine"] if value else ["Lake", "Lagoon", "Larch", "Pine"]), stage
         elif app == "search":
             assert row["status"] == f"query={value} scope=0 count={1 if value else 4} submits=0 presented=true", stage
         else:
             assert row["password"] == dict(protected=True, has_text_pattern=False,
-                                           has_value_pattern=False, children=0), stage
+                                           has_value_pattern=False, children=0), (stage, "protected field")
         with Image.open(folder / (stage + ".png")) as image:
             assert image.size == size, stage
             pixels = np.asarray(image.convert("RGB"), dtype=np.int16)
         x, y, right, bottom = bounds
         crop = pixels[y:bottom, x:right]
         boxes = [box for box in row["rectangles"] if box["w"]]
+        if selected:
+            assert boxes == row["rectangles"], (stage, "unexpected collapsed range")
         check_selection(stage, crop, boxes, len(value.splitlines()) if selected else 0)
         if stage in PROTECTED:
             # A caret alone must not pass for a blocked cut. Inspect the
@@ -159,9 +162,10 @@ def check(app, folder):
         crops[stage] = crop.copy()
 
     check_restored_paint(app, crops)
+    check_uia_carets(rows, crops)
     if app == "touch_edit":
         lines = (folder / "app.log").read_text(encoding="utf-8").splitlines()
-        assert [line for line in lines if line.startswith("selection code ")][-1] == "selection code 0 5"
+        check_trail_selections(lines)
     print(app, len(frames), "frames,", len(rows), "edit and focus checks")
 
 
