@@ -6,8 +6,9 @@ on:
   push:
     branches: [dev]
     paths:
-      - '.github/workflows/dependencies.yml'
-      - '.github/actions/web-toolchain/**'
+      # The stable-release check reads action pins in every workflow and composite.
+      - '.github/workflows/*.yml'
+      - '.github/actions/**/*.yml'
       - 'scripts/check-versions.py'
       - 'scripts/check-installed.py'
       - 'scripts/test_check_installed.py'
