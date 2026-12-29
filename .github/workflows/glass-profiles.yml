@@ -490,6 +490,16 @@ on:
       - 'site/scripts/test-glass-shape-masks.mjs'
       - 'reference/interaction/GlassShapeMasks.swift'
       - 'evidence/verification/glass-shape-masks/**'
+      - 'site/scripts/test-concentric-window.mjs'
+      - 'scripts/verify-desktop-shape-masks.py'
+      - 'scripts/test_desktop_shape_masks.py'
+      - 'scripts/capture-shape-masks.py'
+      - 'scripts/test_shape_actions.py'
+      - 'crates/glassloom/src/shape.rs'
+      - 'crates/glassloom/examples/shapes/**'
+      - 'evidence/verification/concentric-web/**'
+      - 'evidence/verification/desktop-shape-masks/**'
+      - 'evidence/verification/shape-actions/**'
       - 'site/scripts/test-canvas-contours.mjs'
       - 'site/scripts/test-refresh-response.mjs'
       - 'scripts/capture-stack-reader'
@@ -1062,6 +1072,9 @@ jobs:
             evidence/verification/safe-area/swiftui
             evidence/verification/shape-parity/swiftui
             evidence/verification/glass-shape-masks
+            evidence/verification/concentric-web
+            evidence/verification/desktop-shape-masks
+            evidence/verification/shape-actions
             evidence/verification/async-image/swiftui
             evidence/verification/shapes/scroll
             evidence/verification/refresh-handoff
@@ -1214,6 +1227,10 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py
+          /usr/bin/python3 -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions
+          /usr/bin/python3 scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
+          /usr/bin/python3 scripts/capture-shape-masks.py --check-recorded
+          node site/scripts/test-concentric-window.mjs --check
           /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
           diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
           /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table

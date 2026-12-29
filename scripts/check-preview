@@ -24,6 +24,10 @@ node site/scripts/test-window-visibility.mjs
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py
+"$python" -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions
+"$python" scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
+"$python" scripts/capture-shape-masks.py --check-recorded
+node site/scripts/test-concentric-window.mjs --check
 "$python" -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
 "$python" scripts/verify-atlas-desktop.py | diff -u evidence/verification/atlas-desktop/results.json -
 "$python" scripts/verify-quill-desktop.py | diff -u evidence/verification/text-editor/desktop/results.json -
