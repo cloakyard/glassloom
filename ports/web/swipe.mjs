@@ -72,7 +72,10 @@ function fullVelocity(velocity,overpull,from,committed) {
 // slide shut without arming an action on the opposite edge.
 export function mountSwipeActions(root, {button, leading = [], trailing = [], activate,
   actionWidth = 88, fullThreshold, onReveal = () => {}, spring} = {}) {
-  if (!(actionWidth > 0 && Number.isFinite(actionWidth) &&
+  const leadingWidth = actionWidth?.leading ?? actionWidth;
+  const trailingWidth = actionWidth?.trailing ?? actionWidth;
+  if (!(leadingWidth > 0 && Number.isFinite(leadingWidth) &&
+        trailingWidth > 0 && Number.isFinite(trailingWidth) &&
         (fullThreshold === undefined || (fullThreshold > 0 && fullThreshold <= 1)))) {
     throw new RangeError("Invalid swipe dimensions");
   }
@@ -88,8 +91,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   const original = button.getAttribute("aria-expanded");
   let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
   let trayLength, slotWidth, trayState, preview, previewRun, primary;
-  const actions = sign => (sign > 0) !== rtl ? leading : trailing;
-  const span = (sign,width = root.clientWidth) => Math.min(width * .8, actions(sign).length * actionWidth);
+  const isLeading = sign => (sign > 0) !== rtl;
+  const actions = sign => isLeading(sign) ? leading : trailing;
+  const span = (sign,width = root.clientWidth) => Math.min(width * .8,
+    isLeading(sign) ? leading.length * leadingWidth : trailing.length * trailingWidth);
   const threshold = (size,width,touch) =>
     Math.max(size,width*(fullThreshold ?? (touch ? touchTrigger : .65)));
   const mirrored = () => getComputedStyle(root).direction === "rtl";
@@ -150,16 +155,16 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     area.style.left = sign > 0 ? "0" : "auto";
     area.style.right = sign > 0 ? "auto" : "0";
     area.style.flexDirection = sign > 0 ? "row" : "row-reverse";
-    // The innermost action touches the row. Continue its color across
-    // elastic travel instead of revealing a strip of the opposite color.
-    area.style.backgroundColor = (armed ? choices[0] : choices.at(-1)).color;
+    area.dataset.edge = sign > 0 ? "left" : "right";
     for (const [index,action] of (armed ? choices.slice(0,1) : choices).entries()) {
       const item = document.createElement("button");
       item.type = "button";
       item.dir = "auto";
       item.textContent = typeof action.label === "function" ? action.label() : action.label;
-      item.style.backgroundColor = action.color;
-      item.style.flex = "0 0 var(--gl-action-width)";
+      item.style.setProperty("--gl-action-color",action.color);
+      // Keep the full hit slots. On overpull the buttons share the extra
+      // space instead of exposing a rectangular patch beside a rounded face.
+      item.style.flex = "1 0 var(--gl-action-width)";
       // A key on the row and a click on a button must target the same
       // command that was shown, even after the host recycles its data.
       const run = action.run;
@@ -350,6 +355,16 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     track.target = x;
     drag.frame ??= win.requestAnimationFrame(paint);
   }
+  // Establish touch focus on the actual action before WebKit synthesizes
+  // its compatibility mouse events. Leave activation to the native click
+  // so a pan, cancellation or a second finger cannot commit on press.
+  area.addEventListener("pointerdown",event => {
+    if (!opened || event.pointerType!=="touch" || !event.isPrimary ||
+        event.button!==0 || event.defaultPrevented || !available()) return;
+    const action = event.target.closest("button");
+    if (action && action.parentElement===area && !disabledRegion(action))
+      action.focus({preventScroll:true,focusVisible:false});
+  },{signal});
   // On macOS WebKit the native mouse press can move focus to an
   // ancestor after pointerdown, cancelling the pull or closing the tray.
   root.addEventListener("mousedown",event => {

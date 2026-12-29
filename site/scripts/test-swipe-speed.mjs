@@ -188,9 +188,11 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
       CSSStyleDeclaration.prototype.setProperty = original;
     }
     check(Math.abs(position()+146.85)<1,"finger held before release");
-    const edge = getComputedStyle(tray).backgroundColor;
-    const inner = getComputedStyle(tray.lastElementChild).backgroundColor;
-    const sweep = {reads,writes,continuous:edge===inner};
+    const inner = tray.lastElementChild;
+    const box = tray.getBoundingClientRect(), end = inner.getBoundingClientRect();
+    const gap = Math.abs(sign>0 ? box.left-end.left : box.right-end.right);
+    const fill = getComputedStyle(inner,"::before").backgroundColor;
+    const sweep = {reads,writes,continuous:gap<.5 && fill==="rgb(255, 165, 0)"};
     if (!baseline) check(reads===1 && writes===0 && sweep.continuous && tray.style.getPropertyValue("--gl-action-width")==="70.375px","tray "+JSON.stringify(sweep));
     send("move",-110);
     send("cancel",-110);
