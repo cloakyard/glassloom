@@ -1,4 +1,4 @@
-//! Single-axis scrolling and fixed-cell collections. Persistent item state belongs to the host view.
+//! Single-axis scrolling and virtualized collections. Persistent item state belongs to the host view.
 use crate::GlassLayoutDirection;
 mod bar;
 mod grid_layout;
@@ -19,6 +19,7 @@ use std::{
     cell::{Cell, OnceCell},
     ops::Range,
     rc::Rc,
+    time::Instant,
 };
 
 /// Row spacing for lists and tables. This is a layout choice, so a change
@@ -57,6 +58,9 @@ pub enum GlassScrollAnchor {
     Start,
     Center,
     End,
+    /// Reveal a clipped track with the smallest movement. Stay put if the
+    /// entire track is visible or it already fills the unobscured viewport.
+    Nearest,
 }
 
 // Window-local because two windows can dispatch input with the same coordinates.
@@ -76,6 +80,24 @@ pub struct GlassScrollReader {
 struct ReaderState {
     pending: Cell<Option<(usize, GlassScrollAnchor)>>,
     mirrored: Cell<bool>,
+    motion: Cell<Option<ScrollMotion>>,
+}
+
+#[derive(Clone, Copy)]
+struct ScrollMotion {
+    jump: (usize, GlassScrollAnchor),
+    started: Instant,
+    from: Option<f32>,
+}
+
+impl ScrollMotion {
+    fn sample(&mut self, now: Instant, current: f32, target: f32) -> Option<f32> {
+        let from = *self.from.get_or_insert(current);
+        let spring = crate::GlassSpring::smooth(crate::GlassSpring::SMOOTH_RESPONSE);
+        let elapsed = now.saturating_duration_since(self.started);
+        let value = spring.sample(from.into(), target.into(), 0., elapsed).value as f32;
+        ((value - target).abs() >= 0.25).then_some(value)
+    }
 }
 
 impl GlassScrollReader {
@@ -101,6 +123,7 @@ impl GlassScrollReader {
     }
 
     pub(crate) fn set_vertical_offset(&self, offset: Pixels) {
+        self.state.motion.take();
         self.state.pending.take();
         self.handle
             .set_offset(point(self.handle.offset().x, -offset));
@@ -152,57 +175,159 @@ impl GlassScrollReader {
     /// Request a jump on the next render. Notify the host after calling.
     /// The last request wins. Removed items clamp to the last available item.
     pub fn scroll_to(&self, index: usize, anchor: GlassScrollAnchor) {
+        self.state.motion.take();
         self.state.pending.set(Some((index, anchor)));
+    }
+
+    /// Reveal a track with SwiftUI's smooth 350 ms response. Call once and
+    /// notify the view. Direct input, a replacement jump or [Self::stop]
+    /// cancels the motion. Reduce Motion at launch selects an immediate jump.
+    pub fn scroll_to_animated(&self, index: usize, anchor: GlassScrollAnchor, cx: &App) {
+        if crate::pair_motion::reduced_motion(cx) {
+            self.scroll_to(index, anchor);
+            return;
+        }
+        self.state.pending.take();
+        self.state.motion.set(Some(ScrollMotion {
+            jump: (index, anchor),
+            started: Instant::now(),
+            from: None,
+        }));
+    }
+
+    /// Interrupt a smooth jump at the last rendered offset.
+    pub fn stop(&self) {
+        self.state.motion.take();
     }
 }
 
-#[derive(Clone, Copy)]
+/// The heights of rows in a vertical collection, or widths of columns
+/// in a horizontal one. In a stack, each item occupies its own track.
+///
+/// Keep this index in the host and share it across renders. Rebuild it when
+/// measurements change. Gaps, viewport length and bars are independent.
+/// Jumps use direct lookup and scrolling uses two binary searches.
+#[derive(Clone)]
+pub struct GlassTrackSizes(Rc<[f64]>);
+
+impl GlassTrackSizes {
+    /// Supply one length per track in logical pixels, excluding gaps.
+    /// Like uniform cells, nonfinite or subpixel lengths default to 1 pt.
+    pub fn new(sizes: impl IntoIterator<Item = Pixels>) -> Self {
+        // Sum in f64 so a long list of fractional lengths does not drift.
+        let mut sum = 0.;
+        let ends = sizes.into_iter().map(|v| {
+            sum += f64::from(dimension(v, 1.));
+            sum
+        });
+        Self(ends.collect())
+    }
+
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    fn boundary(&self, before: impl Fn(usize) -> bool) -> usize {
+        let (mut left, mut right) = (0, self.len());
+        while left < right {
+            let mid = left + (right - left) / 2;
+            if before(mid) {
+                left = mid + 1;
+            } else {
+                right = mid;
+            }
+        }
+        left
+    }
+
+    fn start(&self, track: usize, gap: f32) -> f32 {
+        let prefix = if track == 0 { 0. } else { self.0[track - 1] };
+        (prefix + track as f64 * f64::from(gap)) as f32
+    }
+
+    fn end(&self, track: usize, gap: f32) -> f32 {
+        (self.0[track] + track as f64 * f64::from(gap)) as f32
+    }
+}
+
+#[derive(Clone)]
 struct Tracks {
     count: usize,
     lanes: usize,
     cell: f32,
     gap: f32,
+    sizes: Option<GlassTrackSizes>,
 }
 
 impl Tracks {
-    fn stride(self) -> f32 {
+    fn stride(&self) -> f32 {
         self.cell + self.gap
     }
-    fn extent(self) -> f32 {
+    fn extent(&self) -> f32 {
+        if let Some(sizes) = &self.sizes {
+            return if sizes.is_empty() {
+                0.
+            } else {
+                sizes.end(sizes.len() - 1, self.gap)
+            };
+        }
         (self.count.div_ceil(self.lanes) as f32 * self.stride() - self.gap).max(0.)
     }
+    fn position(&self, track: usize) -> (f32, f32) {
+        if let Some(sizes) = &self.sizes {
+            let start = sizes.start(track, self.gap);
+            (start, sizes.end(track, self.gap) - start)
+        } else {
+            (track as f32 * self.stride(), self.cell)
+        }
+    }
     fn offset(
-        self,
+        &self,
         length: f32,
         current: f32,
         jump: Option<(usize, GlassScrollAnchor)>,
         end_inset: f32,
     ) -> f32 {
+        if self.count == 0 {
+            return 0.;
+        }
         let offset = if let Some((index, anchor)) = jump {
-            let track = index.min(self.count.saturating_sub(1)) / self.lanes;
-            let fraction = match anchor {
-                GlassScrollAnchor::Start => 0.,
-                GlassScrollAnchor::Center => 0.5,
-                GlassScrollAnchor::End => 1.,
-            };
-            let last = track + 1 == self.count.div_ceil(self.lanes);
-            let inset = if last && anchor == GlassScrollAnchor::End {
-                end_inset
-            } else {
-                0.
-            };
-            track as f32 * self.stride() - fraction * (length - self.cell) + inset
+            let track = index.min(self.count - 1) / self.lanes;
+            let (start, size) = self.position(track);
+            let end = start - (length - size);
+            match anchor {
+                GlassScrollAnchor::Start => start,
+                GlassScrollAnchor::Center => start - (length - size) * 0.5,
+                GlassScrollAnchor::End if track + 1 == self.count.div_ceil(self.lanes) => {
+                    end + end_inset
+                }
+                GlassScrollAnchor::End => end,
+                GlassScrollAnchor::Nearest => current.clamp(start.min(end), start.max(end)),
+            }
         } else {
             current
         };
         offset.clamp(0., (self.extent() + end_inset - length).max(0.))
     }
-    fn visible(self, start: f32, end: f32) -> Range<usize> {
+    fn visible(&self, start: f32, end: f32) -> Range<usize> {
         if end <= start || end <= 0. || start >= self.extent() {
             return 0..0;
         }
-        let first = ((start + self.gap) / self.stride()).floor() as usize;
-        let last = (end / self.stride()).ceil() as usize;
+        let (first, last) = if let Some(sizes) = &self.sizes {
+            (
+                sizes.boundary(|i| sizes.end(i, self.gap) <= start),
+                sizes.boundary(|i| sizes.start(i, self.gap) < end),
+            )
+        } else {
+            (
+                ((start + self.gap) / self.stride()).floor() as usize,
+                (end / self.stride()).ceil() as usize,
+            )
+        };
         let index = |track: usize| track.saturating_mul(self.lanes).min(self.count);
         index(first)..index(last)
     }
@@ -213,7 +338,7 @@ fn dimension(p: Pixels, min: f32) -> f32 {
     if v.is_finite() { v.max(min) } else { min }
 }
 
-/// Single-axis scroll view for a content subtree or virtualized equal-sized cells.
+/// Single-axis scroll view for a content subtree or virtualized tracks.
 /// The viewport length is in logical pixels. Content specifies its cross size. Fixed cells use the lane count.
 pub struct GlassScrollView {
     id: ElementId,
@@ -295,6 +420,16 @@ impl GlassScrollView {
     fn route_scroll(&self, viewport: Stateful<Div>) -> Stateful<Div> {
         let axis = self.axis;
         let handle = self.reader.handle.clone();
+        let motion = self.reader.state.motion.get().map(|_| self.reader.clone());
+        let viewport = if let Some(active) = &motion {
+            let pointer = active.clone();
+            let key = active.clone();
+            viewport
+                .capture_any_mouse_down(move |_, _, _| pointer.stop())
+                .capture_key_down(move |_, _, _| key.stop())
+        } else {
+            viewport
+        };
         let route = Rc::new(OnceCell::new());
         let measured = route.clone();
         // Mouse listeners bubble in reverse paint order. The last child samples
@@ -348,6 +483,9 @@ impl GlassScrollView {
                 }
                 return;
             }
+            if let Some(active) = &motion {
+                active.stop();
+            }
             let mut step = delta.along(axis);
             if diagonal && start.get() != handoffs.0.get() {
                 // SwiftUI applies the dominant pixel component twice when a
@@ -376,10 +514,11 @@ impl GlassScrollView {
 
     /// Scroll an ordinary GPUI subtree. Children can have different sizes.
     /// The cross-axis extent is fixed and the content determines the scroll range.
-    /// Grid lanes, cell gaps and index jumps apply only to `items`.
+    /// Grid lanes, cell gaps and index jumps apply only to `items` and `variable_items`.
     pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
         let cross = px(dimension(cross_extent, 0.));
         let length = px(self.length);
+        self.reader.stop();
         self.reader.state.pending.take();
         let axis = self.axis;
         let (width, height) = match axis {
@@ -423,6 +562,35 @@ impl GlassScrollView {
         self.items_with_end_inset(count, cell, px(0.), build)
     }
 
+    /// Virtualize rows of varying heights or columns of varying widths.
+    /// `cross` is one lane's width in a vertical view or height in a horizontal view.
+    /// For example, a seven-item grid with three lanes needs three track sizes.
+    /// Keep item state in the host, just as with [Self::items].
+    ///
+    /// # Panics
+    /// Panics if the number of sizes does not equal the number of tracks.
+    pub fn variable_items<E: IntoElement>(
+        self,
+        count: usize,
+        cross: Pixels,
+        sizes: GlassTrackSizes,
+        build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
+    ) -> impl IntoElement {
+        assert_eq!(
+            sizes.len(),
+            count.div_ceil(self.lanes),
+            "expected one size per track"
+        );
+        let tracks = Tracks {
+            count,
+            lanes: self.lanes,
+            cell: 0.,
+            gap: self.gap,
+            sizes: Some(sizes),
+        };
+        self.draw_tracks(tracks, cross, (px(0.), px(0.)), |index| index, build)
+    }
+
     pub(crate) fn items_with_end_inset<E: IntoElement>(
         self,
         count: usize,
@@ -441,7 +609,7 @@ impl GlassScrollView {
         cell: Size<Pixels>,
         (start_inset, end_inset): (Pixels, Pixels),
         key: impl Fn(usize) -> usize + 'static,
-        mut build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
+        build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
     ) -> impl IntoElement {
         let horizontal = self.axis == Axis::Horizontal;
         let (main, cross) = if horizontal {
@@ -454,7 +622,20 @@ impl GlassScrollView {
             lanes: self.lanes,
             cell: dimension(main, 1.),
             gap: self.gap,
+            sizes: None,
         };
+        self.draw_tracks(tracks, cross, (start_inset, end_inset), key, build)
+    }
+
+    fn draw_tracks<E: IntoElement>(
+        self,
+        tracks: Tracks,
+        cross: Pixels,
+        (start_inset, end_inset): (Pixels, Pixels),
+        key: impl Fn(usize) -> usize + 'static,
+        mut build: impl FnMut(usize, &mut Window, &mut App) -> E + 'static,
+    ) -> impl IntoElement {
+        let horizontal = self.axis == Axis::Horizontal;
         let breadth = dimension(cross, 1.);
         let across = (breadth + tracks.gap) * tracks.lanes as f32 - tracks.gap;
         let xy = move |a, b| {
@@ -465,7 +646,6 @@ impl GlassScrollView {
             }
         };
         let (w, h) = xy(self.length, across);
-        let (cw, ch) = xy(tracks.cell, breadth);
         // The leading padding scrolls with the content, so the outgoing row
         // can pass underneath a pinned header. Keep jump math in row space.
         let (start_bar, end_bar) = self.bars.insets(self.length);
@@ -496,8 +676,27 @@ impl GlassScrollView {
         } else {
             -f32::from(handle.offset().y)
         };
-        let jump = self.reader.state.pending.take();
+        let motion = self.reader.state.motion.take();
+        let jump = self
+            .reader
+            .state
+            .pending
+            .take()
+            .or_else(|| motion.map(|m| m.jump));
+        // Anchors, including a nearest-edge reveal, use logical coordinates.
+        let current = if mirrored && jump.is_some() {
+            (total - self.length - current).max(0.)
+        } else {
+            current
+        };
         let mut offset = tracks.offset(available, current, jump, end_inset);
+        if let Some(mut motion) = motion {
+            let limit = (total - self.length).max(0.);
+            if let Some(value) = motion.sample(Instant::now(), current.clamp(0., limit), offset) {
+                self.reader.state.motion.set(Some(motion));
+                offset = value.clamp(0., limit);
+            }
+        }
         if mirrored && jump.is_some() {
             offset = (total - self.length - offset).max(0.);
         }
@@ -505,11 +704,15 @@ impl GlassScrollView {
         handle.set_offset(point(x, y));
 
         let viewport = self.viewport(w, h);
+        let animating = self.reader.state.motion.get().is_some();
         // Use the live content mask during prepaint. Wheel motion and parent clips
         // can both change the range after the host view has rendered.
         let viewport = viewport.child(
             canvas(
                 move |bounds, window, cx| {
+                    if animating {
+                        window.request_animation_frame();
+                    }
                     let mask = window.content_mask().bounds;
                     let (start, end) = if mirrored {
                         (bounds.right() - mask.right(), bounds.right() - mask.left())
@@ -524,6 +727,7 @@ impl GlassScrollView {
                         lanes: 1,
                         cell: breadth,
                         gap: tracks.gap,
+                        sizes: None,
                     };
                     let lanes = if horizontal {
                         cross.visible(
@@ -541,33 +745,38 @@ impl GlassScrollView {
                             (mask.right() - bounds.left()).into(),
                         )
                     };
+                    let indices =
+                        tracks.visible(f32::from(start) - leading, f32::from(end) - leading);
                     let mut visible = Vec::<AnyElement>::new();
-                    for index in
-                        tracks.visible(f32::from(start) - leading, f32::from(end) - leading)
-                    {
-                        if !lanes.contains(&(index % tracks.lanes)) {
-                            continue;
+                    if lanes.is_empty() {
+                        return visible;
+                    }
+                    // Jump straight to the clipped lanes instead of walking an
+                    // arbitrarily wide grid and rejecting offscreen columns.
+                    for base in indices.step_by(tracks.lanes) {
+                        let (position, length) = tracks.position(base / tracks.lanes);
+                        let (cw, ch) = xy(length, breadth);
+                        for lane in lanes.start..lanes.end.min(tracks.count - base) {
+                            let index = base + lane;
+                            let (mut dx, dy) =
+                                xy(leading + position, lane as f32 * (breadth + tracks.gap));
+                            if rtl {
+                                dx = bounds.size.width - dx - cw;
+                            }
+                            let mut item = div()
+                                .id(key(index))
+                                .w(cw)
+                                .h(ch)
+                                .child(build(index, window, cx))
+                                .into_any_element();
+                            item.prepaint_as_root(
+                                bounds.origin + point(dx, dy),
+                                size(AvailableSpace::Definite(cw), AvailableSpace::Definite(ch)),
+                                window,
+                                cx,
+                            );
+                            visible.push(item);
                         }
-                        let (mut dx, dy) = xy(
-                            leading + (index / tracks.lanes) as f32 * tracks.stride(),
-                            (index % tracks.lanes) as f32 * (breadth + tracks.gap),
-                        );
-                        if rtl {
-                            dx = bounds.size.width - dx - cw;
-                        }
-                        let mut item = div()
-                            .id(key(index))
-                            .w(cw)
-                            .h(ch)
-                            .child(build(index, window, cx))
-                            .into_any_element();
-                        item.prepaint_as_root(
-                            bounds.origin + point(dx, dy),
-                            size(AvailableSpace::Definite(cw), AvailableSpace::Definite(ch)),
-                            window,
-                            cx,
-                        );
-                        visible.push(item);
                     }
                     visible
                 },
@@ -718,7 +927,122 @@ mod tests {
         lanes: 3,
         cell: 40.,
         gap: 8.,
+        sizes: None,
     };
+
+    fn varied(count: usize, lanes: usize) -> Tracks {
+        let sizes = GlassTrackSizes::new(
+            (0..count.div_ceil(lanes)).map(|i| px([48., 72., 56., 80.][i % 4])),
+        );
+        Tracks {
+            count,
+            lanes,
+            cell: 0.,
+            gap: 8.,
+            sizes: Some(sizes),
+        }
+    }
+
+    #[test]
+    fn measured_stacks_reveal_only_the_clipped_interval() {
+        let tracks = varied(16, 1);
+        assert_eq!(tracks.extent(), 1144.);
+        assert_eq!(tracks.offset(240., 0., Some((5, Center)), 0.), 260.);
+        assert_eq!(tracks.offset(240., 0., Some((15, End)), 0.), 904.);
+        assert_eq!(tracks.offset(240., 904., Some((10, Start)), 0.), 712.);
+        assert_eq!(tracks.offset(240., 712., Some((8, Nearest)), 0.), 576.);
+        assert_eq!(tracks.offset(240., 576., Some((10, Nearest)), 0.), 576.);
+        assert_eq!(tracks.offset(240., 0., Some((10, Nearest)), 0.), 528.);
+        // A 72 pt track already covers this 32 pt viewport.
+        assert_eq!(tracks.offset(32., 80., Some((1, Nearest)), 0.), 80.);
+        assert_eq!(tracks.visible(48., 56.), 1..1);
+        assert_eq!(tracks.visible(47.9, 56.1), 0..2);
+        let empty = varied(0, 1);
+        assert_eq!(empty.visible(0., 100.), 0..0);
+        assert_eq!(empty.offset(240., 92., Some((15, End)), 0.), 0.);
+    }
+
+    #[test]
+    fn binary_search_agrees_with_each_intersection_in_ragged_grids() {
+        for lanes in [1, 2, 3, 4, 8] {
+            let tracks = varied(31, lanes);
+            for width in [1., 8., 21.5, 240.] {
+                for origin in -90..(tracks.extent() as i32 + 2) {
+                    let from = origin as f32;
+                    let to = from + width;
+                    let wanted = (0..31).filter(|i| {
+                        let (start, length) = tracks.position(i / lanes);
+                        start < to && from < start + length
+                    });
+                    assert!(tracks.visible(from, to).eq(wanted));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn dimensions_and_gap_changes_keep_the_shared_index_valid() {
+        let sizes = GlassTrackSizes::new([f32::INFINITY, f32::NAN, -20., 0., 8.25].map(px));
+        let mut tracks = varied(5, 1);
+        tracks.sizes = Some(sizes);
+        assert_eq!(tracks.extent(), 44.25);
+        tracks.gap = 1.5;
+        assert_eq!(tracks.position(4), (10., 8.25));
+        assert_eq!(tracks.visible(3.5, 5.), 2..2);
+        assert_eq!(tracks.visible(10., 11.), 4..5);
+        let hits = Cell::new(0);
+        let many = GlassTrackSizes::new((0..100_000).map(|_| px(2.3)));
+        assert_eq!(
+            many.boundary(|i| {
+                hits.set(hits.get() + 1);
+                i < 98_000
+            }),
+            98_000
+        );
+        assert!(hits.get() <= 17);
+        assert_eq!(many.end(99_999, 0.), 230_000.);
+    }
+
+    #[test]
+    #[should_panic(expected = "expected one size per track")]
+    fn invalid_track_index_fails_before_requesting_cells() {
+        let reader = GlassScrollReader::new();
+        let wrong = GlassTrackSizes::new([px(10.), px(20.)]);
+        let _ = GlassScrollView::vertical("sample", &reader, px(240.))
+            .lanes(3)
+            .variable_items(7, px(88.), wrong, |_, _, _| div());
+    }
+
+    #[test]
+    fn jump_animation_uses_the_launch_offset_and_sleeps_at_rest() {
+        use std::time::Duration;
+        let started = Instant::now();
+        let mut motion = ScrollMotion {
+            jump: (5, Center),
+            started,
+            from: None,
+        };
+        assert_eq!(motion.sample(started, 0., 260.), Some(0.));
+        for hz in [60, 120] {
+            let mut current = 0.;
+            for frame in 1..=hz {
+                let now = started + Duration::from_secs_f64(frame as f64 / hz as f64);
+                let next = motion.sample(now, current, 260.).unwrap_or(260.);
+                assert!(next >= current && next <= 260.);
+                current = next;
+            }
+            assert_eq!(current, 260.);
+        }
+        assert_eq!(
+            motion.sample(started + Duration::from_secs(1), 0., 260.),
+            None
+        );
+        let reader = GlassScrollReader::new();
+        reader.state.motion.set(Some(motion));
+        reader.clone().scroll_to(3, Start);
+        assert!(reader.state.motion.get().is_none());
+        assert_eq!(reader.state.pending.get(), Some((3, Start)));
+    }
 
     #[test]
     fn partial_edges_gaps_and_incomplete_last_row() {
@@ -754,6 +1078,7 @@ mod tests {
             lanes: 1,
             cell: 32.,
             gap: 0.,
+            sizes: None,
         };
         assert_eq!(rows.offset(192., 0., Some((6, End)), 10.), 32.);
         assert_eq!(rows.offset(192., 32., Some((7, End)), 10.), 74.);

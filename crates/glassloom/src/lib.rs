@@ -63,7 +63,7 @@ pub mod commands;
 pub use checkbox::{CheckState, GlassCheckbox};
 pub use collection::{
     GlassGrid, GlassGridRow, GlassIntrinsicGrid, GlassRowSize, GlassSafeAreaBar, GlassScrollAnchor,
-    GlassScrollEdgeStyle, GlassScrollReader, GlassScrollView,
+    GlassScrollEdgeStyle, GlassScrollReader, GlassScrollView, GlassTrackSizes,
 };
 pub use color_picker::GlassColorPicker;
 pub use commands::{
