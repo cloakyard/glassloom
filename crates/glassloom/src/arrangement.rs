@@ -1,10 +1,12 @@
 //! Two live children in a bounded slot. Reflow changes frames, never identity.
 use crate::GlassGeometryReader;
-use gpui::{AnyElement, App, Bounds, Pixels, Size, Window, div, point, prelude::*, px, size};
+use gpui::{AnyElement, App, Axis, Bounds, Pixels, Size, Window, div, point, prelude::*, px, size};
 
 /// Where the secondary view sits relative to the primary view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GlassArrangementPlacement {
+    /// Only the primary child is mounted.
+    PrimaryOnly,
     Beside,
     Below,
     OverlayTrailing,
@@ -33,6 +35,8 @@ pub struct GlassArrangementView {
     gap: Pixels,
     rtl: bool,
     overlay: bool,
+    axis: Option<Axis>,
+    compact: bool,
 }
 
 fn extent(n: Pixels) -> Pixels {
@@ -54,6 +58,8 @@ impl GlassArrangementView {
             gap: px(0.),
             rtl: false,
             overlay: false,
+            axis: None,
+            compact: false,
         }
     }
 
@@ -88,19 +94,41 @@ impl GlassArrangementView {
         self
     }
 
+    /// Restrict the split and any fallback overlay to one axis. By default
+    /// the proposed size and both children's minima determine the axis.
+    pub fn axis(mut self, axis: Axis) -> Self {
+        self.axis = Some(axis);
+        self
+    }
+
+    /// Use a host's compact size class. Hide the secondary child completely,
+    /// including its input and accessibility elements, until regular again.
+    pub fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
+        self
+    }
+
     pub fn frames(&self, available: Size<Pixels>) -> GlassArrangementFrames {
         use GlassArrangementPlacement::*;
         let available = available.map(extent);
+        if self.compact {
+            return GlassArrangementFrames {
+                primary: Bounds::new(point(px(0.), px(0.)), available),
+                secondary: Bounds::default(),
+                placement: PrimaryOnly,
+            };
+        }
         let (w, h) = (available.width, available.height);
         let (a, b) = (self.primary_min, self.secondary_min);
         let columns = w >= a.width + b.width + self.gap && h >= a.height.max(b.height);
         let rows = h >= a.height + b.height + self.gap && w >= a.width.max(b.width);
-        let overlay = self.overlay || !(columns || rows);
-        let horizontal = if overlay || (columns && rows) {
-            w >= h
-        } else {
-            columns
+        let horizontal = match self.axis {
+            Some(Axis::Horizontal) => true,
+            Some(Axis::Vertical) => false,
+            None if self.overlay || columns == rows => w >= h,
+            None => columns,
         };
+        let overlay = self.overlay || !(if horizontal { columns } else { rows });
         let axis = |s: Size<Pixels>| if horizontal { s.width } else { s.height };
         let length = axis(available);
         let usable = if overlay { length } else { length - self.gap };
@@ -154,11 +182,13 @@ impl RenderOnce for GlassArrangementView {
                 .relative()
                 .size_full()
                 .child(pane("primary", layout.primary).child(self.primary))
-                .child(
-                    pane("secondary", layout.secondary)
-                        .occlude()
-                        .child(self.secondary),
-                )
+                .when(!self.compact, |view| {
+                    view.child(
+                        pane("secondary", layout.secondary)
+                            .occlude()
+                            .child(self.secondary),
+                    )
+                })
         })
     }
 }
@@ -172,6 +202,46 @@ mod tests {
         GlassArrangementView::new(div(), div())
             .minimum_sizes(size(px(300.), px(158.)), size(px(160.), px(92.)))
             .gap(px(12.))
+    }
+
+    #[test]
+    fn compact_size_class_returns_to_the_same_fixed_split() {
+        let view = layout()
+            .minimum_sizes(size(px(0.), px(0.)), size(px(0.), px(0.)))
+            .secondary_fraction(0.5)
+            .gap(px(0.))
+            .axis(Axis::Horizontal);
+        let slot = size(px(310.), px(240.));
+        let regular = view.frames(slot);
+        assert_eq!(regular.primary.right(), px(155.));
+        assert_eq!(regular.secondary.left(), px(155.));
+        let view = view.compact(true);
+        let single = view.frames(slot);
+        assert_eq!(single.placement, PrimaryOnly);
+        assert_eq!(single.primary.size, slot);
+        assert_eq!(single.secondary, Bounds::default());
+        assert_eq!(view.compact(false).frames(slot), regular);
+    }
+
+    #[test]
+    fn pinned_axis_never_silently_switches_orientation() {
+        let slot = size(px(310.), px(450.));
+        let vertical = layout().axis(Axis::Vertical);
+        assert_eq!(vertical.frames(slot).placement, Below);
+        assert_eq!(
+            vertical
+                .overlay(true)
+                .frames(size(px(800.), px(450.)))
+                .placement,
+            OverlayBottom
+        );
+        let fit = layout()
+            .right_to_left(true)
+            .axis(Axis::Horizontal)
+            .frames(slot);
+        assert_eq!(fit.placement, OverlayTrailing);
+        assert_eq!(fit.secondary.left(), px(0.));
+        assert_eq!(fit.primary.size, slot);
     }
 
     #[test]
