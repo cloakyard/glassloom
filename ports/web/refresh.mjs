@@ -1,11 +1,12 @@
+import {createSpring} from "./spring.mjs";
+import {editorDefaults} from "./editor-space.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 import {anyContactPoint, auxiliaryPen, disabledRegion, watchGesture} from "./contact.mjs";
 
-// The observed iOS scroll view starts tracking after 10 pt, then pulls
-// directly for the first 60 pt. Resistance beyond that depends on the
-// height of the pane. Keep travel in the same space as CSS translations.
-function displacement(distance, height, threshold) {
-  const pull = Math.max(0, distance - Math.min(10, threshold / 2));
+// The scroll view follows the first 60 pt of recognized travel directly.
+// Resistance beyond that depends on the pane height. Use local CSS units.
+const returnSpring = createSpring({duration:575});
+function displacement(pull, height) {
   if (pull <= 60) return pull;
   const extra = (pull - 60) * 0.55;
   return 60 + extra / (1 + extra / height);
@@ -14,19 +15,59 @@ function displacement(distance, height, threshold) {
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
 export function mountRefreshable(target, {refresh, progress, response = "release",
-    threshold = response === "elastic" ? 96 : 64, enabled = () => true}) {
+    threshold, pickup, animateReturn = true, enabled = () => true}) {
   const elastic = response === "elastic";
   if (!elastic && response !== "release") throw new RangeError("Unknown refresh response");
-  if (!Number.isFinite(threshold) || threshold <= 0) throw new RangeError("Invalid pull threshold");
+  if (threshold !== undefined && (!Number.isFinite(threshold) || threshold <= 0))
+    throw new RangeError("Invalid pull threshold");
+  if (pickup !== undefined && (!Number.isFinite(pickup) || pickup < 0))
+    throw new RangeError("Invalid pull pickup");
   const events = new AbortController();
   const doc = target.ownerDocument, win = doc.defaultView;
   const listen = (node, type, fn, options) =>
     node.addEventListener(type, fn, {signal: events.signal, ...options});
-  let drag = null;
+  const reduced = elastic && animateReturn && win.matchMedia("(prefers-reduced-motion: reduce)");
+  let drag = null, returning;
   const excluded = node => node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]");
 
   const reset = () => elastic ? progress(0, 0) : progress(0);
+  function stopReturn() {
+    if (!returning) return 0;
+    const {frame, distance} = returning;
+    returning = undefined;
+    win.cancelAnimationFrame(frame);
+    return distance;
+  }
+  function settle(active) {
+    const from = active.distance;
+    if (!from || !reduced || reduced.matches || !target.isConnected) return reset();
+    // Preserve the last stroke's speed, including a hold before lift.
+    // Clamp the launch velocity so the content never jumps outward,
+    // crosses rest or overshoots when callbacks arrive in a burst.
+    const speed = active.elapsed > 0 ? 1000 * active.stroke / active.elapsed : 0;
+    const velocity = Math.max(-returnSpring.omega * from, Math.min(0, speed - 10.65 * from));
+    const run = returning = {distance:from};
+    function step(now) {
+      if (returning !== run) return;
+      if (run.start === undefined) {
+        run.start = now;
+        run.frame = win.requestAnimationFrame(step);
+        return;
+      }
+      const {value} = returnSpring.sample(from, 0, velocity, Math.max(0, now - run.start));
+      if (value < .25 || reduced.matches || !target.isConnected) {
+        returning = undefined;
+        return reset();
+      }
+      run.distance = value;
+      run.frame = win.requestAnimationFrame(step);
+      progress(0, value);
+    }
+    run.frame = win.requestAnimationFrame(step);
+    progress(0, from);
+  }
   function cancel() {
+    if (stopReturn()) return reset();
     if (!drag) return;
     const {pointer, id, listeners, clearing} = drag;
     drag = null;
@@ -54,8 +95,21 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     // cancels this gesture through watchGesture.
     const scale = verticalScale(target, target.getBoundingClientRect());
     const height = elastic ? Math.max(1, target.clientHeight) : 0;
+    // Wider touch layouts showed a longer pickup before native scrolling.
+    // Use the existing layout breakpoint and leave an explicit override
+    // for split panes. Pointer input keeps the compact distance.
+    const spacious = elastic && !pointer && Math.min(win.innerWidth, win.innerHeight) >= editorDefaults.breakpoints.tablet;
+    const deadZone = pickup ?? (spacious ? 15 : 10);
+    const limit = threshold ?? (elastic ? deadZone + 86.5 : 64);
+    // Re-grip in the same resistance curve. Adding raw offsets would
+    // let repeated short lifts stack up beyond its height limit.
+    const held = stopReturn();
+    const extra = Math.min(held - 60, height - .01);
+    const carry = held <= 60 ? held : 60 + extra / (0.55 * (1 - extra / height));
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY,
-      claimed:false, fired:false, scale, height};
+      claimed:false, fired:false, scale, height, limit, pickup:Math.min(deadZone, limit / 2),
+      measuring:spacious && pickup === undefined && threshold === undefined,
+      carry, distance:held, elapsed:0, stroke:0};
     target.addEventListener("scroll",()=>{
       if (!atTop(node)) cancel();
     },options);
@@ -91,9 +145,40 @@ export function mountRefreshable(target, {refresh, progress, response = "release
       event.preventDefault();
     }
     const distance = (contact.clientY - active.y) / active.scale;
-    const fraction = Math.max(0, Math.min(1, distance / threshold));
+    // On the tablet the scroll pan begins at zero on the first sample
+    // after crossing the recognition distance. Faster strokes can cross
+    // more ground there. If events coalesce past that band, keep the
+    // nominal pickup instead of consuming the whole first movement.
+    if (active.measuring && distance >= 10) {
+      if (distance > 24) active.measuring = false;
+      else if (active.crossed) {
+        active.measuring = false;
+        active.pickup = distance;
+        active.limit = distance + 86.5;
+      } else {
+        active.crossed = true;
+        active.pickup = distance;
+      }
+    }
+    const fraction = Math.max(0, Math.min(1, distance / active.limit));
     if (!elastic) return progress(fraction);
-    progress(fraction, displacement(distance, active.height, threshold));
+    // Start a new stroke at a reversal. Repeated coordinates on a hold or
+    // touchend must not erase the measured speed. An interrupted return
+    // carries only visual displacement, never credit toward another load.
+    const travel = Math.max(0, distance - active.pickup);
+    const delta = travel - active.last;
+    if (active.last === undefined || delta !== 0) {
+      const time = win.performance.now();
+      if (active.last === undefined || delta * active.stroke < 0) {
+        active.origin = travel;
+        active.start = time;
+      }
+      active.last = travel;
+      active.stroke = travel - active.origin;
+      active.elapsed = time - active.start;
+    }
+    active.distance = displacement(active.carry + travel, active.height);
+    progress(fraction, active.distance);
     // The native action starts while the finger is still down. Keep the
     // same contact through any retreat, even if loading finishes early.
     if (fraction === 1 && !active.fired) {
@@ -123,7 +208,15 @@ export function mountRefreshable(target, {refresh, progress, response = "release
       active.checkRemoval();
       if (drag!==active || !active.claimed) return;
       move(contact);
-      if (elastic || (contact.clientY - active.y) / active.scale < threshold || !current(active)) return;
+      if (elastic) {
+        if (drag === active && active.distance && !events.signal.aborted) {
+          active.clearing = true;
+          cancel();
+          settle(active);
+        }
+        return;
+      }
+      if ((contact.clientY - active.y) / active.scale < active.limit || !current(active)) return;
       // Retain the original observer through the reset. A cancellation
       // from inside progress(0) must not publish a second reset.
       active.clearing = true;
@@ -169,6 +262,11 @@ export function mountRefreshable(target, {refresh, progress, response = "release
       if (contact) finish(contact);
     });
     listen(target, "touchcancel", cancel);
+  }
+  if (reduced) {
+    const interrupt = () => { if (returning) cancel(); };
+    for (const name of ["blur","pagehide","resize"]) listen(win, name, interrupt);
+    for (const name of ["visibilitychange","freeze"]) listen(doc, name, interrupt);
   }
   return {cancel, destroy() { events.abort(); cancel(); }};
 }

@@ -46,6 +46,9 @@ for (const engine of [chromium, webkit, firefox]) {
           reads=0;
           state={count:0, progress:0, distance:0};
           const options = {
+            // These traces use the original 10 px normalized pickup.
+            // The separate return test covers defaults, live timing and interruptions.
+            pickup:10, animateReturn:false,
             response:mode==="direct" ? "release" : "elastic",
             progress(fraction, distance=fraction*64) {
               state.progress=fraction;
