@@ -125,6 +125,10 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
+Three builds with the [adaptive layout and focus changes](../../verification/atlas-adaptive/README.md) produced the same 493,709-byte preview ZIP. SHA-256 was `d137ac018e60453d709361ab987ce35776f501c585c7fa1866778be5d96afd75`. All 86 manifest checks passed. The default entry grew by 2,315 raw JavaScript bytes to 921,584 bytes. Compression limited the ZIP increase to 701 bytes. The standalone and React consumers and 18 browser, viewport and appearance combinations passed from the extracted package.
+
+#### Previous launcher build
+
 Three builds with the [launcher fixes](../../verification/document-launch/README.md) produced the same 493,008-byte preview ZIP. SHA-256 was `1c42e69cf7fb6581178e052d2587c9c8a3db1cbd80758e23bcb643b0547b5cf1`. All 86 manifest checks passed. The default entry added 3,166 raw JavaScript bytes and the ZIP grew by 899 bytes. The standalone consumer, React examples, 12 document launch and editing profiles and 96 file downloads passed against the extracted archive.
 
 #### Previous transfer build
