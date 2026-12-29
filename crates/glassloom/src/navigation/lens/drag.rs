@@ -239,6 +239,62 @@ mod tests {
     }
 
     #[test]
+    fn a_coalesced_lift_matches_a_final_move_for_both_devices_and_motion_overrides() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let slots = row();
+        let [a, b, c] = slots.map(|slot| slot.center());
+        // Both vertical departures end *inside* an unselected tab. Neither
+        // may select it. Slop, a diagonal tie and an established horizontal
+        // drag keep ownership even with vertical travel on the final packet.
+        let cases = [
+            (b, None, b + point(px(1.), px(14.)), None),
+            (b, None, b - point(px(1.), px(14.)), None),
+            (b, None, b + point(px(1.), px(6.)), Some(1)),
+            (b, None, b + point(px(8.), px(8.)), Some(1)),
+            (b, Some(c), b + point(px(1.), px(14.)), Some(1)),
+            (a, None, c, Some(2)),
+            (a, Some(c), a, Some(0)),
+        ];
+        for mode in [
+            GlassTabMotion::Automatic,
+            GlassTabMotion::Pointer,
+            GlassTabMotion::Touch,
+        ] {
+            for touch in [false, true] {
+                for reduced in [false, true] {
+                    for (down, via, up, expected) in cases {
+                        let run = |separate| {
+                            let mut drag = GlassTabDrag::new(mode);
+                            drag.sample(0, &slots, start, reduced).unwrap();
+                            assert!(drag.press(down, touch, start));
+                            if let Some(via) = via {
+                                drag.track(via, at(50));
+                            }
+                            drag.sample(0, &slots, at(80), reduced).unwrap();
+                            if separate {
+                                drag.track(up, at(100));
+                            }
+                            let result = drag.release(up, at(100));
+                            assert!(!drag.held());
+                            assert_eq!(drag.release(up, at(101)), None);
+                            let selected = result.unwrap_or(0);
+                            let frames = [100, 108, 116, 180, 1140]
+                                .map(|ms| drag.sample(selected, &slots, at(ms), reduced).unwrap());
+                            assert_eq!(frames[4].lens, slots[selected]);
+                            assert!(!frames[4].active);
+                            (result, frames)
+                        };
+                        let separate = run(true);
+                        assert_eq!(separate.0, expected);
+                        assert_eq!(run(false), separate, "{mode:?} {touch} {reduced} {up:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn positional_rows_reuse_valid_layouts_but_detect_in_place_changes() {
         let t = Instant::now();
         let mut slots = row();

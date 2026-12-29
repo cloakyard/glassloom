@@ -684,23 +684,16 @@ impl Motion {
         next: Option<usize>,
         now: Instant,
     ) -> Option<(usize, bool)> {
-        let grip = self.grip?;
+        // A device can coalesce the final move into lift. Apply the same
+        // axis decision and release velocity as a standalone move, even
+        // when a vertical departure still lands inside an enabled tab.
         if let Some(at) = at
-            && grip.touch_motion
-            && at != grip.at
+            && at != self.grip.as_ref()?.at
         {
-            // The last packet may cross a stop. Keep the input device's
-            // hit test and use the final position for touch motion too.
-            let delta = at - grip.start;
-            if grip.dragging || delta.x.abs() >= delta.y.abs() {
-                self.track(at, now);
-            }
+            self.track(at, now);
         }
-        self.finish_target(next, now)
-    }
-
-    fn finish_target(&mut self, next: Option<usize>, now: Instant) -> Option<(usize, bool)> {
-        self.grip?;
+        // A vertical departure can have cancelled the grip in track().
+        self.grip.as_ref()?;
         let Some(index) = next else {
             self.cancel(now);
             return None;
