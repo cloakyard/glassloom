@@ -1936,24 +1936,35 @@ On Windows, give each switch, segmented picker and slider a name in its construc
 
 ### Manage document and utility windows
 
-Keep a scene definition in application state. Each clone addresses the same instance. Calling `show(cx)` again during opening coalesces the requests. After a close the next show rebuilds the view. Use `is_open()` for the requested visibility and `handle()` when you need a constructed window. Minimized windows still count as open.
+Create each presenter once and keep it in application state. Clone it into commands and views. Calling `show(cx)` twice while the window opens creates one view. `is_open()` includes a pending opening and a minimized window. Use `handle()` when you need a constructed window. Closing the launcher leaves open editors intact.
+
+Build the launcher with `drafts.launch_scene(launcher_options, build_desk)`. The factory receives the same group, the window and the app. Keep that group in your desk view. The [Writing Desk example](../crates/glassloom/examples/studio/scene.rs) uses a regular `GlassButton` for creation. Its `prepare` function checks whether creation is allowed and returns an optional document key. Returning `None` keeps the launcher available for a retry. Run the same check in the New command so a shortcut respects a disabled button.
 
 ```rust
+// Set up the presenters once.
 let tools = GlassWindow::utility(tool_options, build_tools);
 let drafts = GlassDocumentGroup::new(draft_options, build_editor);
+let desk = drafts.launch_scene(launcher_options, build_desk);
+desk.show(cx);
 
-// In the desk's render method, with these definitions stored on self
-let strength = self.records.read(cx).strength;
-let records = self.records.clone();
-let drafts = self.drafts.clone();
+// In the desk view's render method
+let data = self.data.read(cx);
+let records = self.data.clone();
+let docs = self.docs.clone();
 let new_draft = GlassButton::new("new", "New Draft", move |_, cx| {
-    drafts.open(allocate(&records, cx), cx);
-}).strength(strength);
-let toggle = self.tools.visibility_toggle("tools", "Tools").strength(strength);
+    if let Some(key) = prepare(&records, cx) {
+        docs.open(key, cx);
+    }
+})
+.disabled(data.locked)
+.track_focus(&self.focus)
+.strength(data.strength);
+let toggle = self.panel.visibility_toggle("tools", "Tools").strength(data.strength);
 ```
 
-- Use `GlassWindow::new` for a single ordinary window. A utility requests floating placement. The window manager decides stacking and activation. On Wayland give related windows the same app ID and request activation while the initiating input surface is alive.
-- Use `drafts.open(key, cx)` to return to a document. Both factories receive the key by reference. Keep saved contents in the model and undo history in the editor. Resolve file aliases and unsaved changes in the app before dismissing. Each close discards the view.
+- Use `GlassWindow::new` for one ordinary window. On macOS, `GlassWindow::utility` floats above ordinary windows, hides when the app deactivates and can take keyboard focus. Other window managers decide stacking and activation. On Wayland, give related windows the same app ID and request activation while the initiating input surface is alive.
+- Build `visibility_toggle` on each render so its label follows the window’s lifetime. Store settings such as glass strength outside a utility window so closing it and reopening it preserves the value.
+- Use `drafts.open(key, cx)` to return to an existing editor. Both factories receive the key by reference. Keep saved contents in the model and undo history in the editor. Resolve file aliases and unsaved changes in the app before dismissing. Each close discards that editor’s view.
 - Use `GlassAlertScene::new(title, message, confirm, respond)` for a standalone modeless confirmation. Its callback receives a `SheetAction` and the app on release. Return accepts a normal action. Set `.destructive(true)` to require an explicit choice. Pass the current `.strength(value)` before showing a new alert. For a parent-bound prompt, use `GlassSheet`.
 
 Run the [Writing Desk example](../crates/glassloom/examples/studio/scene.rs) with `cargo run --locked -p glassloom --example studio` from the development checkout. Cut North from Draft 1, create a second draft, paste and save. Switch back to the first draft and undo. Change Glass strength in Tools and reopen the panel. The saved titles and strength last for this session. [Compare recorded windows](research.md#writing-desk-windows).
