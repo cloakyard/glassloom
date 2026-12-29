@@ -81,6 +81,11 @@ def archive(host, source, out):
             # The title ends at 32 pt. The 33rd extra point is below
             # the content. The uncovered stripe row checks this split.
             frame = frame[64 : 64 + 1408]
+        scale = meta["scale"]
+        if frame.shape != (704 * scale, 480 * scale, 3):
+            raise ValueError(
+                f"{host} {page} needs the full 480 × 704 pt client at {scale}×, got {frame.shape}"
+            )
         Image.fromarray(frame).save(out / (page + ".png"))
 
 

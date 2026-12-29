@@ -48,6 +48,10 @@ unset AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STAR
 export HOME="$runtime" XDG_RUNTIME_DIR="$runtime" XDG_CONFIG_HOME="$runtime/config" XDG_CACHE_HOME="$runtime/cache"
 export GSETTINGS_BACKEND=memory GPUI_X11_SCALE_FACTOR=1 XDG_SESSION_TYPE=x11 XDG_CURRENT_DESKTOP=GNOME
 export LP_NUM_THREADS=3 LC_ALL=C.UTF-8
-xvfb-run -a -s '-screen 0 1024x720x24 -nolisten tcp' dbus-run-session -- \
+# Leave room for the 704 pt Shapes client below its X11 origin.
+# ImageMagick clips an offscreen window to the virtual display.
+screen=1024x720x24
+if [[ $example == shapes ]]; then screen=1024x800x24; fi
+xvfb-run -a -s "-screen 0 $screen -nolisten tcp" dbus-run-session -- \
     "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "${replay[@]}" > "$out/session.log" 2>&1 || { tail -n 24 "$out/session.log" >&2; exit 1; }
 echo "Captured $example in $out"

@@ -57,6 +57,16 @@ class ShapeActions(unittest.TestCase):
             "mac", "activate", lambda row: row["peers"][2].update(label="Concentric 2")
         )
 
+    def test_clipped_x11_window(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            (source / "shapes").mkdir()
+            (source / "host.json").write_text('{"scale": 1}')
+            (source / "shapes/states.json").write_text("[]")
+            Image.new("RGB", (480, 700)).save(source / "shapes/masks0.png")
+            with self.assertRaisesRegex(ValueError, "full 480 × 704"):
+                study["archive"]("linux", source, source / "archive")
+
     def test_stale_last_row(self):
         initial = study["MASKS"] / "linux/masks0.png"
         with tempfile.TemporaryDirectory() as d, Image.open(initial) as frame:
