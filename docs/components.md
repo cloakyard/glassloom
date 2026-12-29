@@ -6,11 +6,11 @@ Choose a control in the [0.3 developer catalog](controls.md). This verification 
 
 **128 of 134 verified on all 4 platforms. 6 partial and 0 planned.**
 
-19 of 536 component–platform pairs still need verification (3.5% pending). 536 have evidence (100.0%), including 19 partial and 517 verified comparisons.
+18 of 536 component–platform pairs still need verification (3.4% pending). 536 have evidence (100.0%), including 18 partial and 518 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 129 | 5 | 0 | 5 |
+| macOS | 130 | 4 | 0 | 4 |
 | Linux | 130 | 4 | 0 | 4 |
 | Windows | 128 | 6 | 0 | 6 |
 | Web | 130 | 4 | 0 | 4 |
@@ -32,7 +32,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | Priority | Components | Verified on all platforms | Pairs with evidence | Pairs still open |
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
-| Good to have | 53 | 49 | 212/212 | 11 |
+| Good to have | 53 | 49 | 212/212 | 10 |
 | Post-1.0 | 36 | 34 | 144/144 | 8 |
 
 ## Glass and grouping
@@ -55,8 +55,8 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`Button`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassButton` | [Verified](../evidence/verification/press-parity/README.md) | [Verified](../evidence/verification/press-parity/README.md) | [Verified](../evidence/verification/press-parity/README.md) | [Verified](../evidence/verification/press-parity/README.md) | Checked glass button presses and toolbar activation, cancellation and keyboard focus. Extend to Windows standalone variants, destructive roles, other sizes, tint and moving rims. |
 | [`Link`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Must have | `GlassLink` | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | [Verified](../evidence/verification/links/README.md) | Check screen reader announcements and wrapping in narrow columns. Web uses Enter for activation. |
 | [`SharePreview`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassSharePreview, GlassShareItem::review` | [Verified](../evidence/verification/postcard-preview/README.md) | [Verified](../evidence/verification/postcard-preview/README.md) | [Verified](../evidence/verification/postcard-preview/README.md) | [Verified](../evidence/verification/share-preview/README.md) | Verified the 64 pt slot, icon priority, custom titles, text and URL markers against iPhone and iPad headers. Desktop and Web keep a payload line. |
-| [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassShareLink, GlassShareItem, GlassShareResult` | [Partial](../evidence/verification/share-mac/README.md) | [Verified](../evidence/verification/share-linux/README.md) | [Partial](../evidence/verification/postcard-preview/README.md) | [Verified](../evidence/verification/share-preview/destination/README.md) | Web Files and Ubuntu X11 draft handoffs passed cancellation, refusal and focus return. Test installed destinations and recovery on Mac and Windows. |
-| [`HelpLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassHelpLink` | [Partial](../evidence/verification/help-routing/README.md) | [Partial](../evidence/interaction/almanac/linux/results.json) | [Partial](../evidence/interaction/almanac/windows/results.json) | [Partial](../evidence/verification/help-web/README.md) | Local help passed on all hosts. Web guide links passed in three engines and exposed 44 pt targets on iPhone and iPad. Compare Mac size, desktop destinations and speech. |
+| [`ShareLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Good to have | `GlassShareLink, GlassShareItem, GlassShareResult` | [Verified](../evidence/verification/share-mac/README.md) | [Verified](../evidence/verification/share-linux/README.md) | [Partial](../evidence/verification/postcard-preview/README.md) | [Verified](../evidence/verification/share-preview/destination/README.md) | Mac picker placement matches SwiftUI. Mac, Web and Ubuntu X11 verified local destination handoff and focus recovery. Test the Windows flyout, cancellation and return. |
+| [`HelpLink`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassHelpLink` | [Partial](../evidence/verification/help-routing/README.md) | [Partial](../evidence/interaction/almanac/linux/results.json) | [Partial](../evidence/interaction/almanac/windows/results.json) | [Partial](../evidence/verification/help-web/README.md) | Mac matches the 24 pt SwiftUI opener. Native touch and mobile Web reserve 44 pt. Compare the opener while help is visible, desktop guide destinations and speech. |
 | [`PasteButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) (action of `Button`) | Post-1.0 | `GlassButton, GlassFieldClipboard` | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/document-launch/README.md) | Private clipboard delivery and cancellation passed. Check system pasteboard formats, permissions and multiple items. |
 | [`RenameButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) (variant of `TextField`) | Post-1.0 | `GlassRenameButton` | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/file-transfers/README.md) | Rename, conflict recovery and focus after unmount passed. Check input methods and spoken errors. |
 | [`EditButton`](https://developer.apple.com/documentation/swiftui/controls-and-indicators) | Post-1.0 | `GlassButton::edit` | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/folio/desktop/README.md) | [Verified](../evidence/verification/file-transfers/README.md) | Edit and Done, row selection and removal from recents passed. Check spoken feedback and larger type. |

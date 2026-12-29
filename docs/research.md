@@ -578,6 +578,8 @@ The pixel at (64, 48) changed from RGB (255, 89, 174) to (255, 85, 107). After a
 GLASSLOOM_CAPTURE_DIR="$PWD/target/upstream-frames" python3 scripts/check-gpui --renderer-only --version 0.3.0
 ```
 
+The [standalone native Metal encoder](../evidence/installation/upstream-0.3.0/native-metal.md) passed 23 tests under Metal API Validation. In the same six scenes it matched all 92,160 pixels from wgpu. A separate test exercised nested clipping, partial opacity, resizing and restoration. The Mac window backend compiled. Run `MTL_DEBUG_LAYER=1 python3 scripts/check-gpui --native-metal --version 0.3.0` for the offscreen comparison. The port currently copies the entire drawable per lens, so live performance needs separate measurement.
+
 The full Linux check also runs the Glassloom library tests and type-checks every example listed in the [Linux manifest](../ports/linux/Cargo.toml). All 52 examples compiled with GPUI 0.3.0. Under Xvfb and SwiftShader, simulated mouse input activated the button once after leaving and re-entering, switched the toggle on, dragged the slider to 80% and selected Far in the picker. The slider also responded to the Right arrow key.
 
 To try a control on a Linux desktop, keep this checkout in place and run the following commands. Substitute `button`, `switch` or `picker` for `slider` to compare interactions.
@@ -613,7 +615,7 @@ cargo +stable build --manifest-path /tmp/gpui-review/glassloom-check/Cargo.toml 
 scripts/compare-edit-composition-linux /tmp/gpui-review/target/debug/examples
 ```
 
-Physical input under Wayland and X11, the native Metal and D3D11 window renderers and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
+Physical input under Wayland and X11, live Metal window presentation, D3D11 rendering and package checks remain open. Release builds keep the reviewed GPUI 0.2.2 desktop archive and Linux revision. The [Windows render loop](https://github.com/zed-industries/gpui/blob/v0.3.0/crates/gpui_renderer_d3d11/src/directx_renderer.rs#L417-L476) needs the same opaque prepass check before enabling glass.
 
 <a id="where-this-fits-in-zeds-current-gpui"></a>
 
