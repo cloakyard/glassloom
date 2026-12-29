@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Compare SwiftUI and packaged Web action buttons on the same simulator."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from webkit_fixture import MODELS, RUNTIME, SOURCE, host, sim, stage_module
+
+
+def capture(out, model, source):
+    device = sim("create", "Glassloom swipe buttons", "com.apple.CoreSimulator.SimDeviceType."+model, RUNTIME)
+    try:
+        sim("bootstatus", device, "-b")
+        bundle = source / (model + ".xcresult")
+        log = out / (model + ".log")
+        with log.open("w") as stream:
+            test = subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
+                                   "-destination", f"id={device}", "-derivedDataPath", "build",
+                                   "-parallel-testing-enabled", "NO", "-resultBundlePath", bundle],
+                                  cwd=source, stdout=stream, stderr=subprocess.STDOUT, timeout=300)
+        assets = source / model
+        if bundle.is_dir():
+            subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", bundle,
+                            "--output-path", assets], check=True)
+            for case in json.loads((assets / "manifest.json").read_text()):
+                for item in case["attachments"]:
+                    name = item["suggestedHumanReadableName"].split("_")[0]
+                    if name.startswith(("light-", "dark-")):
+                        ext = ".json" if name.endswith("-bounds") else ".png"
+                        shutil.copyfile(assets / item["exportedFileName"], out / (model + "-" + name + ext))
+        if test.returncode:
+            raise SystemExit(f"XCTest failed, see {log}")
+    finally:
+        try:
+            sim("shutdown", device)
+        finally:
+            sim("delete", device)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--model", choices=MODELS)
+    args = parser.parse_args()
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        module = stage_module(args.package, pages / "current")
+        shutil.copyfile(SOURCE / "SwipeAppearance.html", pages / "explore.html")
+        with host(source, "SwipeAppearanceTests.swift") as traces:
+            swift = source / "SearchWeb.swift"
+            browser = swift.read_text().split("struct Browser:", 1)[1]
+            swift.write_text((SOURCE / "SwipeAppearance.swift").read_text() + "\nstruct Browser:" + browser)
+            for model in [args.model] if args.model else MODELS:
+                print(model, module, flush=True)
+                traces.clear()
+                try:
+                    capture(out, model, source)
+                finally:
+                    result = dict(model=model, runtime=RUNTIME, module=module, commands=traces)
+                    (out / (model + "-events.json")).write_text(json.dumps(result, indent=2)+"\n")
+                if traces != [dict(label=label, focused=True) for label in ("Flag", "Pin")]*2:
+                    raise ValueError(f"{model} unexpected activation or lost focus: {traces}")
+
+
+if __name__ == "__main__":
+    main()

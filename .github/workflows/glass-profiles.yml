@@ -106,6 +106,8 @@ on:
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-swipe-motion.mjs'
+      - 'site/scripts/test-swipe-appearance.mjs'
+      - 'site/scripts/test-grid-parity.mjs'
       - 'site/scripts/test-swipe-late-lift.mjs'
       - 'site/scripts/test-swipe-late-move.mjs'
       - 'site/scripts/test-swipe-contact.mjs'
@@ -244,6 +246,11 @@ on:
       - 'scripts/check-webkit-menu-selection'
       - 'scripts/check-webkit-table-scroll'
       - 'scripts/check-swipe-motion'
+      - 'scripts/verify-swipe-appearance.py'
+      - 'scripts/check-swipe-appearance'
+      - 'reference/search-web/SwipeAppearance*'
+      - 'evidence/verification/grid/web/**'
+      - 'evidence/verification/shapes/scroll/**'
       - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
       - 'reference/search-web/RefreshPull*'
@@ -594,6 +601,8 @@ jobs:
             evidence/verification/menu-focus
             evidence/verification/table-scroll
             evidence/verification/swipe-motion
+            evidence/verification/grid/web/swiftui
+            evidence/verification/shapes/scroll
             evidence/verification/refresh-handoff
             evidence/verification/shapes/response
             evidence/verification/shapes/continuous
@@ -703,6 +712,9 @@ jobs:
           /usr/bin/python3 scripts/verify-default-motion.py --check-recorded
           /usr/bin/python3 -m unittest scripts.test_default_sweep
           /usr/bin/python3 scripts/verify-default-sweep.py --check-recorded
+          /usr/bin/python3 evidence/verification/shapes/scroll/verify.py
+          /usr/bin/python3 evidence/verification/shapes/scroll/test_replay.py
+          /usr/bin/python3 scripts/verify-swipe-appearance.py
           /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
           /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
           /usr/bin/python3 scripts/check-webkit-menu-selection --check-recorded
@@ -847,6 +859,8 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
+          node site/scripts/test-swipe-appearance.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-appearance.jsonl"
+          node site/scripts/test-grid-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/grid-parity.json"
           node site/scripts/test-swipe-late-lift.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-lift.jsonl"
           node site/scripts/test-swipe-late-move.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-late-move.jsonl"
           node site/scripts/test-swipe-contact.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-contact.jsonl"

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe actions</title>
+<link rel="stylesheet" href="./current/presentation.css">
+<style>
+  :root { color-scheme:light dark }
+  body { margin:0; font:17px system-ui; text-align:center }
+  .gl-swipe { margin:36px 0 }
+  .gl-swipe > button { width:100%; height:90px; padding:0 16px; text-align:start; border:0; font:inherit; background:Canvas; color:CanvasText }
+  @media (min-width:600px) { .gl-swipe > button { padding:0 20px } }
+</style>
+<div class="gl-swipe"><button type="button">Message</button></div>
+<p>Waiting</p>
+<script type="module">
+  import {mountSwipeActions} from "./current/swipe.mjs";
+  const button = document.querySelector("button");
+  const action = (label,color,value)=>({label,color,fullSwipe:true,
+    run:()=>{
+      document.querySelector("p").textContent=value;
+      fetch("/trace",{method:"POST",body:JSON.stringify({label,focused:document.activeElement===button})});
+    }});
+  mountSwipeActions(button.parentElement,{button,activate:()=>{},actionWidth:{leading:63,trailing:70.375},
+    leading:[action("Pin","#005baf","Web pinned")],
+    trailing:[action("Later","#7047af","Web saved"),action("Flag","#b52234","Web flagged")]});
+</script>
