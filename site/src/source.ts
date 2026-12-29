@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/full/README.md", file: "swipe-full", label: "Full swipe activation and return" },
+  { path: "evidence/verification/window-handoff/README.md", file: "window-handoff", label: "Modeless alerts and editor focus" },
+  { path: "evidence/performance/metal/plan/dependencies/groups/rows/README.md", file: "equal-rows", label: "Two Metal rows with the same number of lenses" },
   { path: "evidence/verification/swipe-motion/speed/carry/README.md", file: "swipe-carry", label: "Swiping through a stop and catching the row" },
   { path: "evidence/verification/share-handoff/README.md", file: "share-handoff", label: "Share dialog dismissal and reopening" },
   { path: "evidence/performance/metal/plan/dependencies/groups/lead/README.md", file: "first-lens", label: "Moving the first lens in a glass group" },

@@ -6,6 +6,14 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+**Changed touch default.** On Web rows that opt into [full swipe](evidence/verification/swipe-motion/full/README.md), touch now arms the action at 52.5% of the row after pickup. Pass `fullThreshold: 0.65` to retain the previous distance. The row resists extra travel and springs back after activation. A replacement callback cannot inherit the previous action’s swipe.
+
+The [headless inspector](docs/agent-protocol.md#drive-a-touch-gesture) now supports timed strokes and individual touch events. Agents can see when a browser takes over scrolling and compare delivered motion with the row position.
+
+[Modeless alerts](evidence/verification/window-handoff/README.md) preserve cancellation and leave focus in a replacement editor. Window controls inside forms no longer submit them.
+
+[Two separate Metal rows](evidence/performance/metal/plan/dependencies/groups/rows/README.md) with equal numbers of lenses can retain both transfer plans. Alternating eight-button rows took 87% less CPU planning time at rest on M2 Max. Moving entire two- or three-button rows took up to 19.2% longer.
+
 [Swipe rows](evidence/verification/swipe-motion/speed/carry/README.md) now adapt to the width of the action tray. You can catch the row as it stretches past a stop. A short pause before lifting keeps the visible position. Agents can exercise all three tray widths in [Inbox](docs/agent-protocol.md#inspect-swipe-actions-in-inbox).
 
 [Share dialogs](evidence/verification/share-handoff/README.md) ignore buttons from a dismissed draft. You can immediately open the next draft without losing its preview or submitting the surrounding form.

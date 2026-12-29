@@ -1320,7 +1320,11 @@ Sheets and full-screen covers slide up on opening. Other dialogs and `mountConfi
 
 For a centred two-action alert, give the dialog class `gl-confirmation` and put the two buttons in a `footer`. Mark a destructive button with `data-destructive`. Pass `entryScale` to `mountConfirmation` to change the initial scale (1.12). Alerts and sheets with `gl-translucent` can use CSS backdrop filtering. Increased contrast and reduced transparency retain a solid surface. This fallback samples the browser backdrop independently of the WebGPU and WebGL renderers.
 
-Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
+Leading and trailing follow the row's direction. Each action occupies `actionWidth` (88 CSS px by default). The first action on an edge can opt into `fullSwipe: true`. Leave it off for actions that need a separate confirmation tap.
+
+By default a [full swipe](../../evidence/verification/swipe-motion/full/README.md) on touch arms at 52.5% of the row width after pickup. On a 360 px row with one action that takes 214 px of finger travel. Drag farther and the edge resists the pull. Mouse and pen use 65% without pickup. Pass `fullThreshold: 0.65` to keep the earlier threshold on all inputs. A custom threshold is a fraction greater than zero and at most one. The row must always expose at least the full tray before arming.
+
+The action must already be armed before lift. Replacing that action or its callback during the drag cancels the commit. After a touch commit the row returns to rest if it remains mounted. Catching that return cannot repeat the action without another full pull. Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 
 A [fresh touch swipe](../../evidence/verification/swipe-motion/travel/README.md) reserves the first 25 CSS pixels. Pull past that point to open an action tray or pull back to close it. With a 75.5 px action slot, a 120 px drag stretches the row about 8 px past the open stop. A full swipe still requires the visible row to cross the full threshold. Catch a moving row to continue from the visible position without another pickup. Mouse, pen and interrupted drags use a 40% threshold.
 
@@ -1368,7 +1372,7 @@ reset.onclick = () => showAlert(scenes, "reset", {
 
 Call `scenes.show(key, spec)` from a user action. Reusing the key raises the existing scene. The browser decides whether to grant focus, create a tab or open a separate window. When blocked or when `detached` returns false, the same controls mount in the host. Keep button equivalents for browser-reserved shortcuts. A destructive prompt ignores Enter until the user focuses an action.
 
-Use `hide(key)`, `toggle(key, spec)` and `isOpen(key)` to control visibility. The binding follows title-bar close as well. Each mount can return a `destroy` callback. Closing aborts its signal before disposal. Call `scenes.destroy()` when removing the host. Disposal never accepts an alert.
+Use `hide(key)`, `toggle(key, spec)` and `isOpen(key)` to control visibility. The binding follows title-bar close as well. Each mount can return a `destroy` callback. Closing aborts its signal before disposal. [Dismissed alert buttons](../../evidence/verification/window-handoff/README.md) can no longer approve a request. If a callback opens a new editor or focuses another field, the closing scene leaves that focus intact. Call `scenes.destroy()` when removing the host.
 
 ## Launch a document library
 
