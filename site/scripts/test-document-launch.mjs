@@ -261,6 +261,30 @@ function layout() {
   return frames;
 }
 
+// A word can split across two lines without causing horizontal overflow.
+// Include both sides of the compact breakpoint and the six-column tablet row.
+function actionLabels() {
+  const doc = document.documentElement;
+  const board = document.querySelector(".gl-documents");
+  const actions = [...document.querySelectorAll(".gl-launch-actions button")];
+  const widths = [288,320,350,370,390,402,480,520,580,581,600,630,640,700,710,730,740];
+  const sizes = [100,125,150,175,200];
+  const range = document.createRange(), split = [];
+  for (const width of widths) {
+    board.style.width = width+"px";
+    for (const size of sizes) {
+      doc.style.fontSize = size+"%";
+      for (const el of actions) {
+        range.selectNodeContents(el);
+        if (range.getClientRects().length>1) split.push([width,size,el.textContent]);
+      }
+    }
+  }
+  board.style.width = "";
+  doc.style.fontSize = "";
+  return {layouts:widths.length*sizes.length,actions:actions.length,split};
+}
+
 async function launch(page) {
   const action = name=>page.getByRole("button",{name,exact:true});
   const tap = name=>action(name).tap();
@@ -337,6 +361,10 @@ for (const engine of [chromium,firefox,webkit]) {
       const page = await open(browser,profile);
       const checks = await page.evaluate(probes);
       const result = {engine:engine.name(),browser:browser.version(),version,...profile,checks};
+      if (profile.device==="iPad" && profile.colorScheme==="light") {
+        result.labels = await page.evaluate(actionLabels);
+        if (!baseline) assert.deepEqual(result.labels,{layouts:85,actions:6,split:[]});
+      }
       if (!baseline) {
         assert.deepEqual(checks,{recentFocus:true,pasteFocus:true,newIdentity:true,retained:true,
           rejectedStale:true,keptReplacement:true,revisions:0});

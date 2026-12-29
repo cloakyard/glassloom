@@ -31,6 +31,12 @@ async function replay(page, live) {
   const root = page.locator("#launcher"), dialog = root.locator("dialog");
   const recent = root.locator(".gl-recent");
   const status = root.locator(".gl-file-status");
+  const split = await root.locator(".gl-launch-actions button").evaluateAll(buttons=>buttons.filter(button=>{
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    return range.getClientRects().length>1;
+  }).map(button=>button.textContent));
+  assert.deepEqual(split,[]);
   const report = {steps: steps.length, downloads: {}, focus: {}};
   const actions = {
     plan:"Plan", export:"Export", cancel:"Cancel", again:"Export", saved:"Save to Shelf", repeat:"Export",
