@@ -112,6 +112,8 @@ struct View {
     metrics: GlassTextEditorMetrics,
     text: SharedString,
     style: Option<TextRun>,
+    #[cfg(target_os = "linux")]
+    family: Option<(gpui::Font, gpui::FontId, SharedString)>,
     formats: Formats,
     rows: Vec<Row>,
     bounds: Bounds<Pixels>,
@@ -122,6 +124,47 @@ struct View {
     preferred: Option<(usize, Column)>,
     candidate: Option<(Bounds<Pixels>, f32)>,
     reveal: bool,
+}
+
+// On Linux a variable system face can resolve regular and bold to the
+// same ID. A family name alone does not guarantee four paintable styles.
+// Preserve explicit application fonts and choose before wrapping, so the
+// first formatting action cannot change the family of the rest of the note.
+#[cfg(any(target_os = "linux", test))]
+fn document_family(
+    font: &gpui::Font,
+    resolved: SharedString,
+    mut resolve: impl FnMut(&gpui::Font) -> gpui::FontId,
+) -> SharedString {
+    if font.family.as_ref() != ".SystemUIFont" {
+        return font.family.clone();
+    }
+    let mut probe = font.clone();
+    for family in [
+        resolved.clone(),
+        "Noto Sans".into(),
+        "Nimbus Sans".into(),
+        "DejaVu Sans".into(),
+    ] {
+        probe.family = family.clone();
+        probe.style = gpui::FontStyle::Normal;
+        probe.weight = gpui::FontWeight::NORMAL;
+        let regular = resolve(&probe);
+        probe.weight = gpui::FontWeight::BOLD;
+        let bold = resolve(&probe);
+        if regular == bold {
+            continue;
+        }
+        probe.style = gpui::FontStyle::Italic;
+        let both = resolve(&probe);
+        probe.weight = gpui::FontWeight::NORMAL;
+        let italic = resolve(&probe);
+        if both != italic && ![regular, bold].contains(&italic) && ![regular, bold].contains(&both)
+        {
+            return family;
+        }
+    }
+    resolved
 }
 
 impl View {
@@ -599,18 +642,24 @@ impl Document {
                 );
                 let color = ink.unwrap_or_else(|| rgba(if dark { 0xffffffee } else { 0x000000dd }));
                 let mut run = w.text_style().to_run(text.len());
-                // When a virtual Linux family is missing, GPUI falls back to a
-                // complete regular Font. Resolve the family *before* requesting
-                // variants so bold and italic select the actual installed faces.
+                let mut v = preparing.borrow_mut();
                 #[cfg(target_os = "linux")]
-                if let Some(resolved) = w
-                    .text_system()
-                    .get_font_for_id(w.text_system().resolve_font(&run.font))
                 {
-                    run.font.family = resolved.family;
+                    let system = w.text_system();
+                    let id = system.resolve_font(&run.font);
+                    if let Some((cached, base, family)) = &v.family
+                        && *cached == run.font
+                        && *base == id
+                    {
+                        run.font.family = family.clone();
+                    } else if let Some(resolved) = system.get_font_for_id(id) {
+                        let family =
+                            document_family(&run.font, resolved.family, |f| system.resolve_font(f));
+                        v.family = Some((run.font.clone(), id, family.clone()));
+                        run.font.family = family;
+                    }
                 }
                 run.color = color.into();
-                let mut v = preparing.borrow_mut();
                 let reflow = v.metrics != metrics
                     || v.bounds.size.width != bounds.size.width
                     || v.text != text
@@ -847,4 +896,36 @@ fn resolving_custom_metrics_preserves_at_least_one_visible_line() {
         GlassTextEditorMetrics::default().horizontal_inset
     );
     assert_eq!(metrics.scrollbar_width, px(0.));
+}
+
+#[test]
+fn rich_text_prefers_distinct_faces_without_replacing_custom_families() {
+    let system = gpui::font(".SystemUIFont");
+    let custom = gpui::font("Explicit");
+    let face = |f: &gpui::Font| {
+        let italic = usize::from(f.style == gpui::FontStyle::Italic);
+        let bold = usize::from(f.weight == gpui::FontWeight::BOLD);
+        gpui::FontId(match f.family.as_ref() {
+            "Variable" => italic,    // no separate bold face
+            "Noto Sans" => 2 + bold, // no separate italic face
+            "Nimbus Sans" => 4 + 2 * bold + italic,
+            _ => unreachable!(),
+        })
+    };
+    assert_eq!(
+        document_family(&system, "Variable".into(), face).as_ref(),
+        "Nimbus Sans"
+    );
+    assert_eq!(
+        document_family(&system, "Nimbus Sans".into(), face).as_ref(),
+        "Nimbus Sans"
+    );
+    assert_eq!(
+        document_family(&system, "Book".into(), |_| gpui::FontId(0)).as_ref(),
+        "Book"
+    );
+    assert_eq!(
+        document_family(&custom, "Book".into(), |_| unreachable!()).as_ref(),
+        "Explicit"
+    );
 }
