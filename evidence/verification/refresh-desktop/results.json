@@ -1,0 +1,26 @@
+{
+  "samples": 4374,
+  "decisions": 68,
+  "swiftui": {
+    "frames": 1261,
+    "mean": 1.098029,
+    "peak": 24.451614
+  },
+  "web": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "peak": 0.000011
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "peak": 0.000011
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "peak": 0.000011
+    }
+  ]
+}
