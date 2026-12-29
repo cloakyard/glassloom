@@ -1,0 +1,50 @@
+{
+  "build": "14242e6af378d4554fc8ac714a954a1b7942952a",
+  "os": "Ubuntu 26.10",
+  "kernel": "7.3.0-23-generic aarch64",
+  "driver": "/usr/share/vulkan/icd.d/lvp_icd.json",
+  "frames": 262,
+  "checks": 259,
+  "replays": {
+    "studio-1": {
+      "frames": 37,
+      "inputStates": 37,
+      "frameAndTraceDigest": "55c627f09da6a6b293695fddfc014b1a1d7b3adb7a60431796687b915a1e0e84"
+    },
+    "folio-1": {
+      "frames": 40,
+      "inputStates": 40,
+      "frameAndTraceDigest": "e86455ad5274ce5abff305b4af3b3c02d99a71cca4763d111743d656dd5cb699"
+    },
+    "notebook-1": {
+      "frames": 46,
+      "inputStates": 46,
+      "frameAndTraceDigest": "268fd47199e3a5f5fb80136bdb841315ed2cd7df805b64de61a4c375728d61f5"
+    },
+    "lightbox-1": {
+      "frames": 39,
+      "inputStates": 39,
+      "frameAndTraceDigest": "b89ea347c5edc9155d3aff60ac0096095e420052eeecd81fd743ff4d35705b0c"
+    },
+    "notebook-dark-1": {
+      "frames": 46,
+      "inputStates": 46,
+      "frameAndTraceDigest": "1bdc6420daf9c586b1a10cb80bf4909182dc3c55b109f9c0440def44d61d856f"
+    },
+    "library-1": {
+      "frames": 14,
+      "inputStates": 13,
+      "frameAndTraceDigest": "f5c0de4a119c8c56f02633315dbb52620b1f16db2c995ade8a3e8d87aece6b15"
+    },
+    "search-1": {
+      "frames": 14,
+      "inputStates": 13,
+      "frameAndTraceDigest": "09972237effbc8129ccf1d37139322e3e61014a75d6189532fb66af9ec48b20c"
+    },
+    "touch_edit-1": {
+      "frames": 26,
+      "inputStates": 25,
+      "frameAndTraceDigest": "f46cbba2bdf9a21472ac51faab845e6e4ddff3e24e843374bcc085e87d13fab4"
+    }
+  }
+}

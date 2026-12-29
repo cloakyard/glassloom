@@ -1,0 +1,126 @@
+{
+  "studio": {
+    "frames": 37,
+    "scale": 1,
+    "titlePreviews": 16,
+    "maximumWindows": 3,
+    "strengthFillPt": {
+      "panel": 131.0,
+      "raised": 131.0,
+      "maximum": 272.0,
+      "minimum": 0.0,
+      "tuned": 272.0,
+      "shown": 272.0
+    },
+    "focusGrants": {},
+    "accessibilityTrees": 0
+  },
+  "notebook": {
+    "light": {
+      "changedAreaPt2": {
+        "archive": 53.0,
+        "append": 42.0,
+        "snapshot": 719.0,
+        "customize": 662.0,
+        "cut": 764.0,
+        "paste": 183.0,
+        "availability": 602.0
+      },
+      "scale": 1,
+      "frames": 46,
+      "previewTopPt": {
+        "start": 132.0,
+        "hidden": 132.0,
+        "inspect": 132.0,
+        "bare": 80.0,
+        "custom": 172.0,
+        "done": 132.0
+      }
+    },
+    "dark": {
+      "changedAreaPt2": {
+        "archive": 53.0,
+        "append": 42.0,
+        "snapshot": 719.0,
+        "customize": 2012.0,
+        "cut": 764.0,
+        "paste": 183.0,
+        "availability": 602.0
+      },
+      "scale": 1,
+      "frames": 46,
+      "previewTopPt": {
+        "start": 132.0,
+        "hidden": 132.0,
+        "inspect": 132.0,
+        "bare": 80.0,
+        "custom": 172.0,
+        "done": 132.0
+      }
+    }
+  },
+  "folio": {
+    "frames": 40,
+    "scale": 1,
+    "fileChanges": {
+      "saved": [
+        "Shelf/Plan.txt"
+      ],
+      "renamed": [
+        "Shelf/2.txt"
+      ],
+      "archived": [
+        "Archive/2.txt"
+      ],
+      "clipped": [
+        "Archive/2.txt",
+        "Shelf/Clipping.txt"
+      ]
+    },
+    "cancellations": [
+      "cancel",
+      "escape",
+      "stay",
+      "abort"
+    ],
+    "rejected": [
+      "conflict",
+      "rejected"
+    ],
+    "changedAreaPt2": {
+      "template": 756.0,
+      "rename": 546.0,
+      "move": 249.0,
+      "multiSelect": 1787.0,
+      "selectedRow": 1659.0,
+      "forget": 123.0,
+      "pasteEnabled": 121.0,
+      "pastedTitle": 1024.0
+    },
+    "accessibilityTrees": 0
+  },
+  "lightbox": {
+    "frames": 39,
+    "scale": 1,
+    "status": "registered",
+    "imports": {
+      "scanned": "Field record",
+      "sketch": "Contour study",
+      "photo": "Delta survey"
+    },
+    "changedAreaPt2": {
+      "sources": 32670.0,
+      "details": 32670.0,
+      "moved-click": 32670.0,
+      "moved": 2992.0,
+      "hidden": 1784.0,
+      "replaced": 2135.0,
+      "cleared": 51939.0,
+      "scan-focus": 2680.0,
+      "sketch-focus": 5366.0,
+      "sketch": 53369.0,
+      "photo": 53432.0
+    },
+    "focus": {}
+  }
+}

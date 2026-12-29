@@ -50,10 +50,41 @@ On December 29, 2026 the development package passed the following checks on an A
 
 ### Rust and desktop
 
-- All 593 library and integration tests and five documentation examples passed. A fresh install verified all 13 archive checksums, built 14 starters, passed 51 consumer tests and exercised slider increment and decrement through accessibility.
+- After the shared editor changes, 596 Rust library and integration tests and five documentation examples passed. The earlier package check ran 593 tests and five documentation examples. A fresh install of that package verified all 13 archive checksums, built 14 starters, passed 51 consumer tests and exercised slider increment and decrement through accessibility.
 - The compiler rejected each of the five removed factories and three capture actions by name. Among 158 Rust source files in the archive, only the Lightbox starter defined the capture actions. [Installed API checks](../../../scripts/check-registry) require the shared replacements. Regression tests inject each retired API into mock documentation and require rejection.
-- Two [Mac replays](mac-actions.json) produced identical reports for 238 frames each. The final probe used revision `a639ad3f2`, a 2× display, scripted pointer and keyboard input, and native menu commands. Studio covered 37 states, Lightbox 39, Folio 40 and Notebook 61 in each appearance. The grader converts embedded color profiles to sRGB and checks the actual backing scale and foreground window before measuring controls.
-- The shared graders also reproduced all 1,352 archived desktop frames across macOS, Windows and Linux. Windows ARM64 passed `cargo check` for the library, tests and examples with and without `windows-glass`. The Windows and Linux runtime evidence comes from earlier recordings.
+- The [Mac replay](mac-actions.json) at `863ee575a` reproduced the two earlier reports for 238 frames each, including the one at `a639ad3f2`. The M2 Max probe used a 2× display, scripted pointer and keyboard input, and native menu commands. Studio covered 37 states, Lightbox 39, Folio 40 and Notebook 61 in each appearance. The grader converts embedded color profiles to sRGB and checks the actual backing scale and foreground window before measuring controls.
+- The shared graders also reproduced all 1,352 archived desktop frames across macOS, Windows and Linux. Windows ARM64 passed `cargo check` for the library, tests and examples with and without `windows-glass`. The fresh guest runs below use separate captures.
+
+### Rust input normalization
+
+The [microbenchmark](../../../scripts/bench-edit-input.rs) checks the previous and current outputs for equality, then measures just the input conversion. It alternates the order of two optimized Rust functions, drops one warm-up round and reports the median of 15 batches on the M2 Max with both VMs stopped. The [raw results](edit-input.csv) include the batch sizes and whether the new function borrowed the input.
+
+| Input | Previous | Current |
+| --- | ---: | ---: |
+| Single-line keystroke | 26.68 ns | 2.56 ns |
+| Document keystroke | 55.34 ns | 2.48 ns |
+| Japanese text and emoji, 14 bytes | 35.13 ns | 6.74 ns |
+| Plain field, 68 KiB | 63.60 µs | 21.01 µs |
+| LF document, 68 KiB | 27.15 µs | 2.75 µs |
+| CRLF document, 72 KiB | 45.17 µs | 45.61 µs |
+| Mixed field, 52 KiB | 97.40 µs | 41.10 µs |
+
+The first five inputs require no temporary string. Mixed field input uses one buffer and retains the number of UTF-16 units. CRLF document conversion was about 1% slower here. These timings exclude keystroke delivery, composition, layout and presentation. They cannot establish a speed advantage over SwiftUI.
+
+```sh
+rustc --edition=2024 -O scripts/bench-edit-input.rs -o target/bench-edit-input
+target/bench-edit-input
+```
+
+### Desktop replay in UTM
+
+[Windows 11 ARM64](windows-actions.json) ran Studio, Folio, Lightbox and both Notebook appearances on build 26300 at 96 DPI. Each pass checked 208 frames with scripted pointer and keyboard input, split into 37, 40, 39 and twice 46 states. The graded reports matched before and after the shared editor change (`4518e0049` and `147ad2f48`). A matching report means the measured states agreed. It does not require identical pixels.
+
+[Ubuntu 26.10 ARM64](linux-actions.json) passed the same 208 states at 1× on X11. The guest ran Linux 7.3.0-23-generic with Mesa 26.2.4 lavapipe and a private Xvfb display. The initial Studio and Folio captures exposed the previous client’s pixels in a newly focused child. The recorder now retains that first sample, waits 750 ms for the new client to paint and rechecks the foreground window. Eight Studio windows and one Folio window provided separate mapping samples in the successful rerun. This delay applies only to the recorder. This replay checks settled states. Animation speed, physical GPU timing and a fresh Wayland run remain separate checks.
+
+The [Linux capture summary](linux-captures.json) records the build and digests of the frame and trace sets. The three additional editor runs account for 54 of its 262 frames.
+
+The [Windows Daybreak run](https://github.com/cloakyard/glassloom/actions/runs/52489807409/job/162384823176) failed a separate comparison of the midway and rising frames. The readback lost pixels 64 through 703 on row 15 of the midway frame. The recorder now retries a long black gap at the edge of an isolated scanline. The regression check flagged the three known damaged captures among 3,997 images and retained ten legitimate resize strips. The original failed run stays failed. A fresh Daybreak replay must pass the unchanged pixel limits.
 
 ### Web
 
