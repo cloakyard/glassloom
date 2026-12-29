@@ -4,6 +4,8 @@ Opening Desk Tools used to take focus from the editor. Opening a second draft re
 
 ## What changed
 
+The starting module was `glassloom-0c462cb79ad71ac8`. The final replay loaded `glassloom-8f12226db05e5809` from the extracted preview `Glassloom-Web-dev-e04f60d6c833.zip`. The same archive passed [144 window handoffs](handoff.jsonl) across ordinary and shadow DOM and [six Settings focus runs](settings.json) covering 24 open and return cycles.
+
 | Check | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
 | Minimize an inline editor and use the menu to restore its draft, focus and selection | 0/18 | 18/18 |
