@@ -74,6 +74,37 @@ function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar) {
   panel.detached = true;
 }
 
+// The editor needs its command set to see shortcuts before its own key
+// listener. In capture order an outer app sees the same key first. Let
+// the nearest binding own the key, even when disabled. Other shortcuts
+// still reach their application.
+const commandRoots = new WeakMap(), shadows = new WeakMap();
+function claimScope(root,keys,signal) {
+  const sets = commandRoots.get(root) ?? new Set();
+  sets.add(keys);
+  commandRoots.set(root,sets);
+  // Closed shadow boundaries hide the focused path from the outer app.
+  for (let tree=root.getRootNode(); tree.nodeType===11 && tree.host; tree=tree.host.getRootNode()) {
+    shadows.set(tree.host,tree);
+  }
+  signal.addEventListener("abort",()=>{
+    sets.delete(keys);
+    if (!sets.size) commandRoots.delete(root);
+  },{once:true});
+}
+
+function boundInside(root,event,key) {
+  let node = event.composedPath()[0];
+  let focused;
+  while ((focused=shadows.get(node)?.activeElement)) node = focused;
+  while (node && node!==root) {
+    const sets = commandRoots.get(node);
+    if (sets) for (const keys of sets) if (keys.has(key)) return true;
+    node = node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+  }
+  return false;
+}
+
 let sequence = 0;
 // Scope all shortcuts, validation and focus restoration to one application.
 // Menu buttons and keyboard equivalents invoke the very same command.
@@ -98,7 +129,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
           keys.set(key, item.id);
           bindings.set(item.id, key);
         }
-        commands.set(item.id, item);
+        commands.set(item.id, {item,menu});
       }
     }
   }
@@ -121,9 +152,13 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   const disabled = node => node.matches(":disabled") || disabledRegion(node);
   const current = entry => entries.has(entry) && entry.parentElement===popup && !disabled(entry);
   const choices = () => [...popup.querySelectorAll('button[role="menuitem"]')].filter(current);
+  function active(binding) {
+    return !!binding && !events.signal.aborted && !disabledRegion(root) &&
+      (!binding.menu.active || binding.menu.active());
+  }
   function enabled(id) {
-    const command = commands.get(id);
-    return !events.signal.aborted && !!command && (!command.enabled || command.enabled(trigger ? target : context()));
+    const binding = commands.get(id);
+    return active(binding) && (!binding.item.enabled || binding.item.enabled(trigger ? target : context()));
   }
   function close(restore = true, next) {
     if (!trigger) return;
@@ -151,11 +186,12 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     }
   }
   function dispatch(id, event) {
-    const command = commands.get(id);
-    if (!command || events.signal.aborted) return false;
+    const visit = presentation, opener = trigger;
+    const binding = commands.get(id);
+    if (!active(binding)) return false;
+    const command = binding.item;
     // A live context may change on every read. Validate and run against
     // the same object for shortcuts, toolbar actions and menu clicks.
-    const visit = presentation, opener = trigger;
     const value = opener ? target : context();
     if (command.enabled && !command.enabled(value)) return false;
     if (events.signal.aborted || visit!==presentation || opener!==trigger) return false;
@@ -168,7 +204,9 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       // Focus restoration can revoke this command or open and dismiss
       // another menu in the same task. Revalidate the original target.
       close();
-      if (events.signal.aborted || visit!==presentation || (command.enabled && !command.enabled(value))) return false;
+      if (visit!==presentation || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
+      if (!active(binding) || (command.enabled && !command.enabled(value))) return false;
+      if (events.signal.aborted || visit!==presentation) return false;
     }
     command.run(value);
     return true;
@@ -228,9 +266,12 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
         entry.type = "button";
         entry.tabIndex = -1;
         entry.setAttribute("role","menuitem");
-        entry.setAttribute("aria-label",item.label);
-        entry.textContent = item.label;
-        entry.disabled = !enabled(item.id);
+        // A dynamic label can depend on the selection. Announce exactly
+        // what we display, with one read for both representations.
+        const label = item.label;
+        entry.setAttribute("aria-label",label);
+        entry.textContent = label;
+        entry.disabled = !!item.enabled && !item.enabled(target);
         const binding = bindings.get(item.id);
         if (binding) {
           entry.setAttribute("aria-keyshortcuts", binding.replace("Ctrl+", "Control+"));
@@ -277,10 +318,14 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     buttons.push(button);
     bar.append(button);
   }
+  claimScope(root,keys,events.signal);
   listen(root, "keydown", event => {
     if (event.defaultPrevented || composing(event)) return;
-    const id = keys.get(chord(event));
-    if (id) return dispatch(id,event);
+    const key = chord(event), id = keys.get(key);
+    if (id) {
+      if (!boundInside(root,event,key)) dispatch(id,event);
+      return;
+    }
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
     const items = choices();
     const i = items.indexOf(popup.getRootNode().activeElement);
