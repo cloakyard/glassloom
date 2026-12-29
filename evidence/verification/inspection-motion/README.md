@@ -1,5 +1,7 @@
 # First swipe and repeat swipes in Inbox
 
+See the [startup comparison](startup/README.md) for new measurements after changing the inspector and the swipe release.
+
 All 24 swipes opened the message actions. On seven of eight fresh browser launches, the first swipe crossed a callback gap longer than 25 ms and moved more than 16 CSS px between samples. All seven large steps fell across a delayed interval. On the 16 repeats the longest callback gap was 20.1 ms and the largest step was 15.407 px.
 
 | Renderer | Longest callback gap on each first swipe (ms) | Largest step on each first swipe (CSS px) | Longest gap on any retry (ms) |
