@@ -1,0 +1,668 @@
+{
+  "contrast" : false,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "states" : [
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            113.5,
+            145,
+            93,
+            19
+          ],
+          "label" : "No waypoints",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            58,
+            170,
+            204,
+            19
+          ],
+          "label" : "Add a place to start the route.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            117,
+            207,
+            86,
+            24
+          ],
+          "label" : "Add shore",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "en",
+      "scale" : 2,
+      "text" : [
+        "No waypoints",
+        "Add a place to start the route.",
+        "Add shore"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            363.5,
+            145,
+            93,
+            19
+          ],
+          "label" : "No waypoints",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            308,
+            170,
+            204,
+            19
+          ],
+          "label" : "Add a place to start the route.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            367,
+            207,
+            86,
+            24
+          ],
+          "label" : "Add shore",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "en",
+      "scale" : 2,
+      "text" : [
+        "No waypoints",
+        "Add a place to start the route.",
+        "Add shore"
+      ],
+      "width" : 820
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            113.5,
+            145,
+            93,
+            19
+          ],
+          "label" : "No waypoints",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            58,
+            170,
+            204,
+            19
+          ],
+          "label" : "Add a place to start the route.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            117,
+            207,
+            86,
+            24
+          ],
+          "label" : "Add shore",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "en",
+      "scale" : 2,
+      "text" : [
+        "No waypoints",
+        "Add a place to start the route.",
+        "Add shore"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            363.5,
+            145,
+            93,
+            19
+          ],
+          "label" : "No waypoints",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            308,
+            170,
+            204,
+            19
+          ],
+          "label" : "Add a place to start the route.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            367,
+            207,
+            86,
+            24
+          ],
+          "label" : "Add shore",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "en",
+      "scale" : 2,
+      "text" : [
+        "No waypoints",
+        "Add a place to start the route.",
+        "Add shore"
+      ],
+      "width" : 820
+    },
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            85.75,
+            135,
+            148.5,
+            19
+          ],
+          "label" : "Keine Orte für „Meer“",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            20,
+            160,
+            280,
+            39
+          ],
+          "label" : "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            103.5,
+            217,
+            113,
+            24
+          ],
+          "label" : "Suche löschen",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "de",
+      "scale" : 2,
+      "text" : [
+        "Keine Orte für „Meer“",
+        "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+        "Suche löschen"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            335.75,
+            135,
+            148.5,
+            19
+          ],
+          "label" : "Keine Orte für „Meer“",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            230,
+            160,
+            360,
+            39
+          ],
+          "label" : "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            353.5,
+            217,
+            113,
+            24
+          ],
+          "label" : "Suche löschen",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "de",
+      "scale" : 2,
+      "text" : [
+        "Keine Orte für „Meer“",
+        "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+        "Suche löschen"
+      ],
+      "width" : 820
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            85.75,
+            135,
+            148.5,
+            19
+          ],
+          "label" : "Keine Orte für „Meer“",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            20,
+            160,
+            280,
+            39
+          ],
+          "label" : "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            103.5,
+            217,
+            113,
+            24
+          ],
+          "label" : "Suche löschen",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "de",
+      "scale" : 2,
+      "text" : [
+        "Keine Orte für „Meer“",
+        "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+        "Suche löschen"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            335.75,
+            135,
+            148.5,
+            19
+          ],
+          "label" : "Keine Orte für „Meer“",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            230,
+            160,
+            360,
+            39
+          ],
+          "label" : "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            353.5,
+            217,
+            113,
+            24
+          ],
+          "label" : "Suche löschen",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "de",
+      "scale" : 2,
+      "text" : [
+        "Keine Orte für „Meer“",
+        "Versuche eine andere Schreibweise oder lösche den Suchbegriff.",
+        "Suche löschen"
+      ],
+      "width" : 820
+    },
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            80.25,
+            145,
+            159.5,
+            19
+          ],
+          "label" : "لا نتائج للبحث عن «Lake»",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            61,
+            170,
+            198,
+            19
+          ],
+          "label" : "تحقق من التهجئة أو امسح البحث.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            117.5,
+            207,
+            85.5,
+            24
+          ],
+          "label" : "مسح البحث",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "ar",
+      "scale" : 2,
+      "text" : [
+        "لا نتائج للبحث عن «Lake»",
+        "تحقق من التهجئة أو امسح البحث.",
+        "مسح البحث"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : false,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            330.25,
+            145,
+            159.5,
+            19
+          ],
+          "label" : "لا نتائج للبحث عن «Lake»",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            311,
+            170,
+            198,
+            19
+          ],
+          "label" : "تحقق من التهجئة أو امسح البحث.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            367.5,
+            207,
+            85.5,
+            24
+          ],
+          "label" : "مسح البحث",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "ar",
+      "scale" : 2,
+      "text" : [
+        "لا نتائج للبحث عن «Lake»",
+        "تحقق من التهجئة أو امسح البحث.",
+        "مسح البحث"
+      ],
+      "width" : 820
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            320,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            80.25,
+            145,
+            159.5,
+            19
+          ],
+          "label" : "لا نتائج للبحث عن «Lake»",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            61,
+            170,
+            198,
+            19
+          ],
+          "label" : "تحقق من التهجئة أو امسح البحث.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            117.5,
+            207,
+            85.5,
+            24
+          ],
+          "label" : "مسح البحث",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "ar",
+      "scale" : 2,
+      "text" : [
+        "لا نتائج للبحث عن «Lake»",
+        "تحقق من التهجئة أو امسح البحث.",
+        "مسح البحث"
+      ],
+      "width" : 320
+    },
+    {
+      "calls" : 1,
+      "dark" : true,
+      "height" : 376,
+      "items" : [
+        {
+          "frame" : [
+            0,
+            0,
+            820,
+            376
+          ],
+          "label" : "",
+          "role" : "AXGroup"
+        },
+        {
+          "frame" : [
+            330.25,
+            145,
+            159.5,
+            19
+          ],
+          "label" : "لا نتائج للبحث عن «Lake»",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            311,
+            170,
+            198,
+            19
+          ],
+          "label" : "تحقق من التهجئة أو امسح البحث.",
+          "role" : "AXStaticText"
+        },
+        {
+          "frame" : [
+            367.5,
+            207,
+            85.5,
+            24
+          ],
+          "label" : "مسح البحث",
+          "role" : "AXButton"
+        }
+      ],
+      "lang" : "ar",
+      "scale" : 2,
+      "text" : [
+        "لا نتائج للبحث عن «Lake»",
+        "تحقق من التهجئة أو امسح البحث.",
+        "مسح البحث"
+      ],
+      "width" : 820
+    }
+  ]
+}
