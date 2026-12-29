@@ -64,6 +64,19 @@ impl Formats {
         range: Range<usize>,
         mut f: impl FnMut(Range<usize>, GlassTextAttributes),
     ) {
+        self.visit_until(range, |bytes, attributes| {
+            f(bytes, attributes);
+            false
+        });
+    }
+
+    // A command can stop at the first conflicting style. The full traversal
+    // used for painting and document snapshots still visits every plain gap.
+    fn visit_until(
+        &self,
+        range: Range<usize>,
+        mut stop: impl FnMut(Range<usize>, GlassTextAttributes) -> bool,
+    ) {
         let mut at = range.start;
         let i = self.spans.partition_point(|s| s.bytes.end <= at);
         for span in &self.spans[i..] {
@@ -71,17 +84,19 @@ impl Formats {
                 break;
             }
             if at < span.bytes.start {
-                f(at..span.bytes.start, Default::default());
+                if stop(at..span.bytes.start, Default::default()) {
+                    return;
+                }
                 at = span.bytes.start;
             }
             let end = range.end.min(span.bytes.end);
-            if at < end {
-                f(at..end, span.attributes);
+            if at < end && stop(at..end, span.attributes) {
+                return;
             }
             at = end;
         }
         if at < range.end {
-            f(at..range.end, Default::default());
+            stop(at..range.end, Default::default());
         }
     }
     fn at(&self, byte: usize) -> GlassTextAttributes {
@@ -97,7 +112,7 @@ impl Formats {
             return (self.align == align).into();
         }
         let (mut yes, mut no) = (false, false);
-        self.visit(range, |_, attr| {
+        self.visit_until(range, |_, attr| {
             let on = match command {
                 Command::Bold => attr.bold,
                 Command::Italic => attr.italic,
@@ -107,6 +122,7 @@ impl Formats {
             };
             yes |= on;
             no |= !on;
+            yes && no
         });
         if yes && no {
             CheckState::Mixed
@@ -121,7 +137,8 @@ impl Formats {
                 ..self.clone()
             };
         }
-        let enabled = self.state(range.clone(), command) != CheckState::On;
+        let enabled =
+            command != Command::Clear && self.state(range.clone(), command) != CheckState::On;
         let mut out = Vec::new();
         self.visit(0..range.start, |r, a| push(&mut out, r, a));
         self.visit(range.clone(), |r, mut a| {
@@ -237,6 +254,32 @@ mod tests {
         };
         e.reset(text);
         e
+    }
+
+    #[test]
+    fn commands_stop_on_mixed_runs_and_treat_plain_gaps_as_content() {
+        let mut e = note("abcde");
+        e.select(1..3);
+        e.format(Command::Bold);
+        e.select(2..4);
+        e.format(Command::Underline);
+        let f = &e.formats;
+        // A uniform command can span several different style runs.
+        assert_eq!(f.state(1..3, Command::Bold), CheckState::On);
+        assert_eq!(f.state(2..4, Command::Underline), CheckState::On);
+        assert_eq!(f.state(1..4, Command::Clear), CheckState::Off);
+        assert_eq!(f.state(0..1, Command::Clear), CheckState::On);
+        assert_eq!(f.state(0..5, Command::Italic), CheckState::Off);
+        assert_eq!(f.state(0..5, Command::Clear), CheckState::Mixed);
+        assert_eq!(f.state(0..5, Command::Bold), CheckState::Mixed);
+        assert_eq!(f.state(2..5, Command::Underline), CheckState::Mixed);
+        assert_eq!(f.state(2..2, Command::Bold), CheckState::Off);
+        let mut seen = Vec::new();
+        f.visit_until(0..5, |r, a| {
+            seen.push(r);
+            a.bold
+        });
+        assert_eq!(seen, vec![0..1, 1..2]);
     }
 
     #[test]
