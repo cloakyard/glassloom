@@ -53,7 +53,7 @@ test("a new source, allocation or reader in the gap invalidates the split",()=>{
   }
 });
 
-test("moving glass keeps each lower scissor separate until its artwork changes",()=>{
+test("moving glass restores just the two lower scissors when artwork changes",()=>{
   const ink={width:24,height:24};
   function frame(dx,key,previous) {
     const rails=pair().map(({x,y})=>({...box(x+48,y+16,24,24),radius:12,
@@ -70,5 +70,36 @@ test("moving glass keeps each lower scissor separate until its artwork changes",
   const changed=frame(16,2,next);
   assert.equal(changed.reuse,false);
   assert.equal(changed.compose,true);
-  assert.equal(changed.patches,undefined);
+  assert.deepEqual(changed.patches,first.lower.map(layer=>layer.rect));
+  assert.deepEqual(overlayCopies(changed),changed.patches);
+});
+
+function compose(read,rect,token,previous,levels=4,key="coast") {
+  return planSnapshot([
+    {layers:[{read,rect,values:[token]}],bounds:read,remainingDepth:3},
+    {layers:[{read,rect:read,values:[0]}],remainingDepth:3},
+  ],key,previous,source,levels);
+}
+
+test("a reversing search reuses clean margins but filters only the current footprint",()=>{
+  const outer=box(50,60,300,128),inner=box(140,92,96,64),dirty=box(145,120,48,24);
+  const start=compose(outer,dirty,1);
+  const inwards=compose(inner,dirty,2,start);
+  assert.deepEqual(inwards.patches,[dirty]);
+  assert.deepEqual(inwards.base,outer);
+  assert.deepEqual(inwards.region,box(128,84,120,80)); // includes filter padding
+  const back=compose(outer,dirty,3,inwards);
+  assert.deepEqual(back.patches,[dirty]);
+  assert.equal(back.compose,true);
+  assert.equal(compose(outer,dirty,3,inwards,3).patches,undefined);
+  assert.equal(compose(outer,dirty,3,inwards,4,"dusk").patches,undefined);
+});
+
+test("discard clean margins if an old write was only partially erased",()=>{
+  const outer=box(50,60,300,128),inner=box(140,92,96,64);
+  const start=compose(outer,box(120,120,48,24),1);
+  const inwards=compose(inner,box(150,120,48,24),2,start);
+  assert.deepEqual(inwards.patches,[box(128,120,40,24)]);
+  assert.equal(inwards.base,undefined);
+  assert.deepEqual(compose(outer,box(145,120,48,24),3,inwards).patches,[outer]);
 });

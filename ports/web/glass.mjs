@@ -383,6 +383,26 @@ function exposedStrips(previous, rect) {
   }
 }
 
+// Repainting the lower layers needs clean artwork under their old writes
+// and along any newly exposed edge. Use at most one upload per footprint.
+// Two exposed edges already span the full box, even for a diagonal move.
+function repairArtwork(prior, dirty, next) {
+  let patch;
+  if (!covers(prior, next)) {
+    const strips = exposedStrips(prior, next);
+    if (strips?.length !== 1) return next;
+    patch = strips[0];
+  }
+  if (!dirty || !intersects(dirty, next)) return patch;
+  const x = Math.max(next.x, dirty.x), y = Math.max(next.y, dirty.y);
+  const right = Math.min(next.x + next.width, dirty.x + dirty.width);
+  const bottom = Math.min(next.y + next.height, dirty.y + dirty.height);
+  if (!patch) return {x, y, width:right - x, height:bottom - y};
+  const left = Math.min(x, patch.x), top = Math.min(y, patch.y);
+  return {x:left, y:top, width:Math.max(right, patch.x + patch.width) - left,
+    height:Math.max(bottom, patch.y + patch.height) - top};
+}
+
 function boundsOf(layers, key, seed = layers[0][key]) {
   let left = seed.x, top = seed.y, right = left + seed.width, bottom = top + seed.height;
   for (const layer of layers) {
@@ -506,25 +526,35 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
       if (!parts && prior) patches = exposedStrips(prior,region);
     }
     const reuse = covered || !!patches;
-    // A changing lower layer invalidates its old writes, but the rest
-    // of the uploaded art is still clean. Rebuild every layer in order,
-    // replacing just the old scissors, even if that layer disappeared.
-    // A new allocation or a gap between bands cannot provide this base.
-    if (!same && sameArt && !parts && !previous.parts && batches[0].remainingDepth < allocatedLevels) {
-      const old = previous.restore;
-      if (covers(previous.region, bounds)) {
-        region = extendFilter(previous.region, bounds, width, height, false);
+    let base;
+    // Recompose in paint order even if no artwork needs uploading. Keep
+    // repair independent from reuse, which skips the lower draws entirely.
+    if (!same && sameArt && batches[0].remainingDepth < allocatedLevels) {
+      if (parts && previous.parts) {
         patches = [];
-        if (old && intersects(old, region)) {
-          const x = Math.max(old.x, region.x), y = Math.max(old.y, region.y);
-          patches.push({x,y,width:Math.min(old.x+old.width,region.x+region.width)-x,
-            height:Math.min(old.y+old.height,region.y+region.height)-y});
+        for (let i = 0; i < parts.length; i++) {
+          // Each band owns only its intersection with the old band. The
+          // gap and the opposite band always need a fresh base on entry.
+          const old = previous.parts[i];
+          const dirty = previous.restores?.find(rect => intersects(rect, old));
+          const patch = repairArtwork(old, dirty, parts[i]);
+          if (patch) patches.push(patch);
         }
-      } else if (old && lower.length && intersects(previous.region, bounds)) {
-        // Give an expanding plate the same leading margin as a moving
-        // lens. Limit extra work to an eighth of the current footprint.
-        const ahead = extendFilter(previous.region, bounds, width, height, false);
-        if (ahead.width * ahead.height <= 1.125 * bounds.width * bounds.height) region = ahead;
+      } else if (!parts && !previous.parts) {
+        const prior = previous.base ?? previous.region;
+        const old = previous.restore;
+        const ahead = extendFilter(prior, bounds, width, height, false);
+        if (covers(prior, bounds)) {
+          region = ahead;
+          // A shrinking search field can reverse. Keep the clean base
+          // outside the smaller blur footprint only if all previous writes
+          // are erased. Never assume filtered levels extend this far.
+          if (!old || covers(region, old)) base = prior;
+        } else if (lower.length && ahead.width * ahead.height <= 1.125 * bounds.width * bounds.height) {
+          region = ahead;
+        }
+        const patch = repairArtwork(prior, old, region);
+        patches = patch ? [patch] : [];
       }
     }
     const restore = same ? previous.restore : lower.length ? writeBounds(lower) : undefined;
@@ -556,7 +586,7 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
     // Never retain live image nodes. A new composite needs the intervening
     // writes through the final batch on both renderers, even on frame one.
     if (painting === undefined) lower.length = 0;
-    return {painting, lower, top, region, parts, patches, restore, restores, underlays, reuse,
+    return {painting, lower, top, region, base, parts, patches, restore, restores, underlays, reuse,
       compose:!reuse && batches.length > 1};
   }
   // A keyed full frame starts in the snapshot too. Every intervening

@@ -723,6 +723,19 @@ export async function checkOverlay(page, src, backend) {
       if (await compare() >= 390*740/2 || calls !== 2) throw Error("Merged distant stacks");
       if (await compare() || !(copied+blitPixels) || copied+blitPixels >= 390*740/5)
         throw Error("Restored the gap between lower lenses");
+      // Move only the two lower plates. Both old scissors must be
+      // repaired without reuploading the entire photograph or its gap.
+      third.style.left = "110px";
+      first.style.left = "10px";
+      const bandRepair = await compare();
+      const repairCalls = calls;
+      revision++;
+      const bandCold = await compare();
+      if (calls !== 2 || repairCalls !== 2 || !bandRepair || bandRepair >= bandCold)
+        throw Error("Reuploaded separated stacks "+[bandRepair,bandCold,repairCalls,calls]);
+      first.style.left = "12px";
+      third.style.left = "100px";
+      await compare();
       upper.strength = 1;
       await compare();
       upper.strength = 0;
@@ -982,7 +995,7 @@ export async function checkOverlay(page, src, backend) {
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,
-        overlapUpload,overlapCopy,repairedUpload,capsule,material,separated,strip,pairedMotion,narrow,sideStrips,stationaryDraws};
+        overlapUpload,overlapCopy,repairedUpload,bandRepair,bandCold,capsule,material,separated,strip,pairedMotion,narrow,sideStrips,stationaryDraws};
     } finally {
       reference.surface.destroy();
       candidate.surface.destroy();
