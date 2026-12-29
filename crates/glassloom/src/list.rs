@@ -7,7 +7,7 @@ use gpui::{
     App, ElementId, FocusHandle, Hsla, KeyDownEvent, MouseButton, PathBuilder, Pixels,
     SharedString, Window, WindowAppearance, canvas, div, point, prelude::*, px, rgb, size,
 };
-use std::{collections::BTreeSet, rc::Rc};
+use std::{collections::BTreeSet, rc::Rc, sync::Arc};
 
 const ROW: f32 = 32.;
 
@@ -15,7 +15,9 @@ const ROW: f32 = 32.;
 #[derive(Clone, Default, Debug, PartialEq, Eq)]
 pub struct GlassListState {
     pub selection: Option<usize>,
-    expanded: BTreeSet<usize>,
+    // Selection updates and renders share the expanded branches. Keep the
+    // empty case allocation-free and preserve Send + Sync for host snapshots.
+    expanded: Option<Arc<BTreeSet<usize>>>,
 }
 
 impl GlassListState {
@@ -26,20 +28,28 @@ impl GlassListState {
         }
     }
     pub fn is_expanded(&self, id: usize) -> bool {
-        self.expanded.contains(&id)
+        self.expanded.as_ref().is_some_and(|ids| ids.contains(&id))
     }
     pub fn set_expanded(&mut self, id: usize, open: bool) {
+        if !open && self.expanded.is_none() {
+            return;
+        }
+        let shared = self.expanded.get_or_insert_with(Default::default);
+        // A redundant accessibility request must not copy a shared tree.
+        if Arc::strong_count(shared) > 1 && shared.contains(&id) == open {
+            return;
+        }
         if open {
-            self.expanded.insert(id);
+            Arc::make_mut(shared).insert(id);
+        } else if shared.len() == 1 && shared.contains(&id) {
+            self.expanded = None;
         } else {
-            self.expanded.remove(&id);
+            Arc::make_mut(shared).remove(&id);
         }
     }
 
-    fn step(&mut self, lines: &[Line], key: &str) -> Option<usize> {
-        let current = lines
-            .iter()
-            .position(|line| line.id().is_some() && line.id() == self.selection);
+    fn step(&self, lines: &[Line], current: Option<usize>, key: &str) -> Option<(usize, Self)> {
+        debug_assert!(current.is_none_or(|i| lines[i].id() == self.selection));
         let index = match key {
             "up" => (0..current.unwrap_or(lines.len()))
                 .rev()
@@ -51,21 +61,21 @@ impl GlassListState {
                 let i = current?;
                 let Line::Row {
                     row,
-                    parent,
+                    parent_line,
                     branch,
                     ..
                 } = &lines[i]
                 else {
                     return None;
                 };
-                let open = self.is_expanded(row.id);
-                if *branch && open != (key == "right") {
-                    self.set_expanded(row.id, !open);
-                    return Some(i);
+                let open = key == "right";
+                if *branch && self.is_expanded(row.id) != open {
+                    let mut next = self.clone();
+                    next.set_expanded(row.id, open);
+                    return Some((i, next));
                 }
                 if key == "left" {
-                    let parent = (*parent)?;
-                    lines.iter().position(|line| line.id() == Some(parent))?
+                    (*parent_line)?
                 } else {
                     // SwiftUI leaves an already open branch selected on Right.
                     return None;
@@ -73,37 +83,46 @@ impl GlassListState {
             }
             _ => return None,
         };
-        self.selection = lines[index].id();
-        Some(index)
+        let mut next = self.clone();
+        next.selection = lines[index].id();
+        Some((index, next))
     }
 }
 
 /// IDs must be unique across all sections and descendants. Use the same ID after moving a row.
 pub struct GlassListRow {
+    content: RowContent,
+    children: Vec<Self>,
+}
+
+// A flattened row never retains its children. Keep the vector out of the
+// projection shared by key handlers, visible cells and accessibility peers.
+struct RowContent {
     id: usize,
     label: SharedString,
     marker: Option<Hsla>,
     badge: usize,
-    children: Vec<Self>,
 }
 
 impl GlassListRow {
     pub fn new(id: usize, label: impl Into<SharedString>) -> Self {
         Self {
-            id,
-            label: label.into(),
-            marker: None,
-            badge: 0,
+            content: RowContent {
+                id,
+                label: label.into(),
+                marker: None,
+                badge: 0,
+            },
             children: Vec::new(),
         }
     }
     pub fn marker(mut self, color: impl Into<Hsla>) -> Self {
-        self.marker = Some(color.into());
+        self.content.marker = Some(color.into());
         self
     }
     /// A zero count hides the badge.
     pub fn badge(mut self, count: usize) -> Self {
-        self.badge = count;
+        self.content.badge = count;
         self
     }
     /// A nonempty set of children gives this row a disclosure control.
@@ -143,9 +162,9 @@ fn tree_label(sections: &[GlassListSection]) -> Option<SharedString> {
 enum Line {
     Header(SharedString),
     Row {
-        row: GlassListRow,
+        row: RowContent,
         depth: usize,
-        parent: Option<usize>,
+        parent_line: Option<usize>,
         branch: bool,
     },
 }
@@ -161,6 +180,9 @@ impl Line {
 
 struct Projection {
     lines: Vec<Line>,
+    // Display indices include headers. Recompute them for every projection,
+    // so hidden or removed rows never inherit the previous selection.
+    selected_line: Option<usize>,
     #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
     accessible: AccessibleRows,
 }
@@ -181,34 +203,44 @@ fn outline(sections: Vec<GlassListSection>, state: &GlassListState) -> Projectio
         rows: Vec<GlassListRow>,
         state: &GlassListState,
         depth: usize,
-        parent: Option<usize>,
+        parent_line: Option<usize>,
     ) {
-        for mut row in rows {
+        for GlassListRow {
+            content: row,
+            children,
+        } in rows
+        {
             let id = row.id;
-            let children = std::mem::take(&mut row.children);
+            let line = projection.lines.len();
+            if state.selection == Some(id) {
+                projection.selected_line = Some(line);
+                #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
+                {
+                    let rows = &mut projection.accessible;
+                    rows.selected = Some([rows.ids.len(), id]);
+                }
+            }
             #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
             {
                 let rows = &mut projection.accessible;
-                if state.selection == Some(id) {
-                    rows.selected = Some([rows.ids.len(), id]);
-                }
-                rows.indices.push(projection.lines.len());
+                rows.indices.push(line);
                 rows.ids.push(id);
             }
             projection.lines.push(Line::Row {
                 row,
                 depth,
-                parent,
+                parent_line,
                 branch: !children.is_empty(),
             });
             if !children.is_empty() && state.is_expanded(id) {
-                visit(projection, children, state, depth + 1, Some(id));
+                visit(projection, children, state, depth + 1, Some(line));
             }
         }
     }
     let roots: usize = sections.iter().map(|s| s.rows.len()).sum();
     let mut projection = Projection {
         lines: Vec::with_capacity(roots + sections.len()),
+        selected_line: None,
         #[cfg(any(test, all(target_os = "macos", not(gpui_accesskit))))]
         accessible: AccessibleRows {
             headings: Vec::new(),
@@ -419,6 +451,7 @@ impl RenderOnce for GlassList {
         #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
         let label = tree_label(&self.sections);
         let projection = outline(self.sections, &state);
+        let selected_line = projection.selected_line;
         let lines = Rc::new(projection.lines);
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let outline = crate::outline_access::Outline::default();
@@ -480,7 +513,7 @@ impl RenderOnce for GlassList {
                 };
                 let id = row.id;
                 let selected = state.selection == Some(id);
-                let open = state.is_expanded(id);
+                let open = *branch && state.is_expanded(id);
                 let indent = *depth as f32 * 12.;
                 let (ink, secondary) = if selected {
                     (colors.selected, colors.selected)
@@ -700,7 +733,7 @@ impl RenderOnce for GlassList {
                     title: row.label.clone(),
                     level: *depth,
                     focused: selected,
-                    expanded: branch.then_some(state.is_expanded(row.id)),
+                    expanded: branch.then(|| state.is_expanded(row.id)),
                 }
             });
             let viewport = reader.clone();
@@ -756,8 +789,8 @@ impl RenderOnce for GlassList {
             if event.keystroke.modifiers != Default::default() {
                 return;
             }
-            let mut next = (*keys).clone();
-            if let Some(index) = next.step(&navigation, &event.keystroke.key) {
+            if let Some((index, next)) = keys.step(&navigation, selected_line, &event.keystroke.key)
+            {
                 reader.reveal_row(index, row_height, height);
                 w.prevent_default();
                 cx.stop_propagation();
@@ -816,8 +849,11 @@ mod tests {
         )
     }
 
-    fn lines(state: &GlassListState) -> Vec<Line> {
-        projection(state).lines
+    fn step(state: &mut GlassListState, key: &str) -> Option<usize> {
+        let p = projection(state);
+        let (index, next) = state.step(&p.lines, p.selected_line, key)?;
+        *state = next;
+        Some(index)
     }
 
     #[test]
@@ -826,7 +862,12 @@ mod tests {
         state.set_expanded(3, true);
         for open in [false, true, false, true] {
             state.set_expanded(2, open);
-            let Projection { lines, accessible } = projection(&state);
+            let Projection {
+                lines,
+                accessible,
+                selected_line,
+            } = projection(&state);
+            assert_eq!(selected_line, open.then_some(5));
             assert_eq!(accessible.headings, [0, 2]);
             assert_eq!(accessible.selected, open.then_some([3, 4]));
             let expected: Vec<_> = lines.iter().filter_map(Line::id).collect();
@@ -875,11 +916,11 @@ mod tests {
             ("up", 2),
             ("up", 1),
         ] {
-            state.step(&lines(&state), key);
+            step(&mut state, key);
             assert_eq!(state.selection, Some(expected));
         }
-        assert_eq!(state.step(&[], "down"), None);
-        assert_eq!(state.step(&lines(&state), "right"), None);
+        assert_eq!(state.step(&[], None, "down"), None);
+        assert_eq!(step(&mut state, "right"), None);
     }
 
     #[test]
@@ -887,7 +928,13 @@ mod tests {
         let mut state = GlassListState::new(Some(4));
         state.set_expanded(2, true);
         state.set_expanded(3, true);
-        let ids = |s: &GlassListState| lines(s).iter().filter_map(Line::id).collect::<Vec<_>>();
+        let ids = |s: &GlassListState| {
+            projection(s)
+                .lines
+                .iter()
+                .filter_map(Line::id)
+                .collect::<Vec<_>>()
+        };
         assert_eq!(ids(&state), [1, 2, 3, 4, 5, 6]);
         state.set_expanded(2, false);
         assert_eq!(ids(&state), [1, 2, 6]);
@@ -906,18 +953,71 @@ mod tests {
             ("left", 2, true),
             ("left", 2, false),
         ] {
-            state.step(&lines(&state), key);
+            step(&mut state, key);
             assert_eq!(state.selection, Some(selected));
             assert_eq!(state.is_expanded(2), open);
         }
     }
 
     #[test]
+    fn selection_shares_expansion_until_disclosure_changes_it() {
+        fn check_thread_traits<T: Send + Sync>() {}
+        check_thread_traits::<GlassListState>();
+        let mut state = GlassListState::new(Some(2));
+        state.set_expanded(2, true);
+        let mut next = state.clone();
+        assert_eq!(step(&mut next, "down"), Some(4));
+        assert_eq!(next.selection, Some(3));
+        next.set_expanded(2, true);
+        next.set_expanded(3, false);
+        assert!(Arc::ptr_eq(
+            next.expanded.as_ref().unwrap(),
+            state.expanded.as_ref().unwrap()
+        ));
+        assert_eq!(step(&mut next, "right"), Some(4));
+        assert!(next.is_expanded(3));
+        assert!(!state.is_expanded(3));
+        assert_eq!(state.selection, Some(2));
+        next.set_expanded(2, false);
+        assert!(state.is_expanded(2));
+        assert!(next.is_expanded(3));
+        next.set_expanded(3, false);
+        assert_eq!(next, GlassListState::new(Some(3)));
+    }
+
+    #[test]
+    fn keyboard_uses_current_line_and_parent_after_reorder_and_reparenting() {
+        let mut state = GlassListState::new(Some(4));
+        state.set_expanded(2, true);
+        state.set_expanded(3, true);
+        assert_eq!(projection(&state).selected_line, Some(5));
+        let p = outline(
+            vec![
+                GlassListSection::new("Empty"),
+                GlassListSection::new("New").rows([
+                    GlassListRow::new(8, "Eight"),
+                    GlassListRow::new(2, "Two").children([GlassListRow::new(4, "Four")]),
+                ]),
+                GlassListSection::new("End"),
+            ],
+            &state,
+        );
+        assert_eq!(p.selected_line, Some(4));
+        let (index, next) = state.step(&p.lines, p.selected_line, "left").unwrap();
+        assert_eq!((index, next.selection), (3, Some(2)));
+        assert_eq!(state.selection, Some(4));
+        state.set_expanded(2, false);
+        state.selection = Some(4);
+        assert_eq!(step(&mut state, "up"), Some(4));
+        assert_eq!(state.selection, Some(6));
+    }
+
+    #[test]
     fn removing_a_selected_id_does_not_transfer_selection_to_its_replacement() {
         let mut state = GlassListState::new(Some(99));
-        assert_eq!(state.step(&lines(&state), "left"), None);
+        assert_eq!(step(&mut state, "left"), None);
         assert_eq!(state.selection, Some(99));
-        state.step(&lines(&state), "down");
+        step(&mut state, "down");
         assert_eq!(state.selection, Some(1));
     }
 }
