@@ -1,0 +1,341 @@
+{
+  "macOS": "27.3.1",
+  "revisions": {
+    "250e72321": {
+      "drag-return": {
+        "settings": {
+          "adapter": "Apple M2 Max",
+          "renderer": "metal",
+          "scale": 2.0,
+          "viewport": {
+            "width": 360,
+            "height": 200
+          },
+          "nativeWindow": "hidden",
+          "activation": "simulated",
+          "appearance": "Dark",
+          "reducedMotion": false,
+          "reducedTransparency": false,
+          "increasedContrast": false
+        },
+        "work": {
+          "stop": {
+            "events": 2,
+            "update": 4,
+            "notify": 4
+          },
+          "repeat": {
+            "events": 240,
+            "update": 480,
+            "notify": 240
+          },
+          "stretch": {
+            "events": 4,
+            "update": 8,
+            "notify": 4
+          }
+        },
+        "checkpoints": [
+          [
+            "initial",
+            50.0,
+            0
+          ],
+          [
+            "press",
+            50.0,
+            0
+          ],
+          [
+            "hold",
+            50.0,
+            0
+          ],
+          [
+            "beyond",
+            100.0,
+            1
+          ],
+          [
+            "stretch",
+            100.0,
+            1
+          ],
+          [
+            "return",
+            50.0,
+            2
+          ],
+          [
+            "release",
+            50.0,
+            2
+          ],
+          [
+            "final",
+            50.0,
+            2
+          ]
+        ],
+        "rgba": "2c57b2076dbd6981dc3f15219f9d48b2eb460a4bbf79f0dd0cdadfa11287d94e",
+        "checks": 73
+      },
+      "touch-reverse": {
+        "settings": {
+          "adapter": "Apple M2 Max",
+          "renderer": "metal",
+          "scale": 2.0,
+          "viewport": {
+            "width": 360,
+            "height": 200
+          },
+          "nativeWindow": "hidden",
+          "activation": "simulated",
+          "appearance": "Dark",
+          "reducedMotion": false,
+          "reducedTransparency": false,
+          "increasedContrast": false
+        },
+        "work": {
+          "stop": {
+            "events": 2,
+            "update": 4,
+            "notify": 4
+          },
+          "repeat": {
+            "events": 240,
+            "update": 480,
+            "notify": 240
+          },
+          "stretch": {
+            "events": 4,
+            "update": 8,
+            "notify": 4
+          }
+        },
+        "checkpoints": [
+          [
+            "initial",
+            50.0,
+            0
+          ],
+          [
+            "press",
+            50.0,
+            0
+          ],
+          [
+            "hold",
+            50.0,
+            0
+          ],
+          [
+            "mid",
+            75.0,
+            1
+          ],
+          [
+            "cross",
+            100.0,
+            2
+          ],
+          [
+            "preview",
+            100.0,
+            2
+          ],
+          [
+            "reverse",
+            50.0,
+            3
+          ],
+          [
+            "return",
+            50.0,
+            3
+          ],
+          [
+            "release",
+            50.0,
+            3
+          ],
+          [
+            "final",
+            50.0,
+            3
+          ]
+        ],
+        "rgba": "2c57b2076dbd6981dc3f15219f9d48b2eb460a4bbf79f0dd0cdadfa11287d94e",
+        "checks": 121
+      }
+    },
+    "4595574e6": {
+      "drag-return": {
+        "settings": {
+          "adapter": "Apple M2 Max",
+          "renderer": "metal",
+          "scale": 2.0,
+          "viewport": {
+            "width": 360,
+            "height": 200
+          },
+          "nativeWindow": "hidden",
+          "activation": "simulated",
+          "appearance": "Dark",
+          "reducedMotion": false,
+          "reducedTransparency": false,
+          "increasedContrast": false
+        },
+        "work": {
+          "stop": {
+            "events": 2,
+            "update": 2,
+            "notify": 2
+          },
+          "repeat": {
+            "events": 240,
+            "update": 0,
+            "notify": 0
+          },
+          "stretch": {
+            "events": 4,
+            "update": 4,
+            "notify": 4
+          }
+        },
+        "checkpoints": [
+          [
+            "initial",
+            50.0,
+            0
+          ],
+          [
+            "press",
+            50.0,
+            0
+          ],
+          [
+            "hold",
+            50.0,
+            0
+          ],
+          [
+            "beyond",
+            100.0,
+            1
+          ],
+          [
+            "stretch",
+            100.0,
+            1
+          ],
+          [
+            "return",
+            50.0,
+            2
+          ],
+          [
+            "release",
+            50.0,
+            2
+          ],
+          [
+            "final",
+            50.0,
+            2
+          ]
+        ],
+        "rgba": "2c57b2076dbd6981dc3f15219f9d48b2eb460a4bbf79f0dd0cdadfa11287d94e",
+        "checks": 73
+      },
+      "touch-reverse": {
+        "settings": {
+          "adapter": "Apple M2 Max",
+          "renderer": "metal",
+          "scale": 2.0,
+          "viewport": {
+            "width": 360,
+            "height": 200
+          },
+          "nativeWindow": "hidden",
+          "activation": "simulated",
+          "appearance": "Dark",
+          "reducedMotion": false,
+          "reducedTransparency": false,
+          "increasedContrast": false
+        },
+        "work": {
+          "stop": {
+            "events": 2,
+            "update": 2,
+            "notify": 2
+          },
+          "repeat": {
+            "events": 240,
+            "update": 240,
+            "notify": 0
+          },
+          "stretch": {
+            "events": 4,
+            "update": 4,
+            "notify": 4
+          }
+        },
+        "checkpoints": [
+          [
+            "initial",
+            50.0,
+            0
+          ],
+          [
+            "press",
+            50.0,
+            0
+          ],
+          [
+            "hold",
+            50.0,
+            0
+          ],
+          [
+            "mid",
+            75.0,
+            1
+          ],
+          [
+            "cross",
+            100.0,
+            2
+          ],
+          [
+            "preview",
+            100.0,
+            2
+          ],
+          [
+            "reverse",
+            50.0,
+            3
+          ],
+          [
+            "return",
+            50.0,
+            3
+          ],
+          [
+            "release",
+            50.0,
+            3
+          ],
+          [
+            "final",
+            50.0,
+            3
+          ]
+        ],
+        "rgba": "2c57b2076dbd6981dc3f15219f9d48b2eb460a4bbf79f0dd0cdadfa11287d94e",
+        "checks": 121
+      }
+    }
+  }
+}
