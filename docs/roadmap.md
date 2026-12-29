@@ -35,6 +35,16 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 **[Headless inspection for coding agents](../docs/agent-inspection.md) · available on Web and macOS.** [Inspect a local Web app](agent-protocol.md) with a persistent browser, component bounds, real hit stacks and frame traces. [Query saved Mac replays](agent-inspection.md#query-a-saved-native-frame) without starting Metal. Add [`--tree`](agent-inspection.md#inspect-native-elements-and-hitboxes) to inspect element bounds, clipping, focus and hitboxes offline. Replay 25 Web scenarios across nine scenes and [447 native scenarios](../docs/agent-inspection.md#run-a-native-suite) across sixteen scenes. A Mac suite can run four workers on a single verified build. The native inspector follows edits across the Library and Settings windows and traces contact recognition, tab previews, lost mouse presses and scrolling behind fixed glass. [Field Notes and the scroll fixture](../docs/agent-inspection.md#inspect-scrolling-and-grouped-tabs) add browser-routed touch, accessibility checks and comparisons against a fresh repaint. The player samples slider, switch and button motion on a shared surface. The watcher rejects stale observations and checks the active canvas for opt-in hardware WebGPU. [All 60 previews](../docs/agent-inspection.md#measuring-the-watcher) matched their clean replays. On an M2 Max, Apple Metal reached 165 ms p95 for preview and 388 ms for clean replay. The software request still exceeded the one-second clean target at 1,074 ms. Next, repeat the resize on a physical touchscreen and compare the moving lens in presented and hidden Mac frames.
 
+### Final steps before 0.3
+
+Finish the [component comparisons](components.md) and [open release checks](#release-milestones) first. The following launch work stays separate from those counts.
+
+1. **Audit the documentation and rebuild the README.** Check every install command against the candidate packages on a clean machine. Follow each platform guide through a working example. Check the API, troubleshooting, source links and examples against the final controls. Use the approved [layered RGB icon](../artwork/Glassloom.icon) and its [exports](../scripts/export-brand.py). Replace the old README poster with an actual 0.3 capture. Check light and dark GitHub previews, dimensions, alternative text, downloads and social previews.
+2. **Record the [cross-platform film](#launch-video).** Capture the verified apps at normal speed, publish captions and a transcript, and link the film from the README. Check playback and verify that each label describes the recorded platform and renderer.
+3. **Redesign the [landing page](../site/src/pages/index.astro) last.** The visitor should be able to drag a real lens from the first screen, change material while the scene moves and open a control to inspect the current renderer. Build it with the distributed Glassloom controls and shader. Connect examples to their source and platform guides. Keep the live interaction usable before the film loads.
+
+For the final page review, compare the first touch, hold, reversal, release and re-grip with the [SwiftUI references](../site/design/contract.md). Test phone, tablet and desktop layouts, keyboard focus, 200% text, reduced motion, increased contrast, opaque fallback and recovery from device loss. Pause background work when hidden and verify idle frame counts. Check the release links and film on the built site before tagging.
+
 ### 0.3 documentation after validation
 
 After the open [release checks](#release-milestones) pass, rebuild the reader guides around one task per platform. Replace previous Glassloom release instructions, downloads and migration pages with a single path for the validated 0.3 build. Update the site, repository and crate READMEs, API examples, agent instructions and Web package together. Preserve the actual dependency pins and historical test data.
@@ -755,11 +765,13 @@ The [Linux backdrop comparison](research.md#linux-backdrop-copies) matched 192 o
 
 ## Launch video
 
-The [Orbit film](../site/public/media/glassloom-0.2-preview.mp4) follows the music player from dawn to dusk through Clear and Frosted glass. The [homepage](https://glassloom.cloakyard.com/#film) has chapter controls, captions and a transcript. Use the separate [SwiftUI comparison](https://glassloom.cloakyard.com/#compare) for the measured captures and [Metal timings](https://glassloom.cloakyard.com/#performance) for the toolbar benchmark. The [production notes](../artwork/film/README.md) list the film inputs.
+Record a new 0.3 film after verification and fixes. Use the same [Aperture](aperture.md) build, licensed ocean footage, starting frame and circular lens on macOS, Windows, Linux and Web. Open on a real drag over a breaking wave. Match the drag across cuts so the same part of the wave stays visible through the lens.
 
-Once the [full SwiftUI component inventory](components.md) shows parity on all four platforms, produce the full-parity showcase film. This follows the post-1.0 component work. Show the same workflow on each platform and identify the renderer in use. Follow a drag as the switch stretches, bring toolbar buttons together, then open a sheet and follow keyboard focus. Pair selected moments with native SwiftUI at the same speed and scale.
+- Show Clear, Regular and Frosted at the same position. Hold, reverse and release at normal speed. Show the real scene tabs, material picker, menu reveal and expanding search. Keep the circular lens throughout. Capture touch or pointer input without stray focus rings or selected text. Preserve keyboard focus styling in the product.
+- Identify Metal, D3D11, Vulkan and the browser’s actual WebGPU or WebGL 2 path. Include the browser frame and full guest displays. Label virtual machines, software rendering and simulators. Show iOS and iPadOS comparisons as SwiftUI references.
+- Keep the unedited capture, build identifier, OS, input, renderer and frame rate for each take. Check frame pacing, contrast on foam and deep water, captions, transcript and a poster with the approved RGB icon. Link performance claims to measured comparisons.
 
-Use real release-build footage, label any slow motion and include captions and a transcript. Feature the film on the landing page and link to the underlying comparisons. This is a launch deliverable after parity, separate from the engineering milestones.
+The [previous film](../artwork/film/README.md) documents the old production pipeline. The 0.3 cut requires fresh footage.
 
 ## Control measurements
 
