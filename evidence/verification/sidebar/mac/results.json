@@ -1,0 +1,84 @@
+{
+  "light": {
+    "sidebar": {
+      "frames": 44,
+      "axRows": 238,
+      "offscreen": 0,
+      "badges": 64,
+      "notifications": 17,
+      "nativeHost": "Version 27.3.1 (Build 26C91)",
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 0.25,
+      "max_badge_edge_error_pt": 0.5,
+      "identicalSidebarImages": 15,
+      "minimumBadgeCoreContrast": {
+        "selected": 4.53,
+        "unselected": 4.859
+      }
+    },
+    "sidebar-scroll": {
+      "frames": 12,
+      "axRows": 66,
+      "offscreen": 3,
+      "badges": 21,
+      "notifications": 1,
+      "nativeHost": "Version 27.2.1 (Build 26B131)",
+      "matchedMarkers": 63,
+      "matchedSelections": 12,
+      "maxClippedEdgeErrorPt": 0.5
+    },
+    "deep": {
+      "frames": 19,
+      "axRows": 112,
+      "offscreen": 17,
+      "badges": 0,
+      "notifications": 8,
+      "nativeHost": "Version 27.3.1 (Build 26C91)",
+      "matchedMarkers": 95,
+      "matchedSelections": 19,
+      "maxClippedEdgeErrorPt": 0
+    }
+  },
+  "dark": {
+    "sidebar": {
+      "frames": 44,
+      "axRows": 238,
+      "offscreen": 0,
+      "badges": 64,
+      "notifications": 17,
+      "nativeHost": "Version 27.3.1 (Build 26C91)",
+      "matched_states": 20,
+      "hidden_selections": 4,
+      "max_header_center_error_pt": 0,
+      "max_badge_edge_error_pt": 0.5,
+      "identicalSidebarImages": 15,
+      "minimumBadgeCoreContrast": {
+        "selected": 5.163,
+        "unselected": 5.085
+      }
+    },
+    "sidebar-scroll": {
+      "frames": 12,
+      "axRows": 66,
+      "offscreen": 3,
+      "badges": 21,
+      "notifications": 1,
+      "nativeHost": "Version 27.2.1 (Build 26B131)",
+      "matchedMarkers": 63,
+      "matchedSelections": 12,
+      "maxClippedEdgeErrorPt": 0.5
+    },
+    "deep": {
+      "frames": 19,
+      "axRows": 112,
+      "offscreen": 17,
+      "badges": 0,
+      "notifications": 8,
+      "nativeHost": "Version 27.3.1 (Build 26C91)",
+      "matchedMarkers": 95,
+      "matchedSelections": 19,
+      "maxClippedEdgeErrorPt": 0
+    }
+  }
+}
