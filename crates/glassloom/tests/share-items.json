@@ -1,0 +1,21 @@
+[
+  {"text":"\n 中間 🌊 \t\n", "value":"\n 中間 🌊 \t\n"},
+  {"text":"Lagoon", "value":"Lagoon", "title":"The inlet", "caption":"The inlet"},
+  {"text":"Draft 1", "value":"Draft 1", "title":"\u0000Hidden"},
+  {"url":"HTTPS://EXAMPLE.ORG:443/a/../water?q=blue sky#dawn", "value":"https://example.org/water?q=blue%20sky#dawn", "title":"海", "caption":"海"},
+  {"url":"http://[::1]:80", "value":"http://[::1]/", "title":"Broken\ncaption"},
+  {"url":"https://bücher.invalid/à", "value":"https://xn--bcher-kva.invalid/%C3%A0"},
+  {"url":"https://lagoon.invalid/path%40home#still", "value":"https://lagoon.invalid/path%40home#still"},
+  {"text":" \t\n"},
+  {"text":"Draft\u0000suffix"},
+  {"url":"https://reader@lagoon.invalid"},
+  {"url":"https://:secret@lagoon.invalid"},
+  {"url":"https://reader:password@lagoon.invalid/"},
+  {"url":"https://lagoon.invalid/\npart"},
+  {"url":"https://lagoon.invalid/\u007f"},
+  {"url":"https://lagoon.invalid/\u0080"},
+  {"url":"file:///tmp/route"},
+  {"url":"mailto:example@lagoon.invalid"},
+  {"url":"/routes"},
+  {"url":"https://"}
+]

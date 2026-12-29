@@ -5,12 +5,20 @@ import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
 const available = button => button.isConnected && !button.matches(":disabled") &&
   !disabledRegion(button) && button.getClientRects().length && getComputedStyle(button).visibility==="visible";
 
-function payload({text,url,title}) {
-  if (typeof text === "string" && text.trim() && url == null) return {text,...(title && {title})};
-  if (typeof url === "string" && text == null && /^https?:$/.test(new URL(url).protocol)) {
-    return {url,...(title && {title})};
-  }
-  throw new TypeError("Supply either nonempty text or an HTTP(S) URL");
+// Match GlassShareItem. Snapshot the serialized URL once so that the
+// review, clipboard and system service all receive the same string.
+const invalidMetadata = /[\p{Cc}\p{Cs}]/u;
+function payload({text,url,title} = {}) {
+  const caption = typeof title==="string" && title.trim() && !invalidMetadata.test(title) ? {title} : {};
+  if (typeof text==="string" && text.trim() && url==null && !/[\0\p{Cs}]/u.test(text))
+    return {text,...caption};
+  if (typeof url!=="string" || text!=null || invalidMetadata.test(url)) return;
+  let address;
+  try { address = new URL(url); }
+  catch { return; }
+  if ((address.protocol==="https:" || address.protocol==="http:") && address.hostname &&
+      !address.username && !address.password)
+    return {url:address.href,...caption};
 }
 
 // Artwork is preview-only. Give the browser exactly the text or URL the
@@ -65,7 +73,8 @@ export function mountShareLink(opener,{dialog,item,onResult = () => {},share,cop
     try { value = item(); }
     finally { reading = false; }
     if (destroyed || dialog.open || !dialog.isConnected || !available(opener)) return;
-    const data = payload(value);
+    const data = value && payload(value);
+    if (!data) return onResult("Failed");
     if (current) clearReview();
     current = data;
     card.setAttribute("aria-label",opener.getAttribute("aria-label") || opener.textContent.trim());
