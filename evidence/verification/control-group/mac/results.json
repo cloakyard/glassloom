@@ -1,0 +1,374 @@
+{
+  "light-ltr-inline": {
+    "frames": 36,
+    "calls": [
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  },
+  "light-ltr-inline-touch": {
+    "frames": 29,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  },
+  "light-rtl-inline": {
+    "frames": 36,
+    "calls": [
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  },
+  "light-rtl-inline-touch": {
+    "frames": 29,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          156,
+          156
+        ],
+        "save": [
+          130,
+          156
+        ],
+        "send": [
+          156,
+          156
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          173,
+          173
+        ],
+        "save": [
+          227,
+          173
+        ],
+        "send": [
+          173,
+          195
+        ]
+      }
+    }
+  },
+  "dark-ltr-inline": {
+    "frames": 36,
+    "calls": [
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          113,
+          113
+        ],
+        "save": [
+          137,
+          113
+        ],
+        "send": [
+          113,
+          113
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          100,
+          100
+        ],
+        "save": [
+          48,
+          100
+        ],
+        "send": [
+          100,
+          77
+        ]
+      }
+    }
+  },
+  "dark-ltr-inline-touch": {
+    "frames": 29,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          113,
+          113
+        ],
+        "save": [
+          137,
+          113
+        ],
+        "send": [
+          113,
+          113
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          100,
+          100
+        ],
+        "save": [
+          48,
+          100
+        ],
+        "send": [
+          100,
+          77
+        ]
+      }
+    }
+  },
+  "dark-rtl-inline": {
+    "frames": 36,
+    "calls": [
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          113,
+          113
+        ],
+        "save": [
+          137,
+          113
+        ],
+        "send": [
+          113,
+          113
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          100,
+          100
+        ],
+        "save": [
+          48,
+          100
+        ],
+        "send": [
+          100,
+          77
+        ]
+      }
+    }
+  },
+  "dark-rtl-inline-touch": {
+    "frames": 29,
+    "calls": [
+      "Save",
+      "Send",
+      "Send",
+      "Save",
+      "Send",
+      "Edit",
+      "Edit",
+      "Save"
+    ],
+    "maxEdgeOrSizeError": 1,
+    "maxLabelOffset": 0.5,
+    "maxShadeError": 0,
+    "dividerSamples": {
+      "actual": {
+        "wide": [
+          113,
+          113
+        ],
+        "save": [
+          137,
+          113
+        ],
+        "send": [
+          113,
+          113
+        ]
+      },
+      "swiftUI": {
+        "wide": [
+          100,
+          100
+        ],
+        "save": [
+          48,
+          100
+        ],
+        "send": [
+          100,
+          77
+        ]
+      }
+    }
+  }
+}

@@ -159,6 +159,10 @@ async fn run(app: gpui::WindowHandle<Scene>, mode: &str, cx: &mut gpui::AsyncApp
                             contact =
                                 contacts.send(1, phase, [last.0, last.1], start.elapsed(), w, cx);
                         }
+                        ["move", x, y] => {
+                            last = (x.parse().unwrap(), y.parse().unwrap());
+                            mouse("move", last.0, last.1, w, cx);
+                        }
                         ["release"] => mouse("up", last.0, last.1, w, cx),
                         ["gap", x] => {
                             let x = x.parse().unwrap();
@@ -203,6 +207,9 @@ async fn run(app: gpui::WindowHandle<Scene>, mode: &str, cx: &mut gpui::AsyncApp
                     .map(|(name, _)| name);
                 let mut state = json!({"step":name,"width":s.width,"focus":focused,"peers":peers,
                                  "calls":*s.calls.borrow(),"accepted":accepted});
+                if mode.starts_with("inline") && !contact.is_empty() {
+                    state["contact"] = json!(contact);
+                }
                 if mode == "touch" {
                     state["contact"] = json!(contact);
                     state["ms"] = json!(elapsed);
@@ -225,6 +232,9 @@ fn main() {
     let rtl = std::env::args().nth(3).unwrap() == "rtl";
     Application::new().run(move |cx| {
         unsafe { glassloom_edge_appearance(dark) };
+        if mode == "inline-touch" {
+            glassloom::GlassControlPresentation::Touch.apply(cx);
+        }
         let app = cx
             .open_window(
                 WindowOptions {

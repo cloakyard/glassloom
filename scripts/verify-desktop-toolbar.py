@@ -104,7 +104,7 @@ def sequence(mode, rtl):
     ]
 
 
-def capture(out):
+def capture(out, modes=MODES, steps_for=sequence):
     import fcntl
 
     out.mkdir(parents=True)
@@ -144,8 +144,8 @@ def capture(out):
             for direction in ("ltr", "rtl"):
                 folder = out / theme / direction
                 folder.mkdir(parents=True)
-                for mode in MODES:
-                    steps = "\n".join(sequence(mode, direction == "rtl"))
+                for mode in modes:
+                    steps = "\n".join(steps_for(mode, direction == "rtl"))
                     data = subprocess.check_output(
                         [binary, theme, mode, direction, steps], cwd=folder, timeout=90
                     )

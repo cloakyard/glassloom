@@ -1,0 +1,6 @@
+{
+  "settings": {"device": "Apple M2 Max", "scale": 2.0, "appearance": "Light", "contrast": false, "reduced": false},
+  "states": [
+    {"step": "wide", "width": 372.0, "focus": null, "peers": [{"enabled": true, "focused": false, "frame": [24, 24, 36, 36], "label": "Save", "role": "AXButton"}, {"enabled": false, "focused": false, "frame": [69, 24, 36, 36], "label": "Edit", "role": "AXButton"}, {"enabled": true, "focused": false, "frame": [114, 24, 36, 36], "label": "Send", "role": "AXButton"}], "calls": [], "accepted": null}
+  ]
+}
