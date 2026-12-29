@@ -113,3 +113,67 @@ export async function checkConcentricWindow(page) {
   });
   return {...result, reduced};
 }
+
+// Keep the measured explicit-host baseline independent of the automatic run.
+// The offline check uses only Node built-ins and the recorded evidence.
+if (process.argv.includes("--check")) {
+  const {default:assert} = await import("node:assert/strict");
+  const {readFile} = await import("node:fs/promises");
+  const data = async path => JSON.parse(await readFile(new URL("../../evidence/verification/"+path,import.meta.url)));
+  const expected = {
+    start:[30,30,30,30], uneven:[44,37,3,27], offset:[40,37,3,23],
+    rtl:[44,33,0,27], percent:[72,72,72,72], nearest:[8,8,8,8],
+    resized:[26,10,10,26], parentOnly:[26,26,26,26], outerAgain:[30,30,30,30],
+    slot:[12,12,12,12], shadowWindow:[30,30,30,30], reversed:[6,6,6,6], cancelled:[30,30,30,30],
+  };
+  function verify({samples,readings,reversedAt,idleFrames,reduced}) {
+    assert.deepEqual(Object.keys(readings).sort(),Object.keys(expected).sort());
+    for (const [key,values] of Object.entries(expected)) {
+      assert.equal(readings[key].length,4);
+      for (let i=0;i<4;i++) assert(Math.abs(readings[key][i]-values[i]) < .05,key);
+    }
+    assert.equal(idleFrames,0);
+    assert.deepEqual(reduced,{radius:36,parent:26,clamped:72,retiredFrames:0});
+    assert(reversedAt > 30.5 && reversedAt < 53.5);
+    let last = 0, drift = 0;
+    for (const [ms,parent,child] of samples) {
+      assert(Number.isFinite(ms) && last <= ms);
+      last = ms;
+      drift = Math.max(drift, Math.abs(parent-child-8));
+      assert(drift < .08);
+    }
+    const up = samples.findIndex(([, ,r]) => Math.abs(r-reversedAt) < .05);
+    const down = samples.findIndex(([, ,r],i) => i > up && Math.abs(r-6) < .05);
+    assert(up >= 0 && down > up && down < samples.length-1);
+    assert.equal(samples.at(-1)[2],30);
+    return drift;
+  }
+  let module, samples = 0, largest = 0, count = 0;
+  for (const [name,length] of [["browser",10],["apple-gpu",4]]) {
+    const source = await data("glass-shape-masks/"+name+".json");
+    const current = await data("concentric-web/"+name+".json");
+    assert.equal(current.os,source.os);
+    assert.equal(current.host,source.host);
+    assert.match(current.version,/^glassloom-[a-f0-9]{16}$/);
+    module ??= current.version;
+    assert.equal(current.version,module);
+    assert.equal(current.runs.length,length);
+    for (const [i,{inheritance,...run}] of current.runs.entries()) {
+      assert.deepEqual(run,source.runs[i]);
+      largest = Math.max(largest,verify(inheritance));
+      samples += inheritance.samples.length;
+      count++;
+    }
+    const state = current.runs[0].inheritance;
+    for (const change of [
+      row => row.samples[0][2] += 1, row => row.readings.rtl = row.readings.offset,
+      row => row.idleFrames++, row => row.reduced.clamped = 120,
+      row => row.reduced.retiredFrames++, row => row.samples.length = 0,
+    ]) {
+      const row = structuredClone(state);
+      change(row);
+      assert.throws(() => verify(row),assert.AssertionError);
+    }
+  }
+  console.log(module,count,"matching profiles,",samples,"motion samples, largest radius error",largest.toFixed(3),"CSS px");
+}
