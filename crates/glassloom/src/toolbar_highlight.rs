@@ -75,6 +75,9 @@ pub(crate) struct Feedback {
     tint: Cell<Transition>,
     preview: Option<(Instant, Subscription)>,
     reduced: bool,
+    // Both lift and tint have settled at rest or hover. Keep the original
+    // transitions for delayed touch edges with an earlier timestamp.
+    idle: bool,
 }
 
 pub(crate) struct Frame {
@@ -95,6 +98,7 @@ impl Feedback {
             }),
             preview: None,
             reduced: false,
+            idle: true,
         }
     }
 
@@ -127,13 +131,36 @@ impl Feedback {
             Tracking::Idle => Pose::Rest,
         };
         if pose != old.pose {
+            self.idle = false;
             self.tint
                 .set(old.retarget(pose, old.dark, at, self.reduced));
             self.lift.target(pose != Pose::Rest, at, self.reduced);
         }
     }
 
-    pub(crate) fn frame(
+    pub(crate) fn layout(
+        &mut self,
+        tracking: Tracking,
+        touch: Option<Instant>,
+        dark: bool,
+        reduced: bool,
+        clock: impl FnOnce() -> Instant,
+    ) -> Frame {
+        if self.idle
+            && tracking == Tracking::Idle
+            && touch.is_none()
+            && self.tint.get().dark == dark
+            && self.reduced == reduced
+        {
+            return Frame {
+                lift: 0.,
+                moving: false,
+            };
+        }
+        self.frame(tracking, touch, dark, reduced, clock())
+    }
+
+    fn frame(
         &mut self,
         tracking: Tracking,
         touch: Option<Instant>,
@@ -160,16 +187,14 @@ impl Feedback {
         }
         let (lift, _, moving) = self.lift.sample(now);
         let tint = self.tint.get();
-        Frame {
-            lift,
-            moving: moving
-                || (tint.duration > 0.
-                    && now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration),
-        }
+        let moving = moving
+            || (tint.duration > 0.
+                && now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration);
+        self.idle = !moving && matches!(tint.pose, Pose::Rest | Pose::Hover);
+        Frame { lift, moving }
     }
 
-    pub(crate) fn paint(&self, bounds: Bounds<Pixels>, hovered: bool, window: &mut Window) {
-        let now = Instant::now();
+    fn opacity(&self, hovered: bool, clock: impl FnOnce() -> Instant) -> f32 {
         let mut tint = self.tint.get();
         // Hover is known only after hit testing. Resolve the release target
         // without restarting its fade or dropping a short tap's feedback.
@@ -177,7 +202,15 @@ impl Feedback {
             tint.pose = if hovered { Pose::Hover } else { Pose::Rest };
             self.tint.set(tint);
         }
-        let opacity = tint.opacity(now);
+        if self.idle || tint.duration == 0. {
+            tint.pose.tint(tint.dark)
+        } else {
+            tint.opacity(clock())
+        }
+    }
+
+    pub(crate) fn paint(&self, bounds: Bounds<Pixels>, hovered: bool, window: &mut Window) {
+        let opacity = self.opacity(hovered, Instant::now);
         if opacity != 0. {
             let mut color = rgb(if opacity > 0. { 0xffffff } else { 0 });
             color.a = opacity.abs();
@@ -270,6 +303,38 @@ impl Lift {
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn idle_paints_skip_time_but_acknowledge_appearance_and_late_input() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let idle = Tracking::Idle;
+        let asleep = || panic!("an idle toolbar action read the clock");
+        let mut f = Feedback::new(false, start);
+        assert!(!f.layout(idle, None, false, false, asleep).moving);
+        assert_eq!(f.opacity(true, asleep), Pose::Hover.tint(false));
+        assert_eq!(f.opacity(false, asleep), 0.);
+        f.track(Tracking::down(None), start);
+        f.track(idle, at(40));
+        assert!(f.layout(idle, None, false, false, || at(220)).moving);
+        assert!(f.opacity(false, || at(220)) > 0.);
+        let incoming = f.lift.sample(at(60));
+        let tint = f.tint.get().opacity(at(60));
+        assert!(!f.layout(idle, None, false, false, || at(420)).moving);
+        assert!(!f.layout(idle, None, false, false, asleep).moving);
+        assert_eq!(f.opacity(false, asleep), 0.);
+        f.preview(at(60), Subscription::new(|| {}));
+        assert_eq!(f.lift.sample(at(60)), incoming);
+        assert_eq!(f.tint.get().from, tint);
+        f.end_preview(at(60), at(430));
+        assert!(f.layout(idle, None, false, false, || at(440)).moving);
+        f.layout(idle, None, false, false, || at(800));
+        f.layout(idle, None, true, true, || at(810));
+        assert_eq!(f.opacity(true, asleep), Pose::Hover.tint(true));
+        f.preview(at(820), Subscription::new(|| {}));
+        assert_eq!(f.opacity(true, asleep), Pose::Held.tint(true));
+        assert!(!f.layout(idle, Some(at(820)), true, true, || at(825)).moving);
+    }
 
     #[test]
     fn delayed_paint_samples_the_same_edge_and_face_as_live_input() {

@@ -1204,11 +1204,11 @@ impl RenderOnce for GlassButton {
         if self.toolbar_highlight && !disabled && window.is_window_active() {
             let reduced = crate::pair_motion::reduced_motion(cx);
             let frame = state.update(cx, |s, _| {
-                let now = std::time::Instant::now();
+                let clock = std::time::Instant::now;
                 let feedback = s.feedback.get_or_insert_with(|| {
-                    Box::new(crate::toolbar_highlight::Feedback::new(dark, now))
+                    Box::new(crate::toolbar_highlight::Feedback::new(dark, clock()))
                 });
-                feedback.frame(tracking, touch, dark, reduced, now)
+                feedback.layout(tracking, touch, dark, reduced, clock)
             });
             if let Some((pair, index)) = self.toolbar_lift.take() {
                 pair.set(index, frame.lift);
