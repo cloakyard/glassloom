@@ -2,8 +2,8 @@
   "scope": "Static named value imports from the Web entry or its defining modules in site/src and ports/web/example. Counts are files, not customers.",
   "entry": {
     "exports": 89,
-    "eagerModules": 57,
-    "rawBytes": 890372
+    "eagerModules": 58,
+    "rawBytes": 896146
   },
   "commonImports": {
     "files": [
@@ -14,8 +14,8 @@
       "switch.mjs",
       "shader.mjs"
     ],
-    "eagerModules": 19,
-    "rawBytes": 383636
+    "eagerModules": 20,
+    "rawBytes": 386395
   },
   "repeated": 24,
   "single": 57,

@@ -43,9 +43,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After slider pickup alignment, glassloom-8106b9ff0ad6389b | 57 | 890,054 |
 | After slider reversal and lift fixes, glassloom-e712b4a7a0c33a69 | 57 | 890,427 |
 | After sharing live and delayed slider projection, glassloom-253304f501b38f03 | 57 | 890,372 |
-| Surface, shader loader, button, slider, switch and picker | 19 | 383,636 |
+| After badge and toolbar changes, glassloom-f25a67f8ae3caa35 | 58 | 896,146 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 386,395 |
 
-The default entry now loads 22,464 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 16,690 fewer bytes of JavaScript. Direct imports avoid another 509,751 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -114,6 +115,12 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three independent builds with [tab and tree badges](../../verification/badge/README.md) and [toolbar spacing](../../verification/toolbar-spacer/README.md) produced the same 484,492-byte ZIP. SHA-256 was `008c7c37e30159892972f2632fe967d85d0a604da745b67bdcaa36feba05b0ae`. All 86 manifest checksums passed. The [standalone consumer](../../web/consumer.json) passed in Chromium 161, Firefox 162 and WebKit 27.2 with the source and extracted modules. Compared with the delayed slider build, the ZIP grew by 2,697 bytes. The full entry added 5,774 raw bytes and the illustrated form added 2,759. The shared tab lens imports the badge module.
+
+The extracted ZIP passed all 3,848 interaction cases. After normalizing the module name, 3,844 traces matched the delayed slider build. Eight edge coordinates in four routed swipe traces moved by at most 0.05 CSS px. Actions and final states matched. All eleven saved reports covering material, layout, motion, search and disclosure reproduced exactly. Packaged badge and toolbar runs matched the source results. The [WebKit slider replay](../../verification/slider-response/webkit/packaged-replay.json) also matched.
+
+#### Delayed slider build
 
 Three builds following the [delayed slider fix](../../verification/slider-response/README.md#delayed-delivery-after-a-fast-drag) produced the same 481,795-byte preview ZIP. Its SHA-256 is `37086dd796c0fd62dfb78feb5b0aecad84c2b0d1fcf5a70743717a4c5e5ff6af`. All 85 manifest entries passed and covered every payload file. Module counts and sizes matched the source inventory above.
 
