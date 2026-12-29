@@ -2405,25 +2405,48 @@ float4 fragment(FragmentInput_fragment fragmentinput_fragment) : SV_Target0
             float _e4898 = normal.y;
             reflection_1 = (((_e4893 * _e4895) * _e4898) * saturate((2.0 * (1.04 - inset_3))));
         }
-        float3 _e4906 = lit_;
-        float3 _e4907 = color;
-        float3 _e4908 = tint;
-        float _e4909 = reflection_1;
-        float _e4912 = halo;
-        float _e4919 = rim_weight;
-        lit_ = lerp(_e4906, saturate((_e4907 + (_e4908 * max((_e4909 * _e2464.highlight), (_e4912 * _e2464.halo))))), _e4919);
+        if (button) {
+            float regular_2 = (regular_mix_1 * (1.0 - frosted_mix_1));
+            float _e4910 = normal.x;
+            float turn_5 = abs(_e4910);
+            float _e4915 = facing;
+            float _e4917 = facing;
+            float shoulder_6 = ((smoothstep(0.0, 0.12, turn_5) * _e4915) * _e4917);
+            float edge_6 = (shoulder_6 * (1.0 - smoothstep(0.2, 0.52, inset_3)));
+            float roll_1 = smoothstep(0.15, 0.64, turn_5);
+            float _e4928 = reflection_1;
+            float _e4933 = material.dark;
+            reflection_1 = (_e4928 * (1.0 - (regular_2 * ((0.4 * roll_1) + (((_e4933 > 0.5) ? 0.6 : 0.86) * edge_6)))));
+            float _e4947 = material.dark;
+            if ((_e4947 < 0.5)) {
+                float _e4950 = facing;
+                float diffuse_1 = ((regular_2 * _e4950) * (1.0 - smoothstep(0.2, 1.0, inset_3)));
+                float3 _e4958 = tint;
+                tint = lerp(_e4958, (0.91).xxx, diffuse_1);
+                float _e4962 = halo;
+                float _e4963 = facing;
+                halo = (_e4962 + (((regular_2 * _e4963) * 0.058) * (1.0 - smoothstep(1.2, 2.0, inset_3))));
+            }
+        }
+        float3 _e4974 = lit_;
+        float3 _e4975 = color;
+        float3 _e4976 = tint;
+        float _e4977 = reflection_1;
+        float _e4980 = halo;
+        float _e4987 = rim_weight;
+        lit_ = lerp(_e4974, saturate((_e4975 + (_e4976 * max((_e4977 * _e2464.highlight), (_e4980 * _e2464.halo))))), _e4987);
     }
     if (minify) {
-        float3 _e4921 = lit_;
-        float _e4922 = facing;
-        const float3 _e4923 = lifted_edge(_e4921, _e4922, _e2464);
-        lit_ = _e4923;
+        float3 _e4989 = lit_;
+        float _e4990 = facing;
+        const float3 _e4991 = lifted_edge(_e4989, _e4990, _e2464);
+        lit_ = _e4991;
     }
-    float4 _e4924 = under;
-    float3 _e4925 = lit_;
-    float _e4926 = finish_distance;
-    float _e4927 = facing;
-    float _e4928 = coverage;
-    const float4 _e4929 = active_finish(_e4924, _e4925, _e4926, _e4927, regular_mix_1, frosted_mix_1, _e4928);
-    return _e4929;
+    float4 _e4992 = under;
+    float3 _e4993 = lit_;
+    float _e4994 = finish_distance;
+    float _e4995 = facing;
+    float _e4996 = coverage;
+    const float4 _e4997 = active_finish(_e4992, _e4993, _e4994, _e4995, regular_mix_1, frosted_mix_1, _e4996);
+    return _e4997;
 }

@@ -1073,6 +1073,24 @@ override ordinary_surface: bool = false;
             tint = mix(vec3f(0.55), color, smoothstep(0.04, 0.24, chroma));
             reflection = peak * normal.y * normal.y * saturate(2.0 * (1.04 - inset));
         }
+        // @button-only
+        if button {
+            // As the surface turns, the outer edge loses the sky reflection
+            // before the inner halo. Fade out at both material endpoints.
+            let regular = regular_mix * (1.0 - frosted_mix);
+            let turn = abs(normal.x);
+            let shoulder = smoothstep(0.0, 0.12, turn) * facing * facing;
+            let edge = shoulder * (1.0 - smoothstep(0.20, 0.52, inset));
+            let roll = smoothstep(0.15, 0.64, turn);
+            reflection *= 1.0 - regular * (0.40 * roll + select(0.86, 0.60, material.dark > 0.5) * edge);
+            if material.dark < 0.5 {
+                // The brightest part reflects diffuse light, softening moving detail.
+                let diffuse = regular * facing * (1.0 - smoothstep(0.20, 1.0, inset));
+                tint = mix(tint, vec3f(0.91), diffuse);
+                halo += regular * facing * 0.058 * (1.0 - smoothstep(1.2, 2.0, inset));
+            }
+        }
+        // @end-general
         lit = mix(lit, saturate(color + tint * max(reflection * rim.highlight, halo * rim.halo)), rim_weight);
     }
     if minify {

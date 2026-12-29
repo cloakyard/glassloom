@@ -1,0 +1,25 @@
+--- a/src/platform/mac/shaders.metal
++++ b/src/platform/mac/shaders.metal
+@@ -2026,6 +2026,22 @@
+       float chroma = max(color.r, max(color.g, color.b)) - min(color.r, min(color.g, color.b));
+       tint = mix(float3(0.55), color, smoothstep(0.04, 0.24, chroma));
+       reflection = peak * vertical * vertical * saturate(2.0 * (1.04 - inset));
++    }
++    if (button) {
++      // As the surface turns, the outer edge loses the sky reflection
++      // before the inner halo. Fade out at both material endpoints.
++      float regular = regularMix * (1.0 - frostedMix);
++      float turn = abs(normal.x);
++      float shoulder = smoothstep(0.0, 0.12, turn) * facing * facing;
++      float edge = shoulder * (1.0 - smoothstep(0.20, 0.52, inset));
++      float roll = smoothstep(0.15, 0.64, turn);
++      reflection *= 1.0 - regular * (0.40 * roll + (q.glass_dark ? 0.60 : 0.86) * edge);
++      if (!q.glass_dark) {
++        // The brightest part reflects diffuse light, softening moving detail.
++        float diffuse = regular * facing * (1.0 - smoothstep(0.20, 1.0, inset));
++        tint = mix(tint, float3(0.91), diffuse);
++        halo += regular * facing * 0.058 * (1.0 - smoothstep(1.2, 2.0, inset));
++      }
+     }
+     lit = mix(lit, saturate(color + tint * max(reflection * highlight, halo * haloGain)), rimWeight);
+   }

@@ -76,6 +76,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-glass-pixel-coverage.patch" \
         "$PWD/patches/gpui-0.2.2-glass-sampling-state.patch" \
         "$PWD/patches/gpui-0.2.2-glass-button-endpoints.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-button-rolloff.patch" \
         "$PWD/patches/gpui-0.2.2-glass-regular-crest.patch" \
         "$PWD/patches/gpui-0.2.2-glass-dispersion.patch" \
         "$PWD/patches/gpui-0.2.2-glass-pull-sheet.patch" \
