@@ -6,7 +6,11 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-[Web swipe rows](evidence/verification/swipe-motion/late-lift/README.md) keep their position when lift arrives late. [Keyboard focus](evidence/verification/swipe-motion/focus/README.md) stays visible when switching back from touch. [Virtual pickers](evidence/verification/lazy-picker-handoff/README.md) ignore superseded jumps and protect the active option from disabled navigation.
+[Web swipe rows](evidence/verification/swipe-motion/contact/README.md) ease into motion across longer action trays and carry their speed through release. [Delayed moves](evidence/verification/swipe-motion/late-move/README.md) and [delayed lifts](evidence/verification/swipe-motion/late-lift/README.md) preserve the last painted position.
+
+[Native toolbars](evidence/performance/toolbar-idle/phase/README.md) now sample lift and tint together. [Headless traces](docs/agent-protocol.md#find-jumps-and-delayed-callbacks) can report backward steps and gradual drift in a requested direction.
+
+[Keyboard focus](evidence/verification/swipe-motion/focus/README.md) stays visible when switching back from touch. [Virtual pickers](evidence/verification/lazy-picker-handoff/README.md) ignore superseded jumps and protect the active option from disabled navigation.
 
 [Headless inspection](docs/agent-protocol.md#keep-the-app-warm) reports how long the first submitted glass work took to finish. [Native toolbars](evidence/performance/toolbar-idle/README.md) skip two clock reads when an action has settled.
 

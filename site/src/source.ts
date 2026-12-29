@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/swipe-motion/contact/README.md", file: "swipe-contact", label: "Measuring swipes from contact to rest" },
+  { path: "evidence/verification/swipe-motion/contact/replay/README.md", file: "swipe-contact-replay", label: "Replaying SwiftUI and Web swipe gestures" },
+  { path: "evidence/verification/swipe-motion/late-move/README.md", file: "swipe-late-move", label: "Swipe motion after a delayed move" },
+  { path: "evidence/performance/toolbar-idle/phase/README.md", file: "toolbar-phase", label: "Keeping toolbar lift and tint in sync" },
   { path: "evidence/verification/swipe-motion/focus/README.md", file: "swipe-focus", label: "Swipe rows and keyboard focus" },
   { path: "evidence/verification/swipe-motion/late-lift/README.md", file: "swipe-late-lift", label: "Swipe motion after a delayed lift" },
   { path: "evidence/verification/inspection-motion/startup/README.md", file: "inspection-startup", label: "Starting an interactive Inbox session" },
