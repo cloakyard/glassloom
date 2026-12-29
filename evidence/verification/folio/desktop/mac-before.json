@@ -1,0 +1,812 @@
+[
+  {
+    "step": "notes",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "mode": "Home",
+      "busy": false,
+      "renaming": false,
+      "pastes": 3,
+      "clipboard": true,
+      "name": "Notes.txt",
+      "path": null,
+      "recents": [
+        "Shelf/Clipping.txt",
+        "Inbox/Ridge.md",
+        "Shelf/2.txt",
+        "Archive/2.txt"
+      ],
+      "selected": [],
+      "message": "New draft from template"
+    },
+    "ax": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          148,
+          72,
+          52,
+          28
+        ],
+        "label": "Edit",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          124,
+          98,
+          28
+        ],
+        "label": "Clipping.txt",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          168,
+          86,
+          28
+        ],
+        "label": "Ridge.md",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          212,
+          98,
+          28
+        ],
+        "label": "2.txt · Shelf",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          256,
+          112,
+          28
+        ],
+        "label": "2.txt · Archive",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          264,
+          72,
+          64,
+          28
+        ],
+        "label": "Notes",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          429,
+          72,
+          54,
+          28
+        ],
+        "label": "Plan",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          582,
+          72,
+          68,
+          28
+        ],
+        "label": "Import",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "frame": [
+          266.5,
+          262,
+          59,
+          28
+        ],
+        "label": "Read",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          246,
+          326,
+          60,
+          28
+        ],
+        "label": "Copy",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          365,
+          326,
+          62,
+          28
+        ],
+        "label": "Paste",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          482,
+          326,
+          68,
+          28
+        ],
+        "label": "Export",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "frame": [
+          605.5,
+          326,
+          61,
+          28
+        ],
+        "label": "Move",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "restore",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "mode": "Home",
+      "busy": false,
+      "renaming": false,
+      "pastes": 3,
+      "clipboard": true,
+      "name": "Clipping.txt",
+      "path": "Shelf/Clipping.txt",
+      "recents": [
+        "Shelf/Clipping.txt",
+        "Inbox/Ridge.md",
+        "Shelf/2.txt",
+        "Archive/2.txt"
+      ],
+      "selected": [],
+      "message": "Recent document selected"
+    },
+    "ax": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          148,
+          72,
+          52,
+          28
+        ],
+        "label": "Edit",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          124,
+          98,
+          28
+        ],
+        "label": "Clipping.txt",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          168,
+          86,
+          28
+        ],
+        "label": "Ridge.md",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          212,
+          98,
+          28
+        ],
+        "label": "2.txt · Shelf",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          256,
+          112,
+          28
+        ],
+        "label": "2.txt · Archive",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          264,
+          72,
+          64,
+          28
+        ],
+        "label": "Notes",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          429,
+          72,
+          54,
+          28
+        ],
+        "label": "Plan",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          582,
+          72,
+          68,
+          28
+        ],
+        "label": "Import",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          266.5,
+          262,
+          59,
+          28
+        ],
+        "label": "Read",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          246,
+          326,
+          60,
+          28
+        ],
+        "label": "Copy",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          365,
+          326,
+          62,
+          28
+        ],
+        "label": "Paste",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          482,
+          326,
+          68,
+          28
+        ],
+        "label": "Export",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          605.5,
+          326,
+          61,
+          28
+        ],
+        "label": "Move",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          417.5,
+          262,
+          77,
+          28
+        ],
+        "label": "Rename",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "axCopy",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "mode": "Home",
+      "busy": false,
+      "renaming": false,
+      "pastes": 3,
+      "clipboard": true,
+      "name": "Clipping.txt",
+      "path": "Shelf/Clipping.txt",
+      "recents": [
+        "Shelf/Clipping.txt",
+        "Inbox/Ridge.md",
+        "Shelf/2.txt",
+        "Archive/2.txt"
+      ],
+      "selected": [],
+      "message": "Copied to the private clipboard"
+    },
+    "ax": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          148,
+          72,
+          52,
+          28
+        ],
+        "label": "Edit",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          124,
+          98,
+          28
+        ],
+        "label": "Clipping.txt",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          168,
+          86,
+          28
+        ],
+        "label": "Ridge.md",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          212,
+          98,
+          28
+        ],
+        "label": "2.txt · Shelf",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          256,
+          112,
+          28
+        ],
+        "label": "2.txt · Archive",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          264,
+          72,
+          64,
+          28
+        ],
+        "label": "Notes",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          429,
+          72,
+          54,
+          28
+        ],
+        "label": "Plan",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          582,
+          72,
+          68,
+          28
+        ],
+        "label": "Import",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          266.5,
+          262,
+          59,
+          28
+        ],
+        "label": "Read",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": true,
+        "frame": [
+          417.5,
+          262,
+          77,
+          28
+        ],
+        "label": "Rename",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          246,
+          326,
+          60,
+          28
+        ],
+        "label": "Copy",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          365,
+          326,
+          62,
+          28
+        ],
+        "label": "Paste",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          482,
+          326,
+          68,
+          28
+        ],
+        "label": "Export",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          605.5,
+          326,
+          61,
+          28
+        ],
+        "label": "Move",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  },
+  {
+    "step": "axPaste",
+    "device": "Apple M2 Max",
+    "scale": 2.0,
+    "appearance": "Light",
+    "contrast": false,
+    "reduced": false,
+    "state": {
+      "mode": "Home",
+      "busy": false,
+      "renaming": false,
+      "pastes": 4,
+      "clipboard": true,
+      "name": "Clipping.txt",
+      "path": null,
+      "recents": [
+        "Shelf/Clipping.txt",
+        "Inbox/Ridge.md",
+        "Shelf/2.txt",
+        "Archive/2.txt"
+      ],
+      "selected": [],
+      "message": "Pasted into a new draft"
+    },
+    "ax": [
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          148,
+          72,
+          52,
+          28
+        ],
+        "label": "Edit",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          124,
+          98,
+          28
+        ],
+        "label": "Clipping.txt",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          168,
+          86,
+          28
+        ],
+        "label": "Ridge.md",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          212,
+          98,
+          28
+        ],
+        "label": "2.txt · Shelf",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          16,
+          256,
+          112,
+          28
+        ],
+        "label": "2.txt · Archive",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          264,
+          72,
+          64,
+          28
+        ],
+        "label": "Notes",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          429,
+          72,
+          54,
+          28
+        ],
+        "label": "Plan",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          582,
+          72,
+          68,
+          28
+        ],
+        "label": "Import",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "frame": [
+          266.5,
+          262,
+          59,
+          28
+        ],
+        "label": "Read",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          246,
+          326,
+          60,
+          28
+        ],
+        "label": "Copy",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          365,
+          326,
+          62,
+          28
+        ],
+        "label": "Paste",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": true,
+        "focused": false,
+        "frame": [
+          482,
+          326,
+          68,
+          28
+        ],
+        "label": "Export",
+        "role": "AXButton",
+        "value": null
+      },
+      {
+        "enabled": false,
+        "focused": false,
+        "frame": [
+          605.5,
+          326,
+          61,
+          28
+        ],
+        "label": "Move",
+        "role": "AXButton",
+        "value": null
+      }
+    ]
+  }
+]
