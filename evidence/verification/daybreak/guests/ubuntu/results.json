@@ -1,0 +1,157 @@
+{
+  "host": {
+    "os": "Ubuntu 26.10",
+    "machine": "aarch64",
+    "kernel": "7.3.0-23-generic",
+    "input": "xdotool",
+    "backend": "x11",
+    "display": "Xvfb",
+    "scale": 1,
+    "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
+  },
+  "references": {
+    "os": "Version 27.3.1 (Build 26C91)",
+    "imageStates": 14,
+    "pulls": {
+      "iPhone-17": {
+        "pulls": 17,
+        "requests": 11
+      },
+      "iPad-A16": {
+        "pulls": 17,
+        "requests": 8
+      }
+    }
+  },
+  "daybreak": {
+    "states": 31,
+    "buttons": 496,
+    "progress": {
+      "partial": 352.0,
+      "armed": 704.0,
+      "retreat": 242.0,
+      "ready": 704.0
+    },
+    "mesh": {
+      "dawn": {
+        "center": [
+          112.0,
+          158.0
+        ],
+        "reference": [
+          112.0,
+          158.0
+        ],
+        "mean": 1.425,
+        "p95": 3.75,
+        "maximum": 6.0,
+        "edge": 2.5
+      },
+      "rising": {
+        "center": [
+          232.0,
+          119.0
+        ],
+        "reference": [
+          232.0,
+          119.0
+        ],
+        "mean": 0.949,
+        "p95": 2.0,
+        "maximum": 3.75,
+        "edge": 2.75
+      },
+      "noon": {
+        "center": [
+          352.0,
+          80.0
+        ],
+        "reference": [
+          352.0,
+          80.01
+        ],
+        "mean": 1.743,
+        "p95": 7.0,
+        "maximum": 12.5,
+        "edge": 2.75
+      },
+      "falling": {
+        "center": [
+          472.0,
+          119.0
+        ],
+        "reference": [
+          472.0,
+          119.0
+        ],
+        "mean": 0.927,
+        "p95": 2.0,
+        "maximum": 4.0,
+        "edge": 2.5
+      },
+      "dusk": {
+        "center": [
+          592.0,
+          158.0
+        ],
+        "reference": [
+          591.99,
+          158.01
+        ],
+        "mean": 1.62,
+        "p95": 4.5,
+        "maximum": 7.75,
+        "edge": 2.5
+      }
+    },
+    "changes": {
+      "landscape": 64324.0,
+      "firstLoad": 61519.0,
+      "mesh": 6443.0,
+      "label": 452.0,
+      "strength": 4811.0
+    },
+    "unchangedBackdropPixelsDiffering": 0
+  },
+  "elastic": {
+    "states": 30,
+    "buttons": 480,
+    "progress": {
+      "pickup": 73.0,
+      "direct": 350.0,
+      "below": 700.0,
+      "trigger": 704.0,
+      "extra": 704.0,
+      "reverse": 277.0,
+      "repeat": 704.0,
+      "reduced": 704.0
+    },
+    "travel": {
+      "first": 0.0,
+      "second": 0.0,
+      "pending": 0.0,
+      "nil": 0.0,
+      "failAgain": 0.0,
+      "restored": 0.0,
+      "side": 0.0,
+      "drift": 0.0,
+      "ignored": 0.0,
+      "released": 0.0,
+      "start": 0.0,
+      "pickup": 0.0,
+      "direct": 38.0,
+      "below": 74.0,
+      "trigger": 74.0,
+      "extra": 101.0,
+      "reverse": 28.0,
+      "repeat": 74.0,
+      "lift": 1.0,
+      "rest": 0.0,
+      "reduce": 0.0,
+      "startReduced": 0.0,
+      "reduced": 81.0,
+      "settled": 0.0,
+      "loading": 0.0
+    }
+  }
+}
