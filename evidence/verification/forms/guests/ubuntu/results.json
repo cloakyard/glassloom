@@ -1,0 +1,182 @@
+{
+  "host": {
+    "os": "Ubuntu 26.10",
+    "machine": "aarch64",
+    "kernel": "7.3.0-23-generic",
+    "input": "xdotool",
+    "backend": "x11",
+    "display": "Xvfb",
+    "scale": 1,
+    "driver": "/usr/share/vulkan/icd.d/lvp_icd.json"
+  },
+  "frames": 72,
+  "groups": {
+    "wide": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "wide-nested": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "wide-plain": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "compact": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "compact-nested": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "compact-plain": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "rtl": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "rtl-nested": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "rtl-plain": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "restored": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "restored-nested": {
+      "mean": 0.0027,
+      "peak": 1.25
+    },
+    "restored-plain": {
+      "mean": 0.0027,
+      "peak": 1.25
+    }
+  },
+  "labeled": {
+    "en-light-0": {
+      "inkGapErrors": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        5.5,
+        2,
+        5.5,
+        0
+      ]
+    },
+    "en-light-1": {
+      "inkGapErrors": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        0.5,
+        2,
+        0.5,
+        0
+      ]
+    },
+    "en-light-2": {
+      "inkGapErrors": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        5.5,
+        2,
+        5.5,
+        0
+      ]
+    },
+    "de-light-0": {
+      "inkGapErrors": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        9,
+        2,
+        9,
+        0
+      ]
+    },
+    "de-light-1": {
+      "inkGapErrors": [
+        0.5,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        0.5,
+        2,
+        0.5,
+        0
+      ]
+    },
+    "de-light-2": {
+      "inkGapErrors": [
+        0.5,
+        1.0,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        9,
+        2,
+        9,
+        0
+      ]
+    },
+    "ar-light-0": {
+      "inkGapErrors": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        0,
+        2,
+        1,
+        0
+      ]
+    },
+    "ar-light-1": {
+      "inkGapErrors": [
+        1.0,
+        1.5,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        0,
+        2,
+        0.5,
+        0
+      ]
+    },
+    "ar-light-2": {
+      "inkGapErrors": [
+        1.0,
+        1.0,
+        0.5
+      ],
+      "editorBoundsErrors": [
+        0,
+        2,
+        1,
+        0
+      ]
+    }
+  }
+}

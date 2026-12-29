@@ -1,0 +1,1770 @@
+[
+  {
+    "step": "0",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "focus",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "1",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          26,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          104,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          128,
+          16,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          69,
+          76,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          128,
+          72,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          72,
+          112,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          128,
+          104,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          26,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          104,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          128,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          69,
+          76,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          128,
+          72,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          72,
+          112,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          128,
+          104,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit-again",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          26,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          104,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          128,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          69,
+          76,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          128,
+          72,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          72,
+          112,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          128,
+          104,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "2",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "backtab",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "narrow",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          26,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          104,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          128,
+          16,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          69,
+          76,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          128,
+          72,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          72,
+          112,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          128,
+          104,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "large",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          16,
+          188,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          52,
+          232,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          108,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          140,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          176,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          16,
+          208,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          16,
+          244,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "focus-stacked",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          16,
+          188,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          52,
+          232,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          108,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          140,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          176,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          16,
+          208,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          16,
+          244,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit-stacked",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          16,
+          188,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          52,
+          232,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          108,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          140,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          176,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Park"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          16,
+          208,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          16,
+          244,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          16,
+          188,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          52,
+          232,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          16,
+          108,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          140,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          16,
+          176,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          16,
+          208,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          16,
+          244,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "normal",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          26,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          104,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          128,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          69,
+          76,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          128,
+          72,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          72,
+          112,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          128,
+          104,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "retry",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "Name des Ortes",
+        "bounds": [
+          52,
+          20,
+          94,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "Wird auf der Karte angezeigt",
+        "bounds": [
+          16,
+          38,
+          130,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Name des Ortes",
+        "bounds": [
+          154,
+          16,
+          302,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Pier"
+      },
+      {
+        "role": "label",
+        "name": "Reiseziel",
+        "bounds": [
+          95,
+          63,
+          51,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "Reiseziel",
+        "bounds": [
+          154,
+          59,
+          302,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "Ankunft",
+        "bounds": [
+          98,
+          99,
+          48,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          154,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  }
+]

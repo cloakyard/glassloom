@@ -1,0 +1,470 @@
+[
+  {
+    "step": "initial",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": ""
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "focus-first",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": ""
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "type-first",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": ""
+      }
+    ]
+  },
+  {
+    "step": "type-second",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": "b"
+      }
+    ]
+  },
+  {
+    "step": "backtab",
+    "status": {
+      "width": 372,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          360,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          360,
+          22
+        ],
+        "value": "b"
+      }
+    ]
+  },
+  {
+    "step": "compact",
+    "status": {
+      "width": 160,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          56,
+          14
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          47,
+          148,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          97,
+          148,
+          22
+        ],
+        "value": "b"
+      }
+    ]
+  },
+  {
+    "step": "heading",
+    "status": {
+      "width": 160,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination and arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          140,
+          56
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          89,
+          148,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          139,
+          148,
+          22
+        ],
+        "value": "b"
+      }
+    ]
+  },
+  {
+    "step": "next",
+    "status": {
+      "width": 160,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Destination and arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          24,
+          140,
+          56
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          89,
+          148,
+          22
+        ],
+        "value": "a"
+      },
+      {
+        "role": "Edit",
+        "name": "City",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          30,
+          139,
+          148,
+          22
+        ],
+        "value": "b"
+      }
+    ]
+  }
+]

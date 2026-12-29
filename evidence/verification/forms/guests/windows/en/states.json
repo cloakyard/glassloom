@@ -1,0 +1,1770 @@
+[
+  {
+    "step": "0",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Lake"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Bay"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "focus",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Lake"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Bay"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Bay"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "1",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          36,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          17,
+          118,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          60,
+          118,
+          22
+        ],
+        "value": "Bay"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          83,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          128,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          36,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          17,
+          118,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          60,
+          118,
+          22
+        ],
+        "value": "Bay"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          83,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          128,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "edit-again",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          36,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          17,
+          118,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          60,
+          118,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          83,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          128,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "2",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "backtab",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "narrow",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          36,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          17,
+          118,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          60,
+          118,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          83,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          128,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "large",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          16,
+          131,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          52,
+          167,
+          26
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          83,
+          230,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          151,
+          230,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          218,
+          105,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "step": "focus-stacked",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          16,
+          131,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          52,
+          167,
+          26
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          83,
+          230,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          151,
+          230,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          218,
+          105,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "step": "edit-stacked",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          16,
+          131,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          52,
+          167,
+          26
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          83,
+          230,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          151,
+          230,
+          22
+        ],
+        "value": "Park"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          218,
+          105,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          16,
+          131,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          52,
+          167,
+          26
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          83,
+          230,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          17,
+          151,
+          230,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          218,
+          105,
+          52
+        ]
+      }
+    ]
+  },
+  {
+    "step": "normal",
+    "status": {
+      "width": 264,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          36,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          17,
+          118,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          54,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          129,
+          60,
+          118,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          83,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          128,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Walk"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "step": "retry",
+    "status": {
+      "width": 472,
+      "rtl": false,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "Text",
+        "name": "Place name",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          20,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "Shown on the map",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          16,
+          38,
+          84,
+          13
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Place name",
+        "focused": true,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          17,
+          346,
+          22
+        ],
+        "value": "Pier"
+      },
+      {
+        "role": "Text",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          34,
+          63,
+          66,
+          16
+        ]
+      },
+      {
+        "role": "Edit",
+        "name": "Destination",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          109,
+          60,
+          346,
+          22
+        ],
+        "value": "Hill"
+      },
+      {
+        "role": "Text",
+        "name": "Arrival",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          63,
+          100,
+          37,
+          16
+        ]
+      },
+      {
+        "role": "Text",
+        "name": "08:30",
+        "focused": false,
+        "enabled": true,
+        "selected": false,
+        "bounds": [
+          108,
+          91,
+          53,
+          26
+        ]
+      }
+    ]
+  }
+]

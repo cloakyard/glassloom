@@ -1,0 +1,1770 @@
+[
+  {
+    "step": "0",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "focus",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Lake"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "1",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          144,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          144,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          144,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          144,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          80,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "tab",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          144,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          144,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          144,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Bay"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          144,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          80,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit-again",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          144,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          144,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          144,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          144,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          80,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "2",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "backtab",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "narrow",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          144,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          144,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          144,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          144,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          80,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "large",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          134,
+          16,
+          114,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          109,
+          52,
+          139,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          82,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          150,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          137,
+          218,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "focus-stacked",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          134,
+          16,
+          114,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          109,
+          52,
+          139,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          82,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          150,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          137,
+          218,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "edit-stacked",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          134,
+          16,
+          114,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          109,
+          52,
+          139,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          82,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          150,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Park"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          137,
+          218,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "undo",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": true,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          134,
+          16,
+          114,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          109,
+          52,
+          139,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          82,
+          232,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          114,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          150,
+          232,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          16,
+          182,
+          232,
+          32
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          137,
+          218,
+          111,
+          52
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "normal",
+    "status": {
+      "width": 264,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          144,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          144,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          120,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          144,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          120,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          144,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          80,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "restored",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "previous",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Walk"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  },
+  {
+    "step": "retry",
+    "status": {
+      "width": 472,
+      "rtl": true,
+      "large": false,
+      "hits": []
+    },
+    "peers": [
+      {
+        "role": "label",
+        "name": "اسم المكان",
+        "bounds": [
+          386,
+          20,
+          57,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "يظهر على الخريطة",
+        "bounds": [
+          386,
+          38,
+          70,
+          13
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "اسم المكان",
+        "bounds": [
+          16,
+          16,
+          362,
+          24
+        ],
+        "focused": true,
+        "selected": false,
+        "enabled": true,
+        "value": "Pier"
+      },
+      {
+        "role": "label",
+        "name": "الوجهة",
+        "bounds": [
+          386,
+          63,
+          34,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "entry",
+        "name": "الوجهة",
+        "bounds": [
+          16,
+          59,
+          362,
+          24
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true,
+        "value": "Hill"
+      },
+      {
+        "role": "label",
+        "name": "الوصول",
+        "bounds": [
+          386,
+          99,
+          40,
+          16
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      },
+      {
+        "role": "label",
+        "name": "08:30",
+        "bounds": [
+          322,
+          91,
+          56,
+          26
+        ],
+        "focused": false,
+        "selected": false,
+        "enabled": true
+      }
+    ]
+  }
+]
