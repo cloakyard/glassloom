@@ -15,6 +15,7 @@ SHAPES = "Rectangle RoundedRectangle UnevenRoundedRectangle Circle Ellipse Capsu
 # Avoid counting navigation helpers as buttons, every menu as overflow, etc.
 SIGNALS = {
     "Button": "GlassButton::new",
+    "SettingsLink": "GlassSettingsWindow+GlassButton::new(.show_settings)",
     "PasteButton": "GlassFieldClipboard.has_text",
     "NewDocumentButton": "GlassDocumentGroup+NewDraft",
     "ImportFromDevicesCommands": "GlassCommandGroup+TakePhoto",
@@ -46,6 +47,23 @@ TESTS = re.compile(r'^#\[cfg\(test\)\]\s*(?:pub\s+)?mod\s+\w+\s*(?:;|\{.*?^\})',
 IMPORTS = re.compile(r'\buse\s+[^;]+;')
 TOKEN = re.compile(r'\bGlass\w+(?:::\w+)?|\.\w+(?=\s*\()')
 DEFINITION = re.compile(r'\b(?:struct|enum|type|trait)\s+(Glass\w+)\b')
+BUTTON_CALLBACK = re.compile(r'\bGlassButton::new\s*\([^,();{}]*,[^,();{}]*,\s*(?:move\s*)?\|[^|]*\|')
+CALL_TOKEN = re.compile(r'[()]|\.\s*show_settings\s*(?=\()')
+
+
+def opens_settings(text):
+    """Recognize a direct button callback in the stripped, alias-expanded source."""
+    for callback in BUTTON_CALLBACK.finditer(text):
+        # Nested calls such as link.update(...) belong to the callback. A
+        # sibling menu handler or a later modifier must not count as a link.
+        depth = 1
+        for token in CALL_TOKEN.finditer(text, callback.end()):
+            if token[0].startswith("."):
+                return True
+            depth += 1 if token[0] == "(" else -1
+            if not depth:
+                break
+    return False
 
 
 def collect(files, name=None, owners=None):
@@ -56,6 +74,8 @@ def collect(files, name=None, owners=None):
         text = IMPORTS.sub(" ", text)
         for symbol, alias in aliases:
             text = re.sub(rf"\b{alias}\b", symbol, text)
+        if "show_settings" in text and opens_settings(text):
+            refs.add("GlassButton::new(.show_settings)")
         # A plain .children call often belongs to a GPUI div, e.g. in library.
         if re.search(r"\.children\(\s*\[", text):
             refs.add(".children([")
@@ -116,9 +136,6 @@ def view_commands():
 
 
 def classify(name, rust, view_groups):
-    if name == "SettingsLink":
-        # A button next to a settings window is insufficient.
-        return "unresolved", []
     signals = SIGNALS.get(name, rust.replace(",", "")).split()
     if rust in view_groups:
         return "proxy", [rust, "GlassCommandMenu::view"]
