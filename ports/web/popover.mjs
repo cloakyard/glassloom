@@ -1,6 +1,7 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
 import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
+import {modalFocusReturn} from "./presentation.mjs";
 import {mountTouchSlider} from "./slider.mjs";
 
 // Match GlassPopover's logical edges, gap and fallback order. Use viewport
@@ -49,7 +50,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
-  let frame = 0, active = false, source, tracking, movement;
+  let frame = 0, active = false, source, returnFocus, tracking, movement;
   function dismiss(reason = "action") {
     if (!active) return;
     active = false;
@@ -61,17 +62,15 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     movement?.disconnect();
     movement = undefined;
     visibility.disconnect();
-    const previous = source;
-    source = undefined;
+    const previous = source, restore = returnFocus;
+    source = returnFocus = undefined;
     // Native close can synchronously restore focus and replace this
     // controller. Do not overwrite the next owner's accessibility state.
     opener.setAttribute("aria-expanded", "false");
     if (dialog.open) dialog.close(reason);
-    const target = reason === "anchorHidden" || opener.disabled || !opener.getClientRects().length
+    const target = reason === "anchorHidden" || !commandAvailable(opener) || !opener.getClientRects().length
       ? fallbackFocus : opener;
-    const restore = previous?.isConnected && !previous.matches(":disabled") &&
-      !previous.closest("[inert]") && previous.getClientRects().length ? previous : target;
-    restore?.focus({preventScroll: true});
+    restore(previous && commandAvailable(previous) && previous.getClientRects().length ? previous : target);
     onClose?.(reason);
   }
   const visibility = new win.IntersectionObserver(entries => {
@@ -180,6 +179,9 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (event.button === 0 && editing()) event.preventDefault();
   },options);
   function open(event) {
+    // A native form can close the previous session before its queued
+    // close event arrives. Finish it without losing the new activation.
+    if (active && !dialog.open) dismiss("closed");
     if (event?.defaultPrevented || active || events.signal.aborted || !commandAvailable(opener) || !opener.getClientRects().length) return;
     source = event?.returnFocus ?? editing();
     if (!source) opener.focus({preventScroll: true});
@@ -188,6 +190,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     onOpen?.();
     if (events.signal.aborted) return;
     const returning = source;
+    returnFocus = modalFocusReturn(dialog);
     if (returning) transfers.add(returning);
     try { dialog.showModal(); }
     finally { if (returning) transfers.delete(returning); }

@@ -1,7 +1,21 @@
-import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget} from "./contact.mjs";
+import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,preventReturnRepeat} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
+
+// A modal close can return focus synchronously, before it queues "close".
+// Only override that native return or recover lost focus. A host redirect
+// may stay inside the same closed shadow root or leave it entirely.
+export function modalFocusReturn(dialog) {
+  const doc = dialog.ownerDocument, scope = dialog.getRootNode();
+  const before = scope.activeElement, outer = doc.activeElement;
+  return target=>{
+    if (!target?.isConnected || dialog.open) return;
+    const active = scope.activeElement;
+    if (!doc.activeElement || doc.activeElement === doc.body || dialog.contains(active) ||
+        (active === before && doc.activeElement === outer)) target.focus({preventScroll:true});
+  };
+}
 
 // Only the visible presentation animates. Modal focus, dismissal and
 // keyboard handling never wait for the spring. Stop our own effect only,
@@ -80,7 +94,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   const events = new AbortController();
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
-  let opener, presented = false, selected = 0, dragHeight;
+  let opener, presented, selected = 0, dragHeight;
   let pull = 0, preview = 0, caught = 0;
   let dragMin, dragMax, dragExpanded;
   const sheet = grip && dialog.classList.contains("gl-sheet");
@@ -195,7 +209,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     },
     cancel:() => select(selected),
   });
-  function open(source = document.activeElement) {
+  function open(source = dialog.getRootNode().activeElement ?? dialog.ownerDocument.activeElement) {
     if (signal.aborted || dialog.open) return;
     // A native form can close the dialog and reopen it before the queued
     // close event arrives. Complete the old session before saving the new one.
@@ -203,33 +217,31 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     if (signal.aborted || dialog.open) return;
     opener = source;
     if (grip) select(0);
+    const restore = modalFocusReturn(dialog);
     dialog.showModal();
-    presented = true;
+    presented = restore;
     if (scroller) scroller.scrollTop = 0;
     initial.focus({preventScroll:true});
     motion.enter(dialog.matches(".gl-sheet,.gl-cover"));
   }
-  function finish(restore = false) {
+  function finish() {
     if (!presented) return;
-    presented = false;
+    const restore = presented;
+    presented = undefined;
     resetBackdrop?.();
     motion.stop();
     cancel?.();
     translate(0);
     const source = opener;
     opener = null;
-    // Native close normally restores focus. Respect a new focus target
-    // chosen by the host between close() and the asynchronous close event.
-    const doc = dialog.ownerDocument;
-    if (source?.isConnected && (restore || doc.activeElement === doc.body || dialog.contains(doc.activeElement))) {
-      source.focus({preventScroll:true});
-    }
+    restore(source);
     onDismiss();
   }
   function dismiss() {
-    const restore = dialog.open;
-    if (restore) dialog.close();
-    finish(restore);
+    // Returning focus can open another session on the very same dialog.
+    const current = presented;
+    if (dialog.open) dialog.close();
+    if (presented === current) finish();
   }
   dialog.addEventListener("close",() => { if (!dialog.open) finish(); },{signal});
   if (grip) {
@@ -269,6 +281,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     },{signal,passive:false});
   }
   dialog.addEventListener("keydown",event => {
+    if (event.target.localName === "button") preventReturnRepeat(event);
     if (sheet && event.target === grip) grip.dataset.glGrip = "keyboard";
     if (!dialogNavigation(event)) return;
     if (grip && event.target === grip && ["ArrowUp","ArrowDown","Home","End"].includes(event.key)) {
