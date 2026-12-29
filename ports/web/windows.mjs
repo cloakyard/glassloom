@@ -1,3 +1,8 @@
+import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
+
+const available = button => button.isConnected && !button.matches(":disabled") &&
+  !disabledRegion(button) && button.getClientRects().length && getComputedStyle(button).visibility==="visible";
+
 // A key identifies one live scene, independent of the browser's window names.
 // Desktop windows and embedded scenes share exactly the same mount lifetime.
 export function createWindowGroup(host, {
@@ -5,7 +10,8 @@ export function createWindowGroup(host, {
 } = {}) {
   const owner = host.ownerDocument.defaultView;
   const scenes = new Map(), bindings = new Set();
-  let timer, destroyed = false;
+  let timer, destroyed = false, activation = 0;
+  const focused = () => host.getRootNode().activeElement || host.ownerDocument.activeElement;
   function changed() {
     for (const sync of bindings) sync();
     onChange([...scenes.keys()]);
@@ -13,6 +19,7 @@ export function createWindowGroup(host, {
   function retire(scene, reason) {
     // A delayed pagehide or callback from an old instance cannot close its successor.
     if (scenes.get(scene.key) !== scene) return;
+    const before = focused(), visit = activation;
     scenes.delete(scene.key);
     if (scene.popup && ![...scenes.values()].some(item => item.popup)) {
       owner.clearInterval(timer);
@@ -27,14 +34,18 @@ export function createWindowGroup(host, {
         if (reason !== "external" && !scene.popup.closed) scene.popup.close();
       } else scene.element.remove();
       changed();
-      if (reason === "close" && returnFocus) {
+      // Abort, cleanup and onChange can all raise another scene or hand
+      // focus to an editor. Respect that handoff, including in shadow DOM.
+      const current = focused();
+      const restore = current === before || current === host.ownerDocument.body;
+      if (reason === "close" && returnFocus && !destroyed && activation===visit &&
+          restore && available(returnFocus)) {
         if (scene.popup) owner.focus();
-        returnFocus.focus();
+        if (!destroyed && activation===visit && focused()===current) returnFocus.focus();
         // Firefox can consume the first focus request to activate the opener.
         // Only retry while the prior trigger still owns focus.
-        const previous = host.ownerDocument.activeElement;
-        if (scene.popup && previous !== returnFocus) owner.requestAnimationFrame(() => {
-          if (!destroyed && previous === host.ownerDocument.activeElement) returnFocus.focus();
+        if (scene.popup && focused()===current && current!==returnFocus) owner.requestAnimationFrame(() => {
+          if (!destroyed && activation===visit && focused()===current && available(returnFocus)) returnFocus.focus();
         });
       }
       scene.onClose?.(reason);
@@ -88,6 +99,7 @@ export function createWindowGroup(host, {
       close: () => retire(scene, "close"),
       focus() {
         if (events.signal.aborted) return;
+        activation++;
         popup?.focus();
         focusContent();
         return handle;
@@ -129,14 +141,20 @@ export function createWindowGroup(host, {
       button.textContent = scenes.has(key) ? close : open;
       button.setAttribute("aria-expanded", String(scenes.has(key)));
     }
-    function click() { toggle(key, spec); }
+    function click(event) {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (!destroyed && available(button)) toggle(key, spec);
+    }
     function unbind() {
       button.removeEventListener("click", click);
+      button.removeEventListener("keydown",preventReturnRepeat);
       bindings.delete(sync);
     }
     sync.unbind = unbind;
     bindings.add(sync);
     button.addEventListener("click", click);
+    button.addEventListener("keydown",preventReturnRepeat);
     sync();
     return unbind;
   }
@@ -162,10 +180,11 @@ export function showAlert(group, key, {
     onClose(reason) {
       if (reason === "close" || reason === "external") onResult(accepted);
     },
-    mount({element, close}) {
+    mount({element, close, signal}) {
       const doc = element.ownerDocument;
       const heading = doc.createElement("h2"), prompt = doc.createElement("p");
       const yes = doc.createElement("button"), no = doc.createElement("button");
+      yes.type = no.type = "button";
       heading.textContent = title;
       prompt.textContent = message;
       prompt.id = "gl-alert-" + (++alertId);
@@ -173,10 +192,18 @@ export function showAlert(group, key, {
       yes.textContent = accept;
       yes.toggleAttribute("data-destructive", destructive);
       no.textContent = cancel;
-      yes.onclick = () => { accepted = true; close(); };
-      no.onclick = close;
+      // A late activation can arrive while close is still running. The
+      // signal is revoked before callbacks can reuse this key or button.
+      yes.onclick = no.onclick = event => {
+        const button = event.currentTarget;
+        if (signal.aborted || event.defaultPrevented || button.parentElement!==element || !available(button)) return;
+        accepted = button===yes;
+        close();
+      };
       element.addEventListener("keydown", event => {
-        if (event.isComposing || event.defaultPrevented) return;
+        preventReturnRepeat(event);
+        if (signal.aborted || event.isComposing || event.keyCode===229 || event.defaultPrevented ||
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         if (event.key === "Escape") no.click();
         else if (event.key === "Enter" && event.target === element) {
           if (!destructive) yes.click();
