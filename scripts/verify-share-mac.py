@@ -45,7 +45,30 @@ def verify(report, baseline=False):
     return len(items) - len(mismatches)
 
 
-def live():
+def verify_lifecycle(report, baseline=False):
+    # Each completion immediately tries to reserve the same host again.
+    # Across both runs an unrelated host is released with a request pending.
+    expected = {}
+    for name, selected in (("cancel", False), ("selection", True)):
+        expected[name] = {
+            "firstCount": 1,
+            "firstSelected": selected,
+            "otherCount": 1,
+            "otherPreserved": True,
+            "otherSelected": False,
+            "presentations": 2 if baseline else 3,
+            "releasedAtReply": not baseline,
+            "retryCount": 0 if baseline else 1,
+            "retryOpened": not baseline,
+            "retrySelected": not baseline and not selected,
+            "retrySurvived": not baseline,
+        }
+    expected.update(foreignIgnored=not baseline, ownerCount=1, ownerSelected=baseline)
+    assert report == expected, report
+    return sum(report[action]["retryCount"] for action in ("cancel", "selection"))
+
+
+def live(lifecycle_only):
     with tempfile.TemporaryDirectory() as temp:
         binary = Path(temp) / "share-bridge"
         subprocess.run(
@@ -65,7 +88,9 @@ def live():
             cwd=ROOT,
             check=True,
         )
-        return json.loads(subprocess.check_output([binary], cwd=ROOT))
+        lifecycle = json.loads(subprocess.check_output([binary, "--lifecycle"], cwd=ROOT))
+        items = None if lifecycle_only else json.loads(subprocess.check_output([binary], cwd=ROOT))
+        return items, lifecycle
 
 
 if __name__ == "__main__":
@@ -73,11 +98,22 @@ if __name__ == "__main__":
     parser.add_argument(
         "--live", action="store_true", help="Run a fresh hidden AppKit picker probe"
     )
+    parser.add_argument(
+        "--lifecycle-only", action="store_true",
+        help="Check hidden host lifetimes without querying installed services"
+    )
     args = parser.parse_args()
-    before = verify(json.loads((ARCHIVE / "before.json").read_text()), baseline=True)
-    after = verify(
-        live() if args.live else json.loads((ARCHIVE / "after.json").read_text())
-    )
-    print(
-        f"AppKit share items preserved exactly: {before} → {after} of {len(list(expected()))}"
-    )
+    if args.live:
+        items, lifecycle = live(args.lifecycle_only)
+    else:
+        lifecycle = json.loads((ARCHIVE / "lifecycle-after.json").read_text())
+        items = json.loads((ARCHIVE / "after.json").read_text())
+    before = verify_lifecycle(json.loads((ARCHIVE / "lifecycle-before.json").read_text()), baseline=True)
+    after = verify_lifecycle(lifecycle)
+    print(f"AppKit retries from completion: {before} → {after} of 2. Host isolation passed.")
+    if not args.lifecycle_only:
+        before = verify(json.loads((ARCHIVE / "before.json").read_text()), baseline=True)
+        after = verify(items)
+        print(
+            f"AppKit share items preserved exactly: {before} → {after} of {len(list(expected()))}"
+        )

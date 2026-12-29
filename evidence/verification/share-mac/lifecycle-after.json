@@ -1,0 +1,31 @@
+{
+  "cancel" : {
+    "firstCount" : 1,
+    "firstSelected" : false,
+    "otherCount" : 1,
+    "otherPreserved" : true,
+    "otherSelected" : false,
+    "presentations" : 3,
+    "releasedAtReply" : true,
+    "retryCount" : 1,
+    "retryOpened" : true,
+    "retrySelected" : true,
+    "retrySurvived" : true
+  },
+  "foreignIgnored" : true,
+  "ownerCount" : 1,
+  "ownerSelected" : false,
+  "selection" : {
+    "firstCount" : 1,
+    "firstSelected" : true,
+    "otherCount" : 1,
+    "otherPreserved" : true,
+    "otherSelected" : false,
+    "presentations" : 3,
+    "releasedAtReply" : true,
+    "retryCount" : 1,
+    "retryOpened" : true,
+    "retrySelected" : false,
+    "retrySurvived" : true
+  }
+}

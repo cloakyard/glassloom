@@ -82,7 +82,83 @@ static NSDictionary *probe(NSView *host, NSString *value, bool web, NSSharingSer
              @"kind":link ? @"URL" : @"text", @"canPerform":available};
 }
 
-int main(void) {
+// Complete while another window has its own active picker. Simulate a
+// consumer immediately asking for the next item from the completion.
+typedef struct {
+    NSView * __unsafe_unretained host;
+    Reply first, next;
+    bool released, restarted;
+} Retry;
+
+static void restart(void *context, bool selected) {
+    Retry *state = context;
+    finish(&state->first, selected);
+    state->released = objc_getAssociatedObject(state->host, &pickerKey) == nil;
+    state->restarted = openPicker(state->host, @"Next", false, &state->next);
+}
+
+static NSDictionary *lifecycle(NSView *host, NSSharingService *choice, bool selected) {
+    NSInteger start = presentations;
+    Retry state = {.host = host};
+    Reply dropped = {0};
+    anchorHost = host;
+    const uint8_t bytes[] = "First";
+    NSCAssert(glass_show_share_picker((__bridge void *)host, bytes, sizeof(bytes) - 1,
+                                      false, &state, restart), @"First host unavailable");
+    GlassShareDelegate *first = objc_getAssociatedObject(host, &pickerKey);
+    BOOL otherPreserved = NO;
+    @autoreleasepool {
+        NSWindow *second = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 240, 120)
+            styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:YES];
+        NSView *child = [[NSView alloc] initWithFrame:second.contentView.bounds];
+        [second.contentView addSubview:child];
+        NSCAssert(openPicker(child, @"Second", false, &dropped), @"Unrelated host was blocked");
+        NSSharingServicePicker *other = [objc_getAssociatedObject(child, &pickerKey) picker];
+        NSCAssert(other && other != first.picker, @"Hosts shared a picker");
+        NSCAssert(!openPicker(child, @"Busy", false, &dropped), @"Replaced second picker");
+        [first sharingServicePicker:first.picker didChooseSharingService:selected ? choice : nil];
+        [first sharingServicePicker:first.picker didChooseSharingService:selected ? nil : choice];
+        otherPreserved = dropped.responses == 0 && [objc_getAssociatedObject(child, &pickerKey) picker] == other;
+        [child removeFromSuperview];
+    }
+    GlassShareDelegate *next = objc_getAssociatedObject(host, &pickerKey);
+    BOOL survived = next && next != first && next.picker.delegate == next && !state.next.responses;
+    [next sharingServicePicker:next.picker didChooseSharingService:selected ? nil : choice];
+    [next sharingServicePicker:next.picker didChooseSharingService:selected ? choice : nil];
+    NSCAssert(!objc_getAssociatedObject(host, &pickerKey), @"Last picker orphaned");
+    return @{@"presentations":@(presentations-start), @"firstCount":@(state.first.responses),
+             @"firstSelected":@(state.first.selected), @"releasedAtReply":@(state.released),
+             @"retryOpened":@(state.restarted), @"retrySurvived":@(survived),
+             @"retryCount":@(state.next.responses), @"retrySelected":@(state.next.selected),
+             @"otherPreserved":@(otherPreserved), @"otherCount":@(dropped.responses),
+             @"otherSelected":@(dropped.selected)};
+}
+
+static NSDictionary *lifecycleReport(NSView *host, NSSharingService *choice) {
+    NSDictionary *cancel = lifecycle(host, choice, false);
+    NSDictionary *select = lifecycle(host, choice, true);
+    // Report a selection from a different picker, followed by a real
+    // cancellation from the original one. The latter must be authoritative.
+    Reply reply = {0};
+    NSCAssert(openPicker(host, @"Owner", false, &reply), @"Owner unavailable");
+    GlassShareDelegate *owner = objc_getAssociatedObject(host, &pickerKey);
+    NSSharingServicePicker *foreign = [[NSSharingServicePicker alloc] initWithItems:@[@"Foreign"]];
+    [owner sharingServicePicker:foreign didChooseSharingService:choice];
+    BOOL ignored = !reply.responses && objc_getAssociatedObject(host, &pickerKey) == owner;
+    [owner sharingServicePicker:owner.picker didChooseSharingService:nil];
+    return @{@"cancel":cancel, @"selection":select, @"foreignIgnored":@(ignored),
+             @"ownerCount":@(reply.responses), @"ownerSelected":@(reply.selected)};
+}
+
+static void encode(NSDictionary *report) {
+    NSData *json = [NSJSONSerialization dataWithJSONObject:report
+        options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys | NSJSONWritingWithoutEscapingSlashes error:NULL];
+    NSCAssert(json, @"Unable to encode results");
+    fwrite(json.bytes, 1, json.length, stdout);
+    puts("");
+}
+
+int main(int argc, const char **argv) {
     @autoreleasepool {
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];
@@ -92,6 +168,11 @@ int main(void) {
         NSSharingService *choice = [[NSSharingService alloc] initWithTitle:@"In-memory selection"
             image:[[NSImage alloc] initWithSize:NSMakeSize(16, 16)] alternateImage:nil
             handler:^{ abort(); }];
+        if (argc == 2 && strcmp(argv[1], "--lifecycle") == 0) {
+            encode(lifecycleReport(host, choice));
+            NSCAssert(!window.visible, @"Probe showed a window");
+            return 0;
+        }
         NSData *data = [NSData dataWithContentsOfFile:@"crates/glassloom/tests/share-items.json"];
         NSArray *cases = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
         NSMutableArray *rows = [NSMutableArray array];
@@ -115,11 +196,7 @@ int main(void) {
         NSCAssert(!window.visible && presentations == (NSInteger)rows.count * 2 + 1, @"Unexpected presentations");
         NSDictionary *report = @{@"items":rows, @"presentations":@(presentations),
                                  @"retries":@(rows.count), @"teardownCancellations":@(dropped.responses)};
-        NSData *json = [NSJSONSerialization dataWithJSONObject:report
-            options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys | NSJSONWritingWithoutEscapingSlashes error:NULL];
-        NSCAssert(json, @"Unable to encode results");
-        fwrite(json.bytes, 1, json.length, stdout);
-        puts("");
+        encode(report);
         for (NSDictionary *row in rows) if (![row[@"exact"] boolValue]) return 1;
     }
 }

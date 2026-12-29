@@ -14,12 +14,17 @@ static char pickerKey;
 @implementation GlassShareDelegate
 - (void)sharingServicePicker:(NSSharingServicePicker *)picker
     didChooseSharingService:(NSSharingService *)service {
-    if (!_context) return;
+    if (!_context || picker != _picker) return;
     void *context = _context;
+    GlassShareReply reply = _reply;
     _context = NULL;
-    _reply(context, service != nil);
+    // Completing the Rust sender can wake a consumer that starts the next
+    // share immediately. Only release our own slot, before waking it.
     NSView *host = _host;
-    if (host) objc_setAssociatedObject(host, &pickerKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    BOOL current = host && objc_getAssociatedObject(host, &pickerKey) == self;
+    if (current) objc_setAssociatedObject(host, &pickerKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    // Clearing the association can release this delegate. Use only locals.
+    reply(context, current && service != nil);
 }
 - (void)dealloc {
     if (_context) _reply(_context, false);
