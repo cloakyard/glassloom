@@ -2,14 +2,23 @@
 // Each row holds the SwiftUI solid face, primary and secondary ink, then
 // Glassloom's live tint opacity. Blur is in logical pixels (material.rs).
 export const thicknesses = Object.freeze(["ultraThin", "thin", "regular", "thick", "ultraThick"]);
-const blur = [6, 8, 10, 13, 16];
+const blur = [6, 7, 8, 10, 13];
 const lightRows = [
-  [222, 67, 95, .54], [228, 69, 101, .62], [234, 71, 107, .70],
-  [240, 72, 113, .78], [246, 74, 119, .86],
+  [222, 67, 95, .77], [228, 69, 101, .81], [234, 71, 107, .85],
+  [240, 72, 113, .89], [246, 74, 119, .93],
 ];
 const darkRows = [
-  [32, 232, 156, .62], [38, 233, 162, .69], [44, 233, 168, .76],
-  [50, 234, 174, .83], [56, 235, 180, .90],
+  [32, 232, 156, .79], [38, 233, 162, .82], [44, 233, 168, .85],
+  [50, 234, 174, .89], [56, 235, 180, .93],
+];
+
+// A SwiftUI standard material with increased contrast stops sampling
+// the backdrop. Keep all five tones and both foreground levels distinct.
+const highLight = [
+  [210, 0, 51], [220, 0, 54], [230, 0, 56], [240, 0, 58], [250, 0, 61],
+];
+const highDark = [
+  [0, 255, 178], [10, 255, 181], [20, 255, 184], [30, 255, 187], [40, 255, 190],
 ];
 
 function indexOf(thickness) {
@@ -25,11 +34,15 @@ export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightn
       || !Number.isFinite(brightness) || Math.abs(brightness) > 64) {
     throw new RangeError("Invalid standard material profile");
   }
+  if (contrast) {
+    const face = (dark ? highDark : highLight)[index][0];
+    return {blur: 0, tint: 1, tone: face / 255, saturation: 1};
+  }
   const opacity = (dark ? darkRows : lightRows)[index][3] * tintScale;
-  // Higher contrast keeps a neutral backdrop even at the extremes of the host profile.
-  const tone = contrast ? (dark ? 0 : 255) : (dark ? 24 : 252) + brightness;
-  return {blur: blur[index] * blurScale, tint: Math.min(1, Math.max(contrast ? .84 : 0, opacity)),
-    tone: Math.max(0, Math.min(255, tone)) / 255, saturation: contrast ? 1 : saturation};
+  const tone = (dark ? [86, 77, 69, 60, 54] : [180, 193, 205, 215, 222])[index] + brightness;
+  return {blur: blur[index] * blurScale, tint: Math.min(1, opacity),
+    tone: Math.max(0, Math.min(255, tone)) / 255,
+    saturation: Math.min(2 - (2 - saturation) * (.15 / .7), saturation * (1.85 / 1.3))};
 }
 
 const gray = (v, alpha = 1) => `rgb(${v} ${v} ${v} / ${alpha})`;
@@ -43,11 +56,12 @@ export function materialPaint(target, thickness) {
     const state = Number(live) + 2 * Number(dark) + 4 * Number(contrast);
     if (previous === state) return;
     previous = state;
-    const [face, primary, secondary] = (dark ? darkRows : lightRows)[index];
-    const ink = dark ? 255 : contrast ? 0 : 16;
+    const rows = contrast ? (dark ? highDark : highLight) : (dark ? darkRows : lightRows);
+    const [face, primary, secondary] = rows[index];
+    const ink = dark ? 255 : 0;
     target.style.setProperty("--gl-material-face", live ? "transparent" : gray(face));
-    target.style.setProperty("--gl-material-primary", gray(live || contrast ? ink : primary));
+    target.style.setProperty("--gl-material-primary", live && !contrast ? gray(ink, dark ? .92 : .84) : gray(primary));
     target.style.setProperty("--gl-material-secondary",
-      contrast ? gray(ink) : live ? gray(ink, .76) : gray(secondary));
+      live && !contrast ? gray(ink, .76) : gray(secondary));
   };
 }

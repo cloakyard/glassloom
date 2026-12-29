@@ -49,23 +49,43 @@ impl GlassMaterialThickness {
         tones[self as usize].map(|v| rgb(v * 0x010101))
     }
 
+    // The SwiftUI chart at increased contrast uses five opaque fills and
+    // retains separate secondary ink, independently of Reduce Transparency.
+    fn increased(self, dark: bool) -> [Rgba; 3] {
+        let index = self as usize;
+        let tones = if dark {
+            [10 * index, 255, 178 + 3 * index]
+        } else {
+            [210 + 10 * index, 0, [51, 54, 56, 58, 61][index]]
+        };
+        tones.map(|v| rgb(v as u32 * 0x010101))
+    }
+
     fn lens(self, dark: bool, radius: Pixels, profile: &GlassCalibration) -> GlassLens {
-        // Translucent starting points. Use the same blur footprint in logical
+        // Fit against SwiftUI standard faces. Use one blur footprint in logical
         // pixels on every backend and keep backdrop tint separate from chroma.
         let index = self as usize;
-        let blur = [6., 8., 10., 13., 16.][index] * profile.value(MaterialBlurScale);
+        let blur = [6., 7., 8., 10., 13.][index] * profile.value(MaterialBlurScale);
         let opacity = if dark {
-            [0.62, 0.69, 0.76, 0.83, 0.90]
+            [0.79, 0.82, 0.85, 0.89, 0.93]
         } else {
-            [0.54, 0.62, 0.70, 0.78, 0.86]
+            [0.77, 0.81, 0.85, 0.89, 0.93]
         }[index];
-        let tone = if dark { 24. } else { 252. };
+        let tone = if dark {
+            [86., 77., 69., 60., 54.]
+        } else {
+            [180., 193., 205., 215., 222.]
+        }[index];
+        // Map the profile's 1.3 default to the measured chroma boost without
+        // flattening the remaining range. Zero stays monochrome and 2 stays 2.
+        let chroma = profile.value(MaterialSaturation);
+        let saturation = (chroma * (1.85 / 1.3)).min(2. - (2. - chroma) * (0.15 / 0.7));
         GlassLens::standard_material(
             radius,
             px(blur),
             ((tone + profile.value(MaterialBrightness)) / 255.).clamp(0., 1.),
             (opacity * profile.value(MaterialTintScale)).min(1.),
-            profile.value(MaterialSaturation),
+            saturation,
         )
     }
 }
@@ -85,6 +105,7 @@ pub struct GlassMaterialSurface {
     radius: Pixels,
     appearance: Option<WindowAppearance>,
     opaque: bool,
+    increased: bool,
 }
 
 impl GlassMaterialSurface {
@@ -98,6 +119,7 @@ impl GlassMaterialSurface {
             },
             appearance: None,
             opaque: false,
+            increased: false,
         }
     }
 
@@ -115,19 +137,34 @@ impl GlassMaterialSurface {
         self
     }
 
-    fn solid(&self, window: &Window) -> bool {
-        !crate::can_sample_backdrop(self.opaque, reduced_transparency(window))
+    /// Request the high-contrast fill and ink for this surface. False
+    /// still respects a system increase-contrast request when available.
+    pub fn increased_contrast(mut self, increased: bool) -> Self {
+        self.increased = increased;
+        self
+    }
+
+    fn solid(&self, window: &Window, dark: bool) -> Option<[Rgba; 3]> {
+        if self.increased || !crate::button::standard_contrast(window) {
+            Some(self.thickness.increased(dark))
+        } else if !crate::can_sample_backdrop(self.opaque, reduced_transparency(window)) {
+            Some(self.thickness.solid(dark))
+        } else {
+            None
+        }
     }
 
     pub fn foreground(&self, window: &Window) -> GlassMaterialForeground {
         let dark = GlassProfiles::dark(self.appearance.unwrap_or_else(|| window.appearance()));
-        if self.solid(window) {
-            let [_, primary, secondary] = self.thickness.solid(dark);
+        if let Some([_, primary, secondary]) = self.solid(window, dark) {
             GlassMaterialForeground { primary, secondary }
         } else {
-            let primary = rgb(if dark { 0xffffff } else { 0x101010 });
+            let primary = rgb(if dark { 0xffffff } else { 0 });
             GlassMaterialForeground {
-                primary,
+                primary: Rgba {
+                    a: if dark { 0.92 } else { 0.84 },
+                    ..primary
+                },
                 secondary: Rgba { a: 0.76, ..primary },
             }
         }
@@ -142,13 +179,16 @@ impl GlassMaterialSurface {
         let radius = self.radius.min(side * 0.5);
         let appearance = self.appearance.unwrap_or_else(|| window.appearance());
         let dark = GlassProfiles::dark(appearance);
-        if !self.solid(window) {
+        let face = if let Some([face, _, _]) = self.solid(window, dark) {
+            face
+        } else {
             let profile = GlassProfiles::current(cx).for_appearance(appearance);
             if window.try_paint_glass_surface(bounds, self.thickness.lens(dark, radius, profile)) {
                 return;
             }
-        }
-        window.paint_quad(fill(bounds, self.thickness.solid(dark)[0]).corner_radii(radius));
+            self.thickness.solid(dark)[0]
+        };
+        window.paint_quad(fill(bounds, face).corner_radii(radius));
     }
 }
 

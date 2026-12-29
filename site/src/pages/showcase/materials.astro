@@ -83,7 +83,7 @@ const dials = [
       (swap.checked ? " over swapped color bands and stripes" : " over navy, cream, green, coral and stripes"));
     surface.invalidate();
   }
-  const surface = mountSurface({art, canvas, shader, opaque: () => solid.checked,
+  const surface = mountSurface({art, canvas, shader, opaque: () => solid.checked || contrast.matches,
     layers: [...samples.children].map((row, index) => materialLayer(row, thicknesses[index], profile)),
     backdropKey: () => swap.checked,
     paintBackdrop(el: HTMLCanvasElement) {
@@ -99,9 +99,9 @@ const dials = [
     },
     onState({mode, available}: {mode: string, available: boolean}) {
       for (const dial of dials) {
-        dial.disabled = !available || solid.checked || bare.checked || (contrast.matches && dial.id !== "blurScale");
+        dial.disabled = !available || solid.checked || bare.checked || contrast.matches;
       }
-      solid.disabled = !available || bare.checked;
+      solid.disabled = !available || bare.checked || contrast.matches;
       const status = get("#mode");
       const text = bare.checked ? "Backdrop only" : mode + (contrast.matches ? " · Increased contrast" : "");
       if (status.textContent !== text) status.textContent = text;

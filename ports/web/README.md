@@ -1306,7 +1306,7 @@ surface.invalidate();
 
 The exported `thicknesses` are `ultraThin`, `thin`, `regular`, `thick` and `ultraThick`. The shader samples the layers in order. A button can refract the material below it. Its strength is independent of the material profile. Set `blurScale`, `tintScale` and `saturation` from 0 to 2 and `brightness` from −64 to 64. The defaults are 1, 1, 1.3 and 0. For direct draws, pass `standard: {thickness: "thin", blurScale: 1.5}` with the rectangle and radius.
 
-Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast uses neutral ink, a black or white tint and at least 84% tint opacity on live materials. The [recording](../../evidence/web/material.json) compares all 30 solid samples to SwiftUI. The Mac reference had Reduce Transparency enabled. The live patch comparisons use Glassloom on Linux at the same scale. Browser preference emulation and software rendering leave native vibrancy, system transitions and physical GPUs open.
+Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast selects a separate solid palette with five distinct tones and two levels of ink. It takes precedence over Reduce Transparency. The preference applies to standard materials independently of Liquid Glass strength. The [reference chart](../../evidence/verification/material-contrast/) compares live patches, stripe blur and increased contrast with SwiftUI on macOS 27.3.1. The [reduced-transparency reference](../../evidence/interaction/material/swiftui/) covers the other solid palette. These checks use controlled backgrounds and browser preference emulation. Live vibrancy can still differ on real artwork.
 
 ## Anchor a panel and edit a color
 

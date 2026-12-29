@@ -6,21 +6,46 @@ use glassloom::{
     },
 };
 
-struct Chart {
+pub struct Chart {
     focus: FocusHandle,
     shifted: bool,
     bare: bool,
-    dark: bool,
+    pub dark: bool,
     opaque: bool,
+    contrast: bool,
+    trace: bool,
 }
 
 impl Chart {
+    pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
+        let focus = cx.focus_handle();
+        #[cfg(gpui_accesskit)]
+        w.focus(&focus, cx);
+        #[cfg(not(gpui_accesskit))]
+        w.focus(&focus);
+        Self {
+            focus,
+            shifted: false,
+            bare: false,
+            dark: false,
+            opaque: false,
+            contrast: false,
+            trace: std::env::var_os("GLASS_TRACE_FIXTURE").is_some(),
+        }
+    }
+
+    pub fn snapshot(&self) -> serde_json::Value {
+        serde_json::json!({"shifted": self.shifted, "bare": self.bare, "dark": self.dark,
+            "opaque": self.opaque, "contrast": self.contrast})
+    }
+
     fn input(&mut self, e: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         if e.is_held || e.keystroke.modifiers != Default::default() {
             return;
         }
         match e.keystroke.key.as_str() {
             "s" => self.shifted = !self.shifted,
+            "h" => self.contrast = !self.contrast,
             "b" => self.bare = !self.bare,
             "d" => self.dark = !self.dark,
             "o" => self.opaque = !self.opaque,
@@ -52,6 +77,9 @@ impl Chart {
 
 impl Render for Chart {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.trace {
+            println!("material state {}", self.snapshot());
+        }
         let mut chart = div()
             .relative()
             .size_full()
@@ -92,6 +120,7 @@ impl Render for Chart {
         for (i, thickness) in GlassMaterialThickness::ALL.into_iter().enumerate() {
             let surface = GlassMaterialSurface::new(thickness, px(16.))
                 .appearance(appearance)
+                .increased_contrast(self.contrast)
                 .opaque(self.opaque);
             let ink = surface.foreground(w);
             let swatch = |top, color| {
@@ -139,9 +168,15 @@ impl Render for Chart {
 }
 
 pub fn install(cx: &mut App, configure: fn(&Window)) {
+    let study = std::env::args().any(|arg| arg == "--material-study");
     let extent = size(px(640.), px(480.));
     GlassWindow::new(
         move |cx| WindowOptions {
+            titlebar: if study {
+                None
+            } else {
+                WindowOptions::default().titlebar
+            },
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, extent, cx))),
             window_min_size: Some(extent),
             app_id: Some("com.cloakyard.glassloom.Material".into()),
@@ -150,20 +185,7 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
         move |w, cx| {
             configure(w);
             w.set_window_title("Materials");
-            cx.new(|cx| {
-                let focus = cx.focus_handle();
-                #[cfg(gpui_accesskit)]
-                w.focus(&focus, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&focus);
-                Chart {
-                    focus,
-                    shifted: false,
-                    bare: false,
-                    dark: false,
-                    opaque: false,
-                }
-            })
+            cx.new(|cx| Chart::new(w, cx))
         },
     )
     .show(cx);
