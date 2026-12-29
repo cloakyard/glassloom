@@ -386,6 +386,51 @@ pub fn plan_tagged(
     plan_resolved(inputs, len)
 }
 
+// A short row is cheaper to check directly. For larger groups reject
+// disjoint pairs with one test covering all three dependency directions.
+// Specialize the loop so small groups need no extra storage or branches.
+#[inline(always)]
+fn dependencies<const FILTER: bool>(inputs: &[Resolved]) -> ([u32; WINDOW], bool) {
+    let mut can_merge = true;
+    let mut blocked = [0_u32; WINDOW];
+    let mut envelope = [[0.; 4]; WINDOW];
+    for (i, input) in inputs.iter().enumerate() {
+        let next = input.footprint;
+        let rect = [
+            next.read[0].min(next.write[0]),
+            next.read[1].min(next.write[1]),
+            next.read[2].max(next.write[2]),
+            next.read[3].max(next.write[3]),
+        ];
+        envelope[i] = rect;
+
+        // In a stack, if the preceding lens waits for every earlier lens
+        // and we must wait for its write, all those edges are transitive.
+        // No earlier lens can still be pending after that write.
+        if FILTER
+            && i != 0
+            && blocked[i - 1] == ((1_u32 << (i - 1)) - 1)
+            && intersects(next.write, inputs[i - 1].footprint.write)
+        {
+            can_merge = false;
+            blocked[i] = (1_u32 << i) - 1;
+            continue;
+        }
+        for (j, prev) in inputs[..i].iter().enumerate() {
+            if FILTER && !intersects(rect, envelope[j]) {
+                continue;
+            }
+            let prev = prev.footprint;
+            let barrier = intersects(next.read, prev.write) || intersects(next.write, prev.write);
+            can_merge &= !barrier;
+            if barrier || intersects(prev.read, next.write) {
+                blocked[i] |= 1 << j;
+            }
+        }
+    }
+    (blocked, can_merge)
+}
+
 // Borrow cached footprints in place. A standalone plan owns its short input
 // array because the returned iterator outlives the call to plan_tagged.
 fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<Item = Pass> {
@@ -393,7 +438,6 @@ fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<I
     let mut transfers = [[0; 4]; WINDOW];
     let mut radial = 0_u32;
     let mut can_merge = true;
-    let mut blocked = [0_u32; WINDOW];
     for (i, input) in inputs.iter().enumerate() {
         let next = input.footprint;
         if input.radial {
@@ -404,15 +448,13 @@ fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<I
             transfers[i] = next.blit;
         }
         can_merge &= next.mip_levels == inputs[0].footprint.mip_levels;
-        for (j, prev) in inputs[..i].iter().enumerate() {
-            let prev = prev.footprint;
-            let barrier = intersects(next.read, prev.write) || intersects(next.write, prev.write);
-            can_merge &= !barrier;
-            if barrier || intersects(prev.read, next.write) {
-                blocked[i] |= 1 << j;
-            }
-        }
     }
+    let (blocked, merge_allowed) = if len >= 8 {
+        dependencies::<true>(inputs)
+    } else {
+        dependencies::<false>(inputs)
+    };
+    can_merge &= merge_allowed;
     let mut pending = ((1_u64 << len) - 1) as u32;
     let mut passes = std::iter::from_fn(move || {
         if pending == 0 {
@@ -520,6 +562,57 @@ mod tests {
             inactive: false,
             contrast: false,
             shadow: false,
+        }
+    }
+
+    #[test]
+    fn filtered_dependencies_preserve_every_order_and_merge_barrier() {
+        // Compare the full predecessor sets, including transitive edges.
+        // Each predecessor has a smaller index so one forward pass suffices.
+        fn closure((mut blocked, merge): ([u32; WINDOW], bool)) -> ([u32; WINDOW], bool) {
+            for i in 0..WINDOW {
+                let mut bits = blocked[i];
+                while bits != 0 {
+                    let j = bits.trailing_zeros() as usize;
+                    assert!(j < i);
+                    blocked[i] |= blocked[j];
+                    bits &= bits - 1;
+                }
+            }
+            (blocked, merge)
+        }
+        let mut profiles = [(circle(0., 0.), true); WINDOW];
+        for view in [[1920, 1080], [1918, 1078], [960, 640], [17, 1]] {
+            for step in 0..96 {
+                let chain = step % (WINDOW + 1);
+                for (i, profile) in profiles.iter_mut().enumerate() {
+                    // Start with a chain of overlapping writes. Later entries
+                    // include sparse rows, clipped edges and long-range reads.
+                    let mut lens = if i < chain {
+                        circle(12. + 80. * i as f32, 24.)
+                    } else {
+                        circle(
+                            ((i * 151 + step * 19) % 1399) as f32 - 60.25,
+                            ((i * 347 + step * 73) % 769) as f32 - 53.5,
+                        )
+                    };
+                    if i >= chain {
+                        lens.shadow = (i + step) % 5 == 0;
+                        lens.flags = if (i + step) % 11 == 0 { 3 } else { 0 };
+                        lens.frost = [0., 2., 8., 16.][(i + step) % 4];
+                    }
+                    *profile = (lens, (i + step) % 3 != 0);
+                }
+                let inputs = profiles.map(|p| resolve(view, p));
+                for len in 0..=WINDOW {
+                    let group = &inputs[..len];
+                    assert_eq!(
+                        closure(dependencies::<true>(group)),
+                        closure(dependencies::<false>(group)),
+                        "view={view:?}, step={step}, len={len}"
+                    );
+                }
+            }
         }
     }
 
