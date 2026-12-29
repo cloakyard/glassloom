@@ -1,10 +1,7 @@
 //! Editable column form with a subtitle, mirrored labels and mixed text sizes.
 use glassloom::{
     GlassForm, GlassLabeledContent, GlassText, GlassTextField, GlassTextStyle,
-    gpui::{
-        App, Div, Entity, Focusable, MouseButton, Window, WindowAppearance, div, prelude::*, px,
-        rgb, rgba,
-    },
+    gpui::{App, Div, Entity, Focusable, Window, WindowAppearance, div, prelude::*, px, rgb, rgba},
 };
 
 pub struct Trip {
@@ -50,26 +47,17 @@ impl Trip {
         let body = GlassTextStyle::BODY.scaled(scale);
         let caption = GlassTextStyle::CAPTION_1.scaled(scale);
         let title = GlassTextStyle::TITLE_1.scaled(scale);
-        let limit = (self.width - 32.) * 0.45;
         let stacked = self.large && self.width < 440.;
-        let font = w.text_system().resolve_font(&w.text_style().font());
+        let text = w.text_style();
+        let font = w.text_system().resolve_font(&text.font());
         // Font backends report signed descent, but shaped lines use a positive depth.
         let guide = |style: GlassTextStyle| {
             let ascent = w.text_system().ascent(font, style.font_size);
             let depth = f32::from(w.text_system().descent(font, style.font_size)).abs();
             (style.line_height + ascent - px(depth)) / 2.
         };
-        let label_for = |i: usize| {
-            let handle = self.fields[i].focus_handle(cx);
-            div().on_mouse_down(MouseButton::Left, move |_, w, _cx| {
-                #[cfg(gpui_accesskit)]
-                w.focus(&handle, _cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&handle);
-            })
-        };
         let field_guide = guide(GlassTextStyle::BODY) + px(4.);
-        let stack = label_for(0)
+        let stack = div()
             .flex()
             .flex_col()
             .gap(px(2. * scale))
@@ -90,18 +78,35 @@ impl Trip {
         let form = if stacked {
             GlassForm::stacked()
         } else {
-            GlassForm::columns().when(self.width < 320., |form| form.label_width(px(limit)))
+            GlassForm::columns().when(self.width < 320., |form| {
+                // Let a slightly wider system face use the spare space before
+                // breaking the first line. Reserve 112 pt for the editor.
+                let available = px(self.width - 32.);
+                let name = &self.labels[0];
+                let line = w.text_system().shape_line(
+                    name.clone().into(),
+                    body.font_size,
+                    &[text.to_run(name.len())],
+                    None,
+                );
+                let limit = (available * 0.45)
+                    .max(line.width.ceil())
+                    .min(available - px(120.));
+                form.label_width(limit)
+            })
         };
         let form = form
             .row(
                 GlassLabeledContent::new(stack, self.fields[0].clone())
+                    .focus_value(&self.fields[0].focus_handle(cx))
                     .first_baseline(guide(body), field_guide),
             )
             .row(
                 GlassLabeledContent::new(
-                    label_for(1).child(GlassText::new("destination", self.labels[2].clone())),
+                    GlassText::new("destination", self.labels[2].clone()),
                     self.fields[1].clone(),
                 )
+                .focus_value(&self.fields[1].focus_handle(cx))
                 .first_baseline(guide(body), field_guide),
             )
             .row(

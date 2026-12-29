@@ -3,8 +3,8 @@ use super::trip::Trip;
 use glassloom::{
     GlassGroupBox, GlassText, GlassTextStyle,
     gpui::{
-        Context, Div, FocusHandle, KeyDownEvent, MouseButton, Window, div, prelude::*, px, rgb,
-        rgba,
+        Context, Div, FocusHandle, KeyDownEvent, MouseButton, Window, WindowAppearance, div,
+        prelude::*, px, rgb, rgba,
     },
 };
 use std::{cell::RefCell, rc::Rc};
@@ -41,6 +41,10 @@ impl Scene {
         w.focus(&root, cx);
         #[cfg(not(gpui_accesskit))]
         w.focus(&root);
+        let range = match self.mode.as_str() {
+            "boxes" | "fields" => 140.0..=372.0,
+            _ => 264.0..=472.0,
+        };
         let panes = panes
             .split(',')
             .map(|pane| {
@@ -48,12 +52,16 @@ impl Scene {
                     .split_once('-')
                     .expect("expected WIDTH-ltr or WIDTH-rtl");
                 let width = width.parse::<f32>().unwrap();
-                assert!((140.0..=472.0).contains(&width));
+                assert!(range.contains(&width));
                 assert!(matches!(direction, "ltr" | "rtl"));
                 (width, direction == "rtl")
             })
             .collect::<Vec<_>>()
             .into_iter();
+        self.dark = matches!(
+            w.appearance(),
+            WindowAppearance::Dark | WindowAppearance::VibrantDark
+        );
         self.host = Some(Host { root, panes });
         self
     }
@@ -117,7 +125,11 @@ impl Scene {
                 GlassText::new("title", "Destination")
             };
             groups = groups
-                .child(GlassGroupBox::new(title).child(self.trip.fields[0].clone()))
+                .child(
+                    GlassGroupBox::new(title)
+                        .when(rtl, |g| g.mirrored())
+                        .child(self.trip.fields[0].clone()),
+                )
                 .child(GlassGroupBox::untitled().child(self.trip.fields[1].clone()));
         }
         GlassTextStyle::BODY

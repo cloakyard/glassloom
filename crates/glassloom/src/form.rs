@@ -72,6 +72,27 @@ impl GlassLabeledContent {
         row
     }
 
+    /// Give the value keyboard focus when the label or its caption is pressed.
+    /// Pass the focus handle of an enabled editor in this row. The label adds
+    /// no tab stop and respects a child that prevents default handling.
+    pub fn focus_value(mut self, value: &gpui::FocusHandle) -> Self {
+        let handle = value.clone();
+        self.label = div()
+            .min_w_0()
+            .max_w_full()
+            .on_mouse_down(gpui::MouseButton::Left, move |_, w, cx| {
+                if !w.default_prevented() && handle.is_rendered(w) {
+                    // A parent that tracks focus would otherwise claim the press
+                    // after this handler, redirecting the next keystroke.
+                    w.prevent_default();
+                    crate::focus::focus(&handle, w, cx);
+                }
+            })
+            .child(self.label)
+            .into_any_element();
+        self
+    }
+
     /// Center a label beside a taller control such as a switch.
     pub fn centered(mut self) -> Self {
         self.centered = true;
