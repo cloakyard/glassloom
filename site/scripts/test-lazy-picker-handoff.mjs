@@ -23,7 +23,7 @@ async function setup({mode,dir,axis,scenario}) {
   box.parentElement.style.cssText = "transform-origin:top left;transform:scale(.75,1.25);height:212px";
   const items = Array.from({length:10000},(_,i)=>({id:"r"+i}));
   const changes = [], errors = [];
-  let armed = false, result, destroyed = false, reads;
+  let armed = false, result, destroyed = false, reads, prevented;
   const picker = mountLazyPicker(box,{items,axis,lanes:3,cellWidth:48,cellHeight:48,
     create(item) {
       const node = document.createElement("div");
@@ -70,7 +70,10 @@ async function setup({mode,dir,axis,scenario}) {
   if (scenario==="redirect") box.addEventListener("keydown",()=>field.focus(),true);
   if (scenario==="vetoKey") box.addEventListener("keydown",e=>e.preventDefault(),true);
   if (scenario==="vetoClick") box.addEventListener("click",e=>e.preventDefault(),true);
-  if (scenario==="locked") host.setAttribute("aria-disabled","true");
+  if (scenario==="locked") {
+    host.setAttribute("aria-disabled","true");
+    box.addEventListener("keydown",event=>{ prevented = event.defaultPrevented; },{once:true});
+  }
   if (scenario==="unavailable") cell.setAttribute("aria-disabled","true");
   if (scenario==="composition") key("End",{isComposing:true});
   if (scenario==="composing") {
@@ -112,7 +115,8 @@ async function setup({mode,dir,axis,scenario}) {
       const visible = !!r && r.left>=viewport.left-.01 && r.top>=viewport.top-.01 &&
         r.right<=viewport.right+.01 && r.bottom<=viewport.bottom+.01;
       const options = [...box.querySelectorAll('[aria-selected="true"]')];
-      return {selected,changes,result,errors,visible,destroyed,reads,
+      return {selected,changes,result,errors,visible,destroyed,reads,prevented,
+        offset:scenario==="locked" ? Math.abs(box.scrollLeft)+Math.abs(box.scrollTop) : undefined,
         active:active()===field?"editor":active()===box?"list":
           document.activeElement===document.body?"body":"other",text:field.value,
         pressed:!!box.querySelector("[data-gl-pressed]"),
@@ -143,6 +147,10 @@ for (const engine of [chromium,firefox,webkit]) {
         const params = {mode,dir,axis,scenario};
         const point = await page.evaluate(setup,params);
         if (["redirect","vetoKey","locked","lockedEnd"].includes(scenario)) await page.keyboard.press("End");
+        // Native End scrolling may run after the list's keydown handler.
+        // Check cancellation as well as the next painted viewport.
+        if (scenario==="locked") await page.evaluate(()=>
+          new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         if (scenario==="rename") await page.touchscreen.tap(...point);
         const editor = ["redirect","focusRedirect","interrupt","rename"].includes(scenario);
         if (editor) await page.keyboard.type("Q");
@@ -152,6 +160,7 @@ for (const engine of [chromium,firefox,webkit]) {
         const unmount = scenario==="unmount";
         const pass = state.selected===(changes.at(-1)??"r0") && state.changes.join()===changes.join() &&
           !state.errors.length && !state.pressed && state.aria && (unmount || state.visible) &&
+          (scenario!=="locked" || state.prevented && state.offset===0) &&
           (!["truncate","supersede","unmount"].includes(scenario) || state.result===false) &&
           (unmount || state.active===(editor?"editor":scenario==="unfocused"?"body":"list")) &&
           state.text===(editor?"Q":"");

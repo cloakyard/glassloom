@@ -391,7 +391,10 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
   const keys = new Set(["Home","End","PageDown","PageUp","ArrowDown","ArrowUp","ArrowRight","ArrowLeft"]);
   root.addEventListener("keydown", event => {
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || !reader.count ||
-        !keys.has(event.key) || composing(event) || !focused() || disabledRegion(root)) return;
+        !keys.has(event.key) || composing(event) || !focused()) return;
+    // A disabled list can still own focus. Native navigation would scroll
+    // its active option out of the mounted range after this handler exits.
+    if (disabledRegion(root)) return event.preventDefault();
     const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
     const page = reader.viewportSize;
     const stride = reader.cellSize + (gap ?? 8);

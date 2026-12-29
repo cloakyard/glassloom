@@ -6,7 +6,7 @@ The picker now checks whether the request and its key are still current before c
 
 ## Results
 
-The [replay](../../../site/scripts/test-lazy-picker-handoff.mjs) compared extracted preview `glassloom-cd2cf9068a881c56` with Web build `glassloom-89e6c7f95707ad2f`. Each case used 10,000 items in a three-lane grid. Both scroll axes and reading directions ran in ordinary DOM and open and closed shadow roots. The host scaled the horizontal axis to 75% and the vertical axis to 125%.
+The [replay](../../../site/scripts/test-lazy-picker-handoff.mjs) compared extracted preview `glassloom-cd2cf9068a881c56` with Web build `glassloom-8abad8d4e8fe9029`. Each case used 10,000 items in a three-lane grid. Both scroll axes and reading directions ran in ordinary DOM and open and closed shadow roots. The host scaled the horizontal axis to 75% and the vertical axis to 125%.
 
 | Expected outcome | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
@@ -20,6 +20,12 @@ The [replay](../../../site/scripts/test-lazy-picker-handoff.mjs) compared extrac
 | **Total** | **72/648** | **648/648** |
 
 All 36 taps that started a rename delivered the next letter to the editor. The same letter reached the editor in all 36 interrupted presses, up from zero. Retired cells no longer raised exceptions. The 72 disagreements between selection and the accessible active option disappeared. Unrelated keystrokes caused zero direction queries across 3,600 dispatches, down from one per event. This counts calls to `matches(":dir(rtl)")` and does not measure frame time.
+
+### Native End scrolling
+
+Replaying [the intermediate ZIP](disabled-end.jsonl) `glassloom-89e6c7f95707ad2f` exposed a timing issue. The picker under an ARIA-disabled host ignored End but the browser still scrolled. An immediate sample could see the original option before the browser moved it outside the mounted range. By the second animation frame 20 of 36 cases had lost the accessible active option across Chromium, Firefox and WebKit.
+
+The focused disabled picker now cancels the browser default for its navigation keys. The replay checks both the cancellation and the scroll offset after two animation frames. In two complete runs all 36 disabled cases kept the initial option mounted at offset zero.
 
 ## Reproduce
 
