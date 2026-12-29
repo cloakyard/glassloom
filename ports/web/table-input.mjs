@@ -85,23 +85,38 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     if (sameBox(drag.box,box) && drag.rtl === grid.matches(":dir(rtl)")) return box;
     cancel();
   }
+  // Wheel, trackpad and host scrolling can move the rows underneath a
+  // captured pointer. Keep fractional edge travel until the actual offset
+  // changes independently, even if the scroll notification is still queued.
+  function rebase() {
+    const top = body.scrollTop;
+    if (drag.actual !== top) drag.offset = drag.actual = top;
+  }
   function mark(box) {
     const rowHeight = reader.cellSize;
-    const {x, y, plan} = drag;
-    const local = y - box.top;
-    const pos = local + body.scrollTop - topInset;
-    line.hidden = true;
-    if (!inside(x, y, box) ||
-        pos < -topInset || pos >= reader.count * rowHeight + bottomInset) return;
-    const index = clamp(0, Math.floor(pos / rowHeight), reader.count - 1);
-    const target = reader.itemAt(index);
-    const gap = plan?.drop(target, pos >= (index + .5) * rowHeight);
-    if (gap) {
-      const edge = gap.line * rowHeight + topInset - body.scrollTop;
-      line.style.top = body.offsetTop + clamp(1, edge, box.height - 1) - 1 + "px";
-      line.hidden = false;
+    const {x, y, plan, actual} = drag;
+    const pos = y - box.top + actual - topInset;
+    let gap;
+    if (plan && inside(x, y, box) && pos >= -topInset && pos < reader.count * rowHeight + bottomInset) {
+      const index = clamp(0, Math.floor(pos / rowHeight), reader.count - 1);
+      gap = plan.drop(reader.itemAt(index), pos >= (index + .5) * rowHeight);
     }
+    if (gap) {
+      const edge = gap.line * rowHeight + topInset - actual;
+      const top = body.offsetTop + clamp(1, edge, box.height - 1) - 1 + "px";
+      if (line.style.top !== top) line.style.top = top;
+    }
+    const hidden = !gap;
+    if (line.hidden !== hidden) line.hidden = hidden;
     return gap?.request;
+  }
+  function preview(box) {
+    rebase();
+    drag.request = mark(box);
+    if (drag.plan && frame === undefined && (drag.y > box.bottom - 24 || drag.y < box.top + 24)) {
+      drag.time = win.performance.now();
+      frame = win.requestAnimationFrame(tick);
+    }
   }
   function tick(now) {
     frame = undefined;
@@ -111,11 +126,14 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     if (!speed) return;
     const dt = clamp(0, now - drag.time, 50);
     drag.time = now;
-    const previous = body.scrollTop;
+    const pending = drag, previous = drag.actual;
+    rebase();
     drag.offset += speed * dt / 48;
     scroll(drag.offset);
-    if (body.scrollTop !== previous) drag.request = mark(box);
-    if (speed > 0 ? body.scrollTop + body.clientHeight < body.scrollHeight : body.scrollTop > 0) {
+    if (drag !== pending) return;
+    drag.actual = body.scrollTop;
+    if (drag.actual !== previous) drag.request = mark(box);
+    if (speed > 0 ? drag.actual + body.clientHeight < body.scrollHeight : drag.actual > 0) {
       frame = win.requestAnimationFrame(tick);
     }
   }
@@ -158,7 +176,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
         }
       }
       const top = body.scrollTop;
-      drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, events, box, rtl, checkRemoval};
+      drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, actual: top, events, box, rtl, checkRemoval};
       win.addEventListener("scroll", e => {
         if (e.target !== body) currentBox();
       }, opts);
@@ -192,11 +210,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     if (!drag.active) return;
     drag.x = event.clientX;
     drag.y = event.clientY;
-    drag.request = mark(box);
-    if (drag.plan && !frame) {
-      drag.time = win.performance.now();
-      frame = win.requestAnimationFrame(tick);
-    }
+    preview(box);
   }
   function finish(cancel, event) {
     if (!drag) return;
@@ -288,7 +302,13 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     cancel();
   }, options);
   grid.addEventListener("blur", cancel, options);
-  body.addEventListener("scroll", sync, {signal, passive: true});
+  body.addEventListener("scroll", () => {
+    sync();
+    if (drag?.active && drag.actual !== body.scrollTop) {
+      const box = currentBox();
+      if (box) preview(box);
+    }
+  }, {signal, passive: true});
   return {sync, cancel, scroll};
 }
 

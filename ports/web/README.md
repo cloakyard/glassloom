@@ -1017,6 +1017,8 @@ Use permanent nonempty string IDs, unique across the whole tree. Give each row a
 
 `create(item)` builds a custom cell element and `patch(element, item)` updates it. A mounted cell keeps its element across moves. [Scrolling](../../evidence/web/selection/table.md) runs `patch` only for rows entering the viewport, preserving unfinished edits in rows that remain visible. Call `table.update(items)` after a data or label change, even if the same objects remain in the array. Sorting, disclosure and column changes can also run `patch` again. Keep drafts in the app if they must survive these updates or scrolling out of view.
 
+When the app [scrolls the rows during a drag](../../evidence/verification/table-scroll/README.md), the insertion line follows the gap nearest the pointer. You can continue dragging at the viewport edge after the original row leaves the screen. Escape restores the starting scroll position without sending a move request.
+
 Use `aria-disabled="true"` on the table or its container while the host locks row order. Disabling the table during release cancels the operation even if the host re-enables it in the same event. After unlocking, start a new drag or issue a new keyboard or form command. See the [interrupted reorder checks](../../evidence/web/selection/reorder.md).
 
 If focus returns to a cell editor, the table shifts or the page freezes while the grid takes focus, the press leaves selection unchanged. Losing pointer capture also cancels the press. If `onChange` moves focus away or calls `table.update(items)` after selection, the pending drag ends. A late release sends no move request, even if the row IDs match.

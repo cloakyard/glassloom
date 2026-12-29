@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table scrolling during a row move</title>
+<link rel="stylesheet" href="./current/layout.css">
+<style>main { position:fixed; top:100px; left:16px; height:340px; width:340px }</style>
+<main></main>
+<script type="module">
+  import {mountTable} from "./current/table.mjs";
+  const records = [];
+  let trial, timer;
+  const root = document.querySelector("main");
+  mountTable(root,{label:"Tracks", density:"comfortable",
+    items:Array.from({length:1000},(_,i)=>({id:String(i),label:"Track "+i})),
+    columns:[{id:"label",label:"Item",width:340}],
+    onMove:request=>trial.moves.push(request)});
+  const body = root.querySelector(".gl-table-body"), line = root.querySelector(".gl-table-line");
+  const sample = () => ({
+    offset:body.scrollTop, marker:line.hidden ? null : line.getBoundingClientRect().top+1,
+    mounted:!!body.querySelector('[data-key="0"]')
+  });
+  root.addEventListener("pointerdown",event=>{
+    const grip = event.target.closest(".gl-table-move");
+    trial = {input:event.pointerType,trusted:event.isTrusted,grip:grip?.closest("[data-key]").dataset.key,moves:[]};
+  });
+  // A host scrolls by twenty and a half rows under a stationary finger.
+  // Capture both the visible preview and the stable key sent on release.
+  root.addEventListener("pointermove",event=>{
+    if (!trial || timer || event.clientY < 260) return;
+    timer = setTimeout(()=>{
+      trial.before = sample();
+      body.scrollTop = 902;
+      body.addEventListener("scroll",()=>{
+        trial.scrolled = sample();
+      },{once:true});
+    },180);
+  });
+  body.addEventListener("scroll",()=>{
+    if (trial?.scrolled) trial.low = Math.min(trial.low ?? 902,body.scrollTop);
+  });
+  root.addEventListener("pointerup",event=>{
+    trial.release = {...sample(),y:event.clientY};
+  },true);
+  root.addEventListener("pointerup",()=>{
+    clearTimeout(timer);
+    timer = undefined;
+    trial.hidden = line.hidden;
+    records.push(trial);
+    trial = undefined;
+    fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
+  });
+</script>

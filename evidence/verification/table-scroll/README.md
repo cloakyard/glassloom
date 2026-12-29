@@ -1,0 +1,36 @@
+# Keeping the insertion line under a drag
+
+A user holds a table row while the app scrolls. The insertion line used to stay put as new rows moved underneath it. Dragging to the lower edge then scrolled from the original offset and could move the row hundreds of pixels away from the intended position.
+
+The [table controller](../../../ports/web/table-input.mjs) now updates the line when the body scrolls, even with a stationary pointer. It checks the actual offset again before an animation frame or a release. It keeps fractional travel between frames and preserves the original position for Escape. Horizontal movement across the same gap leaves the line visible and no longer schedules edge scrolling.
+
+## Browser replay
+
+The [fixture](../../../reference/search-web/TableScroll.html) mounts 1,000 rows with 44 px grips in a 390 × 844 viewport. During a drag of row 0 the host advances 902 CSS pixels, or 20½ rows. The table removes the original row from the DOM. Identity stays with the captured pointer in the viewport.
+
+| Check | [Before](before.jsonl) | [After](after.jsonl) |
+| --- | --- | --- |
+| Pointer held at y = 291 | Line stayed at 281 | Line moved from 281 to 303 |
+| Release at that point | Before row 24 | Before row 24 |
+| Continue to y = 436, release after scrolling resumes | Returned to 0–3 px and dropped before row 7 | Advanced past 905 px and dropped before row 27 |
+| Escape before release | Restored 0, no move | Restored 0, no move |
+| Visibility changes over 90 horizontal moves within one gap | 180 | 0 |
+
+On December 29, 2026 the [browser test](../../../site/scripts/test-table-scroll.mjs) used Playwright mouse and keyboard input on macOS 27.3.1 (26C91), with Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. It compared modules `glassloom-97ff7e53f88a270e` and `glassloom-08945b6ecbdc42c4`. The test computes the expected drop from the release position and scroll offset. The distance covered before release varies with frame timing. Visibility counts measure DOM mutations.
+
+## Simulator touch
+
+The [XCTest](../../../reference/search-web/TableScrollTests.swift) dragged the first grip in WKWebView, then held for 1.1 seconds. Both the [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) running simulator runtime 27.3 showed the line at 303 and sent one move before row 24. In a second drag the host scrolled during an edge hold. Both continued forward and dropped before row 38. Each trial checked the visible line before release, the move request and dismissal of the line.
+
+These checks cover a host changing the scroll position during an active drag. Physical input, trackpad momentum, screen reader announcements and comparisons with SwiftUI timing remain unverified.
+
+## Repeat the checks
+
+From the repository root with the site dependencies installed, use an empty output directory for the Web build. The last command needs Xcode, the 27.3 simulator runtime and XcodeGen. It creates and removes one simulator at a time.
+
+```sh
+node ports/web/build.mjs target/table-web
+node site/scripts/test-table-scroll.mjs target/table-web/glassloom-*
+python3 scripts/check-webkit-table-scroll --check-recorded
+python3 scripts/check-webkit-table-scroll target/table-web target/table-touch
+```

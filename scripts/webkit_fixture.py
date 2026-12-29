@@ -1,11 +1,13 @@
 """Run a packaged Web fixture in an isolated WKWebView with simulator touch input."""
 from contextlib import contextmanager
+import argparse
 import functools
 import http.server
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
 import threading
 
 SOURCE = Path(__file__).resolve().parents[1] / "reference/search-web"
@@ -80,3 +82,39 @@ def capture(model, source, out, traces, *, name, condition=None):
             sim("shutdown", device)
         finally:
             sim("delete", device)
+
+
+def run_fixture(description, name, directory, archived_module, verify):
+    """Replay a single HTML page with its companion XCTest or grade saved data."""
+    saved = SOURCE.parents[1] / directory
+    page = name.replace(" ", "")
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("package", type=Path, nargs="?", help="extracted package or Web build directory")
+    parser.add_argument("output", type=Path, nargs="?", help="new directory for simulator logs and results")
+    parser.add_argument("--check-recorded", action="store_true", help="check the saved traces without Xcode")
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output:
+            parser.error("Use --check-recorded alone")
+        for model in MODELS:
+            report = json.loads((saved / (model + ".json")).read_text())
+            if report["module"] != archived_module:
+                raise ValueError("Unexpected archived Web build")
+            verify(report, model)
+        return
+    if not args.package or not args.output:
+        parser.error("Expected package and output directories")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        source = Path(tmp)
+        pages = source / "pages"
+        pages.mkdir()
+        module = stage_module(args.package, pages / "current")
+        shutil.copyfile(SOURCE / (page + ".html"), pages / "explore.html")
+        with host(source, page + "Tests.swift") as traces:
+            for model in MODELS:
+                records, _ = capture(model, source, out, traces, name=name)
+                report = dict(model=model, runtime=RUNTIME, module=module, records=records)
+                (out / (model + ".json")).write_text(json.dumps(report, indent=2)+"\n")
+                verify(report, model)

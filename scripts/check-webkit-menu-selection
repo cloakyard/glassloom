@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 """Verify field state, editor state, focus and target order after Cut and Undo."""
-import argparse
-import json
-from pathlib import Path
-import shutil
-import tempfile
-
-from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
-
-SAVED = SOURCE.parents[1] / "evidence/verification/menu-focus/selection"
+from webkit_fixture import RUNTIME, run_fixture
 
 
 def verify(report, model):
@@ -34,38 +26,6 @@ def verify(report, model):
     print(model, "passed four Cut and Undo trials", flush=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("package", type=Path, nargs="?", help="extracted package or Web build directory")
-    parser.add_argument("output", type=Path, nargs="?", help="new directory for simulator logs and results")
-    parser.add_argument("--check-recorded", action="store_true", help="check the saved traces without Xcode")
-    args = parser.parse_args()
-    if args.check_recorded:
-        if args.package or args.output:
-            parser.error("Use --check-recorded alone")
-        for model in MODELS:
-            report = json.loads((SAVED / (model + ".json")).read_text())
-            if report["module"] != "glassloom-97ff7e53f88a270e":
-                raise ValueError("Unexpected archived Web build")
-            verify(report, model)
-        return
-    if not args.package or not args.output:
-        parser.error("Expected package and output directories")
-    out = args.output.resolve()
-    out.mkdir(parents=True)
-    with tempfile.TemporaryDirectory(dir=out) as tmp:
-        source = Path(tmp)
-        pages = source / "pages"
-        pages.mkdir()
-        module = stage_module(args.package, pages / "current")
-        shutil.copyfile(SOURCE / "MenuSelection.html", pages / "explore.html")
-        with host(source, "MenuSelectionTests.swift") as traces:
-            for model in MODELS:
-                records, _ = capture(model, source, out, traces, name="Menu Selection")
-                report = dict(model=model, runtime=RUNTIME, module=module, records=records)
-                (out / (model + ".json")).write_text(json.dumps(report, indent=2)+"\n")
-                verify(report, model)
-
-
 if __name__ == "__main__":
-    main()
+    run_fixture(__doc__, "Menu Selection", "evidence/verification/menu-focus/selection",
+                "glassloom-97ff7e53f88a270e", verify)

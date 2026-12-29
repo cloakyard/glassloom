@@ -1,0 +1,66 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-08945b6ecbdc42c4",
+  "records": [
+    {
+      "input": "touch",
+      "trusted": true,
+      "grip": "0",
+      "moves": [
+        {
+          "row": "0",
+          "parent": null,
+          "before": "24"
+        }
+      ],
+      "before": {
+        "offset": 0,
+        "marker": 281,
+        "mounted": true
+      },
+      "scrolled": {
+        "offset": 902,
+        "marker": 303,
+        "mounted": false
+      },
+      "release": {
+        "offset": 902,
+        "marker": 303,
+        "mounted": false,
+        "y": 291
+      },
+      "hidden": true
+    },
+    {
+      "input": "touch",
+      "trusted": true,
+      "grip": "0",
+      "moves": [
+        {
+          "row": "0",
+          "parent": null,
+          "before": "38"
+        }
+      ],
+      "before": {
+        "offset": 0,
+        "marker": 413,
+        "mounted": true
+      },
+      "scrolled": {
+        "offset": 902,
+        "marker": 391,
+        "mounted": false
+      },
+      "low": 902,
+      "release": {
+        "offset": 1370,
+        "marker": 439,
+        "mounted": false,
+        "y": 436
+      },
+      "hidden": true
+    }
+  ]
+}

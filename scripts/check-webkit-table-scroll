@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Check the visible insertion line and resulting move after the source row leaves the viewport."""
+import math
+from webkit_fixture import RUNTIME, run_fixture
+
+
+def verify(report, model):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected WKWebView configuration")
+    hold, edge = report["records"]
+    for trial, y in ((hold, 291), (edge, 436)):
+        if (trial["input"] != "touch" or trial["trusted"] is not True or trial["grip"] != "0"
+                or trial["hidden"] is not True):
+            raise ValueError(f"{model} missing touch or uncleared marker")
+        release = trial["release"]
+        if release["y"] != y or release["mounted"] is not False:
+            raise ValueError(f"{model} wrong drop point or source still present")
+        if trial is hold:
+            if (trial["before"] != dict(offset=0, marker=281, mounted=True)
+                    or trial["scrolled"] != dict(offset=902, marker=303, mounted=False)
+                    or release["offset"] != 902):
+                raise ValueError(f"{model} marker did not track a stationary finger")
+        elif (trial["scrolled"]["offset"] != 902 or trial["scrolled"]["mounted"] is not False
+              or trial["low"] < 902 or release["offset"] <= 902):
+            raise ValueError(f"{model} edge scrolling stalled or reversed")
+        # First row begins at 149 pt. Pick the nearest 44 pt boundary,
+        # clamping the line to the last visible point inside the body.
+        position = y + release["offset"] - 149
+        index = math.floor(position / 44 + .5)
+        marker = min(439, 149 + index * 44 - release["offset"])
+        if release["marker"] != marker or trial["moves"] != [dict(row="0", parent=None, before=str(index))]:
+            raise ValueError(f"{model} marker or move disagreed with drop position")
+    print(model, "passed stationary and edge drops", flush=True)
+
+
+if __name__ == "__main__":
+    run_fixture(__doc__, "Table Scroll", "evidence/verification/table-scroll",
+                "glassloom-08945b6ecbdc42c4", verify)
