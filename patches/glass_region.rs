@@ -40,6 +40,10 @@ pub fn region(viewport: [u32; 2], bounds: [f32; 4], scale: f32, bend: f32, frost
 /// Limit lookahead and keep the dependency set in a single word.
 pub const WINDOW: usize = u32::BITS as usize;
 
+// Six transfer rectangles and dependency masks occupy 120 bytes instead
+// of 640. Keep one compact specialization for short moving rows.
+const COMPACT: usize = 6;
+
 type Rect = [u32; 4];
 
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -450,9 +454,16 @@ impl PlanCache {
             self.rebuilds += 1;
         }
         group.passes.clear();
-        group
-            .passes
-            .extend(plan_resolved(&group.resolved, group.resolved.len()));
+        // Only specialize on a rebuild. Both sizes use the same scheduler.
+        if len <= COMPACT {
+            group
+                .passes
+                .extend(plan_resolved::<COMPACT>(&group.resolved, len));
+        } else {
+            group
+                .passes
+                .extend(plan_resolved::<WINDOW>(&group.resolved, len));
+        }
         &group.passes
     }
 }
@@ -476,17 +487,17 @@ pub fn plan_tagged(
         inputs[len] = resolve(viewport, lens);
         len += 1;
     }
-    plan_resolved(inputs, len)
+    plan_resolved::<WINDOW>(inputs, len)
 }
 
 // A short row is cheaper to check directly. For larger groups reject
 // disjoint pairs with one test covering all three dependency directions.
 // Specialize the loop so small groups need no extra storage or branches.
 #[inline(always)]
-fn dependencies<const FILTER: bool>(inputs: &[Resolved]) -> ([u32; WINDOW], bool) {
+fn dependencies<const FILTER: bool, const N: usize>(inputs: &[Resolved]) -> ([u32; N], bool) {
     let mut can_merge = true;
-    let mut blocked = [0_u32; WINDOW];
-    let mut envelope = [[0.; 4]; WINDOW];
+    let mut blocked = [0_u32; N];
+    let mut envelope = [[0.; 4]; N];
     for (i, input) in inputs.iter().enumerate() {
         let next = input.footprint;
         let rect = [
@@ -522,9 +533,13 @@ fn dependencies<const FILTER: bool>(inputs: &[Resolved]) -> ([u32; WINDOW], bool
 
 // Borrow cached footprints in place. A standalone plan owns its short input
 // array because the returned iterator outlives the call to plan_tagged.
-fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<Item = Pass> {
+fn plan_resolved<const N: usize>(
+    storage: impl AsRef<[Resolved]>,
+    len: usize,
+) -> impl Iterator<Item = Pass> {
+    debug_assert!(len <= N && N <= WINDOW);
     let inputs = &storage.as_ref()[..len];
-    let mut transfers = [[0; 4]; WINDOW];
+    let mut transfers = [[0; 4]; N];
     let mut radial = 0_u32;
     let mut can_merge = true;
     for (i, input) in inputs.iter().enumerate() {
@@ -538,10 +553,10 @@ fn plan_resolved(storage: impl AsRef<[Resolved]>, len: usize) -> impl Iterator<I
         }
         can_merge &= next.mip_levels == inputs[0].footprint.mip_levels;
     }
-    let (blocked, merge_allowed) = if len >= 8 {
-        dependencies::<true>(inputs)
+    let (blocked, merge_allowed) = if N >= 8 && len >= 8 {
+        dependencies::<true, N>(inputs)
     } else {
-        dependencies::<false>(inputs)
+        dependencies::<false, N>(inputs)
     };
     can_merge &= merge_allowed;
     let mut pending = ((1_u64 << len) - 1) as u32;
@@ -660,6 +675,30 @@ mod tests {
     }
 
     #[test]
+    fn short_rows_preserve_order_and_transfers_across_the_capacity_boundary() {
+        let mut cache = PlanCache::default();
+        for view in [[1920, 1080], [1918, 1078]] {
+            for len in [COMPACT, COMPACT + 1, COMPACT, 2, COMPACT + 1, COMPACT] {
+                for shift in [0., 0.25, 1., 17.] {
+                    let mut row: Vec<_> = (0..len)
+                        .map(|i| (circle(70. + shift + 128. * i as f32, 96.), true))
+                        .collect();
+                    // The highest bit belongs to an ordinary shallow lens
+                    // that overlaps the very first draw in paint order.
+                    let last = &mut row[len - 1];
+                    last.0.bounds[0] = 123. + shift;
+                    last.0.frost = 0.;
+                    last.1 = false;
+                    let expected: Vec<_> = plan_tagged(view, row.iter().copied()).collect();
+                    assert_ne!(expected[0].mask & 1, 0);
+                    assert_eq!(expected[0].mask & (1 << (len - 1)), 0);
+                    assert_eq!(cache.prepare(view, row.iter().copied()), expected);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn backward_scan_keeps_early_merge_barriers_and_skips_only_forced_draws() {
         fn rect(x: f32) -> [f32; 4] {
             [x, 0., x + 1., 1.]
@@ -673,7 +712,7 @@ mod tests {
         // sharing one snapshot. Lens 2 first encounters lens 1's read.
         inputs[0].footprint.read = rect(1.);
         inputs[1].footprint.read = rect(2.);
-        let (blocked, merge) = dependencies::<true>(&inputs);
+        let (blocked, merge) = dependencies::<true, WINDOW>(&inputs);
         assert!(merge);
         assert_eq!(&blocked[..3], &[0, 1, 2]);
 
@@ -681,10 +720,10 @@ mod tests {
         inputs[2].footprint.read = rect(0.);
         // Lens 4 depends on 2 and therefore 0 and 1, but not on 3.
         inputs[4].footprint.read = rect(2.);
-        let (blocked, merge) = dependencies::<true>(&inputs);
+        let (blocked, merge) = dependencies::<true, WINDOW>(&inputs);
         assert!(!merge);
         assert_eq!(&blocked[..5], &[0, 1, 3, 0, 7]);
-        assert_eq!(dependencies::<false>(&inputs).0[4], 4);
+        assert_eq!(dependencies::<false, WINDOW>(&inputs).0[4], 4);
     }
 
     #[test]
@@ -729,8 +768,8 @@ mod tests {
                 for len in 0..=WINDOW {
                     let group = &inputs[..len];
                     assert_eq!(
-                        closure(dependencies::<true>(group)),
-                        closure(dependencies::<false>(group)),
+                        closure(dependencies::<true, WINDOW>(group)),
+                        closure(dependencies::<false, WINDOW>(group)),
                         "view={view:?}, step={step}, len={len}"
                     );
                 }
