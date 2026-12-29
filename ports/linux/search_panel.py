@@ -15,12 +15,12 @@ from atspi_fixture import Atspi, descendants, eventually, example_application, r
 import grid_panel as panel
 
 
-def nodes(app, sidebar=False, dispatch=False):
+def nodes(app, sidebar=False, groups=False, table=False):
     peers = []
     for node in descendants(app):
         role = node.get_role_name()
         if role in ("frame", "application", "filler", "panel", "section", "scroll pane"):
-            if not (dispatch and role == "panel" and node.get_name()):
+            if not (groups and role in ("panel", "section") and node.get_name()):
                 continue
         # A live status such as a committed divider value has no layout box.
         component = node.get_component_iface()
@@ -35,7 +35,7 @@ def nodes(app, sidebar=False, dispatch=False):
                     selected=states.contains(Atspi.StateType.SELECTED) or states.contains(Atspi.StateType.CHECKED)
                     or states.contains(Atspi.StateType.PRESSED),
                     enabled=states.contains(Atspi.StateType.ENABLED))
-        if sidebar:
+        if sidebar or table:
             peer["description"] = node.get_description()
             peer["expanded"] = (states.contains(Atspi.StateType.EXPANDED)
                                 if states.contains(Atspi.StateType.EXPANDABLE) else None)
@@ -79,9 +79,10 @@ def send(wid, app, args, label):
         panel.command("xdotool", "mousemove", "--window", wid, *args[int(hold):],
                       "mousedown", 1, "sleep", .045, *([] if hold else ["mouseup", 1]))
     else:
-        key = args[0]
-        name = {"enter":"Return", "backspace":"BackSpace", "escape":"Escape",
-                "pageup":"Page_Up", "pagedown":"Page_Down", "home":"Home", "end":"End", "down":"Down", "up":"Up", "left":"Left", "right":"Right"}.get(key, key.replace("-", "+"))
+        names = {"enter": "Return", "backspace": "BackSpace", "escape": "Escape", "delete": "Delete",
+                 "pageup": "Page_Up", "pagedown": "Page_Down", "home": "Home", "end": "End",
+                 "down": "Down", "up": "Up", "left": "Left", "right": "Right", "tab": "Tab"}
+        name = "+".join(names.get(key, key) for key in args[0].split("-"))
         panel.command("xdotool", "key", "--delay", 35, panel.keycode(name))
 
 
@@ -109,11 +110,13 @@ def study(binary, output, case):
         title = "Tint studio"
         args = ["--palette-study"]
     sidebar = case.get("sidebar")
+    groups = any(case.get(key) for key in ("dispatch", "atlas", "table", "quill"))
+    named = ("almanac", "dispatch", "folio", "atlas", "table", "quill")
     trace = any(case.get(key) for key in ("commands", "palette", "sidebar", "drawing", "daybreak", "inspector",
-                                        "almanac", "dispatch", "folio"))
-    for flag in ("almanac", "dispatch", "folio"):
+                                        *named))
+    for flag in named:
         if case.get(flag):
-            title = flag.title()
+            title = "Glass table" if flag == "table" else flag.title()
             args = [f"--{flag}-study"]
     if case.get("daybreak"):
         title = "Daybreak"
@@ -153,7 +156,7 @@ def study(binary, output, case):
         app.set_cache_mask(Atspi.Cache.NONE)
         # The box geometry probe has colored hit markers only.
         if case["mode"] != "boxes" and not case.get("contours"):
-            eventually(lambda: read_snapshot(lambda: nodes(app, sidebar, case.get("dispatch"))), "Expected accessibility controls")
+            eventually(lambda: read_snapshot(lambda: nodes(app, sidebar, groups, case.get("table"))), "Expected accessibility controls")
         history = []
         try:
             for line in case["steps"]:
@@ -166,7 +169,7 @@ def study(binary, output, case):
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)
                 else:
                     time.sleep(.27 if action else .65)
-                peers = read_snapshot(lambda: nodes(app, sidebar, case.get("dispatch")))
+                peers = read_snapshot(lambda: nodes(app, sidebar, groups, case.get("table")))
                 # The first AT-SPI tree can arrive before Vulkan presents a frame.
                 path = folder / f"{name}.png"
                 before = (folder / "initial.png").read_bytes() if name == "below" and not trace else None

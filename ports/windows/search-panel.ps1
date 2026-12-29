@@ -53,9 +53,10 @@ function Read-Peers {
     foreach ($node in Get-Peers) {
         $item = $node.Current
         $role = $item.ControlType.ProgrammaticName -replace '^ControlType\.', ''
-        $range = ($case.inspector -or $case.daybreak -or $case.almanac -or $case.folio -or $case.dispatch) -and $role -in @('Slider','Separator','CheckBox','ProgressBar','Image')
-        $surface = $case.dispatch -and $role -in @('Window','Pane','Group')
-        if (!$range -and !$surface -and !($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
+        $range = ($case.inspector -or $case.daybreak -or $case.almanac -or $case.folio -or $case.dispatch -or $extended) -and $role -in @('Slider','Separator','CheckBox','ProgressBar','Image')
+        $studyPeer = $extended -and $role -in @('Tab','TabItem','Document','DataGrid','DataItem','Header','HeaderItem','Table','Tree','TreeItem','List','Custom')
+        $surface = ($case.dispatch -or $extended) -and $role -in @('Window','Pane','Group')
+        if (!$range -and !$studyPeer -and !$surface -and !($case.sidebar -and $role -in @('Tree','TreeItem')) -and !($case.palette -and $role -in @('Slider','Window','Group','Pane')) -and $role -notin @('Edit','Text','Button','RadioButton','ListItem','Menu','MenuItem','SplitButton','ToolBar')) {continue}
         $box=$item.BoundingRectangle
         if ($box.IsEmpty) {continue}
         $record=[ordered]@{role=$role;name=$item.Name;focused=$item.HasKeyboardFocus;enabled=$item.IsEnabled;
@@ -67,9 +68,15 @@ function Read-Peers {
         $pattern=$null
         if ($node.TryGetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern,[ref]$pattern)) {
             $record.selected=$pattern.Current.IsSelected
-        } elseif (($case.folio -or $case.almanac -or $case.dispatch) -and
+        } elseif (($case.folio -or $case.almanac -or $case.dispatch -or $extended) -and
                   $node.TryGetCurrentPattern([Windows.Automation.TogglePattern]::Pattern,[ref]$pattern)) {
             $record.selected=$pattern.Current.ToggleState -eq [Windows.Automation.ToggleState]::On
+        }
+        if ($case.table) {
+            $record.expanded=$null
+            if ($node.TryGetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern,[ref]$pattern)) {
+                $record.expanded=$pattern.Current.ExpandCollapseState -eq 'Expanded'
+            }
         }
         if ($case.sidebar) {
             $record.description=$item.HelpText
@@ -87,8 +94,12 @@ function Read-Peers {
         } elseif ($role -eq 'Slider') {
             $record.value=$node.GetCurrentPattern([Windows.Automation.RangeValuePattern]::Pattern).Current.Value
         }
-        if ($role -eq 'Edit') {
-            $record.value=$node.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value
+        if ($role -eq 'Edit' -or ($extended -and $role -eq 'Document')) {
+            if ($node.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern,[ref]$pattern)) {
+                $record.value=$pattern.Current.Value
+            } elseif ($node.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern,[ref]$pattern)) {
+                $record.value=$pattern.DocumentRange.GetText(-1)
+            }
         }
         $record
     }
@@ -103,7 +114,11 @@ function Click-Point([int]$X,[int]$Y) {
 $keys=@{down='{DOWN}';up='{UP}';escape='{ESC}';enter='{ENTER}';Tab='{TAB}';space=' ';backspace='{BACKSPACE}';
         'ctrl-Page_Down'='^{PGDN}';'ctrl-Page_Up'='^{PGUP}';F2='{F2}';F3='{F3}';F4='{F4}';F5='{F5}';F6='{F6}';
         pageup='{PGUP}';pagedown='{PGDN}';home='{HOME}';end='{END}';'ctrl-p'='^p';'ctrl-shift-p'='^+p';'ctrl-shift-k'='^+k';'ctrl-shift-s'='^+s';
-        left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}'}
+        left='{LEFT}';right='{RIGHT}';'ctrl-z'='^z';'shift-Tab'='+{TAB}';delete='{DEL}';
+        'ctrl-a'='^a';'ctrl-b'='^b';'ctrl-c'='^c';'ctrl-i'='^i';'ctrl-u'='^u';'ctrl-v'='^v';'ctrl-x'='^x';
+        'ctrl-y'='^y';'ctrl-home'='^{HOME}';'ctrl-end'='^{END}';'ctrl-shift-z'='^+z';
+        'shift-home'='+{HOME}';'shift-end'='+{END}';'shift-left'='+{LEFT}';'shift-down'='+{DOWN}';
+        'shift-right'='+{RIGHT}';'shift-up'='+{UP}'}
 foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
     $mode = $case.mode
     $folder = Join-Path $OutputDirectory $mode
@@ -121,7 +136,8 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         $launch.ArgumentList = '--daybreak-study'
         if ($mode -eq 'elastic') {$launch.ArgumentList += ' --elastic'}
     }
-    foreach ($study in 'almanac','dispatch','folio') {
+    $extended = $case.quill -or $case.atlas -or $case.table
+    foreach ($study in 'almanac','dispatch','folio','quill','atlas','table') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
@@ -136,7 +152,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
         if ($case.height -eq 142) {$launch.ArgumentList += ' --large'}
     }
     $trace = $case.commands -or $case.palette -or $case.sidebar -or $case.drawing -or $case.daybreak -or $case.inspector -or
-             $case.almanac -or $case.dispatch -or $case.folio
+             $case.almanac -or $case.dispatch -or $case.folio -or $extended
     $priorDirectory=$env:GLASS_FOLIO_DIR
     try {
         if ($case.folio) {$env:GLASS_FOLIO_DIR=Join-Path $folder 'files'}
