@@ -1,0 +1,19 @@
+#!/bin/bash
+# Capture a real Metal window and drive only the probe's own two fields.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="$1"
+probe="${2:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}"
+mkdir "$out"
+out=$(cd "$out" && pwd)
+python3 scripts/verify-grid.py "$out" --prepare
+xcrun swiftc reference/interaction/StackPanelAX.swift -o "$out/client"
+for theme in light dark; do
+  "$probe" --capture-grid "$out/$theme" "$theme" >"$out/$theme/events.log"
+done
+"$probe" --capture-grid "$out" fields >"$out/fields.log" &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true' EXIT
+sleep 1
+"$out/client" "$pid" fields > "$out/fields.json"
+python3 scripts/verify-grid.py "$out"

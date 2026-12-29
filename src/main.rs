@@ -14,6 +14,8 @@ mod field_cards;
 #[cfg(target_os = "macos")]
 mod fields_study;
 #[cfg(target_os = "macos")]
+mod grid_study;
+#[cfg(target_os = "macos")]
 mod form_study;
 #[cfg(all(target_os = "macos", feature = "presentation-trace"))]
 mod frame_study;
@@ -310,6 +312,14 @@ impl Render for Probe {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    #[cfg(target_os = "macos")]
+    if let [flag, path, appearance] = args.as_slice()
+        && flag == "--capture-grid"
+        && matches!(appearance.as_str(), "light" | "dark" | "fields")
+    {
+        grid_study::run(path.into(), appearance);
+        return;
+    }
     #[cfg(target_os = "macos")]
     if let [flag, output] = args.as_slice()
         && matches!(
