@@ -4,11 +4,17 @@ use std::borrow::Cow;
 /// keep one space per separator so UTF-16 offsets stay valid during composition.
 pub(super) fn normalize(value: &str, multiline: bool) -> Cow<'_, str> {
     if !multiline {
-        return if value.bytes().any(|b| matches!(b, b'\r' | b'\n' | b'\t')) {
-            Cow::Owned(value.replace(['\r', '\n', '\t'], " "))
-        } else {
-            Cow::Borrowed(value)
+        let separator = |b| matches!(b, b'\r' | b'\n' | b'\t');
+        let Some(first) = value.bytes().position(separator) else {
+            return Cow::Borrowed(value);
         };
+        let mut bytes = value.as_bytes().to_vec();
+        for b in &mut bytes[first..] {
+            if separator(*b) {
+                *b = b' ';
+            }
+        }
+        return Cow::Owned(String::from_utf8(bytes).expect("only ASCII separators changed"));
     }
     let Some((head, mut tail)) = value.split_once('\r') else {
         return Cow::Borrowed(value);
