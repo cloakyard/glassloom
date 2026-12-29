@@ -1,4 +1,4 @@
-import {anyContactPoint, auxiliaryPen, watchGesture} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, disabledRegion, watchGesture} from "./contact.mjs";
 
 // Share one gesture state between pointer capture and cancellable touch input.
 // Leave native scrolling alone until a downward pull starts at the top edge.
@@ -9,14 +9,15 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
   const listen = (node, type, fn, options) =>
     node.addEventListener(type, fn, {signal: events.signal, ...options});
   let drag = null;
+  const excluded = node => node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]");
 
   function cancel() {
     if (!drag) return;
-    const {pointer, id, listeners} = drag;
+    const {pointer, id, listeners, clearing} = drag;
     drag = null;
     listeners.abort();
     if (pointer && target.hasPointerCapture(id)) target.releasePointerCapture(id);
-    progress(0);
+    if (!clearing) progress(0);
   }
   function atTop(node) {
     for (let current = node; current; current = current.parentElement) {
@@ -27,14 +28,17 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
   }
   function begin(node, contact, pointer) {
     if (drag) return cancel();
-    if (!enabled() || !atTop(node) ||
-        node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]")) return;
+    if (!enabled() || events.signal.aborted || drag || !target.isConnected ||
+        !atTop(node) || excluded(node) || disabledRegion(node)) return;
     const id = pointer ? contact.pointerId : contact.identifier;
     if (pointer) target.setPointerCapture(id);
     const listeners = new AbortController();
     const options = {signal:listeners.signal,capture:true};
     const checkRemoval = watchGesture(node,listeners.signal,cancel);
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY, claimed:false};
+    target.addEventListener("scroll",()=>{
+      if (!atTop(node)) cancel();
+    },options);
     doc.addEventListener("keydown",event => {
       if (event.key !== "Escape" || event.isComposing) return;
       if (drag.claimed) {
@@ -55,7 +59,11 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     return false;
   }
   function move(contact, event) {
-    if (!enabled() || !target.isConnected || !atTop(drag.node) ||
+    const active = drag;
+    if (active.clearing) return;
+    const ready = enabled();
+    if (drag!==active) return;
+    if (!ready || !target.isConnected || !atTop(active.node) ||
         anyContactPoint(contact,rejectMove)) return cancel();
     if (!drag.claimed) return;
     if (event) {
@@ -64,19 +72,39 @@ export function mountRefreshable(target, {refresh, progress, threshold = 64, ena
     }
     progress(Math.max(0, Math.min(1, (contact.clientY - drag.y) / threshold)));
   }
+  // Both progress callbacks can scroll, replace or disable the content.
+  // Even enabled() can synchronously cancel or unmount the controller.
+  function current(active) {
+    if (drag!==active) return false;
+    const ready = enabled();
+    if (!ready || drag!==active) return false;
+    active.checkRemoval();
+    return drag===active && target.isConnected && atTop(active.node) && !excluded(active.node);
+  }
   function finish(contact) {
     // A release alone cannot claim a swipe that the browser already handled.
-    drag.checkRemoval();
-    if (!drag?.claimed) return cancel();
-    move(contact);
-    // progress() can synchronously replace the content or cancel the drag.
-    drag?.checkRemoval();
-    const armed = drag && contact.clientY - drag.y >= threshold;
-    cancel();
-    if (armed) refresh();
+    const active = drag;
+    if (active.ending) return;
+    active.ending = true;
+    try {
+      active.checkRemoval();
+      if (drag!==active || !active.claimed) return;
+      move(contact);
+      if (contact.clientY-active.y<threshold || !current(active)) return;
+      // Retain the original observer through the reset. A cancellation
+      // from inside progress(0) must not publish a second reset.
+      active.clearing = true;
+      progress(0);
+      if (!current(active)) return;
+    } finally {
+      if (drag===active) cancel();
+    }
+    refresh();
   }
 
-  const touchEvents = "ontouchstart" in win;
+  // Chromium can deliver Touch Events without exposing ontouchstart.
+  // The pointer stream alone can be cancelled by native scrolling.
+  const touchEvents = "ontouchstart" in win || (win.navigator.maxTouchPoints>0 && "TouchEvent" in win);
   const matches = e => drag?.pointer && drag.id === e.pointerId;
   listen(win, "pointerdown", e => {
     if (drag && !matches(e)) cancel();
