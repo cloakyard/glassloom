@@ -2,17 +2,31 @@
 // The last successfully decoded frame stays drawable throughout a refresh.
 async function decode(source, signal) {
   signal.throwIfAborted();
-  const image = new Image();
-  const url = source instanceof Blob ? URL.createObjectURL(source) : null;
-  const abort = () => image.removeAttribute("src");
-  signal.addEventListener("abort", abort, {once: true});
+  let image, url, abort;
+  // A producer can ignore its signal, and clearing src need not settle a
+  // browser decode while the server holds the response open. Stop waiting
+  // on either operation and keep observing any late rejection.
+  const cancelled = new Promise(resolve => {
+    abort = () => {
+      image?.removeAttribute("src");
+      resolve();
+    };
+    signal.addEventListener("abort", abort, {once: true});
+  });
   try {
-    if (!url && !(source instanceof URL) && typeof source !== "string") {
+    if (typeof source === "function") {
+      source = await Promise.race([cancelled, source(signal)]);
+      signal.throwIfAborted();
+    }
+    if (source instanceof Blob) url = URL.createObjectURL(source);
+    else if (!(source instanceof URL) && typeof source !== "string") {
       throw new TypeError("Expected an image URL or Blob");
     }
+    image = new Image();
     image.crossOrigin = "anonymous";
     image.src = url ?? source;
-    await image.decode();
+    await Promise.race([cancelled, image.decode()]);
+    signal.throwIfAborted();
     return image;
   } finally {
     signal.removeEventListener("abort", abort);
@@ -37,9 +51,7 @@ export function createAsyncImage(onChange) {
     publish("loading");
     let image;
     try {
-      job.signal.throwIfAborted();
-      const value = typeof source === "function" ? await source(job.signal) : source;
-      image = await decode(value, job.signal);
+      image = await decode(source, job.signal);
     } catch (error) {
       if (active !== job) return false;
       active = null;
