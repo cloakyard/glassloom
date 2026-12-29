@@ -1,15 +1,17 @@
 // Like HTMLTextAreaElement, all ranges are half-open UTF-16 offsets. Each
 // history entry owns a text revision and the selection to restore with it.
+const alignments = ["left","right","center","start","end"];
 const marks = {bold: 1, italic: 2, underline: 4};
 const normalize = value => value.replace(/\r\n?/g, "\n");
 const caret = at => ({start: at, end: at, direction: "none"});
 
-export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
+export function createTextDocument(initial = "", {historyLimit = 80, alignment = "left"} = {}) {
   if (!Number.isSafeInteger(historyLimit) || historyLimit < 1) throw new RangeError("Invalid history limit");
+  if (!alignments.includes(alignment)) throw new RangeError("Invalid alignment");
   const past = [], future = [];
   // Keep plain revisions free of per-character style storage. A formatted
   // revision owns its own immutable map, even when restored through undo.
-  const plain = text => ({text, styles: null, alignment: "left"});
+  const plain = text => ({text, styles: null, alignment});
   let saved = plain(normalize(initial)), revision = saved;
   let selection = caret(0), typing = null;
 
@@ -134,7 +136,7 @@ export function createTextDocument(initial = "", {historyLimit = 80} = {}) {
     get canRedo() { return future.length > 0; },
     select, replace, format, marked, find, replaceAll, runs,
     align(alignment) {
-      if (!["left","right","center"].includes(alignment)) throw new RangeError("Invalid alignment");
+      if (!alignments.includes(alignment)) throw new RangeError("Invalid alignment");
       if (revision.alignment !== alignment) record({...revision, alignment}, selection);
     },
     undo() { restore(past, future); },

@@ -1576,7 +1576,9 @@ The [Folio replay](../../evidence/web/folio.json) compares file names with the [
 
 Place a native `<textarea id="notes" aria-label="Notes"></textarea>` inside a `div.gl-text-editor`. The text area handles keyboard and touch input. An aria-hidden layer paints the styled runs using the same fixed-width grid.
 
-Set `dir="auto"` on the text area to choose a writing direction independently for each paragraph. Use `dir="rtl"` or `dir="ltr"` to set one direction for the entire field. The formatting layer follows changes to this attribute without remounting the editor. The document’s alignment setting controls where the lines sit within the field.
+Set `dir="auto"` on the text area to choose a writing direction independently for each paragraph. Use `dir="rtl"` or `dir="ltr"` to set one direction for the entire field. The formatting layer follows changes to this attribute without remounting the editor. For notes that mix Arabic and English paragraphs, pair `dir="auto"` with `createTextDocument(text, {alignment: "start"})`. Each paragraph then starts at its own leading edge. The default alignment remains `"left"`. Call `editor.run(doc => doc.align("end"))` to use trailing edges, or pass `"left"`, `"center"` or `"right"` for a fixed alignment.
+
+Typing over selected text and continuing within one second creates a single undo step in a multiline editor. Undo places the caret after the restored text, including a committed input method replacement. Cut and paste commands preserve the previous range. Plain drafts allocate formatting storage only after the first style change.
 
 ```js
 import {createDocumentGroup, mountTextEditor} from "./index.mjs";
