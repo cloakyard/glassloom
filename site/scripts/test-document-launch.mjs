@@ -7,6 +7,7 @@ import {chromium,firefox,webkit} from "playwright";
 import {editCommands} from "./test-document-commands.mjs";
 
 const folder = process.argv[2], baseline = process.argv.includes("--baseline");
+const sweep = process.argv.includes("--all-widths") ? Array.from({length:453},(_,i)=>288+i) : undefined;
 assert(folder,"Pass the extracted Web package or a Web build directory");
 const modules = (await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(modules.length,1);
@@ -263,11 +264,10 @@ function layout() {
 
 // A word can split across two lines without causing horizontal overflow.
 // Include both sides of the compact breakpoint and the six-column tablet row.
-function actionLabels() {
+function actionLabels(widths = [288,320,350,370,390,402,480,520,580,581,600,630,640,700,710,730,740]) {
   const doc = document.documentElement;
   const board = document.querySelector(".gl-documents");
   const actions = [...document.querySelectorAll(".gl-launch-actions button")];
-  const widths = [288,320,350,370,390,402,480,520,580,581,600,630,640,700,710,730,740];
   const sizes = [100,125,150,175,200];
   const range = document.createRange(), split = [];
   for (const width of widths) {
@@ -288,12 +288,11 @@ function actionLabels() {
 // Wide Linux system fonts exposed a split at the five- and six-column
 // thresholds. Exercise the same advance on narrower hosts without changing
 // the real system-font check above. Never tighten wider native lettering.
-function actionBounds() {
+function actionBounds(widths = [288,402,580,581,598,600,602,708,710,712,740]) {
   const doc = document.documentElement, board = document.querySelector(".gl-documents");
   const row = document.querySelector(".gl-launch-actions"), actions = [...row.querySelectorAll("button")];
   const rename = actions.find(b=>b.textContent==="Rename");
   const labels = actions.map(b=>b.textContent), range = document.createRange();
-  const widths = [288,402,580,581,598,600,602,708,710,712,740];
   const sizes = [100,125,150,175,200];
   const split = [], outside = [];
   let columns;
@@ -415,10 +414,10 @@ for (const engine of [chromium,firefox,webkit]) {
       const checks = await page.evaluate(probes);
       const result = {engine:engine.name(),browser:browser.version(),version,...profile,checks};
       if (profile.device==="iPad" && profile.colorScheme==="light") {
-        result.labels = await page.evaluate(actionLabels);
-        if (!baseline) assert.deepEqual(result.labels,{layouts:85,actions:6,split:[]});
-        result.bounds = await page.evaluate(actionBounds);
-        if (!baseline) assert.deepEqual(result.bounds,{layouts:165,columns:6,split:[],outside:[]});
+        result.labels = await page.evaluate(actionLabels,sweep);
+        if (!baseline) assert.deepEqual(result.labels,{layouts:sweep?2265:85,actions:6,split:[]});
+        result.bounds = await page.evaluate(actionBounds,sweep);
+        if (!baseline) assert.deepEqual(result.bounds,{layouts:sweep?6795:165,columns:6,split:[],outside:[]});
       }
       if (!baseline) {
         assert.deepEqual(checks,{recentFocus:true,pasteFocus:true,newIdentity:true,retained:true,

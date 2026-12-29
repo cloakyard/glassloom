@@ -34,6 +34,21 @@ The earlier [tablet view](tablet-before.png) broke Rename across two lines. The 
 
 The six action labels were measured at 17 container widths from 288 to 740 CSS px and five text sizes from 100% to 200% in each browser. Rename split in 28 of 255 layouts before the padding adjustment and in zero afterward. At standard size in left-to-right layout and 200% in right-to-left layout, every visible launcher button measured at least 44 × 44 CSS px. The Recent divider followed the inline end of its column and disappeared in compact layout.
 
+## Wider system fonts and translated actions
+
+Linux CI subsequently caught a split in Rename at 600 and 710 CSS px with 100% text. The narrowest tablet column had room for only 56 px of text after borders and padding. Reducing the horizontal padding from 6 to 4 px on each side leaves at least 60 px at that size. The controls keep the same bounds, and longer translations can still wrap.
+
+On December 30, 2026 the same three macOS browsers ran a [width sweep](label-widths.jsonl) at every integer container width from 288 through 740 CSS px and at 100%, 125%, 150%, 175% and 200% text. These were browser tests with emulated touch at 820 × 1180 and 2×. The first pass kept the actual system font. A second pass added letter spacing only if necessary to bring Rename to 4.2 em at standard size. This reproduced the two failing widths in all three browsers. It simulates a wide label and does not identify the Linux font.
+
+| Module | System font splits | Wide label splits | German and Arabic layouts with clipping or undersized targets |
+| --- | ---: | ---: | ---: |
+| `glassloom-8f12226db05e5809` | 0 / 6,795 | 129 / 6,795 | 0 / 13,590 |
+| `glassloom-e8241688b221d687` | 0 / 6,795 | 0 / 6,795 | 0 / 13,590 |
+
+At 740 px with standard text all six actions still share one row. German and right-to-left Arabic are test strings. The check permits multi-line translations and requires every line to stay within a button measuring at least 44 × 44 CSS px. The Linux runner and physical devices were outside this local sweep.
+
+Run `node site/scripts/test-document-launch.mjs "$PACKAGE_DIR" --all-widths` for the full sweep. Add `--baseline` for the earlier module. The archived rows keep each engine’s iPad light profile, where the width checks run. The default CI replay keeps the original 85 layouts and adds 165 per engine for wider text, German and Arabic near the compact and tablet transitions.
+
 ## TextInputBorderShape
 
 The [Quill comparison](../../../site/scripts/test-input-border.mjs) follows SwiftUI's [input outline fixture](../../../reference/catalog/AdaptivePage.swift). It uses Quill's real Find field with the renderer disabled and changes only the measurement size and colors. At 240 × 100, the point (16, 5) must be black for the capsule and white for the rounded rectangle. The center must stay white and the frame must remain fixed. The test then enters Hill and checks that switching to square corners retains the text.
