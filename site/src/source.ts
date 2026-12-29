@@ -1,4 +1,8 @@
 export const sources = [
+  { path: "evidence/verification/canvas/README.md", file: "canvas-symbols", label: "Canvas symbol blending, hit testing and redraw cost" },
+  { path: "evidence/verification/safe-area/README.md", file: "safe-area-bars", label: "Pinned bar resizing and scroll fades" },
+  { path: "evidence/verification/group-box/README.md", file: "group-box", label: "Nested editors and grouped commands" },
+  { path: "evidence/verification/refresh-handoff/return/README.md", file: "refresh-return", label: "Pull speed and spring return on iPhone and iPad" },
   { path: "evidence/verification/refresh-handoff/response/README.md", file: "refresh-response", label: "Tracking the finger during pull to refresh" },
   { path: "evidence/verification/stack-reader/README.md", file: "stack-reader", label: "Variable stacks, named jumps and editor focus" },
   { path: "evidence/verification/shape-parity/README.md", file: "canvas-contours", label: "Inherited corners, dashed paths and hit testing" },
