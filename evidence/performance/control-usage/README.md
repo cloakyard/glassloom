@@ -50,9 +50,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After inspector sizing and touch grip fixes, glassloom-e1819de68c1c0fd7 | 58 | 902,717 |
 | After sheet boundary swipes and full-screen cover routing, glassloom-6f0ab540f1976755 | 58 | 907,556 |
 | After popover attachment and anchor tracking, glassloom-68be0c32cde1475e | 58 | 910,705 |
+| After sharing slider and button feedback in the color picker, glassloom-faa2aa551b19b516 | 58 | 911,882 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 387,266 |
 
-The default entry now loads 2,131 fewer bytes of JavaScript. Direct imports avoid another 523,439 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 954 fewer bytes of JavaScript than before removal. Direct imports avoid another 524,616 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -121,6 +122,16 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Four builds with the [shared color picker controls](../../verification/color-picker/web/README.md) produced identical 490,657-byte ZIPs. SHA-256 was `122f69e34ff427dfaece0030638212c7ffacd6417bebf699e08a8e4cb20ca09b`. All 86 checksums passed. The default entry gained 1,177 raw JavaScript bytes and the ZIP grew by 441 bytes. The illustrated form stayed at 387,266 bytes.
+
+The [standalone consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit with both source and extracted modules. All 18 [color picker profiles](../../verification/color-picker/web/after.jsonl) passed on the extracted package. The six desktop profiles matched all 28,800 sampled pixels from the SwiftUI swatches. In the twelve touch profiles the open panel had zero observed DOM mutations over twelve idle frames. Both the prior and current picker passed that idle check.
+
+The archive reproduced all 18 [popover records](../../verification/popover-attachment/after.jsonl) and 24 [sheet and cover cases](../../verification/sheet-web/handoff/after.jsonl) after accounting for the build ID. Of 3,848 earlier cases, 3,844 matched the previous ZIP exactly after the same adjustment. Nine edge coordinates across four routed swipes moved at most 0.07 CSS px. Actions and final states matched. All eleven archive reports agreed with the previous build. The separate menu selection, badge, spacing, command scope, edge visibility, inspector, table and overflow replays also matched after normalizing the build ID.
+
+On the M2 Max, [Chromium](../../verification/color-picker/web/package/chromium-validation.json) and [WebKit](../../verification/color-picker/web/package/webkit-validation.json) each passed 1,000 GPU restores with the extracted modules. Both browsers used hardware WebGPU and WebGL 2. The recovery check excludes frame timing.
+
+#### Popover attachment and anchor tracking
 
 Four builds with [popover attachment and anchor tracking](../../verification/popover-attachment/README.md) produced identical 490,216-byte ZIPs. SHA-256 was `39c4be032143b4f69d2a089fc643e4ba07b6800b2c6598b2f5d238fe7d478fb5`. All 86 checksums passed. The default entry gained 3,149 raw JavaScript bytes and the ZIP grew by 1,402 bytes. The illustrated form stayed at 387,266 bytes. An idle popover no longer reads geometry every frame.
 
