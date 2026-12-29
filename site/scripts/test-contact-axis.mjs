@@ -74,6 +74,15 @@ export async function checkContactAxis(page,src) {
         check(!actions.length && !swipe.open,"An interrupted touch ran an action after "+mode);
       }
       for (const mode of ["absent","empty","unsupported","malformed","partial"]) {
+        // Each history variant starts from rest. During a full swipe's
+        // return the same button-relative endpoint can lie outside the row.
+        const effects = row.getAnimations({subtree:true});
+        for (const effect of effects) effect.finish();
+        if (effects.length) {
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          check(!row.getAnimations({subtree:true}).length &&
+            button.getBoundingClientRect().left===row.getBoundingClientRect().left,"Row failed to return");
+        }
         stroke(button,"touch",true,mode);
         check(actions.splice(0).join()===(mode==="partial" ? "" : "archive"),
           "Unexpected fallback for "+mode+" pointer history");

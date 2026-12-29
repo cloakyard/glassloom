@@ -36,6 +36,10 @@ function excursion(from,to,velocity,width) {
 // In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
 // the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
 const touchPickup = 25;
+// SwiftUI List on 27.3 arms a 360 pt row at 189 pt of visible travel.
+// The same edge starts resisting the drag. Explicit cutoffs and mouse
+// or pen input keep the original one-to-one displacement.
+const touchTrigger = .525;
 // On both simulators excess travel follows a power curve, from
 // 3.5 pt (2.4 pt stretch) to 64.5 pt (18.5 pt). Preserve a caught
 // edge one for one while pulling it back into range.
@@ -53,8 +57,9 @@ function distanceAt(travel,limit,width,held=0,elastic=true) {
 // Action zero is the outside action on either edge. An opened row can
 // slide shut without arming an action on the opposite edge.
 export function mountSwipeActions(root, {button, leading = [], trailing = [], activate,
-  actionWidth = 88, fullThreshold = .65, onReveal = () => {}, spring} = {}) {
-  if (!(actionWidth > 0 && Number.isFinite(actionWidth) && fullThreshold > 0 && fullThreshold <= 1)) {
+  actionWidth = 88, fullThreshold, onReveal = () => {}, spring} = {}) {
+  if (!(actionWidth > 0 && Number.isFinite(actionWidth) &&
+        (fullThreshold === undefined || (fullThreshold > 0 && fullThreshold <= 1)))) {
     throw new RangeError("Invalid swipe dimensions");
   }
   const events = new AbortController();
@@ -67,19 +72,20 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.append(area);
   const original = button.getAttribute("aria-expanded");
   let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
-  let trayLength, slotWidth, trayState;
+  let trayLength, slotWidth, trayState, preview, previewRun;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = (sign,width = root.clientWidth) => Math.min(width * .8, actions(sign).length * actionWidth);
   const mirrored = () => getComputedStyle(root).direction === "rtl";
   const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
     !button.matches(":disabled") && !disabledRegion(button);
-  function perform(action) {
-    close();
+  function perform(action,release) {
+    const run = action.run;
+    settle(0,release);
     if (!available()) return;
     button.focus({preventScroll:true});
-    if (available() && button.getRootNode().activeElement === button) action.run();
+    if (available() && button.getRootNode().activeElement === button && action.run===run) action.run();
   }
-  function draw(x, {from = 0, edge = 0, elastic = false, width = root.clientWidth} = {}) {
+  function draw(x, {from = 0, edge = 0, elastic = false, touch = false, width = root.clientWidth} = {}) {
     const sign = Math.sign(x);
     // A pull through the closed stop can stretch the face but must
     // never reveal or arm actions on the opposite edge.
@@ -87,13 +93,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     const choices = actions(sign), size = pastRest ? 0 : span(sign,width);
     const full = !opened && choices[0]?.fullSwipe;
     const travel = Math.abs(x), held = Math.max(0,sign*from);
-    const limit = full && size ? width : size;
+    const trigger = full && size ? Math.max(size,width*(fullThreshold ?? (touch ? touchTrigger : .65))) : 0;
+    const limit = trigger ? (touch && fullThreshold===undefined ? trigger : width) : size;
     const distance = distanceAt(travel,limit,width,held,elastic);
     const length = size ? distance : 0;
     const next = sign * (pastRest ? distance : length);
     if (next!==offset || trayLength==null) button.style.transform = "translateX(" + next + "px)";
     offset = next;
-    armed = !!full && length > 0 && length >= Math.max(size,width*fullThreshold);
+    armed = !!trigger && length>=trigger;
     if (length!==trayLength) {
       trayLength = length;
       area.style.width = length + "px";
@@ -111,6 +118,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     }
     if (state===trayState) return;
     trayState = state;
+    preview = armed ? choices[0] : undefined;
+    previewRun = preview?.run;
     area.dataset.state = length ? [sign,rtl,armed,!!opened].join("/") : "";
     area.replaceChildren();
     area.hidden = !length;
@@ -148,7 +157,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     draw(opened*span(opened));
   }
-  function slide(to,{from,held,velocity,blend,pickup,width,edge = Math.sign(from)}) {
+  function slide(to,{from,held,velocity,blend,pickup,width,committed,edge = Math.sign(from)}) {
     if (!timing.duration || reduced.matches || !button.animate) return draw(to);
     let curve = held && !spring ? heldReturn : timing, turn;
     if (pickup) curve = pickupReturn;
@@ -169,7 +178,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // the row so the browser need not resize the flex container per frame.
     let wide = Math.abs(from)>Math.abs(to) ? from : to;
     if (turn && edge*turn.x>edge*wide) wide = turn.x;
-    draw(wide,{from:wide,edge});
+    draw(wide,{from:wide,edge,touch:committed});
     const clip = x => {
       const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
@@ -185,7 +194,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     ] : {[key]:[format(from),format(to)]};
     const face = button.animate(frames("transform",x=>"translateX("+x+"px)"),options);
     const tray = area.animate(frames("clipPath",clip),options);
-    flight = {face,tray,edge};
+    flight = {face,tray,edge,committed};
     reduced.addEventListener("change",land);
     face.onfinish = face.oncancel = tray.oncancel = land;
   }
@@ -311,6 +320,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       drag.lastMove = time;
     }
     const delta = touch && !drag.caught ? Math.sign(dx)*Math.max(0,Math.abs(dx)-touchPickup) : dx;
+    drag.touch = touch;
     drag.elastic = touch && !reduced.matches && timing.duration>0;
     const x = drag.from+delta;
     // A full swipe must show the exact arming threshold. A re-grip
@@ -321,7 +331,21 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (drag.frame!=null) win.cancelAnimationFrame(drag.frame);
       drag.frame = drag.track = undefined;
     }
+    // Only the action already exposed by a move can run on lift.
+    if (up && armed) {
+      drag.preview = preview;
+      drag.previewRun = previewRun;
+      drag.previewEdge = Math.sign(offset);
+    }
     draw(x,drag);
+    if (drag.committed) {
+      // The returning face may already be beyond the trigger. Count only
+      // the new contact's own travel, both on the last move and at lift.
+      const threshold = Math.max(span(drag.edge,drag.width),
+        drag.width*(fullThreshold ?? (touch ? touchTrigger : .65)));
+      const fresh = drag.edge*dx >= threshold+(touch ? touchPickup : 0);
+      drag.retry = fresh && (!up || drag.retry);
+    }
   }
   const releaseContact = bindContact(button, {
     signal, coalesced:true,
@@ -331,14 +355,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (!available() || button.getRootNode().activeElement !== button) return false;
       if (opened && rtl !== mirrored()) close();
       rtl = mirrored();
-      const caught = !!flight;
+      const caught = !!flight, committed = flight?.committed;
       const edge = flight?.edge ?? opened;
       if (caught) {
         const x = new win.DOMMatrixReadOnly(win.getComputedStyle(button).transform).m41;
         stop();
         draw(x,{from:x,edge});
       }
-      drag = {box:root.getBoundingClientRect(),from:offset,caught,edge};
+      drag = {box:root.getBoundingClientRect(),from:offset,caught,edge,committed};
     },
     move({axis,x,dx,touch},event,history) {
       if (axis !== "x") return;
@@ -382,6 +406,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
           }
         }
       }
+      const contact = drag;
       stopTracking();
       if (!current || event.clientX < box.left || event.clientX >= box.right ||
           event.clientY < box.top || event.clientY >= box.bottom) {
@@ -395,7 +420,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         return false;
       }
       const sign = Math.sign(offset);
-      if (armed) return perform(actions(sign)[0]);
+      // A nudge on a returning face must not repeat its operation.
+      if (contact.committed && !contact.retry) return settle(0,{...release,committed:true});
+      if (armed && contact.preview) {
+        const action = actions(sign)[0];
+        if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run)
+          return close();
+        return perform(action,touch ? {...release,committed:true} : undefined);
+      }
       // A stationary touch already commits one point past pickup.
       // Keep the proportional threshold on a catch or a pointer drag.
       const keep = touch && !caught
