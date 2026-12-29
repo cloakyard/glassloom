@@ -313,3 +313,26 @@ void gpg_sheet_peer_drop(void *ptr) {
     [peer updateKeyboardFocus:NO];
     [peer removeFromSuperview];
 }
+
+// The GPUI host owns the menu bar, action tags, target and keyboard layout.
+// Change only the caption. AppKit can add services at runtime, so verify
+// the original name and selector before touching an installed item.
+void glass_command_title(const uint8_t *menu, size_t menuLen, size_t index,
+                         const uint8_t *original, size_t originalLen,
+                         const uint8_t *title, size_t titleLen) {
+    NSString *name = [[NSString alloc] initWithBytes:menu length:menuLen encoding:NSUTF8StringEncoding];
+    NSMenu *group = [NSApp.mainMenu itemWithTitle:name].submenu;
+    if (index >= group.numberOfItems) return;
+    NSMenuItem *item = [group itemAtIndex:index];
+    if (item.action != NSSelectorFromString(@"handleGPUIMenuItem:")) return;
+    static char originalKey;
+    NSString *installed = objc_getAssociatedObject(item, &originalKey) ?: item.title;
+    NSString *expected = [[NSString alloc] initWithBytes:original length:originalLen encoding:NSUTF8StringEncoding];
+    if (![installed isEqualToString:expected]) return;
+    NSString *caption = [[NSString alloc] initWithBytes:title length:titleLen encoding:NSUTF8StringEncoding];
+    if ([item.title isEqualToString:caption]) return;
+    if (!objc_getAssociatedObject(item, &originalKey)) {
+        objc_setAssociatedObject(item, &originalKey, installed, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    }
+    item.title = caption;
+}

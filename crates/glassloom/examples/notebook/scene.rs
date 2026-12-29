@@ -55,13 +55,15 @@ fn commands() -> GlassCommands {
                 "ctrl-shift-k",
             )),
     );
-    GlassCommands::new([
+    let mut commands = GlassCommands::new([
         file,
         GlassCommandMenu::edit(),
         GlassCommandMenu::view(),
         notes,
     ])
-    .unwrap()
+    .unwrap();
+    commands.set_title(&ToggleSidebar, "Hide Sidebar");
+    commands
 }
 
 pub fn install(cx: &mut App) {
@@ -124,6 +126,13 @@ impl Notebook {
         let title = field("Title", "North");
         let location = field("Location", "Lake");
         focus(&title.read(cx).focus_handle(cx), w, cx);
+        #[cfg(target_os = "macos")]
+        cx.observe_window_activation(w, |s, w, cx| {
+            if w.is_window_active() {
+                s.commands.sync_native_titles(w, cx);
+            }
+        })
+        .detach();
         Self {
             commands: commands(),
             title,
@@ -142,6 +151,29 @@ impl Notebook {
             archive: vec![],
             snapshot: None,
             strength: 0.5,
+        }
+    }
+
+    fn refresh_commands(&mut self, _w: &Window, _cx: &App) {
+        let pin = self.commands.set_title(
+            &PinNote,
+            if self.pinned {
+                "Unpin Note"
+            } else {
+                "Pin Note"
+            },
+        );
+        let sidebar = self.commands.set_title(
+            &ToggleSidebar,
+            if self.sidebar {
+                "Hide Sidebar"
+            } else {
+                "Show Sidebar"
+            },
+        );
+        if pin || sidebar {
+            #[cfg(target_os = "macos")]
+            self.commands.sync_native_titles(_w, _cx);
         }
     }
 
@@ -320,8 +352,9 @@ impl Render for Notebook {
             .text_color(GlassColor::adaptive(0x202326, 0xf5f6f8).resolve(w))
             .text_size(px(14.))
             .on_key_down(GlassButton::handle_tab)
-            .on_action(cx.listener(|s, _: &PinNote, _, cx| {
+            .on_action(cx.listener(|s, _: &PinNote, w, cx| {
                 s.pinned = !s.pinned;
+                s.refresh_commands(w, cx);
                 cx.notify()
             }))
             .when(self.pinned, |d| {
@@ -330,8 +363,9 @@ impl Render for Notebook {
                     cx.notify()
                 }))
             })
-            .on_action(cx.listener(|s, _: &MarkDraft, _, cx| {
+            .on_action(cx.listener(|s, _: &MarkDraft, w, cx| {
                 s.pinned = false;
+                s.refresh_commands(w, cx);
                 cx.notify()
             }))
             .on_action(cx.listener(|s, _: &SaveSnapshot, _, cx| {
@@ -343,6 +377,7 @@ impl Render for Notebook {
                     focus(&s.title.read(cx).focus_handle(cx), w, cx);
                 }
                 s.sidebar = !s.sidebar;
+                s.refresh_commands(w, cx);
                 cx.notify()
             }))
             .on_action(cx.listener(|s, _: &ToggleInspector, w, cx| {

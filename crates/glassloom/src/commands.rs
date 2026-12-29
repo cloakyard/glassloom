@@ -333,6 +333,82 @@ impl GlassCommands {
         &self.0
     }
 
+    /// Change the caption of this action in each of this window's menus.
+    /// Returns true if a title changed. This preserves shortcuts, group IDs
+    /// and other windows' definitions. Render again to refresh the triggers.
+    pub fn set_title(&mut self, action: &dyn Action, title: impl Into<SharedString>) -> bool {
+        let title = title.into();
+        let changed = |cmd: &GlassCommand| cmd.title != title && cmd.action.partial_eq(action);
+        if !self.0.iter().any(|m| m.commands().any(changed)) {
+            return false;
+        }
+        for menu in Rc::make_mut(&mut self.0) {
+            if !menu.commands().any(changed) {
+                continue;
+            }
+            for group in Rc::make_mut(&mut menu.groups) {
+                for command in group.commands.iter_mut().filter(|c| changed(c)) {
+                    command.title = title.clone();
+                }
+            }
+        }
+        true
+    }
+
+    /// Apply this window's captions to the existing AppKit menu items.
+    /// Call after a title change and on window activation. The main window
+    /// owns the application menu. The host's installation snapshot from
+    /// `App::get_menus` retains its original titles and action bindings.
+    #[cfg(target_os = "macos")]
+    pub fn sync_native_titles(&self, window: &Window, cx: &App) {
+        unsafe extern "C" {
+            fn glass_command_title(
+                menu: *const u8,
+                menu_len: usize,
+                index: usize,
+                original: *const u8,
+                original_len: usize,
+                title: *const u8,
+                title_len: usize,
+            );
+        }
+        if cx.active_window() != Some(window.window_handle()) {
+            return;
+        }
+        let Some(installed) = cx.get_menus() else {
+            return;
+        };
+        for menu in self.menus() {
+            let Some(host) = installed.iter().find(|m| m.name == menu.title) else {
+                continue;
+            };
+            let mut commands = menu.commands();
+            for (index, item) in host.items.iter().enumerate() {
+                let gpui::OwnedMenuItem::Action { name, action, .. } = item else {
+                    continue;
+                };
+                let Some(command) = commands.next() else {
+                    break;
+                };
+                if command.action.partial_eq(action.as_ref()) {
+                    let title = command.title();
+                    // The bridge copies UTF-8 immediately on the AppKit thread.
+                    unsafe {
+                        glass_command_title(
+                            menu.title.as_ptr(),
+                            menu.title.len(),
+                            index,
+                            name.as_ptr(),
+                            name.len(),
+                            title.as_ptr(),
+                            title.len(),
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     pub fn bind_keys(&self, cx: &mut App) {
         cx.bind_keys(
             self.0
@@ -346,6 +422,29 @@ impl GlassCommands {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn retitling_is_window_local_and_preserves_shortcuts_and_sibling_groups() {
+        let first =
+            GlassCommands::new([GlassCommandMenu::view(), GlassCommandMenu::edit()]).unwrap();
+        let mut second = first.clone();
+        let sidebar =
+            |commands: &GlassCommands| commands.menus()[0].commands().next().unwrap().clone();
+        let hint = sidebar(&first).hint();
+        assert!(!second.set_title(&ToggleSidebar, "Toggle Sidebar"));
+        assert!(Rc::ptr_eq(&first.0, &second.0));
+        assert!(second.set_title(&ToggleSidebar, "Hide Sidebar"));
+        assert!(!second.set_title(&ToggleSidebar, "Hide Sidebar"));
+        assert_eq!(sidebar(&second).title(), "Hide Sidebar");
+        assert_eq!(sidebar(&first).title(), "Toggle Sidebar");
+        assert_eq!(sidebar(&second).hint(), hint);
+        assert!(Rc::ptr_eq(
+            &first.menus()[1].groups,
+            &second.menus()[1].groups
+        ));
+        assert!(second.set_title(&ToggleSidebar, "إظهار الشريط الجانبي"));
+        assert_eq!(second.menus()[0].groups[0].id.as_ref(), "sidebar");
+    }
 
     #[test]
     fn menu_clones_share_definitions_and_lazy_hints_until_edited() {

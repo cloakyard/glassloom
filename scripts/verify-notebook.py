@@ -36,6 +36,19 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def expected_title(folder, step, name):
+    # The frozen notebook evidence predates state-dependent captions. Always
+    # require the new wording on live replays, including the original decks.
+    if folder.resolve().is_relative_to(EVIDENCE):
+        return name
+    if name == "Toggle Sidebar":
+        return "Show Sidebar" if step == "native-show" else "Hide Sidebar"
+    if name == "Pin Note":
+        if step in ("enabled", "last") or (step in MAC and step not in ("native-disabled", "native-pin")):
+            return "Unpin Note"
+    return name
+
+
 def check_tree(folder):
     rows = read(folder / "tree.json")
     assert [r["step"] for r in rows] == STEPS
@@ -44,7 +57,7 @@ def check_tree(folder):
         step, controls = r["step"], r["controls"]
         menu = POPUP.get(step)
         options = {c["name"]: c["enabled"] for c in controls if c["role"] == "menu item"}
-        assert list(options) == MENUS.get(menu, []), (step, options)
+        assert list(options) == [expected_title(folder, step, name) for name in MENUS.get(menu, [])], (step, options)
         disabled = set()
         if step in ("notebook", "first"):
             disabled = {"Archive Copy"}
@@ -58,7 +71,7 @@ def check_tree(folder):
         focused = [c["name"] for c in controls if c["focused"]]
         second = STEPS.index(step) >= STEPS.index("location")
         expected = TARGET.get(step, menu or ("Location" if second else "Title"))
-        assert focused == [expected], (step, focused, expected)
+        assert focused == [expected_title(folder, step, expected)], (step, focused, expected)
         fields = {c["name"]: c for c in controls if "value" in c}
         title = "" if step in ("cut", "redo", "history", "undo-choice") else "North"
         location = "North" if step in ("paste", "reapply", "repin", "append") else "Lake"
@@ -89,14 +102,15 @@ def check_native(folder):
         items = {}
         for title, labels in MENUS.items():
             rows = menu[title]
-            assert [row["title"] for row in rows[:len(labels)]] == labels, (step, rows)
+            expected = [expected_title(folder, step, label) for label in labels]
+            assert [row["title"] for row in rows[:len(labels)]] == expected, (step, rows)
             # AppKit appends input services to Edit, including alternate key
             # equivalents. Never count those as commands contributed by the app.
             for extra in rows[len(labels):]:
                 assert title == "Edit" and extra["title"] in (
                     "AutoFill", "Start Dictation…", "Emoji & Symbols"
                 ), (step, title, extra)
-            items.update((row["title"], row) for row in rows[:len(labels)])
+            items.update(zip(labels, rows))
         available[step] = [title for title, row in items.items() if row["enabled"]]
         for title, (key, flags) in bindings.items():
             row = items[title]
