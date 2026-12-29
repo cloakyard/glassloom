@@ -31,16 +31,16 @@ async function capture(page, mode, prefix) {
     await swatch.screenshot({path:(full ? join(prefix,state) : prefix+"-"+state)+".png"});
   }
   for (const [state,label] of [["wide","Wide"],["tall","Tall"],["restored","Wide"],["compact","Compact"]]) {
-    const button = page.getByRole("button",{name:label});
+    const button = page.getByRole("radio",{name:label});
     await button.click();
-    assert.equal(await button.getAttribute("aria-pressed"),"true");
+    assert.equal(await button.getAttribute("aria-checked"),"true");
     await shot(state);
   }
   if (mode === "opaque") {
     assert(await page.locator("#circular").isDisabled());
-    await page.getByRole("button",{name:"All nine"}).click();
+    await page.getByRole("radio",{name:"All nine"}).click();
     assert.equal(await swatch.locator(".sample:visible").count(),9);
-    await page.getByRole("button",{name:"Tall"}).click();
+    await page.getByRole("radio",{name:"Tall"}).click();
     assert.equal(await swatch.locator(".sample:visible").count(),0);
     return;
   }
@@ -48,7 +48,7 @@ async function capture(page, mode, prefix) {
   const slider = page.locator("#shift");
   await mkdir(prefix);
   for (const full of [false,true]) {
-    if (full) await page.getByRole("button",{name:"All nine"}).click();
+    if (full) await page.getByRole("radio",{name:"All nine"}).click();
     for (const effect of ["shift","control"]) {
       await page.locator("#circular").setChecked(effect === "control");
       for (let step=0;step<6;step++) {
@@ -78,7 +78,7 @@ async function capture(page, mode, prefix) {
   await shot("reset",true);
   await page.locator("#tuning summary").click();
   await slider.press("Home");
-  await page.getByRole("button",{name:"Compact"}).click();
+  await page.getByRole("radio",{name:"Compact"}).click();
   await page.locator("#circular").uncheck();
   await shot("return");
   await page.locator("#opaque").check();

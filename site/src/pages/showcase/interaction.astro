@@ -1,5 +1,6 @@
 ---
 import Frame from "../../layouts/Frame.astro";
+import "../../../../ports/web/layout.css";
 ---
 <Frame title="Glass in motion" description="Move light and lettering through two layers of glass. Check touch, display scaling and rendering on this device.">
   <header class="site-intro">
@@ -25,7 +26,7 @@ import Frame from "../../layouts/Frame.astro";
     </div>
     <input type="range" id="position" value="50" min="0" max="100" />
     <div class="controls">
-      <label><input type="checkbox" role="switch" id="frost" /> Frosted</label>
+      <label><span data-gl-switch><input type="checkbox" role="switch" id="frost" /></span> Frosted</label>
       <label><input type="checkbox" id="solid" /> Opaque</label>
       <div class="measure">
         <button type="button" id="sweep" class="site-button site-button--primary">Run sweep</button>
@@ -50,6 +51,7 @@ import Frame from "../../layouts/Frame.astro";
 <script>
   import {shapeLayer, mountSurface} from "../../../../ports/web/surface.mjs";
   import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
+  import {mountSwitch} from "../../../../ports/web/switch.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
 
   const get = (id: string) => document.getElementById(id)!;
@@ -80,6 +82,14 @@ import Frame from "../../layouts/Frame.astro";
   positions[target] = previous;
   let position = previous, sun = positions.sun, lens = positions.lens;
   const controller = mountTouchSlider(slider);
+  const frostSwitch = mountSwitch(frost);
+
+  // A programmatic change doesn't fire a checkbox change event. Dispatching
+  // one to update the thumb would also interrupt the comparison.
+  function setFrosted(checked: boolean) {
+    frost.checked = checked;
+    frostSwitch.refresh();
+  }
 
   // Advance once per draw, even when the lower panel and artwork are
   // reused. Only a change in the sun's position changes the landscape.
@@ -134,7 +144,7 @@ import Frame from "../../layouts/Frame.astro";
   }
 
   function stop(message: string) {
-    if (run?.pair) frost.checked = run.pair.restore;
+    if (run?.pair) setFrosted(run.pair.restore);
     run = undefined;
     frost.disabled = false;
     sweep.disabled = reduced.matches;
@@ -187,7 +197,7 @@ import Frame from "../../layouts/Frame.astro";
         // matching conditions. The second pass uses the original finish.
         if (pair && !pair.first) {
           pair.first = sample;
-          frost.checked = pair.restore;
+          setFrosted(pair.restore);
           run = {start:0,times:[],environment,pair};
           get("result").textContent = "2 of 2 · Measuring " + (frost.checked ? "Frosted" : "Clear") + "…";
           surface.invalidate();
@@ -262,7 +272,7 @@ import Frame from "../../layouts/Frame.astro";
     run = {start:0,times:[],environment:conditions};
     if (both) {
       run.pair = {restore:frost.checked};
-      frost.checked = !frost.checked;
+      setFrosted(!frost.checked);
       frost.disabled = sweep.disabled = true;
       samples.clear();
       compare.textContent = "Stop comparison";
@@ -294,7 +304,13 @@ import Frame from "../../layouts/Frame.astro";
     }
   });
   document.addEventListener("visibilitychange",interrupt);
-  window.addEventListener("pagehide",interrupt);
+  window.addEventListener("pagehide",e => {
+    interrupt();
+    if (e.persisted) return;
+    frostSwitch.destroy();
+    controller.destroy();
+    surface.destroy();
+  });
   reduced.addEventListener("change",preferences);
   // History traversal can restore form values before the first draw.
   showPosition();

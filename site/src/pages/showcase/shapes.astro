@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
+import "../../../../ports/web/layout.css";
 ---
 <Frame title="Glass shapes" description="Resize a single glass control and compare continuous corners with a circular capsule.">
   <header class="site-intro">
@@ -27,11 +28,11 @@ import "../../../../ports/web/documents.css";
           </div>
         </div>
       </div>
-      <div class="gl-launch-bar" role="group" aria-label="Lens size">
-        <button aria-pressed="true" data-size="128,64">Wide</button>
-        <button aria-pressed="false" data-size="64,88">Tall</button>
-        <button aria-pressed="false" data-size="76,72">Compact</button>
-        <button aria-pressed="false" data-size="all">All nine</button>
+      <div id="sizes" class="gl-segmented" role="radiogroup" aria-label="Lens size">
+        <button role="radio" data-size="128,64">Wide</button>
+        <button role="radio" data-size="64,88">Tall</button>
+        <button role="radio" data-size="76,72">Compact</button>
+        <button role="radio" data-size="all">All nine</button>
       </div>
       <div class="options">
         <label><input id="circular" type="checkbox" /> Compare circular corners</label>
@@ -63,6 +64,7 @@ import "../../../../ports/web/documents.css";
 </Frame>
 <script>
   import {mountTouchSlider} from "../../../../ports/web/slider.mjs";
+  import {mountPicker} from "../../../../ports/web/picker.mjs";
   import {defaultGlassLayer, shapeLayer, mountSurface} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
 
@@ -143,20 +145,23 @@ import "../../../../ports/web/documents.css";
         `${kind} · ${w} × ${h} · Radius ${Math.min(w,h)/2}`;
     },
   });
-  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-size]"));
-  for (const button of buttons) button.onclick = () => {
-    full = button.dataset.size === "all";
+  const sizes = get("sizes");
+  const choices = sizes.querySelectorAll<HTMLButtonElement>("[data-size]");
+  const picker = mountPicker(sizes,(index: number) => {
+    picker.update(index);
+    const size = choices[index].dataset.size!;
+    full = size === "all";
     swatch.toggleAttribute("data-full",full);
     lens.hidden = split.parentElement!.hidden = full;
     samples.hidden = get("legend").hidden = !full;
     if (!full) {
-      const [w,h] = button.dataset.size!.split(",");
+      const [w,h] = size.split(",");
       lens.style.width = w+"px";
       lens.style.height = h+"px";
     }
-    for (const b of buttons) b.setAttribute("aria-pressed",String(b === button));
     update();
-  };
+  });
+  picker.update(0);
   function update() {
     shift.disabled = !full && !split.checked;
     for (const field of lighting) get(field.id+"-value").textContent = field.value+"%";
@@ -172,6 +177,7 @@ import "../../../../ports/web/documents.css";
   update();
   window.addEventListener("pagehide",e => {
     if (e.persisted) return;
+    picker.destroy();
     for (const slider of sliders) slider.destroy();
     surface.destroy();
   });
@@ -187,8 +193,8 @@ import "../../../../ports/web/documents.css";
   #lens { position: relative; width: 128px; height: 64px; background: var(--paper); }
   .sample { position: absolute; transform: translate(-50%, -50%); background: var(--paper); }
   #shapes[data-live] :is(#lens,.sample) { background: transparent; }
-  .gl-launch-bar button:first-child { margin-right: 0; }
-  .gl-launch-bar button { flex: 1 0 104px; min-height: 44px; }
+  #sizes { margin: 14px 16px 0; }
+  #sizes button { padding-inline: 2px; box-shadow: none; }
   .options { display: grid; gap: 12px; padding: 20px; }
   @media (any-pointer: coarse) {
     .options label { display: flex; align-items: center; min-height: 44px; gap: 4px; }

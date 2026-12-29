@@ -76,7 +76,7 @@ for (const engine of [chromium, firefox, webkit]) {
       await page.goto(url.href);
       await page.waitForFunction(() => /^(WebGPU|WebGL 2|Opaque)/.test(document.querySelector("#renderer").textContent));
       await page.evaluate(() => document.fonts.ready);
-      await page.getByRole("button", {name:"All nine"}).tap();
+      await page.getByRole("radio", {name:"All nine"}).tap();
       await page.locator("#circular").press(tab);
       await page.keyboard.press("Home");
       await page.waitForFunction(() => document.querySelector("#size").textContent === "Continuous · 9 lenses · Offset -40 px");

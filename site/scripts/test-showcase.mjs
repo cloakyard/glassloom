@@ -514,7 +514,13 @@ async function checkShell(page, route, width, textSize) {
         assert(await page.locator(".gl-window").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
         await page.getByRole("button",{name:"Close",exact:true}).press("Enter");
       } else if (route === "/showcase/shapes/") {
-        await page.getByRole("button",{name:"Tall"}).press("Enter");
+        const wide = page.getByRole("radio",{name:"Wide"});
+        const tall = page.getByRole("radio",{name:"Tall"});
+        await wide.press("ArrowRight");
+        assert(await wide.isChecked());
+        assert(await tall.evaluate(el => el === document.activeElement));
+        await page.keyboard.press("Enter");
+        assert(await tall.isChecked());
         await page.waitForFunction(() => document.querySelector("#size").innerText.includes("64 × 88"));
       } else if (route === "/showcase/dispatch/") {
         await page.locator(".message").first().press("Enter");

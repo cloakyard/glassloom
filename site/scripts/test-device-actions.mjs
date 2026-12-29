@@ -13,7 +13,7 @@ function observe() {
   const buttons = sel => [...document.querySelectorAll(sel)].filter(visible);
   return {
     focus:label(document.activeElement),
-    source:label(document.querySelector('#devices [aria-pressed="true"],#options [aria-pressed="true"]')),
+    source:label(document.querySelector('#devices [aria-pressed="true"],#options [aria-checked="true"]')),
     menu:buttons('[role="menuitem"]').map(el => [label(el),!el.disabled]),
     bar:buttons("#actions button").map(label),
     dialog:!!document.querySelector("dialog[open]"),
@@ -116,6 +116,20 @@ async function replay(page,name,live) {
     assert.deepEqual(copies,[text,url]);
     assert.deepEqual(calls,[{url,title:"Evening on the bay"},{text,title:"West jetty"},{url}]);
     result.copies = copies;
+    // A picker preview leaves the pending share item alone until commit.
+    const group = page.getByRole("radiogroup",{name:"Preview"});
+    const link = group.getByRole("radio",{name:"Link"});
+    const message = group.getByRole("radio",{name:"Text"});
+    await link.press("ArrowLeft");
+    assert(await message.evaluate(el => el === document.activeElement));
+    assert.equal(await page.locator("#payload").innerText(),url);
+    await page.keyboard.press("Escape");
+    assert(await link.evaluate(el => el === document.activeElement && el.tabIndex === 0));
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Space");
+    assert(await message.isChecked());
+    assert(await message.evaluate(el => el === document.activeElement));
+    assert.equal(await page.locator("#payload").innerText(),text);
   } else assert.equal(await page.locator("#total").innerText(),"2");
   await page.setViewportSize({width:360,height:720});
   await entry.tap();

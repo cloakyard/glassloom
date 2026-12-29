@@ -4,7 +4,7 @@ import shader from "../../shaders/glass.wgsl?raw";
 
 // The DOM owns text, focus, selection and dialogs. All document scenes share
 // the same backdrop, appearance settings and per-control lens parameters.
-export function documentScene(root: HTMLElement) {
+export function documentScene(root: HTMLElement, boardLayers: ReturnType<typeof shapeLayer>[] = []) {
   const get = (id: string) => root.querySelector<HTMLElement>("#" + id)!;
   const strength = get("strength") as HTMLInputElement, opaque = get("opaque") as HTMLInputElement;
   // A modal owns its own top-layer canvas. Both surfaces read the same
@@ -19,6 +19,7 @@ export function documentScene(root: HTMLElement) {
         strength: strength.valueAsNumber / 100, continuous: el.hasAttribute("data-continuous"),
       }));
     });
+    if (!panel) layers.push(...boardLayers);
     return mountSurface({art, canvas, shader, layers, preferStandalone: true, opaque: () => opaque.checked,
       diagnostic: panel ? undefined : get("diagnostic"),
       backdropKey: () => true,

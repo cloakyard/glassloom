@@ -172,6 +172,8 @@ async function exercise(page,name,live) {
   }
   case "interaction": {
     const read = () => el("#report").evaluate(node => JSON.parse(node.value));
+    const frost = page.getByRole("switch",{name:"Frosted"});
+    const rail = el("[data-gl-switch] .gl-switch-track[data-gl-on]");
     const settled = value => page.waitForFunction(value => {
       const state = JSON.parse(document.querySelector("#report").value);
       return state.slider === value && state.paintedPosition === value;
@@ -212,6 +214,7 @@ async function exercise(page,name,live) {
     assert.equal(await range.inputValue(),"0");
     assert.equal((await read()).lens,0);
     await tap("#frost");
+    await rail.waitFor();
     await tap("#sweep");
     await page.waitForFunction(() => document.querySelector("#sweep").textContent === "Stop sweep");
     await tap("#solid");
@@ -284,10 +287,14 @@ async function exercise(page,name,live) {
       await tap("#compare");
       // Chromium can dispatch click after touchend on a resized page.
       await page.getByRole("button",{name:"Stop comparison"}).waitFor();
-      assert.equal(await el("#frost").isChecked(),false);
+      assert.equal(await frost.isChecked(),false);
+      assert(await frost.isDisabled());
+      await rail.waitFor({state:"detached"});
       assert(await el("#sweep").isDisabled());
       await tap("#sun");
       await page.waitForFunction(() => JSON.parse(document.querySelector("#report").value).target === "sun");
+      await rail.waitFor();
+      assert(await frost.isEnabled());
       assert.equal((await read()).frosted,true);
       assert.deepEqual((await read()).sweeps,{});
     }
@@ -379,7 +386,7 @@ async function exercise(page,name,live) {
     break;
   }
   case "shapes":
-    await page.getByRole("button",{name:"All nine"}).tap();
+    await page.getByRole("radio",{name:"All nine"}).tap();
     assert.equal(await el(".sample:visible").count(),9);
     await tap("#tuning summary");
     assert.equal(await el("#highlight").isEnabled(),live);

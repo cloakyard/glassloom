@@ -2,6 +2,7 @@
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
+import "../../../../ports/web/layout.css";
 import "../../../../ports/web/share.css";
 ---
 <Frame title="Postcard" description="Preview a message or URL, copy the value or choose a destination through the browser share sheet.">
@@ -15,8 +16,8 @@ import "../../../../ports/web/share.css";
       <canvas aria-hidden="true"></canvas><canvas aria-hidden="true" hidden></canvas>
       <div class="mast"><strong>Evening on the bay</strong><button id="share" data-gl-lens>Share</button></div>
       <div class="picture"><canvas id="coast" role="img" aria-label="Sunset over hills and a turquoise bay" width="1168" height="524"></canvas></div>
-      <div id="options" role="group" aria-label="Preview">
-        {["Photo","Icon","Text","Link"].map(name => <button data-gl-lens>{name}</button>)}
+      <div id="options" class="gl-segmented" role="radiogroup" aria-label="Preview">
+        {["Photo","Icon","Text","Link"].map(name => <button role="radio">{name}</button>)}
       </div>
       <div id="payload"></div>
       <div role="status" id="outcome"></div>
@@ -32,6 +33,7 @@ import "../../../../ports/web/share.css";
 </Frame>
 <script>
   import {mountShareLink} from "../../../../ports/web/share.mjs";
+  import {mountPicker} from "../../../../ports/web/picker.mjs";
   import {documentScene} from "../../document-scene";
   // Sample the same landscape as the desktop Postcard, at both aspect ratios.
   function coast(canvas:HTMLCanvasElement) {
@@ -67,7 +69,7 @@ import "../../../../ports/web/share.css";
   const url = "https://example.org/trails?bay=west&stop=jetty#sunset";
   const text = "Meet at the jetty at 7 • bring tea & a map.";
   const items = [{url,title:"Evening on the bay",image,icon},{text,title:"West jetty",icon},{text},{url}];
-  const options = [...root.querySelectorAll<HTMLButtonElement>("#options button")];
+  const options = root.querySelector<HTMLElement>("#options")!;
   const status = root.querySelector<HTMLElement>("#outcome")!;
   let mode = 0;
   const share = mountShareLink(opener,{dialog,item:() => items[mode],onResult(result:string) {
@@ -75,42 +77,45 @@ import "../../../../ports/web/share.css";
     status.textContent = ({Cancelled:"Cancelled",Copied:"Copied to clipboard",HandedOff:"Handed to the browser",
       Failed:"Couldn’t complete that action. Try again or select the value above."})[result];
   }});
-  function select(i:number) {
+  const picker = mountPicker(options,select,{invalidate:() => glass.invalidate()});
+  const glass = documentScene(root,picker.layers);
+  function select(i:number, shortcut = false) {
     if (share.busy || dialog.open) return;
     mode = i;
-    options.forEach((button,index) => button.setAttribute("aria-pressed",String(index === mode)));
+    picker.update(mode);
     status.textContent = "";
     delete status.dataset.result;
     root.querySelector("#payload")!.textContent = items[i].text ?? items[i].url;
-    opener.focus({preventScroll:true});
+    if (shortcut) opener.focus({preventScroll:true});
   }
   root.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || e.repeat) return;
     const i = ["p","i","t","l"].indexOf(e.key);
-    if (i >= 0) select(i);
+    if (i >= 0) select(i,true);
   });
-  options.forEach((button,index) => button.onclick = () => select(index));
   root.hidden = false;
-  select(0);
-  documentScene(root);
-  window.addEventListener("pagehide",e => { if (!e.persisted) share.destroy(); });
+  select(0,true);
+  window.addEventListener("pagehide",e => {
+    if (e.persisted) return;
+    picker.destroy();
+    share.destroy();
+  });
 </script>
 <style>
   .site-intro { padding-bottom: 0; }
   #postcard { max-width: 640px; }
-  .mast, #options { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 16px 22px; }
+  .mast { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 16px 22px; }
   .mast strong { font-size: 18px; }
   .picture { padding-inline: 22px; }
   #coast { display: block; width: 100%; height: auto; border-radius: 14px; }
-  #options { justify-content: center; }
-  #options button { min-width: 76px; }
+  #options { width: min(24rem, 100% - 32px); margin: 12px auto; }
+  #options button { padding-inline: 2px; box-shadow: none; }
   #payload, #outcome { text-align: center; padding-inline: 20px; overflow-wrap: anywhere; }
   #payload { user-select: all; }
   #outcome { min-height: 42px; padding-block: 10px; font-weight: 600; }
   @container (max-width: 440px) {
-    .mast, #options { padding: 12px; }
+    .mast { padding: 12px; }
     .mast strong { font-size: 16px; }
     .picture { padding-inline: 12px; }
-    #options button { min-width: 0; padding-inline: 10px; flex: 1; }
   }
 </style>

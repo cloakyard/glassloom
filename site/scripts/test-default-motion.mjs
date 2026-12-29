@@ -41,11 +41,11 @@ async function capture(page, dir, engine, theme, scale) {
       el.style.top = Math.round(y)-y+"px";
     });
   }
-  const sizes = page.getByRole("group", {name:"Lens size"});
+  const sizes = page.getByRole("radiogroup", {name:"Lens size"});
   for (const state of ["wide", "tall", "restored", "compact", "all nine"]) {
-    const control = sizes.getByRole("button", {name:state === "restored" ? "Wide" : state});
+    const control = sizes.getByRole("radio", {name:state === "restored" ? "Wide" : state});
     await control.tap();
-    assert.equal(await control.getAttribute("aria-pressed"), "true");
+    assert.equal(await control.getAttribute("aria-checked"), "true");
     await align();
     if (state !== "all nine") await shot(state);
   }
