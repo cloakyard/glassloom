@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Exercise the same editing cases as ports/windows/edit_commands.py on a private X server.
+set -euo pipefail
+if [[ $# != 2 ]]; then
+    echo "usage: $0 examples-directory output-directory" >&2
+    exit 2
+fi
+examples=$(realpath "$1")
+mkdir -p "$2"
+dest=$(realpath "$2")
+cd "$(dirname "$0")/.."
+export ATSPI_PYTHON=${ATSPI_PYTHON:-/usr/bin/python3}
+export GLASS_SCALE=1 GLASS_APPEARANCE=light
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET XAUTHORITY AT_SPI_BUS_ADDRESS
+unset DBUS_SESSION_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE
+for app in library search touch_edit; do
+    out="$dest/$app-1"
+    mkdir -p "$out"
+    private=$(mktemp -d)
+    (
+        # Portal, accessibility bus and clipboard all belong to this one capture.
+        export HOME="$private" XDG_RUNTIME_DIR="$private" XDG_CACHE_HOME="$private/cache" XDG_CONFIG_HOME="$private/config"
+        trap 'rm -rf --one-file-system -- "$private"' EXIT
+        GLASS_EDIT_COMMANDS="$app" timeout -k 5 120 scripts/ubuntu-software-vulkan dbus-run-session -- \
+            ports/linux/capture x11 "$out" "$examples/$app"
+    ) >"$out/session.log" 2>&1 || {
+        tail -40 "$out/session.log" >&2
+        exit 1
+    }
+    "$ATSPI_PYTHON" ports/linux/edit_shortcuts.py "$app" "$out"
+done

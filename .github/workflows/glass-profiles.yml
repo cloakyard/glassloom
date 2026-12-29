@@ -37,6 +37,25 @@ on:
       - 'site/scripts/test-material-samples.mjs'
       - 'crates/glassloom/examples/typography.rs'
       - 'crates/glassloom/src/typography.rs'
+      - 'crates/glassloom/src/editor.rs'
+      - 'crates/glassloom/src/editor/**'
+      - 'crates/glassloom/src/field.rs'
+      - 'crates/glassloom/src/search.rs'
+      - 'crates/glassloom/src/search/**'
+      - 'crates/glassloom/examples/library.rs'
+      - 'crates/glassloom/examples/library/**'
+      - 'crates/glassloom/examples/search.rs'
+      - 'crates/glassloom/examples/search/**'
+      - 'crates/glassloom/examples/touch_edit.rs'
+      - 'crates/glassloom/examples/touch_edit/**'
+      - 'ports/linux/capture'
+      - 'ports/linux/edit_shortcuts.py'
+      - 'ports/linux/atspi_fixture.py'
+      - 'ports/linux/pointer_fixture.py'
+      - 'scripts/record-edit-commands-linux'
+      - 'scripts/ubuntu-software-vulkan'
+      - 'scripts/edit_replay.py'
+      - 'scripts/test_edit_replay.py'
       - 'crates/glassloom/src/label.rs'
       - 'patches/zed-linux-text-advance.patch'
       - 'scripts/ubuntu-software-vulkan'
@@ -569,7 +588,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-x11-dev libwayland-dev libfontconfig-dev libasound2-dev libudev-dev \
             libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev mesa-vulkan-drivers \
-            xvfb xauth dbus-x11 fonts-dejavu-core
+            xvfb xauth dbus-x11 fonts-dejavu-core fonts-noto-core openbox xdotool imagemagick \
+            at-spi2-core python3-gi gir1.2-gtk-3.0 gir1.2-atspi-2.0 python3-numpy python3-pil \
+            xdg-desktop-portal xdg-desktop-portal-gtk gsettings-desktop-schemas dconf-gsettings-backend libglib2.0-bin
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           ./scripts/prepare-linux
       - name: Compare the packaged grid with the Rust WebAssembly build
@@ -591,6 +612,11 @@ jobs:
             ports/linux/target/debug/examples/typography > "$RUNNER_TEMP/layout.csv"
             test "$(wc -l < "$RUNNER_TEMP/layout.csv")" -eq 34
           '
+      - name: Check editor shortcuts, clipboard, AT-SPI focus and visible selections on X11
+        run: |
+          cargo build --locked --manifest-path ports/linux/Cargo.toml --example library --example search --example touch_edit
+          /usr/bin/python3 -m unittest discover -s scripts -p 'test_edit_replay.py'
+          scripts/record-edit-commands-linux ports/linux/target/debug/examples "$RUNNER_TEMP/edit-commands"
       - name: Compare Linux Vulkan backdrops through 100 resize and restore cycles
         run: cargo run --locked --manifest-path ports/linux/Cargo.toml --example backdrop_regions -- --lifecycle
       - name: Compare clipped, tiny and mixed Linux backdrops with full snapshots
