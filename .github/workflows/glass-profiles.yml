@@ -385,6 +385,10 @@ on:
       - 'site/scripts/test-swipe-speed.mjs'
       - 'site/scripts/test-swipe-full.mjs'
       - 'site/scripts/test-window-handoff.mjs'
+      - 'site/scripts/test-window-scenes.mjs'
+      - 'evidence/interaction/apple-27/catalog/windows/*.json'
+      - 'evidence/interaction/apple-27/settings/return.json'
+      - 'evidence/interaction/apple-27/settings/tracking.json'
       - 'site/scripts/test-tree-handoff.mjs'
       - 'site/scripts/test-lazy-picker-handoff.mjs'
       - 'site/scripts/test-search-handoff.mjs'
@@ -604,6 +608,7 @@ on:
       - 'evidence/verification/confirmation-handoff/**'
       - 'evidence/verification/share-handoff/**'
       - 'evidence/verification/window-handoff/**'
+      - 'evidence/verification/window-scenes/**'
       - 'evidence/verification/tree-handoff/**'
       - 'evidence/verification/lazy-picker-handoff/**'
       - 'evidence/verification/search-handoff/**'
@@ -1088,6 +1093,7 @@ jobs:
             evidence/interaction/convergence/search-web/tablet/hold/release
             evidence/interaction/convergence/search-web/tablet/drag
             evidence/interaction/apple-27/catalog
+            evidence/interaction/apple-27/settings
             evidence/interaction/content/text
             evidence/interaction/button/scroll/paired/stripes
             evidence/interaction/button/scroll/exposure/photos
@@ -1461,6 +1467,7 @@ jobs:
           node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"
           node site/scripts/test-search-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-handoff.jsonl"
           node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
+          node site/scripts/test-window-scenes.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-scenes.jsonl"
           node site/scripts/test-tree-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/tree-handoff.jsonl"
           node site/scripts/test-lazy-picker-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/lazy-picker-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
