@@ -18,6 +18,8 @@ export const sources = [
   { path: "evidence/verification/desktop-shape-masks/README.md", file: "desktop-shape-masks", label: "Desktop glass contours and motion" },
   { path: "evidence/verification/shape-actions/README.md", file: "shape-actions", label: "Desktop shape input and focus" },
   { path: "evidence/verification/ellipse-stroke/README.md", file: "ellipse-stroke", label: "Windows ellipse borders" },
+  { path: "evidence/performance/path-scene/README.md", file: "path-scene-replay", label: "Desktop path preparation and replay" },
+  { path: "evidence/performance/surface-lifetime/README.md", file: "surface-lifetime", label: "Web capsule lifetime and layer reordering" },
   { path: "evidence/verification/inherited-corners/README.md", file: "inherited-corners", label: "Automatic desktop corner geometry" },
   { path: "evidence/verification/concentric-web/README.md", file: "concentric-web", label: "Automatic Web corner geometry" },
   { path: "evidence/verification/window-scenes/README.md", file: "window-scenes", label: "Web window and Settings focus" },
