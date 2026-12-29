@@ -294,13 +294,20 @@ def button_scene(name):
         return im.convert("RGBA").resize((2*im.width, 2*im.height), Image.Resampling.BILINEAR)
 
 
-def button_tile(render, source, offset, dark, width=92):
+def button_fixture(source, offset, dark, width=92):
     # Preserve all four mip origins by trimming multiples of 16 pixels.
     image = source.crop((384 + 2*offset, 384, 704 + 2*offset, 544))
-    settings = {"stripe_mips": True} if width == 96 else {}
-    frame = render(image, 80, .5 if dark else .35, cx=156, scale=2, button=True,
-                   button_size=(width, 28), **settings)
-    return frame[40:120, 44:268].astype(np.uint8)
+    lens = dict(cy=80, strength=.5 if dark else .35, cx=156, scale=2, button=True,
+                button_size=(width, 28))
+    return image, lens, (44, 40, 224, 80)
+
+
+def button_tile(render, source, offset, dark, width=92):
+    image, lens, (x, y, w, h) = button_fixture(source, offset, dark, width)
+    if width == 96:
+        lens["stripe_mips"] = True
+    frame = render(image, **lens)
+    return frame[y:y+h, x:x+w].astype(np.uint8)
 
 
 def toolbar_tiles(render, scene, theme, offsets, **profile):

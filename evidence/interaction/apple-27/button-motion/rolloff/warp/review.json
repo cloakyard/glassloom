@@ -1,0 +1,226 @@
+{
+  "light/stripes/27.2.1/60": {
+    "positions": 383,
+    "adjacent": 381,
+    "before": {
+      "rim": 9.443,
+      "change": 3.982,
+      "straight": 9.977,
+      "ends": 8.624
+    },
+    "after": {
+      "rim": 7.804,
+      "change": 3.651,
+      "straight": 8.012,
+      "ends": 7.486
+    }
+  },
+  "light/stripes/27.2.1/120": {
+    "positions": 342,
+    "adjacent": 301,
+    "before": {
+      "rim": 9.441,
+      "change": 4.002,
+      "straight": 9.987,
+      "ends": 8.603
+    },
+    "after": {
+      "rim": 7.805,
+      "change": 3.67,
+      "straight": 8.021,
+      "ends": 7.474
+    }
+  },
+  "light/stripes/27.3.1/60": {
+    "positions": 380,
+    "adjacent": 375,
+    "before": {
+      "rim": 10.226,
+      "change": 4.098,
+      "straight": 10.56,
+      "ends": 9.714
+    },
+    "after": {
+      "rim": 9.027,
+      "change": 3.805,
+      "straight": 9.248,
+      "ends": 8.688
+    }
+  },
+  "light/stripes/27.3.1/120": {
+    "positions": 322,
+    "adjacent": 263,
+    "before": {
+      "rim": 10.234,
+      "change": 4.065,
+      "straight": 10.575,
+      "ends": 9.711
+    },
+    "after": {
+      "rim": 9.035,
+      "change": 3.771,
+      "straight": 9.264,
+      "ends": 8.684
+    }
+  },
+  "light/camera/27.2.1/wheel": {
+    "positions": 96,
+    "adjacent": 95,
+    "before": {
+      "rim": 9.854,
+      "change": 2.217,
+      "straight": 8.954,
+      "ends": 11.234
+    },
+    "after": {
+      "rim": 8.32,
+      "change": 2.053,
+      "straight": 7.14,
+      "ends": 10.128
+    }
+  },
+  "light/camera/27.2.1/drag": {
+    "positions": 95,
+    "adjacent": 93,
+    "before": {
+      "rim": 9.864,
+      "change": 2.214,
+      "straight": 8.961,
+      "ends": 11.248
+    },
+    "after": {
+      "rim": 8.331,
+      "change": 2.049,
+      "straight": 7.15,
+      "ends": 10.14
+    }
+  },
+  "light/brick/27.2.1/brick": {
+    "positions": 96,
+    "adjacent": 95,
+    "before": {
+      "rim": 8.152,
+      "change": 1.371,
+      "straight": 7.953,
+      "ends": 8.458
+    },
+    "after": {
+      "rim": 5.834,
+      "change": 1.278,
+      "straight": 5.171,
+      "ends": 6.85
+    }
+  },
+  "dark/stripes/27.2.1/60": {
+    "positions": 381,
+    "adjacent": 377,
+    "before": {
+      "rim": 9.037,
+      "change": 3.712,
+      "straight": 9.368,
+      "ends": 8.528
+    },
+    "after": {
+      "rim": 8.657,
+      "change": 3.711,
+      "straight": 9.368,
+      "ends": 7.566
+    }
+  },
+  "dark/stripes/27.2.1/120": {
+    "positions": 342,
+    "adjacent": 301,
+    "before": {
+      "rim": 9.035,
+      "change": 3.745,
+      "straight": 9.347,
+      "ends": 8.557
+    },
+    "after": {
+      "rim": 8.659,
+      "change": 3.743,
+      "straight": 9.347,
+      "ends": 7.605
+    }
+  },
+  "dark/stripes/27.3.1/60": {
+    "positions": 377,
+    "adjacent": 369,
+    "before": {
+      "rim": 9.031,
+      "change": 3.728,
+      "straight": 9.352,
+      "ends": 8.539
+    },
+    "after": {
+      "rim": 8.652,
+      "change": 3.727,
+      "straight": 9.352,
+      "ends": 7.578
+    }
+  },
+  "dark/stripes/27.3.1/120": {
+    "positions": 308,
+    "adjacent": 245,
+    "before": {
+      "rim": 8.985,
+      "change": 3.669,
+      "straight": 9.301,
+      "ends": 8.501
+    },
+    "after": {
+      "rim": 8.597,
+      "change": 3.668,
+      "straight": 9.301,
+      "ends": 7.52
+    }
+  },
+  "dark/camera/27.2.1/wheel": {
+    "positions": 95,
+    "adjacent": 93,
+    "before": {
+      "rim": 10.912,
+      "change": 2.113,
+      "straight": 9.257,
+      "ends": 13.448
+    },
+    "after": {
+      "rim": 10.024,
+      "change": 2.116,
+      "straight": 9.266,
+      "ends": 11.185
+    }
+  },
+  "dark/camera/27.2.1/drag": {
+    "positions": 96,
+    "adjacent": 95,
+    "before": {
+      "rim": 10.922,
+      "change": 2.116,
+      "straight": 9.259,
+      "ends": 13.469
+    },
+    "after": {
+      "rim": 10.035,
+      "change": 2.118,
+      "straight": 9.269,
+      "ends": 11.209
+    }
+  },
+  "dark/brick/27.2.1/brick": {
+    "positions": 95,
+    "adjacent": 93,
+    "before": {
+      "rim": 5.702,
+      "change": 1.409,
+      "straight": 4.22,
+      "ends": 7.974
+    },
+    "after": {
+      "rim": 4.862,
+      "change": 1.409,
+      "straight": 4.224,
+      "ends": 5.84
+    }
+  }
+}

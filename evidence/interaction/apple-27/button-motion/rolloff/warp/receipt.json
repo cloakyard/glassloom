@@ -1,0 +1,33 @@
+{
+  "shader_sha256": "8ee3a321e143f519128fa5cfb3807dd0353d7dcf940541e43757c3c63e6025b3",
+  "raw_sha256": "c1c72a138c7f1598004e6767f8f4835f780a645f1345aa7e0100f91ff1ae0d48",
+  "probe_sha256": "af57b0a83bf9d764d2d78b0c3f69f2c1bf47198ab804c6a409681427d170895d",
+  "guest": "12\n10.0.26300\n8EE3A321E143F519128FA5CFB3807DD0353D7DCF940541E43757C3C63E6025B3\nARM64 WARP\nfeature level 0000b000\nvs_4_1 bytecode bytes hex 00000228\nps_4_1 bytecode bytes hex 00012fe0\nframes hex 000003d6\n0\n206028800",
+  "scale_checks": {
+    "1": {
+      "1": [
+        62,
+        44,
+        27
+      ],
+      "-1": [
+        62,
+        44,
+        27
+      ]
+    },
+    "2": {
+      "1": [
+        66,
+        45,
+        25
+      ],
+      "-1": [
+        66,
+        45,
+        25
+      ]
+    }
+  },
+  "motion_frames": 966
+}

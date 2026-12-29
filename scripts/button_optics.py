@@ -13,6 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 SCROLL = ROOT / "evidence/interaction/button/scroll"
 LAST = {"stripes": 384, "camera": 48, "brick": 48}
 LIMITS = {"face": 7., "face_change": 2.7, "side": 8., "side_change": 1.5}
+RUNS = {"stripes": ("60", "120"), "camera": ("wheel", "drag"), "brick": ("brick",)}
+# Mean RGB and one-point change errors on the inner 2 pt. A separate
+# limit per background keeps the textured photo from masking a regression.
+RIM_LIMITS = {
+    "light": {"stripes": (8.5, 3.9), "camera": (9., 2.3), "brick": (6.6, 1.5)},
+    "dark": {"stripes": (9., 3.95), "camera": (10.6, 2.4), "brick": (5.5, 1.6)},
+}
+DISTANCE = np.hypot(np.maximum(abs(X) - 64, 0), Y) - 28
+RIM = (DISTANCE >= -4) & (DISTANCE < 0)
+
+
+def grid_frames(directory, theme, scene):
+    last = LAST[scene]
+    with Image.open(directory / theme / (scene + ".png")) as image:
+        assert image.size == (2240, 80 * (last // 10 + 1))
+        grid = np.asarray(image.convert("RGB")).reshape(-1, 80, 10, 224, 3)
+    return grid.transpose(0, 2, 1, 3, 4).reshape(-1, 80, 224, 3)[:last+1]
 
 
 def recording(folder, expected, display):
@@ -35,19 +52,22 @@ def recording(folder, expected, display):
     return positions[changed], raw[changed]
 
 
-def score(frames, native, offsets, face):
+def score(frames, native, offsets, face, *, include_rim=True):
     # The shader leaves the label to the host. Exclude all glyph strokes.
     adjacent = abs(np.diff(offsets)) == 1
     result = dict(positions=len(offsets), adjacent=int(adjacent.sum()))
     matched = frames[offsets]
-    for region, mask in (("face", face), ("side", SIDE)):
+    regions = {"face": face, "side": SIDE}
+    if include_rim:
+        regions["rim"] = RIM
+    for region, mask in regions.items():
         delta = matched[:, mask].astype(np.int16) - native[:, mask]
         result[region] = mae(delta)
         result[region + "_change"] = mae(np.diff(delta, axis=0)[adjacent])
     return result
 
 
-def compare(frames, theme, scene):
+def compare(frames, theme, scene, *, include_rim=True):
     expected = reference(scene)
     offsets, _ = positions_for(frames, expected, scene)
     np.testing.assert_array_equal(offsets, np.arange(LAST[scene] + 1))
@@ -59,31 +79,34 @@ def compare(frames, theme, scene):
             face &= (np.asarray(enabled.convert("RGB")) == np.asarray(disabled.convert("RGB"))).all(-1)
     assert face.sum() > 2500
     results = {}
-    runs = {"stripes": ("60", "120"), "camera": ("wheel", "drag"), "brick": ("brick",)}
-    for run in runs[scene]:
+    limits = LIMITS.copy()
+    if include_rim:
+        limits["rim"], limits["rim_change"] = RIM_LIMITS[theme][scene]
+    for run in RUNS[scene]:
         indexes, native = recording(path / "swiftui" / run, expected, stripes)
-        result = score(frames, native, indexes, face)
+        result = score(frames, native, indexes, face, include_rim=include_rim)
         assert result["adjacent"] >= (100 if stripes else 70), (theme, scene, run, result)
         print(theme, scene, run, result)
-        for key, limit in LIMITS.items():
+        for key, limit in limits.items():
             assert result[key] < limit, (theme, scene, run, key, result)
         results[run] = result
     return results
 
 
 def verify(directory, check_recorded):
+    path = directory / "results.json"
+    expected = json.loads(path.read_text()) if check_recorded else None
+    # Preserve the schema of historical Metal and WARP receipts. Fresh
+    # runs always exercise the full rim, including its rounded ends.
+    include_rim = expected is None or "rim" in expected["light"]["stripes"]["60"]
     results = {}
     for theme in ("light", "dark"):
         results[theme] = {}
-        for scene, last in LAST.items():
-            with Image.open(directory / theme / (scene + ".png")) as image:
-                assert image.size == (2240, 80 * (last // 10 + 1))
-                grid = np.asarray(image.convert("RGB")).reshape(-1, 80, 10, 224, 3)
-            frames = grid.transpose(0, 2, 1, 3, 4).reshape(-1, 80, 224, 3)[:last+1]
-            results[theme][scene] = compare(frames, theme, scene)
-    path = directory / "results.json"
+        for scene in LAST:
+            frames = grid_frames(directory, theme, scene)
+            results[theme][scene] = compare(frames, theme, scene, include_rim=include_rim)
     if check_recorded:
-        assert results == json.loads(path.read_text()), path
+        assert results == expected, path
     else:
         path.write_text(json.dumps(results, indent=2) + "\n")
 

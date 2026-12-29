@@ -109,6 +109,7 @@ on:
       - 'site/scripts/test-swipe-speed.mjs'
       - 'site/scripts/test-swipe-full.mjs'
       - 'site/scripts/test-window-handoff.mjs'
+      - 'site/scripts/test-tree-handoff.mjs'
       - 'site/scripts/test-search-handoff.mjs'
       - 'site/scripts/test-calendar-handoff.mjs'
       - 'site/scripts/test-confirmation-handoff.mjs'
@@ -248,6 +249,7 @@ on:
       - 'evidence/verification/confirmation-handoff/**'
       - 'evidence/verification/share-handoff/**'
       - 'evidence/verification/window-handoff/**'
+      - 'evidence/verification/tree-handoff/**'
       - 'evidence/verification/search-handoff/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
@@ -380,6 +382,12 @@ on:
       - 'scripts/fixture.py'
       - 'scripts/verify-web-glass.py'
       - 'scripts/verify-web-motion.py'
+      - 'scripts/verify-web-buttons.py'
+      - 'scripts/glass_replay.py'
+      - 'scripts/button_optics.py'
+      - 'scripts/button_scroll_metrics.py'
+      - 'evidence/interaction/button/scroll/paired/stripes/**'
+      - 'evidence/interaction/button/scroll/exposure/photos/**'
       - 'scripts/toolbar_motion.py'
       - 'scripts/toolbar_layers.py'
       - 'scripts/toolbar_metrics.py'
@@ -617,6 +625,8 @@ jobs:
             evidence/interaction/convergence/search-web/tablet/drag
             evidence/interaction/apple-27/catalog
             evidence/interaction/content/text
+            evidence/interaction/button/scroll/paired/stripes
+            evidence/interaction/button/scroll/exposure/photos
             evidence/interaction/content/photo
             evidence/interaction/content/layers
             evidence/interaction/field/light/swiftui
@@ -832,6 +842,7 @@ jobs:
           node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"
           node site/scripts/test-search-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/search-handoff.jsonl"
           node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
+          node site/scripts/test-tree-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/tree-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
           node site/scripts/test-share-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-handoff.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
@@ -930,6 +941,8 @@ jobs:
           /usr/bin/python3 scripts/verify-web-glass.py --capture --webgl
       - name: Compare both renderers with moving SwiftUI text, photos and overlapping toolbars
         run: /usr/bin/python3 scripts/verify-web-motion.py --capture
+      - name: Compare controls and full button shaders with scrolling SwiftUI captures
+        run: /usr/bin/python3 scripts/verify-web-buttons.py "$RUNNER_TEMP/button-motion"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           path: ${{ runner.temp }}/web/Glassloom-Web-*.zip

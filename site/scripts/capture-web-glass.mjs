@@ -15,8 +15,10 @@ const materials = process.argv.includes("--materials");
 const engine = process.argv.find(arg => arg.startsWith("--engine="))?.slice(9) ?? "chromium";
 if (!["chromium","firefox","webkit"].includes(engine) || (!materials && engine !== "chromium"))
   throw Error("Use --materials with --engine=chromium, firefox or webkit");
-if (apple && (!motion || engine !== "chromium")) throw Error("Use --apple-gpu with Chromium --motion");
 const inputs = motion || batches || regions || materials ? [] : JSON.parse(await readFile(join(dir, "inputs.json")));
+const buttons = inputs.length > 0 && inputs.every(({lens}) => lens.role === "button");
+if (apple && (!(motion || buttons) || engine !== "chromium"))
+  throw Error("Use --apple-gpu with Chromium motion or button fixtures");
 const software = webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [
   "--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader",
 ];
@@ -71,12 +73,12 @@ try {
   }
   const info = {[engine]: browser.version(), adapter};
   await writeFile(join(dir, "browser.json"), JSON.stringify(info, null, 2) + "\n");
-  // These SwiftUI charts use active individual capsules. Require the fast
-  // path to match every pixel, even if both pass the regional error limits.
+  // Standalone surfaces omit button shading. Compare buttons with the
+  // controls pipeline, and ordinary capsules with both fast paths.
   const compare = inputs.length > 0;
-  if (compare) await page.evaluate(async ({code,webgl}) => {
+  if (compare) await page.evaluate(async ({code,webgl,buttons}) => {
     window.variants = [];
-    for (const mode of [true,"controls"]) {
+    for (const mode of buttons ? ["controls"] : [true,"controls"]) {
       const output = document.createElement("canvas");
       const result = webgl
         ? await (await import("/webgl.mjs")).openWebGLRenderer(output,code,undefined,false,undefined,mode)
@@ -85,7 +87,7 @@ try {
       if (!result.renderer?.useGeneral) throw result.error ?? new Error("Missing standalone pipeline");
       variants.push({mode,output,renderer:result.renderer});
     }
-  }, {code:shader,webgl});
+  }, {code:shader,webgl,buttons});
   for (const {id, lens, crop} of inputs) {
     const image = (await readFile(join(dir, id + "-source.png"))).toString("base64");
     const result = await page.evaluate(async ({id, image, lens, crop}) => {
@@ -118,12 +120,13 @@ try {
   }
   if (compare) {
     await page.evaluate(() => variants.forEach(({renderer}) => renderer.destroy()));
-    console.log(inputs.length, "standalone and controls",webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
+    console.log(inputs.length, buttons ? "controls" : "standalone and controls",
+      webgl ? "WebGL 2" : "WebGPU","frames matched the full pipeline");
   }
   if (materials) {
     const report = await page.evaluate(checkMaterials, webgl);
     await writeFile(join(dir, "materials.json"), JSON.stringify({...info, ...report}, null, 2) + "\n");
-  } else if (!motion && !calibration) {
+  } else if (!motion && !calibration && !buttons) {
     if (!regions) console.log("Web glass batches", await page.evaluate(checkBatches, {webgl, batches}));
     const samples = await page.evaluate(checkSampling, {webgl, regions});
     console.log("First snapshot pixels", samples);

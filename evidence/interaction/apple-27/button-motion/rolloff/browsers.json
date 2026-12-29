@@ -1,0 +1,504 @@
+{
+  "portable-webgpu": {
+    "chromium": "161.0.8219.4",
+    "adapter": {
+      "vendor": "google",
+      "architecture": "swiftshader",
+      "isFallbackAdapter": true
+    },
+    "results": {
+      "light": {
+        "stripes": {
+          "60": {
+            "positions": 383,
+            "adjacent": 381,
+            "face": 3.741,
+            "face_change": 2.056,
+            "side": 2.991,
+            "side_change": 1.33,
+            "rim": 7.798,
+            "rim_change": 3.654
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.759,
+            "face_change": 2.019,
+            "side": 2.973,
+            "side_change": 1.327,
+            "rim": 7.798,
+            "rim_change": 3.673
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.076,
+            "face_change": 1.958,
+            "side": 4.236,
+            "side_change": 0.817,
+            "rim": 8.331,
+            "rim_change": 2.05
+          },
+          "drag": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.077,
+            "face_change": 1.962,
+            "side": 4.237,
+            "side_change": 0.805,
+            "rim": 8.342,
+            "rim_change": 2.046
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 3.516,
+            "face_change": 1.37,
+            "side": 2.885,
+            "side_change": 0.773,
+            "rim": 5.842,
+            "rim_change": 1.278
+          }
+        }
+      },
+      "dark": {
+        "stripes": {
+          "60": {
+            "positions": 381,
+            "adjacent": 377,
+            "face": 3.233,
+            "face_change": 1.84,
+            "side": 3.373,
+            "side_change": 1.264,
+            "rim": 8.644,
+            "rim_change": 3.707
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.222,
+            "face_change": 1.792,
+            "side": 3.391,
+            "side_change": 1.279,
+            "rim": 8.646,
+            "rim_change": 3.74
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.728,
+            "face_change": 1.684,
+            "side": 5.299,
+            "side_change": 0.887,
+            "rim": 10.033,
+            "rim_change": 2.115
+          },
+          "drag": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.734,
+            "face_change": 1.681,
+            "side": 5.31,
+            "side_change": 0.883,
+            "rim": 10.043,
+            "rim_change": 2.118
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 3.103,
+            "face_change": 1.164,
+            "side": 3.107,
+            "side_change": 0.883,
+            "rim": 4.847,
+            "rim_change": 1.414
+          }
+        }
+      }
+    }
+  },
+  "portable-webgl": {
+    "chromium": "161.0.8219.4",
+    "adapter": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "results": {
+      "light": {
+        "stripes": {
+          "60": {
+            "positions": 383,
+            "adjacent": 381,
+            "face": 3.743,
+            "face_change": 2.064,
+            "side": 2.997,
+            "side_change": 1.33,
+            "rim": 7.805,
+            "rim_change": 3.651
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.76,
+            "face_change": 2.021,
+            "side": 2.978,
+            "side_change": 1.328,
+            "rim": 7.805,
+            "rim_change": 3.669
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.068,
+            "face_change": 1.958,
+            "side": 4.241,
+            "side_change": 0.822,
+            "rim": 8.319,
+            "rim_change": 2.053
+          },
+          "drag": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.07,
+            "face_change": 1.963,
+            "side": 4.242,
+            "side_change": 0.809,
+            "rim": 8.33,
+            "rim_change": 2.048
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 3.519,
+            "face_change": 1.359,
+            "side": 2.873,
+            "side_change": 0.774,
+            "rim": 5.833,
+            "rim_change": 1.278
+          }
+        }
+      },
+      "dark": {
+        "stripes": {
+          "60": {
+            "positions": 381,
+            "adjacent": 377,
+            "face": 3.236,
+            "face_change": 1.855,
+            "side": 3.38,
+            "side_change": 1.263,
+            "rim": 8.655,
+            "rim_change": 3.71
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.224,
+            "face_change": 1.807,
+            "side": 3.398,
+            "side_change": 1.278,
+            "rim": 8.657,
+            "rim_change": 3.743
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.718,
+            "face_change": 1.681,
+            "side": 5.296,
+            "side_change": 0.887,
+            "rim": 10.024,
+            "rim_change": 2.116
+          },
+          "drag": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.724,
+            "face_change": 1.678,
+            "side": 5.307,
+            "side_change": 0.883,
+            "rim": 10.035,
+            "rim_change": 2.118
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 3.12,
+            "face_change": 1.16,
+            "side": 3.124,
+            "side_change": 0.883,
+            "rim": 4.86,
+            "rim_change": 1.409
+          }
+        }
+      }
+    }
+  },
+  "hardware-webgpu": {
+    "chromium": "161.0.8219.4",
+    "adapter": {
+      "vendor": "apple",
+      "architecture": "metal-3",
+      "isFallbackAdapter": false
+    },
+    "results": {
+      "light": {
+        "stripes": {
+          "60": {
+            "positions": 383,
+            "adjacent": 381,
+            "face": 3.742,
+            "face_change": 2.061,
+            "side": 3.002,
+            "side_change": 1.334,
+            "rim": 7.8,
+            "rim_change": 3.651
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.761,
+            "face_change": 2.018,
+            "side": 2.983,
+            "side_change": 1.333,
+            "rim": 7.8,
+            "rim_change": 3.669
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.06,
+            "face_change": 1.965,
+            "side": 4.238,
+            "side_change": 0.816,
+            "rim": 8.319,
+            "rim_change": 2.046
+          },
+          "drag": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.062,
+            "face_change": 1.969,
+            "side": 4.238,
+            "side_change": 0.804,
+            "rim": 8.33,
+            "rim_change": 2.042
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 3.514,
+            "face_change": 1.364,
+            "side": 2.859,
+            "side_change": 0.773,
+            "rim": 5.82,
+            "rim_change": 1.273
+          }
+        }
+      },
+      "dark": {
+        "stripes": {
+          "60": {
+            "positions": 381,
+            "adjacent": 377,
+            "face": 3.236,
+            "face_change": 1.844,
+            "side": 3.386,
+            "side_change": 1.267,
+            "rim": 8.66,
+            "rim_change": 3.708
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.226,
+            "face_change": 1.797,
+            "side": 3.405,
+            "side_change": 1.282,
+            "rim": 8.663,
+            "rim_change": 3.741
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.722,
+            "face_change": 1.683,
+            "side": 5.313,
+            "side_change": 0.886,
+            "rim": 10.028,
+            "rim_change": 2.111
+          },
+          "drag": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.728,
+            "face_change": 1.68,
+            "side": 5.324,
+            "side_change": 0.883,
+            "rim": 10.039,
+            "rim_change": 2.113
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 3.085,
+            "face_change": 1.168,
+            "side": 3.108,
+            "side_change": 0.879,
+            "rim": 4.855,
+            "rim_change": 1.422
+          }
+        }
+      }
+    }
+  },
+  "hardware-webgl": {
+    "chromium": "161.0.8219.4",
+    "adapter": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)"
+    },
+    "results": {
+      "light": {
+        "stripes": {
+          "60": {
+            "positions": 383,
+            "adjacent": 381,
+            "face": 3.742,
+            "face_change": 2.061,
+            "side": 3.002,
+            "side_change": 1.334,
+            "rim": 7.8,
+            "rim_change": 3.651
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.761,
+            "face_change": 2.018,
+            "side": 2.983,
+            "side_change": 1.333,
+            "rim": 7.8,
+            "rim_change": 3.669
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.06,
+            "face_change": 1.965,
+            "side": 4.238,
+            "side_change": 0.816,
+            "rim": 8.319,
+            "rim_change": 2.046
+          },
+          "drag": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.062,
+            "face_change": 1.969,
+            "side": 4.238,
+            "side_change": 0.804,
+            "rim": 8.33,
+            "rim_change": 2.042
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 3.514,
+            "face_change": 1.364,
+            "side": 2.859,
+            "side_change": 0.773,
+            "rim": 5.82,
+            "rim_change": 1.273
+          }
+        }
+      },
+      "dark": {
+        "stripes": {
+          "60": {
+            "positions": 381,
+            "adjacent": 377,
+            "face": 3.236,
+            "face_change": 1.844,
+            "side": 3.386,
+            "side_change": 1.267,
+            "rim": 8.66,
+            "rim_change": 3.708
+          },
+          "120": {
+            "positions": 342,
+            "adjacent": 301,
+            "face": 3.226,
+            "face_change": 1.797,
+            "side": 3.405,
+            "side_change": 1.282,
+            "rim": 8.663,
+            "rim_change": 3.741
+          }
+        },
+        "camera": {
+          "wheel": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 4.722,
+            "face_change": 1.683,
+            "side": 5.313,
+            "side_change": 0.886,
+            "rim": 10.028,
+            "rim_change": 2.111
+          },
+          "drag": {
+            "positions": 96,
+            "adjacent": 95,
+            "face": 4.728,
+            "face_change": 1.68,
+            "side": 5.324,
+            "side_change": 0.883,
+            "rim": 10.039,
+            "rim_change": 2.113
+          }
+        },
+        "brick": {
+          "brick": {
+            "positions": 95,
+            "adjacent": 93,
+            "face": 3.085,
+            "face_change": 1.168,
+            "side": 3.108,
+            "side_change": 0.879,
+            "rim": 4.855,
+            "rim_change": 1.422
+          }
+        }
+      }
+    }
+  }
+}
