@@ -20,7 +20,10 @@ struct Browser: UIViewRepresentable {
         let web = WKWebView()
         #endif
         web.scrollView.contentInsetAdjustmentBehavior = .never
-        let url = URL(string: "http://127.0.0.1:PORT/explore.html")!
+        var url = URL(string: "http://127.0.0.1:PORT/explore.html")!
+        #if TWO_ACTIONS
+        url.append(queryItems: [URLQueryItem(name: "actions", value: "2")])
+        #endif
         web.load(URLRequest(url: url))
         return web
     }

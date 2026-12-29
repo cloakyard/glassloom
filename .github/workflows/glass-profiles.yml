@@ -106,6 +106,9 @@ on:
       - 'site/scripts/test-table-type.mjs'
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-swipe-motion.mjs'
+      - 'site/scripts/test-swipe-speed.mjs'
+      - 'site/scripts/test-calendar-handoff.mjs'
+      - 'site/scripts/test-confirmation-handoff.mjs'
       - 'site/scripts/test-modal-handoff.mjs'
       - 'site/scripts/test-refresh-handoff.mjs'
       - 'site/scripts/test-column-focus.mjs'
@@ -229,12 +232,15 @@ on:
       - 'scripts/check-webkit-menu-selection'
       - 'scripts/check-webkit-table-scroll'
       - 'scripts/check-swipe-motion'
+      - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
       - 'reference/search-web/RefreshPull*'
       - 'evidence/verification/refresh-handoff/**'
       - 'evidence/verification/modal-handoff/**'
       - 'reference/search-web/Swipe*'
       - 'evidence/verification/swipe-motion/**'
+      - 'evidence/verification/calendar-handoff/**'
+      - 'evidence/verification/confirmation-handoff/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
       - 'evidence/verification/menu-focus/**'
@@ -677,6 +683,9 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-table-scroll --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --travel --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --speed --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --single-speed --check-recorded
+          /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
@@ -807,6 +816,8 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
+          node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
+          node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
           node site/scripts/test-modal-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/modal-handoff.jsonl"
           node site/scripts/test-refresh-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-handoff.json"
           node site/scripts/test-selection-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/selection-handoff.json"

@@ -8,7 +8,10 @@ import shutil
 import subprocess
 import tempfile
 
-from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, sim, stage_module
+try:
+    from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, sim, stage_module
+except ModuleNotFoundError:
+    from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, sim, stage_module
 
 SAVED = SOURCE.parents[1]/"evidence/verification/swipe-motion"
 
@@ -27,13 +30,15 @@ TRIALS = (
 
 
 def check(samples):
-    if (len(samples) < 10 or samples[0][0] > 12 or samples[-1][0] < 600
+    if (len(samples) < 10 or not 0 <= samples[0][0] <= 12 or samples[-1][0] < 600
             or any(not math.isfinite(v) for t, x in samples for v in (t, x))
             or any(a[0] > b[0] for a, b in zip(samples, samples[1:]))):
         raise ValueError("Invalid or incomplete swipe trace")
 
 
 def interpolate(samples, time):
+    if time <= samples[0][0]:
+        return samples[0][1]
     for (a, x), (b, y) in zip(samples, samples[1:]):
         if b >= time:
             return x if a == b else x+(y-x)*(time-a)/(b-a)
@@ -83,18 +88,106 @@ def verify(native, web, model, initial=False, travel=False):
               f"peak {max(positions):.2f} pt")
 
 
-def record_native(source, output, model, travel):
+# Seven held pulls followed by the same four moving releases at three speeds.
+SPEED_DRAGS = (-61, 57, -179, 179, -84, -75, 133) + (-61, 57, -142, 128)*3
+SINGLE_DRAGS = (-43, 47, -91, 87, -153, 135)*3
+
+
+def release_times(*traces):
+    # A cold WebKit launch can miss part of a release. Never infer a
+    # position across a large hole. Grade both builds on the same clock.
+    gaps = [(a[0], b[0]) for trace in traces for a, b in zip(trace, trace[1:]) if b[0]-a[0] > 65]
+    times = [t for t in range(0, 601, 10) if not any(lo < t < hi for lo, hi in gaps)]
+    if len(times) < 36:
+        raise ValueError("Too few measured positions in swipe release")
+    return times
+
+
+def verify_speed(native, web, model, baseline=False, single=False, other=None):
+    drags = SINGLE_DRAGS if single else SPEED_DRAGS
+    holds, per_speed = (0, 6) if single else (7, 4)
+    resting = -75.5 if single else -140.75
+    labels = ["Later"] if single else ["Later", "Flag"]
+    if any(report["model"] != model or report["runtime"] != RUNTIME for report in (native, web)):
+        raise ValueError("Unexpected simulator configuration")
+    if len(native["samples"]) != len(drags) or len(web["records"]) != len(drags):
+        raise ValueError("Incomplete swipe speed replay")
+    origin = {"iPhone-17": 16, "iPad-A16": 20}[model]
+    groups = {"hold": [], "slow": [], "default": [], "fast": []}
+    previous_duration = {}
+    for i, dx in enumerate(drags):
+        trace, row = native["samples"][i], web["records"][i]
+        group = "hold" if i < holds else ("slow", "default", "fast")[(i-holds)//per_speed]
+        samples = row["samples"]
+        check(trace)
+        check(samples)
+        opened = dx < 0
+        end = [resting, False, False, 0, 0] if opened else [0, True, True, 0, 0]
+        landed = single and not opened and row["animation"] == 0 and all(abs(x) < .1 for _, x in samples)
+        if (row["input"] != "touch" or row["trusted"] is not True or row["actions"]
+                or row["dx"] != dx or row["open"] is not opened or (row["animation"] != 1 and not landed)
+                or row["buttons"] != (labels if opened else [])
+                or row["end"] != end or abs(samples[-1][1]-end[0]) > .1
+                or abs(trace[-1][1]-origin-end[0]) > 1):
+            raise ValueError(f"{model} gesture {i+1} changed actions, state or delivery")
+        moves = row["moves"]
+        if (len(moves) < 2 or not math.isfinite(row["up"])
+                or any(not math.isfinite(x) or not 0 <= t <= row["up"] for t, x in moves)
+                or any(a[0] > b[0] for a, b in zip(moves, moves[1:]))
+                or abs(moves[-1][1]-dx) > 1 or all(abs(x-dx) < 1 for _, x in moves)):
+            raise ValueError(f"{model} gesture {i+1} invalid touch history")
+        # The same four or six distances repeat at successive speeds.
+        # Each starts with the same 120 ms contact, so compare down to up
+        # without depending on how often WebKit delivered move events.
+        last = moves[0]
+        for point in moves[1:]:
+            if abs(point[1]-last[1]) >= 1:
+                last = point
+        gap = row["up"]-last[0]
+        if (group == "hold" and gap < 350) or (group != "hold" and gap >= 100):
+            raise ValueError(f"{model} gesture {i+1} unexpected hold interval")
+        if group != "hold":
+            if row["up"] >= previous_duration.get(dx, math.inf):
+                raise ValueError(f"{model} gesture {i+1} expected a faster swipe")
+            previous_duration[dx] = row["up"]
+        times = release_times(trace, samples, other["records"][i]["samples"] if other else [])
+        if len(times) < 61:
+            print(f"{model} gesture {i+1} omitted {61-len(times)} positions across sampling gaps")
+        errors = [abs(interpolate(trace, t)-origin-interpolate(samples, t)) for t in times]
+        # Cap individual excursions as well as the average, so the
+        # stationary controls cannot mask a regression during a flick.
+        mean_limit, peak_limit = (1.5, 7) if group == "hold" else (6, 25)
+        if single:
+            # Includes crossing both stops at speed. Keep these limits
+            # separate from the narrower range of the original series.
+            mean_limit, peak_limit = 9, 36
+        if not baseline and (sum(errors)/len(errors) > mean_limit or max(errors) > peak_limit):
+            raise ValueError(f"{model} gesture {i+1} exceeded the {group} motion limit")
+        groups[group].extend(errors)
+    for name, values in groups.items():
+        if not values:
+            continue
+        print(model, "baseline" if baseline else "current", name,
+              f"{len(values)} samples, mean {sum(values)/len(values):.2f}, peak {max(values):.2f} pt")
+    moving = groups["slow"] + groups["default"] + groups["fast"]
+    limit = 3.5 if single else 2
+    if not baseline and sum(moving)/len(moving) > limit:
+        raise ValueError(f"{model} mean moving release error exceeds {limit} pt")
+    print(model, "all moving", f"mean {sum(moving)/len(moving):.2f}, peak {max(moving):.2f} pt")
+
+
+def record_native(source, output, model, *, count, list_style, paired):
     device = sim("create", "Glassloom native swipe", "com.apple.CoreSimulator.SimDeviceType."+model, RUNTIME)
     try:
         sim("bootstatus", device, "-b")
-        flags = ["SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) SWIFTUI_LIST"] if travel else []
+        conditions = "SWIFTUI_LIST TWO_ACTIONS" if paired else "SWIFTUI_LIST"
+        flags = [f"SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) {conditions}"] if list_style else []
         with (output/(model+".log")).open("w") as stream:
             subprocess.run(["xcodebuild", "test", "-scheme", "SearchWeb", "-jobs", "2",
                             "-destination", f"id={device}", "-derivedDataPath", "build", *flags,
                             "-parallel-testing-enabled", "NO"], cwd=source, stdout=stream,
                            stderr=subprocess.STDOUT, timeout=300, check=True)
         data = Path(sim("get_app_container", device, "org.cloakyard.glass.searchweb", "data"))/"Documents"
-        count = len(TRIALS) if travel else 3
         samples = [json.loads((data/f"swipe-{i}.json").read_text()) for i in range(1, count+1)]
         result = dict(model=model, runtime=RUNTIME, samples=samples)
         (output/(model+".json")).write_text(json.dumps(result, indent=2)+"\n")
@@ -110,21 +203,38 @@ def main():
     parser.add_argument("package", type=Path, nargs="?")
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--check-recorded", action="store_true")
-    parser.add_argument("--travel", action="store_true", help="include overpull and near-threshold gestures")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--speed", action="store_true", help="two actions, held pulls and moving releases")
+    mode.add_argument("--single-speed", action="store_true", help="one action, moving pulls through both stops")
+    mode.add_argument("--travel", action="store_true", help="include overpull and near-threshold gestures")
     args = parser.parse_args()
+    moving = args.speed or args.single_speed
     if args.check_recorded:
         if args.package or args.output:
             parser.error("Do not supply paths with --check-recorded")
-        saved = SAVED/"travel" if args.travel else SAVED
-        versions = (("web", "glassloom-6aea22b6140638f7"),) if args.travel else (
-            ("initial", "glassloom-9a0efc4583968844"), ("web", "glassloom-8c471841db215c12"))
+        if moving:
+            saved = SAVED/"speed"
+            if args.single_speed:
+                saved = saved/"single"
+            versions = (("baseline", "glassloom-6aea22b6140638f7"), ("web", "glassloom-2e454ccb88680dbd"))
+        elif args.travel:
+            saved = SAVED/"travel"
+            versions = (("web", "glassloom-6aea22b6140638f7"),)
+        else:
+            saved = SAVED
+            versions = (("initial", "glassloom-9a0efc4583968844"), ("web", "glassloom-8c471841db215c12"))
         for model in MODELS:
             native = json.loads((saved/"swiftui"/(model+".json")).read_text())
+            reports = {key: json.loads((saved/key/(model+".json")).read_text()) for key, _ in versions}
             for folder, module in versions:
-                web = json.loads((saved/folder/(model+".json")).read_text())
+                web = reports[folder]
                 if web["module"] != module:
                     raise ValueError("Unexpected Web version")
-                verify(native, web, model, initial=folder=="initial", travel=args.travel)
+                if moving:
+                    verify_speed(native, web, model, baseline=folder=="baseline", single=args.single_speed,
+                                 other=reports["web" if folder == "baseline" else "baseline"])
+                else:
+                    verify(native, web, model, initial=folder=="initial", travel=args.travel)
         return
     if not args.package or not args.output:
         parser.error("Expected an extracted package and a new output directory")
@@ -134,24 +244,34 @@ def main():
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         source = Path(tmp)
         shutil.copyfile(SOURCE/"project.yml", source/"project.yml")
-        tests = "SwipeTravelTests.swift" if args.travel else "SwipeTests.swift"
+        tests, count = None, 3
+        if moving:
+            tests, count = "SwipeSpeedTests.swift", len(SINGLE_DRAGS if args.single_speed else SPEED_DRAGS)
+        elif args.travel:
+            tests, count = "SwipeTravelTests.swift", len(TRIALS)
         shutil.copyfile(SOURCE/"Swipe.swift", source/"SearchWeb.swift")
-        shutil.copyfile(SOURCE/tests, source/"SearchWebTests.swift")
+        shutil.copyfile(SOURCE/(tests or "SwipeTests.swift"), source/"SearchWebTests.swift")
         subprocess.run(["xcodegen", "generate"], cwd=source, check=True)
         for model in MODELS:
-            record_native(source, out/"swiftui", model, args.travel)
+            record_native(source, out/"swiftui", model, count=count,
+                          list_style=moving or args.travel, paired=args.speed)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         source = Path(tmp)
         pages = source/"pages"
         pages.mkdir()
         module = stage_module(args.package, pages/"current")
         shutil.copyfile(SOURCE/"SwipeRow.html", pages/"explore.html")
-        with host(source, "SwipeTravelTests.swift" if args.travel else "SwipeRowTests.swift") as traces:
+        with host(source, tests or "SwipeRowTests.swift") as traces:
             for model in MODELS:
-                records, _ = capture(model, source, out/"web", traces, name="Swipe Row")
+                records, _ = capture(model, source, out/"web", traces, name="Swipe Row",
+                                     condition="TWO_ACTIONS" if args.speed else None)
                 report = dict(model=model, runtime=RUNTIME, module=module, records=records)
                 (out/"web"/(model+".json")).write_text(json.dumps(report, indent=2)+"\n")
-                verify(json.loads((out/"swiftui"/(model+".json")).read_text()), report, model, travel=args.travel)
+                native = json.loads((out/"swiftui"/(model+".json")).read_text())
+                if moving:
+                    verify_speed(native, report, model, single=args.single_speed)
+                else:
+                    verify(native, report, model, travel=args.travel)
 
 
 if __name__ == "__main__":

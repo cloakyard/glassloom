@@ -1,0 +1,159 @@
+// Use the same WebKit pointer packets in every browser and compare the
+// rendered positions at native display times, beginning at finger lift.
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+
+const load = async (folder,model)=>{
+  const path = "../../evidence/verification/swipe-motion/speed/"+folder+"/"+model+".json";
+  return JSON.parse(await readFile(new URL(path,import.meta.url),"utf8"));
+};
+const series = (path,count)=>Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
+  const {records} = await load(path+"baseline",model);
+  const {samples} = await load(path+"swiftui",model);
+  assert.equal(records.length,count);
+  assert.equal(samples.length,records.length);
+  return {origin:model==="iPhone-17"?16:20,samples,records};
+}));
+
+const paired = await series("",19);
+const narrow = await series("single/",18);
+
+export async function checkSwipeSpeed(page,dir,baseline,single=false) {
+  return page.evaluate(async ({trials,dir,baseline,single})=>{
+    const {mountSwipeActions} = await import("/swipe.mjs");
+    const check = (ok,label)=>{if (!ok) throw Error(dir+" "+label)};
+    document.body.dir = dir;
+    document.body.innerHTML = '<div class="gl-swipe"><button style="width:100%;height:60px">Message</button></div>';
+    const root = document.querySelector(".gl-swipe"), button = root.firstChild;
+    const actions = [];
+    const row = mountSwipeActions(root,{button,actionWidth:single ? 75.5 : 70.375,
+      activate:()=>actions.push("read"),
+      trailing:(single ? ["Later"] : ["Later","Flag"]).map((label,i)=>({label,color:i?"orange":"blue",run:()=>actions.push(label)}))});
+    const tray = root.querySelector(".gl-swipe-actions");
+    const sign = dir==="rtl"?-1:1;
+    const position = ()=>sign*(button.getBoundingClientRect().left-root.getBoundingClientRect().left);
+    function send(type,x=0,time,history) {
+      const e = new PointerEvent("pointer"+type,{pointerId:31,pointerType:"touch",bubbles:true,
+        cancelable:true,isPrimary:true,clientX:190+x*sign,clientY:30,buttons:type==="up"?0:1});
+      if (time!=null) Object.defineProperty(e,"timeStamp",{value:time});
+      if (history) Object.defineProperty(e,"getCoalescedEvents",{value:()=>history.map(([timeStamp,dx])=>({
+        timeStamp,clientX:190+dx*sign,clientY:30
+      }))});
+      button.dispatchEvent(e);
+    }
+    const errors = [], holds = [];
+    for (const {origin,samples,records} of trials) {
+      for (const [i,{dx,moves,up}] of records.entries()) {
+        send("down",0,0);
+        for (const [time,offset] of moves) send("move",offset,time);
+        send("up",dx,up);
+        check(row.open===(dx<0) && tray.inert===!row.open,"wrong stop "+i);
+        const pair = root.getAnimations({subtree:true});
+        // Within half a pixel of a stop the controller lands immediately.
+        // Still score the resting position against every native frame.
+        const landed = single && !pair.length && !row.open && tray.hidden && position()===0;
+        check(landed || pair.length===2,"missing tray or row animation "+i);
+        for (const [time,x] of samples[i]) {
+          for (const a of pair) { a.pause(); a.currentTime=time; }
+          (single || i>=7 ? errors : holds).push(Math.abs(x-origin-position()));
+        }
+        if (row.open) row.reveal("trailing");
+        else row.close();
+      }
+    }
+    check(!actions.length,"unexpected action during swipe");
+    const peak = Math.max(...errors), mean = errors.reduce((a,b)=>a+b,0)/errors.length;
+    if (single) {
+      row.destroy();
+      if (!baseline) check(peak<36 && mean<3.5,"single motion "+mean+" peak "+peak);
+      return {count:errors.length,mean,peak};
+    }
+    const holdPeak = Math.max(...holds);
+    if (!baseline) check(holdPeak<6,"held pair "+holdPeak);
+    if (!baseline) check(peak<16 && mean<1.75,"motion "+mean+" peak "+peak);
+
+    // Reach and cross each stop before the next animation frame. The
+    // face must leave from the follower, while hit testing uses the finger.
+    if (!baseline) {
+      for (const closing of [false,true]) for (const dx of [165.75,175]) {
+        const toward = closing ? 1 : -1;
+        const compare = [];
+        for (const batched of [false,true]) {
+          if (closing) row.reveal("trailing");
+          else row.close();
+          send("down",0,0);
+          const path = [[10,toward*8],[26,toward*dx]];
+          if (!batched) send("move",path[0][1],10);
+          send("move",toward*dx,26,batched ? path : undefined);
+          send("up",toward*dx,34);
+          const effects = root.getAnimations({subtree:true});
+          check(effects.length===2 && row.open!==closing && tray.inert===closing,"lost fast release");
+          const frames = [0,80].map(time=>{
+            for (const a of effects) { a.pause(); a.currentTime=time; }
+            return position();
+          });
+          const launch = toward*(frames[0]+(closing?140.75:0));
+          check(launch>3 && launch<11 && (frames[1]-frames[0])*toward>20,"jump at stop "+frames);
+          compare.push(frames);
+        }
+        check(compare[0].every((x,i)=>Math.abs(x-compare[1][i])<.05),"packet mismatch");
+      }
+      row.close();
+      send("down",0,0);
+      send("move",-90,10);
+      send("move",-20,26);
+      send("up",-20,34);
+      check(!row.open && tray.inert && position()<-50,"pull back into pickup snapped shut");
+      row.close();
+    }
+
+    // Interleave paints with a live contact. Measure requests for width and
+    // style updates, not a guess at the number of actual browser layouts.
+    let reads = 0, writes = 0;
+    const width = Object.getOwnPropertyDescriptor(Element.prototype,"clientWidth").get;
+    Object.defineProperty(root,"clientWidth",{get(){reads++;return width.call(this)}});
+    const original = CSSStyleDeclaration.prototype.setProperty;
+    const frame = ()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    send("down");
+    send("move",-10);
+    try {
+      CSSStyleDeclaration.prototype.setProperty = function(name,...args) {
+        if (name==="--gl-action-width") writes++;
+        return original.call(this,name,...args);
+      };
+      for (let i=0;i<40;i++) {
+        send("move",-30-3*i);
+        if (i%5===4) await frame();
+      }
+      send("move",-179);
+      const start = performance.now();
+      while (position()>-146 && performance.now()-start<1500) await frame();
+    } finally {
+      CSSStyleDeclaration.prototype.setProperty = original;
+    }
+    check(Math.abs(position()+146.85)<1,"finger held before release");
+    const edge = getComputedStyle(tray).backgroundColor;
+    const inner = getComputedStyle(tray.lastElementChild).backgroundColor;
+    const sweep = {reads,writes,continuous:edge===inner};
+    if (!baseline) check(reads===1 && writes===0 && sweep.continuous && tray.style.getPropertyValue("--gl-action-width")==="70.375px","tray "+JSON.stringify(sweep));
+    send("move",-110);
+    send("cancel",-110);
+    await frame();
+    check(position()===0 && tray.hidden && tray.inert && !row.open,"late paint after cancellation");
+    send("down");
+    send("move",-8);
+    send("move",-85);
+    row.reveal("trailing");
+    send("up",-85);
+    await frame();
+    check(position()===-140.75 && row.open,"host reveal lost to contact");
+    row.close();
+    send("down");
+    send("move",-8);
+    send("move",-120);
+    row.destroy();
+    await frame();
+    check(!actions.length && !button.style.transform && !tray.isConnected,"late action or style after teardown");
+    return {count:errors.length,mean,peak,holdPeak,sweep};
+  },{trials:single?narrow:paired,dir,baseline,single});
+}

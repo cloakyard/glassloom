@@ -10,6 +10,9 @@ struct SwipeStudy: App {
                     .background(Tracker())
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Later") {}
+                        #if TWO_ACTIONS
+                        Button("Flag") {}
+                        #endif
                     }
             }.listStyle(.plain)
         }

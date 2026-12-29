@@ -1,5 +1,6 @@
 // Compare the visible row with SwiftUI at recorded frame times, then
 // interrupt the actual browser animations without advancing a fake clock.
+import {checkSwipeSpeed} from "./test-swipe-speed.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
@@ -193,6 +194,11 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference"});
       const result = await page.evaluate(replay,{reference,travel,dir,reduced,zero:mode==="instant",
         baseline:process.argv[3]==="--baseline"});
+      if (mode==="normal" && process.argv[3]!=="--baseline") {
+        const previous = process.argv[3]==="--speed-baseline";
+        result.speed = await checkSwipeSpeed(page,dir,previous);
+        result.single = await checkSwipeSpeed(page,dir,previous,true);
+      }
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),...result}));
     }
     assert.deepEqual(errors,[]);

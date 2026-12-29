@@ -2,6 +2,8 @@
 
 On iPhone 17 and iPad A16 simulators, a 24 pt pull left a SwiftUI list row still. A 26 pt pull moved it just 1 pt before lift, then opened the tray. An open row closed after a 30 pt push in the opposite direction. Requiring 40% of the tray width after pickup missed short gestures. The [Web row](../../../../ports/web/swipe.mjs) now commits fresh touch gestures once they pass the 25 px pickup. Mouse, pen and re-grips retain a proportional threshold.
 
+For releases while the finger is still moving, see [one and two-action trays at three swipe speeds](../speed/README.md).
+
 ## Edge travel
 
 Both devices used a single trailing “Later” action with full swipe off. At an open stop of roughly 75.5 pt, a 120 pt pull has 19.5 pt left after pickup and normal travel. The native row stretches about 8 pt further. On a 165 pt pull the stretch reaches 18.5 pt. Raising excess distance to the power 0.7 fits the sampled stretches in both directions, including the 2.4 pt return past closed. This is an empirical approximation. The row and action tray return together, but a pull through closed moves only the row. The opposite action stays hidden and inert.

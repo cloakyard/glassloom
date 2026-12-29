@@ -15,23 +15,33 @@
   const button = document.querySelector("button");
   const root = button.parentElement;
   const records = [], actions = [];
-  const row = mountSwipeActions(root,{button,actionWidth:75.5,
+  const paired = new URL(location.href).searchParams.get("actions")==="2";
+  const trailing = [{label:"Later",color:"blue",run:()=>actions.push("later")}];
+  if (paired) trailing.push({label:"Flag",color:"orange",run:()=>actions.push("flag")});
+  const row = mountSwipeActions(root,{button,actionWidth:paired ? 70.375 : 75.5,
     activate:()=>actions.push("read"),
-    trailing:[{label:"Later",color:"blue",run:()=>actions.push("later")}]});
+    trailing});
   const tray = document.querySelector(".gl-swipe-actions");
   const x = ()=>Math.round(button.getBoundingClientRect().left*100)/100;
-  let start;
-  button.addEventListener("pointerdown",e=>{start=e.clientX});
+  let start, down, moves;
+  button.addEventListener("pointerdown",e=>{
+    start=e.clientX;
+    down=e.timeStamp;
+    moves=[];
+  });
+  button.addEventListener("pointermove",e=>moves.push([e.timeStamp-down,e.clientX-start]));
   button.addEventListener("pointerup",e=>{
     const begin = performance.now();
     const trial = {trusted:e.isTrusted,input:e.pointerType,dx:e.clientX-start,
       open:row.open,animation:button.getAnimations().length,samples:[]};
+    Object.assign(trial,{moves,up:e.timeStamp-down});
     function observe() {
       const now = performance.now()-begin;
       trial.samples.push([Math.round(now*100)/100,x()]);
       if (now<720) return requestAnimationFrame(observe);
       trial.end = [x(),tray.hidden,tray.inert,button.getAnimations().length,tray.getAnimations().length];
       trial.actions = [...actions];
+      trial.buttons = [...tray.children].map(item=>item.textContent);
       records.push(trial);
       fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
     }
