@@ -6,8 +6,11 @@ import {mkdtemp, readdir, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium,firefox,webkit} from "playwright";
 import sharp from "sharp";
+import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
+
+const apple = process.argv.includes("--apple-gpu");
 
 const html = `<!doctype html><link rel="stylesheet" href="/layout.css">
 <style>
@@ -17,7 +20,7 @@ const html = `<!doctype html><link rel="stylesheet" href="/layout.css">
   main > div { position: absolute; top: 20px; left: 18px; width: 144px; height: 56px;
     display: grid; place-items: center; border-radius: 28px; font: 16px/20px system-ui }
   main > div:last-child { left: 198px }
-</style><main><canvas></canvas><canvas hidden></canvas><div>North</div><div>South</div></main>`;
+</style><main><canvas></canvas><canvas id="glass" hidden></canvas><div>North</div><div>South</div></main>`;
 
 async function mount({backend, adaptiveMaterial}) {
   const {mountSurface, shapeLayer, setAdaptiveMaterial, loadShader} = await import("/index.mjs");
@@ -66,10 +69,120 @@ function luminance(rgb) {
   return .2126*r + .7152*g + .0722*b;
 }
 
-async function replay(folder, backend) {
+// Record the actual inline palette in the same task that swaps the stack.
+// A next-frame screenshot alone would miss the hidden canvas interval.
+async function handoff({backend,apple}) {
+  const {mountSurface,materialLayer,loadShader,thicknesses} = await import("/index.mjs");
+  const [art,canvas,first,second] = document.querySelector("main").children;
+  for (const panel of [first,second]) {
+    panel.className = "gl-material";
+    panel.tabIndex = 0;
+    panel.innerHTML = 'Day trip<span class="gl-material-secondary">Today</span>';
+  }
+  first.focus();
+  const plates = thicknesses.map(name => materialLayer(first,name));
+  const other = materialLayer(second,"regular");
+  for (const plate of [...plates,other]) plate.protectText = true;
+  let appearance = "light", high = false, draws = 0, state, changes = 0;
+  const surface = mountSurface({
+    art,canvas,shader:loadShader,layers:[plates[0],other],adaptiveMaterial:true,
+    webgpu:backend==="WebGPU", webgl:backend==="WebGL 2",
+    appearance:()=>appearance, increaseContrast:()=>high,
+    paintBackdrop(el) {
+      const ctx = el.getContext("2d");
+      ctx.fillStyle = "black";
+      ctx.fillRect(0,0,el.width,el.height);
+      ctx.fillStyle = "white";
+      ctx.fillRect(el.width/2,0,el.width/2,el.height);
+    },
+    onState(next) { state = next; draws++; },
+  });
+  const live = backend!=="Opaque";
+  const ready = async () => {
+    const count = draws, start = performance.now();
+    do {
+      await new Promise(requestAnimationFrame);
+      if (state?.reason || performance.now()-start>10000) throw Error(JSON.stringify(state));
+    } while (draws===count || (live && state.backend!==backend));
+    if (canvas.hidden===live) throw Error("Unexpected visibility");
+  };
+  const rgb = n => `rgb(${n}, ${n}, ${n})`;
+  const check = (panel,index,hidden=true) => {
+    const dark = appearance==="dark";
+    const face = high ? (dark?0:210)+10*index : (dark?32:222)+6*index;
+    const primary = high ? (dark?255:0) : (dark?[232,233,233,234,235]:[67,69,71,72,74])[index];
+    const secondary = high ? (dark?[178,181,184,187,190]:[51,54,56,58,61])[index] :
+      (dark?[156,162,168,174,180]:[95,101,104,108,112])[index];
+    const css = getComputedStyle(panel);
+    const actual = [css.backgroundColor,css.color,getComputedStyle(panel.lastChild).color];
+    if (canvas.hidden!==hidden || panel.hasAttribute("data-gl-tone") || document.activeElement!==first ||
+        actual.some((value,i)=>value!==rgb([face,primary,secondary][i])))
+      throw Error(JSON.stringify({backend,appearance,high,index,actual,changes}));
+    changes++;
+  };
+  await ready();
+  let renderer;
+  if (apple && backend==="WebGPU") renderer = window.__glassloomAdapter();
+  if (backend==="WebGL 2") {
+    const gl = canvas.getContext("webgl2");
+    const debug = gl.getExtension("WEBGL_debug_renderer_info");
+    if (debug) renderer = gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+  }
+  for (appearance of ["light","dark"]) for (high of [false,true]) {
+    surface.invalidate();
+    await ready();
+    for (let i=0;i<plates.length;i++) {
+      if (live && (first.dataset.glTone!=="dark" || second.dataset.glTone!=="light"))
+        throw Error("Adaptive plates did not recover");
+      surface.setLayout({layers:[plates[i],other]});
+      check(first,i);
+      check(second,2);
+      // Reuse a cached plate twice before any animation frame can run.
+      const j = (i+1)%plates.length;
+      surface.setLayout({layers:[plates[j]]});
+      check(first,j);
+      check(second,2);
+      surface.setLayout({layers:[plates[i],other]});
+      check(first,i);
+      await ready();
+    }
+    // The second plate keeps the canvas live when the first is omitted.
+    plates[4].enabled = () => false;
+    surface.invalidate();
+    await ready();
+    check(first,4,!live);
+    delete plates[4].enabled;
+    first.style.width = "0px";
+    second.parentElement.dataset.glFit = "";
+    second.inert = true;
+    surface.invalidate();
+    await ready();
+    check(first,4,!live);
+    check(second,2,!live);
+    first.style.width = "";
+    delete second.parentElement.dataset.glFit;
+    second.inert = false;
+    surface.invalidate();
+    await ready();
+    if (live && first.dataset.glTone!=="dark") throw Error("Re-enabled plate did not recover");
+    surface.setLayout({layers:[other]});
+    check(first,4);
+    await ready();
+    check(first,4,!live);
+    surface.setLayout({layers:[plates[0],other]});
+    await ready();
+  }
+  surface.destroy();
+  check(first,0);
+  check(second,2);
+  return {changes,renderer};
+}
+
+async function replay(folder, backend, engine = chromium) {
   const args = backend==="WebGPU" ? ["--enable-unsafe-webgpu","--use-angle=swiftshader",
     "--enable-features=Vulkan","--use-vulkan=swiftshader"] : ["--use-angle=swiftshader","--enable-unsafe-swiftshader"];
-  const browser = await chromium.launch({args});
+  const browser = backend==="Opaque" ? await engine.launch() :
+    apple ? await launch("hardware") : await engine.launch({args});
   try {
     const page = await browser.newPage({viewport:{width:440,height:150},colorScheme:"light"});
     const errors = [];
@@ -82,7 +195,20 @@ async function replay(folder, backend) {
       const type = file.endsWith(".mjs") ? "text/javascript" : file.endsWith(".css") ? "text/css" : "text/plain";
       return route.fulfill({path:join(folder,file),contentType:type});
     });
+    if (apple && backend==="WebGPU") await installAdapterProbe(page,"hardware");
     await page.goto("http://127.0.0.1/");
+    const {changes,renderer} = await page.evaluate(handoff,{backend,apple});
+    assert.equal(changes,122);
+    if (apple && backend==="WebGPU") {
+      assert.equal(renderer.vendor,"apple");
+      assert.equal(renderer.isFallbackAdapter,false);
+    }
+    if (apple && backend==="WebGL 2") assert.match(renderer,/ANGLE Metal Renderer: Apple M\d/);
+    assert.deepEqual(errors,[]);
+    console.log(engine.name(),browser.version(),backend,changes,"material handoff checks passed");
+    if (renderer) console.log(renderer);
+    if (backend==="Opaque") return;
+    await page.reload();
     // Count real CPU canvas reads, without replacing any sampled bytes.
     await page.evaluate(() => {
       const proto = CanvasRenderingContext2D.prototype, read = proto.getImageData;
@@ -138,6 +264,7 @@ async function replay(folder, backend) {
     const off = [null,null], normal = ["dark","light"], flipped = ["light","dark"];
     await page.evaluate(mount,{backend});
     await check(off);
+    if (apple && backend==="WebGPU") await verifyAdapter(page,"hardware");
     assert.equal(await page.evaluate(() => window.reads),0,"Disabled surfaces must not sample the artwork");
     await change(() => test.setAdaptiveMaterial(true));
     await check(normal,{pixels:true});
@@ -289,5 +416,9 @@ try {
   const build = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
   const output = join(work,"web");
   const version = execFileSync(process.execPath,[build,output],{encoding:"utf8"}).trim();
+  console.log(version);
+  if (!apple) {
+    for (const engine of [chromium,firefox,webkit]) await replay(join(output,version),"Opaque",engine);
+  }
   for (const backend of ["WebGPU","WebGL 2"]) await replay(join(output,version),backend);
 } finally { await rm(work,{recursive:true,force:true}); }

@@ -77,6 +77,10 @@ export function defaultGlassLayer(target, finish = () => ({})) {
   };
 }
 
+// A stack handoff can hide the canvas for a frame. Only built-in standard
+// materials own the solid face and both ink roles during that interval.
+const coverMaterial = Symbol("coverMaterial");
+
 // Mix standard materials and refracting lenses in the same ordered stack.
 // Read the active profile on every draw so theme edits stay independent.
 export function materialLayer(target, thickness, profile = () => ({})) {
@@ -87,6 +91,9 @@ export function materialLayer(target, thickness, profile = () => ({})) {
   return {
     target, protectText: false,
     present(state) { present(state, this.protectText); },
+    [coverMaterial](dark, contrast) {
+      present({live:false, dark, contrast}, this.protectText);
+    },
     material(box, scale, dark) {
       const standard = {...profile(dark), thickness, protectText: this.protectText};
       return {...layer.material(box, scale), standard};
@@ -339,7 +346,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Revocation can run inside either appearance callback. Fall back using
   // the last presented pair without re-entering application code to read it.
   let shownDark, shownContrast;
-  function present(live, dark = shownDark, increased = shownContrast) {
+  function present(live, dark = shownDark, increased = shownContrast, omitted) {
     const current = revision;
     shownDark = dark;
     shownContrast = increased;
@@ -357,7 +364,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (canvas.hidden !== !live) canvas.hidden = !live;
     for (const anchor of layers) {
       const mode = tones?.dark(anchor.toneSource ?? anchor.target,dark) ?? dark;
-      anchor.present?.({live, dark:mode, contrast:increased});
+      anchor.present?.({live:live && !omitted?.has(anchor), dark:mode, contrast:increased});
       // A layer can synchronously revoke the artwork or suspend the view.
       if (current !== revision) return;
     }
@@ -645,7 +652,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     return solid;
   }
   function drawGlass(current, backdrop, scale, dark, increased, solid, reuseOutput) {
-    let visible = true, followSample = false;
+    let visible = true, followSample = false, omitted;
     if (!solid && renderer) {
       try {
         const stack = [];
@@ -673,15 +680,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
             else scheduleGeometry();
           }
           if (current !== revision) return;
-          if (anchor.enabled) {
-            const enabled = anchor.enabled();
-            if (current !== revision) return;
-            if (!enabled) continue;
+          const enabled = !anchor.enabled || anchor.enabled();
+          if (current !== revision) return;
+          // A sibling can keep the canvas live while this material has
+          // no submitted face. Its labels still need the solid palette.
+          const box = enabled && !anchor.target.closest("[data-gl-fit] > [inert]") &&
+            anchor.target.getBoundingClientRect();
+          if (!box || !box.width || !box.height) {
+            if (anchor[coverMaterial]) (omitted ??= new Set()).add(anchor);
+            continue;
           }
-          // Inactive fit choices stay measurable but must leave no glass behind.
-          if (anchor.target.closest("[data-gl-fit] > [inert]")) continue;
-          const box = anchor.target.getBoundingClientRect();
-          if (!box.width || !box.height) continue;
           // Read the underlying artwork before drawing any glass. A lifted
           // selection follows its plate, even while it overhangs another tone.
           let layerDark = dark;
@@ -743,7 +751,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     if (current !== revision) return;
     if (followSample) scheduleGeometry();
-    present(visible && !solid && !!renderer, dark, increased);
+    present(visible && !solid && !!renderer, dark, increased, omitted);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? (initialReason ? "Opaque · WebGL 2 unavailable" : "Opaque · WebGPU unavailable")
@@ -924,6 +932,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (showing) canvas.hidden = true;
       // A destroy hook can itself change the stack or revoke the artwork.
       const retained = new Set(stack);
+      // Cover removed plates before a destroy hook can reuse their elements.
+      // Present the incoming stack last so same-target replacements win.
+      for (const layer of old) {
+        if (!retained.has(layer)) layer[coverMaterial]?.(shownDark, shownContrast);
+      }
+      for (const layer of stack) layer[coverMaterial]?.(shownDark, shownContrast);
       for (const layer of old) {
         if (!retained.has(layer) && (layers === stack || !layers.includes(layer))) layer.destroy?.();
       }

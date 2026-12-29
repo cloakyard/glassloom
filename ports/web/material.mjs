@@ -73,15 +73,20 @@ export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightn
 
 const gray = (v, alpha = 1) => `rgb(${v} ${v} ${v} / ${alpha})`;
 
+// A replacement and its predecessor can alternate on one DOM element.
+// Only the last writer can reuse its cached palette.
+const writers = new WeakMap();
+
 // Use opaque colors until the first successful submit, and whenever a GPU
 // disappears. DOM ink must change in the same frame as the canvas visibility.
 export function materialPaint(target, thickness) {
   const index = indexOf(thickness);
   let previous;
-  return ({live, dark, contrast}, protectText = false) => {
+  return function paint({live, dark, contrast}, protectText = false) {
     const protectSolid = protectText === true && !live && !dark && !contrast;
     const state = Number(live) + 2 * Number(dark) + 4 * Number(contrast) + 8 * Number(protectSolid);
-    if (previous === state) return;
+    if (previous === state && writers.get(target) === paint) return;
+    writers.set(target, paint);
     previous = state;
     const rows = contrast ? (dark ? highDark : highLight) : (dark ? darkRows : lightRows);
     const [face, primary, secondary] = rows[index];
