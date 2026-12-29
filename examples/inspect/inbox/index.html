@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom · Inbox</title>
+<link rel="stylesheet" href="./glassloom/layout.css">
+<link rel="stylesheet" href="./glassloom/presentation.css">
+<style>
+  :root { color-scheme:light dark; font:1rem system-ui,sans-serif; color:light-dark(#102642,#f4f9ff) }
+  body { margin:0; min-height:100svh; display:grid; place-items:center }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1 }
+  main { width:min(31rem,calc(100% - 32px)); margin-block:24px }
+  header { display:flex; align-items:center; justify-content:space-between; padding:0 6px 16px }
+  h1 { font-size:2.125rem; letter-spacing:-.032em; margin:0 }
+  header button { font-weight:600 }
+  section { overflow:hidden; border-radius:28px; background:Canvas; box-shadow:0 14px 42px #0a2f551c }
+  section[data-gl-live] { background:light-dark(#ffffff8c,#09173199) }
+  button { cursor:pointer; font:inherit; color:inherit }
+  .gl-swipe > .message { width:100%; display:grid; align-items:center; text-align:start; border:0;
+    grid-template-columns:auto 1fr auto; column-gap:12px; row-gap:3px;
+    background:transparent; padding:19px 17px; position:relative }
+  .gl-swipe+.gl-swipe::before { content:""; position:absolute; inset:0 0 auto 72px; height:1px;
+    background:light-dark(#1b426832,#d4ebff38) }
+  .gl-swipe:first-child > .message[aria-expanded=false] { border-radius:28px 28px 0 0 }
+  .gl-swipe:last-child > .message[aria-expanded=false] { border-radius:0 0 28px 28px }
+  .message:active { background:#4088d81c }
+  .avatar { grid-row:1 / 3; width:44px; aspect-ratio:1; border-radius:50%; display:grid;
+    place-items:center; color:white; font-weight:600; background:linear-gradient(155deg,var(--from),var(--to)) }
+  strong { font-size:1.0625rem; font-weight:640; letter-spacing:-.015em }
+  .message[aria-pressed=true] strong { font-weight:450 }
+  .message[aria-pressed=false] strong::before { content:""; display:inline-block; margin-right:6px;
+    width:8px; height:8px; border-radius:50%; background:light-dark(#0070d8,#74caff) }
+  .subject { grid-column:2 / 4; font-size:.9375rem; overflow-wrap:anywhere }
+  time, .state { font-size:.8125rem; color:light-dark(#445974,#bfd3e4); font-variant-numeric:tabular-nums }
+  .state { font-weight:600; color:light-dark(#005bae,#8ed6ff) }
+  .gl-swipe .gl-swipe-actions button { font-size:.9375rem; box-sizing:border-box; overflow-wrap:anywhere }
+  output { display:block; text-align:center; margin:18px 8px 0; font-size:.875rem }
+  @media (forced-colors:active), (prefers-contrast:more) { section[data-gl-live] { background:Canvas } }
+</style>
+<canvas id="art" aria-hidden="true"></canvas>
+<canvas id="lens" aria-hidden="true" hidden></canvas>
+<main data-gl-inspect="inbox">
+  <header>
+    <h1>Inbox</h1>
+    <button id="reset" data-gl-inspect="inbox.reset"><span>Reset</span></button>
+  </header>
+  <section data-gl-inspect="inbox.messages" aria-label="Messages"></section>
+  <output data-gl-inspect="inbox.status"></output>
+</main>
+<script type="module" src="./inspect.mjs"></script>
+</html>

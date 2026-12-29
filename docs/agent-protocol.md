@@ -45,6 +45,34 @@ An agent can follow this instruction directly.
 
 > Inspect the fixture with the Glassloom CLI. Before changing code, verify the named control and identify the topmost interceptor from the hit stack. Fix the owning component. Reload, repeat the same check and prove the action changed the intended state. Include both receipts and any remaining device checks.
 
+## Inspect swipe actions in Inbox
+
+The [Inbox fixture](../examples/inspect/inbox/app.mjs) uses three real `mountSwipeActions` rows. A tap on a message toggles its read state. Swipe left or focus a row and press ArrowRight to reveal its trailing controls. The tray ID stays stable while its buttons are remounted.
+
+| Row | Tray | Open width in CSS px | Action IDs |
+| --- | --- | ---: | --- |
+| `maya` | `maya.tray` | 75.5 | `maya.later` |
+| `nico` | `nico.tray` | 111.75 | `nico.remind` |
+| `iris` | `iris.tray` | 140.75 | `iris.later` and `iris.flag`, each 70.375 px |
+
+From the repository root, capture the initial tree, drag the third message, trace its release and tap Flag.
+
+```sh
+mkdir -p target/inspect
+node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x520 --appearance dark --capture never > target/inspect/inbox.jsonl <<'JSON'
+{"id":1,"op":"tree"}
+{"id":2,"op":"down","target":"iris"}
+{"id":3,"op":"move","x":95,"y":354}
+{"id":4,"op":"up","trace":{"targets":["iris","iris.tray"],"ms":750}}
+{"id":5,"op":"verify","targets":["iris.later","iris.flag"]}
+{"id":6,"op":"tap","target":"iris.flag"}
+{"id":7,"op":"snapshot"}
+{"id":8,"op":"quit"}
+JSON
+```
+
+On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` for all four actions and Reset with WebGL and the solid fallback. These checks cover browser input. For simulator touch comparisons see the [SwiftUI swipe study](../evidence/verification/swipe-motion/speed/README.md).
+
 ## Read the hierarchy and hit result
 
 `tree.nodes` contains the body and every descendant element in light DOM order, including hidden elements. Follow `parent` IDs to rebuild the tree. Unique `data-gl-inspect` names are durable. Anonymous `n12`-style IDs only identify positions in the current snapshot. Re-read the tree after edits, navigation or reordering. Duplicate aliases fall back to anonymous IDs.
