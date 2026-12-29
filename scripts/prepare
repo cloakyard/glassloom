@@ -109,6 +109,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-metal-background-redraw.patch" \
         "$PWD/patches/gpui-0.2.2-metal-plan.patch" \
         "$PWD/patches/gpui-0.2.2-metal-animation.patch" \
+        "$PWD/patches/gpui-0.2.2-metal-mip-views.patch" \
         "$PWD/patches/gpui-0.2.2-metal-receipt-trace.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
     cmp -s patches/glass_pacing.rs "$target" || cp patches/glass_pacing.rs "$target"

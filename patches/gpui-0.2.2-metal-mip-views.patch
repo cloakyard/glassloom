@@ -1,0 +1,49 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -132,7 +132,33 @@
+     spill: u8,
+     texture: metal::Texture,
++    // These views share the same storage as texture.
++    shallow: [Option<metal::Texture>; 2],
+ }
+
+ impl GlassBackdrop {
++    fn for_depth(&mut self, levels: u32) -> &metal::TextureRef {
++        // After a deeper blur, generating the entire retained chain wastes
++        // work. Restrict the blit and sampling to the requested prefix.
++        // Clear skips generation and four levels already cover most work.
++        if !(2..=3).contains(&levels) || levels >= self.levels {
++            return &self.texture;
++        }
++        let view = &mut self.shallow[(levels - 2) as usize];
++        if view.is_none() {
++            // Metal may return nil. Keep the original chain as a fallback.
++            let raw: *mut metal::MTLTexture = unsafe {
++                msg_send![self.texture.as_ref(), newTextureViewWithPixelFormat:self.format
++                    textureType:metal::MTLTextureType::D2
++                    levels:NSRange::new(0, u64::from(levels))
++                    slices:NSRange::new(0, 1)]
++            };
++            if !raw.is_null() {
++                // The newTextureView selector returns an owned reference.
++                *view = Some(unsafe { metal::Texture::from_ptr(raw) });
++            }
++        }
++        view.as_deref().unwrap_or(&self.texture)
++    }
++
+     fn pixels(&self) -> u64 {
+         u64::from(self.size[0]) * u64::from(self.size[1])
+@@ -1073,4 +1099,5 @@
+                 spill,
+                 texture: self.device.new_texture(&descriptor),
++                shallow: Default::default(),
+             });
+         }
+@@ -1084,5 +1111,5 @@
+             }
+         }
+-        let backdrop = &pool.last().unwrap().texture;
++        let backdrop = pool.last_mut().unwrap().for_depth(levels);
+         let blit = commands.new_blit_command_encoder();
+         // Preserve the full mip grid and shader coordinates even when
