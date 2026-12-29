@@ -36,6 +36,14 @@ class InheritedCorners(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "center level"):
             VERIFY["contours"](self.sample, self.native, 1, live=True, dark=False)
 
+    def test_live_calibration_for_each_appearance(self):
+        for dark, level in ((False, 244), (True, 105)):
+            lens = np.rint(self.native / 255 * level).astype(np.uint8)
+            result = VERIFY["contours"](lens, self.native, 1, live=True, dark=dark)
+            self.assertEqual(result["changes"], 27)
+            with self.assertRaisesRegex(AssertionError, "center level"):
+                VERIFY["contours"](lens, self.native, 1, live=True, dark=not dark)
+
     def test_parent_only_change_stalls(self):
         self.sample[3, 0] = self.sample[2, 0]
         with self.assertRaises(AssertionError):
@@ -104,4 +112,27 @@ class InheritedCorners(unittest.TestCase):
             (root / "host.json").write_text(json.dumps({"os": "Ubuntu", "scale": 1}))
             Image.new("RGB", (480, 383)).save(root / "frame0.png")
             with self.assertRaisesRegex(AssertionError, "frame0"):
+                VERIFY["grade"](root, "linux")
+
+    def test_full_board_restoration_excludes_only_button_row(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "host.json").write_text(json.dumps({"os": "Ubuntu", "scale": 1}))
+            board = np.zeros((384, 480, 3), dtype=np.uint8)
+            for index, sample in enumerate(self.native):
+                row = np.concatenate(sample, axis=1)[:, :, None]
+                board[:160] = row
+                board[160:320] = np.rint(row / 255 * 244)
+                Image.fromarray(board).save(root / f"frame{index}.png")
+            restore = root / "restore.png"
+            board[320:, :, 0] = 128
+            Image.fromarray(board).save(restore)
+            self.assertTrue(VERIFY["grade"](root, "linux")["restored"])
+            board[319, 0] = 1
+            Image.fromarray(board).save(restore)
+            with self.assertRaisesRegex(AssertionError, "return frame"):
+                VERIFY["grade"](root, "linux")
+            board[319, 0, 0] = 0
+            Image.fromarray(board).save(restore)
+            with self.assertRaisesRegex(AssertionError, "color leak"):
                 VERIFY["grade"](root, "linux")
