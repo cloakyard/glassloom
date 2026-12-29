@@ -1,0 +1,840 @@
+{
+  "states": [
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "wide",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tab",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "tall",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "border",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "curves",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "circular",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-0",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-1",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-2",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-3",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-4",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "shift-5",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-0",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-1",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-2",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-3",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-4",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "control-5",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    },
+    {
+      "translation_px": [
+        0,
+        0
+      ],
+      "state": "restored",
+      "window": 131240,
+      "title": "Glass shapes",
+      "windows": 1,
+      "dpi": 96,
+      "size": [
+        520,
+        352
+      ],
+      "automation": {
+        "root": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "focused": {
+          "role": "Window",
+          "name": "Glass shapes",
+          "enabled": true,
+          "rect": [
+            -8,
+            -31,
+            536,
+            391
+          ],
+          "invoke": false,
+          "expandCollapse": false
+        },
+        "controls": []
+      }
+    }
+  ]
+}

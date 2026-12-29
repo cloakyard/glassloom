@@ -1,5 +1,6 @@
 //! Press C to rotate the frames, show borders and compare corners over a moving backdrop.
 //! Click the upper six contours to print the target in the terminal.
+//! In --motion, use the arrow keys to reverse at any backdrop position.
 #[path = "shapes/inherited.rs"]
 mod inherited;
 #[path = "shapes/masks.rs"]
@@ -28,15 +29,24 @@ impl Render for Example {
         };
         board.track_focus(&self.root).on_key_down(cx.listener(
             |view, event: &KeyDownEvent, _, cx| {
-                if event.keystroke.key == "c" && !event.is_held {
-                    let count = if view.strokes {
-                        2
-                    } else if view.motion {
-                        5
-                    } else {
-                        scene::STATES
-                    };
-                    view.state = (view.state + 1) % count;
+                if event.is_held {
+                    return;
+                }
+                let count = if view.strokes {
+                    2
+                } else if view.motion {
+                    scene::SHIFTS.len() - 1 // Last sample repeats the first.
+                } else {
+                    scene::STATES
+                };
+                let next = match event.keystroke.key.as_str() {
+                    "c" => (view.state + 1) % count,
+                    "left" if view.motion => view.state.saturating_sub(1),
+                    "right" if view.motion => (view.state + 1).min(count - 1),
+                    _ => return,
+                };
+                if next != view.state {
+                    view.state = next;
                     cx.notify();
                 }
             },
