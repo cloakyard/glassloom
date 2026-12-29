@@ -15,13 +15,16 @@ out = Path(out)
 app = example_application(int(pid))
 app.set_cache_mask(Atspi.Cache.NONE)
 history = []
+profile = os.environ.get("GLASS_EDGE_PROFILE")
+labels = ({f"{k}{side}" for k in range(4) for side in ("Start", "End")} if profile else
+          {"Details", "Top", "Resize inspector", "Glass strength", "Done", "Opaque"})
 
 
 def controls():
     rows = []
     for node in descendants(app):
         name = node.get_name()
-        if name not in ("Details", "Top", "Resize inspector", "Glass strength", "Done", "Opaque"):
+        if name not in labels:
             continue
         row = dict(name=name, role=node.get_role_name(),
                    focused=node.get_state_set().contains(Atspi.StateType.FOCUSED))
@@ -34,21 +37,40 @@ def controls():
     return rows
 
 
-def sample(step):
-    time.sleep(.6)
+def sample(step, settle=.6):
+    time.sleep(settle)
     visible_snapshot(backend, window, out / f"{step}.png")
     history.append(dict(step=step, controls=controls()))
     (out / "tree.json").write_text(json.dumps(history, indent=2) + "\n")
 
 
 def key(code):
-    name = code if len(code) == 1 else code.capitalize()
+    name = code if len(code) == 1 or code == "space" else code.capitalize()
     subprocess.run(["wtype", "-k", name] if backend == "wayland" else ["xdotool", "key", name], check=True)
 
 
 eventually(controls, "No bar controls")
 with fixture_pointer(backend, float(scale), window) as pointer:
     pointer("move", 710, 300)
+    if profile:
+        for i in range(54):
+            if i:
+                key("n")
+            if i % 27 in (0, 14, 20):
+                time.sleep(.15)
+                for x, y in ((64, 22), (64, 298), (192, 28), (192, 284),
+                             (320, 36), (320, 292), (406, 64), (682, 64)):
+                    pointer("move", 704-x if profile == "rtl" else x, y)
+                    pointer("press")
+                    pointer("release")
+                pointer("move", 710, 300)
+                key("f")
+                for j in range(8):
+                    if j:
+                        key("tab")
+                    key("space")
+            sample(i, .18)
+        sys.exit(0)
     insets = os.environ.get("GLASS_SAFE_AREA") == "1"
     sequence = "safe_area.steps" if insets else "scroll_bars.steps"
     for line in (Path(__file__).parents[1] / sequence).read_text().splitlines():

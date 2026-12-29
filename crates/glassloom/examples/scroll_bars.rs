@@ -1,5 +1,7 @@
 //! Open Details to adjust the shared glass. Press 0 to restore its original width.
 //! Set GLASSLOOM_PANES_DIR to an existing app directory to remember the width.
+#[path = "scroll_bars/edge_profile.rs"]
+mod edge_profile;
 #[path = "support/pane_file.rs"]
 mod pane_file;
 #[path = "scroll_bars/scene.rs"]
@@ -30,6 +32,24 @@ fn main() {
     let app = Application::new();
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(720.), px(400.)), cx);
+        if let Ok(mode) = std::env::var("GLASS_EDGE_PROFILE") {
+            let opened = cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    ..Default::default()
+                },
+                move |w, cx| {
+                    w.set_window_title("Edge profile");
+                    cx.new(|cx| edge_profile::Profile::new(mode == "rtl", w, cx))
+                },
+            );
+            #[cfg(gpui_accesskit)]
+            opened.detach_and_log_err(cx);
+            #[cfg(not(gpui_accesskit))]
+            opened.unwrap();
+            cx.activate(true);
+            return;
+        }
         let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),

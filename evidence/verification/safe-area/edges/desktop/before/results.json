@@ -1,0 +1,142 @@
+{
+  "light": {
+    "settings": {
+      "adapter": "Apple M2 Max",
+      "scale": 2.0,
+      "appearance": "Light",
+      "reduceTransparency": false,
+      "increaseContrast": false
+    },
+    "actions": 96,
+    "repeats": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      1,
+      3,
+      12,
+      8,
+      9,
+      12
+    ],
+    "profiles": {
+      "soft-0": {
+        "mean": 19.518,
+        "peak": 65.0,
+        "pixels": 5616
+      },
+      "soft-1": {
+        "mean": 11.345,
+        "peak": 72.0,
+        "pixels": 7776
+      },
+      "soft-2": {
+        "mean": 11.542,
+        "peak": 69.0,
+        "pixels": 7776
+      },
+      "soft-3": {
+        "mean": 40.158,
+        "peak": 180.0,
+        "pixels": 5616
+      },
+      "hard-0": {
+        "mean": 62.235,
+        "peak": 92.0,
+        "pixels": 5616
+      },
+      "hard-1": {
+        "mean": 43.387,
+        "peak": 127.0,
+        "pixels": 7776
+      },
+      "hard-2": {
+        "mean": 41.336,
+        "peak": 127.0,
+        "pixels": 7776
+      },
+      "hard-3": {
+        "mean": 47.027,
+        "peak": 130.0,
+        "pixels": 5616
+      }
+    }
+  },
+  "dark": {
+    "settings": {
+      "adapter": "Apple M2 Max",
+      "scale": 2.0,
+      "appearance": "Dark",
+      "reduceTransparency": false,
+      "increaseContrast": false
+    },
+    "actions": 96,
+    "repeats": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "profiles": {
+      "soft-0": {
+        "mean": 17.195,
+        "peak": 58.0,
+        "pixels": 5616
+      },
+      "soft-1": {
+        "mean": 5.91,
+        "peak": 50.0,
+        "pixels": 7776
+      },
+      "soft-2": {
+        "mean": 5.98,
+        "peak": 51.0,
+        "pixels": 7776
+      },
+      "soft-3": {
+        "mean": 23.521,
+        "peak": 152.0,
+        "pixels": 5616
+      },
+      "hard-0": {
+        "mean": 82.504,
+        "peak": 133.0,
+        "pixels": 5616
+      },
+      "hard-1": {
+        "mean": 60.742,
+        "peak": 170.0,
+        "pixels": 7776
+      },
+      "hard-2": {
+        "mean": 59.531,
+        "peak": 168.0,
+        "pixels": 7776
+      },
+      "hard-3": {
+        "mean": 11.785,
+        "peak": 91.0,
+        "pixels": 5616
+      }
+    }
+  }
+}

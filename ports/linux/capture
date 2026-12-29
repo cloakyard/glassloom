@@ -43,6 +43,7 @@ if [[ ${GLASS_EDIT_IME:-0} != 0 ]]; then title="Trail notes"; fi
 if [[ ${GLASS_PALETTE:-0} == 1 ]]; then title="Tint studio"; fi
 if [[ ${GLASS_NOTEBOOK:-0} == 1 ]]; then title="Field Notes"; fi
 if [[ ${GLASS_SCROLL_BARS:-0} == 1 ]]; then title="Color samples"; fi
+if [[ -n ${GLASS_EDGE_PROFILE:-} ]]; then title="Edge profile"; fi
 if [[ ${GLASS_TOOLBAR_MATERIAL:-0} == 1 ]]; then title="Glass sampler"; fi
 if [[ -n ${GLASS_PREPARATION:-} ]]; then title='Glass preparation'; fi
 if [[ ${GLASS_SCROLL_GLASS:-0} == 1 ]]; then title='Glass scroll views'; fi
