@@ -1,0 +1,32 @@
+{
+  "stack": {
+    "images": 14,
+    "maxChannelError": 1
+  },
+  "grid": {
+    "images": 24,
+    "maxChannelError": 0
+  },
+  "light": {
+    "maxMotionErrorPt": [
+      4.432,
+      5.734
+    ],
+    "stackHits": 14,
+    "gridHits": 32,
+    "fieldCheckpoints": 24,
+    "pinnedOffsets": 24,
+    "interruptions": 10
+  },
+  "dark": {
+    "maxMotionErrorPt": [
+      5.064,
+      5.064
+    ],
+    "stackHits": 14,
+    "gridHits": 32,
+    "fieldCheckpoints": 24,
+    "pinnedOffsets": 24,
+    "interruptions": 10
+  }
+}
