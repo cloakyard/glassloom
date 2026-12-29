@@ -58,13 +58,13 @@ def accessibility(stack, folder):
 
 
 @contextmanager
-def window(binary, folder, label, *args):
+def window(binary, folder, label, *args, title="Glassloom intrinsic grid"):
     with running(folder / (label + ".log"), binary, *args) as app:
         def find():
             if app.poll() is not None:
                 raise RuntimeError(f"{label} window exited with {app.returncode}")
             try:
-                return command("xdotool", "search", "--onlyvisible", "--name", "^Glassloom intrinsic grid$")
+                return command("xdotool", "search", "--onlyvisible", "--name", f"^{title}$")
             except subprocess.CalledProcessError:
                 return None
 
@@ -110,8 +110,8 @@ def tiles(binary, folder):
             print(index, pose["name"])
 
 
-def fields(binary, folder):
-    with window(binary, folder, "fields", "--focus-study") as (pid, wid):
+def fields(binary, folder, title):
+    with window(binary, folder, "fields", "--focus-study", title=title) as (pid, wid):
         app = example_application(pid)
         context = GLib.MainContext.default()
 
@@ -149,10 +149,12 @@ def fields(binary, folder):
 if __name__ == "__main__":
     if os.getenv("GLASSLOOM_SOFTWARE_VULKAN") != "1" or os.getenv("HOME") != os.getenv("XDG_RUNTIME_DIR"):
         sys.exit("Run scripts/capture-grid-linux to isolate the display and accessibility session")
-    executable, output = map(Path, sys.argv[1:])
+    executable, output = map(Path, sys.argv[1:3])
+    adaptive = sys.argv[3:] == ["adaptive"]
     with ExitStack() as session:
         if shutil.which("openbox"):
             session.enter_context(running(output / "wm.log", "openbox"))
         accessibility(session, output)
-        tiles(executable, output)
-        fields(executable, output)
+        if not adaptive:
+            tiles(executable, output)
+        fields(executable, output, "Glassloom adaptive editors" if adaptive else "Glassloom intrinsic grid")

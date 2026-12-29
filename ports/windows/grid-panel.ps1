@@ -1,6 +1,7 @@
-# Replay only the intrinsic_grid example in a disposable Windows desktop.
+# Replay intrinsic_grid or the adaptive editor example in a disposable Windows desktop.
 param([Parameter(Mandatory=$true)][string]$Executable,
-      [Parameter(Mandatory=$true)][string]$Points,
+      [Parameter(Mandatory=$true,ParameterSetName='Grid')][string]$Points,
+      [Parameter(Mandatory=$true,ParameterSetName='Adaptive')][switch]$Adaptive,
       [Parameter(Mandatory=$true)][string]$OutputDirectory)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,System.Drawing
@@ -20,8 +21,17 @@ public static class GridWindow {
 $null = [GridWindow]::SetThreadDpiAwarenessContext([IntPtr](-4))
 $null = New-Item -ItemType Directory -Path $OutputDirectory
 $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-$poses = Get-Content -Raw $Points | ConvertFrom-Json
-if ($poses.Count -ne 36) {throw 'Expected 36 poses'}
+$offsetX, $offsetY, $width, $height = 40, 34, 440, 312
+$advance = ' '
+if ($Adaptive) {
+    $advance = 'c'
+    $poses = foreach ($name in 'roomy','exact','narrow','short','compact','below','fallback','restored') {
+        @{name=$name;points=@(@(292,66),@(152,156),@(432,156),@(396,66))}
+    }
+} else {
+    $poses = Get-Content -Raw $Points | ConvertFrom-Json
+    if ($poses.Count -ne 36) {throw 'Expected 36 poses'}
+}
 function Confirm-GridFocus {
     if ([GridWindow]::GetForegroundWindow() -ne $handle) {throw 'Grid window lost focus'}
 }
@@ -54,6 +64,10 @@ foreach ($mode in 'fields','tiles') {
     $options = @{FilePath=$Executable;PassThru=$true;RedirectStandardOutput=(Join-Path $OutputDirectory "$mode.log");
                  RedirectStandardError=(Join-Path $OutputDirectory "$mode.err")}
     if ($mode -eq 'fields') { $options.ArgumentList = '--focus-study' }
+    if ($Adaptive -and $mode -eq 'tiles') {
+        $options.ArgumentList = '--study'
+        $offsetX, $offsetY, $width, $height = 0, 0, 584, 364
+    }
     $app = Start-Process @options
     try {
         for ($i=0; $i -lt 80; $i++) {
@@ -71,8 +85,8 @@ foreach ($mode in 'fields','tiles') {
         $scale = $dpi/96.0
         [long]$origin = 0
         if (![GridWindow]::ClientToScreen($handle,[ref]$origin)) {throw 'Missing client origin'}
-        $left = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),0) + 40*$scale
-        $top = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4) + 34*$scale
+        $left = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),0) + $offsetX*$scale
+        $top = [BitConverter]::ToInt32([BitConverter]::GetBytes($origin),4) + $offsetY*$scale
         if ($mode -eq 'fields') {
             $states = [System.Collections.ArrayList]::new()
             for ($i=0;$i -lt 40;$i++) {
@@ -90,14 +104,15 @@ foreach ($mode in 'fields','tiles') {
             $record | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $OutputDirectory 'fields.json')
         } else {
             for ($i=0; $i -lt $poses.Count; $i++) {
-                if ($i) {Send-GridKey ' '}
+                if ($i) {Send-GridKey $advance}
                 Start-Sleep -Milliseconds 180
                 Confirm-GridFocus
-                $bitmap = [Drawing.Bitmap]::new([int](440*$scale),[int](312*$scale))
+                $bitmap = [Drawing.Bitmap]::new([int]($width*$scale),[int]($height*$scale))
                 $graphics = [Drawing.Graphics]::FromImage($bitmap)
                 try {
                     $graphics.CopyFromScreen($left,$top,0,0,$bitmap.Size)
-                    $bitmap.Save((Join-Path $OutputDirectory "$i.png"),[Drawing.Imaging.ImageFormat]::Png)
+                    $stem = if ($Adaptive) { $poses[$i].name } else { $i }
+                    $bitmap.Save((Join-Path $OutputDirectory "$stem.png"),[Drawing.Imaging.ImageFormat]::Png)
                 } finally {
                     $graphics.Dispose()
                     $bitmap.Dispose()
@@ -116,4 +131,8 @@ foreach ($mode in 'fields','tiles') {
         if (!$app.WaitForExit(3000)) { $app.Kill() }
         $app.Dispose()
     }
+}
+if ($Adaptive) {
+    Get-Content (Join-Path $OutputDirectory 'tiles.log') | Where-Object { $_ -like 'adaptive hit *' } |
+        ForEach-Object { $_ -replace '^adaptive hit ','' } | Set-Content -Encoding Ascii (Join-Path $OutputDirectory 'hits.txt')
 }

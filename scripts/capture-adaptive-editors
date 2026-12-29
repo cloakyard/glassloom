@@ -1,0 +1,27 @@
+#!/bin/bash
+# Run in an unlocked Mac session with accessibility access for the AX client.
+set -eu
+if [[ $# != 2 || ! -x "$2" ]]; then
+    echo "Usage: $0 unused-output-directory path/to/adaptive" >&2
+    exit 2
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+out=$1
+mkdir -- "$out"
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+xcrun swiftc -parse-as-library "$root/reference/interaction/AdaptiveEditors.swift" -o "$tmp/reference"
+xcrun swiftc "$root/reference/interaction/StackPanelAX.swift" -o "$tmp/client"
+capture() (
+    mode=$1
+    shift
+    "$@" > "$out/$mode.log" &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true' EXIT
+    sleep 1
+    "$tmp/client" "$pid" fields > "$out/$mode.json"
+)
+capture stable "$tmp/reference" --stable
+capture branches "$tmp/reference" --branches
+capture eager "$2" --focus-study --measure-all
+capture lazy "$2" --focus-study
