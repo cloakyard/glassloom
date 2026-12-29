@@ -247,6 +247,7 @@ async function checkPickerContact(page,src) {
       });
       picker = mountLazyPicker(root,{items:rows,cellWidth:"fill",cellHeight:32,gap:0,create,touchTarget:0,
         startBar:bars[0],endBar:bars[1]});
+      root.focus({preventScroll:true});
       root.dispatchEvent(new KeyboardEvent("keydown",{key:"PageDown",bubbles:true}));
       bars.forEach(bar=>bar.remove());
       return {expanded,compact,changes,writes,page:picker.selection};

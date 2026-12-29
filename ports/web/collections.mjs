@@ -1,5 +1,5 @@
 import {rowMenu, rowTouch} from "./row-input.mjs";
-import {bindContact, disabledRegion, sameBox} from "./contact.mjs";
+import {bindContact, disabledRegion, sameBox, trackComposition} from "./contact.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 
 // A renderer owns the element children of one container. Keys survive
@@ -309,9 +309,23 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     },{signal:events.signal});
   }
 
-  function select(id, anchor = "nearest") {
+  const focused = () => root.getRootNode().activeElement === root;
+  let revision = 0;
+  function choose(id, anchor, input) {
     cancelPress?.();
+    // Revealing a distant cell calls onRangeChange synchronously. The host
+    // can replace the data, issue another selection or remove the control.
+    const request = ++revision;
     if (!reader.scrollTo(id, anchor)) return false;
+    if (request !== revision || reader.indexOf(id) < 0) return false;
+    if (input) {
+      const node = reader.get(id);
+      if (!focused() || !node) return false;
+      if (disabledRegion(node)) {
+        if (selected) reader.scrollTo(selected);
+        return false;
+      }
+    }
     if (id === selected) return true;
     const previous = selected;
     selected = id;
@@ -319,11 +333,14 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     onChange(selected);
     return true;
   }
+  const select = (id, anchor) => choose(id, anchor, false);
   // Native scrolling keeps ownership of a pan. Only a stationary contact
   // that still belongs to the original item can produce a selection click.
   const option = target => {
     const node = target.closest("[data-gl-index]");
-    return node?.parentElement === root.firstElementChild ? node : null;
+    if (node?.parentElement !== root.firstElementChild) return;
+    const id = reader.itemAt(Number(node.dataset.glIndex))?.id;
+    if (id && reader.get(id) === node && !disabledRegion(node)) return {node,id};
   };
   let press;
   function clearPress() {
@@ -333,17 +350,24 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
   cancelPress = bindContact(root,{signal:events.signal,capture:false,
     begin(event,lifetime) {
       if (event.pointerType !== "touch" && event.pointerType !== "pen") return false;
-      const node = option(event.target);
-      if (!node) return false;
-      press = {node,id:reader.itemAt(Number(node.dataset.glIndex)).id,box:node.getBoundingClientRect()};
+      const cell = option(event.target);
+      if (!cell || event.defaultPrevented) return false;
+      const {node,id} = cell;
+      press = {node,id,box:node.getBoundingClientRect()};
       node.setAttribute("data-gl-pressed","");
       const scrolling = e => {
         if (e.target === win || e.target === root.ownerDocument || e.target.contains(root)) cancelPress();
       };
+      // A transfer within one shadow tree can be invisible to the window.
+      const transfer = () => { if (!focused()) cancelPress(); };
       const opts = {capture:true,passive:true,signal:lifetime};
-      win.addEventListener("scroll",scrolling,opts);
+      function watch(target) {
+        target.addEventListener("focusin",transfer,opts);
+        target.addEventListener("scroll",scrolling,opts);
+      }
+      watch(win);
       const tree = root.getRootNode();
-      if (tree !== root.ownerDocument) tree.addEventListener("scroll",scrolling,opts);
+      if (tree !== root.ownerDocument) watch(tree);
     },
     move({axis}) { if (axis) cancelPress(); },
     end(_,event) {
@@ -355,17 +379,20 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     cancel:clearPress,
   });
   root.addEventListener("click", event => {
-    const node = option(event.target);
-    if (!node) return;
-    const id = reader.itemAt(Number(node.dataset.glIndex)).id;
+    if (event.defaultPrevented) return;
+    const cell = option(event.target);
+    if (!cell) return;
+    const {node,id} = cell;
+    const request = revision;
     root.focus({preventScroll: true,focusVisible:false});
-    if (reader.get(id) === node) select(id);
+    if (request === revision && focused() && reader.get(id) === node) choose(id, "nearest", true);
   }, {signal: events.signal});
+  const composing = trackComposition(root,events.signal);
+  const keys = new Set(["Home","End","PageDown","PageUp","ArrowDown","ArrowUp","ArrowRight","ArrowLeft"]);
   root.addEventListener("keydown", event => {
-    if (event.altKey || event.metaKey || event.ctrlKey || !reader.count) return;
+    if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || !reader.count ||
+        !keys.has(event.key) || composing(event) || !focused() || disabledRegion(root)) return;
     const index = reader.indexOf(selected), {lanes} = reader.visibleRange;
-    const rtl = root.matches(":dir(rtl)");
-    const across = rtl ? -1 : 1;
     const page = reader.viewportSize;
     const stride = reader.cellSize + (gap ?? 8);
     const step = Math.max(1, Math.floor(page / stride)) * lanes;
@@ -377,6 +404,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
       case "PageUp": target = index - step; break;
       case "ArrowDown": case "ArrowUp": case "ArrowRight": case "ArrowLeft": {
         const x = event.key === "ArrowRight" || event.key === "ArrowLeft";
+        const across = x && root.matches(":dir(rtl)") ? -1 : 1;
         const delta = x ? (event.key === "ArrowRight" ? across : -across) : (event.key === "ArrowDown" ? 1 : -1);
         if (horizontal === x) target = index + delta * lanes;
         else {
@@ -389,20 +417,25 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
       default: return;
     }
     event.preventDefault();
-    select(reader.itemAt(Math.min(reader.count - 1, Math.max(0, target))).id);
+    choose(reader.itemAt(Math.min(reader.count - 1, Math.max(0, target))).id, "nearest", true);
   }, {signal: events.signal});
   return {reader, select, get selection() { return selected; },
     update(items) {
       if (events.signal.aborted) return;
       const index = reader.indexOf(selected);
       const reveal = !!reader.get(selected);
+      const request = revision;
       reader.update(items);
+      if (events.signal.aborted || request !== revision) return;
       if (reader.indexOf(selected) < 0) {
         const next = reader.itemAt(Math.min(Math.max(0, index), reader.count - 1))?.id;
         if (selected !== next) {
           selected = next;
           sync();
-          onChange(selected);
+          const fallback = ++revision;
+          if (reveal && selected) reader.scrollTo(selected);
+          if (!events.signal.aborted && fallback === revision) onChange(selected);
+          return;
         }
       }
       if (reveal && selected) reader.scrollTo(selected);

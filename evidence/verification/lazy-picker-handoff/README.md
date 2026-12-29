@@ -1,0 +1,35 @@
+# Focus and selection in virtualized Web pickers
+
+A jump to item 10,000 made the [picker](../../../ports/web/collections.mjs) call the app's `onRangeChange` handler while the jump was still in progress. If the app shortened the list to eight rows, the picker then called `onChange` with the missing item. It could also overwrite a newer selection or call a handler after teardown.
+
+The picker now checks whether the request and its key are still current before committing. A superseded jump returns `false`. A touch or pen press ends when another field takes focus, including within a shadow root. Keyboard input requires actual list focus. The [consumer test](../../../site/scripts/test-collection-consumer.mjs) now explicitly focuses the remounted picker before sending Page Down.
+
+## Results
+
+The [replay](../../../site/scripts/test-lazy-picker-handoff.mjs) compared extracted preview `glassloom-cd2cf9068a881c56` with Web build `glassloom-89e6c7f95707ad2f`. Each case used 10,000 items in a three-lane grid. Both scroll axes and reading directions ran in ordinary DOM and open and closed shadow roots. The host scaled the horizontal axis to 75% and the vertical axis to 125%.
+
+| Expected outcome | [Before](before.jsonl) | [After](after.jsonl) |
+| --- | ---: | ---: |
+| Cancel a jump after truncation, a newer selection or teardown | 0/108 | 108/108 |
+| Ignore a retired cell with an index beyond the shortened list | 0/36 | 36/36 |
+| Respect focus changes during a key, click or touch and ignore keys with focus on the body | 0/144 | 144/144 |
+| Honor cancelled clicks and key presses | 0/72 | 72/72 |
+| Leave disabled hosts, cells and offscreen destinations unselected | 0/108 | 108/108 |
+| Preserve composition including a process key and an unmarked intermediate event | 0/108 | 108/108 |
+| Tap to rename and navigate with arrows, End, Home and Page Down | 72/72 | 72/72 |
+| **Total** | **72/648** | **648/648** |
+
+All 36 taps that started a rename delivered the next letter to the editor. The same letter reached the editor in all 36 interrupted presses, up from zero. Retired cells no longer raised exceptions. The 72 disagreements between selection and the accessible active option disappeared. Unrelated keystrokes caused zero direction queries across 3,600 dispatches, down from one per event. This counts calls to `matches(":dir(rtl)")` and does not measure frame time.
+
+## Reproduce
+
+Install the [browser dependencies](../../../docs/agent-inspection.md#first-replay). Set `PACKAGE_DIR` to the extracted Web package or a Web build directory, then run from the repository root.
+
+```sh
+node site/scripts/test-lazy-picker-handoff.mjs "$PACKAGE_DIR"
+node site/scripts/test-collection-scroll.mjs "$PACKAGE_DIR"/glassloom-*
+```
+
+Append `--baseline` to the first command to record a prior build without stopping on the first difference. The existing collection consumer checks including native scroll also passed on all three engines.
+
+The December 29, 2026 run used macOS 27.3.1, Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 at 600 × 820 CSS pixels and 2× density. Playwright drove keyboard input and emulated taps. Scripted events covered the interrupted press, composition boundaries and programmatic clicks. Physical touch, real input method windows and spoken screen reader output remain unverified by this replay.
