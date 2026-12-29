@@ -119,6 +119,8 @@ Three builds following the [delayed slider fix](../../verification/slider-respon
 
 The [standalone consumer](../../web/consumer.json) passed from source and the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The ZIP reproduced both slider reports byte for byte. Each browser passed [40 release paths, 18 fresh grips and 208 delayed deliveries](../../verification/slider-response/projection.json) and replayed [64 recorded strokes in each delivery mode](../../verification/slider-response/cadence-web.json). Both sets of seven-contact returns and the repeated grips at 60 and 120 Hz passed on the extracted package. The tests use synthetic touch events and a virtual clock.
 
+The extracted package passed 3,848 swipe, picker, search, tree and window cases. After normalizing the module name, 3,844 traces matched the previous ZIP. Nine edge coordinates in four [routed swipes](../../verification/swipe-motion/interrupt/routed.mjs) changed by at most 0.05 CSS px. Every event and action matched. On [iPhone and iPad simulators](../../verification/slider-response/webkit/README.md), the same ZIP matched Rust through 348 drag changes and 16 landings.
+
 #### Slider reversal and lift build
 
 Three builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file.
