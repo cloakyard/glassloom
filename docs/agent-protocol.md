@@ -225,6 +225,8 @@ JSON
 
 Use an integer `hz` from 30 to 240 and a nonnegative `stepPx`. Omit `relativeTo` for viewport motion. Otherwise include the reference in `targets` and use a stable container. Its initial size sets the scale for the other boxes. This removes shared translation and positive axis-aligned scaling. Layout resizing, rotation and perspective need separate checks. The original viewport bounds stay in `trace.rows`. In Playwright, pass the same motion options as the fifth argument to `traceBounds`.
 
+The inspector calculates motion on the host after recording. [Time to analyze the samples](../evidence/verification/inspection-motion/scan/README.md) is separate from the callback gaps measured during the gesture.
+
 The [Inbox replay](../evidence/verification/inspection-motion/README.md) shows why it helps to record the first swipe separately. The same motion could cross a long callback gap on first use and stay below the step limit on both retries.
 
 ### Check for backward travel
