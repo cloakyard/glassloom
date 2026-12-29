@@ -494,6 +494,7 @@ on:
       - 'site/scripts/test-concentric-observers.mjs'
       - 'site/scripts/test-surface-lifetime.mjs'
       - 'evidence/performance/path-scene/**'
+      - 'evidence/performance/slider-moves/**'
       - 'scripts/verify-inherited-corners.py'
       - 'scripts/capture-inherited-corners.py'
       - 'scripts/test_inherited_corners.py'
@@ -554,6 +555,7 @@ on:
       - 'site/src/components/GroupScene.astro'
       - 'site/scripts/test-tab-parity.mjs'
       - 'site/scripts/test-tab-focus.mjs'
+      - 'site/scripts/test-tab-grip.mjs'
       - 'site/scripts/test-menu-focus.mjs'
       - 'site/scripts/test-menu-switch.mjs'
       - 'site/scripts/test-command-scopes.mjs'
@@ -1091,6 +1093,7 @@ jobs:
             evidence/verification/desktop-shape-masks
             evidence/verification/inherited-corners
             evidence/performance/path-scene
+            evidence/performance/slider-moves
             evidence/verification/ellipse-stroke
             evidence/verification/shape-actions
             evidence/verification/async-image/swiftui
@@ -1252,6 +1255,7 @@ jobs:
           /usr/bin/python3 scripts/verify-inherited-corners.py --check-recorded > /dev/null
           /usr/bin/python3 scripts/capture-inherited-corners.py --check-recorded
           /usr/bin/python3 evidence/performance/path-scene/measure.py > /dev/null
+          /usr/bin/python3 evidence/performance/slider-moves/replay.py --check > /dev/null
           stroke=evidence/verification/ellipse-stroke
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
           /usr/bin/python3 scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null
@@ -1629,6 +1633,7 @@ jobs:
           node site/scripts/test-collection-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/collections.json"
           node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
           node site/scripts/test-tab-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-focus.json"
+          node site/scripts/test-tab-grip.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-grip.json"
           node site/scripts/test-menu-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-focus.jsonl"
           node site/scripts/test-menu-switch.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-switch.jsonl"
           node site/scripts/test-command-scopes.mjs "${modules[0]}" > "$RUNNER_TEMP/command-scopes.json"
