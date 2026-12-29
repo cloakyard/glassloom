@@ -25,6 +25,14 @@
       ],
       "preserved": []
     },
+    "atspiRoles": {
+      "entry": 13
+    },
+    "uiaCaretStages": [
+      "typed",
+      "pasted",
+      "redo-paste"
+    ],
     "maxAbsDeltaXYWH": [
       0,
       1,
@@ -130,6 +138,14 @@
       ],
       "preserved": []
     },
+    "atspiRoles": {
+      "entry": 13
+    },
+    "uiaCaretStages": [
+      "typed",
+      "pasted",
+      "redo-paste"
+    ],
     "maxAbsDeltaXYWH": [
       0,
       1,
@@ -254,6 +270,20 @@
         "protected-cut"
       ]
     },
+    "atspiRoles": {
+      "entry": 22,
+      "password text": 3
+    },
+    "uiaCaretStages": [
+      "focused",
+      "typed",
+      "pasted",
+      "redo-paste",
+      "replace-lines",
+      "redo-lines",
+      "field-mixed",
+      "document-mixed"
+    ],
     "maxAbsDeltaXYWH": [
       0,
       1,
@@ -443,6 +473,11 @@
           20
         ]
       }
+    },
+    "selectionChangesUTF16": {
+      "windows": 27,
+      "linux": 27,
+      "sameSequence": true
     }
   }
 }

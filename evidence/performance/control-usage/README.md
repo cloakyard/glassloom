@@ -84,7 +84,9 @@ target/bench-edit-input
 
 The [Linux capture summary](linux-captures.json) records the build and digests of the frame and trace sets. The three additional editor runs account for 54 of its 262 frames.
 
-The [Windows Daybreak run](https://github.com/cloakyard/glassloom/actions/runs/52489807409/job/162384823176) failed a separate comparison of the midway and rising frames. The readback lost pixels 64 through 703 on row 15 of the midway frame. The recorder now retries a long black gap at the edge of an isolated scanline. The regression check flagged the three known damaged captures among 3,997 images and retained ten legitimate resize strips. The original failed run stays failed. A fresh Daybreak replay must pass the unchanged pixel limits.
+The [Windows Daybreak run](https://github.com/cloakyard/glassloom/actions/runs/52489807409/job/162384823176) failed a separate comparison of the midway and rising frames. The readback lost pixels 64 through 703 on row 15 of the midway frame. The recorder now retries a long black gap at the edge of an isolated scanline. The regression check flagged the three known damaged captures among 3,997 images and retained ten legitimate resize strips. The [fresh Windows Server 2022 replay](https://github.com/cloakyard/glassloom/actions/runs/52495816954/job/162405076480) at `44751701d` passed all 36 states with the original pixel limits. The sky region in the two frames, rows 10 through 303 across the 704 px client, matched byte for byte. We also verified the downloaded archive digest and ran [the desktop grader](../../../scripts/verify-daybreak.py) again locally.
+
+At the same revision, the [Preferences replay](https://github.com/cloakyard/glassloom/actions/runs/52495816865) passed on macOS 26.7.3 with Keyboard Navigation enabled and Windows Server 2022 at 96 DPI. The [28 keyboard and accessibility states](../../interaction/preferences-focus/README.md) and [42 availability states](../../interaction/preferences-availability/README.md) included 46 focus moves per host. Both focus sequences matched the archived Linux X11 and Wayland results at 1× and 2×. The Linux comparison reused earlier captures. Neither hosted job measured spoken feedback.
 
 ### Editing on both guests
 
@@ -97,6 +99,14 @@ The [shared replay](../../../docs/agent-inspection.md#compare-editing-on-windows
 | Trail Notes | 25 | 13 | 0, 1, 2, 0 |
 
 Copy and Cut each had to publish the selected character. Before Cut, the recorder wrote a different clipboard value so the earlier Copy could not mask a missing write. The two protected operations preserved the clipboard and the painted selection. Neither accessibility provider exposed a text interface for the protected field. The comparison rejected four altered recordings with incorrect focus or clipboard results. Spoken output and interactive input method candidate panels remain unverified by these tests.
+
+The [editor grader](../../../scripts/edit_replay.py) also checked the saved guest captures for the following failures.
+
+- All 14 nonempty, focused Windows insertion ranges had one caret rectangle inside the field. We checked the line and endpoint against the painted selection or the final changed glyph of a mixed paste. Empty controls and password fields have no corresponding caret measurement.
+- Ubuntu reported 48 editable entries and three password states. The replay rejects a changed role and any unrecognized fields in the protected record without printing its contents.
+- Both Trail Notes runs logged the same 27 UTF-16 selection changes from the app. These describe selection at render time. The accessibility clients observe focus in a separate step. The grader allows a click or Select All to share a paint with the following action, while requiring every committed selection change.
+
+Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 reported carets to the wrong column, replaced each of the 51 roles, changed a title or document insertion offset on each host and added an unexpected password value. The [regression tests](../../../scripts/test_edit_replay.py) also exercise missing and duplicate rectangles, coalesced clicks and protected metadata.
 
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
