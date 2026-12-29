@@ -98,7 +98,11 @@ impl Editor {
                 if let Some(board) = clipboard {
                     return board.paste_into(self);
                 }
-                let Some(value) = cx.read_from_clipboard().and_then(|item| item.text()) else {
+                let Some(value) = cx
+                    .read_from_clipboard()
+                    .and_then(|item| item.text())
+                    .filter(|text| !text.is_empty())
+                else {
                     return false;
                 };
                 self.replace_separately(&value);

@@ -73,6 +73,10 @@ impl ClipboardContent {
             Self::Styled(doc) => doc.text(),
         }
     }
+
+    fn has_text(&self) -> bool {
+        !self.text().is_empty()
+    }
 }
 
 impl GlassFieldClipboard {
@@ -86,7 +90,7 @@ impl GlassFieldClipboard {
         self.0
             .borrow()
             .as_ref()
-            .is_some_and(|item| !item.text().is_empty())
+            .is_some_and(ClipboardContent::has_text)
     }
     pub fn set_text(&self, text: Option<String>) {
         *self.0.borrow_mut() = text.map(ClipboardContent::Plain);
@@ -100,7 +104,9 @@ impl GlassFieldClipboard {
         });
     }
     pub(crate) fn paste_into(&self, editor: &mut Editor) -> bool {
-        match self.0.borrow().as_ref() {
+        // An empty replacement would delete the selection. Recheck even when
+        // Paste was enabled before the menu or keyboard action was dispatched.
+        match self.0.borrow().as_ref().filter(|item| item.has_text()) {
             Some(ClipboardContent::Plain(s)) => editor.replace_separately(s),
             Some(ClipboardContent::Styled(doc)) => editor.paste_document(doc),
             None => return false,

@@ -215,6 +215,41 @@ mod tests {
     }
 
     #[test]
+    fn clearing_a_pending_paste_preserves_selection_styles_and_history() {
+        let board = GlassFieldClipboard::default();
+        let other = board.clone();
+        let mut styled = note("a🌱b");
+        styled.select(1..5);
+        styled.format(Command::Bold);
+        styled.replace_separately("x");
+        styled.replay(false);
+        assert!(styled.can_replay(true));
+        let mut plain = Editor::new(false);
+        plain.reset("a🌱b");
+        let mut masked = Editor::new(true);
+        masked.reset("a🌱b");
+        for editor in [&mut plain, &mut masked, &mut styled] {
+            editor.select(1..5);
+            let before = editor.snapshot(0..editor.text.len());
+            let history = (editor.can_replay(false), editor.can_replay(true));
+            for empty in [None, Some(String::new())] {
+                board.set_text(Some("ready".into()));
+                assert!(board.has_text());
+                other.set_text(empty);
+                assert!(!board.paste_into(editor));
+            }
+            other.copy_from(&note(""));
+            assert!(!board.paste_into(editor));
+            assert_eq!(editor.selection(), 1..5);
+            assert_eq!(editor.snapshot(0..editor.text.len()), before);
+            assert_eq!((editor.can_replay(false), editor.can_replay(true)), history);
+            other.set_text(Some(" ".into()));
+            assert!(board.paste_into(editor));
+            assert_eq!(editor.text, "a b");
+        }
+    }
+
+    #[test]
     fn private_clipboard_clips_and_rebases_styles_without_changing_alignment() {
         let board = GlassFieldClipboard::default();
         let mut source = note("a🌱\nb");
