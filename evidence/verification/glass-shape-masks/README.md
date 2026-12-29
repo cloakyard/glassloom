@@ -12,6 +12,8 @@ The [browser test](../../../site/scripts/test-glass-shape-masks.mjs) mounts the 
 
 The Metal [1× light](metal-1.png) and [2× dark](metal-2.png) captures each matched between the two graphics APIs byte for byte. The test requires at least 99.8% live overlap for ellipses and concentric corners, 99.7% for uneven corners and 99% for opaque shapes. The 14 profiles of `glassloom-46f9f90a4b18f93a` produced 672 comparisons. Each returned to the original pixels on the final layout.
 
+All 86 checksums in the 499,963-byte development ZIP passed. The 75 files under `glassloom-46f9f90a4b18f93a` matched the tested package byte for byte. Repeating the Apple GPU run from the extracted ZIP reproduced the hardware report and both saved coverage images exactly. ZIP SHA-256 was `e1334ed522ad50a5a94a20f78ef2426be0f3dbd1cdb18dd7d0204f221edf1317`.
+
 ## What changed
 
 - A 144 × 12 pt ellipse and its vertical counterpart now follow the curved silhouette instead of a capsule. The gradient of the ellipse determines the normal and the coverage at its edge.
