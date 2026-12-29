@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {EventEmitter,on} from "node:events";
-import {mkdir,mkdtemp,readFile,rename,rm,writeFile} from "node:fs/promises";
+import {mkdir,mkdtemp,readFile,rename,rm,utimes,writeFile} from "node:fs/promises";
 import {dirname,join} from "node:path";
 import {tmpdir} from "node:os";
 import {test} from "node:test";
@@ -16,6 +16,34 @@ const options = {scene:"audio/volume",scenario:"step-right",capture:"always",ren
   viewport:{width:390,height:520},scale:2,appearance:"light"};
 const input = await sources(root);
 const bundle = await build(input);
+
+test("guards detect same-size app and shared-file replacements with identical timestamps",async t=>{
+  const work = await mkdtemp(join(tmpdir(),"glassloom-guard-"));
+  t.after(()=>rm(work,{recursive:true,force:true}));
+  for (const name of input.files.keys()) await mkdir(dirname(join(work,name)),{recursive:true});
+  const app = join(work,"examples","inspect","local");
+  await mkdir(app,{recursive:true});
+  await writeFile(join(app,"index.html"),"<button></button>");
+  const script = join(app,"app.mjs"), shared = join(work,"ports","web","input.mjs");
+  async function replace(file,content) {
+    const tmp = join(work,"edited.tmp");
+    await writeFile(tmp,content);
+    await utimes(tmp,100,100);
+    await rename(tmp,file);
+  }
+  await replace(script,"a");
+  await replace(shared,"b");
+  const start = await sources(work,"local");
+  assert.deepEqual([...start.files.keys()].sort(),["inspect.html","inspect.mjs","ports/web/input.mjs"]);
+  for (const [path,previous] of [[script,"a"],[shared,"b"]]) {
+    await replace(path,"c");
+    assert.notEqual((await sources(work,"local")).id,start.id);
+    await replace(path,previous);
+    assert.deepEqual(await sources(work,"local"),start);
+  }
+  await rm(script);
+  await assert.rejects(sources(work,"local"),/Incomplete fixture/);
+});
 
 test("registered apps can load the snapshotted Rust grid without an external server",async t => {
   const files = new Map(input.files);
