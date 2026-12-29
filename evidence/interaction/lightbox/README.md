@@ -10,6 +10,16 @@
 
 The [desktop run](https://github.com/cloakyard/glassloom/actions/runs/49466141582) supplied the Mac and Windows captures. Both use the in-window trigger and the A shortcut to exercise the same controller as the platform callback. A person still needs to click the menu bar item and notification icon, including after switching applications. The popover opens in its owning window. A detached status panel, physical hardware, native toolbar customization, screen reader speech and SwiftUI comparisons remain open.
 
+## Linux dependency check
+
+On December 29, 2026 the [Linux lockfile](../../../ports/linux/Cargo.lock) moved to zbus 6.10.0 and 5.19.2. A fresh ARM64 container run used Rust 1.101.0, X11 at 1× in Light, software Vulkan, a private D-Bus session and a test StatusNotifierWatcher. The [39-frame replay](linux/zbus-6.10.json) matched the original [actions](linux/x11/1/actions.tsv) and [tray calls](linux/x11/1/status.tsv) byte for byte. All focus observations and imports matched. The areas of changed pixels differed but passed the [grader](../../../scripts/verify-lightbox.py). This run covers one Linux configuration. The previous Wayland and 2× results above are separate.
+
+All 517 Linux library tests passed, including the [share portal test](../../../crates/glassloom/src/share/linux/tests.rs) for chooser requests, cancellation, errors and retained draft fields. With the Linux build dependencies installed, run the suite in a private session.
+
+```sh
+dbus-run-session -- cargo test --locked --manifest-path ports/linux/Cargo.toml --lib
+```
+
 ## What to inspect
 
 - Compare scanner, scan-focus and scanned. Down skips Take Photo, Enter imports Field record and the menu closes. In the offline state, Down leaves every item unselected.

@@ -120,6 +120,8 @@ Three independent builds with [tab and tree badges](../../verification/badge/REA
 
 The extracted ZIP passed all 3,848 interaction cases. After normalizing the module name, 3,844 traces matched the delayed slider build. Eight edge coordinates in four routed swipe traces moved by at most 0.05 CSS px. Actions and final states matched. All eleven saved reports covering material, layout, motion, search and disclosure reproduced exactly. Packaged badge and toolbar runs matched the source results. The [WebKit slider replay](../../verification/slider-response/webkit/packaged-replay.json) also matched.
 
+An independent React starter generated from this ZIP installed, passed TypeScript and built with Vite. The starter, site and WebGPU scripts reported no npm advisories. Both repository JavaScript lockfiles reproduced unchanged. Vite warned that bundling could discard `"use client"` on the two React modules. The [browser suite](../../../site/scripts/test-react-consumer.mjs) exercised the client build in Chromium, Firefox and WebKit. All three engines passed the solid editor. Chromium also passed WebGPU, WebGL 2, strict development, artwork revocation and retry. Server component integration remains untested.
+
 #### Delayed slider build
 
 Three builds following the [delayed slider fix](../../verification/slider-response/README.md#delayed-delivery-after-a-fast-drag) produced the same 481,795-byte preview ZIP. Its SHA-256 is `37086dd796c0fd62dfb78feb5b0aecad84c2b0d1fcf5a70743717a4c5e5ff6af`. All 85 manifest entries passed and covered every payload file. Module counts and sizes matched the source inventory above.
