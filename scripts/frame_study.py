@@ -25,8 +25,12 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0", limit=3, restart_ms=None):
+                 link=0, layer="0", limit=3, restart_ms=None, schedule=False):
     env = os.environ.copy()
+    # Extra scheduler observations must not change the cost of an ordinary study.
+    env.pop("GLASS_FRAME_SCHEDULE", None)
+    if schedule:
+        env["GLASS_FRAME_SCHEDULE"] = "1"
     env.pop("GLASS_FRAME_RESTART_MS", None)
     if restart_ms is not None:
         env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
