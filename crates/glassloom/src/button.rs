@@ -558,6 +558,7 @@ pub struct GlassButton {
     pub(crate) toolbar_highlight: bool,
     pub(crate) toolbar_lift: Option<(crate::toolbar_highlight::PairLift, usize)>,
     compact: bool,
+    inline_label: Option<crate::GlassLayoutDirection>,
     size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
     touch_size: Option<gpui::Size<gpui::Pixels>>,
@@ -687,6 +688,7 @@ impl GlassButton {
             toolbar_highlight: false,
             toolbar_lift: None,
             compact: false,
+            inline_label: None,
             size: GlassButtonSize::default(),
             content: None,
         }
@@ -801,6 +803,15 @@ impl GlassButton {
     pub(crate) fn compact(mut self) -> Self {
         self.compact = true;
         self
+    }
+
+    // Keep the normal input state, keyboard handling and accessible peer.
+    // The group supplies the resting treatment behind all its labels.
+    pub(crate) fn inline_label(mut self, direction: crate::GlassLayoutDirection) -> Self {
+        self.inline_label = Some(direction);
+        self.content = None;
+        self.control_size(GlassButtonSize::Regular)
+            .style(GlassButtonStyle::Bordered)
     }
 
     /// Use a circular hit area on a shared surface. In an overlap the last painted
@@ -1262,6 +1273,12 @@ impl RenderOnce for GlassButton {
             metrics.height = metrics.font + 3.;
             metrics.radius = 0.;
         }
+        let inline = self.inline_label;
+        let large_target =
+            inline.is_some() && crate::GlassControlPresentation::current(cx).enabled(None);
+        if large_target {
+            metrics.height = 44.;
+        }
         let selected = toggle == Some(CheckState::On);
         // The regular SwiftUI action and unselected toggle share a face.
         // A disabled prominent action also returns to that material.
@@ -1383,7 +1400,8 @@ impl RenderOnce for GlassButton {
         let circular = self.circular;
         let focused = (handoff || retained || (!disabled && focus.is_focused(window)))
             && window.is_window_active();
-        let label_for_width = (shared_size.is_none()
+        let label_for_width = (inline.is_none()
+            && shared_size.is_none()
             && self.content.is_none()
             && !self.opaque
             && window.scale_factor() > 1.
@@ -1404,7 +1422,7 @@ impl RenderOnce for GlassButton {
                 move |bounds, hitbox: gpui::Hitbox, window, cx| {
                     let target = if circular {
                         HitTarget::Circle(bounds)
-                    } else if shared_size.is_some() {
+                    } else if shared_size.is_some() || inline.is_some() {
                         HitTarget::Shared
                     } else {
                         HitTarget::Face(
@@ -1479,7 +1497,26 @@ impl RenderOnce for GlassButton {
                         // Scale only the snapped face. Layout, focus, input and
                         // accessibility all keep the original bounds and radius.
                         let (face, radius) = touch_lift::geometry(face, radius, lift);
-                        if style == GlassButtonStyle::Bordered {
+                        if let Some(direction) = inline {
+                            let ink = if dark { 0xffffff00 } else { 0 };
+                            if pressed {
+                                window.paint_quad(
+                                    gpui::fill(face, rgba(ink | 0x2b)).corner_radii(radius),
+                                );
+                            }
+                            // The group clips the separator before each line's
+                            // first button, including after wrapping and in RTL.
+                            let x = if direction.is_rtl() {
+                                bounds.right()
+                            } else {
+                                bounds.left() - px(1.)
+                            };
+                            let rule = gpui::Bounds::new(
+                                gpui::point(x, bounds.top() + px(5.)),
+                                gpui::size(px(1.), bounds.size.height - px(10.)),
+                            );
+                            window.paint_quad(gpui::fill(rule, rgba(ink | 0x50)));
+                        } else if style == GlassButtonStyle::Bordered {
                             let alpha = match (dark, disabled, pressed) {
                                 (true, false, true) if mac26_regular => 0x2a,
                                 (true, false, false) if mac26_regular => 0x14,
@@ -1562,9 +1599,12 @@ impl RenderOnce for GlassButton {
                                 if dark { 0x29aaff80 } else { 0x0067fb7e },
                             )
                         };
+                        // A group clips at its own contour. Keep each focus
+                        // ring fully inside its command, clear of other labels.
+                        let outset = if inline.is_some() { px(0.) } else { width };
                         window.paint_quad(
-                            gpui::outline(bounds.dilate(width), rgba(tint), Default::default())
-                                .corner_radii(radius + width)
+                            gpui::outline(bounds.dilate(outset), rgba(tint), Default::default())
+                                .corner_radii(radius + outset)
                                 .border_widths(width),
                         );
                     }
@@ -1687,15 +1727,29 @@ impl RenderOnce for GlassButton {
             .when_some(shared_size, |el, size| {
                 el.w(size.width).h(size.height).px_0()
             })
+            .when(inline.is_some(), |el| {
+                el.flex_auto()
+                    .flex_shrink_0()
+                    .min_w_0()
+                    .max_w_full()
+                    .when(large_target, |el| el.min_w(px(44.)))
+            })
             .when(shared_size.is_none(), |el| el.rounded(px(metrics.radius)))
             .when(shared_size.is_some(), |el| el.rounded_full())
             .text_size(px(metrics.font))
             .text_color(rgba(color))
             .child(face)
-            .child(
-                self.content
-                    .unwrap_or_else(|| self.label.clone().into_any_element()),
-            );
+            .child(self.content.unwrap_or_else(|| {
+                if inline.is_some() {
+                    div()
+                        .min_w_0()
+                        .truncate()
+                        .child(self.label.clone())
+                        .into_any_element()
+                } else {
+                    self.label.clone().into_any_element()
+                }
+            }));
 
         #[cfg(target_os = "windows")]
         let button = {

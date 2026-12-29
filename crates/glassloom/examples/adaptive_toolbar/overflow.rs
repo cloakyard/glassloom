@@ -44,7 +44,7 @@ impl Scene {
 
     pub fn guest(args: &[String], w: &mut Window, cx: &mut Context<Self>) -> Self {
         let [mode, direction, sizes] = args else {
-            panic!("--overflow-study native|fixed|flex|custom ltr|rtl widths");
+            panic!("--overflow-study native|fixed|flex|custom|inline ltr|rtl widths");
         };
         let widths = sizes
             .split(',')
@@ -126,6 +126,43 @@ impl Render for Scene {
         } else {
             GlassLayoutDirection::LeftToRight
         };
+        let host = div().size_full().when_some(self.host.as_ref(), |el, host| {
+            println!("toolbar pane {}", self.width);
+            el.track_focus(&host.root)
+                .capture_key_down(cx.listener(Self::command))
+                .on_key_down(GlassButton::handle_tab)
+        });
+        if self.mode == "inline" || self.mode == "inline-touch" {
+            // The very same actions can render inline as labels or as toolbar icons.
+            let mut group = GlassControlGroup::new("actions").layout_direction(direction);
+            for label in ["Save", "Edit", "Send"] {
+                let trace = self.host.is_some();
+                let calls = self.calls.clone();
+                let action = GlassToolbarAction::new(label, label, label, move |_, _| {
+                    calls.borrow_mut().push(label);
+                    if trace {
+                        println!("toolbar action {label}");
+                    }
+                })
+                .disabled(label == "Edit" && self.custom);
+                group = group.action(if label == "Save" {
+                    action.track_focus(&self.save)
+                } else {
+                    action
+                });
+            }
+            return host
+                .bg(rgb(if self.dark { 0x202020 } else { 0xf6f6f6 }))
+                .p(px(24.))
+                .child(
+                    div()
+                        .flex()
+                        .when(self.rtl, |el| el.justify_end())
+                        .w(px(self.width))
+                        .child(group.inline_labels()),
+                )
+                .into_any_element();
+        }
         let bar = match self.mode.as_str() {
             "native" => GlassToolbar::titled("tools", "Places")
                 .trailing()
@@ -162,16 +199,9 @@ impl Render for Scene {
         }
         .layout_direction(direction)
         .track_overflow_focus(&self.more);
-        div()
-            .size_full()
-            .when_some(self.host.as_ref(), |el, host| {
-                println!("toolbar pane {}", self.width);
-                el.track_focus(&host.root)
-                    .capture_key_down(cx.listener(Self::command))
-                    .on_key_down(GlassButton::handle_tab)
-            })
-            .when(self.mode == "flex", |el| el.pt(px(228.)))
+        host.when(self.mode == "flex", |el| el.pt(px(228.)))
             .bg(rgb(if self.dark { 0x222226 } else { 0xffffff }))
             .child(div().w(px(self.width)).child(bar))
+            .into_any_element()
     }
 }

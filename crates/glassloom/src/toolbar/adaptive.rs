@@ -96,6 +96,14 @@ impl GlassControlGroup {
         }
     }
 
+    /// Render a standalone row of text commands using each action’s label
+    /// in place of its icon. Commands wrap together with their own hit areas
+    /// when space runs out. The touch profile raises each minimum to 44 pt.
+    /// Use a regular group inside a glass toolbar to retain icon placement.
+    pub fn inline_labels(self) -> impl IntoElement {
+        InlineLabels(self)
+    }
+
     /// Set the standalone group direction. Adaptive toolbars supply their own direction.
     pub fn layout_direction(mut self, direction: GlassLayoutDirection) -> Self {
         self.direction = direction;
@@ -176,6 +184,47 @@ impl GlassControlGroup {
             group = group.button(button);
         }
         group
+    }
+}
+
+#[derive(IntoElement)]
+struct InlineLabels(GlassControlGroup);
+
+impl RenderOnce for InlineLabels {
+    fn render(self, window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let group = self.0;
+        let direction = group.direction;
+        let dark = crate::GlassProfiles::dark(window.appearance());
+        #[cfg(target_os = "windows")]
+        let parent = crate::windows_access::node_id(group.id.clone(), window, _cx);
+        let row = div()
+            .id(group.id)
+            .flex()
+            .flex_wrap()
+            .max_w_full()
+            .overflow_hidden()
+            .when(direction.is_rtl(), |row| row.flex_row_reverse())
+            .rounded(px(6.))
+            .bg(gpui::rgba(if dark { 0xffffff12 } else { 0x00000014 }));
+        #[cfg(gpui_accesskit)]
+        let row = row.role(gpui::Role::Group);
+        #[cfg(target_os = "windows")]
+        let row = {
+            use crate::windows_access::*;
+            row.relative().child(control(
+                Some(parent),
+                None,
+                Node::new(Role::Group),
+                None,
+                |_, _, _| {},
+            ))
+        };
+        row.children(group.actions.into_iter().map(|action| {
+            let command = action.button(None).inline_label(direction);
+            #[cfg(target_os = "windows")]
+            let command = command.windows_parent(parent);
+            command
+        }))
     }
 }
 
