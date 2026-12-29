@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Verify packaged HelpLink navigation and local dialog return in a WKWebView."""
+
+from webkit_fixture import MODELS, RUNTIME, run_fixture
+
+
+def verify(report, model):
+    if report["model"] != model or report["runtime"] != RUNTIME:
+        raise ValueError("Unexpected WKWebView configuration")
+    viewport = [402, 874, 3] if model == MODELS[0] else [820, 1180, 2]
+    targets = ["guide", "back", "toggle", "guide", "toggle", "guide", "back", "local", "done"]
+    rows = report["records"]
+    if len(rows) != len(targets):
+        raise ValueError(f"{model} needs nine touch checkpoints")
+    for i, (row, target) in enumerate(zip(rows, targets), start=1):
+        if (row["target"] != target or row["viewport"] != viewport or row["input"] != "touch"
+                or row["trusted"] is not True or row["faults"] or row["renderer"] != "WebGL 2"
+                or row["sizes"] != [[44, 44], [44, 44]]):
+            raise ValueError(f"{model} wrong target, geometry, input or renderer at step {i}")
+        if target != "back" and row["live"] != [True, True]:
+            raise ValueError(f"{model} missing live help faces before step {i}")
+        if (row["href"], row["disabled"]) != ((None, "true") if i in (3, 4) else ("#arrival", None)):
+            raise ValueError(f"{model} stale destination at step {i}")
+        section = "#arrival" if i in (1, 6) else "#guide"
+        changes = [section] if i in (1, 2, 6, 7) else []
+        if row["hash"] != section or row["hashes"] != changes:
+            raise ValueError(f"{model} incorrect navigation at step {i}")
+        offset_ok = row["offset"] >= viewport[1] if section == "#arrival" else row["offset"] == 0
+        if not offset_ok:
+            raise ValueError(f"{model} wrong scroll offset at step {i}")
+        if i in (3, 4, 5):
+            if row["focus"] == "guide":
+                raise ValueError(f"{model} retained or stole link focus at step {i}")
+        else:
+            focus = {8: "done", 9: "local"}.get(i, section[1:])
+            if row["focus"] != focus:
+                raise ValueError(f"{model} expected focus on {focus} at step {i}")
+        actions = {8: ["open"], 9: ["done"]}.get(i, [])
+        opened = i == 8
+        if row["actions"] != actions or row["open"] is not opened or row["expanded"] != str(opened).lower():
+            raise ValueError(f"{model} incorrect help presentation at step {i}")
+    print(model, "passed two help visits, disabled tap, retry and dialog focus return", flush=True)
+
+
+if __name__ == "__main__":
+    run_fixture(__doc__, "Help Route", "evidence/verification/help-web/touch",
+                "glassloom-ff831a8b05f34aab", verify)

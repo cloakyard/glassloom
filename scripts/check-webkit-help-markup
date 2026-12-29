@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Compare HelpLink accessibility frames against plain HTML on an isolated iPhone."""
+
+from pathlib import Path
+import argparse
+import shutil
+import tempfile
+
+from webkit_fixture import SOURCE, capture, host
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, help="new output directory for the Xcode log")
+    output = parser.parse_args().output.resolve()
+    output.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=output) as tmp:
+        source = Path(tmp)
+        (source / "pages").mkdir()
+        shutil.copyfile(SOURCE / "HelpMarkup.html", source / "pages/explore.html")
+        with host(source, "HelpMarkupTests.swift") as traces:
+            _, log = capture("iPhone-17", source, output, traces, name="Plain Help")
+        for line in log.read_text().splitlines():
+            if line.startswith("Help AX "):
+                print(line)

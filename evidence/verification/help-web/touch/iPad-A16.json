@@ -1,0 +1,334 @@
+{
+  "model": "iPad-A16",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-ff831a8b05f34aab",
+  "records": [
+    {
+      "target": "guide",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#arrival",
+      "offset": 1264,
+      "hashes": [
+        "#arrival"
+      ],
+      "focus": "arrival",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "back",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [
+        "#guide"
+      ],
+      "focus": "guide",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "toggle",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [],
+      "focus": "",
+      "href": null,
+      "disabled": "true",
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "guide",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [],
+      "focus": "",
+      "href": null,
+      "disabled": "true",
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "toggle",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [],
+      "focus": "",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "guide",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#arrival",
+      "offset": 1264,
+      "hashes": [
+        "#arrival"
+      ],
+      "focus": "arrival",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "back",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [
+        "#guide"
+      ],
+      "focus": "guide",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "local",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [],
+      "focus": "done",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "true",
+      "open": true,
+      "actions": [
+        "open"
+      ],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    },
+    {
+      "target": "done",
+      "live": [
+        true,
+        true
+      ],
+      "trusted": true,
+      "input": "touch",
+      "viewport": [
+        820,
+        1180,
+        2
+      ],
+      "renderer": "WebGL 2",
+      "hash": "#guide",
+      "offset": 0,
+      "hashes": [],
+      "focus": "local",
+      "href": "#arrival",
+      "disabled": null,
+      "expanded": "false",
+      "open": false,
+      "actions": [
+        "done"
+      ],
+      "sizes": [
+        [
+          44,
+          44
+        ],
+        [
+          44,
+          44
+        ]
+      ],
+      "faults": []
+    }
+  ]
+}

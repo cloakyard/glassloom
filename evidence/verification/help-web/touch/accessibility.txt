@@ -1,0 +1,14 @@
+iPhone-17
+Help AX Calendar guide (41.0, 151.0, 10.0, 22.0) 42
+Help AX Calendar help (92.0, 140.0, 44.0, 44.0) 1
+iPad-A16
+Help AX Calendar guide (41.0, 151.0, 10.0, 22.0) 42
+Help AX Calendar help (92.0, 140.0, 44.0, 44.0) 1
+
+iPhone-17 plain markup
+Help AX Plain button (24.0, 120.0, 44.0, 44.0) 9
+Help AX Dialog button (24.0, 176.0, 44.0, 44.0) 1
+Help AX Expanded button (24.0, 232.0, 44.0, 44.0) 9
+Help AX Full button (24.0, 288.0, 44.0, 44.0) 1
+Help AX Plain guide (41.0, 355.0, 10.0, 22.0) 42
+Help AX Hidden guide (24.0, 400.0, 44.0, 44.0) 42

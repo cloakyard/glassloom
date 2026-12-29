@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Help classification test</title>
+<style>
+  body { margin:120px 24px; display:grid; gap:12px }
+  button,a { display:inline-flex; justify-content:center; align-items:center; padding:0; border:none; width:44px; height:44px; font:600 17px/1 system-ui }
+  span { display:inline-flex; justify-content:center; align-items:center; width:44px; height:44px }
+</style>
+<button aria-label="Plain button"><span>?</span></button>
+<button aria-label="Dialog button" aria-haspopup="dialog"><span>?</span></button>
+<button aria-label="Expanded button" aria-expanded="false"><span>?</span></button>
+<button aria-label="Full button" aria-expanded="false" aria-haspopup="dialog" aria-controls="panel"><span>?</span></button>
+<dialog id="panel"><button>Done</button></dialog>
+<a aria-label="Plain guide" href="#guide"><span>?</span></a>
+<a aria-label="Hidden guide" href="#guide"><span aria-hidden=true>?</span></a>
+<p id="guide">Plain ready</p>
+<script>fetch("/trace",{method:"POST",body:JSON.stringify({index:1,records:[{loaded:true}]})})</script></html>

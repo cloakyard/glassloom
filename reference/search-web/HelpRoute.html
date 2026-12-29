@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Help destinations</title>
+<link rel="stylesheet" href="./current/layout.css">
+<style>
+  body { margin:0; font:17px system-ui }
+  canvas { position:absolute; left:0; top:96px; width:100%; height:140px; z-index:-1 }
+  header { padding:140px 24px 0; display:flex; align-items:center; gap:24px; height:44px }
+  #guide { scroll-margin-top:140px }
+  #arrival { margin:100vh 24px 0; min-height:100vh; scroll-margin-top:100px }
+  #status { position:fixed; top:66px; left:24px; margin:0 }
+  #back, #toggle, #done { display:inline-grid; place-items:center; min-height:44px; min-width:80px; font:inherit }
+  dialog { width:250px; padding:20px }
+</style>
+<p id="status">Loading</p>
+<canvas></canvas><canvas hidden></canvas>
+<header>
+  <a id="guide" href="#arrival">Guide</a>
+  <button id="local">Help</button>
+  <button id="toggle">Toggle guide</button>
+</header>
+<main id="arrival" tabindex="-1">
+  <h2>Choose your arrival</h2>
+  <a id="back" href="#guide">Back to guide</a>
+</main>
+<dialog>
+  <p>Plan your visit</p>
+  <p id="progress"></p>
+  <button id="done">Done</button>
+</dialog>
+<script type="module">
+  import {mountHelpLink,setLinkDestination,mountSurface,loadShader} from "./current/index.mjs";
+  const get=id=>document.getElementById(id);
+  const records=[],hashes=[],actions=[],faults=[];
+  const dialog=document.querySelector("dialog"),guide=get("guide"),local=get("local");
+  const [art,canvas]=document.querySelectorAll("canvas");
+  let surface,renderer,active;
+  const invalidate=()=>surface?.invalidate();
+  const link=mountHelpLink({opener:guide,label:"Calendar guide",invalidate});
+  const popup=mountHelpLink({opener:local,label:"Calendar help",dialog,done:get("done"),invalidate,
+    onOpen:()=>actions.push("open"),onClose:reason=>actions.push(reason)});
+  window.addEventListener("error",event=>faults.push(event.message));
+  window.addEventListener("hashchange",()=>hashes.push(location.hash));
+  get("toggle").onclick=()=>setLinkDestination(guide,guide.hasAttribute("href")?null:"#arrival");
+  function size(el) {
+    const {width,height}=el.getBoundingClientRect();
+    return [width,height];
+  }
+  document.addEventListener("pointerdown",event=>{
+    const isLive=el=>el.firstElementChild.hasAttribute("data-gl-live");
+    active={target:event.target.id,live:[isLive(guide),isLive(local)],trusted:event.isTrusted && event.isPrimary,
+      input:event.pointerType,viewport:[innerWidth,innerHeight,devicePixelRatio]};
+  },true);
+  document.addEventListener("pointerup",event=>{
+    const row=active;
+    row.trusted &&= event.isTrusted && event.isPrimary && event.pointerType===row.input;
+    setTimeout(async()=>{
+      Object.assign(row,{renderer,hash:location.hash,offset:Math.round(scrollY),
+        hashes:hashes.splice(0),focus:document.activeElement.id,
+        href:guide.getAttribute("href"),disabled:guide.getAttribute("aria-disabled"),
+        expanded:local.getAttribute("aria-expanded"),open:dialog.open,actions:actions.splice(0),
+        sizes:[size(guide),size(local)],faults:faults.splice(0)});
+      records.push(row);
+      const index=records.length;
+      const sent=await fetch("/trace",{method:"POST",body:JSON.stringify({index,records})});
+      if (sent.ok) get(dialog.open?"progress":"status").textContent="Recorded "+index;
+    },650);
+  },true);
+  surface=mountSurface({art,canvas,shader:loadShader,layers:[link.layer,popup.layer],webgpu:false,
+    paintBackdrop(el) {
+      const ctx=el.getContext("2d");
+      ctx.fillStyle="#dceaff";
+      ctx.fillRect(0,0,el.width,el.height);
+      ctx.fillStyle="#eefaff";
+      for(let x=0;x<el.width;x+=24) ctx.fillRect(x,0,12,el.height);
+    },
+    onState:s=>{
+      renderer=s.backend;
+      if (!active && renderer==="WebGL 2" && document.querySelectorAll(".gl-help-link > span[data-gl-live]").length===2)
+        get("status").textContent="Help ready";
+    }});
+</script>
+</html>
