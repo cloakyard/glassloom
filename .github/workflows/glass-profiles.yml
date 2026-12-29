@@ -528,6 +528,11 @@ on:
       - 'evidence/interaction/button/scroll/paired/stripes/**'
       - 'evidence/interaction/button/scroll/exposure/photos/**'
       - 'scripts/toolbar_motion.py'
+      - 'scripts/moving_toolbar.py'
+      - 'scripts/view-moving-toolbar.py'
+      - 'scripts/moving-toolbar.html'
+      - 'site/scripts/test-moving-toolbar.mjs'
+      - 'evidence/verification/moving-optics/samples/**'
       - 'scripts/toolbar_layers.py'
       - 'scripts/toolbar_metrics.py'
       - 'scripts/layer_metrics.py'
@@ -788,6 +793,7 @@ jobs:
             evidence/verification/mobile-bars
             evidence/verification/badge
             evidence/verification/toolbar-spacer
+            evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
             reference/interaction
             site/src/components
@@ -825,6 +831,10 @@ jobs:
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
+      - name: Compare moving SwiftUI, Metal and WGSL toolbar frames in the offline viewer
+        run: |
+          /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
+          node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
       - name: Compare saved Windows and Ubuntu grids with SwiftUI
         run: |
           for guest in windows ubuntu; do

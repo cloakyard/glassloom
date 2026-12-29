@@ -39,6 +39,14 @@ From the project root, with NumPy and Pillow installed, regrade the lossless Web
 python3 scripts/moving_toolbar.py --check-recorded
 ```
 
+To inspect the three images side by side, generate a self-contained HTML file at a new path. It opens locally and uses the first observed SwiftUI frame for each offset. Drag the slider or use the arrow keys. The peak button jumps to the largest Metal lower-arc error in the selected scene. With the site’s Playwright browsers installed, the last command tests all 12 combinations in Chromium, WebKit and Firefox.
+
+```sh
+mkdir -p target
+python3 scripts/view-moving-toolbar.py target/Glassloom-Toolbar.html
+node site/scripts/test-moving-toolbar.mjs target/Glassloom-Toolbar.html
+```
+
 For a fresh run, prepare the [Mac renderer](../../../../docs/integration.md) and install the wgpu Python dependency used by the shader tests. Use a fresh directory and the GPUI output directory from the [Metal replay](../../../../scripts/replay-metal) containing both `scene.h` and `stitched_shaders.metal`. Keep each reference window in front.
 
 ```bash

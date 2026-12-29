@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom 0.3 · Moving toolbar comparison</title>
+<style>
+:root {color-scheme:light dark;font:100%/1.45 system-ui;--line:color-mix(in srgb,CanvasText 19%,transparent);accent-color:#087ce5}
+body {margin:0 auto;max-width:1180px;padding:clamp(16px,4vw,56px);font-variant-numeric:tabular-nums}
+header,form,.track,footer {display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+header,footer {font-size:.875rem}
+header {border-bottom:1px solid var(--line);padding-bottom:12px}
+h1 {font-size:clamp(1.75rem,3.5vw,2.5rem);line-height:1.12;letter-spacing:-.035em;margin:28px 0 10px}
+p {max-width:72ch;margin:8px 0 20px}
+label {display:grid;gap:.35em;font-weight:550;flex:1 1 150px}
+button,select {font:inherit;padding:7px 10px;min-height:44px}
+button {cursor:pointer}
+.track {margin:12px 0 20px}
+input {min-width:120px;flex:1;height:44px;margin:0}
+output {min-width:5ch}
+section {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure {margin:0}figcaption {font-size:1.05rem;font-weight:600;margin-bottom:.45rem}
+canvas {width:100%;height:auto;background:var(--line)}
+table {width:100%;border-collapse:collapse;margin:20px 0;font-size:.96rem}
+caption {font-size:1rem;font-weight:600;margin-bottom:8px;text-align:left}
+td,th {text-align:right;width:33.33%;border-bottom:1px solid var(--line);padding:8px 0}
+th:first-child{text-align:left}
+footer {align-items:baseline}
+@media(max-width:740px){section {grid-template-columns:1fr}figure{max-width:480px;margin:auto;width:100%}}
+</style>
+<header><strong>Glassloom 0.3</strong><span>macOS 27.3.1 · Apple M2 Max · 2×</span></header>
+<h1>Moving toolbar comparison</h1>
+<p>Scrub the backdrop beneath the same two controls. Compare the glass around each symbol, especially the lower arc.</p>
+<form id="options">
+<label>Backdrop<select id="page"><option value="notes">Field notes</option><option value="river">River</option></select></label>
+<label>Appearance<select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+<label>Material<select id="finish"><option value="clear">Clear</option><option value="regular">Regular</option><option value="frosted">Frosted</option></select></label>
+</form>
+<div class="track">
+<label for="position" style="flex:none">Offset</label>
+<input id="position" type="range" min="0" max="64" value="0">
+<output for="position" id="distance"></output><button id="peak">Largest lower-arc error</button>
+</div>
+<section aria-label="Captured and rendered pixels">
+<figure><figcaption>SwiftUI reference</figcaption><canvas width="320" height="128">SwiftUI</canvas></figure>
+<figure><figcaption>Glassloom Metal</figcaption><canvas width="320" height="128">Metal</canvas></figure>
+<figure><figcaption>Glassloom WGSL</figcaption><canvas width="320" height="128">WGSL</canvas></figure>
+</section>
+<table>
+<caption>Mean absolute channel error against SwiftUI, out of 255</caption>
+<thead><tr><th>Region</th><th>Metal</th><th>WGSL</th></tr></thead>
+<tbody></tbody>
+</table>
+<footer><span id="step" role="status">Loading reference frames…</span><span>First observed frame at each position</span></footer>
+<p>The reference includes white symbols. The shader readbacks contain only the glass. Measurements exclude the symbol centers. WGSL ran through wgpu on Metal. This comparison shows spatial differences and cannot measure display timing.</p>
+<script>
+const data=/*ATLAS*/;
+const el=id=>document.getElementById(id);
+const canvases=Array.from(document.querySelectorAll("canvas"));
+const fields={face:"Face",highlight:"Upper arc",lower:"Lower arc",shadow:"Shadow"};
+const rows=Object.entries(fields).map(([key,label])=>{
+  const row=document.querySelector("tbody").insertRow();
+  const header=document.createElement("th");
+  header.scope="row";
+  header.textContent=label;
+  row.append(header);
+  return [key,row.insertCell(),row.insertCell()];
+});
+let images,record,generation=0;
+function draw() {
+  if (!images) return;
+  const x=Number(el("position").value);
+  el("distance").textContent=x+" pt";
+  canvases.forEach((c,i)=>c.getContext("2d").drawImage(images[i],0,128*x,320,128,0,0,320,128));
+  for(const [k,a,b] of rows) {
+    a.textContent=record.scores.metal[k][x].toFixed(2);
+    b.textContent=record.scores.wgsl[k][x].toFixed(2);
+  }
+  el("step").textContent="SwiftUI step "+record.steps[x]+" of 128";
+}
+function peak() {
+  const values=record.scores.metal.lower;
+  el("position").value=values.indexOf(Math.max(...values));
+  draw();
+}
+async function load(first) {
+  const token=++generation;
+  images=null;
+  canvases.forEach(c=>c.getContext("2d").clearRect(0,0,320,128));
+  for(const [,a,b] of rows) a.textContent=b.textContent="–";
+  el("step").textContent="Loading reference frames…";
+  const next=data[["theme","page","finish"].map(id=>el(id).value).join("-")];
+  try {
+    const frames=await Promise.all(["swiftui","metal","wgsl"].map(async k=>{
+      const image=new Image();
+      image.src=next[k];
+      await image.decode();
+      return image;
+    }));
+    if(token!==generation) return;
+    record=next;
+    images=frames;
+    if(first) peak(); else draw();
+  } catch {
+    if(token===generation) el("step").textContent="This browser could not decode the lossless WebP frames.";
+  }
+}
+el("options").onchange=()=>load(false);
+el("position").oninput=draw;
+el("peak").onclick=()=>{if(images) peak()};
+load(true);
+</script>
+</html>
