@@ -15,7 +15,7 @@ On December 29, 2026 the [notebook example](../../../../crates/glassloom/example
 
 The [grader](../../../../scripts/verify-command-guests.py) checks rendered changes alongside text, archive entries, focus and accessible menu items. It uses the Mac menu layout and the SwiftUI command study for comparison. Windows and Linux use Control shortcuts in the window.
 
-- **CommandMenu** switches Pin Note to Unpin Note and back. Archive Copy rejects shortcuts before pinning and after a copy. End skips a disabled item and Escape returns to editing.
+- **CommandMenu** switches Pin Note to Unpin Note and back. Archive Copy rejects shortcuts before pinning, after Mark Draft and after unpinning. End skips a disabled item and Escape returns to editing.
 - **CommandGroup** places Mark Draft before the [divider and Save Snapshot](ubuntu/notebook/file.png). Control-P saves the current title and location. The [second archive](windows/notebook/send.png) adds Trip and River without overwriting North and Lake.
 - **SidebarCommands** changes Hide Sidebar to [Show Sidebar](windows/notebook/return-menu.png). The menu and shortcut update the layout. The verifier also checks restored editor focus and bounds.
 
