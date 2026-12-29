@@ -13,12 +13,35 @@ function summarize(samples) {
   return {median:(sorted[14]+sorted[15])/2,p95:sorted[28]};
 }
 
+// A failed drive preflight must still contain the entire previous diagnostic,
+// including anonymous blockers. Keep these comparisons outside the timing loop.
+async function checkFailures(page) {
+  await page.setContent(`<!doctype html>
+    <style>button,aside{position:absolute;left:4px;top:4px;width:94px;height:60px}</style>
+    <main><button data-gl-inspect="buy"><span>Buy</span></button><aside></aside>
+    <button data-gl-inspect="inert" inert></button><div hidden data-gl-inspect="hidden"></div>
+    <span data-gl-inspect="duplicate"></span><span data-gl-inspect="duplicate"></span></main>`);
+  for (const id of ["buy","hidden","inert","duplicate","n3","missing","n33"]) {
+    const expected = await before.verifyTargets(page,[id]);
+    assert.equal(expected.passed,false);
+    assert.deepEqual(await after.preflightInput(page,id),expected);
+  }
+  await page.locator("aside").evaluate(el=>el.remove());
+  const point = (await before.verifyTargets(page,["buy"])).hits[0].point;
+  const ok = await after.preflightInput(page,"buy",point);
+  assert(ok.passed && !ok.tree);
+  await page.locator("button").first().evaluate(el=>el.style.left="150px");
+  const moved = await after.preflightInput(page,"buy",point);
+  assert.deepEqual(moved,await before.verifyTargets(page,["buy"],point));
+  assert.equal(moved.hits[0].reason,"outside-target");
+}
+
 const results = [];
 for (const engine of [chromium,webkit,firefox]) {
   const browser = await engine.launch();
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
-    for (const count of [36,1000]) {
+    for (const count of process.argv.includes("--failures-only") ? [] : [36,1000]) {
       await page.setContent(`<!doctype html><style>
         body{margin:0} button,button span{display:block;width:170px;height:52px}
         button{border:none;padding:0}</style><main>
@@ -63,6 +86,8 @@ for (const engine of [chromium,webkit,firefox]) {
         results.push({engine:engine.name(),version:browser.version(),nodes,operation,summary,microseconds:times});
       }
     }
+    await checkFailures(page);
+    console.error(engine.name(),"eight blocked diagnostics matched");
   } finally {
     await browser.close();
   }
