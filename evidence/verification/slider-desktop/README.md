@@ -15,6 +15,23 @@ At 2× we sampled a 12 × 6 pt patch inside each thumb and two 50 × 4 pt stretc
 
 With system Keyboard Navigation off, the external AX focus request succeeded on both controls. [Glassloom](light/gpui/input.json) reported a focused slider, drew a ring and took Right from 60% to 65%. [SwiftUI](light/swiftui/input.json) left focus on the window and stayed at 60%. This accounts for the different positions in the images. Disabling the Glassloom control returned focus to the window. While disabled both controls reported unavailable and rejected Right and AXIncrement without a value, callback or pixel change. After re-enabling, neither control took focus automatically. A fresh focus request and Right moved Glassloom another 5 points. AXIncrement then advanced both controls once by 5 percentage points. Repeat with Keyboard Navigation on to compare native focused recovery. A separate [AX client](ax.json) checked focus, limits, increment, decrement, snapping 73 to 75 and clamping −5 and 110 on the public example.
 
+## Accessibility while idle
+
+On December 30, 2026, the packaged 0.3 development app accepted a focus request on macOS 27.3.1 (26C91) while its window was covered. The slider acquired focus in Rust, but the external accessibility client still read an unfocused slider. With the display link idle there was no new paint to update the accessibility tree.
+
+An accessibility action now marks the GPUI host layer for display before dispatching to Rust, since the action can remove its own control. AppKit can combine requests. No timer runs between actions. Three fresh launches of the public example and a clean consumer of the local registry packages matched [the expected slider readings](ax.json). Focus, increment, decrement, stepping and both clamps passed without a pointer event.
+
+| Check | Result on the same Mac |
+| --- | --- |
+| [Tab peer](../../../reference/interaction/TabPeerCheck.m) | One host repaint request for an accessible press, zero for a clipped item. Three runs passed. |
+| [Navigation](../../../scripts/verify-tab-access.py) | Four external presses across five states matched the saved SwiftUI selections. Maximum center differences were 3 pt horizontally and 0.5 pt vertically. |
+| [Toolbar](../../../scripts/check-toolbar-access) | All eight buttons reported focus and applied the requested spacing. |
+| [Settings](../../../.github/workflows/preferences-focus.yml) | With Keyboard Navigation on, 28 keyboard and assistive snapshots and 42 availability states passed. The pointer run used an uncovered test window. Both cancellations passed. |
+| [Outline](../../../reference/interaction/OutlineRanges.m) | The client fetched only three rows to query the last three of 100,000, scroll and press the final row. |
+| [Text](../../../reference/interaction/TextAX.swift) | Field and document hit testing, wrapping, scrolling, UTF-16 replacement and secure input passed. |
+
+Run `scripts/check-tab-access --peer` without accessibility permission. With permission, `scripts/check-slider-access` checks the example and `python3 scripts/check-registry` checks the packaged macOS app. These checks exercise accessibility state and events. VoiceOver speech still needs a separate recording.
+
 ## Pointer and geometry
 
 ![SwiftUI and Glassloom rest, press, drag, hold and release](pointer/slider.png)
