@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Check Web Share with the system Files destination in a fresh simulator."""
+
+import argparse
+import json
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, sim, stage_module
+
+SAVED = SOURCE.parents[1] / "evidence/verification/share-preview/destination"
+MODULE = "glassloom-67ec106dc39ec3c7"
+
+
+def read_destination(device):
+    # The test creates a new simulator. Check its local provider only.
+    groups = sim("get_app_container", device, "com.apple.DocumentsApp", "groups")
+    folders = dict(line.split("\t", 1) for line in groups.splitlines())
+    local = (
+        Path(folders["group.com.apple.FileProvider.LocalStorage"])
+        / "File Provider Storage"
+    )
+    files = [path for path in local.iterdir() if not path.name.startswith(".")]
+    assert len(files) == 1 and files[0].name == "text.txt", files
+    payload = files[0].read_bytes()
+    assert payload == b"Lagoon"
+    return {"filename": files[0].name, "utf8": payload.decode()}
+
+
+def verify(report, model):
+    assert report["model"] == model and report["runtime"] == RUNTIME
+    family = model.split("-")[0]
+    reference = json.loads((SAVED.parent / family / "light/capture.json").read_text())
+    conditions = reference["conditions"]
+    trace = report["web"]
+    assert trace["size"] == [conditions["width"], conditions["height"]]
+    assert trace["scale"] == conditions["scale"]
+    assert trace["shareable"] is True
+    assert trace["policy"] == {
+        "active": True,
+        "canShare": False,
+        "preview": True,
+        "disabled": True,
+        "error": "NotAllowedError",
+    }
+    assert report["saved"] == [{"filename": "text.txt", "utf8": "Lagoon"}]
+    assert report["destination"] == ["On My " + family]
+    width, height = reference["headers"]["text"]["boundsPx"][2:]
+    assert len(report["headers"]) == 3
+    for _, _, w, h in report["headers"]:
+        assert (
+            abs(w - width / trace["scale"]) <= 1
+            and abs(h - height / trace["scale"]) <= 1
+        ), (w, h)
+    expected = ["Failed", "Cancelled", "Cancelled", "HandedOff", "Cancelled"]
+    for i, (record, result) in enumerate(zip(trace["outcomes"], expected, strict=True)):
+        assert record["result"] == result and record["attempts"] == min(i + 1, 4)
+        assert record["focus"] and not record["busy"] and not record["marked"]
+        assert not record["open"] and record["preview"] == ""
+    assert trace["outcomes"][-1]["visibility"][-2:] == ["hidden", "visible"]
+    print(
+        model,
+        "passed the denied policy, both cancellations, Files export and foreground retry",
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", nargs="?", type=Path)
+    parser.add_argument("output", nargs="?", type=Path)
+    parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--model", choices=MODELS)
+    args = parser.parse_args()
+    if args.check_recorded:
+        if args.package or args.output or args.model:
+            parser.error("Use --check-recorded alone")
+        for model in MODELS:
+            report = json.loads((SAVED / (model + ".json")).read_text())
+            assert report["module"] == MODULE
+            verify(report, model)
+        return
+    if not args.package or not args.output:
+        parser.error("Supply an extracted package and a fresh output directory")
+    out = args.output.resolve()
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=out) as tmp:
+        root = Path(tmp)
+        pages = root / "pages"
+        pages.mkdir()
+        module = stage_module(args.package, pages / "current")
+        shutil.copyfile(SOURCE / "ShareDestination.html", pages / "explore.html")
+        with host(root, "ShareDestinationTests.swift") as traces:
+            for model in [args.model] if args.model else MODELS:
+                saved = []
+                records, log = capture(
+                    model,
+                    root,
+                    out,
+                    traces,
+                    name="Share Destination",
+                    inspect_device=lambda device, saved=saved: saved.append(
+                        read_destination(device)
+                    ),
+                )
+                content = log.read_text()
+                headers = [
+                    list(map(float, row.split(", ")))
+                    for row in re.findall(
+                        r"^Share header \((.+)\)$", content, re.MULTILINE
+                    )
+                ]
+                report = {
+                    "model": model,
+                    "runtime": RUNTIME,
+                    "module": module,
+                    "web": records,
+                    "saved": saved,
+                    "destination": re.findall(
+                        r"^Share destination (.+)$", content, re.MULTILINE
+                    ),
+                    "headers": headers,
+                }
+                (out / (model + ".json")).write_text(
+                    json.dumps(report, indent=2) + "\n"
+                )
+                verify(report, model)
+
+
+if __name__ == "__main__":
+    main()

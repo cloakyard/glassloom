@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="./current/layout.css">
+<link rel="stylesheet" href="./current/documents.css">
+<link rel="stylesheet" href="./current/share.css">
+<style>
+body {margin:0; font:17px system-ui}
+main {margin:24vh 6vw 0}
+#launch {min-height:48px; padding:0 20px; font:inherit}
+iframe {width:100%; height:120px; border:0}
+</style>
+<main>
+  <button id="launch"><span>Share route</span></button>
+  <dialog class="gl-file-dialog" aria-label="Review"></dialog>
+  <p>Preparing</p>
+</main>
+<script type="module">
+import {mountShareLink} from "./current/share.mjs";
+import {mountGlassButton} from "./current/button.mjs";
+const button=document.querySelector("#launch"), dialog=document.querySelector("dialog");
+const draft={text:"Lagoon"};
+const restricted=location.search==="?restricted";
+const choose=()=>dialog.querySelector(".gl-share-actions button:last-child");
+const records=[], visibility=[];
+let policy, attempts=0;
+if (restricted) {
+  document.querySelector("main").style.margin="0";
+  button.firstElementChild.textContent="Check permission";
+}
+mountGlassButton(button);
+const link=mountShareLink(button,{dialog,item:()=>({...draft}),onResult:result=>{
+  if (restricted) return;
+  records.push({result,attempts,focus:document.activeElement===button,busy:link.busy,
+    marked:button.hasAttribute("aria-busy"),open:dialog.open,
+    preview:dialog.querySelector(".gl-share-preview").textContent,
+    visibility:visibility.slice()});
+  document.querySelector("p").textContent=result+" "+records.length;
+  const trace={index:records.length,records:{policy,outcomes:records,scale:devicePixelRatio,
+    size:[innerWidth,innerHeight],shareable:navigator.canShare(draft)}};
+  fetch("/trace",{method:"POST",body:JSON.stringify(trace)});
+}});
+if (restricted) {
+  button.addEventListener("click",async()=>{
+    const check={active:navigator.userActivation.isActive,canShare:navigator.canShare(draft),
+      preview:dialog.open,disabled:choose().disabled};
+    // Exercise the real browser rejection independently of the disabled control.
+    // Do not invoke a destination if WebKit ignored the permissions policy.
+    if (!check.canShare) {
+      try { await navigator.share(draft); }
+      catch (error) { check.error=error.name; }
+    }
+    dialog.querySelector(".gl-share-actions button").click();
+    parent.postMessage(check,location.origin);
+  });
+} else {
+  document.addEventListener("visibilitychange",()=>visibility.push(document.visibilityState));
+  dialog.addEventListener("click",event=>{
+    if (choose()?.contains(event.target)) attempts++;
+  },true);
+  // A scripted activation has no share permission. The first real tap must
+  // be able to retry after this failure without an injected share adapter.
+  button.click();
+  choose().click();
+  const frame=document.createElement("iframe");
+  frame.title="Restricted share";
+  frame.allow="web-share 'none'";
+  frame.src="?restricted";
+  window.addEventListener("message",event=>{
+    if (event.origin!==location.origin || event.source!==frame.contentWindow) return;
+    policy=event.data;
+    frame.remove();
+    document.querySelector("p").textContent="Policy checked";
+  });
+  document.querySelector("main").append(frame);
+}
+</script>

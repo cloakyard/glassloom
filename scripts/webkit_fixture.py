@@ -58,7 +58,7 @@ def sim(*args):
     return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=180).strip()
 
 
-def capture(model, source, out, traces, *, name, condition=None):
+def capture(model, source, out, traces, *, name, condition=None, inspect_device=None):
     traces.clear()
     device = sim("create", "Glassloom " + name, "com.apple.CoreSimulator.SimDeviceType." + model, RUNTIME)
     try:
@@ -76,6 +76,8 @@ def capture(model, source, out, traces, *, name, condition=None):
             (out / (model + "-events.json")).write_text(json.dumps(records, indent=2) + "\n")
         if run.returncode or not traces:
             raise SystemExit(f"Missing successful XCTest run or WebKit trace, see {log}")
+        if inspect_device is not None:
+            inspect_device(device)
         return records, log
     finally:
         try:

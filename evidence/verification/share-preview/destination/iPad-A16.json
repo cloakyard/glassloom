@@ -1,0 +1,104 @@
+{
+  "model": "iPad-A16",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-67ec106dc39ec3c7",
+  "web": {
+    "policy": {
+      "active": true,
+      "canShare": false,
+      "preview": true,
+      "disabled": true,
+      "error": "NotAllowedError"
+    },
+    "outcomes": [
+      {
+        "result": "Failed",
+        "attempts": 1,
+        "focus": true,
+        "busy": false,
+        "marked": false,
+        "open": false,
+        "preview": "",
+        "visibility": []
+      },
+      {
+        "result": "Cancelled",
+        "attempts": 2,
+        "focus": true,
+        "busy": false,
+        "marked": false,
+        "open": false,
+        "preview": "",
+        "visibility": []
+      },
+      {
+        "result": "Cancelled",
+        "attempts": 3,
+        "focus": true,
+        "busy": false,
+        "marked": false,
+        "open": false,
+        "preview": "",
+        "visibility": []
+      },
+      {
+        "result": "HandedOff",
+        "attempts": 4,
+        "focus": true,
+        "busy": false,
+        "marked": false,
+        "open": false,
+        "preview": "",
+        "visibility": []
+      },
+      {
+        "result": "Cancelled",
+        "attempts": 4,
+        "focus": true,
+        "busy": false,
+        "marked": false,
+        "open": false,
+        "preview": "",
+        "visibility": [
+          "hidden",
+          "visible"
+        ]
+      }
+    ],
+    "scale": 2,
+    "size": [
+      820,
+      1180
+    ],
+    "shareable": true
+  },
+  "saved": [
+    {
+      "filename": "text.txt",
+      "utf8": "Lagoon"
+    }
+  ],
+  "destination": [
+    "On My iPad"
+  ],
+  "headers": [
+    [
+      222.0,
+      420.0,
+      375.0,
+      96.5
+    ],
+    [
+      222.0,
+      420.0,
+      375.0,
+      96.5
+    ],
+    [
+      222.0,
+      420.0,
+      375.0,
+      96.5
+    ]
+  ]
+}
