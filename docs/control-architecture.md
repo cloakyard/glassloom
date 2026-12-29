@@ -14,6 +14,12 @@ Use the same control when the user is doing the same thing. For example, selecti
 | Edit a small aligned form | Intrinsic grid with keyed rows | Logical order, first baselines and the current editor during insertion |
 | Scroll a large data set | Virtual list or table | A bounded set of visible rows and stable identity while scrolling |
 
+## Keep the shared controls small
+
+The [usage audit](../evidence/performance/control-usage/README.md) traces direct imports and Rust mappings separately. Prioritize surfaces, buttons, switches, sliders, pickers and the navigation and editing flows that use them. Before adding a public control, try the interaction with an existing role and shared motion. A new input model, focus contract or accessibility action can justify a separate primitive. Keep page-specific policy, fields and shortcuts in the app.
+
+For a small Web app, [load just the controls in use](../ports/web/README.md#load-only-the-controls-a-page-uses). Library and its settings dialog have explicit modules. For desktop, use the same GPUI controls across all three hosts. Keep shape variants, toolbar items and command groups as operations on shared types.
+
 ## What runs where
 
 macOS, Linux and Windows use the same [Rust controls](../crates/glassloom/src/lib.rs) with GPUI. A desktop app can opt into touch behavior without a second view tree. Web uses the iOS and iPadOS interaction references with HTML controls and browser input. The React bindings wrap the Web implementation. SwiftUI supplies comparison scenes.
