@@ -5,8 +5,6 @@ import json
 from pathlib import Path
 import runpy
 import shutil
-import subprocess
-import sys
 
 import numpy as np
 from PIL import Image
@@ -61,38 +59,8 @@ def inputs():
 
 
 def capture(out):
-    import fcntl
-    out.mkdir(parents=True)
-    native = ROOT / "reference/interaction"
-    inspector = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))
-    cache = inspector["CACHE"]
-    cache.mkdir(exist_ok=True)
-    with (cache / "lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        folder = "crates/glassloom/examples/"
-        scene = folder + "dispatch/scene.rs"
-        _, files = inspector["sources"]({
-            folder + "dispatch_replay.rs": native / "DispatchReplay.rs",
-            folder + "control_replay.rs": native / "ControlReplay.rs",
-            scene: ROOT / scene,
-        })
-        for name in ("EdgeAppearance.m", "ControlPeers.m"):
-            files["crates/glassloom/src/button_access.m"] += b"\n" + (native / name).read_bytes()
-        inspector["prepare"](files, sys.stderr)
-        command = ["cargo", "build", "--locked", "--quiet", "-p", "glassloom",
-                   "--example", "dispatch_replay", "--message-format=json-render-diagnostics"]
-        messages = subprocess.check_output(command, text=True, cwd=cache / "workspace").splitlines()
-        binary, = [m["executable"] for m in map(json.loads, messages)
-                   if m.get("executable") and m["target"]["name"] == "dispatch_replay"]
-        (out / "host.txt").write_bytes(subprocess.check_output(["sw_vers"]) +
-                                      subprocess.check_output(["xcodebuild", "-version"]))
-        for theme in ("light", "dark"):
-            folder = out / theme
-            folder.mkdir()
-            data = subprocess.check_output([binary, theme, inputs()], cwd=folder, timeout=100)
-            frames = json.loads(data.splitlines()[-1])
-            (folder / "states.json").write_text("[\n" + ",\n".join(
-                "  " + json.dumps(row, ensure_ascii=False) for row in frames) + "\n]\n")
+    import control_replay
+    control_replay.capture(out, "dispatch", inputs())
 
 
 def read(path):

@@ -5,9 +5,6 @@ import json
 import os
 from pathlib import Path
 import re
-import runpy
-import subprocess
-import sys
 
 import numpy as np
 from PIL import Image
@@ -74,55 +71,25 @@ def inputs():
 
 
 def capture(out):
-    import fcntl
-    import shutil
-    import tempfile
-    out.mkdir(parents=True)
-    native = ROOT / "reference/interaction"
-    inspector = runpy.run_path(str(ROOT / "scripts/inspect-macos.py"))
-    cache = inspector["CACHE"]
-    cache.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp, (cache / "lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        folder = "crates/glassloom/examples/"
-        scene = folder + "folio/scene.rs"
-        _, files = inspector["sources"]({
-            folder + "folio_replay.rs": native / "FolioReplay.rs",
-            folder + "control_replay.rs": native / "ControlReplay.rs",
-            scene: ROOT / scene,
-        })
-        for name in ("EdgeAppearance.m", "ControlPeers.m"):
-            files["crates/glassloom/src/button_access.m"] += b"\n" + (native / name).read_bytes()
-        inspector["prepare"](files, sys.stderr)
-        command = ["cargo", "build", "--locked", "--quiet", "-p", "glassloom",
-                   "--example", "folio_replay", "--message-format=json-render-diagnostics"]
-        messages = subprocess.check_output(command, text=True, cwd=cache / "workspace").splitlines()
-        binary, = [m["executable"] for m in map(json.loads, messages)
-                   if m.get("executable") and m["target"]["name"] == "folio_replay"]
-        # Keep a private executable so other captures can reuse the build cache.
-        binary = shutil.copy2(binary, tmp)
-        fcntl.flock(lock, fcntl.LOCK_UN)
-        (out / "host.txt").write_bytes(subprocess.check_output(["sw_vers"]) +
-                                      subprocess.check_output(["xcodebuild", "-version"]))
-        for theme in ("light", "dark"):
-            folder = out / theme
-            folder.mkdir()
-            env = dict(os.environ, GLASS_TRACE_FIXTURE="1", GLASS_FOLIO_DIR=str(folder.resolve() / "files"))
-            data = subprocess.check_output([binary, theme, inputs(), "--folio-study"], env=env,
-                                           cwd=folder, timeout=100)
-            lines = data.decode().splitlines()
-            frames = json.loads(lines[-1])
-            states = []
-            state = None
-            for line in lines:
-                if line.startswith("folio state "):
-                    state = json.loads(line.removeprefix("folio state "))
-                if line == "folio observed":
-                    require(state is not None, "missing mounted state")
-                    states.append(state)
-            for frame, state in zip(frames, states, strict=True):
-                frame["state"] = state
-            (folder / "states.json").write_text(json.dumps(frames, ensure_ascii=False) + "\n")
+    import control_replay
+
+    def launch(folder):
+        env = dict(os.environ, GLASS_TRACE_FIXTURE="1", GLASS_FOLIO_DIR=str(folder.resolve() / "files"))
+        return ["--folio-study"], env
+
+    def observe(lines, frames):
+        states = []
+        state = None
+        for line in lines:
+            if line.startswith("folio state "):
+                state = json.loads(line.removeprefix("folio state "))
+            if line == "folio observed":
+                require(state is not None, "missing mounted state")
+                states.append(state)
+        for frame, state in zip(frames, states, strict=True):
+            frame["state"] = state
+
+    control_replay.capture(out, "folio", inputs(), launch=launch, observe=observe)
 
 
 def require(ok, *reason):

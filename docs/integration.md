@@ -2231,7 +2231,7 @@ div().relative().size_full().child(inbox).child(details)
 
 Use `Height` for points, `Fraction` for a share of the host, or `Medium` and `Large` for half and full height. The sheet resolves stops again on resize. Put scrollable content inside the supplied content area. At the scroll boundary the sheet can take the next wheel event. Use `select` to change the stop from code and `on_change` to observe committed changes.
 
-Dragging the handle previews the height. Releasing it commits the selected stop. Escape while dragging cancels the preview and keeps the sheet open. A programmatic selection supersedes the drag. If the host presents the sheet again, the new handle needs a fresh press. See the [sheet and refresh checks](../evidence/interaction/touch/macos/pending-selection/README.md#sheet-handles-and-pull-to-refresh).
+Dragging the handle previews the height. With the handle focused, Home selects the lowest stop and End selects the highest. During a drag, either key ends the preview and commits that stop. Releasing it commits the selected stop. Escape while dragging cancels the preview and keeps the sheet open. A programmatic selection supersedes the drag. If the host presents the sheet again, the new handle needs a fresh press. See the [sheet and refresh checks](../evidence/interaction/touch/macos/pending-selection/README.md#sheet-handles-and-pull-to-refresh).
 
 A `GlassPresentation::full_screen_cover("Trip reader")` fills its host and leaves the desktop window mode alone. Render it after the sheet. Pass the opening button’s focus handle to `present` and call `dismiss` on the cover to restore that button. With `.interactive_dismissal(false)`, supply an explicit way to close the presentation.
 
