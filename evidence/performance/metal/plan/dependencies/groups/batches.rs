@@ -108,14 +108,21 @@ fn main() {
         size_of::<after::PlanCache>()
     );
     println!("sizes,motion,round,calls,before_ns,after_ns");
-    for sizes in [
+    let cases = [
         &[3, 8][..],
         &[8, 24],
         &[8, 32],
         &[24, 32],
         &[3, 8, 24],
         &[8, 8],
-    ] {
+    ];
+    let rows = [[2, 2], [3, 3], [6, 6], [12, 12], [24, 24], [32, 32]];
+    let sizes = if std::env::args().nth(1).as_deref() == Some("--rows") {
+        rows.each_ref().map(|pair| pair.as_slice())
+    } else {
+        cases
+    };
+    for sizes in sizes {
         for motion in ["still", "first", "one", "all", "resize"] {
             let rows = series(sizes, motion);
             let a = old::inputs(&rows);

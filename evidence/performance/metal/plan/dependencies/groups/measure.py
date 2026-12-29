@@ -33,12 +33,12 @@ def capture(path):
             out.write(data)
 
 
-def report(path):
+def report(path, sizes_to_check=("3+8", "8+24", "8+32", "24+32", "3+8+24", "8+8")):
     with path.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert len(rows) == 6 * 5 * 12
+    assert len(rows) == len(sizes_to_check) * 5 * 12
     print("Order · motion · prior → revised (ns/group) · paired saving · faster rounds")
-    for sizes in ("3+8", "8+24", "8+32", "24+32", "3+8+24", "8+8"):
+    for sizes in sizes_to_check:
         for motion in ("still", "first", "one", "all", "resize"):
             batch = [r for r in rows if r["sizes"] == sizes and r["motion"] == motion]
             assert [int(r["round"]) for r in batch] == list(range(2, 14))
