@@ -587,14 +587,19 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const path = history && active.step.toLowerCase()==="any";
       const crossingPacket = path && touchThreshold==="delivered" &&
         active.crossing!=null && Math.abs(active.crossing)<compactPickup;
-      // A crossing delivered on its own can already engage the thumb.
-      // An outward coalesced move confirms that. Without history use
-      // the same input-time window as an independent Rust move.
+      // A delivered crossing can absorb just one close, independent
+      // outward move. A reversal, jump, held contact, packet or lift
+      // ends the allowance. Keep exact duplicate samples harmless.
       if (touchThreshold==="delivered" && Math.abs(active.crossing)>=compactPickup) {
+        const next = path ? history[0] : event;
         const crossing = active.crossing;
-        if (path ? (coordinate(history[0])-active.down)*Math.sign(crossing)>Math.abs(crossing)
-                 : event.timeStamp-active.crossedAt>nextMoveMs) {
-          active.threshold = Math.min(Math.abs(crossing),active.span/2);
+        const step = (coordinate(next)-active.down-crossing)*Math.sign(crossing);
+        const gap = next.timeStamp-active.crossedAt;
+        if (step || gap || event.type==="pointerup") {
+          const room = crossing>0 ? active.origin+active.length-active.down : active.down-active.origin;
+          const extend = !path && event.type==="pointermove" && step>0 && step<=compactPickup &&
+            gap>=0 && gap<=nextMoveMs && Math.abs(crossing)+step<room/2;
+          active.threshold = Math.min(Math.abs(crossing)+(extend ? step : 0),active.span/2);
           active.crossing = null;
         }
       }

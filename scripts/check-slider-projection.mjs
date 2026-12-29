@@ -30,7 +30,27 @@ const strokes = [
   ["stale-move",91,...start,[260,35],[150,35],[300,38],[341,38]],
   ["missing-time",91,...start,[0,35],[300,38],[341,38]],
   ["recovery",108.375,...start,[260,35],[150,35],[300,38],[340,43],[366,43]],
+  ["fast-lift",157,[10,0],[30,24],[50,40],[70,56],[70,56]],
+  ["fast-high",252,[10,0],[30,24],[100,160],[130,180],[130,180]],
+  ["fast-low",0,[10,0],[30,-24],[90,-42],[100,-56],[100,-56]],
+  ["fast-reverse",37,[10,0],[30,24],[50,42],[60,32],[60,32]],
+  ["fast-reverse-grip",37.36,[10,0],[30,24],[50,20],[60,10],[60,10]],
 ].map(([name, target, ...points])=>({name,target,points:points.map(([ms,x])=>[ms,63+x])}));
+
+// A wide grip can absorb only the next nearby outward move. Each row gives
+// the expected change at rest, the crossing and everything through lift.
+for (const sign of [-1,1]) for (const [name,change,...tail] of [
+  ["reverse",7.5,[30,12.5],[40,11],[50,18],[70,20],[80,20]],
+  ["lift",3.5,[30,12.5],[44,16]],
+  ["jump",61.5,[30,10.5],[40,21.5],[55,24],[70,24]],
+  ["hold",7.5,[30,12.5],[40,12.5],[50,18],[70,20],[80,20]],
+  ["duplicate",2,[30,12.5],[30,12.5],[50,18],[70,20],[80,20]],
+  ["boundary",2,[30,10],[40,20],[55,22],[70,22]],
+  ["stale",7.5,[30,12.5],[29,18],[70,20],[80,20]],
+]) {
+  strokes.push({name:"wide-"+name+(sign>0 ? "-right" : "-left"),target:63+change*sign,wide:true,
+    points:[[10,0],[20,9],...tail].map(([ms,x])=>[ms,63+sign*x])});
+}
 
 async function native() {
   const temp = await mkdtemp(join(tmpdir(),"glassloom-projection-"));
@@ -39,7 +59,11 @@ async function native() {
     const bin = process.argv[3] ?? join(temp, process.platform==="win32" ? "probe.exe" : "probe");
     if (!process.argv[3]) execFileSync("rustc", ["--edition=2024","-Adead_code",
       fileURLToPath(new URL("./compare-slider-scrubbing.rs",import.meta.url)),"-o",bin]);
-    const input = strokes.flatMap(({points})=>frames.map(ms=>[1,252,500,ms,450,...points.flat()].join(" "))).join("\n");
+    const input = strokes.flatMap(({points,wide})=>{
+      const width = wide ? 768 : 252;
+      const centered = points.flatMap(([ms,x])=>[ms,x+(width-252)/2]);
+      return frames.map(ms=>[1,width,wide ? 1024 : 500,ms,450,...centered].join(" "));
+    }).join("\n");
     const rows = execFileSync(bin,[],{input,encoding:"utf8"}).trim().split(/\r?\n/);
     assert.equal(rows.length,2*strokes.length*frames.length);
     // The existing probe emits absolute tracking first and grip-relative second.
@@ -62,15 +86,17 @@ async function replay({strokes,frames}) {
   Object.defineProperty(performance,"now",{value:()=>time});
   window.requestAnimationFrame = f=>{pending.set(++token,f);return token;};
   window.cancelAnimationFrame = id=>pending.delete(id);
-  function run(points,options,interrupt) {
+  const editFailures = [];
+  function run({name,points,wide},options,interrupt,regrip) {
     time = 0;
-    document.body.innerHTML = '<input type="range" min="0" max="252" step="any" value="63" style="width:252px;height:44px;margin:0;padding:0;border:0">';
+    document.body.innerHTML = '<input type="range" min="0" max="252" step="any" value="63" style="display:block;width:252px;height:44px;margin:0 auto;padding:0;border:0">';
     const field = document.querySelector("input");
     const box = field.getBoundingClientRect();
     if (box.width!==252) throw Error("Unexpected slider length");
-    let commits = 0, cancels = 0;
-    field.onchange = ()=>commits++;
-    const control = mountTouchSlider(field,{inset:0,gripRadius:10,touchThreshold:10,
+    const changes = [];
+    let cancels = 0;
+    field.onchange = ()=>changes.push(field.valueAsNumber);
+    const control = mountTouchSlider(field,{inset:0,gripRadius:10,touchThreshold:wide ? "delivered" : 10,
       touchMomentum:{sampling:"delivered",...options}, onCancel:()=>cancels++});
     function send(type,[ms,x]) {
       time = Math.max(time,ms);
@@ -84,26 +110,52 @@ async function replay({strokes,frames}) {
     if (interrupt) send(interrupt,points.at(-1));
     send("pointerup",points.at(-1));
     const begin = time;
-    const samples = frames.map(elapsed=>{
+    function tick(elapsed) {
       time = begin+elapsed;
       const callbacks = [...pending.values()];
       pending.clear();
       for(const f of callbacks) f(time);
       return {value:field.valueAsNumber,active:pending.size>0};
-    });
-    if (commits!==Number(!interrupt) || cancels!==Number(!!interrupt) || pending.size)
-      throw Error(JSON.stringify({points,commits,cancels,interrupt,pending:pending.size}));
+    }
+    if (regrip) {
+      const {ms,sign,end} = regrip;
+      const first = tick(ms);
+      const queued = [...pending.values()];
+      const x = Math.round(first.value);
+      send("pointerdown",[time+1,x]);
+      // Reverse during the next pickup. A callback already dequeued on
+      // the previous flight must never replace the second drag's value.
+      for (const dx of [9,12.5,11,18,20]) send("pointermove",[time+10,x+sign*dx]);
+      const preview = field.valueAsNumber;
+      for (const f of queued) f(time);
+      const retained = field.valueAsNumber;
+      send(end,[time+10,x+sign*20]);
+      if (end!=="pointerup") send("pointerup",[time+10,x+sign*20]);
+      const settled = tick(ms+600);
+      control.destroy();
+      return {...regrip,first,preview,retained,settled,changes,cancels};
+    }
+    const samples = frames.map(tick);
+    if (changes.length!==Number(!interrupt) || cancels!==Number(!!interrupt) || pending.size)
+      editFailures.push({name,options,changes,cancels,interrupt,pending:pending.size});
     control.destroy();
     return samples;
   }
+  const regrips = [];
+  for (const sign of [-1,1]) for (const ms of [50,100,449]) {
+    const index = strokes.findIndex(s=>s.name==="wide-jump-"+(sign<0 ? "right" : "left"));
+    for (const end of ["pointerup","pointercancel","lostpointercapture"])
+      regrips.push(run(strokes[index],{},null,{index,ms,sign,end}));
+  }
   return {
-    defaults:strokes.map(s=>run(s.points,{})),
-    matched:strokes.map(s=>run(s.points,{response:350})),
-    override:run(strokes[0].points,{response:360}),
-    scaled:run(strokes[0].points,{duration:300}),
-    explicit:run(strokes[0].points,{duration:300,response:240}),
-    interrupted:["pointercancel","lostpointercapture"].map(type=>run(strokes[0].points,{},type)),
-    custom:run(strokes[0].points,{projection:40,maxTravel:3}),
+    regrips,editFailures,
+    defaults:strokes.map(s=>run(s,{})),
+    matched:strokes.map(s=>run(s,{response:350})),
+    override:run(strokes[0],{response:360}),
+    scaled:run(strokes[0],{duration:300}),
+    explicit:run(strokes[0],{duration:300,response:240}),
+    interrupted:["pointercancel","lostpointercapture"].map(type=>run(strokes[0],{},type)),
+    custom:run(strokes[0],{projection:40,maxTravel:3}),
   };
 }
 
@@ -112,7 +164,7 @@ const report = {frames,strokes:strokes.map(({name,target})=>({name,target})),eng
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   try {
-    const page = await browser.newPage({viewport:{width:252,height:500},hasTouch:true});
+    const page = await browser.newPage({viewport:{width:768,height:1024},hasTouch:true});
     const errors = [];
     page.on("pageerror",error=>errors.push(error.message));
     await page.route("https://projection.test/**",async route=>{
@@ -126,6 +178,18 @@ for (const engine of [chromium,firefox,webkit]) {
     assert.deepEqual(errors,[]);
     for (const samples of result.interrupted)
       for(const frame of samples) assert.deepEqual(frame,{value:63,active:false});
+    const regripFailures = [];
+    for (const grip of result.regrips) {
+      const {index,ms,sign,end,first,preview,retained,settled,changes,cancels} = grip;
+      const from = reference[index][frames.indexOf(ms)];
+      const commit = end==="pointerup";
+      const caught = first.active && from.active && Math.abs(first.value-from.value)<.001;
+      const moved = Math.abs(preview-first.value-sign*7.5)<.001 && retained===preview;
+      const ended = changes.length===(commit ? 2 : 1) && changes[0]===first.value &&
+        (!commit || changes[1]===preview) && cancels===Number(!commit) &&
+        settled.value===(commit ? preview : first.value) && !settled.active;
+      if (!caught || !moved || !ended) regripFailures.push({ms,sign,end,caught,moved,ended});
+    }
     assert.equal(result.custom.at(-1).value,91);
     assert.deepEqual(result.scaled,result.explicit);
     assert.notEqual(result.override[frames.indexOf(100)].value,result.defaults[0][frames.indexOf(100)].value);
@@ -148,9 +212,14 @@ for (const engine of [chromium,firefox,webkit]) {
       maxMatched = Math.max(maxMatched,difference);
     }
     report.engines[engine.name()] = {version:browser.version(),maxDefault,maxMatched,maxLanding,
-      interruptions:result.interrupted.length,customLanding:result.custom.at(-1).value,failures};
+      interruptions:result.interrupted.length,editFailures:result.editFailures,
+      regrips:result.regrips.length,regripFailures,
+      customLanding:result.custom.at(-1).value,failures};
   } finally {await browser.close();}
 }
 console.log(JSON.stringify(report,null,2));
-for (const [engine,result] of Object.entries(report.engines))
+for (const [engine,result] of Object.entries(report.engines)) {
   assert.deepEqual(result.failures,{},engine+" slider release mismatch");
+  assert.deepEqual(result.editFailures,[],engine+" slider commit mismatch");
+  assert.deepEqual(result.regripFailures,[],engine+" slider re-grip mismatch");
+}
