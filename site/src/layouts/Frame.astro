@@ -13,7 +13,7 @@ const source = repository || "https://github.com/cloakyard/glassloom";
 const { light, dark } = import.meta.env.GLASSLOOM_MARKS;
 const links = [["/showcase/", "Showcase"], ["/docs/", "Docs"], ["/components/", "Components"], ["/roadmap/", "Roadmap"], [source, "Source"]];
 const current = (href: string) => path === href.replace(/\/$/, "") ? "page"
-  : href === "/showcase/" && path.startsWith(href) ? "location" : undefined;
+  : (href === "/showcase/" || href === "/components/") && path.startsWith(href) ? "location" : undefined;
 // Sample the same opening spring as the Web menus at build time. Public
 // navigation stays a native disclosure even when scripts are unavailable.
 const reveal = { "--site-reveal": menuCurves().lead, "--site-reveal-time": menuTiming().duration + "ms" };

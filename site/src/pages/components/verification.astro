@@ -1,9 +1,13 @@
 ---
-import Reading from "../layouts/Reading.astro";
-import Icon from "../components/Icon.astro";
-import { sources } from "../source";
-import catalog from "../../../docs/swiftui-components.json";
-
+import Reading from "../../layouts/Reading.astro";
+import Icon from "../../components/Icon.astro";
+import { sources } from "../../source";
+import catalog from "../../../../docs/swiftui-components.json";
+import scope from "../../../../docs/control-catalog.json";
+const owners = new Map<string, string>();
+for (const [name, entry] of Object.entries(scope.controls) as [string, {variants?:string[], actions?:Record<string, string>}][]) {
+  for (const role of [...(entry.variants ?? []), ...Object.keys(entry.actions ?? {})]) owners.set(role, name);
+}
 const platforms = ["macOS", "Linux", "Windows", "Web"] as const;
 const priorities = ["Must have", "Good to have", "Post-1.0"] as const;
 type Coverage = { status: string; evidence: string };
@@ -48,6 +52,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   <section aria-labelledby="coverage">
     <h2 id="coverage" tabindex="-1">Coverage</h2>
     <p><strong>{partial} partial · {targets.length-partial-verified} planned · {verified} verified</strong></p>
+    <p><a href="/components/">Browse the 0.3 catalog</a> to choose a control. This record also tracks individual actions, variants and deferred work.</p>
     <p>We track {targets.length} component targets separately from the <a href="/roadmap/">release roadmap</a>. Full parity requires visual, motion, input, focus and accessibility checks on macOS, Linux, Windows and <a href="/roadmap/#web">Web</a>. Each browser implementation counts once across engines.</p>
     <p id="pair-summary">
       <strong>{open} of {pairs} component–platform pairs still need verification.</strong>
@@ -116,10 +121,13 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   {groups.map(({slug, text, rows}) => <section aria-labelledby={slug} class="component-section">
     <h2 id={slug} tabindex="-1">{text}</h2>
     <dl>
-      {rows.map(({item, apple, states, progress}) => <div class="component-row" data-priority={item.priority} data-status={progress} data-platforms={progress === "Reference" ? "" : states.join(",")}>
+      {rows.map(({item, apple, states, progress}) => <div id={`role-${item.name}`} class="component-row" data-priority={item.priority} data-status={progress} data-platforms={progress === "Reference" ? "" : states.join(",")}>
         <dt><a href={apple}>{item.name}</a><span>{progress}</span></dt>
         <dd>
-          {item.priority && <div class="component-priority">{item.priority}</div>}
+          {item.priority && <div class="component-priority">{item.priority}
+            {Object.hasOwn(scope.deferred, item.name) ? " · Deferred" : owners.has(item.name) &&
+              <> · Part of <a href={`/components/#control-${owners.get(item.name)}`}>{owners.get(item.name)}</a></>}
+          </div>}
           {item.rust && <div class="component-evidence">
             <code>{item.rust}</code>
             {platforms.map((p, i) => item[p]
@@ -198,6 +206,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
   .component-count, dt { justify-content: space-between; }
   .component-count { min-block-size: 44px; margin-block-start: 8px; }
   .component-row, .component-count { overflow-wrap: anywhere; color: var(--site-ink-secondary); font-size: var(--site-text-body); }
+  .component-row { scroll-margin-block-start: 7rem; }
   .component-row + .component-row { border-block-start: 1px solid var(--site-line); margin-block-start: 16px; padding-block-start: 12px; }
   dt a { font-weight: 500; font-size: 1rem; color: var(--site-ink); }
   .component-row a { display: inline-flex; align-items: center; min-block-size: 44px; text-underline-offset: 3px; }

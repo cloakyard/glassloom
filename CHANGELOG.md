@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+**Breaking changes in 0.3.** The [control catalog](docs/controls.md) groups actions and variants under their controls. Use `GlassButton::new` in place of `GlassFieldClipboard::paste_button` and `GlassDocumentGroup::new_document_button`. Use `GlassCommandMenu::view()` or compose your own groups in place of `GlassCommandGroup::inspector` and `GlassCommandGroup::toolbar`. Capture commands now belong to the app. The Rust `import_from_devices` helper, its three device actions and the Web `importFromDevices` export have been removed. See [Lightbox on desktop](crates/glassloom/examples/lightbox/scene.rs) and [Lightbox on Web](site/src/lightbox.ts).
+
 **Web import change.** Import `mountLibrary` from `library.mjs` and `mountLibrarySettings` from `library-settings.mjs` inside the versioned folder. The Preferences demo now lives in the site. Build a custom form with the [shared controls](ports/web/README.md#load-only-the-controls-a-page-uses). This removes three app-specific imports from `index.mjs`.
 
 Catching a moving switch or picker now updates the glass on the first animation tick. Glass in motion, Shapes and Postcard use these same controls. Desktop tables reuse validated cursor and range positions during keyboard navigation. Large Web inspector queries collect the tree in a single browser pass.

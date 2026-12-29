@@ -866,7 +866,7 @@ async function checkCoastline(page) {
 async function checkComponents(page) {
   await page.goto(new URL("/roadmap/", origin).href);
   await page.getByRole("link", {name: "SwiftUI component parity"}).click();
-  await page.waitForURL("**/components/");
+  await page.waitForURL("**/components/verification/");
   const query = page.locator("#component-query");
   const rows = page.locator(".component-row:visible");
   const count = page.locator("#matches");
@@ -906,7 +906,7 @@ async function checkComponents(page) {
     await query.fill("Glass" + name);
     assert.equal(await rows.locator("dt a").innerText(), name);
   }
-  await query.fill("GlassCommandGroup::import_from_devices");
+  await query.fill("GlassCommandGroup, GlassCommand");
   assert.equal(await rows.locator("dt a").innerText(), "ImportFromDevicesCommands");
   // Searching by prefix should keep both the picker and the drawing primitive.
   await query.fill("GlassColor");
@@ -919,10 +919,10 @@ async function checkComponents(page) {
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   await query.fill("glassslider");
   const linux = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
-  assert.equal(linux, "/source/ubuntu-arm.txt");
-  assert.match(await (await page.request.get(new URL(linux, origin).href)).text(), /Resting slider/);
-  // The catalog links the latest Ubuntu run. Keep checking the separate
-  // Wayland presentation trace used by the motion study.
+  assert.equal(linux, "/source/desktop-slider-control.txt");
+  assert.match(await (await page.request.get(new URL(linux, origin).href)).text(), /Linux light/);
+  // Preserve coverage for the original Ubuntu comparison and Wayland motion trace.
+  assert.match(await (await page.request.get(new URL("/source/ubuntu-arm.txt", origin).href)).text(), /Resting slider/);
   const { totals } = await (await page.request.get(new URL("/source/slider-presentation.txt", origin).href)).json();
   assert.equal(totals.painted.first_capture.after.miss, 1);
   assert.equal(totals.presented.first_capture.before.hit, totals.presented.drags);
@@ -994,6 +994,10 @@ async function checkComponents(page) {
   assert(await rows.locator("dt a").evaluateAll(items => items.some(a => a.textContent === "PhotosPicker")));
   const noJS = await page.context().browser().newPage({javaScriptEnabled: false});
   await noJS.goto(new URL("/components/", origin).href);
+  const {controls} = JSON.parse(await readFile(new URL("../../docs/control-catalog.json", import.meta.url)));
+  assert.equal(await noJS.locator(".catalog-row:visible").count(), Object.keys(controls).length);
+  assert.equal(await noJS.locator("#catalog-tools").isVisible(), false);
+  await noJS.goto(new URL("/components/verification/", origin).href);
   assert.equal(await noJS.locator(".component-row:visible").count(), total);
   assert.equal(await noJS.locator("#component-tools").isVisible(), false);
   assert.equal(await noJS.locator("#priority-coverage tbody tr").count(), 3);

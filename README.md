@@ -175,6 +175,8 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 <details>
 <summary>Component evidence and release checks</summary>
 
+[Browse the Glassloom 0.3 controls](docs/controls.md) · [How shared controls work](docs/control-architecture.md)
+
 <!-- progress:start -->
 **[SwiftUI component parity](docs/components.md)** · 57 of 134 verified on all 4 platforms. 77 partial and 0 planned.
 

@@ -1,0 +1,112 @@
+---
+import Reading from "../../layouts/Reading.astro";
+import Icon from "../../components/Icon.astro";
+import {groups as topics} from "../../docs/sidebar.mjs";
+import catalog from "../../../../docs/control-catalog.json";
+import inventory from "../../../../docs/swiftui-components.json";
+
+type Control = {label?: string, guide?: string, web?: string, variants?: string[], actions?: Record<string, string>};
+const controls: Record<string, Control> = catalog.controls;
+const guides = new Set(topics.flatMap(([, entries]) => entries.map(([slug]) => slug)));
+const records = new Map(inventory.flatMap(g => g.items).map(item => [item.name, item]));
+const groups = inventory.filter(g => !g.reference).map(group => ({
+  text: group.title,
+  slug: group.title.toLowerCase().replace(/[^a-z]+/g, "-"),
+  rows: group.items.filter(item => Object.hasOwn(controls, item.name)).map(item => {
+    const {name} = item;
+    const {label, web, guide, variants = [], actions = {}} = controls[name];
+    const [topic, anchor = ""] = guide?.split("#") ?? [];
+    if (guide && !guides.has(topic)) throw new Error(`Unknown guide for ${name}: ${guide}`);
+    const related = [...variants, ...Object.keys(actions)];
+    const keys = [name, ...related];
+    const symbols = new Set(keys.flatMap(key => records.get(key)!.rust!.split(", ")));
+    const href = topic ? `/docs/${topic}/` + (anchor ? "#" + anchor : "") : undefined;
+    return {name, label: label ?? name, href, web, terms: keys.join(" "), rust: [...symbols].join(", "), related, actions};
+  })
+}));
+const total = groups.reduce((sum, group) => sum + group.rows.length, 0);
+---
+<Reading title="Components" category="0.3" lead="Find a shared control by its SwiftUI name, Rust type or Web export." headings={groups} collapseContents>
+  <p><a href="/docs/try-glassloom-03/">Platform guides</a> · <a href="/components/verification/">All verification results</a></p>
+  <div id="catalog-tools" hidden>
+    <label class="site-label" for="catalog-search">Find a control, action or API</label>
+    <div class="site-field-group">
+      <input class="site-field" id="catalog-search" type="search" placeholder="Slider, GlassSwitch, mountPicker…" />
+      <span class="site-field-actions"><button type="button" aria-label="Clear search" id="catalog-clear" class="site-icon-button site-field-clear" hidden><Icon name="clear" size={16}/></button></span>
+    </div>
+    <div class="count" role="status" id="catalog-count">{total} entries</div>
+  </div>
+  {groups.map(({text, slug, rows}) => <section class="catalog-group" aria-labelledby={slug}>
+    <h2 id={slug} tabindex="-1">{text}</h2>
+    <dl>
+      {rows.map(({name, label, href, web, rust, related, actions, terms}) => <div id={`control-${name}`} class="catalog-row" data-terms={terms}>
+        <dt>{href ? <a href={href}>{label}</a> : label}</dt>
+        <dd>
+          <div>Rust <code>{rust}</code></div>
+          {web && <div>Web <code>{web}</code></div>}
+          {related.length > 0 && <div>Includes {related.map((role, i) => <>{i > 0 && ", "}<a href={`/components/verification/#role-${role}`}>{actions[role] ?? role}</a></>)}</div>}
+        </dd>
+        <dd><a href={`/components/verification/#role-${name}`} aria-label={`Verification for ${label}`}>{name === label ? "Verification" : name + " verification"}</a></dd>
+      </div>)}
+    </dl>
+  </section>)}
+</Reading>
+<script>
+  const input = document.querySelector<HTMLInputElement>("#catalog-search")!;
+  const clear = document.querySelector<HTMLButtonElement>("#catalog-clear")!;
+  const count = document.querySelector("#catalog-count")!;
+  const sections = [...document.querySelectorAll<HTMLElement>(".catalog-group")].map(section => ({
+    section,
+    link: document.querySelector<HTMLAnchorElement>(`.site-contents a[href="#${section.getAttribute("aria-labelledby")}"]`)!,
+    rows: [...section.querySelectorAll<HTMLElement>(".catalog-row")].map(row => ({
+      row, text: [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent, row.dataset.terms].join(" ").toLowerCase()
+    }))
+  }));
+  function filter() {
+    const term = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const {section, link, rows} of sections) {
+      const before = n;
+      const category = link.textContent!.toLowerCase().includes(term);
+      for (const {row, text} of rows) {
+        row.hidden = !category && !text.includes(term);
+        if (!row.hidden) n++;
+      }
+      section.hidden = link.hidden = n === before;
+    }
+    clear.hidden = !input.value;
+    count.textContent = n ? n + (n === 1 ? " entry" : " entries") : "No matching controls. Try another name or see all verification results above.";
+  }
+  input.addEventListener("input", event => { if (!(event as InputEvent).isComposing) filter(); });
+  input.addEventListener("compositionend", filter);
+  clear.addEventListener("click", () => { input.value = ""; filter(); input.focus(); });
+  document.querySelector<HTMLElement>("#catalog-tools")!.hidden = false;
+  const contents = document.querySelector<HTMLDetailsElement>(".site-contents")!;
+  if (matchMedia("(min-width: 64rem)").matches) contents.open = true;
+  window.addEventListener("pageshow", filter);
+  // Preserve links from the combined inventory, including bookmarked coverage tables.
+  function forwardCoverage() {
+    if (["#coverage", "#release-priorities", "#platform-specific-references", "#companion-frameworks"].includes(location.hash)) {
+      location.replace("/components/verification/" + location.hash);
+    }
+  }
+  forwardCoverage();
+  window.addEventListener("hashchange", forwardCoverage);
+</script>
+<style>
+  #catalog-tools { margin-block-start: 1.5rem; }
+  .count { margin-block-start: .5rem; color: var(--site-ink-secondary); font-size: var(--site-text-label); }
+  dl, dd { margin: 0; }
+  .catalog-row { padding-block: .8rem; scroll-margin-block-start: 7rem; overflow-wrap: anywhere; }
+  .catalog-row:not([hidden]) { display: grid; grid-template-columns: 1.25fr 2fr auto; gap: .4rem 1rem; align-items: baseline; }
+  .catalog-row:target { box-shadow: -3px 0 var(--site-accent); padding-inline-start: .75rem; }
+  .catalog-row + .catalog-row { border-block-start: 1px solid var(--site-line); }
+  dt { font-size: 1rem; font-weight: 500; }
+  dd { color: var(--site-ink-secondary); font-size: var(--site-text-body); }
+  .catalog-row a { text-underline-offset: 3px; }
+  .catalog-row code { color: var(--site-ink); white-space: normal; }
+  @container (max-width: 40rem) {
+    .catalog-row:not([hidden]) { grid-template-columns: 1fr; }
+    .catalog-row a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  }
+</style>

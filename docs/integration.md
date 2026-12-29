@@ -320,6 +320,8 @@ Read the returned JSON and open the PNG paths under `target/inspect/`. Use `node
 
 ### What changed for existing apps
 
+Glassloom 0.3 consolidates five action presets. Use a shared `GlassButton` for Paste and New Document. Check `board.has_text()` while rendering and read `board.text()` when activated. Allocate a new document key only inside its action handler. For the standard inspector and toolbar shortcuts use `GlassCommandMenu::view()`. For custom actions use `GlassCommandGroup::new` with `GlassCommand` entries. Your app supplies the capture actions and checks provider availability before dispatch. On Web, pass the corresponding items to `mountCommands`.
+
 | Area | How to adopt the change |
 | --- | --- |
 | Label contrast | [Supply one or more background colors](#choose-label-contrast-on-desktop) for a desktop label or use [`GlassButton::opaque_backdrop`](#add-a-toggle-button) for a text button. On the Web, [select the labels to sample](#try-automatic-label-contrast). All are opt-in. |
@@ -1176,9 +1178,7 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 The [0.3 development guide](#try-glassloom-03) covers source builds, [new APIs](#what-changed-for-existing-apps) and [saved profile compatibility](#share-profiles-between-02-and-03). Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
 
-Glassloom 0.2 keeps the GPUI re-export and the Clear, Regular and Frosted stops at 0, 0.5 and 1. The packaged apps exercise existing calls and [new controls](../crates/glassloom/tests/api_0_2.rs) on all three desktops. See [upgrade to 0.2](#upgrade-to-02) for HTTP clients and split view callbacks.
-
-Breaking changes to supported calls require a new minor version and a migration guide. Calibration, motion timing and renderer coverage can change within a series. [Release checks](../release/0.2.0/verification.md)
+Before 1.0, public APIs can change between development builds. Pin a revision when comparing behavior. The [0.3 consumer tests](../crates/glassloom/tests/api_0_3.rs) show how to compose the current controls. Clear, Regular and Frosted still use the stops 0, 0.5 and 1.
 
 ## Prepare the macOS Metal preview
 
@@ -1943,9 +1943,10 @@ let drafts = GlassDocumentGroup::new(draft_options, build_editor);
 // In the desk's render method, with these definitions stored on self
 let strength = self.records.read(cx).strength;
 let records = self.records.clone();
-let new_draft = self.drafts
-    .new_document_button("new", "New Draft", move |cx| allocate(&records, cx))
-    .strength(strength);
+let drafts = self.drafts.clone();
+let new_draft = GlassButton::new("new", "New Draft", move |_, cx| {
+    drafts.open(allocate(&records, cx), cx);
+}).strength(strength);
 let toggle = self.tools.visibility_toggle("tools", "Tools").strength(strength);
 ```
 
@@ -1973,7 +1974,7 @@ let view = GlassDocumentLaunchView::new("Recent", preview)
     .strength(0.65);
 ```
 
-Keep the scene and the recent-file model in app state. The view applies one glass strength to its recent, template and edit buttons. Pass the same setting to controls inside your preview. A `GlassRenameButton` entity selects the current name on entry. Handle `GlassRenameEvent::Submitted` by validating the new name and updating the model after a successful rename. Return and Escape both restore button focus. Use `GlassFieldClipboard::paste_button` for one app-local text value and render again when it changes.
+Keep the scene and the recent-file model in app state. The view applies one glass strength to its recent, template and edit buttons. Pass the same setting to controls inside your preview. A `GlassRenameButton` entity selects the current name on entry. Handle `GlassRenameEvent::Submitted` by validating the new name and updating the model after a successful rename. Return and Escape both restore button focus. For app-local paste, disable an ordinary button when `board.has_text()` is false. Read `board.text()` again in its handler so a changed or empty clipboard cannot paste stale text. Render again when the clipboard changes.
 
 ```rust
 let import = GlassFileImporter::new(["txt", "md"]).multiple(true).prompt(cx);
@@ -2115,13 +2116,18 @@ Keep one `GlassMenuBarExtra` on the view. Mount its trigger in the toolbar and a
 
 ```rust
 use glassloom::{
-    GlassCommandGroup, GlassCommandMenu, GlassMenuBarExtra,
-    gpui::{App, px, size},
+    GlassCommand, GlassCommandGroup, GlassCommandMenu, GlassMenuBarExtra,
+    gpui::{self, App, px, size},
 };
 
+gpui::actions!(capture, [TakePhoto, ScanDocument, AddSketch]);
+
 fn capture(cx: &mut App) -> GlassMenuBarExtra {
-    let menu = GlassCommandMenu::new("Capture")
-        .group(GlassCommandGroup::import_from_devices());
+    let devices = GlassCommandGroup::new("devices")
+        .item(GlassCommand::new("Take Photo", TakePhoto))
+        .item(GlassCommand::new("Scan Document", ScanDocument))
+        .item(GlassCommand::new("Add Sketch", AddSketch));
+    let menu = GlassCommandMenu::new("Capture").group(devices);
     GlassMenuBarExtra::new("Capture", menu, size(px(288.), px(162.)), cx)
         .strength(0.68)
         .content_backing(0.72)
@@ -2130,7 +2136,7 @@ fn capture(cx: &mut App) -> GlassMenuBarExtra {
 
 Call `extra.install(w, cx)` once, await the task and store the returned `GlassStatusItem` on the view. Dropping it removes the registration. Keep `extra.trigger("status")` available if the desktop lacks a status area. To dismiss the surface when the application loses focus, call `extra.dismiss(w, cx)` from a window activation observer.
 
-Register handlers for `glassloom::commands::{TakePhoto, ScanDocument, AddSketch}` on the active view only when the source supports them. The menu checks availability before moving focus. A scanner can offer just Scan Document. With no handlers all three commands are disabled. Your application manages device discovery, permissions, cancellation and the imported data. The example uses local sample images.
+Register handlers for these app-defined actions on the active view only when the source supports them. The menu checks availability before moving focus. A scanner can offer just Scan Document. With no handlers all three commands are disabled. Your application manages device discovery, permissions, cancellation and the imported data. The example uses local sample images.
 
 Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
 
@@ -4039,7 +4045,7 @@ Call `commands.bind_keys(cx)` once at startup. Use one valid GPUI keystroke per 
 Attach `.on_action` listeners on the focused path. Register the Archive Copy listener only when the note is pinned. Notify after changing the pin so the next menu opening sees the new handlers. The glass menu takes a snapshot of availability when it opens. A pointer opening from a field preserves its focus handle. Choosing a command restores the rendered target and checks availability again before dispatch. Moving focus to the trigger itself first changes the target.
 
 - Use `.place(anchor, GlassCommandPlacement::After, group)` to extend a menu. `Before` and `Replace` use the same anchor. Replacement preserves the anchor ID and removes the old bindings from the new definition. Finish composing before binding keys.
-- Handle `commands::ToggleSidebar`, `ToggleInspector`, `ToggleToolbar` and `CustomizeToolbar` in the view that owns those controls. For a custom Window menu, combine `GlassCommandGroup::sidebar()`, `inspector()` and `toolbar()` in any order.
+- Handle `commands::ToggleSidebar`, `ToggleInspector`, `ToggleToolbar` and `CustomizeToolbar` in the view that owns those controls. Use `GlassCommandMenu::view()` for the standard groups. For a custom menu, compose `GlassCommandGroup::new` with `GlassCommand` entries.
 - The Edit menu routes Undo, Redo, Cut, Copy, Paste and Select All to the focused field or search control. Marked text suspends these handlers. Masked input never exports text or stores undo history. Paste checks the clipboard on activation.
 
 Run the [Field Notes example](../crates/glassloom/examples/notebook/scene.rs) with `cargo run --locked -p glassloom --example notebook` from the development checkout. The two fields share a private clipboard. Try selecting the title, cutting it from Edit and pressing Command+Z on Mac or Ctrl+Z elsewhere. Open the inspector and adjust Glass strength to change the menu and toolbar controls together. [Compare recorded commands](research.md#commands-in-field-notes)

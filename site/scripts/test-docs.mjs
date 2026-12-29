@@ -14,9 +14,60 @@ const platforms = ["macOS", "Linux", "Windows", "Web"];
 const targets = catalog.filter(group => !group.reference).flatMap(group => group.items);
 const verified = targets.filter(item => platforms.every(p => item[p]?.status === "Verified"));
 
+async function checkControlCatalog(page) {
+  const {controls, deferred} = JSON.parse(await readFile(new URL("docs/control-catalog.json", root), "utf8"));
+  const owners = new Map();
+  for (const [name, info] of Object.entries(controls)) {
+    for (const key of [name, ...(info.variants ?? []), ...Object.keys(info.actions ?? {})]) {
+      assert(!owners.has(key), key);
+      owners.set(key, name);
+    }
+  }
+  assert.deepEqual([...owners.keys(), ...Object.keys(deferred)].sort(), targets.map(t => t.name).sort());
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto("/components/");
+  const query = page.locator("#catalog-search");
+  await query.waitFor();
+  const visible = page.locator(".catalog-row:visible");
+  const ids = () => visible.evaluateAll(rows => rows.map(row => row.id.slice("control-".length)));
+  assert.deepEqual(await ids(), targets.map(t => t.name).filter(name => controls[name]));
+  const anchors = await page.locator(".catalog-row a").evaluateAll(links => links.map(a => a.getAttribute("href")));
+  assert.deepEqual(anchors.filter(link => link.startsWith("/components/")).sort(),
+    [...owners.keys()].map(name => "/components/verification/#role-"+name).sort());
+  for (const link of new Set(anchors.filter(link => link.startsWith("/docs/")))) {
+    const [path, section] = link.split("#");
+    assert(topics.includes(path), link);
+    if (section) assert((await (await page.request.get(path)).text()).includes(`id="${section}"`), link);
+  }
+  const rust = new Map(targets.map(item => [item.name, item.rust.split(", ")]));
+  const displayed = await visible.evaluateAll(rows => rows.map(row => row.querySelector("dd code").textContent));
+  assert.deepEqual(displayed, (await ids()).map(id => [...new Set(
+    [...owners].filter(([, owner]) => owner === id).flatMap(([key]) => rust.get(key))
+  )].join(", ")));
+  for (const [term, owner] of [["PasteButton","Button"], ["ImportFromDevicesCommands","CommandGroup"],
+    ["NewDocumentButton","DocumentGroup"], ["InspectorCommands","CommandGroup"], ["ToolbarCommands","CommandGroup"],
+    ["Toggle toolbar","CommandGroup"], ["LazyVGrid","LazyVGrid"], ["GlassRenameButton","TextField"], ["LazyHGrid","LazyVGrid"], ["GlassCheckbox","Toggle"],
+    ["mountTouchSlider","Slider"], ["mountPicker","Picker"], ["AngularGradient","LinearGradient"]]) {
+    await query.fill(term);
+    assert.deepEqual(await ids(), [owner], term);
+  }
+  await query.fill("MultiDatePicker");
+  assert.equal(await visible.count(), 0);
+  await page.locator("#catalog-clear").click();
+  assert.equal(await visible.count(), Object.keys(controls).length);
+  assert(await query.evaluate(el => document.activeElement === el));
+  await query.fill("PasteButton");
+  await visible.getByRole("link", {name:"Paste", exact:true}).click();
+  await page.waitForURL("**/components/verification/#role-PasteButton");
+  await page.locator("#role-PasteButton").getByRole("link", {name:"Button", exact:true}).click();
+  await page.waitForURL("**/components/#control-Button");
+  await page.goto("/components/#release-priorities");
+  await page.waitForURL("**/components/verification/#release-priorities");
+}
+
 async function checkComponentReports(page) {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/components/");
+  await page.goto("/components/verification/");
   const filter = page.locator("#component-status");
   const rows = page.locator(".component-row:visible");
   const platform = page.locator("#component-platform");
@@ -173,6 +224,7 @@ for (const engine of [chromium, webkit, firefox]) {
       assert.equal(await staticPage.locator("#" + anchor).count(), 1, anchor);
       await staticPage.goBack();
     }
+    await checkControlCatalog(page);
     const checked = await checkComponentReports(page);
     console.log(`${engine.name()} passed docs search, navigation, mobile code, no-script and ${checked} component evidence links.`);
   } finally {

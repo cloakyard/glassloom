@@ -64,7 +64,8 @@ export const sidebar = [
   })),
   { label: "Rust API reference", link: "/docs/rust-api/" },
   { label: "Project", items: [
-    { label: "Component coverage", link: "/components/" },
+    { label: "Component catalog", link: "/components/" },
+    { label: "Component coverage", link: "/components/verification/" },
     { label: "Release roadmap", link: "/roadmap/" },
     { label: "SwiftUI studies", link: "/showcase/studies/" },
   ] },
