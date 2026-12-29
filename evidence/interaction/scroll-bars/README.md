@@ -22,6 +22,23 @@ In the [failed Windows drag](before/windows/drag.png), the red swatch in the ins
 
 On the Mac reference, Reduce Transparency and Reduce Motion were on. At the centered position, the soft, hard and hidden backgrounds were identical in the sampled columns. The [original Mac implementation](before/mac/middle.png) covered them with a solid strip. The corrected behavior leaves the content visible and gives each control its own solid backing. Explicit app opacity remains available. This recording cannot establish the normal-transparency blur profile.
 
+## Standard transparency on macOS 27
+
+On December 29, 2026, an M2 Max on macOS 27.3.1 (26C91) with Xcode 27.3 recorded [18 SwiftUI states](standard/swiftui) and [62 Glassloom states](standard/mac) at 2×. Both used active foreground windows, standard motion, transparency and contrast. SwiftUI used programmatic stage changes. Glassloom replayed [pointer and keyboard steps](../../../ports/scroll_bars.steps). The divider reached 240 pt on the right and 228 pt on the left in both appearances.
+
+The first titled window was 866 px high. Explicitly requesting the 720 × 400 pt client area gave the expected 864 px window including 64 px of title bar. The grader converts display profiles to sRGB before comparing swatches. It rejected the original oversize window, a missing row, a substituted swatch and a missing fade. For the 10 pt transition next to a soft bar it checks the blend against the [measured profile](../../verification/safe-area/edges/README.md) within two percentage points and limits residual color error to three channel levels.
+
+Each value below is the mean absolute difference in sRGB levels out of 255. The two strips cover x = 150–210 pt and y = 0–66 and 346–400 pt, including the transition into the list. They exclude controls and text. Inspection and dismissal have different scroll offsets across hosts.
+
+| Appearance | Start | Middle | Hard | Hidden | Soft | End | Restored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Light | 0.492 | 1.376 | 0.774 | **60.647** | 1.376 | 0.833 | 0.492 |
+| Dark | 0.321 | 0.864 | 0.741 | **36.207** | 0.864 | 0.417 | 0.321 |
+
+**Hidden remains open.** With two pinned bars the [SwiftUI hidden capture](standard/swiftui/light/hidden.png) matched [soft](standard/swiftui/light/soft.png) in both measured strips. [Glassloom](standard/mac/light/hidden.png) exposed the swatches. A local repeat moved `scrollEdgeEffectHidden` after both `safeAreaBar` modifiers and waited 2 seconds at Hidden instead of 850 ms. The difference persisted in both appearances. Recheck the modifier with a single bar and on other OS versions before changing the shared behavior. The archive check reports Hidden separately and requires the other six means below two. It checks the exposed swatches in Glassloom independently.
+
+Run `python3 scripts/verify-scroll-bars.py --standard` for this pair.
+
 ## Measurements and reproduction
 
 The [Mac](mac/results.json), [Linux](linux/results.json) and [Windows](windows/results.json) reports measure painted row boundaries against the [native frames](swiftui/light/frames.json). The largest difference was 0.4 pt on 1.25× X11. The other eleven runs matched all six measured row boundaries. For each background the report measures the mean absolute RGB difference from Hidden in a strip from x = 150 to 210 pt across both bars. This measures how much the effect changes the backdrop within one renderer. It is independent of the native geometry comparison.
@@ -40,4 +57,4 @@ python3 scripts/measure-scroll-bars.py
 
 To record again, run `./scripts/compare-scroll-bars-linux` in the prepared Linux environment or use the [desktop workflow](../../../.github/workflows/scroll-bars-runtime.yml). It replays the [same steps](../../../ports/scroll_bars.steps) in GPUI on macOS and Windows. Run `python3 scripts/measure-scroll-bars.py --write` after reviewing replacement recordings.
 
-Still open are ordinary-transparency SwiftUI edges, native resize and focus traces, compact inspector presentation, live voice output and physical GPU timing.
+Still open are hidden edges with standard transparency, native resize and focus traces, compact inspector presentation, live voice output and physical GPU timing.

@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+
+from studio_capture import rgb
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "evidence/interaction/scroll-bars"
@@ -15,11 +16,6 @@ PALETTE = np.array([(33, 126, 146), (216, 118, 57), (101, 87, 162),
 WIDTH = dict(inspect=200, drag=240, left=248, right=240, minimum=164, maximum=280,
              reopen=280, leading=280, **{"rtl-drag": 228})
 TUNE = ("faint", "dense", "opaque", "transparent", "bounded", "bare", "fade", "reset")
-
-
-def rgb(path):
-    with Image.open(path) as image:
-        return np.asarray(image.convert("RGB"))
 
 
 def check_access(step, controls, width):
@@ -212,16 +208,58 @@ def check_reference(folder, dark):
             assert frames[str(cell)] == [0, 56+40*cell-offset, width, 40], row
         image = rgb(folder / (name + ".png")).astype(int)
         assert image.shape == (400*scale, 720*scale, 3), (name, image.shape)
-        # Check rendered colors independently of the native geometry callbacks.
+        # Standard transparency can extend the gradient 10 pt into the
+        # viewport. Test that region against the color line between the
+        # swatch and the backing. Everywhere else require the raw swatch.
+        edges[name] = image[np.r_[0:56*scale, 356*scale:400*scale], 150*scale:210*scale]
+        soft = not row["reduced"] and name != "hard"
+        if name == "hidden" and soft:
+            # Some systems retain the soft effect with a safeAreaBar. Only
+            # accept it if both edges match the independent middle capture.
+            soft = np.array_equal(edges[name], edges["middle"])
         for y in range(58, 355, 4):
             index, pos = divmod(y-56+offset, 40)
             if 2 <= pos <= 38:
-                assert abs(image[y*scale, 150*scale]-PALETTE[index % 6]).max() <= 3, name
-        edges[name] = image[np.r_[0:56*scale, 356*scale:400*scale], 150*scale:210*scale]
+                color = PALETTE[index % 6]
+                delta = image[y*scale, 150*scale] - color
+                center = y + .5 / scale
+                top = 1 - center / 66 if offset > 0 else 0
+                bottom = 1 - (400 - center) / 54 if offset < 1620 else 0
+                alpha = .85 * max(0, top, bottom)
+                if soft and alpha > 0:
+                    direction = (30 if dark else 255) - color
+                    measured = (delta @ direction) / (direction @ direction)
+                    assert abs(measured-alpha) <= .02, (name, y, measured, alpha)
+                    delta = delta - measured * direction
+                assert abs(delta).max() <= 3, (name, y, delta)
     if all(row["reduced"] for row in rows):
         for style in ("middle", "soft", "hard"):
             assert np.array_equal(edges[style], edges["hidden"]), (folder, style)
     print(folder, len(rows), "SwiftUI frames, Reduce Transparency", rows[0]["reduced"])
+
+
+def check_standard(theme):
+    """Compare the same two edge strips on the active 2× Mac, away from text."""
+    root = RECORD / "standard"
+    native, desktop = root / "swiftui" / theme, root / "mac" / theme
+    check_reference(native, theme == "dark")
+    check_run(desktop, theme == "dark", expected_scale=2, safe_area=True)
+    rows = json.loads((native / "frames.json").read_text())
+    windows = json.loads((desktop / "conditions.json").read_text())
+    assert all(r["scale"] == 2 and not r["reduced"] and not r["contrast"] for r in rows)
+    assert all(w["os"] == rows[0]["os"] and not w["reduceTransparency"]
+               and not w["increaseContrast"] for w in windows.values())
+    # Include the extra 10 pt on both edges. Inspect and dismiss have
+    # different scroll positions on the two hosts.
+    strips = np.r_[0:132, 692:800]
+    errors = {}
+    for step in ("start", "middle", "hard", "hidden", "soft", "end", "restored"):
+        ref = rgb(native / f"{step}.png")[strips, 300:420].astype(int)
+        actual = rgb(desktop / f"{step}.png")[64 + strips, 300:420]
+        errors[step] = round(float(abs(ref - actual).mean()), 3)
+        if step != "hidden":
+            assert errors[step] < 2, (theme, step, errors)
+    print(theme, "edge mean error / 255 (hidden reported separately)", errors)
 
 
 def check_before():
@@ -242,11 +280,15 @@ def check_before():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--standard", action="store_true", help="Regrade the paired Retina recordings")
     mode.add_argument("--linux", type=Path)
     mode.add_argument("--desktop", type=Path)
     mode.add_argument("--swiftui", type=Path)
     args = parser.parse_args()
-    if args.linux:
+    if args.standard:
+        for theme in ("light", "dark"):
+            check_standard(theme)
+    elif args.linux:
         check_linux(args.linux, safe_area=True)
     elif args.desktop:
         for theme in ("light", "dark"):
@@ -258,6 +300,7 @@ if __name__ == "__main__":
         check_before()
         check_linux(RECORD / "linux")
         for theme in ("light", "dark"):
+            check_standard(theme)
             check_reference(RECORD / "swiftui" / theme, theme == "dark")
             for port in ("mac", "windows"):
                 check_run(RECORD / port / theme, theme == "dark")

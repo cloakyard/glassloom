@@ -11,13 +11,19 @@ use gpui::{
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, dark: bool) {
+    let viewport = size(px(720.), px(400.));
     play(
         dir,
         dark,
-        size(px(720.), px(400.)),
+        viewport,
         include_str!("../ports/scroll_bars.steps"),
         |_| {},
-        |w, cx| scene::Samples::new(w, cx, None, |_| {}),
+        move |w, cx| {
+            // AppKit can open the titled window one point taller on macOS 27.
+            // Request the actual client size used by the SwiftUI anchors.
+            w.resize(viewport);
+            scene::Samples::new(w, cx, None, |_| {})
+        },
     )
 }
 
@@ -69,7 +75,7 @@ fn play<V: Render + 'static>(
     dimensions: gpui::Size<gpui::Pixels>,
     steps: &'static str,
     install: fn(&mut App),
-    build: fn(&mut gpui::Window, &mut gpui::Context<V>) -> V,
+    build: impl FnOnce(&mut gpui::Window, &mut gpui::Context<V>) -> V + 'static,
 ) {
     Application::new().run(move |cx: &mut App| {
         install(cx);
