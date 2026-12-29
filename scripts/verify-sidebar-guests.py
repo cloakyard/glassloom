@@ -189,12 +189,18 @@ def check_tree(frame, state, windows, height, offset):
         roles[role].append(peer)
     assert [p["bounds"] for p in roles["tree"]] == [[0, 0, 248, height]]
     headings, items, buttons = [], [], []
+    partially_visible = 0
     for index, row in enumerate(rows):
         top = index * 32 - offset
         y, bottom = max(0, top), min(height, top + 32)
         if bottom <= y:
             continue
         h = bottom - y
+        partially_visible += row != 0 and h < 32
+        # UI Automation returns the intersection with the viewport. AT-SPI
+        # returns the complete layout extent for each intersecting row.
+        if not windows:
+            y, h = top, 32
         if not row:
             headings.append(("Library" if index else "Favorites", [0, y, 248, h]))
             continue
@@ -228,7 +234,7 @@ def check_tree(frame, state, windows, height, offset):
         # The pinned adapters do not always expose the optional expansion
         # property. In both cases the button name and children must agree.
         if peer["expanded"] is not None:
-            assert peer["expanded"] == branches[row], peer
+            assert row in branches and peer["expanded"] is branches[row], peer
             expansions += 1
     return {
         "rows": len(items),
@@ -236,11 +242,11 @@ def check_tree(frame, state, windows, height, offset):
         "badges": badges_seen,
         "expansionProperties": expansions,
         "hiddenSelections": int(not shown),
-        "clippedRows": sum(bounds[3] < 32 for _, bounds in items),
+        "clippedRows": partially_visible,
     }
 
 
-def check_badges(pixels, state, minimum, scale=1):
+def badge_contrasts(pixels, state, scale=1):
     # Use the darkest or lightest painted core of each glyph run. Averaging
     # antialiased edges into this value would also average in the row fill.
     counts = badges(state)
@@ -249,7 +255,11 @@ def check_badges(pixels, state, minimum, scale=1):
             continue
         y = index * 32 + 16
         run = pixels[(y - 10) * scale : (y + 10) * scale, 195 * scale : 234 * scale]
-        contrast = float(CONTRAST(run, pixels[y * scale, 170 * scale]).max())
+        yield row, float(CONTRAST(run, pixels[y * scale, 170 * scale]).max())
+
+
+def check_badges(pixels, state, minimum, scale=1):
+    for row, contrast in badge_contrasts(pixels, state, scale):
         assert contrast >= 4.5, ("low badge contrast", row, contrast)
         kind = "unselected" if row != state["selection"] else "selected"
         minimum[kind] = min(contrast, minimum.get(kind, contrast))
