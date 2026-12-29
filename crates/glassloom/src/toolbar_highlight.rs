@@ -36,13 +36,25 @@ struct Transition {
 }
 
 impl Transition {
-    fn opacity(self, now: Instant) -> f32 {
-        let to = self.pose.tint(self.dark);
+    fn remaining(self, now: Instant) -> f32 {
         if self.duration == 0. {
-            return to;
+            return 0.;
         }
         let t = (now.saturating_duration_since(self.start).as_secs_f32() / self.duration).min(1.);
-        to + (self.from - to) * (1. - t).powi(3)
+        (1. - t).powi(3)
+    }
+
+    fn blend(self, remaining: f32) -> f32 {
+        let to = self.pose.tint(self.dark);
+        if remaining == 0. {
+            to
+        } else {
+            to + (self.from - to) * remaining
+        }
+    }
+
+    fn opacity(self, now: Instant) -> f32 {
+        self.blend(self.remaining(now))
     }
 
     fn retarget(self, pose: Pose, dark: bool, now: Instant, reduced: bool) -> Self {
@@ -73,6 +85,9 @@ impl Transition {
 pub(crate) struct Feedback {
     lift: Lift,
     tint: Cell<Transition>,
+    // Layout publishes the lift and the fade weight together. Only the
+    // destination tint needs to wait for the paint-time hit test.
+    remaining: f32,
     preview: Option<(Instant, Subscription)>,
     reduced: bool,
     // Both lift and tint have settled at rest or hover. Keep the original
@@ -89,6 +104,7 @@ impl Feedback {
     pub(crate) fn new(dark: bool, now: Instant) -> Self {
         Self {
             lift: Lift::new(now),
+            remaining: 0.,
             tint: Cell::new(Transition {
                 pose: Pose::Rest,
                 dark,
@@ -132,8 +148,9 @@ impl Feedback {
         };
         if pose != old.pose {
             self.idle = false;
-            self.tint
-                .set(old.retarget(pose, old.dark, at, self.reduced));
+            let next = old.retarget(pose, old.dark, at, self.reduced);
+            self.remaining = if next.duration == 0. { 0. } else { 1. };
+            self.tint.set(next);
             self.lift.target(pose != Pose::Rest, at, self.reduced);
         }
     }
@@ -187,14 +204,13 @@ impl Feedback {
         }
         let (lift, _, moving) = self.lift.sample(now);
         let tint = self.tint.get();
-        let moving = moving
-            || (tint.duration > 0.
-                && now.saturating_duration_since(tint.start).as_secs_f32() < tint.duration);
+        self.remaining = tint.remaining(now);
+        let moving = moving || self.remaining > 0.;
         self.idle = !moving && matches!(tint.pose, Pose::Rest | Pose::Hover);
         Frame { lift, moving }
     }
 
-    fn opacity(&self, hovered: bool, clock: impl FnOnce() -> Instant) -> f32 {
+    fn opacity(&self, hovered: bool) -> f32 {
         let mut tint = self.tint.get();
         // Hover is known only after hit testing. Resolve the release target
         // without restarting its fade or dropping a short tap's feedback.
@@ -202,15 +218,11 @@ impl Feedback {
             tint.pose = if hovered { Pose::Hover } else { Pose::Rest };
             self.tint.set(tint);
         }
-        if self.idle || tint.duration == 0. {
-            tint.pose.tint(tint.dark)
-        } else {
-            tint.opacity(clock())
-        }
+        tint.blend(self.remaining)
     }
 
     pub(crate) fn paint(&self, bounds: Bounds<Pixels>, hovered: bool, window: &mut Window) {
-        let opacity = self.opacity(hovered, Instant::now);
+        let opacity = self.opacity(hovered);
         if opacity != 0. {
             let mut color = rgb(if opacity > 0. { 0xffffff } else { 0 });
             color.a = opacity.abs();
@@ -312,17 +324,17 @@ mod tests {
         let asleep = || panic!("an idle toolbar action read the clock");
         let mut f = Feedback::new(false, start);
         assert!(!f.layout(idle, None, false, false, asleep).moving);
-        assert_eq!(f.opacity(true, asleep), Pose::Hover.tint(false));
-        assert_eq!(f.opacity(false, asleep), 0.);
+        assert_eq!(f.opacity(true), Pose::Hover.tint(false));
+        assert_eq!(f.opacity(false), 0.);
         f.track(Tracking::down(None), start);
         f.track(idle, at(40));
         assert!(f.layout(idle, None, false, false, || at(220)).moving);
-        assert!(f.opacity(false, || at(220)) > 0.);
+        assert!(f.opacity(false) > 0.);
         let incoming = f.lift.sample(at(60));
         let tint = f.tint.get().opacity(at(60));
         assert!(!f.layout(idle, None, false, false, || at(420)).moving);
         assert!(!f.layout(idle, None, false, false, asleep).moving);
-        assert_eq!(f.opacity(false, asleep), 0.);
+        assert_eq!(f.opacity(false), 0.);
         f.preview(at(60), Subscription::new(|| {}));
         assert_eq!(f.lift.sample(at(60)), incoming);
         assert_eq!(f.tint.get().from, tint);
@@ -330,10 +342,41 @@ mod tests {
         assert!(f.layout(idle, None, false, false, || at(440)).moving);
         f.layout(idle, None, false, false, || at(800));
         f.layout(idle, None, true, true, || at(810));
-        assert_eq!(f.opacity(true, asleep), Pose::Hover.tint(true));
+        assert_eq!(f.opacity(true), Pose::Hover.tint(true));
         f.preview(at(820), Subscription::new(|| {}));
-        assert_eq!(f.opacity(true, asleep), Pose::Held.tint(true));
+        assert_eq!(f.opacity(true), Pose::Held.tint(true));
         assert!(!f.layout(idle, Some(at(820)), true, true, || at(825)).moving);
+    }
+
+    #[test]
+    fn paint_resolves_hover_at_the_layout_phase_and_regrip_uses_event_time() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let down = Tracking::down(None);
+        for dark in [false, true] {
+            let mut f = Feedback::new(dark, start);
+            f.track(down, start);
+            for ms in [0, 8, 17, 60, 90] {
+                let frame = f.layout(down, None, dark, false, || at(ms));
+                assert!((f.opacity(true) - Pose::Held.tint(dark) * frame.lift).abs() < 1e-5);
+                assert_eq!(f.opacity(false), f.tint.get().opacity(at(ms)));
+            }
+            f.track(Tracking::Idle, at(100));
+            let frame = f.layout(Tracking::Idle, None, dark, false, || at(240));
+            assert_eq!((frame.lift, frame.moving), (0., true));
+            let rest = f.opacity(false);
+            let hover = f.opacity(true);
+            assert_ne!(rest, hover);
+            assert_eq!(hover, f.tint.get().opacity(at(240)));
+            assert_eq!(f.opacity(false), rest);
+            // A second press between two frames samples the actual edge.
+            let incoming = f.tint.get().opacity(at(253));
+            assert_ne!(rest, incoming);
+            f.track(down, at(253));
+            assert_eq!(f.tint.get().from, incoming);
+            f.layout(down, None, dark, true, || at(260));
+            assert_eq!(f.opacity(false), Pose::Held.tint(dark));
+        }
     }
 
     #[test]
