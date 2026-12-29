@@ -48,6 +48,40 @@ class DesktopShapeMasks(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "ellipse"):
             self.check()
 
+    def test_half_coverage_keeps_the_raw_windows_scores(self):
+        archive = study["ARCHIVE"]
+        solid = study["grade"](archive / "windows", hits_folder=archive / "hits")["opaque"]
+        self.assertLess(solid["minimumOverlap"]["ellipse"], .99)
+        self.assertLess(solid["minimumTransitionOverlap"]["ellipse"], .90)
+        self.assertGreaterEqual(solid["minimumDecisiveOverlap"]["ellipse"], .99)
+        self.assertGreaterEqual(solid["minimumDecisiveTransition"]["ellipse"], .90)
+        self.assertLessEqual(solid["maximumCoverageErrorPt"]["ellipse"], .125)
+
+    def test_half_coverage_cannot_hide_a_one_pixel_ellipse_offset(self):
+        for scale in (1, 2):
+            pixels = study["reference_pixels"](scale)
+            target = pixels >= 128
+            native = pixels.astype(np.float32) / 255
+            for row, axis in [(3, 0), (4, 1)]:
+                frames = pixels.copy()
+                frames[row, 0] = np.roll(frames[row, 0], 1, axis=axis)
+                for mode in ("masks", "opaque"):
+                    with self.subTest(scale=scale, row=row, mode=mode):
+                        with self.assertRaisesRegex(AssertionError, "overlap"):
+                            study["contours"](frames, target, scale, mode, native=native)
+
+    def test_fractional_coverage_catches_damage_above_the_threshold(self):
+        self.frames[2, 0, 58:76, 66:94] = 105
+        self.assertTrue(np.array_equal(self.frames >= 87.5, self.target))
+        with self.assertRaisesRegex(AssertionError, "fractional coverage"):
+            self.check()
+
+    def test_ties_cannot_exclude_a_large_part_of_a_shape(self):
+        self.frames[2, 0, 58:76, 66:94] = 88
+        native = self.frames.astype(np.float32) / 175
+        with self.assertRaisesRegex(AssertionError, "too many ties"):
+            study["contours"](self.frames, self.target, 1, "masks", native=native)
+
     def test_unchanged_area_cannot_hide_wrong_direction(self):
         for column, shape in [(1, "uneven"), (2, "concentric")]:
             with self.subTest(shape=shape), self.assertRaisesRegex(AssertionError, shape):

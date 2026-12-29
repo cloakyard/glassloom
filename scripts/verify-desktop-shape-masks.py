@@ -26,7 +26,7 @@ def cells(image, scale):
     return image.reshape(-1, side, 3, side).transpose(0, 2, 1, 3)
 
 
-def reference(scale):
+def reference_pixels(scale):
     metadata = json.loads((REF / "samples.json").read_text())
     layouts = metadata["samples"]
     assert metadata["os"].startswith("Version 27.")
@@ -34,7 +34,11 @@ def reference(scale):
     assert [s["width"] for s in layouts[8:15]] == list(range(96, 124, 4))
     with Image.open(REF / f"swiftui-{scale}.png") as image:
         assert image.size == (480 * scale, STEPS * CELL * scale)
-        return cells(np.asarray(image.convert("L")), scale) >= 128
+        return cells(np.asarray(image.convert("L")), scale)
+
+
+def reference(scale):
+    return reference_pixels(scale) >= 128
 
 
 def erode(mask, radius):
@@ -60,7 +64,22 @@ def scores(array):
     return {name: round(float(v), 6) for name, v in zip(SHAPES, array, strict=True)}
 
 
-def contours(frames, target, scale, mode, hits=None, *, dark_separator=False):
+def coverage_error(actual, native, target, scale):
+    # The total absolute coverage difference is an area, expressed in pixels.
+    # Divide by the grid perimeter (all horizontal and vertical crossings),
+    # then by display scale, for a mean equivalent strip width in points.
+    # Include the entire raster, including all half-covered pixels.
+    perimeter = sum(np.count_nonzero(np.diff(target, axis=axis), axis=(-1, -2))
+                    for axis in (-1, -2))
+    assert np.all(perimeter > 0)
+    return abs(actual - native).sum(axis=(-1, -2), dtype=np.float64) / (perimeter * scale)
+
+
+def matrix(values):
+    return values.round(6).tolist()
+
+
+def contours(frames, target, scale, mode, hits=None, *, native=None, dark_separator=False):
     """Grade geometry independently of the selected lens's flat-field brightness."""
     assert mode in ("masks", "opaque", "hits")
     assert frames.shape == target.shape
@@ -80,34 +99,62 @@ def contours(frames, target, scale, mode, hits=None, *, dark_separator=False):
     # borrow most of its score from a large rectangle common to both states.
     changes = iou(observed[9:15] ^ observed[8:14], target[9:15] ^ target[8:14])
     floor = .99 if mode == "opaque" else .995
-    for row, col in np.argwhere(overlap < floor):
-        raise AssertionError((mode, "overlap", int(row), SHAPES[col], float(overlap[row, col])))
-    for step, col in np.argwhere(changes < .90):
-        raise AssertionError((mode, "transition", int(step + 8), SHAPES[col], float(changes[step, col])))
+    if native is None:
+        native = target.astype(np.float32)
+    actual = np.minimum(1., frames.astype(np.float32) / white.astype(np.float32))
+    residual = coverage_error(actual, native, target, scale)
+
+    # Retain the unmodified threshold scores. In a 4-sample render exactly
+    # two covered samples map to 128. Resolve the uncertainty symmetrically:
+    # remove a pixel from the binary decision only if BOTH coverage levels
+    # round to 2/4. A solid pixel against a half-filled pixel still fails.
+    tied = (abs(actual - .5) < .125) & (abs(native - .5) < .125)
+    assert tied.mean(axis=(2, 3)).max() <= .01, (mode, "too many ties")
+    decisive = iou(observed & ~tied, target & ~tied)
+    valid = ~(tied[8:14] | tied[9:15])
+    motion = iou((observed[9:15] ^ observed[8:14]) & valid,
+                 (target[9:15] ^ target[8:14]) & valid)
+    for row, col in np.argwhere(decisive < floor):
+        raise AssertionError((mode, "overlap", int(row), SHAPES[col], float(decisive[row, col])))
+    for step, col in np.argwhere(motion < .90):
+        raise AssertionError((mode, "transition", int(step + 8), SHAPES[col], float(motion[step, col])))
+    if mode != "hits":
+        assert np.all(residual <= .125), (mode, "fractional coverage", residual.max(axis=0))
     # All accepted differences must be confined to the edge band. Never
     # forgive missing interior pixels, or distant leaks on the backdrop.
     inside = erode(target, 2 * scale)
     outside = erode(~target, 2 * scale)
     assert not np.any(inside & ~observed), (mode, "missing interior")
     assert not np.any(outside & observed), (mode, "leaked coverage")
+    assert not np.any((observed ^ target) & (erode(target, 1) | erode(~target, 1))), (mode, "distant edge")
     band = ~(inside | outside)
     edge_errors = (observed ^ target).sum(axis=(-1, -2)) / band.sum(axis=(-1, -2))
     result = {
         "comparisons": int(overlap.size),
         "minimumOverlap": scores(overlap.min(axis=0)),
+        "overlapByRow": matrix(overlap),
+        "minimumDecisiveOverlap": scores(decisive.min(axis=0)),
+        "maximumTiedPixels": scores(tied.sum(axis=(2, 3)).max(axis=0)),
         "lowestRow": {name: int(k) for name, k in zip(SHAPES, overlap.argmin(axis=0), strict=True)},
         "maxEdgeErrorFraction": scores(edge_errors.max(axis=0)),
         "transitions": int(changes.size),
         "minimumTransitionOverlap": scores(changes.min(axis=0)),
+        "transitionOverlapByStep": matrix(changes),
+        "minimumDecisiveTransition": scores(motion.min(axis=0)),
         "restored": True,
         "separatorLines": first_line,
     }
+    if mode != "hits":
+        result["maximumCoverageErrorPt"] = scores(residual.max(axis=0))
     if hits is not None:
         # Independently compare the submitted pixels with the shared Rust hit
         # predicate. A shape must not create invisible targets around the rim.
         match = iou(observed, hits)
-        assert match.min() >= floor, (mode, "hit registration", match.min(axis=0))
+        reliable = iou(observed & ~tied, hits & ~tied)
+        assert reliable.min() >= floor, (mode, "hit registration", reliable.min(axis=0))
         result["minimumHitRegistration"] = scores(match.min(axis=0))
+        result["hitRegistrationByRow"] = matrix(match)
+        result["minimumDecisiveHitRegistration"] = scores(reliable.min(axis=0))
     return result
 
 
@@ -160,7 +207,8 @@ def grade(folder, *, hits_folder=None):
     scale = host["scale"]
     assert type(scale) is int and scale in (1, 2)
     assert isinstance(host["os"], str) and host["os"].strip()
-    target = reference(scale)
+    native = reference_pixels(scale)
+    target = native >= 128
 
     def read(stem):
         rgb = RGB(folder / f"{stem}.png")
@@ -173,7 +221,7 @@ def grade(folder, *, hits_folder=None):
     result = {"host": host}
     for mode in ("masks", "opaque"):
         pages = np.concatenate([read(f"{mode}{page}") for page in range(4)])
-        result[mode] = contours(pages, target, scale, mode, hits, dark_separator=(
+        result[mode] = contours(pages, target, scale, mode, hits, native=native.astype(np.float32)/255, dark_separator=(
             "macOS" in host["os"] and host.get("appearance") == "dark" and scale == 2))
     result["response"] = response(read("stripes0"), read("stripes8"), target, scale)
     return result
