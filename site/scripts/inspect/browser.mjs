@@ -27,7 +27,7 @@ for (const [collection,play,script,touch] of [
 }
 export const catalog = Object.fromEntries([...drivers].map(([name,{definition}])=>[name,definition]));
 export {launch} from "./adapter.mjs";
-const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain"};
+const mime = {html:"text/html",css:"text/css",mjs:"text/javascript",wgsl:"text/plain",wasm:"application/wasm"};
 const origin = "http://127.0.0.1";
 export const settle = page => page.evaluate(async () => {
   await document.fonts.ready;
@@ -81,7 +81,8 @@ export class InspectionError extends Error {
 // over an immutable build. Identify the response inside the loaded document.
 export async function openScene(browser, options, pendingBundle, token) {
   const {scene,scenario,renderer,viewport,scale,appearance,reducedMotion} = options;
-  const {definition:{path},script,touch} = scene.startsWith("app/")
+  const registered = scene.startsWith("app/");
+  const {definition:{path},script,touch} = registered
     ? {definition:{path:"/inspect.html"},script:"inspect.mjs",touch:true} : drivers.get(scene);
   const context = await browser.newContext({viewport,deviceScaleFactor:scale,colorScheme:appearance,
     hasTouch:options.interactive || scenario === "touch-cancel" || touch,
@@ -116,8 +117,11 @@ export async function openScene(browser, options, pendingBundle, token) {
       // exact bytes in the immutable host, with no general inline scripts.
       const bootstrap = script==="explore.mjs" && body.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
       const inline = bootstrap ? " 'sha256-"+createHash("sha256").update(bootstrap.replaceAll("\r\n","\n")).digest("base64")+"'" : "";
+      // Registered apps can opt into the bundled Rust grid. Permit Wasm
+      // compilation only there, keeping dynamic JavaScript disabled.
+      const wasm = registered ? " 'wasm-unsafe-eval'" : "";
       return route.fulfill({body,contentType:type,headers:{
-        "Content-Security-Policy":"default-src 'none'; script-src 'self'"+inline+"; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+        "Content-Security-Policy":"default-src 'none'; script-src 'self'" + inline + wasm + "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
       }});
     });
     if (renderer === "opaque") await page.addInitScript(disableGlassAPIs);

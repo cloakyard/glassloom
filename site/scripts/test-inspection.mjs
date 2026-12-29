@@ -17,6 +17,30 @@ const options = {scene:"audio/volume",scenario:"step-right",capture:"always",ren
 const input = await sources(root);
 const bundle = await build(input);
 
+test("registered apps can load the snapshotted Rust grid without an external server",async t => {
+  const files = new Map(input.files);
+  files.set("inspect.html",Buffer.from(`<!doctype html><meta charset="utf-8">
+    <link rel="stylesheet" href="./glassloom/layout.css">
+    <main style="width:160px;height:56px"><div>
+      <div style="width:40px;height:16px"></div><div style="width:40px;height:16px"></div>
+    </div></main><script type="module" src="./inspect.mjs"></script>`));
+  files.set("inspect.mjs",Buffer.from(`import {loadIntrinsicGrid} from "./glassloom/index.mjs";
+    const mount = await loadIntrinsicGrid();
+    mount(document.querySelector("main"),{columns:2});`));
+  const app = await build({files});
+  assert.deepEqual(app.files.get(app.version+"/grid-core.wasm"),
+    await readFile(join(root,"ports/web/grid-core.wasm")));
+  const browser = await launch();
+  t.after(()=>browser.close());
+  const host = await openScene(browser,{...options,scene:"app/grid",renderer:"opaque"},app,app.id);
+  await host.page.waitForSelector("main[data-gl-intrinsic]");
+  const boxes = await host.page.locator("main > div > div").evaluateAll(
+    cells=>cells.map(cell=>[cell.offsetLeft,cell.offsetTop,cell.offsetWidth,cell.offsetHeight]));
+  assert.deepEqual(boxes,[[36,20,40,16],[84,20,40,16]]);
+  assert.equal(host.errors,0);
+  assert.equal(host.blocked,0);
+});
+
 test("the CLI advertises only registered scenarios and rejects unsupported targets",() => {
   const cli = (...args) => spawnSync(process.execPath,[join(root,"site/scripts/inspect.mjs"),...args],{encoding:"utf8"});
   const list = cli("list","--json");
