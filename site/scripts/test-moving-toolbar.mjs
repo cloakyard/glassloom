@@ -9,7 +9,11 @@ const scores = JSON.parse(await readFile(
   new URL("../../evidence/verification/moving-optics/samples/scores.json", import.meta.url),
   "utf8",
 ));
-assert.equal(Object.keys(scores).length, 12);
+Object.assign(scores, JSON.parse(await readFile(
+  new URL("../../evidence/verification/moving-optics/clear-groups/scores.json", import.meta.url),
+  "utf8",
+)));
+assert.equal(Object.keys(scores).length, 17);
 
 for (const engine of [chromium, webkit, firefox]) {
   const browser = await engine.launch();
@@ -23,9 +27,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await ready();
     for (const [key, report] of Object.entries(scores)) {
       const [theme, scene, finish] = key.split("-");
-      await page.selectOption("#theme", theme);
       await page.selectOption("#page", scene);
-      await page.selectOption("#finish", finish);
+      for (const [id, value] of [["#theme", theme], ["#finish", finish]]) {
+        if (await page.isEnabled(id)) await page.selectOption(id, value);
+        assert.equal(await page.inputValue(id), value);
+      }
       await ready();
       await page.click("#peak");
       assert.equal(await page.inputValue("#position"), String(report.metal.lower.offset), key);
@@ -43,7 +49,7 @@ for (const engine of [chromium, webkit, firefox]) {
     await page.setViewportSize({ width: 360, height: 780 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
-    console.log(engine.name(), "passed all 12 moving toolbar comparisons");
+    console.log(engine.name(), "passed all 17 moving toolbar comparisons");
   } finally {
     await browser.close();
   }

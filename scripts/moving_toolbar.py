@@ -19,14 +19,26 @@ INNER = MASKS["rim"] & (RADIUS < 44)
 REGIONS = {**MASKS, "inner": INNER, "lower": INNER & (Y > 24)}
 
 
+def inputs(root):
+    if (root / "strips.png").exists():
+        # New captures have a separate calibration chart and two controls
+        # reserved until the Clear displacement curve was fixed.
+        yield "light-strips-clear", "strips.png", 0.
+        for theme in ("light", "dark"):
+            yield f"{theme}-launch-clear", "launch.png", 0.
+            yield f"{theme}-timetable-clear", f"timetable-{theme}.png", 0.
+    else:
+        for theme in ("light", "dark"):
+            for page in ("river", "notes"):
+                stem = "river" if page == "river" else f"notes-{theme}"
+                for material, strength in MATERIALS.items():
+                    yield f"{theme}-{page}-{material}", f"{stem}.png", strength
+
+
 def cases(root):
-    for theme in ("light", "dark"):
-        for page in ("river", "notes"):
-            stem = "river" if page == "river" else f"notes-{theme}"
-            with Image.open(root / f"{stem}.png") as image:
-                backdrop = image.convert("RGBA")
-            for material, strength in MATERIALS.items():
-                yield f"{theme}-{page}-{material}", backdrop, strength
+    for name, source, strength in inputs(root):
+        with Image.open(root / source) as image:
+            yield name, image.convert("RGBA"), strength
 
 
 def native_frames(folder, backdrop):
@@ -42,9 +54,18 @@ def native_frames(folder, backdrop):
     return rec, steps, frames.astype(np.int16)
 
 
+def make_strips(target):
+    # Four rows per band. Neighboring steps align to different half-bands.
+    rng = np.random.default_rng(32)
+    tones = rng.integers(8, 248, (100, 1), dtype=np.uint8)
+    pixels = np.repeat(np.repeat(tones, 4, axis=0), 600, axis=1)
+    with (target / "strips.png").open("xb") as stream:
+        Image.fromarray(pixels).convert("RGB").save(stream, "PNG")
+
+
 def pack(raw, target):
     target.mkdir(parents=True, exist_ok=False)
-    for name in ("river.png", "notes-light.png", "notes-dark.png"):
+    for name in sorted({source for _, source, _ in inputs(raw)}):
         shutil.copyfile(raw / name, target / name)
     for name, backdrop, _ in cases(target):
         folder = target / name
@@ -123,10 +144,35 @@ def measure(root):
     return scores
 
 
+def verify_clear(scores, folder):
+    # Freeze the original disagreement and test each renderer against SwiftUI
+    # separately. A matching pair of shaders can share the same optical error.
+    baseline = folder / "before-clear.json"
+    if baseline.exists():
+        before = json.loads(baseline.read_text())
+        assert set(before) == set(scores)
+    elif (folder / "before.json").exists():
+        original = json.loads((folder / "before.json").read_text())["results"]
+        assert set(original) == set(scores)
+        before = {k: {"metal": v, "wgsl": v} for k, v in original.items()}
+    else:
+        return  # A new capture may not have a previous build for comparison.
+    for name, report in scores.items():
+        if not name.endswith("-clear"):
+            continue
+        for shader in ("metal", "wgsl"):
+            for region in ("face", "rim", "highlight", "lower"):
+                for metric in ("mean", "change"):
+                    after = report[shader][region][metric]
+                    prior = before[name][shader][region][metric]
+                    assert after < prior, (name, shader, region, metric, after, prior)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", nargs="?", type=Path, default=ARCHIVE)
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--make-strips", action="store_true", help="write the Clear calibration bands")
     mode.add_argument("--pack", type=Path, help="directory containing the SwiftUI run")
     mode.add_argument("--metal", type=Path, help="GPUI build directory containing scene.h")
     mode.add_argument("--write", action="store_true")
@@ -134,7 +180,9 @@ def main():
     args = parser.parse_args()
     if not __debug__:
         parser.error("Verification requires assertions")
-    if args.pack:
+    if args.make_strips:
+        make_strips(args.folder)
+    elif args.pack:
         pack(args.pack, args.folder)
     elif args.metal:
         with tempfile.TemporaryDirectory() as tmp:
@@ -147,6 +195,7 @@ def main():
             path.write_text(json.dumps(scores, indent=2) + "\n")
         else:
             assert json.loads(path.read_text()) == scores, "recorded scores changed"
+            verify_clear(scores, args.folder)
             for name, result in scores.items():
                 for shader in ("metal", "wgsl"):
                     r = result[shader]

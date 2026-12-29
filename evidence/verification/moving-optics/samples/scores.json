@@ -12,25 +12,25 @@
     "adjacent": 124,
     "metal": {
       "face": {
-        "mean": 9.315,
-        "change": 6.758,
-        "peak": 11.384,
-        "offset": 31,
-        "bias": 8.003
+        "mean": 2.093,
+        "change": 2.794,
+        "peak": 2.647,
+        "offset": 34,
+        "bias": 0.533
       },
       "rim": {
-        "mean": 21.614,
-        "change": 6.562,
-        "peak": 28.348,
-        "offset": 52,
-        "bias": 15.784
+        "mean": 5.023,
+        "change": 2.14,
+        "peak": 5.619,
+        "offset": 40,
+        "bias": 3.146
       },
       "highlight": {
-        "mean": 33.186,
-        "change": 9.037,
-        "peak": 52.448,
-        "offset": 52,
-        "bias": 52.05
+        "mean": 5.229,
+        "change": 2.737,
+        "peak": 6.062,
+        "offset": 3,
+        "bias": 2.889
       },
       "shadow": {
         "mean": 0.0,
@@ -40,43 +40,43 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 28.629,
-        "change": 9.135,
-        "peak": 39.119,
-        "offset": 52,
-        "bias": 20.003
+        "mean": 4.144,
+        "change": 2.505,
+        "peak": 5.105,
+        "offset": 40,
+        "bias": 1.615
       },
       "lower": {
-        "mean": 36.654,
-        "change": 8.946,
-        "peak": 53.503,
-        "offset": 45,
-        "bias": 53.365
+        "mean": 5.355,
+        "change": 2.645,
+        "peak": 6.382,
+        "offset": 41,
+        "bias": 2.902
       },
-      "previous": 10.87,
-      "paired": 9.315
+      "previous": 7.318,
+      "paired": 2.096
     },
     "wgsl": {
       "face": {
-        "mean": 9.315,
-        "change": 6.758,
-        "peak": 11.384,
-        "offset": 31,
-        "bias": 8.003
+        "mean": 2.093,
+        "change": 2.794,
+        "peak": 2.647,
+        "offset": 34,
+        "bias": 0.533
       },
       "rim": {
-        "mean": 21.614,
-        "change": 6.562,
-        "peak": 28.348,
-        "offset": 52,
-        "bias": 15.784
+        "mean": 5.023,
+        "change": 2.14,
+        "peak": 5.619,
+        "offset": 40,
+        "bias": 3.146
       },
       "highlight": {
-        "mean": 33.186,
-        "change": 9.037,
-        "peak": 52.448,
-        "offset": 52,
-        "bias": 52.05
+        "mean": 5.229,
+        "change": 2.737,
+        "peak": 6.062,
+        "offset": 3,
+        "bias": 2.889
       },
       "shadow": {
         "mean": 0.0,
@@ -86,21 +86,21 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 28.629,
-        "change": 9.135,
-        "peak": 39.119,
-        "offset": 52,
-        "bias": 20.003
+        "mean": 4.144,
+        "change": 2.505,
+        "peak": 5.106,
+        "offset": 40,
+        "bias": 1.615
       },
       "lower": {
-        "mean": 36.654,
-        "change": 8.946,
-        "peak": 53.503,
-        "offset": 45,
-        "bias": 53.365
+        "mean": 5.355,
+        "change": 2.645,
+        "peak": 6.381,
+        "offset": 41,
+        "bias": 2.901
       },
-      "previous": 10.87,
-      "paired": 9.315
+      "previous": 7.318,
+      "paired": 2.096
     },
     "shader_mae": 0.0
   },
@@ -327,25 +327,25 @@
     "adjacent": 120,
     "metal": {
       "face": {
-        "mean": 20.876,
-        "change": 17.707,
-        "peak": 26.196,
-        "offset": 56,
-        "bias": -3.304
+        "mean": 7.542,
+        "change": 7.296,
+        "peak": 10.264,
+        "offset": 36,
+        "bias": -1.894
       },
       "rim": {
-        "mean": 24.007,
-        "change": 14.525,
-        "peak": 42.545,
-        "offset": 61,
-        "bias": 2.826
+        "mean": 7.715,
+        "change": 4.88,
+        "peak": 13.107,
+        "offset": 58,
+        "bias": -0.265
       },
       "highlight": {
-        "mean": 27.027,
-        "change": 16.373,
-        "peak": 65.253,
-        "offset": 15,
-        "bias": 43.324
+        "mean": 5.288,
+        "change": 5.092,
+        "peak": 15.679,
+        "offset": 59,
+        "bias": -4.963
       },
       "shadow": {
         "mean": 0.0,
@@ -355,43 +355,43 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 30.261,
-        "change": 20.013,
-        "peak": 58.364,
-        "offset": 61,
-        "bias": -0.98
+        "mean": 5.889,
+        "change": 5.586,
+        "peak": 13.504,
+        "offset": 58,
+        "bias": -4.147
       },
       "lower": {
-        "mean": 28.264,
-        "change": 16.77,
-        "peak": 55.013,
-        "offset": 62,
-        "bias": -39.672
+        "mean": 5.344,
+        "change": 5.138,
+        "peak": 12.514,
+        "offset": 57,
+        "bias": -2.043
       },
-      "previous": 24.286,
-      "paired": 21.003
+      "previous": 18.049,
+      "paired": 7.614
     },
     "wgsl": {
       "face": {
-        "mean": 20.876,
-        "change": 17.707,
-        "peak": 26.196,
-        "offset": 56,
-        "bias": -3.304
+        "mean": 7.542,
+        "change": 7.296,
+        "peak": 10.264,
+        "offset": 36,
+        "bias": -1.894
       },
       "rim": {
-        "mean": 24.007,
-        "change": 14.525,
-        "peak": 42.545,
-        "offset": 61,
-        "bias": 2.826
+        "mean": 7.715,
+        "change": 4.88,
+        "peak": 13.107,
+        "offset": 58,
+        "bias": -0.265
       },
       "highlight": {
-        "mean": 27.027,
-        "change": 16.373,
-        "peak": 65.253,
-        "offset": 15,
-        "bias": 43.324
+        "mean": 5.288,
+        "change": 5.092,
+        "peak": 15.679,
+        "offset": 59,
+        "bias": -4.963
       },
       "shadow": {
         "mean": 0.0,
@@ -401,21 +401,21 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 30.261,
-        "change": 20.013,
-        "peak": 58.364,
-        "offset": 61,
-        "bias": -0.98
+        "mean": 5.889,
+        "change": 5.586,
+        "peak": 13.504,
+        "offset": 58,
+        "bias": -4.146
       },
       "lower": {
-        "mean": 28.264,
-        "change": 16.77,
-        "peak": 55.013,
-        "offset": 62,
-        "bias": -39.672
+        "mean": 5.345,
+        "change": 5.138,
+        "peak": 12.514,
+        "offset": 57,
+        "bias": -2.043
       },
-      "previous": 24.286,
-      "paired": 21.003
+      "previous": 18.049,
+      "paired": 7.614
     },
     "shader_mae": 0.0
   },
@@ -639,25 +639,25 @@
     "adjacent": 124,
     "metal": {
       "face": {
-        "mean": 9.326,
-        "change": 6.76,
-        "peak": 11.384,
-        "offset": 31,
-        "bias": 8.003
+        "mean": 2.094,
+        "change": 2.799,
+        "peak": 2.647,
+        "offset": 34,
+        "bias": 0.533
       },
       "rim": {
-        "mean": 21.681,
-        "change": 6.576,
-        "peak": 28.348,
-        "offset": 52,
-        "bias": 15.784
+        "mean": 5.019,
+        "change": 2.133,
+        "peak": 5.619,
+        "offset": 40,
+        "bias": 3.146
       },
       "highlight": {
-        "mean": 33.403,
-        "change": 9.035,
-        "peak": 52.448,
-        "offset": 52,
-        "bias": 52.05
+        "mean": 5.223,
+        "change": 2.719,
+        "peak": 6.062,
+        "offset": 3,
+        "bias": 2.889
       },
       "shadow": {
         "mean": 0.0,
@@ -667,43 +667,43 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 28.733,
-        "change": 9.153,
-        "peak": 39.119,
-        "offset": 52,
-        "bias": 20.003
+        "mean": 4.143,
+        "change": 2.49,
+        "peak": 5.105,
+        "offset": 40,
+        "bias": 1.615
       },
       "lower": {
-        "mean": 36.762,
-        "change": 8.955,
-        "peak": 53.503,
-        "offset": 45,
-        "bias": 53.365
+        "mean": 5.354,
+        "change": 2.608,
+        "peak": 6.382,
+        "offset": 41,
+        "bias": 2.902
       },
-      "previous": 10.887,
-      "paired": 9.333
+      "previous": 7.351,
+      "paired": 2.097
     },
     "wgsl": {
       "face": {
-        "mean": 9.326,
-        "change": 6.76,
-        "peak": 11.384,
-        "offset": 31,
-        "bias": 8.003
+        "mean": 2.094,
+        "change": 2.799,
+        "peak": 2.647,
+        "offset": 34,
+        "bias": 0.533
       },
       "rim": {
-        "mean": 21.681,
-        "change": 6.576,
-        "peak": 28.348,
-        "offset": 52,
-        "bias": 15.784
+        "mean": 5.019,
+        "change": 2.133,
+        "peak": 5.619,
+        "offset": 40,
+        "bias": 3.146
       },
       "highlight": {
-        "mean": 33.403,
-        "change": 9.035,
-        "peak": 52.448,
-        "offset": 52,
-        "bias": 52.05
+        "mean": 5.223,
+        "change": 2.719,
+        "peak": 6.062,
+        "offset": 3,
+        "bias": 2.889
       },
       "shadow": {
         "mean": 0.0,
@@ -713,21 +713,21 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 28.733,
-        "change": 9.153,
-        "peak": 39.119,
-        "offset": 52,
-        "bias": 20.003
+        "mean": 4.143,
+        "change": 2.49,
+        "peak": 5.106,
+        "offset": 40,
+        "bias": 1.615
       },
       "lower": {
-        "mean": 36.762,
-        "change": 8.955,
-        "peak": 53.503,
-        "offset": 45,
-        "bias": 53.365
+        "mean": 5.354,
+        "change": 2.608,
+        "peak": 6.381,
+        "offset": 41,
+        "bias": 2.901
       },
-      "previous": 10.887,
-      "paired": 9.333
+      "previous": 7.351,
+      "paired": 2.097
     },
     "shader_mae": 0.0
   },
@@ -953,25 +953,25 @@
     "adjacent": 118,
     "metal": {
       "face": {
-        "mean": 28.95,
-        "change": 18.692,
-        "peak": 35.938,
-        "offset": 58,
-        "bias": 14.812
+        "mean": 8.889,
+        "change": 7.486,
+        "peak": 12.105,
+        "offset": 36,
+        "bias": 3.214
       },
       "rim": {
-        "mean": 40.867,
-        "change": 15.91,
-        "peak": 54.127,
-        "offset": 62,
-        "bias": 16.311
+        "mean": 6.667,
+        "change": 4.48,
+        "peak": 10.382,
+        "offset": 58,
+        "bias": 1.446
       },
       "highlight": {
-        "mean": 69.611,
-        "change": 19.849,
-        "peak": 96.139,
-        "offset": 54,
-        "bias": 83.076
+        "mean": 8.009,
+        "change": 4.766,
+        "peak": 14.377,
+        "offset": 61,
+        "bias": -2.993
       },
       "shadow": {
         "mean": 0.0,
@@ -981,43 +981,43 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 58.621,
-        "change": 22.333,
-        "peak": 79.591,
-        "offset": 62,
-        "bias": 22.875
+        "mean": 7.57,
+        "change": 5.26,
+        "peak": 13.821,
+        "offset": 58,
+        "bias": 0.658
       },
       "lower": {
-        "mean": 70.077,
-        "change": 19.662,
-        "peak": 101.04,
-        "offset": 62,
-        "bias": 81.802
+        "mean": 8.033,
+        "change": 4.978,
+        "peak": 13.818,
+        "offset": 57,
+        "bias": -1.464
       },
-      "previous": 32.79,
-      "paired": 28.993
+      "previous": 21.016,
+      "paired": 8.918
     },
     "wgsl": {
       "face": {
-        "mean": 28.95,
-        "change": 18.692,
-        "peak": 35.938,
-        "offset": 58,
-        "bias": 14.812
+        "mean": 8.889,
+        "change": 7.486,
+        "peak": 12.105,
+        "offset": 36,
+        "bias": 3.214
       },
       "rim": {
-        "mean": 40.867,
-        "change": 15.91,
-        "peak": 54.127,
-        "offset": 62,
-        "bias": 16.311
+        "mean": 6.667,
+        "change": 4.48,
+        "peak": 10.382,
+        "offset": 58,
+        "bias": 1.446
       },
       "highlight": {
-        "mean": 69.611,
-        "change": 19.849,
-        "peak": 96.139,
-        "offset": 54,
-        "bias": 83.076
+        "mean": 8.009,
+        "change": 4.766,
+        "peak": 14.378,
+        "offset": 61,
+        "bias": -2.994
       },
       "shadow": {
         "mean": 0.0,
@@ -1027,21 +1027,21 @@
         "bias": 0.0
       },
       "inner": {
-        "mean": 58.621,
-        "change": 22.333,
-        "peak": 79.591,
-        "offset": 62,
-        "bias": 22.874
+        "mean": 7.57,
+        "change": 5.26,
+        "peak": 13.821,
+        "offset": 58,
+        "bias": 0.659
       },
       "lower": {
-        "mean": 70.077,
-        "change": 19.662,
-        "peak": 101.04,
-        "offset": 62,
-        "bias": 81.802
+        "mean": 8.033,
+        "change": 4.978,
+        "peak": 13.816,
+        "offset": 57,
+        "bias": -1.462
       },
-      "previous": 32.79,
-      "paired": 28.993
+      "previous": 21.017,
+      "paired": 8.918
     },
     "shader_mae": 0.0
   },

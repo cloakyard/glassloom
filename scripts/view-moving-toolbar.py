@@ -31,6 +31,9 @@ def sample(folder, backdrop):
         pixels = read(folder, shader)
         data[shader] = atlas(pixels)
         error = np.abs(pixels - native)
+        if shader == "metal":
+            # Adjacent offsets can tie at display precision.
+            data["peak"] = int(error[:, REGIONS["lower"]].mean(axis=(1, 2)).argmax())
         data["scores"][shader] = {
             key: error[:, REGIONS[key]].mean(axis=(1, 2)).round(2).tolist()
             for key in ("face", "highlight", "lower", "shadow")
@@ -44,6 +47,9 @@ def main():
     parser.add_argument("--folder", type=Path, default=ARCHIVE)
     args = parser.parse_args()
     records = {name: sample(args.folder / name, backdrop) for name, backdrop, _ in cases(args.folder)}
+    if args.folder == ARCHIVE:
+        extra = ARCHIVE.parent / "clear-groups"
+        records.update({name: sample(extra / name, backdrop) for name, backdrop, _ in cases(extra)})
     template = Path(__file__).with_name("moving-toolbar.html").read_text()
     with args.output.open("x", encoding="utf-8") as f:
         f.write(template.replace("/*ATLAS*/", json.dumps(records, separators=(",", ":"))))

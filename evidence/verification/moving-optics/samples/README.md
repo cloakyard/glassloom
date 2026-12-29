@@ -1,6 +1,6 @@
 # Moving glass on a second photo and text page
 
-**The largest difference was the Clear rim on dark text backgrounds.** Its lower arc differed from SwiftUI by 70.08 levels on average. On the river photo in Light, the Regular face differed by 24.32 levels. Both Metal and WGSL showed these errors. The measured group shadow was much smaller. These comparisons leave the moving-content release check open.
+**The Clear lower arc over dark notes improved from 70.08 to 8.03 levels out of 255.** Our [separate comparison](../clear-groups/README.md) checks the changed refraction against a second text page and photo. Regular in Light still has 24.32 levels of face error over the river. The moving-content release check remains open.
 
 ## What changed during each run
 
@@ -14,16 +14,16 @@ Each number is the mean absolute sRGB channel difference on a 0–255 scale. Cou
 
 | Scene | Material | Moves | Face | Rim | Upper | Lower | Shadow | WGSL lower |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Light river | Clear | 126 | 9.31 | 21.61 | 33.19 | 36.65 | 0.00 | 36.65 |
+| Light river | Clear | 126 | 2.09 | 5.02 | 5.23 | 5.36 | 0.00 | 5.36 |
 | Light river | Regular | 125 | 24.32 | 18.15 | 26.31 | 26.04 | 0.42 | 26.53 |
 | Light river | Frosted | 128 | 4.64 | 8.07 | 7.59 | 7.76 | 0.42 | 7.81 |
-| Light notes | Clear | 124 | 20.88 | 24.01 | 27.03 | 28.26 | 0.00 | 28.26 |
+| Light notes | Clear | 124 | 7.54 | 7.71 | 5.29 | 5.34 | 0.00 | 5.34 |
 | Light notes | Regular | 126 | 7.68 | 9.71 | 5.93 | 6.74 | 1.39 | 6.76 |
 | Light notes | Frosted | 128 | 3.17 | 11.52 | 8.86 | 9.60 | 1.39 | 9.53 |
-| Dark river | Clear | 126 | 9.33 | 21.68 | 33.40 | 36.76 | 0.00 | 36.76 |
+| Dark river | Clear | 126 | 2.09 | 5.02 | 5.22 | 5.35 | 0.00 | 5.35 |
 | Dark river | Regular | 127 | 4.89 | 5.32 | 8.39 | 7.59 | 0.42 | 7.59 |
 | Dark river | Frosted | 128 | 4.16 | 7.05 | 7.06 | 6.70 | 0.42 | 6.75 |
-| Dark notes | Clear | 123 | 28.95 | 40.87 | 69.61 | 70.08 | 0.00 | 70.08 |
+| Dark notes | Clear | 123 | 8.89 | 6.67 | 8.01 | 8.03 | 0.00 | 8.03 |
 | Dark notes | Regular | 125 | 4.57 | 6.38 | 8.10 | 9.32 | 0.27 | 9.29 |
 | Dark notes | Frosted | 128 | 6.18 | 7.76 | 9.55 | 8.96 | 0.27 | 9.01 |
 
@@ -39,7 +39,7 @@ From the project root, with NumPy and Pillow installed, regrade the lossless Web
 python3 scripts/moving_toolbar.py --check-recorded
 ```
 
-To inspect the three images side by side, generate a self-contained HTML file at a new path. It opens locally and uses the first observed SwiftUI frame for each offset. Drag the slider or use the arrow keys. The peak button jumps to the largest Metal lower-arc error in the selected scene. With the site’s Playwright browsers installed, the last command tests all 12 combinations in Chromium, WebKit and Firefox.
+To inspect the three images side by side, generate a self-contained HTML file at a new path. It opens locally and uses the first observed SwiftUI frame for each offset. Drag the slider or use the arrow keys. Launch and Timetable have only Clear recordings. The stripe chart also fixes the appearance to Light. The peak button jumps to the largest Metal lower-arc error in the selected scene. With the site’s Playwright browsers installed, the last command tests the 12 original combinations and the five new Clear recordings in Chromium, WebKit and Firefox.
 
 ```sh
 mkdir -p target
