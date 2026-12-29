@@ -37,10 +37,24 @@ impl<K: Clone + Eq + Hash + 'static, V: Render + 'static> GlassDocumentGroup<K, 
     }
 
     pub fn open(&self, key: K, cx: &mut App) {
+        // Reusing an editor is the common path for recents and shortcuts.
+        // A live entry needs neither a map scan nor a new factory. Drop
+        // the borrow before activation can dispatch another command.
+        let existing = self
+            .0
+            .windows
+            .borrow()
+            .get(&key)
+            .filter(|scene| scene.is_open())
+            .cloned();
+        if let Some(scene) = existing {
+            scene.show(cx);
+            return;
+        }
         let scene = {
             let mut windows = self.0.windows.borrow_mut();
             // A closed window must not retain document data. Prune old
-            // identities on each open, including after native title-bar closes.
+            // identities before inserting, including after native title-bar closes.
             windows.retain(|_, scene| scene.is_open() || scene.handle_in_use());
             windows
                 .entry(key)

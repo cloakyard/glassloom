@@ -10,6 +10,25 @@ use gpui::{
 use std::hash::Hash;
 
 impl<K: Clone + Eq + Hash + 'static, V: Render + 'static> GlassDocumentGroup<K, V> {
+    /// Open the key produced by the application's preparation callback.
+    /// Return `None` to cancel without reserving a window or moving focus.
+    /// An existing key reactivates its editor. Use `GlassButton::disabled`
+    /// to expose availability and check the same policy in the callback
+    /// when keyboard shortcuts can also start creation.
+    pub fn new_document_button(
+        &self,
+        id: impl Into<ElementId>,
+        title: impl Into<SharedString>,
+        prepare: impl Fn(&mut Window, &mut App) -> Option<K> + 'static,
+    ) -> GlassButton {
+        let group = self.clone();
+        GlassButton::new(id, title, move |w, cx| {
+            if let Some(key) = prepare(w, cx) {
+                group.open(key, cx);
+            }
+        })
+    }
+
     /// A single reusable starting window with access to this group's editors.
     /// Keep the returned scene in app state. Closing it does not close documents.
     pub fn launch_scene<L: Render + 'static>(

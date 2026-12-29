@@ -13,6 +13,8 @@ gpui::actions!(
     studio,
     [
         NewDraft,
+        ToggleCreation,
+        CancelPreparation,
         Desk,
         First,
         Second,
@@ -38,6 +40,9 @@ struct Records {
     strength: f32,
     reviews: usize,
     cancelled: usize,
+    locked: bool,
+    cancel_next: bool,
+    attempts: usize,
 }
 
 fn options(width: f32, height: f32, cx: &App) -> WindowOptions {
@@ -57,8 +62,16 @@ fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
     w.focus(handle);
 }
 
-fn allocate(records: &Entity<Records>, cx: &mut App) -> usize {
+fn prepare(records: &Entity<Records>, cx: &mut App) -> Option<usize> {
     records.update(cx, |data, cx| {
+        if data.locked {
+            return None;
+        }
+        data.attempts += 1;
+        if std::mem::take(&mut data.cancel_next) {
+            cx.notify();
+            return None;
+        }
         let id = data.saved.len() + 1;
         let initial = match id {
             1 => "North".into(),
@@ -67,7 +80,7 @@ fn allocate(records: &Entity<Records>, cx: &mut App) -> usize {
         };
         data.saved.insert(id, initial);
         cx.notify();
-        id
+        Some(id)
     })
 }
 
@@ -140,6 +153,7 @@ impl Render for Home {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let data = self.data.read(cx);
         let strength = data.strength;
+        let records = self.data.clone();
         let buttons = div()
             .flex()
             .h(px(76.))
@@ -147,12 +161,12 @@ impl Render for Home {
             .justify_center()
             .items_center()
             .child(button_slot(
-                GlassButton::new("new", "New Draft", |w, cx| {
-                    w.dispatch_action(Box::new(NewDraft), cx)
-                })
-                .style(GlassButtonStyle::GlassProminent)
-                .track_focus(&self.focus)
-                .strength(strength),
+                self.docs
+                    .new_document_button("new", "New Draft", move |_, cx| prepare(&records, cx))
+                    .disabled(data.locked)
+                    .style(GlassButtonStyle::GlassProminent)
+                    .track_focus(&self.focus)
+                    .strength(strength),
             ))
             .child(button_slot(
                 self.panel
@@ -218,7 +232,13 @@ impl Render for Home {
         base()
             .child(heading(
                 "Writing desk",
-                format!("{} drafts", data.saved.len()),
+                if data.locked {
+                    "Creation unavailable".to_owned()
+                } else if data.attempts > data.saved.len() {
+                    format!("{} drafts · {} attempts", data.saved.len(), data.attempts)
+                } else {
+                    format!("{} drafts", data.saved.len())
+                },
                 0x214b57,
             ))
             .child(buttons)
@@ -469,10 +489,10 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
             })
         },
     );
-    let (model, drafts, palette) = (data.clone(), docs.clone(), panel.clone());
-    let home = GlassWindow::new(
+    let (model, palette) = (data.clone(), panel.clone());
+    let home = docs.launch_scene(
         |cx| options(540., 340., cx),
-        move |w, cx| {
+        move |drafts, w, cx| {
             configure(w);
             w.set_window_title("Writing Desk");
             cx.new(|cx| {
@@ -530,7 +550,34 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
     let desk = home.clone();
     cx.on_action(move |_: &Desk, cx| desk.show(cx));
     let (drafts, model) = (docs.clone(), data.clone());
-    cx.on_action(move |_: &NewDraft, cx| drafts.open(allocate(&model, cx), cx));
+    cx.on_action(move |_: &NewDraft, cx| {
+        if let Some(id) = prepare(&model, cx) {
+            drafts.open(id, cx);
+        }
+    });
+    if std::env::args_os().any(|arg| arg == "--studio-study") {
+        // Exercise host changes between presentation and activation. No
+        // special file or window backend is used for these two inputs.
+        let model = data.clone();
+        cx.on_action(move |_: &ToggleCreation, cx| {
+            model.update(cx, |state, cx| {
+                state.locked = !state.locked;
+                cx.notify();
+            });
+        });
+        let model = data.clone();
+        cx.on_action(move |_: &CancelPreparation, cx| {
+            model.update(cx, |state, _| state.cancel_next = true);
+        });
+        #[cfg(target_os = "macos")]
+        let keys = ("cmd-p", "cmd-k");
+        #[cfg(not(target_os = "macos"))]
+        let keys = ("ctrl-p", "ctrl-k");
+        cx.bind_keys([
+            gpui::KeyBinding::new(keys.0, ToggleCreation, None),
+            gpui::KeyBinding::new(keys.1, CancelPreparation, None),
+        ]);
+    }
     let (drafts, model) = (docs.clone(), data.clone());
     cx.on_action(move |_: &First, cx| {
         if model.read(cx).saved.contains_key(&1) {
