@@ -60,6 +60,19 @@ async function replay(page, detached) {
     const count = context.pages().length + await page.locator(".gl-window").count();
     assert.equal(count,Number(total),state);
     const actual = await active.evaluate(observe);
+    if (state==="draft") {
+      // Leave a process key and a shortcut during composition to the
+      // active draft, even if the window is inside the desk.
+      const marked = await active.getByRole("textbox",{name:"Title"}).evaluate(field=>{
+        const key = init=>field.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,cancelable:true,...init}));
+        const cut = key({ctrlKey:true,key:"x",keyCode:229});
+        field.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+        const save = key({metaKey:true,key:"s"}), desk = key({ctrlKey:true,key:"l"});
+        field.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+        return [cut,save,desk,field===document.activeElement,field.value];
+      });
+      assert.deepEqual(marked,[true,true,true,true,actual.value]);
+    }
     const expected = reference.controls.find(c => c.focused);
     assert.equal(actual.scene,title,state);
     assert.equal(actual.focus,expected.name,state);

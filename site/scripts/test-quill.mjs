@@ -255,6 +255,34 @@ async function composition(page) {
   return {committed:"中国", groupedUndo:true};
 }
 
+async function checkUnchangedReplacement(page) {
+  const field = page.locator("#editor"), query = page.locator("#query");
+  await field.evaluate(el=>{
+    el.focus();
+    el.setSelectionRange(11,13,"backward");
+    el.dispatchEvent(new Event("select"));
+  });
+  const before = await field.evaluate(observe);
+  await query.fill("Blue");
+  await page.locator("#with").fill("Blue");
+  await query.focus();
+  assert.deepEqual(await query.evaluate(input=>{
+    const enter = keyCode=>input.dispatchEvent(new KeyboardEvent("keydown",
+      {bubbles:true,cancelable:true,key:"Enter",keyCode}));
+    const process = enter(229);
+    input.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    const during = enter(13);
+    input.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    return [process,during,input===document.activeElement];
+  }),[true,true,true]);
+  await page.locator("#replace").click();
+  assert.equal(await page.locator("#status").textContent(),"No changes");
+  assert.deepEqual(await field.evaluate(observe),before);
+  await query.fill("Missing phrase");
+  await page.locator("#replace").click();
+  assert.equal(await page.locator("#status").textContent(),"No matches");
+}
+
 export async function checkQuill(browser, accelerated) {
   const results = {version:browser.version()}, errors = [];
   for (const colorScheme of ["light","dark"]) {
@@ -266,6 +294,7 @@ export async function checkQuill(browser, accelerated) {
       if (!live) await page.addInitScript(disableGlassAPIs);
       results[colorScheme] = await replay(page, live);
       if (live) results.composition = await composition(page);
+      await checkUnchangedReplacement(page);
       if (colorScheme === "dark") results.drafts = await drafts(page);
       console.log(browser.browserType().name(), colorScheme, "Quill passed");
     } finally { await page.close(); }

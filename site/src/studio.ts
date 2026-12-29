@@ -1,4 +1,5 @@
 import {mountTouchSlider} from "../../ports/web/slider.mjs";
+import {trackComposition} from "../../ports/web/contact.mjs";
 import {createWindowGroup, showAlert} from "../../ports/web/windows.mjs";
 import {createTextDocument} from "../../ports/web/text-document.mjs";
 import {mountTextEditor} from "../../ports/web/text-editor.mjs";
@@ -51,7 +52,7 @@ export function mountStudio(root: HTMLElement) {
     return {input,output,button};
   }
   function shortcut(event: KeyboardEvent, close?: () => void) {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.altKey || event.shiftKey ||
       !(event.ctrlKey || event.metaKey)) return;
     const commands: Record<string, (() => void) | undefined> = {
       "1": () => draft(1), "2": () => draft(2), n: create, l: desk, w: close,
@@ -63,8 +64,9 @@ export function mountStudio(root: HTMLElement) {
   function draft(id: number) {
     if (saved[id-1] === undefined) return;
     const title = "Draft " + id;
-    windows.show(id, {title, mount({element, close}) {
+    windows.show(id, {title, mount({element, close, signal}) {
       const {input,button,output} = panel(element, title, "Title");
+      const composing = trackComposition(element,signal);
       const model = createTextDocument(saved[id-1]);
       const editor = mountTextEditor(input, model, {onChange: () => {
         output.textContent = model.text === saved[id-1] ? "Saved" : "Unsaved changes";
@@ -84,7 +86,7 @@ export function mountStudio(root: HTMLElement) {
       for (const edit of edits) button(edit.label, () => { if (edit.enabled(target)) edit.run(target); });
       element.append(output);
       element.addEventListener("keydown", (event: KeyboardEvent) => {
-        if (event.defaultPrevented || event.isComposing || event.altKey) return;
+        if (event.defaultPrevented || composing(event) || event.altKey) return;
         if ((event.ctrlKey || event.metaKey) && !event.shiftKey) {
           const key = event.key.toUpperCase();
           const edit = edits.find(item => item.shortcut === "Ctrl+" + key);
@@ -146,7 +148,11 @@ export function mountStudio(root: HTMLElement) {
   get("clear").onclick = () => alert(true);
   windows.bindVisibility(get("tools"),"tools",utility,{open:"Show Tools",close:"Hide Tools"});
   all.onchange = () => { const id = Number(all.value); all.value = ""; draft(id); };
-  root.addEventListener("keydown", e => shortcut(e));
+  // Inline and detached scenes own their shortcuts. Do not handle a key
+  // again when the draft left it to the input method.
+  root.addEventListener("keydown", e => {
+    if (!(e.target as HTMLElement).closest(".gl-window")) shortcut(e);
+  });
   strength.addEventListener("input",refresh);
   root.hidden = false;
   refresh();

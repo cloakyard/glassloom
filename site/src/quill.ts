@@ -1,4 +1,5 @@
 import {createDocumentGroup} from "../../ports/web/text-document.mjs";
+import {trackComposition} from "../../ports/web/contact.mjs";
 import {mountTextEditor} from "../../ports/web/text-editor.mjs";
 import {downloadDocument} from "../../ports/web/documents.mjs";
 import {documentScene} from "./document-scene";
@@ -13,6 +14,8 @@ export function mountQuill(root: HTMLElement) {
   const styles = root.querySelectorAll<HTMLButtonElement>("[data-style]");
   const alignment = root.querySelectorAll<HTMLButtonElement>("[data-align]");
   const docs = createDocumentGroup();
+  const events = new AbortController();
+  const composing = trackComposition(root,events.signal);
   const first = docs.open("North pier", field.dataset.note);
   type DocumentModel = typeof first;
   let drafts = 0, clipboard = "";
@@ -96,12 +99,16 @@ export function mountQuill(root: HTMLElement) {
   get("next").onclick = () => find(false);
   get("replace").onclick = () => editor.run(doc => {
     const count = doc.replaceAll(query.value, replacement.value);
-    status.textContent = count ? "Replaced " + count : "No matches";
+    status.textContent = count ? "Replaced " + count :
+      query.value && doc.text.includes(query.value) ? "No changes" : "No matches";
   });
   for (const input of [query,replacement]) {
     input.onfocus = () => input.select();
     input.onkeydown = event => {
-      if (!event.isComposing && event.key === "Enter") { event.preventDefault(); find(event.shiftKey); }
+      if (event.key === "Enter" && !event.defaultPrevented && !composing(event)) {
+        event.preventDefault();
+        find(event.shiftKey);
+      }
     };
   }
   function shape(name: string) {
@@ -112,5 +119,10 @@ export function mountQuill(root: HTMLElement) {
   for (const button of shapes) button.onclick = () => shape(button.dataset.border!);
   shape("Round");
   picker.add(new Option("North pier", "North pier"));
-  window.addEventListener("pagehide", event => { if (!event.persisted) editor.destroy(); });
+  window.addEventListener("pagehide", event => {
+    if (!event.persisted) {
+      events.abort();
+      editor.destroy();
+    }
+  });
 }
