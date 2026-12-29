@@ -26,6 +26,12 @@ The previous button filled the available column. A regular button in a horizonta
 | Light | [Library](before/light/guard.png) | [Library](mac/light/gpui/guard.png) | [Library](mac/light/swiftui/guard.png) |
 | Dark | [Library](before/dark/guard.png) | [Library](mac/dark/gpui/guard.png) | [Library](mac/dark/swiftui/guard.png) |
 
+## Windows 11 ARM
+
+On build 26300.10251 in UTM at 96 DPI, [UI Automation and SendKeys](windows/observations.json) exercised an initial unfiltered window and the same nine checkpoints. The link measured 106 × 24 at (214, 172). The desktop font changed the width by 4.5 pt from SwiftUI. The [results](windows/results.json) confirm an unchanged library after typing **z** and identical rendered profile summaries on reactivation and reopening.
+
+Run `ports/windows/settings-link.ps1 -Executable <library.exe> -OutputDirectory <new-folder>` in an isolated 96 DPI session. Grade with `python scripts/verify-library-settings-link.py <new-folder> --host windows`.
+
 ## Reproduce
 
 Use `scripts/compare-library --settings-link` on a Mac with screen recording and accessibility access. Recheck the saved frames with `python3 scripts/verify-library-settings-link.py evidence/verification/settings-link/mac --check-recorded`. Run `python3 scripts/test_library_settings_link.py` to verify that the grader rejects a duplicated panel, stale pixels, lost focus and the previous full-width button.

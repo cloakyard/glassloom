@@ -12,6 +12,7 @@ on:
       - 'scripts/test_windows_readback.py'
       - 'evidence/verification/search-comparison/mac/*/plain-initial.png'
       - 'evidence/verification/search-comparison/mac/*/plain-focus.png'
+      - 'evidence/verification/settings-link/mac/light/swiftui/**'
       - 'shaders/glass.wgsl'
       - 'reference/groups/stripes.png'
       - 'reference/groups/brick.png'
@@ -205,6 +206,7 @@ jobs:
             /reference/interaction/search.steps
             /evidence/verification/search-comparison/mac/*/plain-initial.png
             /evidence/verification/search-comparison/mac/*/plain-focus.png
+            /evidence/verification/settings-link/mac/light/swiftui/
             /reference/interaction/nested-scroll-input.json
             /reference/interaction/shapes.points
             /reference/interaction/forms.points
@@ -406,6 +408,11 @@ jobs:
       - name: Operate shared Settings controls through UI Automation
         shell: bash
         run: python ports/windows/library.py --settings-access target/debug/examples/library.exe target/windows-study/settings-access
+      - name: Reactivate the existing Settings window through the library button
+        shell: powershell
+        run: |
+          ./ports/windows/settings-link.ps1 -Executable target/debug/examples/library.exe -OutputDirectory target/windows-study/settings-link
+          python scripts/verify-library-settings-link.py target/windows-study/settings-link --host windows
       - name: Verify keyboard routing after closing two windows
         run: python ports/windows/library.py --settings-return target/debug/examples/library.exe target/windows-study/settings-return
       - name: Check immediate close after typing in compact and expanded Library windows

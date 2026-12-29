@@ -29,6 +29,7 @@ def measure(report, folder, host, appearance):
     scale = 2 if mac else 1
     rows = report["states"]
     if host == "windows":
+        require(report["input"] == "UI Automation, SendKeys" and report["build"], "Windows host")
         first = rows[0]
         require(first["state"] == "initial" and first["window"] == rows[1]["window"]
                 and first["windows"] == 1 and windows_row(first)["entry"] == "", "initial owner")
@@ -81,6 +82,12 @@ def measure(report, folder, host, appearance):
         with Image.open(path) as frame:
             require(frame.format == "PNG" and frame.size == (width * scale, height * scale), step + " pixels")
             images[step] = frame.convert("RGB")
+        if not settings:
+            x, y, w, h = links[-1]
+            require(0 <= x < x+w <= width and 0 <= y < y+h <= height, step + " clipped link")
+            box = tuple(round(v*scale) for v in (x+6, y+3, x+w-6, y+h-3))
+            tones = images[step].crop(box).convert("L").histogram()
+            require(min(sum(tones[:96]), sum(tones[150:])) >= 30 * scale**2, step + " missing label ink")
         hashes[step] = hashlib.sha256(path.read_bytes()).hexdigest()
 
     require(all(rect == links[0] for rect in links), "link shifted after editing")
@@ -160,6 +167,7 @@ if __name__ == "__main__":
     if args.folder:
         grade(args.folder, args.host, args.check_recorded)
     elif args.check_recorded:
-        grade(ARCHIVE / "mac", "mac", True)
+        for host in ("mac", "windows"):
+            grade(ARCHIVE / host, host, True)
     else:
         parser.error("provide a fresh recording directory or use --check-recorded")

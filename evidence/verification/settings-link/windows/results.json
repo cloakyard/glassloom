@@ -1,0 +1,26 @@
+{
+  "link": [
+    214,
+    172,
+    106,
+    24
+  ],
+  "panel_reused_after_close": false,
+  "frames": {
+    "filtered": "434f119051fc9a0029f2456f01b53e505830e42d4b48f2ea961f9113a01fe664",
+    "linked": "c381635673b040983a05b0240ae3ee25c381b62a87e00f7dcec31626dcdf1fcf",
+    "edited": "e254d063db9150733e185f2ba068b65fa13c88e09563e67cc4f1e958fcab4398",
+    "owner": "5cd6d46ebbac6fcca4caf58b99c8198ec9fd9c783eb38090b09d5ac74344a78a",
+    "reused": "b630c3c51a296c04670f55e6507c9853eafc34c37b260333600ad817d1b05c35",
+    "returned": "5cd6d46ebbac6fcca4caf58b99c8198ec9fd9c783eb38090b09d5ac74344a78a",
+    "guard": "5cd6d46ebbac6fcca4caf58b99c8198ec9fd9c783eb38090b09d5ac74344a78a",
+    "reopened": "b630c3c51a296c04670f55e6507c9853eafc34c37b260333600ad817d1b05c35",
+    "closed": "5cd6d46ebbac6fcca4caf58b99c8198ec9fd9c783eb38090b09d5ac74344a78a"
+  },
+  "difference_pt": [
+    0,
+    0.5,
+    4.5,
+    0
+  ]
+}

@@ -5,6 +5,8 @@ import runpy
 import tempfile
 import unittest
 
+from PIL import Image
+
 study = runpy.run_path(str(Path(__file__).with_name("verify-library-settings-link.py")))
 ROOT = study["ARCHIVE"] / "mac/light"
 SOURCE = ROOT / "gpui"
@@ -31,6 +33,14 @@ class SettingsLinkTests(unittest.TestCase):
                 (Path(tmp) / path.name).symlink_to(SOURCE / "linked.png" if path.stem == "edited" else path)
             with self.assertRaisesRegex(ValueError, "stale profile pixels"):
                 study["measure"](study["read"](SOURCE / "observations.json"), Path(tmp), "gpui", "light")
+
+    def test_label_is_also_visible_in_the_recorded_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = study["read"](SOURCE / "observations.json")
+            with Image.open(SOURCE / "filtered.png") as frame:
+                Image.new("RGB", frame.size, "white").save(Path(tmp) / "filtered.png")
+            with self.assertRaisesRegex(ValueError, "missing label ink"):
+                study["measure"](report, Path(tmp), "gpui", "light")
 
     def test_rejects_the_previous_stretched_button(self):
         results = study["read"](ROOT.parent / "results.json")
