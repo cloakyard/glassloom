@@ -140,6 +140,19 @@ on:
       - 'site/scripts/test-collection-scroll.mjs'
       - 'site/scripts/test-lazy-grid.mjs'
       - 'site/scripts/test-stack-reader.mjs'
+      - 'site/scripts/test-canvas-symbols.mjs'
+      - 'site/scripts/test-group-box.mjs'
+      - 'site/scripts/test-safe-area.mjs'
+      - 'site/scripts/test-refresh-return.mjs'
+      - 'scripts/capture-canvas-symbols'
+      - 'scripts/capture-group-box'
+      - 'scripts/capture-safe-area'
+      - 'reference/interaction/GroupBoxStudy*.swift'
+      - 'reference/interaction/SafeArea.swift'
+      - 'reference/interaction/CanvasSymbols.swift'
+      - 'evidence/verification/canvas/swiftui/**'
+      - 'evidence/verification/group-box/swiftui/**'
+      - 'evidence/verification/safe-area/swiftui/**'
       - 'site/scripts/test-canvas-contours.mjs'
       - 'site/scripts/test-refresh-response.mjs'
       - 'scripts/capture-stack-reader'
@@ -623,6 +636,9 @@ jobs:
             evidence/verification/lazy-grid/swiftui
             evidence/verification/lazy-grid/mobile
             evidence/verification/stack-reader/swiftui
+            evidence/verification/canvas/swiftui
+            evidence/verification/group-box/swiftui
+            evidence/verification/safe-area/swiftui
             evidence/verification/shape-parity/swiftui
             evidence/verification/async-image/swiftui
             evidence/verification/shapes/scroll
@@ -756,6 +772,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
           /usr/bin/python3 scripts/check-webkit-lazy-grid --check-recorded
           /usr/bin/python3 scripts/check-refresh-response --check-recorded
+          /usr/bin/python3 scripts/check-refresh-response --check-recorded --motion
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
           /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
           /usr/bin/python3 scripts/check-webkit-button --check-recorded
@@ -889,6 +906,10 @@ jobs:
           node site/scripts/test-grid-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/grid-parity.json"
           node site/scripts/test-lazy-grid.mjs "${modules[0]}" > "$RUNNER_TEMP/lazy-grid.json"
           node site/scripts/test-stack-reader.mjs "${modules[0]}" > "$RUNNER_TEMP/stack-reader.json"
+          node site/scripts/test-canvas-symbols.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-symbols.json"
+          node site/scripts/test-group-box.mjs "${modules[0]}" > "$RUNNER_TEMP/group-box.json"
+          node site/scripts/test-safe-area.mjs "${modules[0]}" > "$RUNNER_TEMP/safe-area.json"
+          node site/scripts/test-refresh-return.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-return.json"
           node site/scripts/test-canvas-contours.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-contours.json"
           node site/scripts/test-refresh-response.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-response.json"
           node site/scripts/test-async-image.mjs "${modules[0]}" > "$RUNNER_TEMP/async-image.json"
