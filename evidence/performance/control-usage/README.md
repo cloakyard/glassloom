@@ -60,9 +60,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After shape masks and share previews, glassloom-46f9f90a4b18f93a | 58 | 931,493 |
 | After automatic concentric corners, glassloom-72e228b518c2b1e8 | 58 | 937,418 |
 | After wrapper motion and observer reuse, glassloom-e46deeb8134aaced | 58 | 938,569 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 390,475 |
+| After retaining control observers and corner ownership, glassloom-47a24928d647e41d | 58 | 939,660 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 391,566 |
 
-The default entry now loads 25,733 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 26,824 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -132,7 +133,7 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-On December 30, 2026 three builds with [wrapper motion and observer reuse](../../verification/concentric-web/README.md) produced identical 502,272-byte ZIPs with SHA-256 `2b163ab47e6753fdb4ffc2c6ce6ef8f73731066ced18ebce91c66c752950e909`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 401 bytes and the full entry added 1,151 raw JavaScript bytes. The illustrated form stayed at 20 modules and 390,475 bytes. Across 32 changes to the same frame, repeated observer registrations fell from 128 to zero in each browser.
+On December 30, 2026 three builds with [control observer and capsule reuse](../surface-lifetime/README.md) produced identical 502,647-byte ZIPs with SHA-256 `4b61b3d0e37e7e4c96d9e51fd86300acf4881e948335f5486e52b4eee23fbe4f`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 375 bytes. Each entry added 1,091 raw JavaScript bytes. Reordering 24 controls 24 times preserved focus and avoided 1,152 repeated observer registrations in each browser. The [wrapper motion replay](../../verification/concentric-web/README.md) separately covers changes to the enclosing frame.
 
 The [packaged consumer](../../web/consumer.json) passed 24 test groups in Chromium 161 and 13 each in Firefox 162 and WebKit 27.2 on macOS 27.3.1. The [React app](../../../site/scripts/test-react-consumer.mjs) passed solid rendering in all three browsers. Chromium also passed strict development mode, backdrop revocation and retry, and four panel swaps on both WebGPU and WebGL 2.
 
