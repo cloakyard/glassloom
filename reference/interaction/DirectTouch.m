@@ -210,21 +210,25 @@ void GLControlContact(NSString *phase, double x, double y, int finger) {
     perform(view, @[phase, @(x), @(y), @(finger)], NSProcessInfo.processInfo.systemUptime);
 }
 #else
-// A tap can cross a row boundary without crossing the eight-point
-// movement threshold. The down and move must not publish a value. Read
-// both synchronously and give the host time to redraw after the lift.
-static BOOL driftingTap(size_t index) {
-    if (index + 2 >= steps.count) return NO;
-    NSArray *down = steps[index], *move = steps[index + 1], *up = steps[index + 2];
-    if (down.count != 3 || move.count != 3 || up.count != 3 ||
-        ![down[0] isEqual:@"down"] || ![move[0] isEqual:@"move"] || ![up[0] isEqual:@"up"] ||
-        ![up[1] isEqual:move[1]] || ![up[2] isEqual:move[2]]) return NO;
-    return hypot([move[1] doubleValue] - [down[1] doubleValue],
-                 [move[2] doubleValue] - [down[2] doubleValue]) <= 8;
+// A short tap may stay in place or cross a row boundary within the
+// eight-point movement threshold. Leave holds, multi-contact sequences
+// and explicit timing requests on their own clocks.
+static size_t tapLiftIndex(size_t index) {
+    if (index + 1 >= steps.count) return SIZE_MAX;
+    NSArray *down = steps[index], *next = steps[index + 1];
+    if (down.count != 3 || next.count != 3 || ![down[0] isEqual:@"down"]) return SIZE_MAX;
+    if (!measureScroll && [next[0] isEqual:@"up"] &&
+        [next[1] isEqual:down[1]] && [next[2] isEqual:down[2]]) return index + 1;
+    if (index + 2 >= steps.count || ![next[0] isEqual:@"move"]) return SIZE_MAX;
+    NSArray *up = steps[index + 2];
+    if (up.count != 3 || ![up[0] isEqual:@"up"] ||
+        ![up[1] isEqual:next[1]] || ![up[2] isEqual:next[2]]) return SIZE_MAX;
+    return hypot([next[1] doubleValue] - [down[1] doubleValue],
+                 [next[2] doubleValue] - [down[2] doubleValue]) <= 8 ? index + 2 : SIZE_MAX;
 }
 
 static void advance(size_t index) {
-    static size_t tapLift = SIZE_MAX;
+    static size_t tapDown, tapLift = SIZE_MAX;
     static NSTimeInterval tapStart;
     static NSTimeInterval lastInput;
     NSView *view = findView(NSApp.keyWindow.contentView);
@@ -241,7 +245,7 @@ static void advance(size_t index) {
     // the matching AX peers, especially on a busy runner. Flush one
     // AppKit layer update before semantic reads. Leave timed scrolling
     // and synchronous drift samples on their original clock.
-    if (index && !measureScroll && tapLift == SIZE_MAX) {
+    if (index && !measureScroll && (tapLift == SIZE_MAX || tapLift == tapDown + 1)) {
         [view.layer setNeedsDisplay];
         [view.layer displayIfNeeded];
     }
@@ -254,11 +258,13 @@ static void advance(size_t index) {
     fflush(stdout);
     NSTimeInterval now = NSProcessInfo.processInfo.systemUptime;
     lastInput = now;
-    if (driftingTap(index)) {
-        tapLift = index + 2;
+    if (tapLift == SIZE_MAX) {
+        tapLift = tapLiftIndex(index);
+        tapDown = index;
         tapStart = now;
     } else if (index == tapLift) {
-        printf("drifting tap %zu duration %.3f ms\n", index - 2, (now - tapStart) * 1000);
+        printf("%s tap %zu duration %.3f ms\n", tapLift == tapDown + 1 ? "stationary" : "drifting",
+               tapDown, (now - tapStart) * 1000);
         fflush(stdout);
         if (now - tapStart >= 0.5) {
             NSLog(@"Tap replay reached the long-press deadline before lift");
@@ -273,9 +279,9 @@ static void advance(size_t index) {
     // A fifth field requests a timed AX reading before the next event.
     if (measureScroll && [steps[index] count] == 5) delay = [steps[index][4] longLongValue];
     if (tapLift != SIZE_MAX) {
-        // Two dispatch_after calls can miss the hold deadline under load.
-        // Keep this three-event burst in one main-queue turn. advance still
-        // takes each AX reading and checks the measured duration at lift.
+        // Even one dispatch_after can let the long-press timer win on a
+        // busy runner. Keep the tap in one turn, with every AX reading
+        // and the real elapsed-time check before lift.
         advance(index + 1);
         return;
     }
