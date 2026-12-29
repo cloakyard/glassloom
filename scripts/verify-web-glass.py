@@ -110,7 +110,9 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
             maxima[key] = max(maxima.get(key, 0), score)
     print(len(results), "WebGL 2" if webgl else "WebGPU", "frames · worst mean absolute RGB differences / 255", maxima)
     differences = [name for name, row in results.items() if row.get("metal_interior", 0) >= 4]
-    print("Above the 4/255 Metal interior limit", differences)
+    print("At or above 4/255 vs the historical Metal reference", differences)
+    if differences:
+        print("Increased contrast uses the SwiftUI limits. For the later M2 Max comparison see evidence/verification/glass-effect/README.md.")
     report = dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
                   aboveMetalLimit=differences, frames=results)
     if offsets:
