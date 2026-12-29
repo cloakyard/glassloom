@@ -27,6 +27,7 @@ pub struct Samples {
     rtl: bool,
     selected: usize,
     horizontal: bool,
+    wide_bars: bool,
     eager: bool,
 }
 
@@ -67,6 +68,7 @@ impl Samples {
             rtl: false,
             selected: 0,
             horizontal: false,
+            wide_bars: false,
             eager: false,
         }
     }
@@ -203,12 +205,16 @@ impl Render for Samples {
         let opaque = self.opaque;
         let style = self.style;
         let horizontal = self.horizontal;
+        let wide = self.wide_bars;
+        let rtl = self.rtl;
         let eager = self.eager;
         let owner = cx.weak_entity();
         let main = GlassGeometryReader::new(move |geometry| {
             let area = geometry.frame.size;
             let bar = move |first: bool, button: GlassButton| {
-                let extent = if horizontal {
+                let extent = if horizontal && wide {
+                    if first { 128. } else { 120. }
+                } else if horizontal {
                     96.
                 } else if first {
                     56.
@@ -241,6 +247,11 @@ impl Render for Samples {
             } else {
                 GlassScrollView::vertical("samples", &scroll, area.height)
             }
+            .layout_direction(if rtl {
+                GlassLayoutDirection::RightToLeft
+            } else {
+                GlassLayoutDirection::LeftToRight
+            })
             .start_bar(bar(true, details))
             .end_bar(bar(false, top));
             let cell = if horizontal {
@@ -274,6 +285,7 @@ impl Render for Samples {
                     .flex()
                     .flex_none()
                     .when_else(horizontal, |d| d.flex_row(), |d| d.flex_col())
+                    .when(horizontal && rtl, |d| d.flex_row_reverse())
                     .children((0..COUNT).map(row));
                 list.content(if horizontal { area.height } else { area.width }, stack)
                     .into_any_element()
@@ -311,6 +323,7 @@ impl Render for Samples {
                     "v" => s.style = GlassScrollEdgeStyle::Hidden,
                     "o" => s.opaque = !s.opaque,
                     "r" => s.rtl = !s.rtl,
+                    "u" if s.horizontal => s.wide_bars = !s.wide_bars,
                     "a" | "g" => {
                         if e.keystroke.key == "a" {
                             s.horizontal = !s.horizontal;

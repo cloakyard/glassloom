@@ -1,5 +1,6 @@
 """Measure bar positions and inspector accessibility on isolated X11 and Sway desktops."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -48,7 +49,9 @@ def key(code):
 eventually(controls, "No bar controls")
 with fixture_pointer(backend, float(scale), window) as pointer:
     pointer("move", 710, 300)
-    for line in (Path(__file__).parents[1] / "scroll_bars.steps").read_text().splitlines():
+    insets = os.environ.get("GLASS_SAFE_AREA") == "1"
+    sequence = "safe_area.steps" if insets else "scroll_bars.steps"
+    for line in (Path(__file__).parents[1] / sequence).read_text().splitlines():
         step, *args = line.split(":")
         if len(args) == 1:
             key(args[0])
@@ -72,6 +75,9 @@ with fixture_pointer(backend, float(scale), window) as pointer:
                 pointer("release")
                 pointer("move", 710, 300)
                 sample(state)
+
+    if insets:
+        sys.exit(0)
 
     # The fixed bar must admit wheel movement while blocking clicks on
     # covered rows. Repeat with a variable-sized subtree and both axes.
