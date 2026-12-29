@@ -114,6 +114,42 @@ mod tests {
     }
 
     #[test]
+    fn adjacent_luminances_switch_only_at_the_active_limit() {
+        for (previous, threshold) in [(None, 0.101_f32), (Some(false), 0.099), (Some(true), 0.103)]
+        {
+            let history = GlassMaterialHistory { dark: previous };
+            assert!(history.choose(threshold.next_down()));
+            assert!(!history.choose(threshold));
+            assert!(!history.choose(threshold.next_up()));
+        }
+    }
+
+    #[test]
+    fn opposing_plates_retain_independent_tones_through_crossings_and_resets() {
+        // Repeat the same six sRGB probes in site/scripts/test-material-history.mjs.
+        let mut plates = [GlassMaterialHistory::default(); 2];
+        let mut paint = |enabled, colors: [u32; 2], expected: [bool; 2]| {
+            for ((plate, color), dark) in plates.iter_mut().zip(colors).zip(expected) {
+                let result = plate.resolve(enabled, &[rgb(color); 11]);
+                assert_eq!(result, enabled.then_some(dark), "{color:06x}");
+                assert_eq!(plate.is_dark(), result);
+            }
+        };
+        let initial = [0x575a5b, 0x565b54];
+        let retain = [0x5a5b54, 0x545a58];
+        let cross = [0x565c56, 0x555a55];
+        paint(true, initial, [true, false]);
+        for _ in 0..32 {
+            paint(true, retain, [true, false]);
+            paint(true, cross, [false, true]);
+            paint(true, initial, [false, true]);
+            paint(true, [cross[1], cross[0]], [true, false]);
+        }
+        paint(false, initial, [false, false]);
+        paint(true, [initial[1], initial[0]], [false, true]);
+    }
+
+    #[test]
     fn adaptive_material_uses_linear_mean_and_rejects_the_whole_invalid_set() {
         let mut history = GlassMaterialHistory::default();
         let white = rgb(0xffffff);

@@ -219,6 +219,29 @@ async function replay(folder, backend) {
     await check(normal);
     await change(() => { test.colors=["white","black"]; test.surface.invalidate(); });
     await check(flipped);
+    // A lifted selection follows the dark plate, even over light artwork.
+    // If the plate disappears, both the shader input and the presented ink
+    // must use the host appearance on the very first frame.
+    await change(() => {
+      const [lens,plate] = test.layers;
+      test.pairs = [];
+      test.plateVisible = true;
+      test.surface.setLayout({layers:[
+        {...plate,enabled:()=>test.plateVisible},
+        {...lens,toneSource:plate.target,present(info) {
+          if (info.live) test.pairs.push([lens.target.finish,info.dark]);
+        }},
+      ]});
+    });
+    assert.deepEqual(await page.evaluate(()=>test.pairs[0]),[true,true]);
+    for (const visible of [false,true,false]) {
+      await change(next => {
+        test.pairs.length = 0;
+        test.plateVisible = next;
+        test.surface.invalidateLayout();
+      },visible);
+      assert.deepEqual(await page.evaluate(()=>test.pairs[0]),[visible,visible]);
+    }
     await page.evaluate(() => test.surface.destroy());
     assert.equal(await page.locator("[data-gl-tone]").count(),0);
     assert.deepEqual(errors,[]);
