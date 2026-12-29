@@ -1,4 +1,8 @@
 import {mountPresentation} from "./presentation.mjs";
+import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
+
+const available = button => button.isConnected && !button.matches(":disabled") &&
+  !disabledRegion(button) && button.getClientRects().length && getComputedStyle(button).visibility==="visible";
 
 function payload({text,url,title}) {
   if (typeof text === "string" && text.trim() && url == null) return {text,...(title && {title})};
@@ -22,23 +26,35 @@ export function mountShareLink(opener,{dialog,item,onResult = () => {},
   preview.className = "gl-share-preview";
   const controls = document.createElement("div");
   controls.className = "gl-share-actions";
-  const [cancel,duplicate,choose] = ["Cancel","Copy","Choose…"].map(label => {
+  function action(label) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
-    controls.append(button);
     return button;
-  });
+  }
+  const cancel = action("Cancel");
   card.append(preview,controls);
   dialog.append(card);
-  let current, busy = false, destroyed = false;
+  let current, previousBusy, busy = false, destroyed = false, reading = false;
   const modal = mountPresentation(dialog,{initial:card,closeButton:cancel,onDismiss() {
-    current = null;
+    // Focus restoration may already have opened a replacement preview.
+    if (!dialog.open) current = null;
     if (!busy && !destroyed) onResult("Cancelled");
   }});
-  function open() {
-    if (busy || dialog.open || destroyed) return;
-    const value = item();
+  function open(event) {
+    if (event.defaultPrevented) return;
+    // A launcher inside a form must not submit the draft, even while busy.
+    event.preventDefault();
+    if (busy || reading || dialog.open || destroyed) return;
+    // A native close queues its event. Finish that session before reading
+    // the next payload, since onResult can replace the item or unmount us.
+    if (current) modal.dismiss();
+    if (busy || dialog.open || destroyed || !dialog.isConnected || !available(opener)) return;
+    let value;
+    reading = true;
+    try { value = item(); }
+    finally { reading = false; }
+    if (destroyed || dialog.open || !dialog.isConnected || !available(opener)) return;
     current = payload(value);
     const kind = value.image ? "image" : value.icon ? "icon" : current.url ? "url" : "text";
     const art = value.image ?? value.icon;
@@ -58,32 +74,47 @@ export function mountShareLink(opener,{dialog,item,onResult = () => {},
     content.textContent = current.text ?? current.url;
     details.append(content);
     preview.replaceChildren(marker,details);
+    // A delayed activation from an earlier preview cannot approve a new item.
+    const duplicate = action("Copy"), choose = action("Choose…"), data = current;
+    duplicate.onclick = event => send(event,data,true);
+    choose.onclick = event => send(event,data,false);
+    controls.replaceChildren(cancel,duplicate,choose);
     modal.open(opener);
   }
-  async function send(toClipboard) {
-    if (busy || !current) return;
-    const data = current;
+  function clearBusy() {
+    if (opener.getAttribute("aria-busy")!=="true") return;
+    if (previousBusy===null) opener.removeAttribute("aria-busy");
+    else opener.setAttribute("aria-busy",previousBusy);
+  }
+  async function send(event,data,toClipboard) {
+    const button = event.currentTarget;
+    if (event.defaultPrevented || busy || destroyed || current!==data || !dialog.matches(":modal") ||
+        !controls.contains(button) || !available(button)) return;
     busy = true;
+    previousBusy = opener.getAttribute("aria-busy");
     opener.setAttribute("aria-busy","true");
-    modal.dismiss();
     let result;
     try {
+      modal.dismiss();
+      if (destroyed) return;
       if (toClipboard) await copy(data.text ?? data.url);
       else await share(data);
       result = toClipboard ? "Copied" : "HandedOff";
     } catch (error) {
-      result = error.name === "AbortError" ? "Cancelled" : "Failed";
+      result = error?.name === "AbortError" ? "Cancelled" : "Failed";
     } finally {
       busy = false;
-      opener.removeAttribute("aria-busy");
+      if (!destroyed) clearBusy();
     }
     if (!destroyed) onResult(result);
   }
-  duplicate.onclick = () => send(true);
-  choose.onclick = () => send(false);
+  opener.addEventListener("keydown",preventReturnRepeat);
   opener.addEventListener("click",open);
   return {get busy() { return busy; },destroy() {
+    if (destroyed) return;
     destroyed = true;
+    if (busy) clearBusy();
+    opener.removeEventListener("keydown",preventReturnRepeat);
     opener.removeEventListener("click",open);
     modal.destroy();
     card.remove();

@@ -1,0 +1,3 @@
+chromium {"scoped":[true,false,true],"order":["Mark","Take Photo","Scan Document","Add Sketch"],"stale":false,"actions":["mark","pin","choose"],"results":["HandedOff","Failed"],"locked":true,"returned":true}
+firefox {"scoped":[true,false,true],"order":["Mark","Take Photo","Scan Document","Add Sketch"],"stale":false,"actions":["mark","pin","choose"],"results":["HandedOff","Failed"],"locked":true,"returned":true}
+webkit {"scoped":[true,false,true],"order":["Mark","Take Photo","Scan Document","Add Sketch"],"stale":false,"actions":["mark","pin","choose"],"results":["HandedOff","Failed"],"locked":true,"returned":true}
