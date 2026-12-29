@@ -32,3 +32,22 @@ node site/scripts/test-menu-selection.mjs "$out/package" > "$out/results.jsonl"
 ```
 
 Use `--baseline` after the previous package directory to record known assertion failures without failing the run. Keep it off for the candidate build.
+
+## Touch selection in WKWebView
+
+On December 29, 2026, [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators on iOS and iPadOS 27.3 ran the same revised Web module in portrait. [XCTest](../../../../reference/search-web/MenuSelectionTests.swift) tapped Select, Edit, Cut, Edit and Undo in each of four fields. The [page](../../../../reference/search-web/MenuSelection.html) records trusted touch targets, the field and model ranges, focus and dismissal. The [verifier](../../../../scripts/check-webkit-menu-selection) checks all three states in each of eight trials.
+
+| Step | Field and model text | Selection start and end | Focus |
+| --- | --- | --- | --- |
+| Select | North | 1, 4 | Editor |
+| Cut | Nh | 1, 1 | Editor |
+| Undo | North | 1, 4 | Editor |
+
+All eight trials passed. The Select action sets the range programmatically. The controls use `inputmode="none"` to isolate menu input. This leaves handle dragging, onscreen keyboard layout and dictation untested. To repeat, follow the [simulator prerequisites](../README.md#repeat-on-ios-and-ipados), stop the VMs and run from the repository root.
+
+```sh
+python3 scripts/check-webkit-menu-selection --check-recorded
+out=$(mktemp -d)
+node ports/web/build.mjs "$out/package"
+python3 scripts/check-webkit-menu-selection "$out/package" "$out/selection"
+```

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glassloom selection after menu focus</title>
+<style>body { margin:84px 12px; display:grid; gap:22px }</style>
+<body>
+<script type="module">
+  import {mountCommands,textEditingCommands} from "./current/commands.mjs";
+  import {createTextDocument} from "./current/text-document.mjs";
+  import {mountTextEditor} from "./current/text-editor.mjs";
+  const records = {};
+  let index = 0;
+  for (const tree of ["Document","Closed"]) for (const tag of ["input","textarea"]) {
+    const name = tree+" "+tag;
+    const host = document.body.appendChild(document.createElement("article"));
+    const scope = tree==="Closed" ? host.attachShadow({mode:"closed"}) : host;
+    scope.innerHTML = `<link rel="stylesheet" href="./current/commands.css">
+      <style>
+        section { display:flex; gap:6px; }
+        section > button,nav > button { font:600 14px system-ui; width:118px; height:48px; }
+        input,textarea { width:76px; height:40px; font:16px system-ui; }
+        .gl-text-runs { position:absolute; visibility:hidden; }
+      </style>
+      <section><button>Select ${name}</button><nav></nav><div><${tag} aria-label="${name}" inputmode="none"></${tag}></div></section>`;
+    const root = scope.querySelector("section"), element = root.querySelector(tag);
+    const sample = records[name] = {taps:[],states:[]};
+    const model = createTextDocument("North");
+    const editor = mountTextEditor(element,model);
+    const commands = textEditingCommands().flatMap(g=>g.items).filter(item=>["cut","undo"].includes(item.id));
+    mountCommands(root,{bar:root.querySelector("nav"),context:()=>({element,editor,model}),
+      menus:[{label:"Edit "+name,groups:[{id:"edits",items:commands}]}]});
+    const state = () => ({
+      value:element.value, selection:[element.selectionStart,element.selectionEnd],
+      text:model.text, range:[model.selection.start,model.selection.end],
+      focus:element.getRootNode().activeElement===element,
+      dismissed:!root.querySelector('[role="menu"]').matches(":popover-open"),
+    });
+    root.querySelector("button").onclick=()=>editor.run(doc=>doc.select(1,4));
+    root.addEventListener("pointerdown",event=>{
+      if (!event.isTrusted || event.pointerType!=="touch" || !event.isPrimary) return;
+      const target=event.target.closest("button");
+      sample.taps.push(target?.getAttribute("aria-label") || target?.textContent);
+    },true);
+    root.addEventListener("click",event=>{
+      if (!event.isTrusted) return;
+      const button=event.target.closest("button");
+      if (!button || button.parentNode.tagName==="NAV") return;
+      setTimeout(()=>{
+        sample.states.push(state());
+        fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+      },0);
+    },true);
+  }
+</script>
+</body>
+</html>

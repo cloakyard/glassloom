@@ -1,0 +1,219 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-97ff7e53f88a270e",
+  "records": {
+    "Document input": {
+      "taps": [
+        "Select Document input",
+        "Edit Document input",
+        "Cut",
+        "Edit Document input",
+        "Undo"
+      ],
+      "states": [
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "Nh",
+          "selection": [
+            1,
+            1
+          ],
+          "text": "Nh",
+          "range": [
+            1,
+            1
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        }
+      ]
+    },
+    "Document textarea": {
+      "taps": [
+        "Select Document textarea",
+        "Edit Document textarea",
+        "Cut",
+        "Edit Document textarea",
+        "Undo"
+      ],
+      "states": [
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "Nh",
+          "selection": [
+            1,
+            1
+          ],
+          "text": "Nh",
+          "range": [
+            1,
+            1
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        }
+      ]
+    },
+    "Closed input": {
+      "taps": [
+        "Select Closed input",
+        "Edit Closed input",
+        "Cut",
+        "Edit Closed input",
+        "Undo"
+      ],
+      "states": [
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "Nh",
+          "selection": [
+            1,
+            1
+          ],
+          "text": "Nh",
+          "range": [
+            1,
+            1
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        }
+      ]
+    },
+    "Closed textarea": {
+      "taps": [
+        "Select Closed textarea",
+        "Edit Closed textarea",
+        "Cut",
+        "Edit Closed textarea",
+        "Undo"
+      ],
+      "states": [
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "Nh",
+          "selection": [
+            1,
+            1
+          ],
+          "text": "Nh",
+          "range": [
+            1,
+            1
+          ],
+          "focus": true,
+          "dismissed": true
+        },
+        {
+          "value": "North",
+          "selection": [
+            1,
+            4
+          ],
+          "text": "North",
+          "range": [
+            1,
+            4
+          ],
+          "focus": true,
+          "dismissed": true
+        }
+      ]
+    }
+  }
+}

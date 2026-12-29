@@ -152,8 +152,17 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
       run(doc => doc.format(style));
     }
   });
-  for (const type of ["select","keyup","pointerup","focus","blur"]) listen(field, type, read);
-  listen(document, "selectionchange", () => { if (document.activeElement === field) read(); });
+  for (const type of ["select","keyup","pointerup","blur"]) listen(field, type, read);
+  function readFocused() {
+    if (!events.signal.aborted && field.getRootNode().activeElement === field) read();
+  }
+  // During menu dismissal WebKit reports a collapsed caret inside focus
+  // and restores the range before focus() returns. Keep the last selection
+  // intact for synchronous command validation, then read the settled field.
+  listen(field, "focus", () => {
+    if (!restoring && !composing) queueMicrotask(readFocused);
+  });
+  listen(document, "selectionchange", readFocused);
   listen(field, "scroll", scroll);
   const observer = new document.defaultView.ResizeObserver(layout);
   observer.observe(field);
