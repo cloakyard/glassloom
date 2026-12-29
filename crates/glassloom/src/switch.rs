@@ -231,12 +231,33 @@ enum Gesture {
 }
 
 impl Gesture {
-    fn moved(self, position: Point<Pixels>, center: Pixels) -> Self {
+    // Only crossings retarget the thumb. Still promote the first real
+    // pointer move on the original side so a drag cannot become a click.
+    fn drag_to(self, right: bool) -> Option<Self> {
         match self {
-            Self::Idle => Self::Idle,
-            Self::Press(start) if position == start => self,
-            _ => Self::Drag(position.x >= center),
+            Self::Press(_) => Some(Self::Drag(right)),
+            Self::Drag(old) if old != right => Some(Self::Drag(right)),
+            Self::TouchDrag(old) if old != right => Some(Self::TouchDrag(right)),
+            _ => None,
         }
+    }
+
+    fn mouse_move(
+        self,
+        position: Point<Pixels>,
+        center: Pixels,
+        held: impl FnOnce() -> bool,
+    ) -> Option<Self> {
+        if !self.mouse_tracking() {
+            return None;
+        }
+        if !held() {
+            return Some(Self::Idle);
+        }
+        if self == Self::Press(position) {
+            return None;
+        }
+        self.drag_to(position.x >= center)
     }
 
     fn mouse_tracking(self) -> bool {
@@ -1078,15 +1099,14 @@ impl RenderOnce for GlassSwitch {
                             Drag::Move(x) => {
                                 // A vertical exit or a press on the unselected
                                 // rail retains its original intent through lift.
-                                if target.read(cx).transferred(w) {
-                                    target.update(cx, |s, cx| s.track(Gesture::Idle, cx));
-                                } else if matches!(
-                                    target.read(cx).input.gesture,
-                                    Gesture::TouchDrag(_)
-                                ) {
-                                    target.update(cx, |s, cx| {
-                                        s.track(Gesture::TouchDrag(s.touch_side(x, center.x)), cx)
-                                    });
+                                let s = target.read(cx);
+                                let next = if !w.is_window_active() || s.transferred(w) {
+                                    Some(Gesture::Idle)
+                                } else {
+                                    s.input.gesture.drag_to(s.touch_side(x, center.x))
+                                };
+                                if let Some(next) = next {
+                                    target.update(cx, |s, cx| s.track(next, cx));
                                 }
                             }
                             Drag::End(x) => {
@@ -1125,13 +1145,17 @@ impl RenderOnce for GlassSwitch {
                         previous.update(cx, |s, cx| s.track(Gesture::Idle, cx));
                     }
                 });
-                w.on_mouse_event(move |e: &MouseMoveEvent, phase, _, cx| {
-                    if phase.capture() && tracking.read(cx).input.gesture.mouse_tracking() {
-                        let next = if e.pressed_button == Some(MouseButton::Left) {
-                            tracking.read(cx).input.gesture.moved(e.position, center.x)
-                        } else {
-                            Gesture::Idle
-                        };
+                w.on_mouse_event(move |e: &MouseMoveEvent, phase, w, cx| {
+                    if !phase.capture() {
+                        return;
+                    }
+                    let s = tracking.read(cx);
+                    let held = || {
+                        e.pressed_button == Some(MouseButton::Left)
+                            && w.is_window_active()
+                            && !s.transferred(w)
+                    };
+                    if let Some(next) = s.input.gesture.mouse_move(e.position, center.x, held) {
                         tracking.update(cx, |s, cx| s.track(next, cx));
                     }
                 });
@@ -1520,10 +1544,43 @@ mod tests {
         let left = point(px(10.), px(12.));
         let center = px(27.);
         let press = Gesture::Press(right);
-        assert_eq!(press.moved(right, center).release(true, true), Some(false));
-        let drag = press.moved(left, center);
+        assert!(press.mouse_move(right, center, || true).is_none());
+        assert_eq!(press.release(true, true), Some(false));
+        let drag = press.mouse_move(left, center, || true).unwrap();
         assert_eq!(drag.release(true, false), Some(false));
-        assert_eq!(drag.moved(right, center).release(true, true), None);
+        assert_eq!(
+            drag.mouse_move(right, center, || true)
+                .unwrap()
+                .release(true, true),
+            None
+        );
+    }
+
+    #[test]
+    fn repeated_moves_keep_drag_intent_and_still_detect_lost_capture() {
+        let center = px(27.);
+        let start = point(px(10.), px(12.));
+        let press = Gesture::Press(start);
+        assert!(press.mouse_move(start, center, || false) == Some(Gesture::Idle));
+        let drag = press
+            .mouse_move(point(px(12.), px(12.)), center, || true)
+            .unwrap();
+        assert_eq!(drag.release(false, false), None);
+        assert!(drag.mouse_move(start, center, || true).is_none());
+        assert!(drag.mouse_move(start, center, || false) == Some(Gesture::Idle));
+        for side in [false, true] {
+            for kind in [Gesture::Drag, Gesture::TouchDrag] {
+                assert!(kind(side).drag_to(side).is_none());
+                assert!(kind(side).drag_to(!side) == Some(kind(!side)));
+            }
+            // A rail hold keeps its tap intent and unrelated pointer events
+            // cannot end or retarget a touch.
+            assert!(Gesture::TouchHold.drag_to(side).is_none());
+            for touch in [Gesture::TouchHold, Gesture::TouchDrag(side)] {
+                assert!(touch.mouse_move(start, center, || true).is_none());
+                assert!(touch.mouse_move(start, center, || false).is_none());
+            }
+        }
     }
 
     #[test]
