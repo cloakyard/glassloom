@@ -299,7 +299,30 @@
 /* Group modifiers reach each child without adding a row or grid track. */
 .gl-group:where(:not([hidden])), .gl-field:where(:not([hidden])) { display: contents; }
 .gl-group > * { margin-inline: var(--gl-group-inset, 0); }
-.gl-box-title { margin-inline: 10px; margin-block-end: 3px; }
+/* Keep fieldset semantics and its disabled behavior. A browser's default
+   inset, groove and minimum content width otherwise displace nested forms. */
+fieldset.gl-box {
+  margin: 0;
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+.gl-box-title {
+  margin-inline: 10px;
+  margin-block-end: 3px;
+}
+fieldset.gl-box > legend.gl-box-title {
+  max-inline-size: calc(100% - 20px);
+  overflow-wrap: anywhere;
+  padding: 0;
+  font-size: calc(11em / 13);
+  line-height: calc(14 / 11);
+  font-weight: 600;
+}
+fieldset.gl-box > .gl-box-body {
+  border-radius: 12px;
+  background: light-dark(rgb(0 0 0 / 2.8%), rgb(255 255 255 / 3%));
+}
 .gl-box-body {
   padding: 5px;
   border-radius: 6px;
@@ -566,6 +589,58 @@
   }
 }
 .gl-control-group > button:disabled { cursor: default; opacity: .45; }
+
+/* A standalone text group sizes each command by its title. The toolbar
+   keeps its icon geometry and overflow algorithm. */
+.gl-control-group[data-gl-inline] {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  gap: 0;
+  flex-wrap: wrap;
+  align-items: stretch;
+  /* Dividers start outside each button. Hide them at a line break. */
+  overflow: clip;
+  border-radius: 6px;
+  background: light-dark(rgb(0 0 0 / 7.7%), rgb(255 255 255 / 7.2%));
+}
+.gl-control-group[data-gl-inline] > button {
+  position: relative;
+  width: auto;
+  height: auto;
+  min-block-size: max(24px, 24em / 13);
+  max-inline-size: 100%;
+  flex: 1 1 auto;
+  font: inherit;
+  padding-inline: 12px;
+  overflow-wrap: anywhere;
+  border-radius: inherit;
+}
+.gl-control-group[data-gl-inline] > button + button::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 5px;
+  width: 1px;
+  background: currentColor;
+  opacity: .32;
+}
+.gl-control-group[data-gl-inline] > button:enabled:not([aria-disabled=true]):active {
+  background-color: light-dark(rgb(0 0 0 / 16.7%), rgb(255 255 255 / 16.7%));
+}
+.gl-control-group[data-gl-inline] > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (any-pointer: coarse) {
+  .gl-control-group[data-gl-inline] > button { min-inline-size: 44px; min-block-size: max(44px, 24em / 13); }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .gl-control-group[data-gl-inline] { outline: 1px solid CanvasText; }
+  .gl-control-group[data-gl-inline] > button:enabled:not([aria-disabled=true]):active {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
 .gl-overflow.gl-popover { width: 15rem; max-width: calc(100vw - 12px); padding: 6px; border-radius: 14px; }
 .gl-overflow [role^=menuitem] {
   display: flex; gap: .5em; align-items: center; text-align: start; width: 100%; overflow-wrap: anywhere;
