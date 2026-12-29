@@ -1630,7 +1630,7 @@ The [Metal comparison](../evidence/interaction/luminance/metal/README.md) shows 
 
 ## Choose a standard material
 
-In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare live blur and ink against SwiftUI](../evidence/verification/material-contrast/README.md).
+In a browser, pass `materialLayer(panel, "regular")` before any glass buttons in the surface's layer list. Give the panel the `gl-material` class, one CSS corner radius and `gl-material-secondary` on secondary text. The [Web profiles](../ports/web/material.mjs) choose the ink and solid fallback for the current appearance. [Tune the five thicknesses](../site/src/pages/showcase/materials.astro) and [compare live blur and ink against SwiftUI](../evidence/verification/material-finish/README.md).
 
 Use a standard material for a flat, blurred background. The five choices in `GlassMaterialThickness` run from `UltraThin` through `Thin`, `Regular`, `Thick` and `UltraThick`. Thicker materials hide more detail behind the content. Use `GlassSurface` when you want the refracting edges and highlights of Liquid Glass.
 
@@ -1650,6 +1650,8 @@ fn summary(window: &Window) -> impl IntoElement {
             .child(div().text_color(ink.secondary).child("Eight stops")))
 }
 ```
+
+Text opacity varies with thickness and appearance. Check both text roles on the brightest and darkest parts of your actual backdrop. On the [dark Ultra Thin test](../evidence/verification/material-finish/README.md), secondary text over a light band measured 3.68∶1. Use increased contrast for small text on difficult backgrounds.
 
 Resolve the foreground after configuring the surface on each render. The default follows the window. Use `.appearance(WindowAppearance::Dark)` for a local dark background. The same override selects the matching profile and text colors. Use `.opaque(true)` to request a solid treatment. macOS Reduce Transparency and Windows builds without `windows-glass` also select the solid palette.
 

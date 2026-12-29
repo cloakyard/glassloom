@@ -61,9 +61,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After automatic concentric corners, glassloom-72e228b518c2b1e8 | 58 | 937,418 |
 | After wrapper motion and observer reuse, glassloom-e46deeb8134aaced | 58 | 938,569 |
 | After retaining control observers and corner ownership, glassloom-47a24928d647e41d | 58 | 939,660 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 391,566 |
+| After tab grip and standard ink changes, glassloom-0760028d00538ae0 | 58 | 939,956 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 391,862 |
 
-The default entry now loads 26,824 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 27,120 more bytes of JavaScript than before removal. Direct imports save 548,094 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -132,6 +133,10 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+The [tab grip](../tab-lens/web-grip/README.md) and [material finish](../../verification/material-finish/README.md) build produced three identical 502,808-byte archives with SHA-256 `594955e7d9a36721b3dbdf04d25e3c602cf46456bb3d622de0ca8ecc5f8bcd38`. The ZIP passed 86 checksums, the React editor and the material chart on December 30, 2026.
+
+#### Previous capsule build
 
 On December 30, 2026 three builds with [control observer and capsule reuse](../surface-lifetime/README.md) produced identical 502,647-byte ZIPs with SHA-256 `4b61b3d0e37e7e4c96d9e51fd86300acf4881e948335f5486e52b4eee23fbe4f`. All 86 manifest checks passed. The extracted module graph and all 90 exports matched the [Web inventory](web.json). The ZIP grew by 375 bytes. Each entry added 1,091 raw JavaScript bytes. Reordering 24 controls 24 times preserved focus and avoided 1,152 repeated observer registrations in each browser. The [wrapper motion replay](../../verification/concentric-web/README.md) separately covers changes to the enclosing frame.
 

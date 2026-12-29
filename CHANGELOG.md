@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Standard materials](evidence/verification/material-finish/README.md) adjust live text opacity by thickness. Solid and increased-contrast palettes stay unchanged. [Sliders](evidence/performance/slider-moves/README.md) resolve motion and value together. [Web tabs](evidence/performance/tab-lens/web-grip/README.md) now use the shared drag thresholds and keep a settled selection still during a slight finger movement.
+
 A vertical swipe over a tab now cancels even when the last movement arrives with the lift. Small movements on a settled tab keep the contact position without waking the view. [Desktop drawing](evidence/performance/path-scene/README.md) reuses solid rim geometry and stores a single copy of each path per scene. [Web capsules](evidence/performance/surface-lifetime/README.md) keep their shape through layer replacement and restore the original corners when the last layer leaves.
 
 [Concentric glass](docs/integration.md#match-a-child-to-its-container) now follows its nearest marked parent on every desktop. Wrap a padded container in `GlassCornerScope` and use `GlassShape::concentric_glass` for the child. On the Web, `concentricLayer` tracks moving wrappers and reattached controls without repeating observer registrations along an unchanged path.
