@@ -1,6 +1,6 @@
 {
   "chromium": {
-    "version": "160.0.8195.19",
+    "version": "161.0.8219.4",
     "windows": {
       "steps": 37,
       "distinct": 9,
@@ -65,7 +65,7 @@
     }
   },
   "firefox": {
-    "version": "162.0",
+    "version": "162.0.1",
     "windows": {
       "steps": 37,
       "distinct": 9,
