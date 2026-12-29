@@ -201,6 +201,12 @@ test("a transparent blocker stops clicks and taps until removed, then reload res
       await checkFrame(blocked,1);
     }
   }
+  await send({op:"touchStart",target:"map.block"});
+  const rejected = await send({...save,op:"touchAdd",finger:2},"failed");
+  assert.equal(rejected.hits[0].interceptedBy,"route.overlay");
+  assert.deepEqual((await send({op:"tree"})).touch.active,[1]);
+  const cancel = await send({op:"touchCancel"});
+  assert(!node(cancel,"route.save").pressed && node(cancel,"map.block").pressed);
   const edges = await send({...save,op:"verify",edges:true},"failed");
   assert.equal(edges.hits.length,5);
   assert(edges.hits.every(h=>h.interceptedBy==="route.overlay"));
@@ -226,13 +232,15 @@ test("a transparent blocker stops clicks and taps until removed, then reload res
 test("invalid touch requests preserve the active contact, reset and reload drop it",async t=>{
   const {receive,send,end} = await cli(t,"drive",app,"--capture","never");
   const ready = await receive();
-  for (const op of ["touchStart","touchMove","touchEnd","touchCancel","touchStroke"])
+  for (const op of ["touchStart","touchAdd","touchMove","touchEnd","touchCancel","touchStroke"])
     assert(ready.ops.includes(op));
   const press = {op:"touchStart",target:"route.save"};
+  const add = {op:"touchAdd",target:"map.block",finger:2};
   const p = {x:100,y:110,ms:10};
   const stroke = {...press,op:"touchStroke",path:[p]};
   for (const [request,reason] of [
     [{op:"touchMove",...p},"no-touch"],[{op:"touchEnd"},"no-touch"],[{op:"touchCancel"},"no-touch"],
+    [add,"no-touch"],[{...press,finger:2},"bad-finger"],[{...stroke,finger:1},"bad-finger"],
     [{...press,x:390,y:0},"bad-point"],[{...press,targets:["map.block"]},"bad-target"],
     [{...stroke,path:[]},"bad-path"],[{...stroke,path:[p,p]},"bad-path"],
     [{...stroke,path:[null]},"bad-path"],[{...stroke,path:[p,{ms:23,x:100,y:520}]},"bad-point"],
@@ -249,12 +257,28 @@ test("invalid touch requests preserve the active contact, reset and reload drop 
     [{op:"touchCancel",x:1,y:1},"bad-point"],[{op:"touchEnd",target:"map.block"},"bad-target"],
     [{op:"touchEnd",generation:0},"wrong-generation"]
   ]) assert.equal((await send(request,"invalid")).reason,reason);
+  for (const finger of [0,1.1,"1",6,null,undefined])
+    assert.equal((await send({...add,finger},"invalid")).reason,"bad-finger");
+  assert.equal((await send({...add,finger:1},"invalid")).reason,"finger-used");
+  await send(add);
+  for (const [request,reason] of [
+    [add,"finger-used"],[{op:"touchMove",...p},"bad-finger"],
+    [{op:"touchMove",finger:3,...p},"inactive-finger"],[{op:"touchEnd",finger:3},"inactive-finger"],
+    [{op:"touchCancel",finger:2},"bad-finger"],[{op:"touchEnd",finger:2,generation:0},"wrong-generation"]
+  ]) assert.equal((await send(request,"invalid")).reason,reason);
+  assert.deepEqual((await send({op:"touchEnd",finger:2})).touch.active,[1]);
+  assert.equal((await send(add,"invalid")).reason,"finger-used");
+  assert.equal((await send({op:"touchEnd",finger:2},"invalid")).reason,"inactive-finger");
+  await send({...add,finger:3});
   const cancelled = await send({op:"touchCancel"});
   assert.equal(cancelled.touch.pointerEnd,"pointercancel");
   assert.equal(cancelled.touch.touchEnd,"touchcancel");
+  assert.deepEqual(cancelled.touch.contacts.map(c=>[c.finger,c.touchEnd]),
+    [[1,"touchcancel"],[2,"touchend"],[3,"touchcancel"]]);
   assert(!node(cancelled,"route.save").pressed);
   for (const op of ["reset","reload"]) {
     await send(press);
+    await send(add);
     await send({op});
     assert.equal((await send({op:"touchEnd"},"invalid")).reason,"no-touch");
     assert(!node(await send({op:"tree"}),"route.save").pressed);
@@ -264,6 +288,68 @@ test("invalid touch requests preserve the active contact, reset and reload drop 
   assert.equal((await send({op:"touchEnd"},"invalid")).reason,"no-touch");
   assert(node(await send({op:"up"}),"route.save").pressed);
   await end(1);
+});
+
+test("a competing finger cancels a switch preview and neither release toggles the switch",async t=>{
+  const {receive,send,end} = await cli(t,"drive","player/repeat","--capture","never");
+  await receive();
+  const field = row=>node(row,"repeat");
+  const {x,y,width,height} = field(await send({op:"tree"})).rect;
+  const press = {op:"touchStart",target:"repeat",x:x+width*.25,y:y+height*.5};
+  const move = {op:"touchMove",finger:1,x:x+width*.75,y:press.y};
+  for (const terminal of ["touchCancel","touchEnd"]) {
+    await send(press);
+    await send(move);
+    const add = await send({op:"touchAdd",target:"play",finger:2});
+    assert.deepEqual(add.touch.active,[1,2]);
+    const release = await send({op:terminal,trace:{targets:["repeat","play"],ms:120}});
+    assert(!field(release).checked);
+    assert.deepEqual(release.touch.active,[]);
+    assert.equal(release.touch.contacts.length,2);
+    const cancelled = terminal==="touchCancel";
+    for (const contact of release.touch.contacts) {
+      assert.equal(contact.pointerEnd,cancelled ? "pointercancel" : "pointerup");
+      assert.equal(contact.touchEnd,cancelled ? "touchcancel" : "touchend");
+    }
+  }
+  await send(press);
+  await send(move);
+  assert(field(await send({op:"touchEnd"})).checked);
+  await end(0);
+});
+
+test("five contacts retain separate clocks and endings when added out of order",async t=>{
+  const {receive,send,end} = await cli(t,"drive","app/inbox","--capture","never");
+  await receive();
+  await send({op:"touchStart",target:"iris"});
+  await send({op:"touchAdd",target:"maya",finger:5});
+  await send({op:"touchAdd",target:"nico",finger:3});
+  await send({op:"touchAdd",target:"iris",finger:2,x:125,y:354});
+  const all = await send({op:"touchAdd",target:"nico",finger:4,x:125,y:267});
+  assert.deepEqual(all.touch.contacts.map(c=>c.finger),[1,5,3,2,4]);
+  assert.deepEqual([...all.touch.active].sort(),[1,2,3,4,5]);
+  let previous = 0;
+  for (const contact of all.touch.contacts) {
+    assert.equal(contact.primary,contact.finger===1);
+    assert(contact.startMs>=previous && contact.startMs<=contact.lastEventMs);
+    assert.deepEqual(contact.latestTouch.slice(1),contact.start);
+    previous = contact.startMs;
+  }
+  const first = await send({op:"touchEnd",finger:2});
+  const second = await send({op:"touchEnd",finger:1});
+  assert.deepEqual([...second.touch.active].sort(),[3,4,5]);
+  const cancelled = await send({op:"touchCancel"});
+  assert.deepEqual(cancelled.touch.active,[]);
+  for (const contact of cancelled.touch.contacts) {
+    const {finger} = contact;
+    if (finger===1 || finger===2) {
+      const released = (finger===1 ? second : first).touch.contacts.find(c=>c.finger===finger);
+      assert.deepEqual(contact,released);
+      assert.equal(contact.touchEnd,"touchend");
+    } else assert.equal(contact.touchEnd,"touchcancel");
+  }
+  for (const id of ["maya","nico","iris"]) assert(!node(cancelled,id).pressed);
+  await end(0);
 });
 
 test("Chromium cancels a control for scrolling while its touch remains active",async t=>{
@@ -276,6 +362,9 @@ test("Chromium cancels a control for scrolling while its touch remains active",a
   const pan = await send({op:"touchMove",x,y:y-150,trace:{targets:["moving","fixed"],ms:180}});
   assert.equal(pan.touch.pointerEnd,"pointercancel");
   assert.equal(pan.touch.touchEnd,null);
+  assert.deepEqual(pan.touch.active,[1]);
+  assert.deepEqual(pan.touch.latestTouch.slice(1),[x,y-150]);
+  assert(pan.touch.latestTouch[0]>=pan.touch.pointerEndMs);
   assert(node(pan,"moving").rect.y < top);
   assert.deepEqual(node(down,"fixed").rect,node(pan,"fixed").rect);
   const lift = await send({op:"touchEnd"});

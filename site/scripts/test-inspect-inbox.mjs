@@ -62,6 +62,53 @@ async function checkDrag(send) {
   await send("tap",{target:"inbox.reset"});
 }
 
+async function checkCompetingFingers(send) {
+  const before = await send("tree");
+  const rect = node(before,"iris").rect;
+  const x = Math.floor(rect.x+rect.width/2), y = Math.floor(rect.y+rect.height/2);
+  const neutral = reply=>{
+    for (const [id,,names] of rows) {
+      assert.deepEqual(node(reply,id).rect,node(before,id).rect);
+      assert(!node(reply,id).expanded && !node(reply,id).pressed);
+      assert(node(reply,id+".tray").hidden);
+      for (const name of names) assert(node(reply,id+"."+name+"-set").hidden);
+    }
+  };
+  for (const firstLift of [1,2]) {
+    await send("touchStart",{target:"iris",x,y});
+    const drag = await send("touchMove",{x:x-100,y});
+    assert.equal(node(drag,"iris.tray").rect.width,75);
+    // Interrupt from a different row and then from the same moving face.
+    const target = firstLift===1 ? "maya" : "iris";
+    const add = await send("touchAdd",{finger:2,target,x,y:Math.floor(node(drag,target).rect.y+30),
+      trace:{targets:["iris","iris.tray","maya"],ms:120}});
+    neutral(add);
+    assert.deepEqual(add.touch.active,[1,2]);
+    const [primary,other] = add.touch.contacts;
+    assert(primary.primary && !other.primary && primary.matched && other.matched);
+    assert.equal(primary.pointerEnd,null);
+    assert.equal(add.trace.rows[0].bounds[0][0],rect.x-75);
+    assert.equal(add.trace.rows.at(-1).bounds[0][0],rect.x);
+    const downAt = add.trace.touchStartMs+other.startMs;
+    assert(downAt>=-1 && downAt<=add.trace.actionMs+1);
+    const survivor = 3-firstLift;
+    const partial = await send("touchEnd",{finger:firstLift});
+    neutral(partial);
+    assert.deepEqual(partial.touch.active,[survivor]);
+    assert.equal(partial.touch.contacts[firstLift-1].touchEnd,"touchend");
+    assert.equal(partial.touch.contacts[survivor-1].pointerEnd,null);
+    const current = add.touch.contacts[survivor-1];
+    const moved = await send("touchMove",{finger:survivor,x:x-145,y:current.start[1]});
+    neutral(moved);
+    assert.deepEqual(moved.touch.contacts[survivor-1].moves.at(-1).slice(1),[x-145,current.start[1]]);
+    assert.deepEqual(moved.touch.contacts[firstLift-1],partial.touch.contacts[firstLift-1]);
+    const end = await send("touchEnd");
+    neutral(end);
+    assert.deepEqual(end.touch.active,[]);
+    assert(end.touch.contacts.every(c=>c.pointerEnd==="pointerup" && c.touchEnd==="touchend"));
+  }
+}
+
 async function checkTouch(send) {
   const before = await send("tree");
   const rect = node(before,"iris").rect;
@@ -162,12 +209,13 @@ for (const options of [
   try {
     const ready = await send("ready");
     await checkDrag(send);
+    await checkCompetingFingers(send);
     await checkTouch(send);
     await checkActions(send);
     await send("quit");
     assert((await replies.next()).done);
     assert.deepEqual(await closed,[0,null]);
-    console.log(ready.backend,"Inbox passed mouse drag, touch cancellation, timed swipe, three tray widths, four actions and reset");
+    console.log(ready.backend,"Inbox passed mouse drag, both finger lift orders, touch cancellation, timed swipe, three tray widths, four actions and reset");
   } finally {
     child.stdin.end();
     await closed;

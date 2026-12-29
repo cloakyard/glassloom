@@ -15,7 +15,7 @@ import {diagnoseHit,inspectTree,targetHandle,traceBounds,verifyTargets} from "./
 const token = value => typeof value==="string" && /^[A-Za-z][\w.-]{0,63}$/.test(value);
 const keys = new Set(["Tab","Shift+Tab","Enter","Escape","Space","Backspace","Delete",
   "ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"]);
-const touchOps = ["touchStart","touchMove","touchEnd","touchCancel","touchStroke"];
+const touchOps = ["touchStart","touchAdd","touchMove","touchEnd","touchCancel","touchStroke"];
 const ops = ["tree","probe","verify","snapshot","click","tap","focus","fill","key","down","move","up",...touchOps,
   "wait","background","reset","reload","quit"];
 const reject = reason => { throw new InspectionError("invalid",reason); };
@@ -109,12 +109,20 @@ export async function drive(root,command,options,emit,signal) {
     if (endMs!==undefined && (!Number.isInteger(endMs) || endMs<last || endMs>5000)) reject("bad-duration");
   }
   async function dispatch(req) {
-    const {op,target} = req;
+    const {op,target,finger} = req;
     const {page} = host;
+    let ending;
+    if (finger!==undefined && (!["touchMove","touchEnd","touchAdd"].includes(op) ||
+        !Number.isInteger(finger) || finger<1 || finger>5)) reject("bad-finger");
     if (touchOps.includes(op)) {
       if (req.targets!==undefined) reject("bad-target");
       if (op==="touchStroke") validateStroke(req);
       else if (req.path!==undefined || req.endMs!==undefined) reject("bad-path");
+      if (op==="touchAdd") {
+        if (!touch) reject("no-touch");
+        if (finger===undefined) reject("bad-finger");
+        if (touch.used(finger)) reject("finger-used");
+      }
     }
     if (op==="verify") {
       if (target!==undefined && req.targets!==undefined) reject("bad-target");
@@ -124,7 +132,7 @@ export async function drive(root,command,options,emit,signal) {
       if (p && (ids.length!==1 || req.edges)) reject("bad-point");
       return verifyTargets(page,ids,p,{edges:req.edges});
     }
-    if (op==="tree" || op==="snapshot") return {tree:await inspectTree(page)};
+    if (op==="tree" || op==="snapshot") return observe(req);
     if (op==="wait") {
       if (!Number.isInteger(req.ms) || req.ms<0 || req.ms>5000) reject("bad-duration");
       await page.waitForTimeout(req.ms);
@@ -144,13 +152,16 @@ export async function drive(root,command,options,emit,signal) {
     } else if (op==="touchMove" || op==="touchEnd" || op==="touchCancel") {
       if (!touch) reject("no-touch");
       if (target!==undefined) reject("bad-target");
+      if (finger!==undefined && !touch.active.includes(finger)) reject("inactive-finger");
       const p = point(req);
       if (op==="touchMove") {
         if (!p) reject("bad-point");
-        await touch.move(p.x,p.y);
+        if (finger===undefined && touch.active.length>1) reject("bad-finger");
+        await touch.move(p.x,p.y,finger ?? touch.active[0]);
       } else {
         if (p) reject("bad-point");
-        if (op==="touchEnd") await touch.lift();
+        ending = finger===undefined ? touch.active : [finger];
+        if (op==="touchEnd") await touch.lift(finger);
         else await touch.cancel();
       }
     } else {
@@ -172,19 +183,25 @@ export async function drive(root,command,options,emit,signal) {
       } else {
         const p = point(req);
         if (op==="probe") return {hit:{...await diagnoseHit(page,target,p),target}};
-        if (held || touch) reject("already-pressed");
+        if (held || (touch && op!=="touchAdd")) reject("already-pressed");
         const check = await verifyTargets(page,[target],p);
         if (!check.passed) return check;
         const [hit] = check.hits;
         const {x,y} = hit.point;
-        if (op==="touchStart" || op==="touchStroke") {
+        if (op==="touchStart" || op==="touchStroke" || op==="touchAdd") {
           const handle = await targetHandle(page,target);
           if (!handle) throw new InspectionError("stale","target-changed");
-          try { touch = await openTouch(page,handle); } finally { await handle.dispose(); }
-          const start = performance.now();
-          await touch.start(x,y);
+          let start;
+          try {
+            if (op==="touchAdd") await touch.start(x,y,finger,handle);
+            else {
+              touch = await openTouch(page,handle);
+              start = performance.now();
+              await touch.start(x,y);
+            }
+          } finally { await handle.dispose(); }
           if (op==="touchStroke") {
-            if (!(await touch.read()).matched) throw new InspectionError("stale","touch-target-changed");
+            if (!(await touch.read()).contacts[0]?.matched) throw new InspectionError("stale","touch-target-changed");
             // Avoid a tree walk and two paint waits between motion samples.
             // Deadlines are relative to dispatch. Never forge input timestamps.
             const until = async ms=>{
@@ -196,6 +213,7 @@ export async function drive(root,command,options,emit,signal) {
               await touch.move(p.x,p.y);
             }
             if (req.endMs!==undefined) await until(req.endMs);
+            ending = touch.active;
             await touch.lift();
           }
         } else if (op==="tap") await page.touchscreen.tap(x,y);
@@ -211,19 +229,30 @@ export async function drive(root,command,options,emit,signal) {
       }
     }
     await settle(page);
+    return observe(req,ending);
+  }
+  async function observe(req,ending) {
     if (touch) {
-      const observed = await touch.read();
-      if (!req.trace) delete observed.clockStart;
-      if (!observed.matched) throw new InspectionError("stale","touch-target-changed");
-      if (op==="touchEnd" || op==="touchCancel" || op==="touchStroke") {
+      const {contacts,active,clockStart} = await touch.read();
+      const expected = touch.active;
+      const find = id=>contacts.find(c=>c.finger===id);
+      if (!find(1) || contacts.some(c=>!c.matched) || expected.some(id=>!find(id)))
+        throw new InspectionError("stale","touch-target-changed");
+      const terminal = req.op==="touchCancel" ? "touchcancel" : "touchend";
+      if (active.length!==expected.length || expected.some(id=>!active.includes(id)) ||
+          ending?.some(id=>find(id)?.touchEnd!==terminal) ||
+          contacts.some(c=>active.includes(c.finger) ? c.touchEnd!==null : !c.pointerEnd || !c.touchEnd))
+        throw new InspectionError("failed","touch-incomplete");
+      if (!active.length) {
         await touch.close();
         touch = undefined;
-        if (!observed.pointerEnd || observed.touchEnd!==(op==="touchCancel" ? "touchcancel" : "touchend"))
-          throw new InspectionError("failed","touch-incomplete");
       }
-      return {tree:await inspectTree(page),touch:observed};
+      // Preserve the original first-finger receipt and trace origin.
+      const observed = {...contacts[0],active,...(contacts.length>1 && {contacts})};
+      if (req.trace) observed.clockStart = clockStart;
+      return {tree:await inspectTree(host.page),touch:observed};
     }
-    return {tree:await inspectTree(page)};
+    return {tree:await inspectTree(host.page)};
   }
   async function run(req,initial=false) {
     const start = performance.now();

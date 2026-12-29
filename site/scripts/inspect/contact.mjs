@@ -3,18 +3,38 @@
 export async function openTouch(page,target) {
   const session = await page.context().newCDPSession(page);
   const monitor = await target?.evaluateHandle(monitorTouch);
-  let down = false;
-  const send = async (type,x,y) => {
-    const touchPoints = x === undefined ? [] : [{x,y}];
-    await session.send("Input.dispatchTouchEvent",{type,touchPoints});
-    down = touchPoints.length>0;
-  };
+  const points = new Map(), used = new Set();
+  const send = (type,touchPoints) => session.send("Input.dispatchTouchEvent",{type,touchPoints});
+  async function start(x,y,finger=1,element) {
+    if (element) await monitor.evaluate((m,[id,target])=>m.expect(id,target),[finger,element]);
+    const point = {id:finger,x,y};
+    await send("touchStart",[...points.values(),point]);
+    points.set(finger,point);
+    used.add(finger);
+  }
+  async function move(x,y,finger=1) {
+    const next = {id:finger,x,y};
+    await send("touchMove",Array.from(points.values(),p=>p.id===finger ? next : p));
+    points.set(finger,next);
+  }
+  async function lift(finger) {
+    // Chromium takes the released contacts on touchEnd. An empty list
+    // lifts all contacts. touchCancel only supports the whole sequence.
+    await send("touchEnd",finger===undefined ? [] : [points.get(finger)]);
+    if (finger===undefined) points.clear();
+    else points.delete(finger);
+  }
+  async function cancel() {
+    await send("touchCancel",[]);
+    points.clear();
+  }
   return {
-    start:(x,y)=>send("touchStart",x,y),move:(x,y)=>send("touchMove",x,y),
-    lift:()=>send("touchEnd"),cancel:()=>send("touchCancel"),
+    start,move,lift,cancel,
+    get active() { return [...points.keys()]; },
+    used:finger=>used.has(finger),
     read:()=>monitor?.evaluate(m=>m.read()),
     async close() {
-      if (down) await send("touchCancel").catch(()=>{});
+      if (points.size) await cancel().catch(()=>{});
       if (monitor) {
         await monitor.evaluate(m=>m.stop()).catch(()=>{});
         await monitor.dispose().catch(()=>{});
@@ -29,37 +49,63 @@ export async function withTouch(page,run) {
   try { await run(touch); } finally { await touch.close(); }
 }
 
-// Observe one browser-routed gesture. Scrolling can end the pointer
-// stream early, while the original finger is still touching the screen.
-// Keep a fixed-size receipt and avoid affecting scroll arbitration.
+// Pointer IDs are assigned by Chromium and differ from touch identifiers.
+// Associate each verified start with its actual pointer. Keep a bounded
+// history on the same clock even if the first finger lifts before the rest.
 function monitorTouch(target) {
   const controller = new AbortController();
   const options = {capture:true,passive:true,signal:controller.signal};
-  const state = {matched:false,pointerMoves:0,moves:[],pointerEnd:null,touchEnd:null};
-  let pointer, start;
+  const pointers = new Map(), contacts = new Map();
+  let pending, start, active = [];
+  function expect(finger,element) {
+    pending = {finger,element};
+  }
+  expect(1,target);
   const observe = event=>{
     if (!event.isTrusted) return;
-    if (event.type==="touchend" || event.type==="touchcancel") {
-      state.touchEnd = event.type;
-    } else {
-      if (event.pointerType!=="touch") return;
-      if (event.type==="pointerdown") {
-        state.matched = event.composedPath().includes(target);
-        state.start = [event.clientX,event.clientY];
-        pointer = event.pointerId;
-        start = event.timeStamp;
-      } else if (event.pointerId!==pointer) return;
-      else if (event.type==="pointermove") {
-        state.pointerMoves++;
-        if (state.moves.length<60) state.moves.push([Math.round(event.timeStamp-start),event.clientX,event.clientY]);
+    if (event.type.startsWith("touch")) {
+      active = Array.from(event.touches,p=>p.identifier);
+      // A single cancellation can list multiple changed touches and
+      // appear once on each target. Never overwrite another finger's lift.
+      for (const point of event.changedTouches) {
+        const state = contacts.get(point.identifier);
+        if (state && !state.touchEnd) {
+          if (event.type==="touchend" || event.type==="touchcancel") state.touchEnd = event.type;
+          state.lastEventMs = Math.round(event.timeStamp-start);
+          state.latestTouch = [state.lastEventMs,point.clientX,point.clientY];
+        }
       }
-      else state.pointerEnd = event.type;
+      return;
     }
+    if (event.pointerType!=="touch") return;
+    if (event.type==="pointerdown" && pending) {
+      start ??= event.timeStamp;
+      const state = {finger:pending.finger,primary:event.isPrimary,
+        matched:event.composedPath().includes(pending.element),
+        start:[event.clientX,event.clientY],startMs:Math.round(event.timeStamp-start),
+        pointerMoves:0,moves:[],pointerEnd:null,pointerEndMs:null,touchEnd:null};
+      contacts.set(state.finger,state);
+      pointers.set(event.pointerId,state);
+      pending = undefined;
+    }
+    const state = pointers.get(event.pointerId);
+    if (!state) return;
     state.lastEventMs = Math.round(event.timeStamp-start);
+    if (event.type==="pointermove") {
+      state.pointerMoves++;
+      if (state.moves.length<60) state.moves.push([state.lastEventMs,event.clientX,event.clientY]);
+    } else if (event.type!=="pointerdown") {
+      state.pointerEnd = event.type;
+      state.pointerEndMs = state.lastEventMs;
+    }
   };
-  for (const type of ["pointerdown","pointermove","pointerup","pointercancel","touchend","touchcancel"])
+  for (const type of ["pointerdown","pointermove","pointerup","pointercancel","touchstart","touchmove","touchend","touchcancel"])
     window.addEventListener(type,observe,options);
-  return {read:()=>({...state,clockStart:start}),stop:()=>controller.abort()};
+  return {
+    expect,
+    read:()=>({active,contacts:[...contacts.values()],clockStart:start}),
+    stop:()=>controller.abort()
+  };
 }
 
 // Wait for an unchanged observation through several *browser* frames. A
