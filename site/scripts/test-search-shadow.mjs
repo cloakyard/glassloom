@@ -54,6 +54,21 @@ async function setup({mode,rtl}) {
   const view = mountTabSearch(root,dock,{activation:"focus",wideClose:true,onChange:stage=>changes.push(stage)});
   window.test = {
     view, term, focus:selector=>get(selector).focus(),
+    interruptPen(selector) {
+      // The barrel press and its release arrived in one hardware packet.
+      // An exposed Close button cannot dismiss the active draft on lift.
+      const [clientX,clientY] = window.test.center(selector);
+      const init = {clientX,clientY,pointerId:18,pointerType:"pen",isPrimary:true,
+        bubbles:true,cancelable:true,composed:true};
+      const button = get(selector);
+      button.dispatchEvent(new PointerEvent("pointerdown",{...init,buttons:1}));
+      const move = new PointerEvent("pointermove",{...init,buttons:1});
+      Object.defineProperty(move,"getCoalescedEvents",{value:()=>[
+        {...init,timeStamp:move.timeStamp,buttons:3},move]});
+      button.dispatchEvent(move);
+      button.dispatchEvent(new PointerEvent("pointerup",init));
+      return button.dispatchEvent(new MouseEvent("click",{...init,detail:1}));
+    },
     center:selector=>{
       const {x,y,width,height} = get(selector).getBoundingClientRect();
       return [x+width/2,y+height/2];
@@ -88,6 +103,12 @@ async function run(engine) {
     const read = ()=>page.evaluate(()=>test.state());
     const focus = selector=>page.evaluate(s=>test.focus(s),selector);
     const center = selector=>page.evaluate(s=>test.center(s),selector);
+    async function interruptPen(selector) {
+      if (baseline) return;
+      const before = await read();
+      assert.equal(await page.evaluate(s=>test.interruptPen(s),selector),false);
+      assert.deepEqual(await read(),before);
+    }
     const settle = ()=>page.waitForFunction(()=>test.view.progress===Number(test.view.stage!=="tabs") &&
       test.view.editing===Number(test.view.stage==="editing"));
     for (const reduced of [true,false]) for (const mode of ["light","open","closed","nested"]) {
@@ -95,6 +116,7 @@ async function run(engine) {
       await page.goto("http://localhost/");
       await page.evaluate(setup,{mode,rtl:reduced});
       await focus("#find");
+      await interruptPen("#find");
       await key("Enter");
       await settle();
       await page.keyboard.type("Lake");
@@ -107,6 +129,7 @@ async function run(engine) {
       const mouse = await read();
       await settle();
       const fieldAX = await focusedAX();
+      await interruptPen("#close");
       await page.touchscreen.tap(...await center("#close"));
       const close = await read();
       const result = {module:versions[0],engine:engine.name(),version:browser.version(),reduced,mode,

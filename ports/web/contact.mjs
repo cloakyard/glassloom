@@ -635,32 +635,33 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // in this task. Revoke the preview before it can publish stale input.
     start.checkRemoval();
     if (contact !== start) return;
-    // A native button has no drag axis or motion history to feed.
+    // A barrel button or eraser can interrupt even a native click between
+    // dispatched moves. Only pens need packet history on a plain button.
+    const pen = event.pointerType==="pen";
+    const pendingPan = retainPan && start.touch && start.afterHold===undefined;
+    const sample = pen || (!nativeClick && (!start.axis || coalesced || pendingPan));
+    const points = sample && event.type==="pointermove" ? contactSamples(event) : undefined;
+    if (pen && points?.some(auxiliaryPen)) return finish();
     if (nativeClick) return move(start,event);
     // Lock the axis on the same excursion whether moves arrive separately
     // or in one packet. A vertical start must not become a full row swipe.
     // Only controls using the path need history after the axis is known.
     let history;
-    const pendingPan = retainPan && start.touch && start.afterHold===undefined;
-    if (event.type==="pointermove" && (!start.axis || coalesced || pendingPan || event.pointerType==="pen")) {
-      const points = contactSamples(event);
-      if (points?.length) {
-        let first = 0;
-        if (event.pointerType==="pen" && points.some(auxiliaryPen)) return finish();
-        while (!start.axis && first<points.length) {
-          measure(start,points[first]);
-          if (!start.axis) first++;
-        }
-        if (coalesced || pendingPan) {
-          // A press can cross a button boundary before moving far enough
-          // to choose an axis. Keep those samples for hit tests only.
-          // Motion followers still start at the decisive displacement.
-          if (coalesced==="all") first = 0;
-          const last = points.at(-1);
-          const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
-            last.timeStamp===event.timeStamp);
-          if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
-        }
+    if (points?.length) {
+      let first = 0;
+      while (!start.axis && first<points.length) {
+        measure(start,points[first]);
+        if (!start.axis) first++;
+      }
+      if (coalesced || pendingPan) {
+        // A press can cross a button boundary before moving far enough
+        // to choose an axis. Keep those samples for hit tests only.
+        // Motion followers still start at the decisive displacement.
+        if (coalesced==="all") first = 0;
+        const last = points.at(-1);
+        const end = points.length - Number(last.clientX===event.clientX && last.clientY===event.clientY &&
+          last.timeStamp===event.timeStamp);
+        if (first<end) history = first===0 && end===points.length ? points : points.slice(first,end);
       }
     }
     if (pendingPan) {

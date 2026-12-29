@@ -9,6 +9,7 @@ import {chromium,firefox,webkit} from "playwright";
 import {withTouch} from "./inspect/contact.mjs";
 
 const baseline=process.argv.includes("--baseline");
+const packets=process.argv.includes("--packets");
 const path=process.argv.slice(2).find(arg=>!arg.startsWith("--"));
 const root=path?resolve(path):fileURLToPath(new URL("../../ports/web/",import.meta.url));
 const {outputFiles}=await build({entryPoints:[join(root,"button.mjs")],
@@ -122,6 +123,85 @@ async function handoff(page,[x,y]) {
   return sample;
 }
 
+// Supply the same interrupted pen stroke as individual moves and as
+// one hardware packet. Offer a compatibility click in either case.
+async function packetOwnership(page,center) {
+  const results=await page.evaluate(async ([clientX,clientY])=>{
+    const {button,events,pressure}=fixture;
+    const frame=()=>new Promise(requestAnimationFrame);
+    const report={};
+    for(const name of ["barrel","barrelPacket","eraser","eraserPacket","other","malformed",
+      "unavailable","mouse","touch","fresh"]) {
+      const pointerType=["mouse","touch"].includes(name)?name:"pen";
+      const init={clientX,clientY,pointerType,pointerId:21,isPrimary:true,bubbles:true,cancelable:true};
+      const send=(type,buttons,packet)=>{
+        const event=new PointerEvent(type,{...init,buttons,detail:type==="click"?1:0});
+        if(packet) Object.defineProperty(event,"getCoalescedEvents",{value:packet});
+        return button.dispatchEvent(event);
+      };
+      let reads=0;
+      const point={...init,timeStamp:performance.now(),buttons:1};
+      const chord={...point,buttons:name.startsWith("eraser")?33:3};
+      send("pointerdown",1);
+      await frame();
+      const down=pressure();
+      if(name==="barrel" || name==="eraser") send("pointermove",chord.buttons);
+      send("pointermove",1,()=>{
+        reads++;
+        if(name==="unavailable") throw Error("No history");
+        if(name==="other") return [{...chord,pointerId:45},{...chord,pointerType:"touch"},point];
+        if(name==="malformed") return [null,{...chord,clientX:NaN},point];
+        return name==="fresh"?[point]:[point,chord,point];
+      });
+      await frame();
+      const held=pressure();
+      send("pointerup",0);
+      const accepted=send("click",0);
+      await frame();
+      report[name]={reads,pressure:[down,held,pressure()],accepted,actions:events.splice(0)};
+    }
+    return report;
+  },center);
+  if(!baseline) for(const [name,result] of Object.entries(results)) {
+    const valid=!/^(barrel|eraser)/.test(name);
+    const reads=Number(!["barrel","eraser","touch","mouse"].includes(name));
+    assert.deepEqual(result,{reads,pressure:[1,Number(valid),0],accepted:valid,
+      actions:valid?["explicit","submit"]:[]},name+" "+JSON.stringify(result));
+  }
+  return results;
+}
+
+// Chromium dispatches real pen presses, moves, releases and compatibility clicks.
+// Only the optional intermediate history packet is injected.
+async function trustedPen(page,[x,y]) {
+  const client=await page.context().newCDPSession(page);
+  const results={};
+  try {
+    for(const chord of [3,33,1]) {
+      await page.evaluate(chord=>{
+        fixture.moves=0;
+        window.addEventListener("pointermove",event=>{
+          if(!event.isTrusted || event.pointerType!=="pen" || event.buttons!==1) return;
+          fixture.moves++;
+          const {pointerId,pointerType,clientX,clientY,timeStamp}=event;
+          Object.defineProperty(event,"getCoalescedEvents",{value:()=>[
+            {pointerId,pointerType,clientX,clientY,timeStamp,buttons:chord},event
+          ]});
+        },{capture:true,once:true});
+      },chord);
+      const send=(type,button,buttons,x)=>client.send("Input.dispatchMouseEvent",
+        {type,x,y,pointerType:"pen",button,buttons,clickCount:button==="none"?0:1});
+      await send("mousePressed","left",1,x);
+      await send("mouseMoved","none",1,x+2);
+      await send("mouseReleased","left",0,x+2);
+      const row=await page.evaluate(()=>({moves:fixture.moves,actions:fixture.events.splice(0)}));
+      if(!baseline) assert.deepEqual(row,{moves:1,actions:chord===1?["native","submit"]:[]});
+      results[chord]=row;
+    }
+  } finally {await client.detach()}
+  return results;
+}
+
 const report={};
 for(const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
@@ -132,6 +212,13 @@ for(const engine of [chromium,webkit,firefox]) {
       const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,
         reducedMotion:"reduce",colorScheme:navigation?"dark":"light"});
       const center=await install(page,navigation);
+      const sample=await packetOwnership(page,center);
+      if(engine===chromium) sample.trustedPen=await trustedPen(page,center);
+      if(packets) {
+        Object.assign(variant,sample);
+        await page.close();
+        continue;
+      }
       for(const kind of engine===chromium?["mouse","space","touch"]:["mouse","space"]) {
         const rows=variant[kind]=await run(page,kind,center);
         if(!baseline) for(const [mode,row] of Object.entries(rows)) {
