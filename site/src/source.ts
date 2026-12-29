@@ -17,6 +17,7 @@ export const sources = [
   { path: "evidence/verification/device-import/README.md", file: "device-import", label: "Simulated camera imports in Chromium" },
   { path: "evidence/verification/help-routing/README.md", file: "help-routing", label: "Local help on Mac and Web" },
   { path: "evidence/verification/material-motion/README.md", file: "material-motion", label: "Moving text on five Web materials" },
+  { path: "evidence/verification/share-mac/README.md", file: "share-mac", label: "AppKit share picker payloads" },
   { path: "evidence/verification/share-preview/destination/README.md", file: "share-destination", label: "Web Share to Files on iPhone and iPad" },
   { path: "evidence/verification/share-preview/README.md", file: "share-preview", label: "SwiftUI and Web share previews" },
   { path: "evidence/verification/postcard-preview/README.md", file: "postcard-preview", label: "Desktop share previews" },
