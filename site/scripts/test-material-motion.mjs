@@ -1,0 +1,159 @@
+// One moving painter, one GPU texture. Mirror the texture below the labels so
+// the text and the unpainted pixel beneath it come from the same compositor frame.
+import assert from "node:assert/strict";
+import {mkdir,readdir,writeFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium} from "playwright";
+
+const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
+const output=resolve(process.argv[2] || "target/material-motion");
+const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
+assert.equal(versions.length,1);
+const root=join(folder,versions[0]);
+const files=new Set(await readdir(root));
+const photos=["coffee","camera","rocket","chelsea"];
+const html=`<!doctype html><link rel="stylesheet" href="/layout.css"><style>
+body {margin:0;background:black;font:600 15px/20px system-ui}
+#art,canvas,main {position:absolute;inset:0;width:800px;height:80px}
+#pair {top:80px;transform:scaleY(-1)}
+main {display:flex;align-items:center;justify-content:space-around}
+section {width:144px;height:64px;border-radius:16px;display:grid;align-content:center;text-align:center;position:relative}
+.gl-material-secondary {font:500 13px/20px system-ui}
+/* A solid fallback uses the same background color above and below. */
+section::after {content:"";position:absolute;inset:0;transform:translateY(80px);background-color:inherit;border-radius:inherit}
+.mask #art {visibility:hidden}
+.mask .gl-material {background:transparent!important}
+.mask span {color:white!important}
+.reverse {background:white}
+.reverse span {color:black!important}
+</style><body><div id="art"><canvas></canvas><canvas hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
+
+async function mount({backend,photos}) {
+  const {mountSurface,materialLayer,loadShader,thicknesses}=await import("/index.mjs");
+  const [art,canvas]=document.querySelectorAll("canvas");
+  const mirror=document.querySelector("#pair").getContext("2d");
+  const images={};
+  for (const photo of photos) {
+    const img=new Image();
+    img.src="/"+photo+".png";
+    await img.decode();
+    images[photo]=img;
+  }
+  const layers=thicknesses.map(thickness=>{
+    const el=document.querySelector("main").appendChild(document.createElement("section"));
+    el.className="gl-material";
+    el.innerHTML='<span>Day trip</span><span class="gl-material-secondary">Today</span>';
+    const layer=materialLayer(el,thickness);
+    layer.protectText=true;
+    return layer;
+  });
+  const dark=matchMedia("(prefers-color-scheme: dark)");
+  const high=matchMedia("(prefers-contrast: more)");
+  const solid=matchMedia("(prefers-reduced-transparency: reduce)");
+  const draws=[];
+  let n=0,scene=photos[0],frame,state;
+  function paintBackdrop(el) {
+    const ctx=el.getContext("2d");
+    ctx.setTransform(2,0,0,2,0,0);
+    const img=images[scene];
+    const phase=(1-Math.cos(++n*Math.PI/45))/2;
+    const x=Math.round((img?img.width-160:160)*phase);
+    for (let i=0;i<5;i++) {
+      if (img) {
+        ctx.drawImage(img,x,Math.floor(img.height/2)-40,160,80,i*160,0,160,80);
+      } else {
+        ctx.fillStyle="white";
+        ctx.fillRect(i*160,0,160,80);
+        ctx.fillStyle="black";
+        ctx.fillRect(i*160,0,x,80);
+      }
+    }
+    // Stamp the source itself, outside all five rounded material bounds.
+    for (let bit=0;bit<16;bit++) {
+      ctx.fillStyle=n & (1<<bit)?"white":"black";
+      ctx.fillRect(bit*4,0,4,4);
+    }
+    frame={n,scene,x,dark:dark.matches,high:high.matches,solid:solid.matches};
+  }
+  const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:loadShader,
+    pixelRatio:2,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
+    onState:s=>{
+      state=s;
+      mirror.drawImage(art,0,0);
+      if (!canvas.hidden) mirror.drawImage(canvas,0,0);
+      draws.push({...frame,mode:s.mode});
+    }});
+
+  const start=performance.now();
+  while (state?.backend!==backend) {
+    if (state?.reason || performance.now()-start>10000) throw Error(JSON.stringify(state));
+    await new Promise(requestAnimationFrame);
+  }
+  window.play=()=>{
+    document.body.className="";
+    function tick() {
+      surface.invalidate();
+      requestAnimationFrame(tick);
+    }
+    tick();
+  };
+  window.choose=photo=>{scene=photo};
+  window.historyOfDraws=()=>draws;
+  return thicknesses;
+}
+
+await mkdir(output,{recursive:true});
+const report={package:versions[0],runs:[]};
+for (const backend of ["WebGPU","WebGL 2"]) {
+  const args=backend==="WebGPU"?["--enable-unsafe-webgpu","--use-angle=swiftshader",
+    "--enable-features=Vulkan","--use-vulkan=swiftshader"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"];
+  const browser=await chromium.launch({args});
+  try {
+    report.browser=browser.version();
+    const session=await browser.newBrowserCDPSession();
+    const {gpu}=await session.send("SystemInfo.getInfo");
+    const adapter=gpu.devices[0].deviceString;
+    const stem=backend.replace(" ","").toLowerCase();
+    const page=await browser.newPage({viewport:{width:800,height:160},deviceScaleFactor:2,colorScheme:"light"});
+    const client=await page.context().newCDPSession(page);
+    await page.route("**/*",route=>{
+      const file=new URL(route.request().url()).pathname.slice(1);
+      if (!file) return route.fulfill({body:html,contentType:"text/html"});
+      if (photos.some(name=>name+".png"===file))
+        return route.fulfill({path:fileURLToPath(new URL("../../reference/groups/"+file,import.meta.url)),contentType:"image/png"});
+      if (!files.has(file)) return route.abort();
+      const contentType=file.endsWith(".mjs")?"text/javascript":file.endsWith(".css")?"text/css":"text/plain";
+      return route.fulfill({path:join(root,file),contentType});
+    });
+    await page.goto("http://127.0.0.1/");
+    const thicknesses=await page.evaluate(mount,{backend,photos});
+    const capture=id=>page.screenshot({path:join(output,stem+"-"+id+".png")});
+    for (const mask of ["mask","reverse"]) {
+      await page.evaluate(name=>document.body.className="mask "+name,mask);
+      await capture(mask);
+    }
+    await page.evaluate(()=>window.play());
+    let count=0;
+    for (const theme of ["light","dark"]) {
+      for (const [scene,setting] of [
+        ["coffee","live"],["split","live"],["camera","high"],["camera","live"],
+        ["rocket","solid"],["rocket","live"],["chelsea","both"],["chelsea","live"],
+      ]) {
+        await page.evaluate(value=>window.choose(value),scene);
+        await client.send("Emulation.setEmulatedMedia",{features:[
+          {name:"prefers-color-scheme",value:theme},
+          {name:"prefers-contrast",value:["high","both"].includes(setting)?"more":"no-preference"},
+          {name:"prefers-reduced-transparency",value:["solid","both"].includes(setting)?"reduce":"no-preference"},
+        ]});
+        for (let i=0;i<8;i++) await capture(count++);
+      }
+    }
+    const draws=await page.evaluate(()=>window.historyOfDraws());
+    assert.deepEqual(await page.pageErrors(),[]);
+    report.runs.push({stem,backend,adapter,thicknesses,draws,count});
+    console.log(stem,count,draws.length);
+    await page.close();
+  } finally {await browser.close()}
+}
+await writeFile(join(output,"capture.json"),JSON.stringify(report)+"\n");
