@@ -213,6 +213,17 @@ on:
       - 'site/scripts/test-notebook.mjs'
       - 'evidence/interaction/material/swiftui/**'
       - 'evidence/verification/document-scenes/**'
+      - 'scripts/verify-library-settings-link.py'
+      - 'scripts/verify-library-settings-fast-close.py'
+      - 'evidence/interaction/postcard/mac/panel-icon.png'
+      - 'scripts/test_library_settings_link.py'
+      - 'evidence/verification/settings-link/**'
+      - 'scripts/verify-postcard-preview.py'
+      - 'scripts/test_postcard_preview.py'
+      - 'scripts/test_postcard.py'
+      - 'scripts/verify-postcard.py'
+      - 'ports/postcard.steps'
+      - 'evidence/verification/postcard-preview/**'
       - 'scripts/verify-document-scenes.py'
       - 'scripts/test_document_scenes.py'
       - 'reference/interaction/StudioReplay.rs'
@@ -1106,6 +1117,10 @@ jobs:
             evidence/verification/folio
             evidence/verification/window-visibility
             evidence/verification/share-preview
+            evidence/verification/settings-link
+            evidence/verification/postcard-preview
+            ports/postcard.steps
+            evidence/interaction/postcard/mac/panel-icon.png
             evidence/interaction/material/swiftui
             evidence/interaction/apple-27/catalog/windows
             evidence/verification/window-scenes
@@ -1196,6 +1211,9 @@ jobs:
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
           /usr/bin/python3 scripts/verify-share-preview.py
+          /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
+          /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
+          /usr/bin/python3 scripts/verify-postcard-preview.py
           /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
           diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
           /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table

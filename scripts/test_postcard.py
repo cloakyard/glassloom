@@ -1,10 +1,12 @@
 """Distinguish the current share header from the original Postcard recordings."""
 from pathlib import Path
 import runpy
+import sys
 import unittest
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from studio_capture import rgb
 
 study = runpy.run_path(str(Path(__file__).with_name("verify-postcard.py")))

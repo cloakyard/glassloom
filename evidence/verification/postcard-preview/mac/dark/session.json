@@ -1,0 +1,614 @@
+{
+  "states": [
+    {
+      "step": "start",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "panel-image",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            24,
+            422,
+            70,
+            28
+          ],
+          "label": "Cancel",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            459,
+            422,
+            60,
+            28
+          ],
+          "label": "Copy",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            531,
+            422,
+            85,
+            28
+          ],
+          "label": "Choose…",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "cancel-image",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "icon",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "panel-icon",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            24,
+            422,
+            70,
+            28
+          ],
+          "label": "Cancel",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            459,
+            422,
+            60,
+            28
+          ],
+          "label": "Copy",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            531,
+            422,
+            85,
+            28
+          ],
+          "label": "Choose…",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "cancel-icon",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "text",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "panel-text",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            24,
+            422,
+            70,
+            28
+          ],
+          "label": "Cancel",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            459,
+            422,
+            60,
+            28
+          ],
+          "label": "Copy",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            531,
+            422,
+            85,
+            28
+          ],
+          "label": "Choose…",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "cancel-text",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "url",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "panel-url",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            24,
+            422,
+            70,
+            28
+          ],
+          "label": "Cancel",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            459,
+            422,
+            60,
+            28
+          ],
+          "label": "Copy",
+          "role": "AXButton",
+          "value": null
+        },
+        {
+          "enabled": true,
+          "focused": false,
+          "frame": [
+            531,
+            422,
+            85,
+            28
+          ],
+          "label": "Choose…",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    },
+    {
+      "step": "cancel-url",
+      "scale": 2.0,
+      "status": {
+        "title": "Postcard",
+        "windows": 1,
+        "window": 4294967297
+      },
+      "appearance": "Dark",
+      "reduced": false,
+      "native": [
+        {
+          "hidesOnDeactivate": false,
+          "key": true,
+          "level": 0,
+          "minimized": false,
+          "number": 82072,
+          "title": "Postcard"
+        }
+      ],
+      "peers": [
+        {
+          "enabled": true,
+          "focused": true,
+          "frame": [
+            549,
+            24,
+            63,
+            28
+          ],
+          "label": "Share",
+          "role": "AXButton",
+          "value": null
+        }
+      ]
+    }
+  ],
+  "actions": [
+    [
+      "0",
+      "Cancelled",
+      ""
+    ],
+    [
+      "1",
+      "Cancelled",
+      ""
+    ],
+    [
+      "2",
+      "Cancelled",
+      ""
+    ],
+    [
+      "3",
+      "Cancelled",
+      ""
+    ]
+  ]
+}
