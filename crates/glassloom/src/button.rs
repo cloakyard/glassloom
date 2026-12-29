@@ -476,6 +476,9 @@ fn link_ink(dark: bool, pressed: bool, disabled: bool) -> u32 {
 /// A compact Help affordance. The visible question mark and the descriptive
 /// accessible name invoke the same action. The host can open local help, a
 /// popover or an external URL. No network request is made by the control.
+///
+/// The circular button measures 24 pt on desktop and 44 pt under the
+/// application's [touch presentation](crate::GlassControlPresentation::Touch).
 #[derive(IntoElement)]
 pub struct GlassHelpLink {
     button: GlassButton,
@@ -514,8 +517,13 @@ impl GlassHelpLink {
 }
 
 impl RenderOnce for GlassHelpLink {
-    fn render(self, w: &mut Window, _: &mut App) -> impl IntoElement {
-        let (face, ink) = GlassSurface::at_strength(self.strength, px(14.))
+    fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
+        // Keep the face, circular hit test and accessible bounds concentric.
+        let diameter = match crate::GlassControlPresentation::current(cx) {
+            crate::GlassControlPresentation::Desktop => px(24.),
+            crate::GlassControlPresentation::Touch => px(44.),
+        };
+        let (face, ink) = GlassSurface::at_strength(self.strength, diameter / 2.)
             .opaque(self.opaque)
             .with_adaptive_foreground(w);
         let glyph = div()
@@ -527,9 +535,9 @@ impl RenderOnce for GlassHelpLink {
         div()
             .relative()
             .flex_none()
-            .size(px(28.))
+            .size(diameter)
             .child(face)
-            .child(self.button.on_shared_circle(px(28.)).content(glyph))
+            .child(self.button.on_shared_circle(diameter).content(glyph))
     }
 }
 

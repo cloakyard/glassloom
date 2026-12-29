@@ -1,0 +1,250 @@
+[
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "focus" : [
+      "AXMenuButton",
+      "Winter studio"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "start"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "Done" : [
+      912,
+      586.5,
+      270,
+      28
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "helpCenter" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "inside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "press"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "press-done"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "Done" : [
+      912,
+      586.5,
+      270,
+      28
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "helpCenter" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hitX" : 22,
+    "inside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "escape"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "Done" : [
+      912,
+      586.5,
+      270,
+      28
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "helpCenter" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hitX" : 3,
+    "inside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "click"
+  },
+  {
+    "Calendar help" : [
+      1160,
+      353.5,
+      44,
+      44
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hit" : [
+      "AXButton",
+      "Done"
+    ],
+    "hitX" : 202.5,
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "click-done"
+  }
+]

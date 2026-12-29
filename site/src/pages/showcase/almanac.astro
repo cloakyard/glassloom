@@ -97,13 +97,17 @@ import "../../../../ports/web/layout.css";
   const boundary = get("almanac");
   const title = mountToolbarTitleMenu(get("term"), {label: "Studio term", boundary, value: "winter",
     items: [{id: "winter", label: "Winter studio"}, {id: "spring", label: "Spring studio"}], onChange: changeTerm});
-  mountHelpLink({opener: get("help"), label: "Calendar help", dialog: get("instructions"),
-    boundary, done: get("done")});
+  const help = mountHelpLink({opener: get("help"), label: "Calendar help", dialog: get("instructions"),
+    boundary, done: get("done"), invalidate: () => surface.invalidate()});
+  const bar = get("help").parentElement!;
 
   const profile = () => ({strength: strength.valueAsNumber / 100});
   get("study").hidden = false;
   mountTouchSlider(strength);
-  const surface = mountSurface({art, canvas, shader, layers: [arrival.layer(profile), sessions.layer(profile)],
+  const helpLayer = {...help.layer, material(box: DOMRect, scale: number, dark: boolean) {
+    return {...help.layer.material(box, scale, dark), ...profile()};
+  }};
+  const surface = mountSurface({art, canvas, shader, layers: [arrival.layer(profile), sessions.layer(profile), helpLayer],
     diagnostic: get("diagnostic"), opaque: () => opaque.checked,
     paintBackdrop(el: HTMLCanvasElement, dark: boolean) {
       const ctx = el.getContext("2d")!;
@@ -113,6 +117,9 @@ import "../../../../ports/web/layout.css";
       [0, .42, .73, 1].forEach((stop, i) => fill.addColorStop(stop, colors[i]));
       ctx.fillStyle = fill;
       ctx.fillRect(0, 0, width, height);
+      // Keep the neutral toolbar in the sampled backdrop so it cannot cover Help.
+      ctx.fillStyle = dark ? "#22252b" : "#f2f4f5";
+      ctx.fillRect(0, 0, width, Math.round(height * bar.offsetHeight / board.offsetHeight));
     },
     onState({mode, available}: {mode: string, available: boolean}) {
       get("renderer").textContent = mode;
@@ -177,7 +184,8 @@ import "../../../../ports/web/layout.css";
   #board { position: relative; width: 688px; isolation: isolate; color-scheme: light dark;
     font: 14px/1.35 system-ui, sans-serif; color: light-dark(#22364f, #f5f5fb); }
   canvas { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
-  .bar, .actions { display: flex; align-items: center; background: light-dark(#f2f4f5, #22252b); }
+  .bar, .actions { display: flex; align-items: center; }
+  .actions { background: light-dark(#f2f4f5, #22252b); }
   .bar { height: 52px; padding: 0 4px 0 16px; gap: 8px; font-size: 13px; }
   #term { margin-inline-end: auto; }
   #density, .actions button, #done { border: 1px solid light-dark(#0002, #fff3); padding: 4px 13px; cursor: pointer;

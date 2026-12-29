@@ -36,7 +36,7 @@ for (const engine of [chromium,webkit,firefox]) {
       const dialog=page.getByRole("dialog",{name:"Calendar help",exact:true});
       const done=page.getByRole("button",{name:"Done",exact:true});
       const {width,height}=await opener.boundingBox();
-      assert(Math.min(width,height)>=(touch?44:28));
+      assert.deepEqual([width,height],touch?[44,44]:[24,24]);
       assert.equal(await opener.getAttribute("aria-controls"),"popup");
       assert.equal(await opener.getAttribute("aria-haspopup"),"dialog");
       const steps=[];

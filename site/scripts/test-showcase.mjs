@@ -577,6 +577,15 @@ async function checkShell(page, route, width, textSize) {
       await page.keyboard.press("Enter");
       assert.equal(await title.innerText(), "Spring studio");
       const help = page.getByRole("button", {name: "Calendar help"});
+      await page.waitForFunction(() => /^(?:WebGPU|WebGL 2|Opaque)/.test(document.querySelector("#renderer").textContent));
+      const live = /^Web/.test(await page.locator("#renderer").innerText());
+      assert.equal(await help.locator("span[data-gl-live]").count(), Number(live));
+      if (live) {
+        await page.locator("#opaque").check();
+        await help.locator("span[data-gl-live]").waitFor({state:"detached"});
+        await page.locator("#opaque").uncheck();
+        await help.locator("span[data-gl-live]").waitFor();
+      }
       await help.click();
       await page.locator("#done").click();
       assert(await help.evaluate(el => el === document.activeElement));

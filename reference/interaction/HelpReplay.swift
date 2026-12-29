@@ -37,6 +37,7 @@ private func wait(_ seconds: Double) {
 private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: path)
+    if host == "glassloom-touch" { process.arguments = ["--touch"] }
     let log = out.appendingPathComponent(host + ".log")
     FileManager.default.createFile(atPath: log.path, contents: nil)
     process.standardOutput = try FileHandle(forWritingTo: log)
@@ -62,9 +63,10 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         else { throw Failure.obstructed }
         return [text(hit, "AXRole"), name(hit)]
     }
-    func step(_ action: String, _ target: String = "Calendar help") throws -> [String: Any] {
+    func step(_ action: String, _ target: String = "Calendar help", leading: Bool = false) throws -> [String: Any] {
         guard active() else { throw Failure.inactive }
         var pointer: [String]?
+        var rowX: CGFloat?
         if action == "escape" {
             for down in [true, false] {
                 CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)!.post(tap: .cghidEventTap)
@@ -79,8 +81,9 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
                 let f = try frame(button)
                 // Exercise the label and padding separately. Only post to
                 // a point the system identifies as the intended button.
-                let x = target == "Done" ? f.minX + 0.75 * f.width : f.midX
+                let x = target == "Done" ? f.minX + 0.75 * f.width : (leading ? f.minX + 3 : f.midX)
                 let p = CGPoint(x: x, y: f.midY)
+                rowX = x - f.minX
                 pointer = try probe(p)
                 guard pointer == ["AXButton", target] else { throw Failure.obstructed }
                 for type in [CGEventType.leftMouseDown, .leftMouseUp] {
@@ -97,12 +100,21 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         var row: [String: Any] = ["step": action + (target == "Done" ? "-done" : ""),
                                   "focus": [text(focused, "AXRole"), name(focused)]]
         row["hit"] = pointer
+        row["hitX"] = rowX
         for button in controls() {
             let f = try frame(button)
             guard attr(button, "AXEnabled") as? Bool == true, row[name(button)] == nil
             else { throw Failure.missing(name(button)) }
-            if host == "glassloom", name(button) == "Calendar help" {
+            if name(button) == "Calendar help" {
                 row["helpCenter"] = try probe(CGPoint(x: f.midX, y: f.midY))
+                // Probe the four cardinal edges without sending clicks outside the control.
+                for inset: CGFloat in [1, -1] {
+                    let points = [CGPoint(x: f.minX + inset, y: f.midY), CGPoint(x: f.maxX - inset, y: f.midY),
+                                  CGPoint(x: f.midX, y: f.minY + inset), CGPoint(x: f.midX, y: f.maxY - inset)]
+                    row[inset > 0 ? "inside" : "outside"] = try points.map {
+                        try probe($0, local: true) == ["AXButton", "Calendar help"]
+                    }
+                }
             }
             if name(button) == "Done" {
                 row["doneCenterInApp"] = try probe(CGPoint(x: f.midX, y: f.midY), local: true)
@@ -113,7 +125,7 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         return row
     }
     let rows = try [step("start"), step("press"), step("press", "Done"), step("click"),
-                    step("escape"), step("click"), step("click", "Done")]
+                    step("escape"), step("click", leading: true), step("click", "Done")]
     try JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
         .write(to: out.appendingPathComponent(host + ".json"))
 }
@@ -125,6 +137,7 @@ private func run() throws {
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: false)
     try replay(args[1], "swiftui", out)
     try replay(args[2], "glassloom", out)
+    try replay(args[2], "glassloom-touch", out)
 }
 
 do { try run() }

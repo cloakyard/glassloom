@@ -10,7 +10,7 @@ LABEL = "Calendar help"
 
 def grade(folder, web):
     assert (folder / "swiftui.log").read_text().splitlines() == [LABEL] * 3
-    for host, width in (("swiftui", 24), ("glassloom", 28)):
+    for host, width in (("swiftui", 24), ("glassloom", 24), ("glassloom-touch", 44)):
         rows = json.loads((folder / f"{host}.json").read_text())
         steps = [
             "start",
@@ -35,11 +35,16 @@ def grade(folder, web):
                 assert row["focus"] == ["AXButton", "Done" if opened else LABEL], row
             if row["step"] == "click":
                 assert row["hit"] == ["AXButton", LABEL], row
+                assert row["hitX"] == (width / 2 if i == 3 else 3), row
             if row["step"] == "click-done":
                 assert row["hit"] == ["AXButton", "Done"], row
-            if host == "glassloom":
-                expected = ["AXWindow", "Almanac"] if opened else ["AXButton", LABEL]
-                assert row["helpCenter"] == expected, row
+            assert row["outside"] == [False] * 4, row
+            # The native popover leaves its opener visible to accessibility.
+            # The Glassloom overlay currently covers the entire parent.
+            covered = opened and host != "swiftui"
+            assert row["inside"] == [not covered] * 4, row
+            expected = ["AXWindow", "Almanac"] if covered else ["AXButton", LABEL]
+            assert row["helpCenter"] == expected, row
 
     runs = json.loads(web.read_text())["runs"]
     assert [(r["engine"], r["touch"]) for r in runs] == [
@@ -48,15 +53,15 @@ def grade(folder, web):
         for touch in (False, True)
     ]
     for run in runs:
-        size = 44 if run["touch"] else 28
-        assert min(run["width"], run["height"]) >= size
+        size = 44 if run["touch"] else 24
+        assert run["width"] == run["height"] == size
         assert run["steps"] == [
             ["Enter", "Space"],
             ["pointer", "Escape"],
             ["Space", "pointer"],
         ]
         assert run["calls"] == ["open", "done", "open", "escape", "open", "done"]
-    print("Verified three local help cycles in each Mac host and 18 on Web.")
+    print("Verified nine local help cycles across three Mac layouts and 18 on Web.")
 
 
 if __name__ == "__main__":

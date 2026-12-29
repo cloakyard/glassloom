@@ -95,7 +95,7 @@ for (const engine of [chromium,webkit,firefox]) {
       const before=page.locator("#before");
       const active=()=>page.evaluate(()=>document.activeElement.id);
       const act=locator=>touch?locator.tap():locator.click();
-      const width=touch?44:28;
+      const width=touch?44:24;
       for (const item of [anchor,button]) {
         const box=await item.boundingBox();
         assert.deepEqual([box.width,box.height],[width,width]);

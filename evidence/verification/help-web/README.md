@@ -1,6 +1,6 @@
 # Web HelpLink destinations
 
-**Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](local.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
+**Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](../help-routing/web.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
 
 ## Choose a destination
 
@@ -32,7 +32,7 @@ For a live surface, supply each controller with an `invalidate` callback that sc
 
 ## Browser and input coverage
 
-On December 30, 2026, Playwright ran `glassloom-a629ee335e17194d` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](results.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 28 × 28 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 14 and 22 px.
+On December 30, 2026, Playwright ran `glassloom-4409b512ab08713d` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](desktop-size.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 24 × 24 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 12 and 22 px.
 
 | Engine | Desktop inputs | Touch viewport inputs | Surface |
 | --- | --- | --- | --- |
@@ -43,11 +43,17 @@ On December 30, 2026, Playwright ran `glassloom-a629ee335e17194d` on macOS 27.3.
 - The browser loaded the app from an intercepted local origin. A separate loopback HTTP server returned the guide. Every visit kept the query and fragment. Every guide tab had a null opener. For the modified click the test removed the blank target first.
 - After each tab closed, the driver brought the source tab to the front and checked focus without refocusing the link. Space left navigation alone. Disabled links lost their URL, focus and Tab stop. A mouse press that lost and regained its destination before lift produced no navigation in all six contexts.
 - All three engines exposed the expected link name and disabled state in Playwright's ARIA snapshot. The decorative question mark is absent from the accessible content in both states. Chromium's accessibility tree additionally reported the link role, name, disabled state and focus before removal, during removal and after reactivation. The dialog button never submitted its containing form. Destroying both controllers restored the original content and accessible name.
-- The [SwiftUI comparison](../help-routing/README.md) uses a 24 pt Mac help button. Keep the size difference visible. These checks do not measure spoken output, physical taps, native Help Book routing or the visual accuracy of a moving glass rim.
+- The [SwiftUI comparison](../help-routing/README.md) uses a 24 pt Mac help button. The previous desktop Web control measured 28 px. These checks do not measure spoken output, physical taps, native Help Book routing or the visual accuracy of a moving glass rim.
+
+## Almanac
+
+The [Web showcase](../../../site/src/pages/showcase/almanac.astro) now registers the Help layer on the calendar’s GPU surface. Previously the toolbar background covered the canvas and Help displayed the solid fallback. Calendar help shares the strength and opacity settings. The toolbar’s neutral background is drawn into the backdrop.
+
+On the same Mac, Playwright visited the built showcase at 1100 × 840 in light mode with a mouse and 390 × 844 in dark mode with touch emulation. The button measured 24 × 24 and 44 × 44 CSS px respectively. Chromium and WebKit reported WebGPU and Firefox reported WebGL 2. All six cases showed a live Help layer, opened the dialog, returned focus on Done, switched to the solid face in Opaque mode and restored the live layer when Opaque cleared. The [Almanac route check](../../../site/scripts/test-showcase.mjs) also passed all 18 combinations of those three browsers, light and dark appearance and 1440, 390 and 320 px widths. The narrowest run used 200% root text. These checks identify the API and layer state. They do not establish hardware timing or pixel parity.
 
 ## iPhone and iPad help navigation
 
-On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and Web module `glassloom-a629ee335e17194d`. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
+On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and the earlier Web module `glassloom-a629ee335e17194d` used for the paired [browser](results.json) and [dialog](local.json) measurements. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
 
 Each run checked nine taps. Navigation used the browser’s normal fragment and scroll handling.
 
