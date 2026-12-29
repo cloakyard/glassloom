@@ -1,0 +1,2369 @@
+{
+  "chromium": {
+    "version": "161.0.8219.4",
+    "runs": [
+      {
+        "dir": "ltr",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "ltr",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": []
+      }
+    ],
+    "pointerOnly": 4
+  },
+  "firefox": {
+    "version": "162.0.1",
+    "runs": [
+      {
+        "dir": "ltr",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.116668701171875,
+          "maxOffset": 0.000030517578125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "ltr",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.116668701171875,
+          "maxOffset": 0.000030517578125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.11669921875,
+          "maxOffset": 0.000030517578125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.11669921875,
+          "maxOffset": 0.000030517578125
+        },
+        "mobile": []
+      }
+    ],
+    "pointerOnly": 4
+  },
+  "webkit": {
+    "version": "27.2",
+    "runs": [
+      {
+        "dir": "ltr",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "ltr",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "light",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": [
+          {
+            "model": "iPhone-17",
+            "placement": "topBarTrailing",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  256,
+                  310,
+                  364
+                ],
+                "deltas": [
+                  0.333,
+                  0.667,
+                  0.667
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  253,
+                  307,
+                  364
+                ],
+                "deltas": [
+                  0,
+                  0.333,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPhone-17",
+            "placement": "bottomBar",
+            "width": 402,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  52,
+                  201,
+                  350
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "topBarTrailing",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  680,
+                  734,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0.5
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  677,
+                  731,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0.25,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "model": "iPad-A16",
+            "placement": "bottomBar",
+            "width": 820,
+            "runs": [
+              {
+                "state": "separate",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "joined",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "state": "split",
+                "actual": [
+                  32,
+                  410,
+                  788
+                ],
+                "deltas": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "dir": "rtl",
+        "mode": "dark",
+        "transition": {
+          "frames": 7,
+          "firstCollapse": {
+            "width": 260,
+            "labels": [
+              "Previous",
+              "Next",
+              "More"
+            ],
+            "focus": "More",
+            "gaps": [
+              28,
+              8
+            ],
+            "insets": [
+              84,
+              8
+            ],
+            "sizes": [
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ],
+              [
+                44,
+                44
+              ]
+            ],
+            "hits": true
+          }
+        },
+        "custom": {
+          "resizes": 4,
+          "hidden": [
+            10.5,
+            223.5
+          ],
+          "actions": [
+            "Add",
+            "Edit",
+            "Back"
+          ]
+        },
+        "pane": {
+          "samples": 365,
+          "maxStep": 0.125,
+          "maxOffset": 0.03125
+        },
+        "mobile": []
+      }
+    ],
+    "pointerOnly": 4
+  }
+}
