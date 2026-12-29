@@ -51,6 +51,7 @@ def main():
         reports.append(report["htmlSha256"])
     assert reports[0] == reports[1]
     check = runpy.run_path(str(READINESS))["check"]
+    verify_cold = runpy.run_path(str(ROOT.parent / "reference/Orbit/WebKit/replay.py"))["verify_cold"]
     with TemporaryDirectory() as temp:
         for family in ("iPhone", "iPad"):
             archive = RECORDINGS / family
@@ -63,6 +64,13 @@ def main():
                 raw = gzip.decompress((archive / f"{name}.json.gz").read_bytes())
                 (folder / f"{name}.json").write_bytes(raw)
             check(folder)
+            cold = RECORDINGS / "cold" / family
+            metadata = json.loads((cold / "device.json").read_bytes())
+            assert metadata == dict(device, coldSingle=True)
+            isolated = folder / "cold"
+            isolated.mkdir()
+            (isolated / "single.json").write_bytes(gzip.decompress((cold / "single.json.gz").read_bytes()))
+            verify_cold(isolated)
 
 
 if __name__ == "__main__":

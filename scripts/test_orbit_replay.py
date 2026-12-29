@@ -7,10 +7,12 @@ import json
 from pathlib import Path
 import runpy
 import unittest
+from tempfile import TemporaryDirectory
 
 study = runpy.run_path(str(Path(__file__).with_name("verify-orbit-replay.py")))
 proof = study["RECORDINGS"]
-verify = runpy.run_path(str(proof.parents[2] / "reference/Orbit/WebKit/replay.py"))["verify"]
+replay = runpy.run_path(str(proof.parents[2] / "reference/Orbit/WebKit/replay.py"))
+verify = replay["verify"]
 
 
 class OrbitReplay(unittest.TestCase):
@@ -50,3 +52,31 @@ class OrbitReplay(unittest.TestCase):
                     row[field] = 0
                 with self.assertRaises(AssertionError), redirect_stdout(StringIO()):
                     verify(trial)
+
+    def test_fresh_scale_requires_live_glass_and_cannot_replace_the_suite(self):
+        raw = gzip.decompress((proof / "cold/iPhone/single.json.gz").read_bytes())
+        with TemporaryDirectory() as temp, redirect_stdout(StringIO()):
+            folder = Path(temp)
+            single = folder / "single.json"
+            single.write_bytes(raw)
+            replay["verify_cold"](folder)
+            with self.assertRaisesRegex(AssertionError, "contact.json"):
+                replay["verify_pair"](folder, single_scale=True)
+            for fault in ("large-start", "missing-glass", "wrong-scale", "solid", "no-motion", "late-loss"):
+                data = json.loads(raw)
+                if fault == "large-start":
+                    data["sizes"][0]["artWidth"] *= 2
+                elif fault == "wrong-scale":
+                    data["scale"] = data["displayScale"]
+                elif fault == "solid":
+                    data["reducedTransparency"] = True
+                elif fault == "no-motion":
+                    data["reducedMotion"] = True
+                elif fault == "late-loss":
+                    data["graphics"].append({"time": data["pixels"][0]["time"] + 1, "message": "webglcontextlost"})
+                else:
+                    for frame in data["frames"]:
+                        frame["live"] = False
+                single.write_text(json.dumps(data))
+                with self.subTest(fault=fault), self.assertRaises(AssertionError):
+                    replay["verify_cold"](folder)

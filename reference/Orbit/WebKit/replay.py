@@ -124,14 +124,11 @@ def verify(trace, *, read_artwork=True):
         print("Reduce Motion enabled, skipped lift and travel checks")
 
 
-def verify_pair(out, *, single_scale=False):
+def verify_launches(out, files, *, single_scale):
     # Always diagnose all launches. A successful control cannot rescue
     # the optical comparison, even if it renders every gesture correctly.
     failures = []
     settings = None
-    files = ["contact.json", "panel.json"]
-    if single_scale:
-        files.append("single.json")
     for name in files:
         print("Checking", name, flush=True)
         try:
@@ -164,6 +161,21 @@ def verify_pair(out, *, single_scale=False):
             failures.append(f"{name}: {error!r}")
     if failures:
         raise AssertionError("; ".join(failures))
+
+
+def verify_cold(out):
+    verify_launches(out, ["single.json"], single_scale=True)
+    trace = json.loads((out / "single.json").read_bytes())
+    assert not any(trace[key] for key in ("reducedMotion", "reducedTransparency", "contrast")), \
+        "The isolated launch needs live glass and motion to diagnose both drags"
+    assert trace["graphics"] == [], "Graphics errors during the isolated launch"
+
+
+def verify_pair(out, *, single_scale=False):
+    files = ["contact.json", "panel.json"]
+    if single_scale:
+        files.append("single.json")
+    verify_launches(out, files, single_scale=single_scale)
 
 
 def verify_restored_events(events):
@@ -242,11 +254,17 @@ def export_stills(result_bundle, out, stills=STILLS):
                             (out / f"{name}.png").write_bytes(png)
 
 
-def replay(out, family, runtime, kind, *, faults=(), baseline=False, record_movie=True):
+def replay(out, family, runtime, kind, *, faults=(), baseline=False, record_movie=True, cold_single=False):
     stills = [f + name for f in faults for name in ("Frosted", "Clear")] if faults else STILLS
     traces = [f.lower() + ".json" for f in faults] if faults else ["contact.json", "panel.json", "single.json"]
 
+    if cold_single:
+        stills = ("SingleFrosted", "SingleClear")
+        traces = ["single.json"]
+
     def check():
+        if cold_single:
+            return verify_cold(out)
         if not faults:
             return verify_pair(out, single_scale=True)
         for fault, path in zip(faults, traces):
@@ -254,19 +272,29 @@ def replay(out, family, runtime, kind, *, faults=(), baseline=False, record_movi
 
     out.mkdir()
     print(f"{family}: {runtime} / {kind}", flush=True)
-    (out / "device.json").write_text(json.dumps(dict(runtime=runtime, type=kind, recordMovie=record_movie)))
+    metadata = dict(runtime=runtime, type=kind, recordMovie=record_movie)
+    if cold_single:
+        metadata["coldSingle"] = True
+    (out / "device.json").write_text(json.dumps(metadata))
     device = sim("create", "Orbit " + family, kind, runtime)
     try:
         sim("bootstatus", device, "-b", timeout=420)
         print(f"{family} booted, starting the gesture test", flush=True)
         bundle = Path("build") / (f"{family}-recovery.xcresult" if faults else f"{family}.xcresult")
+        if cold_single:
+            bundle = Path("build") / f"{family}-cold-single.xcresult"
         runner = ["xcodebuild", "test-without-building", "-scheme", "OrbitWeb",
                   "-resultBundlePath", bundle,
                   "-destination", "id=" + device, "-derivedDataPath", "build",
                   "-parallel-testing-enabled", "NO"]
-        mode = "-only-testing" if faults else "-skip-testing"
-        for fault in faults or PROBES:
-            runner.append(mode + ":OrbitWebTests/Gestures/testOrbit" + PROBES[fault])
+        if cold_single:
+            # A clean process can still inherit a simulator with an exhausted
+            # graphics service. Run the 1× case alone on a newly booted device.
+            runner.append("-only-testing:OrbitWebTests/Gestures/testOrbitSingleScale")
+        else:
+            mode = "-only-testing" if faults else "-skip-testing"
+            for fault in faults or PROBES:
+                runner.append(mode + ":OrbitWebTests/Gestures/testOrbit" + PROBES[fault])
         movie = out / "replay.mp4"
         process = None
         if record_movie:
@@ -325,13 +353,19 @@ if __name__ == "__main__":
                         help="also reject the flipped copy during 1× recovery")
     parser.add_argument("--loss", action="append_const", dest="faults", const="LostContext",
                         help="lose and restore the context before frame confirmation")
+    parser.add_argument("--cold-single", action="store_true",
+                        help="diagnose the 1× player alone on a fresh simulator without recording")
     parser.add_argument("--no-movie", action="store_true",
                         help="omit concurrent video encoding and keep every trace, still and optical check")
     parser.add_argument("families", nargs="*")
     args = parser.parse_args()
     if args.baseline and args.faults != ["Memory"]:
         parser.error("--baseline requires --memory alone")
+    if args.cold_single and args.faults:
+        parser.error("--cold-single cannot be combined with injected faults")
     output = Path("memory-captures" if args.faults else "captures")
+    if args.cold_single:
+        output = Path("cold-captures")
     output.mkdir()
     (output / "runtimes.txt").write_text(sim("list", "runtimes"))
     devices = json.loads(sim("list", "devices", "available", "--json"))["devices"]
@@ -341,7 +375,8 @@ if __name__ == "__main__":
             sys.exit("Expected iPhone or iPad")
         try:
             replay(output / family, family, *select(devices, family), faults=args.faults,
-                   baseline=args.baseline, record_movie=not args.no_movie)
+                   baseline=args.baseline, record_movie=not (args.no_movie or args.cold_single),
+                   cold_single=args.cold_single)
         except Exception as error:
             print(f"{family} failed: {error!r}", file=sys.stderr)
             failed.append(family)
