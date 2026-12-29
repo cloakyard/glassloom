@@ -13,6 +13,15 @@ on:
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/glass-profiles.yml'
       - 'crates/glassloom/src/calibration.rs'
+      - 'crates/glassloom/src/collection/grid_layout.rs'
+      - 'crates/glassloom/src/collection/intrinsic.rs'
+      - 'crates/glassloom/src/menu/motion.rs'
+      - 'crates/glassloom/src/menu/surface.rs'
+      - 'crates/glassloom/src/spring.rs'
+      - 'scripts/build-grid-wasm'
+      - 'scripts/check-grid-wasm.mjs'
+      - 'scripts/check-menu-motion.py'
+      - 'scripts/check-menu-motion.mjs'
       - 'crates/glassloom/examples/typography.rs'
       - 'crates/glassloom/src/typography.rs'
       - 'crates/glassloom/src/label.rs'
@@ -108,6 +117,24 @@ on:
       - 'site/scripts/test-swipe-motion.mjs'
       - 'site/scripts/test-swipe-appearance.mjs'
       - 'site/scripts/test-grid-parity.mjs'
+      - 'site/scripts/test-disclosure.mjs'
+      - 'site/scripts/test-edge-profile.mjs'
+      - 'site/scripts/test-search-comparison.mjs'
+      - 'site/scripts/tab-key.mjs'
+      - 'scripts/capture-grid-reference'
+      - 'scripts/capture-disclosure'
+      - 'scripts/capture-edge-profile'
+      - 'reference/interaction/ControlRecording.swift'
+      - 'reference/interaction/DisclosureStudy*.swift'
+      - 'reference/interaction/EdgeProfile.swift'
+      - 'reference/interaction/GridReference.swift'
+      - 'reference/interaction/SearchReference.swift'
+      - 'reference/interaction/SidebarReference.swift'
+      - 'reference/interaction/StackPanelAX.swift'
+      - 'reference/interaction/search.steps'
+      - 'evidence/verification/disclosure/swiftui/**'
+      - 'evidence/verification/safe-area/edges/swiftui/**'
+      - 'evidence/verification/search-comparison/native/**'
       - 'site/scripts/test-swipe-late-lift.mjs'
       - 'site/scripts/test-swipe-late-move.mjs'
       - 'site/scripts/test-swipe-contact.mjs'
@@ -495,6 +522,10 @@ jobs:
         run: |
           node site/scripts/test-profiles.mjs
           node ports/web/build.mjs "$RUNNER_TEMP/volume"
+      - name: Check Web menu phases against the Rust reveal clock
+        run: |
+          python3 scripts/check-menu-motion.py
+          node scripts/check-menu-motion.mjs
       - name: Compare the portable build with a Windows-style checkout
         run: |
           tree="$RUNNER_TEMP/converted"
@@ -510,6 +541,11 @@ jobs:
             xvfb xauth dbus-x11 fonts-dejavu-core
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           ./scripts/prepare-linux
+      - name: Compare the packaged grid with the Rust WebAssembly build
+        run: |
+          rustup target add wasm32-unknown-unknown
+          scripts/build-grid-wasm "$RUNNER_TEMP/grid-core.wasm"
+          node scripts/check-grid-wasm.mjs "$RUNNER_TEMP/grid-core.wasm"
       - name: Check shared Metal and D3D11 region planning
         run: |
           rustc --edition=2024 --test patches/glass_region.rs -o "$RUNNER_TEMP/glass-regions"
@@ -633,6 +669,9 @@ jobs:
             evidence/verification/table-scroll
             evidence/verification/swipe-motion
             evidence/verification/grid/web/swiftui
+            evidence/verification/disclosure/swiftui
+            evidence/verification/safe-area/edges/swiftui
+            evidence/verification/search-comparison/native
             evidence/verification/lazy-grid/swiftui
             evidence/verification/lazy-grid/mobile
             evidence/verification/stack-reader/swiftui
@@ -904,6 +943,10 @@ jobs:
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
           node site/scripts/test-swipe-appearance.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-appearance.jsonl"
           node site/scripts/test-grid-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/grid-parity.json"
+          node site/scripts/test-grid-parity.mjs "${modules[0]}" --shared > "$RUNNER_TEMP/grid-shared.json"
+          node site/scripts/test-disclosure.mjs "${modules[0]}" > "$RUNNER_TEMP/disclosure.json"
+          node site/scripts/test-edge-profile.mjs "${modules[0]}" > "$RUNNER_TEMP/edge-profile.json"
+          node site/scripts/test-search-comparison.mjs "${modules[0]}" > "$RUNNER_TEMP/search-comparison.json"
           node site/scripts/test-lazy-grid.mjs "${modules[0]}" > "$RUNNER_TEMP/lazy-grid.json"
           node site/scripts/test-stack-reader.mjs "${modules[0]}" > "$RUNNER_TEMP/stack-reader.json"
           node site/scripts/test-canvas-symbols.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-symbols.json"
