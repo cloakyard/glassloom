@@ -1,0 +1,271 @@
+{
+  "backend": "x11",
+  "display": "Xvfb",
+  "scale": 1,
+  "os": "Ubuntu 26.10",
+  "machine": "aarch64",
+  "kernel": "7.3.0-23-generic",
+  "driver": "/usr/share/vulkan/icd.d/lvp_icd.json",
+  "input": "xdotool",
+  "crop": [
+    40,
+    34,
+    440,
+    312
+  ],
+  "fields": true,
+  "states": [
+    {
+      "step": "initial",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            128,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            160,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "focus-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            182,
+            128,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            160,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "touch",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            182,
+            128,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            160,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-first",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            202,
+            104,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            202,
+            184,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "tab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            202,
+            104,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            202,
+            184,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "desktop",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            202,
+            104,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            202,
+            184,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "type-second",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            128,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "b",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            182,
+            160,
+            168,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "step": "backtab",
+      "controls": [
+        {
+          "name": "Enter name",
+          "role": "entry",
+          "value": "a",
+          "enabled": true,
+          "focused": true,
+          "bounds": [
+            182,
+            128,
+            168,
+            24
+          ]
+        },
+        {
+          "name": "Enter city",
+          "role": "entry",
+          "value": "b",
+          "enabled": true,
+          "focused": false,
+          "bounds": [
+            182,
+            160,
+            168,
+            24
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    "Touch",
+    "Desktop"
+  ]
+}

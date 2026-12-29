@@ -18,6 +18,8 @@ def poses():
 
 
 def verify(folder):
+    if not __debug__:
+        raise RuntimeError("Grid checks require Python assertions. Disable -O and PYTHONOPTIMIZE.")
     fields = json.loads((folder / "fields.json").read_text(encoding="utf-8-sig"))
     windows = "dpi" in fields
     if windows:
@@ -42,6 +44,9 @@ def verify(folder):
         peak = int(error.max())
         assert peak <= 1, (i, row["name"], peak, np.sum(error.max(axis=2) > 1))
         samples[row["name"]] = dict(peak=peak, contacts=len(row["points"]))
+    contacts = sum(row["contacts"] for row in samples.values())
+    assert len(samples) == 36 and contacts == 360, "Incomplete reference set"
+    assert sum(event.startswith("hit ") for event in expected) == 348
     assert events == expected, "Hit order or count disagrees with SwiftUI centers"
     profile = (folder / "fields.log").read_text().splitlines()
     assert profile == ["profile Touch", "profile Desktop"], profile
@@ -60,7 +65,7 @@ def verify(folder):
             x, y, w, h = target["bounds"]
             inset = 1 if windows else 0
             assert field["bounds"] == [x+inset, y+inset, w-2*inset, h-2*inset], (step, field, target)
-    return dict(frames=samples, contacts=sum(x["contacts"] for x in samples.values()),
+    return dict(frames=samples, contacts=contacts,
                 editorObservations=2*len(steps), profiles=profile)
 
 

@@ -318,6 +318,9 @@ on:
       - 'scripts/check-swipe-appearance'
       - 'reference/search-web/SwipeAppearance*'
       - 'evidence/verification/grid/web/**'
+      - 'evidence/verification/grid/guests/**'
+      - 'scripts/verify-grid.py'
+      - 'scripts/verify-grid-guests.py'
       - 'evidence/verification/shapes/scroll/**'
       - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
@@ -685,6 +688,7 @@ jobs:
             evidence/verification/table-scroll
             evidence/verification/swipe-motion
             evidence/verification/grid/web/swiftui
+            evidence/verification/grid/guests
             evidence/verification/disclosure/swiftui
             evidence/verification/safe-area/edges/swiftui
             evidence/verification/search-comparison/native
@@ -753,6 +757,13 @@ jobs:
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
+      - name: Compare saved Windows and Ubuntu grids with SwiftUI
+        run: |
+          for guest in windows ubuntu; do
+            folder="evidence/verification/grid/guests/$guest"
+            /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
+            diff -u "$folder/results.json" "$RUNNER_TEMP/grid-$guest.json"
+          done
       - name: Replay inspection scenes and reject stale builds
         run: node site/scripts/test-inspection.mjs
       - name: Verify shared control motion at 60 and 120 Hz

@@ -15,7 +15,9 @@ The [SwiftUI reference](../web/swiftui/) covers a 440 × 312 pt frame at 2×, li
 | [Chromium, Firefox and WebKit](web.json) | 216 captures matched within one channel level across ordinary and reduced motion. All 648 geometry observations, 2,160 pointer hits, 72 editor states and 24 emulated taps passed. |
 | Browser lifecycle | In every browser and appearance, moving a cell between grids preserved its new placement. Destroying a stale instance left the new instance intact. Changes to inherited direction and border width reflowed the cells. Invalid vertical fill with a baseline was rejected. |
 
-These checks cover bounded, explicitly sized cells and supplied first baselines. Long wrapped content, fractional browser measurements, screen reader speech, Windows and Linux layout, physical touch and presentation latency remain outside this comparison.
+[Windows and Ubuntu](../guests/README.md) ran the same scene with native pointer and accessibility checks at 1×.
+
+These checks cover bounded, explicitly sized cells and supplied first baselines. Long wrapped content, fractional browser measurements, screen reader speech, physical touch and presentation latency remain outside this comparison.
 
 ## Repeat
 
