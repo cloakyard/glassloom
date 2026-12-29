@@ -74,6 +74,8 @@ async function replay(page, folder, theme, scale, live) {
     conditions[name] = await board.boundingBox();
     await page.screenshot({clip, path: join(folder, name)});
   }
+  const settle = () => page.evaluate(() =>
+    new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   async function play([state, action, ...points]) {
     const mouse = page.mouse;
     if (keys[action]) await page.keyboard.press(keys[action]);
@@ -116,8 +118,21 @@ async function replay(page, folder, theme, scale, live) {
     const result = await host.evaluate(observe, state);
     await capture(state);
     if (["edge-drop", "edge-return", "drag", "nested", "branch"].includes(state)) {
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await settle();
       await capture(state + "-idle");
+      if (state === "edge-drop" && scale === 2 && page.context().browser().browserType().name() === "chromium") {
+        // Keep the natural first/idle pair above. Moving the paint layer from
+        // the viewport to its tracks also exposed a one-level corner flicker.
+        for (const [layer, selector] of [["body", ".gl-table-body"], ["tracks", ".gl-tracks"]]) {
+          const style = await page.addStyleTag({content: `#releases ${selector} { will-change: transform }`});
+          try {
+            await settle();
+            await capture(state + "-" + layer);
+          } finally {
+            await style.evaluate(el => el.remove());
+          }
+        }
+      }
     }
     return result;
   }

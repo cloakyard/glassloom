@@ -387,13 +387,17 @@ def check_drop_frames(folder, conditions, scale=1):
     # must never be accepted as a complete comparison.
     if not any(name.endswith("-idle.png") for name in conditions):
         return
-    for name in ("edge-drop", "edge-return", "drag", "nested", "branch"):
-        idle = name + "-idle"
-        assert conditions[idle + ".png"] == conditions[name + ".png"], (folder, name, "window changed")
+    names = ("edge-drop", "edge-return", "drag", "nested", "branch")
+    pairs = [(name, name + "-idle") for name in names]
+    layers = ("edge-drop-body", "edge-drop-tracks")
+    if any(name + ".png" in conditions for name in layers):
+        pairs.extend(("edge-drop", name) for name in layers)
+    for name, sample in pairs:
+        assert conditions[sample + ".png"] == conditions[name + ".png"], (folder, name, "window changed")
         # Ignore the title bar and toolbar. Compare all rows, including
         # clipping, the drop indicator and the scroll thumb.
         early = table_rgb(folder, name, scale, raw=True)[-round(236 * scale):]
-        late = table_rgb(folder, idle, scale, raw=True)[-round(236 * scale):]
+        late = table_rgb(folder, sample, scale, raw=True)[-round(236 * scale):]
         if early.shape != late.shape:
             raise AssertionError((folder, name, "row image resized", early.shape, late.shape))
         if not np.array_equal(early, late):
@@ -401,7 +405,7 @@ def check_drop_frames(folder, conditions, scale=1):
             # the failure log to distinguish a stale row from a moving thumb.
             delta = np.abs(early - late)
             y, x = np.nonzero(delta.any(axis=2))
-            raise AssertionError((folder, name, "row pixels changed after drop", {
+            raise AssertionError((folder, name, sample, "row pixels changed after drop", {
                 "pixels": len(x), "max_channel_delta": int(delta.max()),
                 "body_xywh": [int(x.min()), int(y.min()), int(np.ptp(x)) + 1, int(np.ptp(y)) + 1],
             }))

@@ -205,6 +205,14 @@ import "../../../../ports/web/layout.css";
   #releases :global(.release) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #releases :global(.release::before) { content: ""; display: inline-block; background: var(--ink); width: 12px; height: 12px;
     border-radius: 3px; margin-inline-end: 8px; vertical-align: -2px; }
+  /* Reuse one 12 × 12 alpha mask. Painting the radius directly can round
+     edge pixels differently when the browser moves a row to a scroll layer. */
+  @supports (mask-image: linear-gradient(black, black)) {
+    #releases :global(.release::before) {
+      border-radius: 0;
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' rx='3'/%3E%3C/svg%3E");
+    }
+  }
   .controls { display: grid; gap: .65rem; flex: 1 1 16rem; min-width: 0; max-width: 21rem; font-size: .92rem; }
   .tools { display: flex; flex-wrap: wrap; gap: .4rem; }
   .controls button { font: inherit; padding: .45em .65em; border-radius: .55em; border: 1px solid #8885;
