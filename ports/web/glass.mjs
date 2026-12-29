@@ -7,6 +7,19 @@ export function lensParameters(lens) {
   const {x, y, width, height, scale = 1, dark = false, active = true, contrast = false,
     continuous = lens.role === "pull-sheet", group, standard, profiles} = lens;
   let {radius} = lens;
+  const {radii, ellipse = false} = lens;
+  if (ellipse || radii !== undefined) {
+    if (group || standard !== undefined || lens.controlBevel !== undefined || radius !== undefined ||
+        (ellipse && (ellipse !== true || continuous || radii !== undefined))) {
+      throw new RangeError("Choose one glass outline for an individual lens");
+    }
+    if (!ellipse && (!Array.isArray(radii) || radii.length !== 4 ||
+        ![radii[0], radii[1], radii[2], radii[3]].every(r => Number.isFinite(r) && r >= 0))) {
+      throw new RangeError("Expected four finite, nonnegative clockwise radii");
+    }
+    // Use one optical depth across all quadrants, including square corners.
+    radius = ellipse ? Math.min(width, height) / 2 : Math.max(...radii);
+  }
   const optics = resolveLens(lens);
   const {s, frost, button, sheetDepth} = optics;
   if (lens.role === "pull-sheet" && (standard !== undefined || lens.bend !== undefined)) {
@@ -132,6 +145,23 @@ export function lensParameters(lens) {
     values[26] = exposed(half-(plateOffsetX ?? 0));
   }
   values[27] = edge(shadow, s > 0 && s < 1);
+  // A single shaped lens never joins a group. Its four free join fields
+  // carry physical corners clockwise from top left in device pixels.
+  if (ellipse) values[19] |= 32;
+  if (radii) {
+    const [tl, tr, br, bl] = radii;
+    const half = Math.min(width, height) / 2;
+    // SwiftUI permits a circular corner across the middle of a side
+    // when its neighbour leaves room. Clamp colliding arcs independently.
+    const wide = !continuous && radius > half && tl + tr <= width && bl + br <= width &&
+      tl + bl <= height && tr + br <= height;
+    const limit = wide ? radius : half;
+    values[19] |= wide ? 128 : 64;
+    values[20] = Math.min(limit, tl) * scale;
+    values[25] = Math.min(limit, tr) * scale;
+    values[26] = Math.min(limit, br) * scale;
+    values[27] = Math.min(limit, bl) * scale;
+  }
   return values;
 }
 

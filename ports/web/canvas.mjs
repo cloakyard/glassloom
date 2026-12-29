@@ -25,6 +25,16 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     const gap = Math.max(0, Math.min(x - parent.x, y - parent.y,
       parent.x + parent.width - x - width, parent.y + parent.height - y - height));
     const max = Math.min(width, height) / 2;
+    // A circular arc can exceed half a side if the adjacent corner
+    // leaves room. Colliding radii instead clamp independently, unlike
+    // CSS which rescales the entire set when one sum exceeds a side.
+    if (!uniform && style === "circular" && corners.some(value => value > max)) {
+      const expanded = corners.map(value => Math.max(0, value - gap));
+      const [tl, tr, br, bl] = expanded;
+      if (tl + tr <= width && bl + br <= width && tl + bl <= height && tr + br <= height) {
+        return expanded;
+      }
+    }
     return corners.map(value => shape === "rectangle" ? Math.max(0, Math.min(Math.min(limit, value) - gap, max)) : max);
   }
   function radiusIn(child) {
@@ -32,7 +42,7 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     return radiiIn(child)[0];
   }
   function relative(child) {
-    if (style === "continuous" && shape !== "circle") return concentric(child);
+    if (style === "continuous" && shape !== "circle") return continuousPath(child, radiiIn(child));
     const path = new Path2D();
     const radii = radiiIn(child);
     if (shape === "circle") {
@@ -42,8 +52,26 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     }
     return path;
   }
-  function concentric(child) {
-    const radii = radiiIn(child);
+  function concentricRadiiIn(child, minimum = 0) {
+    if (!Number.isFinite(minimum) || minimum < 0) throw new RangeError("Invalid minimum corner radius");
+    if (shape !== "rectangle") return radiiIn(child);
+    const {x, y, width, height} = frame(child);
+    const max = Math.min(width, height) / 2;
+    const left = x - parent.x, right = parent.x + parent.width - x - width;
+    const top = y - parent.y, bottom = parent.y + parent.height - y - height;
+    const leading = direction === "rtl" ? right : left, trailing = direction === "rtl" ? left : right;
+    // ConcentricRectangle resolves each corner against the larger of
+    // its two adjacent logical margins. ContainerRelativeShape uses
+    // the smallest gap across all four edges instead.
+    const gaps = [Math.max(leading, top), Math.max(trailing, top),
+      Math.max(trailing, bottom), Math.max(leading, bottom)];
+    return corners.map((value, i) => Math.min(max,
+      Math.max(minimum, Math.min(limit, value) - Math.max(0, gaps[i]))));
+  }
+  function concentric(child, minimum = 0) {
+    return continuousPath(child, concentricRadiiIn(child, minimum));
+  }
+  function continuousPath(child, radii) {
     // Same three cubic segments per shoulder as shape.rs. Compress the
     // shoulders independently when two corners approach on a short edge.
     const half = [child.width/2, child.height/2];
@@ -66,7 +94,7 @@ export function createContainerShape(bounds, radius, {direction = "ltr", style =
     path.closePath();
     return path;
   }
-  return {radiusIn, radiiIn, relative, concentric};
+  return {radiusIn, radiiIn, relative, concentric, concentricRadiiIn};
 }
 
 const blends = new Set(["normal", "multiply", "screen", "overlay", "darken", "lighten",

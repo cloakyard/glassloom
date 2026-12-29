@@ -9,18 +9,34 @@ import {trackForeground} from "./foreground.mjs";
 // layer spreads without evaluating a material or reading layout at startup.
 export const usesArtwork = Symbol("usesArtwork");
 
-// Resolve the fallback's radius on each draw, after media queries and
-// layout have run. The current shader takes one circular radius per lens.
+// Resolve physical corners after layout, including logical radii mirrored
+// by CSS. Keep scalar radii on the common path. A 50% radius uses a
+// different axis for each percentage and fills the whole ellipse.
 export function shapeLayer(target, finish = () => ({})) {
   return {target, material(box, scale, dark) {
     const css = getComputedStyle(target);
-    const value = css.borderTopLeftRadius;
-    if (![css.borderTopRightRadius, css.borderBottomLeftRadius, css.borderBottomRightRadius].every(r => r === value)
-        || !/^[\d.]+px$/.test(value)) {
-      throw new RangeError("A glass layer needs one uniform CSS length for all four corners");
+    const tl = css.borderTopLeftRadius, tr = css.borderTopRightRadius;
+    const br = css.borderBottomRightRadius, bl = css.borderBottomLeftRadius;
+    const uniform = tr === tl && br === tl && bl === tl;
+    const limit = Math.min(box.width, box.height) / 2;
+    if (uniform && tl === "50%") {
+      return {...finish(box, scale, dark), ellipse: true};
     }
-    const radius = Math.min(parseFloat(value), box.width / 2, box.height / 2);
-    return {...finish(box, scale, dark), radius};
+    const length = /^[\d.]+px$/;
+    if (uniform && length.test(tl)) {
+      return {...finish(box, scale, dark), radius: Math.min(parseFloat(tl), limit)};
+    }
+    const corners = [tl, tr, br, bl];
+    if (!corners.every(value => length.test(value))) {
+      throw new RangeError("A glass layer needs four CSS lengths or a 50% ellipse");
+    }
+    // Computed style exposes requested lengths, before CSS scales
+    // overlapping corners to fit a side. Match the actual pointer target.
+    const radii = corners.map(parseFloat);
+    const [a, b, c, d] = radii;
+    const ratio = Math.min(1, box.width / Math.max(a+b, c+d), box.height / Math.max(a+d, b+c));
+    if (ratio < 1) for (let i=0; i<4; i++) radii[i] *= ratio;
+    return {...finish(box, scale, dark), radii};
   }};
 }
 
@@ -666,7 +682,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // Material callbacks can change roles between frames. Switch
         // before drawing any part of a mixed stack, and stay general
         // through future restores. The controls remain usable meanwhile.
-        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group ||
+        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group || lens.radii || lens.ellipse ||
             (preferStandalone !== "controls" && lens.role === "button"))) {
           preferStandalone = false;
           const upgrade = renderer.useGeneral;

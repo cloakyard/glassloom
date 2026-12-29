@@ -59,8 +59,9 @@ async function start(page, dir) {
       const outer = createContainerShape(parent, radius, {direction:dir, style, shape});
       const nested = createContainerShape(child, 24, {style:"continuous"});
       if (baseline) {
-        const path = kind === "nested" ? nested.concentric(inner) :
-          kind === "continuous" ? outer.concentric(child) : outer.relative(child);
+        // ShapeParity.swift uses ContainerRelativeShape, including for
+        // continuous containers. ConcentricRectangle has separate margins.
+        const path = kind === "nested" ? nested.relative(inner) : outer.relative(child);
         d.fill(path, theme, {id:kind});
       } else {
         d.container(outer, group => {

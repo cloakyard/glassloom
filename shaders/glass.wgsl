@@ -366,12 +366,54 @@ override ordinary_surface: bool = false;
         pitch = select(half_size.x - r.z, center, left) - start;
     }
     // @end-general
-    var member = glass_member(relative, member_half, radius);
+    var corner = radius;
+    // @general-only
+    // Shape flags are exclusive to single lenses. Their four unused
+    // group fields hold the TL, TR, BR, BL radii. Do not change the optical
+    // depth at the axes when adjacent corners have different radii.
+    if (flags & 64u) != 0u {
+        let top = select(material.group_diffusion, material.group_falloff, local.x >= 0.0);
+        let bottom = select(material.group_shadow, material.group_filter, local.x >= 0.0);
+        corner = select(top, bottom, local.y >= 0.0);
+    }
+    // @end-general
+    var member = glass_member(relative, member_half, corner);
     // A single lens has no join. Negative spacing requests continuous corners.
     let continuous = material.members == 1.0 && material.spacing < 0.0 && radius > 0.0;
-    if continuous {
-        member = continuous_member(relative, member_half, radius, member);
+    if continuous && corner > 0.0 {
+        member = continuous_member(relative, member_half, corner, member);
     }
+    // @general-only
+    if (flags & 128u) != 0u {
+        // A circular arc can cross both axes. Intersect the four corner
+        // constraints, keeping the normal of the closest boundary.
+        let radii = vec4f(material.group_diffusion, material.group_falloff, material.group_filter, material.group_shadow);
+        let dx = radii - half_size.x + local.x * vec4f(-1, 1, 1, -1);
+        let dy = radii - half_size.y + local.y * vec4f(-1, -1, 1, 1);
+        let ax = max(dx, vec4f(0));
+        let ay = max(dy, vec4f(0));
+        let d = sqrt(ax * ax + ay * ay) + min(max(dx, dy), vec4f(0)) - radii;
+        let nearest = max(max(d.x, d.y), max(d.z, d.w));
+        let sign_x = select(-1.0, 1.0, max(d.y, d.z) > max(d.x, d.w));
+        let sign_y = select(-1.0, 1.0, max(d.z, d.w) > max(d.x, d.y));
+        let corner_sign = vec2f(sign_x, sign_y);
+        let top = select(radii.x, radii.y, sign_x > 0.0);
+        let bottom = select(radii.w, radii.z, sign_x > 0.0);
+        let q = local * corner_sign - half_size + select(top, bottom, sign_y > 0.0);
+        let arc = max(q, vec2f(0));
+        var n = select(vec2f(0, 1), vec2f(1, 0), q.x > q.y);
+        if dot(arc, arc) > 1e-6 { n = normalize(arc); }
+        member = vec3f(n * corner_sign, nearest);
+    } else if (flags & 32u) != 0u {
+        // Convert distance in unit-circle space to device pixels using
+        // the local gradient. A flat center has no preferred direction.
+        let unit = local / half_size;
+        let gradient = unit / half_size;
+        let k = length(unit);
+        let slope = max(length(gradient), 1e-8);
+        member = vec3f(gradient / slope, select(-radius, k * (k - 1.0) / slope, k > 0.0));
+    }
+    // @end-general
     let group = !ordinary_surface && material.members > 1.0 && material.inactive < 0.5 && material.increased_contrast < 0.5;
     let clear_group = select(0.0, saturate(1.0 - 2.0 * material.strength), group);
     var distance = member.z;
@@ -530,7 +572,9 @@ override ordinary_surface: bool = false;
         reach = min(1.0, r / (45.0 * material.scale)) * (1.0 - sqrt(t * (2.0 - t)));
     }
     // @end-general
-    let capsule_shape = material.members == 1.0 && (flags & 2u) == 0u && material.bend > 0.0
+    // Exclude buttons (2), ellipses (32) and both uneven masks (64, 128)
+    // even when their optical radius coincides with the short half-axis.
+    let capsule_shape = material.members == 1.0 && (flags & 226u) == 0u && material.bend > 0.0
         && radius == min(member_half.x, member_half.y) && material.inactive < 0.5;
     let capsule = capsule_shape && material.increased_contrast < 0.5;
     let horizontal = capsule_shape && !continuous && !vertical && radius > 0.0;
