@@ -154,6 +154,7 @@ impl Render for Home {
         let data = self.data.read(cx);
         let strength = data.strength;
         let records = self.data.clone();
+        let docs = self.docs.clone();
         let buttons = div()
             .flex()
             .h(px(76.))
@@ -161,12 +162,15 @@ impl Render for Home {
             .justify_center()
             .items_center()
             .child(button_slot(
-                self.docs
-                    .new_document_button("new", "New Draft", move |_, cx| prepare(&records, cx))
-                    .disabled(data.locked)
-                    .style(GlassButtonStyle::GlassProminent)
-                    .track_focus(&self.focus)
-                    .strength(strength),
+                GlassButton::new("new", "New Draft", move |_, cx| {
+                    if let Some(key) = prepare(&records, cx) {
+                        docs.open(key, cx);
+                    }
+                })
+                .disabled(data.locked)
+                .style(GlassButtonStyle::GlassProminent)
+                .track_focus(&self.focus)
+                .strength(strength),
             ))
             .child(button_slot(
                 self.panel
