@@ -940,7 +940,9 @@ const surface = mountSurface({art, canvas, shader, paintBackdrop, layers: [layer
 
 The layer measures the enclosing border box and the control in viewport coordinates. It subtracts the larger adjacent inset at each corner, follows writing direction and clamps the result to half the child's short side. The optional minimum is a nonnegative CSS length in pixels. It defaults to zero. Parent corners may use CSS lengths or percentages. For an elliptical corner, the shorter axis limits the inherited radius.
 
-Keep the child’s border radius free for the layer. Animate the frame’s radius or the child’s position in CSS, respecting the user’s reduced-motion preference. The layer follows those transitions and updates the solid hit target when the GPU is unavailable. For position changes driven by your own rendering loop, call `surface.invalidateLayout()` on each step. Removing the layer or destroying the surface restores the original inline corners.
+Keep the child’s border radius free for the layer. CSS transitions can change the frame’s radius, translate the child or translate a layout wrapper between them. Honor the user’s reduced-motion preference. The layer also updates the solid hit target when the GPU is unavailable. For position changes driven by your own rendering loop, call `surface.invalidateLayout()` on each step.
+
+Moving the same control between frames in a document preserves the layer. Once the control is visible again it follows its new enclosing frame, including a parent in a shadow tree. If you replace the element itself, pass a layer for the new element to `surface.setLayout({layers})`. Removing a layer or destroying the surface releases its observers and restores the original inline corners.
 
 The [automatic corner replay](../../evidence/verification/concentric-web/README.md) covers mirroring, nested frames, moving insets, transition reversal, cancellation and the solid fallback. Browser content uses the frame’s CSS geometry. OS window chrome beyond the page is outside this measurement.
 

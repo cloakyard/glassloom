@@ -111,7 +111,7 @@ const physicalCorners = ["border-top-left-radius", "border-top-right-radius",
 // rectangles in viewport coordinates so a shared scroll cancels out.
 export function concentricLayer(target, finish = () => ({}), options = {}) {
   const win = target.ownerDocument.defaultView;
-  let host, events, changes, resize, invalidate, animations;
+  let host, chain, motion, connected, events, changes, resize, invalidate, animations;
   let original, applied, generated, previous, pending;
   if (!Number.isFinite(options.minimum ?? 0) || options.minimum < 0) {
     throw new RangeError("Invalid minimum corner radius");
@@ -128,7 +128,27 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
     resize?.disconnect();
   }
   function bind() {
+    const path = [target];
+    let parent = target.parentElement ?? enclosing(target);
+    for (let node = enclosing(target); node; node = enclosing(node)) {
+      path.push(node);
+      if (node.matches("[data-gl-container], .gl-window")) {
+        parent = node;
+        break;
+      }
+    }
+    connected = target.isConnected;
+    animations = undefined;
+    // Changing a CSS class or adding a sibling need not rearm every
+    // observer. An initial resize notification would paint a second time.
+    if (host === parent && chain?.length === path.length &&
+        path.every((node,i) => node === chain[i])) return;
     disconnect();
+    chain = path;
+    host = parent;
+    // The unmarked fallback still watches the outer chain for a new
+    // container, but an animation above the direct parent moves both boxes.
+    motion = path.at(-1) === host ? path : path.slice(0, path.indexOf(host) + 1);
     events = new win.AbortController();
     const {signal} = events;
     changes = new win.MutationObserver(records => {
@@ -140,28 +160,28 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
           (r.target !== target && ["class","data-gl-container"].includes(r.attributeName)))) bind();
       invalidate();
     });
-    host = target.parentElement ?? enclosing(target);
-    for (let node = target; node; node = enclosing(node)) {
+    for (const node of chain) {
+      // A shadow host does not see child mutations inside its shadow root.
+      if (node.parentNode instanceof win.ShadowRoot) changes.observe(node.parentNode, {childList:true});
       changes.observe(node, {childList: node !== target, attributeFilter:
         ["class","dir","style","hidden","slot","data-gl-container"]});
       node.addEventListener("scroll", invalidate, {passive:true, signal});
       if (node.localName === "slot") node.addEventListener("slotchange", () => { bind(); invalidate(); }, {signal});
-      if (node !== target && node.matches("[data-gl-container], .gl-window")) {
-        host = node;
-        break;
-      }
     }
-    animations = undefined;
     if (!host) return;
     resize = new win.ResizeObserver(invalidate);
     resize.observe(host, {box:"border-box"});
-    for (const node of [target,host]) {
+    // Moving a wrapper also moves the target relative to its host.
+    for (const node of motion) {
       for (const event of ["transitionrun","transitionend","transitioncancel","animationstart","animationend","animationcancel"]) {
         node.addEventListener(event, follow, {signal});
       }
     }
   }
   function resolve(box) {
+    // Detached targets have no parent to notify us of their reinsertion.
+    // The surface watches the target's size and wakes when it returns.
+    if (invalidate && connected !== target.isConnected) bind();
     const parent = host ?? enclosing(target);
     if (!parent) return [0, 0, 0, 0];
     const outer = parent.getBoundingClientRect();
@@ -202,7 +222,7 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
       if (host) {
         // Query animations once per change. A repeating opacity or color
         // effect must not leave an otherwise stationary surface repainting.
-        animations ??= [host, target].flatMap(node => node.getAnimations()).filter(animation =>
+        animations ??= motion.flatMap(node => node.getAnimations()).filter(animation =>
           animation.effect?.getKeyframes().some(key => Object.keys(key).some(prop =>
             /^(--|border.*(radius|width)|top|right|bottom|left|inset|width|height|margin|padding|transform|translate|scale)/i.test(prop))));
         if (animations.some(a => a.playState === "running")) invalidate();
@@ -212,7 +232,7 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
       disconnect();
       for (const args of original ?? []) target.style.setProperty(...args);
       original = applied = generated = pending = previous = undefined;
-      events = changes = resize = invalidate = animations = host = undefined;
+      events = changes = resize = invalidate = animations = host = chain = motion = connected = undefined;
     },
   };
 }
