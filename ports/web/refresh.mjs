@@ -3,13 +3,25 @@ import {editorDefaults} from "./editor-space.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 import {anyContactPoint, auxiliaryPen, disabledRegion, watchGesture} from "./contact.mjs";
 
+// BEGIN shared refresh defaults
+const PICKUP = 10;
+const TABLET_PICKUP = 15;
+const PICKUP_CEILING = 24;
+const TRIGGER_TRAVEL = 86.5;
+const DIRECT_TRAVEL = 60;
+const RESISTANCE = 0.55;
+const RETURN_MS = 575;
+const RETURN_RATE = 10.65;
+const REST = 0.25;
+// END shared refresh defaults
+
 // The scroll view follows the first 60 pt of recognized travel directly.
 // Resistance beyond that depends on the pane height. Use local CSS units.
-const returnSpring = createSpring({duration:575});
+const returnSpring = createSpring({duration:RETURN_MS});
 function displacement(pull, height) {
-  if (pull <= 60) return pull;
-  const extra = (pull - 60) * 0.55;
-  return 60 + extra / (1 + extra / height);
+  if (pull <= DIRECT_TRAVEL) return pull;
+  const extra = (pull - DIRECT_TRAVEL) * RESISTANCE;
+  return DIRECT_TRAVEL + extra / (1 + extra / height);
 }
 
 // Share one gesture state between pointer capture and cancellable touch input.
@@ -45,7 +57,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     // Clamp the launch velocity so the content never jumps outward,
     // crosses rest or overshoots when callbacks arrive in a burst.
     const speed = active.elapsed > 0 ? 1000 * active.stroke / active.elapsed : 0;
-    const velocity = Math.max(-returnSpring.omega * from, Math.min(0, speed - 10.65 * from));
+    const velocity = Math.max(-returnSpring.omega * from, Math.min(0, speed - RETURN_RATE * from));
     const run = returning = {distance:from};
     function step(now) {
       if (returning !== run) return;
@@ -55,7 +67,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
         return;
       }
       const {value} = returnSpring.sample(from, 0, velocity, Math.max(0, now - run.start));
-      if (value < .25 || reduced.matches || !target.isConnected) {
+      if (value < REST || reduced.matches || !target.isConnected) {
         returning = undefined;
         return reset();
       }
@@ -99,13 +111,13 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     // Use the existing layout breakpoint and leave an explicit override
     // for split panes. Pointer input keeps the compact distance.
     const spacious = elastic && !pointer && Math.min(win.innerWidth, win.innerHeight) >= editorDefaults.breakpoints.tablet;
-    const deadZone = pickup ?? (spacious ? 15 : 10);
-    const limit = threshold ?? (elastic ? deadZone + 86.5 : 64);
+    const deadZone = pickup ?? (spacious ? TABLET_PICKUP : PICKUP);
+    const limit = threshold ?? (elastic ? deadZone + TRIGGER_TRAVEL : 64);
     // Re-grip in the same resistance curve. Adding raw offsets would
     // let repeated short lifts stack up beyond its height limit.
     const held = stopReturn();
-    const extra = Math.min(held - 60, height - .01);
-    const carry = held <= 60 ? held : 60 + extra / (0.55 * (1 - extra / height));
+    const extra = Math.min(held - DIRECT_TRAVEL, height - .01);
+    const carry = held <= DIRECT_TRAVEL ? held : DIRECT_TRAVEL + extra / (RESISTANCE * (1 - extra / height));
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY,
       claimed:false, fired:false, scale, height, limit, pickup:Math.min(deadZone, limit / 2),
       measuring:spacious && pickup === undefined && threshold === undefined,
@@ -149,12 +161,12 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     // after crossing the recognition distance. Faster strokes can cross
     // more ground there. If events coalesce past that band, keep the
     // nominal pickup instead of consuming the whole first movement.
-    if (active.measuring && distance >= 10) {
-      if (distance > 24) active.measuring = false;
+    if (active.measuring && distance >= PICKUP) {
+      if (distance > PICKUP_CEILING) active.measuring = false;
       else if (active.crossed) {
         active.measuring = false;
         active.pickup = distance;
-        active.limit = distance + 86.5;
+        active.limit = distance + TRIGGER_TRAVEL;
       } else {
         active.crossed = true;
         active.pickup = distance;
