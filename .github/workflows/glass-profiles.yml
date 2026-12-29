@@ -107,6 +107,8 @@ on:
       - 'site/scripts/test-table-scroll.mjs'
       - 'site/scripts/test-swipe-motion.mjs'
       - 'site/scripts/test-swipe-speed.mjs'
+      - 'site/scripts/test-swipe-full.mjs'
+      - 'site/scripts/test-window-handoff.mjs'
       - 'site/scripts/test-calendar-handoff.mjs'
       - 'site/scripts/test-confirmation-handoff.mjs'
       - 'site/scripts/test-share-handoff.mjs'
@@ -172,6 +174,7 @@ on:
       - 'site/scripts/test-adaptive-reuse.mjs'
       - 'site/scripts/test-standalone-consumer.mjs'
       - 'site/scripts/test-contact-overlap.mjs'
+      - 'site/scripts/test-contact-axis.mjs'
       - 'site/scripts/test-slider-endpoints.mjs'
       - 'site/scripts/test-menu-handoff.mjs'
       - 'site/scripts/test-menu-tap.mjs'
@@ -243,6 +246,7 @@ on:
       - 'evidence/verification/calendar-handoff/**'
       - 'evidence/verification/confirmation-handoff/**'
       - 'evidence/verification/share-handoff/**'
+      - 'evidence/verification/window-handoff/**'
       - 'reference/search-web/TableScroll*'
       - 'evidence/verification/table-scroll/**'
       - 'evidence/verification/menu-focus/**'
@@ -689,6 +693,7 @@ jobs:
           /usr/bin/python3 scripts/check-swipe-motion --speed --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --single-speed --check-recorded
           /usr/bin/python3 scripts/check-swipe-motion --wide-speed --check-recorded
+          /usr/bin/python3 scripts/check-swipe-motion --full --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
           /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
@@ -820,6 +825,8 @@ jobs:
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
+          node site/scripts/test-swipe-full.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-full.jsonl"
+          node site/scripts/test-window-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/window-handoff.jsonl"
           node site/scripts/test-confirmation-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/confirmation-handoff.jsonl"
           node site/scripts/test-share-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-handoff.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"

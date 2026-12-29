@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full swipe actions</title>
+<link rel="stylesheet" href="./current/presentation.css">
+<style>
+  body {margin:0}
+  .gl-swipe {width:360px;margin:120px auto}
+  button {width:100%;height:60px}
+</style>
+<div class="gl-swipe"><button type="button">Message</button></div>
+<script type="module">
+  import {mountSwipeActions} from "./current/swipe.mjs";
+  const button = document.querySelector("button"), root = button.parentElement;
+  const records = [], actions = [];
+  const action = side=>[{label:"Later",fullSwipe:true,color:"blue",run:()=>actions.push(side)}];
+  const row = mountSwipeActions(root,{button,actionWidth:75.5,activate:()=>actions.push("read"),
+    leading:action("leading"),trailing:action("trailing")});
+  const tray = root.querySelector(".gl-swipe-actions");
+  const x = ()=>Math.round((button.getBoundingClientRect().left-root.getBoundingClientRect().left)*100)/100;
+  let start, preview, last;
+  button.addEventListener("pointerdown",e=>{
+    start=e.clientX;
+    preview=x();
+    last=e.timeStamp;
+  });
+  button.addEventListener("pointermove",e=>{ preview=x(); last=e.timeStamp; });
+  button.addEventListener("pointerup",e=>{
+    const begin = performance.now();
+    const trial = {trusted:e.isTrusted,input:e.pointerType,dx:e.clientX-start,preview,
+      hold:e.timeStamp-last,open:row.open,width:root.clientWidth,samples:[]};
+    function observe() {
+      const now = performance.now()-begin;
+      trial.samples.push([Math.round(now*100)/100,x(),actions.length]);
+      if (now<790) return requestAnimationFrame(observe);
+      trial.end = [x(),tray.hidden,tray.inert,button.getAnimations().length,tray.getAnimations().length];
+      trial.actions = actions.splice(0);
+      trial.buttons = [...tray.children].map(item=>item.textContent);
+      records.push(trial);
+      row.close();
+      if (records.length===26) root.style.width = innerWidth>600 ? "540px" : "300px";
+      fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
+    }
+    observe();
+  });
+</script>

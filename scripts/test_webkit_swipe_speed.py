@@ -7,6 +7,44 @@ import unittest
 grade = runpy.run_path(str(Path(__file__).with_name("check-swipe-motion")))
 
 
+class FullSwipeReplay(unittest.TestCase):
+    def setUp(self):
+        self.model = grade["MODELS"][0]
+        path = grade["SAVED"] / "full"
+        self.native, self.web = (json.loads((path / kind / (self.model + ".json")).read_text())
+                                 for kind in ("swiftui", "web"))
+        self.row = next(row for row in self.web["records"] if row["actions"])
+
+    def reject(self, reason):
+        with self.assertRaisesRegex(ValueError, reason):
+            grade["verify_full"](self.native, self.web, self.model)
+
+    def test_duplicate_activation(self):
+        self.row["actions"] *= 2
+        self.reject("wrong action")
+
+    def test_retracted_callback(self):
+        self.row["samples"][2][2] = 2
+        self.reject("callback history")
+
+    def test_eager_close_with_correct_action(self):
+        self.row["samples"][0][1] = 0
+        self.reject("discontinuity")
+
+    def test_disabled_tray_still_visible(self):
+        self.row["end"][1] = False
+        self.reject("wrong landing")
+
+    def test_layout_swapped_after_reset(self):
+        self.web["records"][-1]["width"] = 360
+        self.reject("input or layout")
+
+    def test_incomplete_native_run(self):
+        self.native["samples"].pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete native"):
+            grade["normalize_full"](self.native)
+
+
 class SwipeSpeedReplay(unittest.TestCase):
     def setUp(self):
         self.model = grade["MODELS"][0]
