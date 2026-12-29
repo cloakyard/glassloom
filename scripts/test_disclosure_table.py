@@ -1,9 +1,10 @@
 """Reject quiet regressions in a nested table replay."""
-from pathlib import Path
-from tempfile import TemporaryDirectory
+
 import json
 import runpy
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image
 
@@ -33,7 +34,7 @@ class DisclosureTable(unittest.TestCase):
         for step in ("collapse", "hide", "root"):
             for flag in (2, 3):
                 outline = self.frame(self.mac, step)["state"]["outline"]
-                focused, = [row for row in outline["rows"] if row[3]]
+                (focused,) = [row for row in outline["rows"] if row[3]]
                 focused[flag] = not focused[flag]
                 with self.assertRaises(AssertionError):
                     STUDY["mac_peers"](outline, self.expected[step])

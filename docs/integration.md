@@ -2305,6 +2305,8 @@ fn route(map: impl IntoElement, detail: impl IntoElement, rtl: bool) -> GlassArr
 
 Give the arrangement a bounded parent. At 472 × 282 pt both splits fit, so the wider axis wins. At 471 × 282 pt the panes stack. Below both minimums the detail overlays the trailing or bottom edge. Use `.overlay(true)` to force this behavior. Right-to-left placement mirrors horizontal frames. The secondary view intercepts pointer events within its bounds. Inspect `.frames(available)` for the same local bounds and placement the renderer will use.
 
+Use `.axis(glassloom::gpui::Axis::Horizontal)` to keep the detail beside the primary pane, or `.axis(glassloom::gpui::Axis::Vertical)` to place it below. If the panes cannot fit in that direction, the detail overlays the primary along the same axis. Pass the host’s compact size class to `.compact(is_compact)` to give the primary the entire area. While compact, the detail has no hit targets or accessibility nodes. Keep its persistent state in the host so reopening it can restore the user’s work.
+
 Run `cargo run --locked -p glassloom --example atlas` on Mac. Add `--features windows-glass` on Windows. On Linux run `cargo run --locked --manifest-path ports/linux/Cargo.toml --example atlas`. [Compare recorded layouts](research.md#adaptive-tabs-in-atlas) and follow the note through two edits and a change of pane size.
 
 ## Build a settings form
@@ -2889,6 +2891,12 @@ In [0.3 development](#try-glassloom-03), moving or resizing the table cancels a 
 ### Select and move rows
 
 Use Left and Right for disclosure and Up and Down to move through the expanded rows. With multiple selection enabled, Shift extends a range and Command-click toggles a row on Mac. Use Control-click on Linux and Windows. Attach `on_context_menu` to handle a hold or right-click on a row, or Shift-F10 on the current visible row.
+
+When a branch closes, `state.current()` retains the selected child. Use `data.visible_current(&state)` to locate its visible ancestor for keyboard navigation or accessibility. Reopening the branch reveals the original selection.
+
+When deleting rows, keep the previous data until you have called `next.reconcile_after_removal(&previous, &mut state)`. A surviving selection wins. If the last selected row disappears, the table searches for the next sibling in the old display order, then the previous sibling, then the parent. For ordinary data refreshes, `next.reconcile(&mut state)` removes stale IDs without choosing a new row.
+
+Try `cargo run --locked -p glassloom --example table -- --nested` on Mac. Select Shore, close Live and reopen it. Press Delete to select Pine, then Delete again to return to Live. F4 restores the sample records.
 
 Use `GlassTableData::select_row` inside the command callback. Pass the current data and the ID captured when the menu opened. The command returns false if that row disappeared or its parent closed. Notify the view after changing the host state.
 
