@@ -1019,15 +1019,17 @@ For spoken feedback, keep the label stable and use a separate `aria-live="polite
 In [Glass at the scroll edge](../../site/src/pages/showcase/scroll-bars.astro), bars sit over the viewport as siblings. Pass the bar elements as `startBar` and `endBar` when creating the collection. It measures them again after a resize so jumps land clear of the controls.
 
 ```js
+const profile = () => ({safeArea: true, style: "soft", strength: 0.5});
 const layers = [
-  scrollEdgeLayer(startBar, viewport, {edge: "start",
-    profile: () => ({style: "soft", strength: 0.5})}),
-  scrollEdgeLayer(endBar, viewport, {edge: "end"}),
+  scrollEdgeLayer(startBar, viewport, {edge: "start", profile}),
+  scrollEdgeLayer(endBar, viewport, {edge: "end", profile}),
   shapeLayer(button), // Uses the button's uniform CSS border radius.
 ];
 const surface = mountSurface({art, canvas, layers, scrollSource: viewport,
   paintBackdrop, shader: loadShader});
 ```
+
+With `safeArea: true`, vertical bars use a stationary fade that reaches up to 36 CSS px past the bar on a device with a coarse pointer and 10 CSS px otherwise. Horizontal bars leave the content visible. Add `presentation: "touch"` or `presentation: "desktop"` to the shared profile to choose the tint and reach explicitly. The [edge comparison](../../evidence/verification/safe-area/visibility/README.md) shows the same setting on Metal and Web.
 
 If you supply `backdropKey`, include the scroll offset, selection and any layout changes that affect your drawing. A small scroll can move pixels without changing the visible rows. Glassloom tracks its own edge fades separately. Custom `backdrop` hooks always receive a fresh drawing.
 

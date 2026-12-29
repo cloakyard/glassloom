@@ -37,6 +37,7 @@ pub enum GlassControlPresentation {
     Desktop,
     /// Reserve 44 pt rows and navigation link targets, use touch tab feedback
     /// for pointer drags and take up the initial grip on continuous touch sliders.
+    /// Pinned safe-area bars also use the touch fade and hard-edge tint.
     /// Keyboard, accessibility, slider momentum and tab layout remain independent.
     Touch,
 }

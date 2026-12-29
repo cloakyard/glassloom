@@ -46,7 +46,7 @@ fn enable_touch(cx: &mut App) {
 }
 ```
 
-Touch selects 44 pt list and table rows, enlarged navigation link targets, touch feedback on tab drags and grip pickup for continuous touch sliders. Keep dense areas with `.row_size(GlassRowSize::Desktop)`. Use `.touch_target(false)`, `.tab_motion(GlassTabMotion::Automatic)` or `.touch_pickup(false)` for individual exceptions. Tab placement, momentum, keyboard navigation and adaptive contrast remain independent. See the [runtime example](../crates/glassloom/examples/control_presentation.rs) and [live Mac results](../evidence/verification/control-presentation/README.md).
+Touch selects 44 pt list and table rows, enlarged navigation link targets, touch feedback on tab drags, grip pickup for continuous touch sliders and [longer fades under pinned bars](../evidence/verification/safe-area/visibility/README.md). Override a single bar with `.presentation(GlassControlPresentation::Desktop)`. Keep dense areas with `.row_size(GlassRowSize::Desktop)`. Use `.touch_target(false)`, `.tab_motion(GlassTabMotion::Automatic)` or `.touch_pickup(false)` for individual exceptions. Tab placement, momentum, keyboard navigation and adaptive contrast remain independent. See the [runtime example](../crates/glassloom/examples/control_presentation.rs) and [live Mac results](../evidence/verification/control-presentation/README.md).
 
 ## Shared control defaults
 
@@ -102,4 +102,4 @@ On macOS 27.3.1, [the spring check](../scripts/check-springs) sampled 2,480 Swif
 - **Material samples** can miss a small transparent detail between points. The Web sampler read unchanged, fully transparent keyed artwork once in 120 draws. This measures canvas reads only.
 - **Slider timing** passed the 64-stroke check, including the iPhone Dark stroke at 2.098 pt against a 2.1 pt limit. In the wider replay, all 144 landings were within 0.5 pt of SwiftUI. One iPad Light poll after a gap in display callbacks still missed by 13.925 pt. The faster Web default improved agreement with binding writes but increased mean fast callback error from 0.289 to 0.373 pt.
 - **Refresh insets** remain host-controlled. Glassloom smooths the abrupt change seen in SwiftUI during loading. Across 1,261 recorded return frames the mean error was 0.836 pt and the maximum was 12.518 pt. The same recordings informed the curve. Fresh simulator pulls and live GPUI dispatch remain open.
-- **Input and display** still need separate evidence for physical touch, speech and frame presentation. The touch profile currently covers five desktop control paths.
+- **Input and display** still need separate evidence for physical touch, speech and frame presentation. The touch profile currently covers six desktop control paths.

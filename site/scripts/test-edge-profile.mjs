@@ -70,7 +70,8 @@ async function setup(page,dark) {
     art.width=1408;art.height=640;
     const ctx=art.getContext("2d",{willReadFrequently:true});
     const rect=([x,y,w,h])=>"position:absolute;left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
-    const settings={safeArea:true};
+    // This reference is the macOS profile, also when testing touch input.
+    const settings={safeArea:true,presentation:"desktop"};
     const hits=[];
     const panes=[[44,44],[56,72],[72,56],[44,44]].map(([start,end],k)=>{
       const horizontal=k===3;

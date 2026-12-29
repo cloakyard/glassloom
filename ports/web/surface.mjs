@@ -128,7 +128,7 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
     throw new RangeError("Invalid scroll edge or axis");
   }
   const horizontal = axis === "horizontal";
-  let hard = false, strength;
+  let hard = false, strength, coarse;
   const layer = shapeLayer(target, () => ({strength, bend: 0}));
   function plan(art, {dark, live, reduced}, source) {
     const settings = profile();
@@ -136,29 +136,46 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
     strength = Math.max(0, Math.min(1, settings.strength ?? .5));
     hard = false;
     if (style === "hidden" || (reduced && !opaque)) return;
-    const limit = horizontal ? viewport.scrollWidth - viewport.clientWidth : viewport.scrollHeight - viewport.clientHeight;
+    // No geometry is needed for an untreated horizontal safe area.
+    const pinned = settings.safeArea && !opaque;
+    if (pinned && horizontal) return;
+    const size = horizontal ? viewport.clientWidth : viewport.clientHeight;
+    const limit = (horizontal ? viewport.scrollWidth : viewport.scrollHeight) - size;
     const pos = Math.min(limit, horizontal ? Math.abs(viewport.scrollLeft) : Math.max(0, viewport.scrollTop));
     const depth = edge === "start" ? pos : limit - pos;
     // SwiftUI safeAreaBar leaves the horizontal strips untreated. On
     // vertical strips the fade stays fixed while rows enter it. The hard
     // boundary remains visible even with the content flush to the inset.
-    if (settings.safeArea && !opaque) {
-      if (horizontal || (depth <= 0 && style !== "hard")) return;
+    if (pinned) {
+      if (depth <= 0 && style !== "hard") return;
       source ??= readGeometry(art);
       const box = target.getBoundingClientRect();
       if (!box.width || !box.height) return;
       const length = target.offsetHeight || box.height;
       const hardBar = style === "hard";
-      const extra = hardBar ? 0 : 10 * box.height / length;
+      // Share the touch presentation with GlassSafeAreaBar. Read the media
+      // query once per layer and keep an explicit application choice stable.
+      const touch = settings.presentation == null
+        ? (coarse ??= target.ownerDocument.defaultView.matchMedia("(any-pointer: coarse)")).matches
+        : settings.presentation === "touch";
+      const reach = touch ? 36 : 10;
+      const extra = hardBar ? 0 : Math.min(reach, Math.max(0, size - length)) * box.height / length;
       const reverse = edge === "end";
-      const color = settings.background ?? (dark ? "#1e1e1e" : "#ffffff");
+      let color = dark ? "#1e1e1e" : "#ffffff";
+      let alpha = .7 + .3 * strength;
+      if (touch) {
+        color = hardBar ? (dark ? "#191919" : "#e0e0e0") : (dark ? "#1e1e1e" : "#d3d3d3");
+        const density = hardBar ? (dark ? .73 : .67) : (dark ? .9 : .75);
+        alpha = Math.min(1, alpha * (density / .85));
+      }
+      color = settings.background ?? color;
       if (!/^#[0-9a-f]{6}$/i.test(color)) throw new RangeError("Expected a six-digit hex background");
       return {x: box.x - source.frame.x, y: box.y - source.frame.y - (reverse ? extra : 0),
         width: box.width, height: box.height + extra,
         tileWidth: hardBar && Math.max(1, Math.round(target.offsetWidth / 12)),
         tileHeight: hardBar && Math.max(1, Math.round(length / 12)),
         scaleX: art.width / source.frame.width, scaleY: art.height / source.frame.height,
-        color, alpha: .7 + .3 * strength, dx: 0, dy: box.height + extra, reverse,
+        color, alpha, dx: 0, dy: box.height + extra, reverse,
         rule: hardBar ? (dark ? "#ffffff12" : "#0000001a") : undefined};
     }
     if (depth <= 0) return;

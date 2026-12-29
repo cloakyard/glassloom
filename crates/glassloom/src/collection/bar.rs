@@ -2,8 +2,8 @@
 //! the rows, and its backdrop reads the final scroll position at paint time.
 use super::dimension;
 use crate::{
-    GlassCalibration, GlassColor, GlassLayoutDirection, GlassMaterialSurface,
-    GlassMaterialThickness, GlassParameter, GlassProfiles, GlassSurface,
+    GlassCalibration, GlassColor, GlassControlPresentation, GlassLayoutDirection,
+    GlassMaterialSurface, GlassMaterialThickness, GlassParameter, GlassProfiles, GlassSurface,
 };
 use gpui::{
     Along, AnyElement, Axis, Bounds, GlassLens, Pixels, ScrollHandle, canvas, div, fill,
@@ -13,7 +13,8 @@ use gpui::{
 /// Appearance where content scrolls behind a pinned bar.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum GlassScrollEdgeStyle {
-    /// A stationary vertical fade extending 10 pt beyond the pinned bar.
+    /// A stationary vertical fade extending up to 10 pt beyond the pinned bar
+    /// on desktop and 36 pt in the touch presentation.
     /// Horizontal bars keep the underlying row visible.
     #[default]
     Soft,
@@ -26,6 +27,31 @@ pub enum GlassScrollEdgeStyle {
     Hidden,
 }
 
+// The touch profile follows the iPhone and iPad safe-area recordings.
+fn edge_appearance(
+    mode: GlassControlPresentation,
+    hard: bool,
+    dark: bool,
+    strength: f32,
+) -> (GlassColor, f32, f32) {
+    let density = 0.7 + 0.3 * strength;
+    if mode == GlassControlPresentation::Desktop {
+        return (GlassColor::adaptive(0xffffff, 0x1e1e1e), density, 10.);
+    }
+    let (color, alpha) = if hard {
+        (
+            GlassColor::adaptive(0xe0e0e0, 0x191919),
+            if dark { 0.73 } else { 0.67 },
+        )
+    } else {
+        (
+            GlassColor::adaptive(0xd3d3d3, 0x1e1e1e),
+            if dark { 0.9 } else { 0.75 },
+        )
+    };
+    (color, (density * (alpha / 0.85)).min(1.), 36.)
+}
+
 /// Pin arbitrary controls to the start or end of a [crate::GlassScrollView].
 /// The extent is the height for vertical scrolling and width for horizontal
 /// scrolling. The bar stretches across the other axis.
@@ -33,6 +59,7 @@ pub struct GlassSafeAreaBar {
     extent: f32,
     content: AnyElement,
     style: GlassScrollEdgeStyle,
+    presentation: Option<GlassControlPresentation>,
     strength: f32,
     opaque: bool,
 }
@@ -43,6 +70,7 @@ impl GlassSafeAreaBar {
             extent: dimension(extent, 0.),
             content: content.into_any_element(),
             style: GlassScrollEdgeStyle::Soft,
+            presentation: None,
             strength: 0.5,
             opaque: false,
         }
@@ -50,6 +78,14 @@ impl GlassSafeAreaBar {
 
     pub fn edge_style(mut self, style: GlassScrollEdgeStyle) -> Self {
         self.style = style;
+        self
+    }
+
+    /// Override the application presentation for this edge only. Touch uses
+    /// a longer soft fade and a lighter veil over hard edges. The bar bounds,
+    /// pinned controls and scroll insets stay fixed.
+    pub fn presentation(mut self, presentation: GlassControlPresentation) -> Self {
+        self.presentation = Some(presentation);
         self
     }
 
@@ -76,6 +112,7 @@ impl GlassSafeAreaBar {
             extent,
             content,
             style,
+            presentation,
             strength,
             opaque,
         } = self;
@@ -118,14 +155,13 @@ impl GlassSafeAreaBar {
                 // Keep this profile in step with scrollEdgeLayer's safeArea path.
                 // The rows move into a fixed veil. Scaling its alpha by the
                 // scroll distance would fade the first row a second time.
-                let tint: gpui::Hsla = GlassColor::adaptive(0xffffff, 0x1e1e1e)
-                    .resolve(window)
-                    .into();
-                let density = 0.7 + 0.3 * strength;
+                let mode = presentation.unwrap_or_else(|| GlassControlPresentation::current(cx));
+                let dark = GlassProfiles::dark(window.appearance());
+                let (color, density, reach) = edge_appearance(mode, hard, dark, strength);
+                let tint: gpui::Hsla = color.resolve(window).into();
                 if hard {
                     use GlassParameter::*;
                     let profile = GlassCalibration::for_window(window, cx);
-                    let dark = GlassProfiles::dark(window.appearance());
                     let lens = GlassLens::standard_material(
                         px(0.),
                         px(10. * profile.value(MaterialBlurScale)),
@@ -153,7 +189,7 @@ impl GlassSafeAreaBar {
                     }
                     return;
                 }
-                let extra = room.min(px(10.));
+                let extra = room.min(px(reach));
                 bounds.size.height += extra;
                 if !start {
                     bounds.origin.y -= extra;
