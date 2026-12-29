@@ -5,7 +5,7 @@ import {mkdir,mkdtemp,rm} from "node:fs/promises";
 import {basename,join} from "node:path";
 import {isDeepStrictEqual} from "node:util";
 import {setTimeout as delay} from "node:timers/promises";
-import {catalog,launch,openScene,receipt,ready,settle,InspectionError} from "./browser.mjs";
+import {catalog,launch,openScene,receipt,ready,settle,initialDraw,InspectionError} from "./browser.mjs";
 import {verifyAdapter} from "./adapter.mjs";
 import {openTouch} from "./contact.mjs";
 import {sources,build} from "./package.mjs";
@@ -28,7 +28,7 @@ export async function drive(root,command,options,emit,signal) {
   await mkdir(base,{recursive:true});
   const directory = await mkdtemp(join(base,"session-"));
   const session = basename(directory);
-  const browser = await launch(adapter);
+  const browser = await launch(adapter,renderer);
   const backend = {webgpu:"WebGPU",webgl:"WebGL 2",opaque:"Solid"}[renderer];
   const source = app==="aperture" ? "site/src/aperture" : app ? "examples/inspect/"+app : catalog[scene].source;
   let host, bundle, input, generation=0, capture=0, held=false, touch, gpu;
@@ -64,9 +64,10 @@ export async function drive(root,command,options,emit,signal) {
     if (active!==backend) throw new InspectionError("unsupported","renderer-mismatch");
     if (scene.startsWith("player/")) await host.page.evaluate(()=>window.player.interactive());
     await settle(host.page);
+    const startup = await initialDraw(host.page,path,renderer);
     gpu = await verifyAdapter(host.page,adapter);
     await guard();
-    return {ops,backend,adapter:gpu,viewport,scale:options.scale,source,browser:browser.version()};
+    return {ops,backend,adapter:gpu,startup,viewport,scale:options.scale,source,browser:browser.version()};
   }
   function point(req) {
     if (req.x===undefined && req.y===undefined) return;

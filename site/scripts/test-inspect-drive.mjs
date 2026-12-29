@@ -40,6 +40,14 @@ async function cli(t,command,scene,...args) {
     const row = JSON.parse(value);
     assert.equal(row.schema,1);
     if (row.op==="ready") assert.equal(row.status,"passed","Session startup: "+(row.reason ?? row.status));
+    if (row.status==="passed" && ["ready","reset","reload"].includes(row.op)) {
+      const method = {"WebGPU":"queue","WebGL 2":"fence",Solid:"none"}[row.backend];
+      assert(method);
+      assert.equal(row.startup.method,method);
+      const {waitMs} = row.startup;
+      assert(Number.isFinite(waitMs) && waitMs>=0 && waitMs<=row.elapsedMs+1);
+      if (method==="none") assert.equal(waitMs,0);
+    } else assert.equal(row.startup,undefined);
     assert.equal(row.scene,scene);
     assert.match(row.session,/^session-[A-Za-z0-9_-]+$/);
     session ??= row.session;
@@ -85,6 +93,19 @@ async function checkFrame(row,index) {
   assert.equal(frame.height,png.readUInt32BE(20));
   assert.deepEqual({width:frame.width,height:frame.height},row.tree.viewport);
 }
+
+test("WebGPU reports the initial queue wait once per document",async t=>{
+  const {receive,send,end} = await cli(t,"drive","app/inbox","--renderer","webgpu","--capture","never");
+  const ready = await receive();
+  assert.equal(ready.backend,"WebGPU");
+  for (const op of ["reset","reload"]) {
+    const row = await send({op});
+    assert.equal(row.backend,ready.backend);
+    assert.equal(row.build,ready.build);
+    assert.equal(node(await send({op:"tree"}),"iris").expanded,false);
+  }
+  await end(0);
+});
 
 test("tree and verify report the same opaque app and a failed point exits nonzero",async t=>{
   const tree = await cli(t,"tree",app,"--capture","never");

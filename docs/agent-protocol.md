@@ -172,6 +172,10 @@ For rapid corrections, capture the full tree once and use `probe` on a unique `d
 
 Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the initial `ready` reply with ID 0 before sending commands. Use one JSON object per line up to 4096 characters, a nonnegative integer `id` and `op`. Include the current `generation` on commands tied to previous geometry. The inspector processes lines in order. Each response includes `schema`, `status`, `session`, `generation`, source fingerprint `input`, build fingerprint `build` and `elapsedMs` for that request. Invalid input is sanitized. Sessions with a failed command exit 1 even if a later command passes. Invalid CLI usage exits 2.
 
+Successful `ready`, `reset` and `reload` replies include `startup`. Its `method` is `queue` for WebGPU, `fence` for WebGL 2 and `none` for Solid. The measured `waitMs` is already included in `elapsedMs`. The inspector waits once for submitted work on the active glass canvas. A stalled load uses the command deadline. No wait is added between gesture samples.
+
+In interactive software sessions Chromium uses CPU rasterization for the page and 2D canvases. The requested glass renderer remains active. Keep the renderer, adapter and inspection mode fixed when comparing pixels. The [first-swipe measurements](../evidence/verification/inspection-motion/startup/README.md) show how to separate startup time, input delivery and frame callbacks. Screen presentation and physical touch need separate measurements.
+
 | Operation | Request fields and behavior |
 | --- | --- |
 | `tree`, `snapshot` | Return the current full hierarchy. Snapshot also saves a PNG. |

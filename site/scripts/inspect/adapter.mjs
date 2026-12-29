@@ -1,10 +1,16 @@
 import {chromium} from "playwright";
 
-export function launch(adapter = "software") {
+export function launch(adapter = "software", interactiveRenderer) {
   if (!["software","hardware"].includes(adapter)) throw new Error("Unknown GPU adapter");
-  const args = adapter === "hardware" ? ["--enable-gpu"] : [
+  const args = adapter === "hardware" ? ["--enable-gpu"] : interactiveRenderer==="webgl" ? [
+    "--use-angle=swiftshader-webgl","--enable-unsafe-swiftshader"
+  ] : [
     "--enable-unsafe-webgpu","--use-angle=swiftshader","--enable-features=Vulkan","--use-vulkan=swiftshader"
   ];
+  // Keep first-use page raster and 2D canvas work off the software glass
+  // queue. Leave hardware and recorded virtual-clock runs unchanged.
+  if (interactiveRenderer && adapter==="software")
+    args.push("--disable-gpu-rasterization","--disable-accelerated-2d-canvas");
   return chromium.launch({headless:true,args});
 }
 

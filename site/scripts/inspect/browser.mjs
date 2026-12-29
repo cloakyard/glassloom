@@ -34,6 +34,42 @@ export const settle = page => page.evaluate(async () => {
   await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 });
 
+const lensSelector = path => path==="/explore.html" ? "#coast > canvas + canvas" :
+  path==="/editor.html" ? "#glass" : "#lens";
+
+// A ready label and two animation frames can both precede the first
+// completed glass draw. Wait once per interactive document, never between
+// contact samples. The session deadline also covers a stalled GPU queue.
+export async function initialDraw(page,path,renderer) {
+  if (renderer==="opaque") return {method:"none",waitMs:0};
+  const result = await page.evaluate(async ({selector,renderer})=>{
+    const canvas = document.querySelector(selector);
+    const start = performance.now();
+    if (renderer==="webgpu") {
+      const device = canvas?.getContext("webgpu")?.getConfiguration()?.device;
+      if (!device) return null;
+      await device.queue.onSubmittedWorkDone();
+    } else {
+      const gl = canvas?.getContext("webgl2");
+      const fence = gl?.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      if (!fence) return null;
+      try {
+        gl.flush();
+        for (;;) {
+          // Yield to a browser task before polling a WebGL sync object.
+          await new Promise(requestAnimationFrame);
+          const state = gl.clientWaitSync(fence,0,0);
+          if (state===gl.CONDITION_SATISFIED || state===gl.ALREADY_SIGNALED) break;
+          if (state!==gl.TIMEOUT_EXPIRED || gl.isContextLost()) return null;
+        }
+      } finally { gl.deleteSync(fence); }
+    }
+    return Math.round((performance.now()-start)*10)/10;
+  },{selector:lensSelector(path),renderer});
+  if (result===null) throw new InspectionError("failed","initial-draw-unavailable");
+  return {method:renderer==="webgpu" ? "queue" : "fence",waitMs:result};
+}
+
 export class InspectionError extends Error {
   constructor(status, reason) {
     super(reason);
@@ -148,15 +184,15 @@ export async function ready(page, path) {
 export async function receipt(host, path) {
   const {page,token,documentURL} = host;
   if (page.url() !== documentURL) throw new InspectionError("stale","navigation");
-  const state = await page.evaluate(({token,path}) => {
+  const state = await page.evaluate(({token,selector}) => {
     const markers = document.querySelectorAll('meta[name="inspection-build"]');
     if (markers.length !== 1 || markers[0].content !== token) return "stale";
     if (document.querySelector('input[type=password], [data-gl-private], iframe, #remove:not([hidden])') ||
         [...document.querySelectorAll("*")].some(el => el.shadowRoot) ||
         [...document.querySelectorAll('input[type=file]')].some(el => el.files.length)) return "protected";
-    const canvas = document.querySelector(path==="/explore.html" ? "#coast > canvas + canvas" : path==="/editor.html" ? "#glass" : "#lens");
+    const canvas = document.querySelector(selector);
     return {lens:!!canvas?.checkVisibility({opacityProperty:true,visibilityProperty:true})};
-  },{token,path});
+  },{token,selector:lensSelector(path)});
   if (state === "stale") throw new InspectionError("stale","document-identity");
   if (state === "protected") throw new InspectionError("blocked","protected-content");
   if (host.blocked) throw new InspectionError("blocked","unexpected-request");
