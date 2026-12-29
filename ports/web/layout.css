@@ -348,6 +348,33 @@ fieldset.gl-box > .gl-box-body {
   color: var(--gl-material-secondary, color-mix(in srgb, currentColor 72%, transparent));
 }
 
+.gl-disclosure-button {
+  display: flex; align-items: center; gap: 5px; min-block-size: max(40px, 2em);
+  max-inline-size: 100%; padding: 0; border: 0; background: transparent;
+  text-align: start; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere;
+}
+.gl-disclosure-button:disabled, .gl-disclosure-button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.gl-disclosure-button::before {
+  content: ""; flex: 0 0 5px; block-size: 5px;
+  border-inline-end: 1.5px solid; border-block-end: 1.5px solid;
+  opacity: .55; transform: rotate(-45deg);
+}
+.gl-disclosure-button:dir(rtl)::before { transform: rotate(45deg); }
+.gl-disclosure-button[aria-expanded="true"]::before { transform: rotate(45deg); }
+.gl-disclosure-button[aria-expanded="true"]:dir(rtl)::before { transform: rotate(-45deg); }
+.gl-disclosure-button:active::before { opacity: 1; }
+.gl-disclosure-panel[data-gl-revealing] {
+  box-sizing: border-box; block-size: var(--gl-disclosure-height); overflow: clip;
+}
+@media (any-pointer: coarse) {
+  .gl-disclosure-button { min-inline-size: 44px; min-block-size: max(44px, 2em); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gl-tree [aria-expanded] > .gl-disclosure::before, .gl-disclosure-button::before {
+    transition: transform 160ms ease;
+  }
+}
+
 .gl-tree {
   overflow: auto;
   overscroll-behavior: contain;
@@ -365,7 +392,8 @@ fieldset.gl-box > .gl-box-body {
 }
 .gl-tree .gl-section-title { padding-inline: 4px; font-size: .9em; font-weight: 600; opacity: .75; }
 .gl-tree .gl-item {
-  padding-inline-start: calc((var(--gl-level) - 1) * var(--gl-indent));
+  /* Narrow trees must leave room for both the command and the label. */
+  padding-inline-start: clamp(0px, calc((var(--gl-level) - 1) * var(--gl-indent)), 100% - 7em - 30px);
   padding-inline-end: 10px;
   border-radius: 7px;
   user-select: none;
@@ -379,7 +407,7 @@ fieldset.gl-box > .gl-box-body {
 .gl-tree [aria-selected="true"].gl-item { background: light-dark(#0000001a, #ffffff26); }
 .gl-tree:focus-within [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
 .gl-tree .gl-item:focus-visible { outline-offset: -2px; }
-.gl-tree .gl-disclosure { flex: 0 0 17px; display: grid; place-items: center; align-self: stretch; }
+.gl-tree .gl-disclosure { flex: 0 0 15px; display: grid; place-items: center; align-self: stretch; }
 .gl-tree [aria-expanded] > .gl-disclosure::before {
   content: "";
   inline-size: 6px;
@@ -391,7 +419,7 @@ fieldset.gl-box > .gl-box-body {
 .gl-tree [aria-expanded]:dir(rtl) > .gl-disclosure::before { transform: rotate(45deg); }
 .gl-tree [aria-expanded="true"] > .gl-disclosure::before { transform: rotate(45deg); }
 .gl-tree [aria-expanded="true"]:dir(rtl) > .gl-disclosure::before { transform: rotate(-45deg); }
-.gl-tree .gl-badge { margin-inline-start: auto; padding-inline-start: 8px; font-size: .9em; font-variant-numeric: tabular-nums; }
+.gl-tree .gl-badge { min-inline-size: 0; overflow-wrap: anywhere; margin-inline-start: auto; padding-inline-start: 8px; font-size: .9em; font-variant-numeric: tabular-nums; }
 
 .gl-ring {
   display: inline-grid;

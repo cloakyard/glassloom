@@ -38,7 +38,7 @@ export {tabDockLayers} from "./dock-lens.mjs";
 export {mountTabs, mountTabDock, mountNavigationStack, mountSplitView, mountInspector} from "./navigation.mjs";
 export {mountNavigationColumns} from "./navigation-columns.mjs";
 export {mountSplitPanes, mountArrangement, arrangementFrames} from "./panes.mjs";
-export {mountForEach, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
+export {mountForEach, mountDisclosure, mountTree, mountLazyCollection, mountLazyPicker} from "./collections.mjs";
 export {mountTable, moveTableRow, moveTableRows} from "./table.mjs";
 export {mountViewThatFits, mountGeometryReader, readGeometry} from "./adaptive.mjs";
 export {mountToolbar, mountToolbarTitleMenu} from "./toolbar.mjs";

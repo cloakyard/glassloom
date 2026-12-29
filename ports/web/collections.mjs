@@ -598,6 +598,116 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
     }};
 }
 
+// A standalone DisclosureGroup uses a real button and a stable content
+// container. Keeping the children mounted preserves drafts and selection.
+let disclosureId = 0;
+const disclosureSpring = createSpring({duration:500});
+export function mountDisclosure(button, panel, {
+  expanded = !panel.hidden, animated = true, onChange = () => {},
+} = {}) {
+  const doc = button.ownerDocument, win = doc.defaultView, scope = button.getRootNode();
+  if (button.localName !== "button" || panel.getRootNode() !== scope ||
+      panel.contains(button) || button.contains(panel)) {
+    throw new TypeError("Expected a disclosure button and separate panel in the same tree");
+  }
+  const restore = [];
+  function remember(node, ...names) {
+    for (const name of names) {
+      const previous = node.getAttribute(name);
+      restore.push(() => previous === null ? node.removeAttribute(name) : node.setAttribute(name, previous));
+    }
+  }
+  remember(button, "type", "aria-controls", "aria-expanded");
+  remember(panel, "id", "hidden", "inert");
+  if (!panel.id) {
+    let id;
+    do { id = "gl-disclosure-" + ++disclosureId; } while (scope.getElementById?.(id));
+    panel.id = id;
+  }
+  button.type = "button";
+  button.setAttribute("aria-controls", panel.id);
+  for (const [node, name] of [[button,"gl-disclosure-button"],[panel,"gl-disclosure-panel"]]) {
+    if (!node.classList.contains(name)) {
+      node.classList.add(name);
+      restore.push(() => node.classList.remove(name));
+    }
+  }
+  const events = new AbortController(), {signal} = events;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const inert = panel.inert;
+  let open = Boolean(expanded), motion;
+  function settle() {
+    if (motion) {
+      win.cancelAnimationFrame(motion.frame);
+      motion = null;
+      panel.style.removeProperty("--gl-disclosure-height");
+      panel.removeAttribute("data-gl-revealing");
+    }
+    panel.hidden = !open;
+    panel.inert = inert;
+  }
+  button.setAttribute("aria-expanded", String(open));
+  settle();
+  function at(run, now) {
+    return disclosureSpring.sample(run.from, run.to, run.velocity, Math.max(0, now - (run.start ?? now)));
+  }
+  function paint(run, now) {
+    if (motion !== run) return;
+    run.start ??= now;
+    const {value, velocity} = at(run, now);
+    if (!panel.isConnected || (Math.abs(value - run.to) < .25 && Math.abs(velocity) < 3)) {
+      settle();
+      return;
+    }
+    panel.style.setProperty("--gl-disclosure-height", Math.max(0,value) + "px");
+    run.frame = win.requestAnimationFrame(time => paint(run,time));
+  }
+  function setExpanded(value) {
+    if (signal.aborted || Boolean(value) === open) return;
+    const retake = motion && at(motion,win.performance.now());
+    settle();
+    open = Boolean(value);
+    button.setAttribute("aria-expanded", String(open));
+    if (!open && panel.contains(panel.getRootNode().activeElement)) {
+      button.focus({preventScroll:true});
+      if (signal.aborted || open) return;
+    }
+    if (!animated || reduced.matches || doc.hidden || !panel.isConnected) return settle();
+    panel.hidden = false;
+    const full = panel.offsetHeight;
+    if (!full) return settle();
+    // The first presentation after reversal continues from the current
+    // displacement and velocity. Measure layout only on a state change.
+    const run = motion = {
+      from:retake?.value ?? (open ? 0 : full), to:open ? full : 0, velocity:retake?.velocity ?? 0,
+    };
+    panel.inert = inert || !open;
+    panel.style.setProperty("--gl-disclosure-height", run.from + "px");
+    panel.setAttribute("data-gl-revealing", "");
+    run.frame = win.requestAnimationFrame(time => paint(run,time));
+  }
+  button.addEventListener("click", event => {
+    if (event.defaultPrevented || disabledRegion(button) || button.matches(":disabled")) return;
+    setExpanded(!open);
+    if (!signal.aborted) onChange(open);
+  }, {signal});
+  if (animated) {
+    const finish = () => { if (motion) settle(); };
+    // Tabbing to newly opened content must never leave focus clipped.
+    panel.addEventListener("focusin",finish,{signal});
+    reduced.addEventListener("change",finish,{signal});
+    doc.addEventListener("visibilitychange",finish,{signal});
+    win.addEventListener("pagehide",finish,{signal});
+    win.addEventListener("resize",finish,{signal});
+  }
+  return {setExpanded, get expanded() { return open; }, destroy() {
+    if (signal.aborted) return;
+    events.abort();
+    settle();
+    for (const reset of restore) reset();
+  }};
+}
+
 // Bind the selection to the item ID. The keyboard cursor may be on a visible
 // ancestor while the selected row is inside a collapsed or filtered branch.
 export function mountTree(root, {sections, selection, expanded = [], branchLabel, actions, onChange = () => {}}) {
