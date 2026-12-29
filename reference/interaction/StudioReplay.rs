@@ -1,6 +1,8 @@
 //! In-process replay of the front document window and its title-bar controls.
 #[allow(dead_code, unused_imports)]
 mod control_replay;
+#[path = "shapes/inherited.rs"]
+mod inherited;
 #[path = "shapes/masks.rs"]
 mod masks;
 #[path = "postcard/scene.rs"]
@@ -27,7 +29,9 @@ fn main() {
     let steps = std::env::args().nth(2).unwrap();
     Application::new().run(move |cx| {
         unsafe { glassloom_edge_appearance(dark) };
-        if std::env::args().any(|arg| arg == "--shapes-study") {
+        if std::env::args().any(|arg| arg == "--inherited-study") {
+            inherited::install(cx);
+        } else if std::env::args().any(|arg| arg == "--shapes-study") {
             masks::install(cx);
         } else if std::env::args().any(|arg| arg == "--postcard-study") {
             postcard::install(cx, |_| {}, Some("actions.tsv".into()));
@@ -75,6 +79,7 @@ fn main() {
                         match name {
                             "restored" | "cancel" | "confirm" | "escape" | "deleteClick"
                             | "reviewClick" | "safe" => 950,
+                            "clock" => 1650,
                             _ => 420,
                         }
                     }

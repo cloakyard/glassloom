@@ -144,6 +144,7 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
     foreach ($study in 'almanac','dispatch','folio','quill','atlas','table','studio','shapes','material') {
         if ($case.$study) {$launch.ArgumentList = "--$study-study"}
     }
+    if ($case.shapes -and $case.mode -eq 'inherited') {$launch.ArgumentList = '--inherited-study'}
     if ($case.shapes -and $case.mode -eq 'strokes') {$launch.ArgumentList = '--stroke-study'}
     if ($case.inspector) {$launch.ArgumentList = '--inspector-study'}
     if ($case.drawing) {$launch.ArgumentList = '--drawing-study'}
@@ -268,7 +269,9 @@ foreach ($case in (Get-Content -Encoding UTF8 -Raw $Plan | ConvertFrom-Json)) {
                 $key=if ($keys.ContainsKey($action)) {$keys[$action]} else {$action}
                 [Windows.Forms.SendKeys]::SendWait($key)
             }
-            if ($trace -or ($case.toolbar -and $case.toolbar[0] -eq 'custom')) {
+            if ($case.mode -eq 'inherited' -and $name -eq 'clock') {
+                Start-Sleep -Milliseconds 1650
+            } elseif ($trace -or ($case.toolbar -and $case.toolbar[0] -eq 'custom')) {
                 Start-Sleep -Milliseconds 510
             } else {
                 Start-Sleep -Milliseconds 300

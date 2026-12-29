@@ -121,6 +121,8 @@ def study(binary, output, case):
         if case.get(flag):
             title = {"table": "Glass table", "studio": "Writing Desk", "material": "Materials", "desk": "Field Notes"}.get(flag, flag.title())
             args = [f"--{flag}-study"]
+    if case.get("shapes") and case["mode"] == "inherited":
+        args = ["--inherited-study"]
     if case.get("desk"):
         args.extend([str(case["width"]), "--layout", str((output / "toolbar.json").resolve())])
     if case.get("daybreak"):
@@ -176,7 +178,9 @@ def study(binary, output, case):
                     panel.command("xdotool", "key", "alt+F4")
                 else:
                     send(wid, app, action, label)
-                if trace:
+                if case["mode"] == "inherited" and name == "clock":
+                    time.sleep(1.65)
+                elif trace:
                     time.sleep(.5)
                 elif "toolbar" in case:
                     time.sleep(.50 if case["toolbar"][0] == "custom" else .21)

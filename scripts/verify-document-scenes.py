@@ -90,7 +90,7 @@ def plan():
     ]
 
 
-def capture(out, *, postcard=False, shapes=None):
+def capture(out, *, postcard=False, shapes=None, inherited=False):
     import os
     import subprocess
     import tempfile
@@ -102,6 +102,7 @@ def capture(out, *, postcard=False, shapes=None):
         {
             src + "studio_replay.rs": native / "StudioReplay.rs",
             src + "studio/scene.rs": ROOT / src / "studio/scene.rs",
+            src + "shapes/inherited.rs": ROOT / src / "shapes/inherited.rs",
             src + "shapes/masks.rs": ROOT / src / "shapes/masks.rs",
             src + "shapes/masks/layout.rs": ROOT / src / "shapes/masks/layout.rs",
             src + "postcard/scene.rs": ROOT / src / "postcard/scene.rs",
@@ -120,6 +121,8 @@ def capture(out, *, postcard=False, shapes=None):
     if shapes is not None:
         inputs = "\n".join(f"{name}:{action}" for name, action in shapes)
     study = "shapes" if shapes is not None else "postcard" if postcard else "studio"
+    if inherited:
+        study = "inherited"
     out = out.resolve()
     out.mkdir(parents=True)
     with tempfile.TemporaryDirectory() as stage:
@@ -163,6 +166,8 @@ def capture(out, *, postcard=False, shapes=None):
                 [binary, theme, inputs, f"--{study}-study"], env=env, cwd=dest, timeout=140
             )
             (dest / "states.json").write_bytes(rows.splitlines()[-1] + b"\n")
+            if inherited:
+                (dest / "app.log").write_bytes(rows)
 
 
 TITLE = {

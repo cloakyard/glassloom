@@ -1,5 +1,7 @@
 //! Press C to rotate the frames, show borders and compare corners over a moving backdrop.
 //! Click the upper six contours to print the target in the terminal.
+#[path = "shapes/inherited.rs"]
+mod inherited;
 #[path = "shapes/masks.rs"]
 mod masks;
 #[path = "shapes/scene.rs"]
@@ -48,6 +50,9 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args().any(|arg| arg == "--inherited-study") {
+            return inherited::install(cx);
+        }
         if std::env::args().any(|arg| arg == "--shapes-study") {
             return masks::install(cx);
         }
