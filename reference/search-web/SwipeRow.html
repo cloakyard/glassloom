@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swipe actions</title>
+<link rel="stylesheet" href="./current/presentation.css">
+<style>
+  body { margin:0 }
+  .gl-swipe { margin-top:120px }
+  button { width:100%; height:60px }
+</style>
+<div class="gl-swipe"><button type="button">Message</button></div>
+<script type="module">
+  import {mountSwipeActions} from "./current/swipe.mjs";
+  const button = document.querySelector("button");
+  const root = button.parentElement;
+  const records = [], actions = [];
+  const row = mountSwipeActions(root,{button,actionWidth:75.5,
+    activate:()=>actions.push("read"),
+    trailing:[{label:"Later",color:"blue",run:()=>actions.push("later")}]});
+  const tray = document.querySelector(".gl-swipe-actions");
+  const x = ()=>Math.round(button.getBoundingClientRect().left*100)/100;
+  let start;
+  button.addEventListener("pointerdown",e=>{start=e.clientX});
+  button.addEventListener("pointerup",e=>{
+    const begin = performance.now();
+    const trial = {trusted:e.isTrusted,input:e.pointerType,dx:e.clientX-start,
+      open:row.open,animation:button.getAnimations().length,samples:[]};
+    function observe() {
+      const now = performance.now()-begin;
+      trial.samples.push([Math.round(now*100)/100,x()]);
+      if (now<720) return requestAnimationFrame(observe);
+      trial.end = [x(),tray.hidden,tray.inert,button.getAnimations().length,tray.getAnimations().length];
+      trial.actions = [...actions];
+      records.push(trial);
+      fetch("/trace",{method:"POST",body:JSON.stringify({index:records.length,records})});
+    }
+    observe();
+  });
+</script>

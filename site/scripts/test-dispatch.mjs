@@ -80,6 +80,8 @@ async function replay(page,live) {
         if (op === "up") { await page.mouse.up(); grip = undefined; }
       }
     } else if (command) await page.keyboard.press(keys[op]);
+    // Match the desktop resting masks after the row finishes its spring.
+    if (op==="up") await waitForPresentation(page.locator(".message:visible").first());
     const controls = linux[i].controls;
     const actual = await page.evaluate(observe);
     const expected = controls.find(c => c.focused).name;
@@ -215,6 +217,7 @@ async function touch(browser,errors) {
       if (gesture === "second") await send("touchStart",point(.12),point(.5,2));
       if (gesture === "reverse") await send("touchMove",point(.89));
       await send(gesture === "cancel" ? "touchCancel" : "touchEnd");
+      await waitForPresentation(first);
       const actual = await page.evaluate(observe);
       assert.equal(actual.count,gesture === "archive" ? 3 : 4,gesture);
       assert.equal(actual.sheet,0);

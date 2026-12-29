@@ -1,34 +1,47 @@
-import {bindActivation,bindContact} from "./contact.mjs";
+import {bindActivation,bindContact,disabledRegion,sameBox} from "./contact.mjs";
+import {menuTiming} from "./menu-motion.mjs";
+
+// A held SwiftUI row on 27.3 opens and closes with the same critically
+// damped return. Share the sampled curve across the entire list.
+const defaults = {duration:500,bounce:0};
+const standard = menuTiming(defaults);
+// In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
+// the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
+const touchPickup = 25;
 
 // Action zero is the outside action on either edge. An opened row can
 // slide shut without arming an action on the opposite edge.
 export function mountSwipeActions(root, {button, leading = [], trailing = [], activate,
-  actionWidth = 88, fullThreshold = .65, onReveal = () => {}}) {
+  actionWidth = 88, fullThreshold = .65, onReveal = () => {}, spring} = {}) {
   if (!(actionWidth > 0 && Number.isFinite(actionWidth) && fullThreshold > 0 && fullThreshold <= 1)) {
     throw new RangeError("Invalid swipe dimensions");
   }
   const events = new AbortController();
   const {signal} = events;
+  const win = root.ownerDocument.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const timing = spring ? menuTiming({...defaults,...spring}) : standard;
   const area = document.createElement("div");
   area.className = "gl-swipe-actions";
   root.append(area);
   const original = button.getAttribute("aria-expanded");
-  let drag, opened = 0, offset = 0, armed = false, rtl = false;
+  let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
   const actions = sign => (sign > 0) !== rtl ? leading : trailing;
   const span = sign => Math.min(root.clientWidth * .8, actions(sign).length * actionWidth);
   const mirrored = () => getComputedStyle(root).direction === "rtl";
-  const available = () => root.isConnected && root.contains(button) && !button.matches(":disabled");
+  const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
+    !button.matches(":disabled") && !disabledRegion(button);
   function perform(action) {
     close();
     if (!available()) return;
     button.focus({preventScroll:true});
-    action.run();
+    if (available() && button.getRootNode().activeElement === button) action.run();
   }
-  function draw(x) {
+  function draw(x, minimumSpan = 0) {
     const width = root.clientWidth, sign = Math.sign(x);
     const choices = actions(sign), size = span(sign);
     const full = !opened && choices[0]?.fullSwipe;
-    const length = size ? Math.min(Math.abs(x), full ? width : size) : 0;
+    const length = size ? Math.min(Math.abs(x), full ? width : Math.max(size,minimumSpan)) : 0;
     offset = sign * length;
     armed = !!full && length > 0 && length >= Math.max(size,width*fullThreshold);
     button.style.transform = "translateX(" + offset + "px)";
@@ -53,31 +66,70 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       item.textContent = typeof action.label === "function" ? action.label() : action.label;
       item.style.backgroundColor = action.color;
       item.style.flex = "0 0 var(--gl-action-width)";
-      item.onclick = () => perform(action);
+      item.onclick = () => {
+        if (opened && area.contains(item) && !area.inert && available() && mirrored()===rtl) perform(action);
+      };
       area.append(item);
     }
   }
-  function reveal(side) {
+  function stop() {
+    if (!flight) return;
+    const {face,tray} = flight;
+    flight = undefined;
+    reduced.removeEventListener("change",land);
+    face.onfinish = face.oncancel = tray.oncancel = null;
+    face.cancel();
+    tray.cancel();
+  }
+  function land() {
+    stop();
+    draw(opened*span(opened));
+  }
+  function slide(from,to) {
+    if (!timing.duration || reduced.matches || !button.animate || Math.abs(to-from)<.5) return draw(to);
+    // Commit focus and actions immediately. During a return the last
+    // visible part of the tray is inert, even before the spring lands.
+    // Lay the buttons out once. Animate the clipping edge together with
+    // the row so the browser need not resize the flex container per frame.
+    const wide = Math.abs(from)>Math.abs(to) ? from : to;
+    draw(wide,Math.abs(wide));
+    const clip = x => {
+      const inset = Math.abs(wide)-Math.abs(x);
+      return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
+    };
+    const easing = win.CSS.supports("animation-timing-function",timing.easing)
+      ? timing.easing : "cubic-bezier(.2,.8,.25,1)";
+    const options = {duration:timing.duration,easing,fill:"both"};
+    const face = button.animate({transform:[from,to].map(x=>"translateX("+x+"px)")},options);
+    const tray = area.animate({clipPath:[clip(from),clip(to)]},options);
+    flight = {face,tray};
+    reduced.addEventListener("change",land);
+    face.onfinish = face.oncancel = tray.oncancel = land;
+  }
+  function reveal(side, from) {
+    if (signal.aborted) return;
     // An explicit reveal or close supersedes the current pull, including
     // when another row opens or the host resets the list.
     cancel();
+    stop();
     rtl = mirrored();
     const sign = side === "leading" ? (rtl ? -1 : 1) : side === "trailing" ? (rtl ? 1 : -1) : 0;
     opened = sign && span(sign) ? sign : 0;
-    if (opened) onReveal(side);
     button.setAttribute("aria-expanded",String(!!opened));
-    draw(opened*span(opened));
+    const to = opened*span(opened);
+    if (from == null) draw(to);
+    else slide(from,to);
+    if (opened) onReveal(side);
   }
   function close() { reveal(null); }
-  function settle(sign) { reveal(sign ? (sign > 0) !== rtl ? "leading" : "trailing" : null); }
+  function settle(sign, from) { reveal(sign ? (sign > 0) !== rtl ? "leading" : "trailing" : null,from); }
   function run() {
     if (opened && rtl !== mirrored()) close();
     else if (opened) perform(actions(opened)[0]);
     else activate();
   }
   function valid(box) {
-    return drag && available() && rtl === mirrored() && box.width === drag.width &&
-      box.height === drag.height && box.left === drag.left && box.top === drag.top;
+    return drag && available() && rtl === mirrored() && sameBox(box,drag.box);
   }
   function reset() {
     drag = null;
@@ -102,37 +154,56 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     begin() {
       if (!available()) return false;
       button.focus({preventScroll:true});
-      if (!available()) return false;
+      if (!available() || button.getRootNode().activeElement !== button) return false;
       if (opened && rtl !== mirrored()) close();
       rtl = mirrored();
-      drag = root.getBoundingClientRect();
+      const caught = !!flight;
+      if (caught) {
+        const x = new win.DOMMatrixReadOnly(win.getComputedStyle(button).transform).m41;
+        stop();
+        draw(x,Math.abs(x));
+      }
+      drag = {box:root.getBoundingClientRect(),from:offset,caught};
     },
-    move({axis,dx},event) {
+    move({axis,dx,touch},event) {
       if (axis !== "x") return;
       // end() validates the drop bounds on release.
       if (event.type !== "pointerup" && !valid(root.getBoundingClientRect())) return cancel();
-      const x = opened*span(opened) + dx;
-      draw(opened*x < 0 ? 0 : x);
+      // A second press has already caught a moving edge. Let it follow
+      // immediately instead of starting a second pickup distance.
+      const delta = touch && !drag.caught ? Math.sign(dx)*Math.max(0,Math.abs(dx)-touchPickup) : dx;
+      const x = drag.from + delta;
+      draw(opened*x < 0 ? 0 : x, Math.abs(drag.from));
     },
-    end({axis}, event) {
+    end({axis,touch}, event) {
       const box = root.getBoundingClientRect();
       const current = valid(box);
+      const caught = drag?.caught;
       drag = null;
       if (!current || event.clientX < box.left || event.clientX >= box.right ||
           event.clientY < box.top || event.clientY >= box.bottom) {
         close();
         return false;
       }
-      if (axis !== "x") return;
+      if (axis !== "x") {
+        if (!caught) return;
+        if (axis) slide(offset,opened*span(opened));
+        else settle(0,offset);
+        return false;
+      }
       const sign = Math.sign(offset);
-      if (armed) perform(actions(sign)[0]);
-      else settle(Math.abs(offset) >= span(sign)*.4 ? sign : 0);
+      if (armed) return perform(actions(sign)[0]);
+      // Measure a closing touch from the open stop, just as an opening
+      // touch is measured from rest.
+      const keep = touch && opened ? Math.abs(offset)>span(sign)*.6 : Math.abs(offset)>=span(sign)*.4;
+      settle(keep ? sign : 0,offset);
     },
     cancel:reset,
   });
   const cancel = bindActivation(button,signal,releaseContact);
   // Leaving a fully swiped row must never invoke its action on a late lift.
   button.addEventListener("blur",cancel,{signal});
+  area.addEventListener("focusin",() => { if (flight) land(); },{signal});
   button.addEventListener("click",() => opened ? close() : run(),{signal});
   root.addEventListener("keydown",event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -155,6 +226,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   },{signal});
   const observer = new ResizeObserver(() => {
     if (drag && !valid(root.getBoundingClientRect())) cancel();
+    if (flight) land();
     if (!drag && opened) {
       if (!available() || !span(opened) || rtl !== mirrored()) close();
       else draw(opened*span(opened));
@@ -162,10 +234,12 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   });
   observer.observe(root);
   close();
-  return {reveal,close, get open() { return !!opened; }, destroy() {
+  return {reveal:side=>reveal(side),close, get open() { return !!opened; }, destroy() {
     observer.disconnect();
+    stop();
     cancel();
     events.abort();
+    opened = 0;
     area.remove();
     button.style.removeProperty("transform");
     if (original == null) button.removeAttribute("aria-expanded");

@@ -1318,6 +1318,10 @@ For a centred two-action alert, give the dialog class `gl-confirmation` and put 
 
 Leading and trailing follow the row's direction. The first action on an edge can opt into full swipe. Tune `actionWidth` (88 pixels) and `fullThreshold` (0.65 of the row width). Dragging an open row shut cannot invoke the opposite action. A vertical gesture leaves scrolling to the browser. A full swipe cancels if the row moves, resizes, changes direction or becomes disabled before release. Losing capture or adding another contact also cancels it. Call `destroy()` when removing the controls.
 
+A [fresh touch swipe](../../evidence/verification/swipe-motion/README.md) reserves the first 25 CSS pixels of travel. Drag 40% of the tray width beyond that distance to reveal or close it. A full swipe still requires the visible row to cross the full threshold. After release the row and the clipping edge settle together. Catch a moving row to continue from its current position without another pickup delay.
+
+Use `spring: {duration: 500, bounce: 0}` to specify the default critically damped response in milliseconds. The animation includes a 25% settling tail. Set `spring: {duration: 0}` to land immediately. Reduce Motion also skips settling. Keyboard commands and the `reveal(side)` and `close()` methods take effect immediately.
+
 ## Review a share request
 
 [Postcard](../../site/src/pages/showcase/postcard.astro) uses `share.css` and an empty native dialog. Pass `mountShareLink(button, {dialog, item, onResult})` a function that returns either `{text}` or `{url}` with optional title, image and icon. The image takes precedence over the icon. Neither is sent. The browser receives the displayed text or HTTP(S) URL and optional title only when the user chooses a destination. Copy writes the exact value.
