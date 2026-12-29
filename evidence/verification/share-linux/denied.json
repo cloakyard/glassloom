@@ -1,0 +1,26 @@
+[
+  {
+    "item": "t",
+    "handler": null,
+    "active": "Postcard",
+    "outcome": "postcard 2 Unavailable",
+    "returned": {
+      "focused": true,
+      "enabled": true,
+      "role": "button"
+    },
+    "received": []
+  },
+  {
+    "item": "l",
+    "handler": null,
+    "active": "Postcard",
+    "outcome": "postcard 3 Unavailable",
+    "returned": {
+      "focused": true,
+      "enabled": true,
+      "role": "button"
+    },
+    "received": []
+  }
+]

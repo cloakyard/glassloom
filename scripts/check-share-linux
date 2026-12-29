@@ -1,0 +1,53 @@
+#!/bin/bash
+# Exercise the real XDG chooser without touching the login session or sending mail.
+set -euo pipefail
+umask 077
+[ "$#" = 2 ] || { echo "usage: scripts/check-share-linux postcard unused-directory" >&2;exit 2; }
+root=$(cd "$(dirname "$0")/.." && pwd)
+bin=$(realpath "$1")
+test -x "$bin"
+mkdir "$2"
+out=$(realpath "$2")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET XAUTHORITY AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS
+unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE GLASS_POSTCARD_REPORT ZED_HEADLESS
+export HOME="$work" XDG_RUNTIME_DIR="$work" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
+export XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" XDG_CURRENT_DESKTOP=GTK
+export XDG_SESSION_TYPE=x11 GPUI_X11_SCALE_FACTOR=1 GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8
+export GLASS_POSTCARD_TRACE=1 LP_NUM_THREADS=3
+mkdir -p "$XDG_CONFIG_HOME/xdg-desktop-portal" "$XDG_DATA_HOME/applications"
+printf '[preferred]\ndefault=gtk\n' > "$XDG_CONFIG_HOME/xdg-desktop-portal/portals.conf"
+cp "$root/ports/linux/share_receiver.py" "$work/"
+for id in A B; do
+    cat > "$XDG_DATA_HOME/applications/glassloom-draft-$id.desktop" <<EOF
+[Desktop Entry]
+Name=Glassloom Draft $id
+Type=Application
+Exec=/usr/bin/python3 "$work/share_receiver.py" $id %u
+MimeType=x-scheme-handler/mailto;
+Terminal=false
+EOF
+done
+update-desktop-database "$XDG_DATA_HOME/applications"
+cat > "$XDG_CONFIG_HOME/mimeapps.list" <<'EOF'
+[Added Associations]
+x-scheme-handler/mailto=glassloom-draft-A.desktop;glassloom-draft-B.desktop;
+EOF
+cat > "$work/denied.conf" <<'EOF'
+<busconfig>
+  <include>/usr/share/dbus-1/session.conf</include>
+  <policy context="default">
+    <deny send_destination="org.freedesktop.portal.Desktop" send_interface="org.freedesktop.portal.OpenURI" send_member="OpenURI"/>
+  </policy>
+</busconfig>
+EOF
+for test in normal denied;do
+    mkdir "$out/$test"
+    rm -f "$work/drafts.jsonl"
+    args=()
+    if [ "$test" = denied ]; then args=(--config-file="$work/denied.conf");fi
+    xvfb-run -a -s "-screen 0 1024x768x24 -nolisten tcp" dbus-run-session "${args[@]}" -- \
+        "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/share_portal.py" \
+        "$bin" "$out/$test" "$test"
+done
