@@ -28,7 +28,7 @@ Firefox reports the host body during blur and sets the focused frame afterward. 
 
 ## Test conditions
 
-On December 30, 2026, Playwright ran headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1 (26C91). For the package and Lightbox comparisons, each browser used a 700 px wide light frame with mouse input and reduced motion, then a 390 px wide dark frame with emulated touch and ordinary motion. The nested replay used a 410 × 380 px app frame and a 220 × 72 px child frame with reduced motion. Both tests used keyboard input. The previous ZIP contained `glassloom-67ec106dc39ec3c7`. The nested replay compared `glassloom-c5c70e730525be9a` with `glassloom-ff831a8b05f34aab`. A synthetic persisted pagehide separately exercised cleanup in the package.
+On December 30, 2026, Playwright ran headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1 (26C91). For the package and Lightbox comparisons, each browser used a 700 px wide light frame with mouse input and reduced motion, then a 390 px wide dark frame with emulated touch and ordinary motion. The nested replay used a 410 × 380 px app frame and a 220 × 72 px child frame with reduced motion. Both tests used keyboard input. The previous ZIP contained `glassloom-67ec106dc39ec3c7`. The nested replay compared `glassloom-c5c70e730525be9a` with `glassloom-a629ee335e17194d`. A synthetic persisted pagehide separately exercised cleanup in the package.
 
 The browser control is in-page. The replay does not establish OS status item placement, a handoff between native windows, spoken feedback, physical touch, browser tab suspension, optical agreement or frame timing. Standalone browser windows need separate checks.
 
