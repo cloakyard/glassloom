@@ -4,7 +4,7 @@ Opening Desk Tools used to take focus from the editor. Opening a second draft re
 
 ## What changed
 
-The starting module was `glassloom-0c462cb79ad71ac8`. The final replay loaded `glassloom-e8241688b221d687` from the extracted preview `Glassloom-Web-dev-12a2d6626916.zip`. The same archive passed [144 window handoffs](handoff.jsonl) across ordinary and shadow DOM and [six Settings focus runs](settings.json) covering 24 open and return cycles.
+The starting module was `glassloom-0c462cb79ad71ac8`. The final replay loaded `glassloom-46f9f90a4b18f93a` from the extracted preview `Glassloom-Web-dev-e1334ed522ad.zip`. The same archive passed [144 window handoffs](handoff.jsonl) across ordinary and shadow DOM and [six Settings focus runs](settings.json) covering 24 open and return cycles.
 
 | Check | [Before](before.jsonl) | [After](after.jsonl) |
 | --- | ---: | ---: |
