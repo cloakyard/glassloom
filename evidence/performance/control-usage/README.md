@@ -31,7 +31,7 @@ The [independent app review](independent-apps.md) found direct matches for 94 of
 
 ## Cost of the Web entry
 
-On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The sixth aligns slow slider pickup with the Rust input window. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
+On December 29, 2026 we traced the files loaded during a clean ES module import on Node 26.15.1. The first two builds differ only in packaging of the three app controllers. The third moves fixed capture commands into the app. The fourth build checks a command against the same target it invokes. The fifth protects marked text, normalizes single-line paste and avoids unchanged replacements. The sixth aligns slow slider pickup with the Rust input window. The seventh keeps a quick reversal or lift from shifting the slider's origin. The last row uses [direct imports](../../../ports/web/README.md#load-only-the-controls-a-page-uses) from that build.
 
 | Import | Eager modules | Raw JavaScript bytes |
 | --- | ---: | ---: |
@@ -41,9 +41,10 @@ On December 29, 2026 we traced the files loaded during a clean ES module import 
 | After command validation, glassloom-be5c6eb2d8b7393d | 57 | 889,145 |
 | After editing fixes, glassloom-34da3d01636d58ea | 57 | 889,865 |
 | After slider pickup alignment, glassloom-8106b9ff0ad6389b | 57 | 890,054 |
-| Surface, shader loader, button, slider, switch and picker | 19 | 383,318 |
+| After slider reversal and lift fixes, glassloom-e712b4a7a0c33a69 | 57 | 890,427 |
+| Surface, shader loader, button, slider, switch and picker | 19 | 383,691 |
 
-The default entry now loads 22,782 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 22,409 fewer bytes of JavaScript. Direct imports avoid another 506,736 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -113,9 +114,15 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
+Two builds following the [slider reversal and lift fixes](../../verification/slider-response/README.md#fast-reversal-and-a-second-grip) produced the same 481,823-byte preview ZIP. Its SHA-256 is `551940cc3d6a2075bdd0b260bf025ca3a0b08e153fe1d526c4166b42ef879165`. All 85 manifest entries passed and covered every payload file. The module counts and JavaScript sizes in the extracted ZIP matched the source inventory above.
+
+The [standalone consumer](../../web/consumer.json) passed from source and from the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The package reproduced both slider reports byte for byte. Each browser passed [34 release paths and 18 interruptions by a fresh grip](../../verification/slider-response/projection.json), plus [64 recorded strokes in each delivery mode](../../verification/slider-response/cadence-web.json). The replay uses synthetic touch events and a virtual clock.
+
+#### Slow slider pickup and search rotation build
+
 Three builds of the [slider](../../verification/slider-response/README.md#slow-pickup-on-wide-screens) and [Search](../../interaction/convergence/search-mobile/compact/rotation/README.md) update produced the same 481,713-byte preview ZIP. Its SHA-256 is `fe54e6ee95ef1f280caeae259ad92e7d17a93d507c754ef3eb29c701b4c2e676`. All 85 manifest checks passed.
 
-The [standalone consumer](../../web/consumer.json) passed against source and the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The React package also passed, including WebGPU and WebGL 2 with software adapters in Chromium and solid fallback on all three browsers. All three browsers also replayed Quill, Studio, Notebook and Lightbox with identical reports to the previous build. The [selection checks](../../verification/menu-focus/selection/README.md) passed 60 cases and 12 mixed-editor sequences. Eleven comparison reports from the extracted modules matched the editing build byte for byte.
+The standalone consumer passed against source and the extracted ZIP in Chromium 161, Firefox 162 and WebKit 27.2. The React package also passed, including WebGPU and WebGL 2 with software adapters in Chromium and solid fallback on all three browsers. All three browsers also replayed Quill, Studio, Notebook and Lightbox with identical reports to the previous build. The [selection checks](../../verification/menu-focus/selection/README.md) passed 60 cases and 12 mixed-editor sequences. Eleven comparison reports from the extracted modules matched the editing build byte for byte.
 
 The 3,848 interaction cases passed again. After normalizing the module name, 3,844 traces were identical to the editing build below. The only differences were nine edge coordinates in four [Chromium swipe traces](../../verification/swipe-motion/interrupt/routed.mjs), at most 0.08 CSS px. Five additional runs of each build in both reading directions and on both sides agreed on every event, target, label and action. The first differing edge ranged from 7.55 to 7.70 px on the earlier build and 7.49 to 7.70 px on the new one. The timing of those samples can vary within a single build.
 
