@@ -38,6 +38,7 @@ on:
       - 'site/scripts/test-toolbar-overflow.mjs'
       - 'evidence/verification/toolbar-overflow/**'
       - 'evidence/interaction/apple-27/catalog/0.3/sequence/i*.json'
+      - 'evidence/interaction/apple-27/catalog/0.3/paste/**'
       - 'reference/search-web/SliderProjection*'
       - 'evidence/verification/slider-response/webkit/**'
       - 'scripts/check-slider-cadence.mjs'
@@ -252,6 +253,9 @@ on:
       - 'site/scripts/test-text-editor.mjs'
       - 'evidence/verification/file-transfers/**'
       - 'site/scripts/test-file-transfers.mjs'
+      - 'evidence/verification/document-launch/**'
+      - 'site/scripts/test-document-launch.mjs'
+      - 'site/scripts/test-document-commands.mjs'
       - 'evidence/verification/popover-attachment/**'
       - 'site/scripts/test-popover-attachment.mjs'
       - 'evidence/verification/button-ownership/iPhone/**'
@@ -1017,6 +1021,7 @@ jobs:
             evidence/interaction/scroll-bars/standard/matched
             evidence/verification/moving-optics/samples
             evidence/interaction/apple-27/catalog/0.3/sequence
+            evidence/interaction/apple-27/catalog/0.3/paste
             reference/interaction
             site/src/components
             evidence/verification/stepper
@@ -1423,6 +1428,7 @@ jobs:
           node site/scripts/test-color-picker.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/color-picker.jsonl"
           node site/scripts/test-text-editor.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/text-editor.jsonl"
           node site/scripts/test-file-transfers.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/file-transfers.jsonl"
+          node site/scripts/test-document-launch.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/document-launch.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"

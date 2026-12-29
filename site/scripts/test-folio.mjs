@@ -66,6 +66,9 @@ async function replay(page, live) {
       assert.equal(focus, target[step], step);
       report.focus[step] = focus;
     }
+    if (["plan","recent","paste","notes","restore"].includes(step)) {
+      assert.equal(focus, actions[step], step);
+    }
     if (step === "reader") assert.equal(await dialog.locator("pre").textContent(), "Route, timing and supplies");
     if (step === "conflict" || step === "rejected") assert.equal(await status.getAttribute("data-kind"), "error");
     if (step === "rejected") assert.deepEqual(await recent.locator("button").allTextContents(), ["2.txt"]);
