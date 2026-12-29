@@ -26,6 +26,7 @@ mod history;
 mod input;
 mod ligature;
 mod snapshot;
+mod utf16;
 mod visual;
 pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
 use visual::{Segments, TextLine};
@@ -117,17 +118,6 @@ pub(crate) struct Composition {
     caret_end: Option<usize>,
 }
 
-fn byte(text: &str, units: usize) -> usize {
-    let mut offset = 0;
-    for (i, c) in text.char_indices() {
-        if offset >= units {
-            return i;
-        }
-        offset += c.len_utf16();
-    }
-    text.len()
-}
-
 impl Editor {
     #[cfg(any(gpui_accesskit, target_os = "windows"))]
     pub(crate) fn apply_selection(&mut self, text: &str, anchor: usize, head: usize) -> bool {
@@ -144,12 +134,28 @@ impl Editor {
     pub(crate) fn selection(&self) -> Range<usize> {
         self.head.min(self.anchor)..self.head.max(self.anchor)
     }
+    pub(crate) fn resolve_range(&self, range: Range<usize>) -> (Range<usize>, Range<usize>) {
+        utf16::resolve(&self.text, range)
+    }
     pub(crate) fn bytes(&self, range: Range<usize>) -> Range<usize> {
-        byte(&self.text, range.start)..byte(&self.text, range.end.max(range.start))
+        self.resolve_range(range).0
     }
     pub(crate) fn units(&self, range: Range<usize>) -> Range<usize> {
-        let start = self.text[..range.start].encode_utf16().count();
-        start..start + self.text[range].encode_utf16().count()
+        utf16::units(&self.text, range)
+    }
+    pub(crate) fn len_utf16(&self) -> usize {
+        utf16::len(&self.text)
+    }
+    #[cfg(not(gpui_accesskit))]
+    pub(crate) fn first_rect_range(&self, range: Range<usize>) -> Range<usize> {
+        let (bytes, mut actual) = self.resolve_range(range);
+        if let Some(doc) = &self.document {
+            let first = doc.first_rect_range(&self.text, bytes.clone());
+            if first.end < bytes.end {
+                actual.end = actual.start + utf16::len(&self.text[first]);
+            }
+        }
+        actual
     }
     pub(crate) fn trailing_edge(&self) -> Option<usize> {
         (self.head > self.anchor || (self.head == self.anchor && self.caret_end == Some(self.head)))
@@ -300,7 +306,10 @@ impl Editor {
             }
         }
         let selection = match relative {
-            Some(r) => start + byte(&value, r.start)..start + byte(&value, r.end.max(r.start)),
+            Some(r) => {
+                let bytes = utf16::resolve(&value, r).0;
+                start + bytes.start..start + bytes.end
+            }
             None => end..end,
         };
         self.anchor = selection.start;
@@ -795,8 +804,8 @@ macro_rules! impl_input {
                 if $masked {
                     return None;
                 }
-                let r = self.editor.bytes(range);
-                *actual = Some(self.editor.units(r.clone()));
+                let (r, adjusted) = self.editor.resolve_range(range);
+                *actual = Some(adjusted);
                 Some(self.editor.text[r].to_string())
             }
             fn selected_text_range(
@@ -858,11 +867,7 @@ macro_rules! impl_input {
                 range: std::ops::Range<usize>,
                 _: &mut Context<Self>,
             ) -> std::ops::Range<usize> {
-                let mut bytes = self.editor.bytes(range);
-                if let Some(doc) = &self.editor.document {
-                    bytes = doc.first_rect_range(&self.editor.text, bytes);
-                }
-                self.editor.units(bytes)
+                self.editor.first_rect_range(range)
             }
             fn bounds_for_range(
                 &mut self,
@@ -905,7 +910,7 @@ macro_rules! impl_input {
                 _: &mut Window,
                 _: &mut Context<Self>,
             ) -> Option<usize> {
-                Some(self.editor.text.encode_utf16().count())
+                Some(self.editor.len_utf16())
             }
             #[cfg(gpui_accesskit)]
             fn set_selected_text_range(
@@ -954,6 +959,22 @@ mod tests {
         e.replace(Some(1..3), "b", false, None);
         assert_eq!(e.text, "ab水");
         assert_eq!(e.selection(), 2..2);
+    }
+
+    #[test]
+    fn preedit_selection_does_not_carry_a_rounded_start_into_the_end() {
+        let mut editor = Editor::default();
+        editor.replace(None, "αβ", false, None);
+        editor.replace(Some(1..1), "🌊駅", true, Some(1..2));
+        assert_eq!(editor.text, "α🌊駅β");
+        assert_eq!(editor.selection(), 6..6);
+        assert_eq!(editor.units(editor.selection()), 3..3);
+        editor.replace(None, "🌊駅", true, Some(1..usize::MAX));
+        assert_eq!(&editor.text[editor.selection()], "駅");
+        assert_eq!(editor.len_utf16(), 5);
+        editor.cancel_mark();
+        assert_eq!(editor.text, "αβ");
+        assert_eq!(editor.units(editor.selection()), 2..2);
     }
 
     #[test]

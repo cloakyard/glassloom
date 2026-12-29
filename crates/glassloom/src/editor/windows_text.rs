@@ -105,7 +105,7 @@ impl Editor {
     }
 
     pub(crate) fn replace_windows_value(&mut self, text: &str) {
-        let end = self.text.encode_utf16().count();
+        let end = self.len_utf16();
         self.break_group();
         self.replace(Some(0..end), text, false, None);
         self.break_group();

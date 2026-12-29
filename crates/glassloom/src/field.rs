@@ -326,7 +326,7 @@ impl<const M: bool, const L: bool> GlassField<M, L> {
         self.editor.text.is_empty()
     }
     pub fn len_utf16(&self) -> usize {
-        self.editor.text.encode_utf16().count()
+        self.editor.len_utf16()
     }
     pub fn selection_utf16(&self) -> Range<usize> {
         self.editor.units(self.editor.selection())

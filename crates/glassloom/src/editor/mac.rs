@@ -88,7 +88,7 @@ impl Geometry {
         let mut start = 0;
         access_rows::visit(&text.value, &text.layout, text.document.as_ref(), |row| {
             let end = row.end(&text.value);
-            let length = text.value[row.bytes.start..end].encode_utf16().count();
+            let length = super::utf16::len(&text.value[row.bytes.start..end]);
             result.lines.push([start, length]);
             let clip = row.clip.intersect(&visible);
             let top = row.origin.y.max(clip.top());
