@@ -35,6 +35,10 @@ class OutlineTests(unittest.TestCase):
         self.frames["command-dismiss"]["rows"][-1]["focused"] = False
         self.reject("command-dismiss.*focus")
 
+    def test_open_menu_must_expose_its_commands_before_activation(self):
+        self.frames["first"]["menu"] = []
+        self.reject("first.*menu")
+
     def test_a_row_must_not_extend_into_the_header_after_scrolling(self):
         self.frames["last"]["rows"][0]["y"] -= 10
         self.reject("last.*clip")

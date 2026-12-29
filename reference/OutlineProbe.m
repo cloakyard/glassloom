@@ -21,6 +21,15 @@ static NSArray *children(NSView *host, NSString *role) {
     return matches;
 }
 
+// Commands belong to the menu that owns focus. Inspect just that subtree
+// so looking up a command never materializes the outline's offscreen rows.
+static NSArray *menuItems(NSView *host) {
+    NSMutableArray *items = [NSMutableArray array];
+    for (NSView *menu in children(host, NSAccessibilityMenuRole))
+        [items addObjectsFromArray:children(menu, NSAccessibilityMenuItemRole)];
+    return items;
+}
+
 static NSString *label(id element) { return [element accessibilityLabel] ?: @""; }
 
 // Keep the exact objects returned by a range query across paints. A
@@ -44,7 +53,7 @@ bool probe_outline_action(void *view, uint8_t action, const char *name) {
         return true;
     }
     NSArray *targets = action == 3 ? tree.accessibilityColumns :
-                       action == 4 ? children(host, NSAccessibilityMenuItemRole) : tree.accessibilityRows;
+                       action == 4 ? menuItems(host) : tree.accessibilityRows;
     for (NSView *node in targets) {
         if (![label(node) isEqual:[NSString stringWithUTF8String:name]]) continue;
         if (!node.isAccessibilityEnabled) {
@@ -110,7 +119,7 @@ bool probe_outline_record(void *view, const char *file, const char *step, const 
                 @(row.isAccessibilityDisclosed) : NSNull.null,
             @"y":@(NSMaxY(frame)-NSMaxY(rect)), @"height":@(NSHeight(rect))}];
     }
-    for (NSView *item in children(host, NSAccessibilityMenuItemRole)) {
+    for (NSView *item in menuItems(host)) {
         [menu addObject:@[label(item), @(item.isAccessibilityEnabled), @(item.isAccessibilityFocused)]];
     }
     NSDictionary *state = @{@"step":[NSString stringWithUTF8String:step],
