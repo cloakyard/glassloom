@@ -216,7 +216,7 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/menu` | `touch-trigger-escape`, `touch-trigger-key`, `touch-deactivate`, `touch-trigger-relocate`, `touch-opening-escape`, `mouse-opening-escape`, `mouse-reverse-branch`, `touch-reverse-branch` | Interrupt the trigger, move it or close the panel during reveal. |
 | `native/menu` | `mouse-row-reenable`, `touch-row-reenable`, `mouse-row-navigate`, `touch-row-navigate`, `mouse-row-cross` | Restore a disabled command, drag to another row or transfer control to the keyboard. |
 | `native/split` | `mouse-resize`, `touch-resize`, `touch-vertical-resize`, `mouse-rtl-resize`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-rtl-transfer-burst`, `touch-drag-vertical-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-claim-transfer-burst`, `mouse-hold-away`, `mouse-hold-tap`, `touch-drag-escape`, `touch-drag-key`, `touch-cancel`, `mouse-lost-release`, `touch-jitter`, `touch-jitter-escape` | Compare the painted pane size with the saved preference through drag, focus transfer, mixed input and release. |
-| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | The backdrop moves under fixed glass. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
+| `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | In the [wheel replay](../evidence/macos/inspection/tree/README.md#check-what-a-glass-panel-blocks), fixed glass blocks the covered button and passes scrolling. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
 | `native/stepper` | `touch-escape`, `touch-key`, `touch-deactivate`, `touch-blur` | Cancel a touch preview or hand the edit to the keyboard or a different window. |
 | `native/stepper` | `touch-drag-escape`, `touch-drag-key`, `touch-drag-deactivate`, `touch-drag-blur`, `touch-reverse`, `touch-drag-cancel`, `touch-drag-stray-up` | Drag to the other arrow, then change focus, cancel or release an unrelated mouse button. |
 | `native/stepper` | `mouse-away`, `mouse-owner`, `mouse-takeover`, `mouse-blur`, `mouse-key`, `mouse-escape`, `lost-button`, `restart-outside` | Check the highlighted arrow after a competing press, lost button or focus change. |
@@ -426,7 +426,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The macOS 27.3.1 run passed all 447 scenarios and 32,605 checks on an M2 Max at 2× in Dark appearance. Across 3,426 checkpoints, the [31 stepper scenarios](../evidence/verification/stepper-relocation/README.md) accounted for 2,230 checks. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
+The macOS 27.3.1 run passed all 447 scenarios and 32,668 checks on an M2 Max at 2× in Dark appearance. Across 3,432 checkpoints, the [31 stepper scenarios](../evidence/verification/stepper-relocation/README.md) accounted for 2,230 checks. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
 ### Inspect focus transfer before paint
 
@@ -522,6 +522,17 @@ For a suite, select a single case with the scene and `--scenario`. Omit `--stage
 python3 scripts/inspect-macos.py suite native/context --capture never > target/contexts.json
 node site/scripts/inspect.mjs query native/context --backend macos --report target/contexts.json --scenario mouse-key-before-paint --stage late-up --at 61,84
 ```
+
+### Distinguish a blocked click from scrolling
+
+Try these two points in the saved [Soundings replay](../evidence/macos/inspection/tree/README.md#check-what-a-glass-panel-blocks).
+
+```sh
+python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/scroll.json --stage covered-press --at 180,48
+python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/scroll.json --stage press --at 180,102
+```
+
+At the covered point only hitbox 3 accepts the mouse. The wheel stack continues through 2, 1 and 0. Compare the signed wheel deltas in `point.samples[].events[].args` to the positions in `point.samples[].value`. Once the button moves out from under the glass, the two stacks agree. The covered press leaves the pixels unchanged. The exposed press changes the button and its release delivers one callback.
 
 ### Watch native edits and clean the cache
 

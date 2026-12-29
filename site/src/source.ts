@@ -1,4 +1,7 @@
 export const sources = [
+  { path: "evidence/verification/menu-focus/adjacent/README.md", file: "adjacent-menus", label: "Touch placement for adjacent menus" },
+  { path: "evidence/verification/menu-focus/selection/README.md", file: "menu-selection", label: "Cut and Copy after menu dismissal" },
+  { path: "evidence/verification/web-gradients/projections/README.md", file: "gradient-projections", label: "Linear and radial gradient cost" },
   { path: "evidence/macos/inspection/tree/README.md", file: "native-inspection-tree", label: "Native elements and hitboxes" },
   { path: "evidence/verification/menu-focus/switch/README.md", file: "menu-switch", label: "Changing menus during a focus change" },
   { path: "evidence/verification/web-gradients/full/README.md", file: "full-angular-fill", label: "Full angular gradient cost" },

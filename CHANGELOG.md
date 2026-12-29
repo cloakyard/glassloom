@@ -6,6 +6,12 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Touch command bars](evidence/verification/menu-focus/adjacent/README.md) can use `touchPlacement: "avoid-overlap"` to keep neighboring buttons reachable. Field Notes opts in. The default follows SwiftUI’s menu placement.
+
+[WebKit editors](evidence/verification/menu-focus/selection/README.md) keep the selection when Edit returns focus, so Cut and Copy work on partial ranges.
+
+[Web gradients](evidence/verification/web-gradients/projections/README.md) reuse rows and columns. At 1280 × 720, horizontal and vertical linear fills used 87.5–97.7% less CPU time in measurable comparisons. Radial results varied by browser.
+
 [Native inspection](docs/agent-inspection.md#inspect-native-elements-and-hitboxes) accepts `--tree` on macOS. Save element bounds, clips, focus and hitboxes at each checkpoint and query mouse and scroll stacks offline.
 
 [Web menus](evidence/verification/menu-focus/switch/README.md) recheck the destination when focus returns to the editor. A switch cannot activate a menu that was disabled, hidden or moved out of the bar during dismissal.
