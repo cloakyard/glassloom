@@ -4,7 +4,15 @@ import { resolve } from "node:path";
 import { sources } from "../../source";
 
 export function getStaticPaths() {
-  return sources.map(({ path, file }) => ({ params: { file }, props: { path } }));
+  const routes = new Map<string, string>();
+  return sources.map(({ path, file }) => {
+    const previous = routes.get(file);
+    if (previous) {
+      throw new Error(`/source/${file}.txt maps to both ${previous} and ${path}`);
+    }
+    routes.set(file, path);
+    return { params: { file }, props: { path } };
+  });
 }
 
 export const GET: APIRoute = async ({ props }) => {

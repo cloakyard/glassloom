@@ -286,6 +286,7 @@ export function readingLinks(html) {
     .replaceAll('href="research.md#grouped-settings"', 'href="/showcase/studies/#preferences"')
     .replaceAll('href="../crates/glassloom/examples/forms.rs"', 'href="/source/forms.rs.txt"')
     .replaceAll('href="../crates/glassloom/examples/forms/scene.rs"', 'href="/source/form-scene.rs.txt"')
+    .replaceAll('href="../crates/glassloom/examples/forms/trip.rs"', 'href="/source/form-trip.rs.txt"')
     .replaceAll('href="research.md#settings-forms"', 'href="/showcase/studies/#settings-form"')
     .replaceAll('href="../crates/glassloom/examples/stacks.rs"', 'href="/source/stacks.rs.txt"')
     .replaceAll('href="../crates/glassloom/examples/stacks/scene.rs"', 'href="/source/stack-scene.rs.txt"')

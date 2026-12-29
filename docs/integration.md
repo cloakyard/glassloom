@@ -2309,7 +2309,7 @@ Run `cargo run --locked -p glassloom --example atlas` on Mac. Add `--features wi
 
 ## Build a settings form
 
-Use `GlassForm::columns()` when several rows should share a label column. The form measures the widest label each time you render. A standalone `GlassLabeledContent` centers the pair in its frame. Pass a switch or another GPUI element as the value and keep its state in the host.
+Use `GlassForm::columns()` when several rows should share a label column. By default the form measures the widest label each time you render. A standalone `GlassLabeledContent` centers the pair in its frame. Pass a switch or another GPUI element as the value and keep its state in the host.
 
 ```rust
 use glassloom::{GlassForm, GlassGroupBox, GlassLabeledContent, GlassSwitch};
@@ -2330,11 +2330,15 @@ fn notifications(
 }
 ```
 
-Use `.centered()` for tall controls. Other custom rows line up at the bottom. Call `.mirrored()` on the form, each box and standalone pairs for right-to-left layout. Reserve enough width for both columns and the 8 pt gap. Long labels do not automatically switch to a stacked layout.
+Column rows align along the bottom by default. Use `.centered()` for a tall control. If a label has a subtitle, use `.first_baseline(label, value)` on the pair to keep the field aligned with the first line. Both arguments measure the distance from the top of that element to its first text baseline. For example, `.first_baseline(px(13.), px(17.))` moves the label down 4 pt.
 
-A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. To share modifiers without adding a layout container, pass `GlassGroup::new().child(a).child(b).each(|item| div().px(px(4.)).child(item))` to the parent’s `.children(...)`. The parent still controls spacing between those siblings.
+When you know the column width, `GlassForm::columns().label_width(px(120.))` lets labels wrap and skips the measurement pass. Reserve another 8 pt for the gap plus the width of the widest control. Switch to `GlassForm::stacked()` when a narrow pane or large text leaves too little room. Stacked rows place each label above its value and ignore baseline guides. Call `.mirrored()` on the form, each box and standalone pairs for right-to-left layout.
+
+A `GlassGroupBox` adds a heading and subtle fill that deepens when nested. Use `GlassGroupBox::untitled()` to omit the heading and its spacing. To share modifiers without adding a layout container, pass `GlassGroup::new().child(a).child(b).each(|item| div().px(px(4.)).child(item))` to the parent’s `.children(...)`. The parent still controls spacing between those siblings.
 
 Run the [Notifications example](../crates/glassloom/examples/forms.rs) with `cargo run --locked -p glassloom --example forms` on Mac or `cargo run --locked --manifest-path ports/linux/Cargo.toml --example forms` on Linux. On Windows run `cargo run --locked -p glassloom --features windows-glass --example forms`. Click Play sounds, or Tab to the switch and press Space. Press C to inspect the [layout probes](../crates/glassloom/examples/forms/scene.rs) and [SwiftUI measurements](research.md#settings-forms).
+
+For a resizable [trip editor](../crates/glassloom/examples/forms/trip.rs), append `-- --trip --de` to the same Cargo command. Click a German label to focus its field and resize the pane. Replace `--de` with `--ar` for mirrored Arabic labels. Add `--large` to try 200% label text with standard-size editors.
 
 ### Group controls into sections
 
