@@ -2,7 +2,7 @@
 
 The 134 catalog rows with a Rust mapping name **105 types in 46 top-level implementation modules**. These numbers describe different things. One type can support several roles, and a role can involve several types.
 
-In 14 installable starters and 11 illustrative app examples, **31 rows recur, 63 appear once and 40 have no match**. All 40 appear in other examples, including 22 in just one example each.
+In 14 installable starters and 11 illustrative app examples, **33 rows recur, 61 appear once and 40 have no match**. All 40 appear in other examples, including 22 in just one example each.
 
 This is a source inventory of this repository. It measures neither external demand nor runtime cost. The chosen examples deliberately demonstrate features, and several starters focus on one control. Counts overlap across roles.
 
@@ -12,13 +12,13 @@ Each cell counts distinct consumers with at least one match. The last column exc
 
 | Catalog role | Starters | Apps | Other examples | Integration tests | Other Rust modules |
 |---|---:|---:|---:|---:|---:|
-| Button | 9 | 10 | 10 | 3 | 11 |
+| Button | 9 | 10 | 11 | 3 | 11 |
 | Toggle | 6 | 5 | 10 | 1 | 1 |
 | Window | 2 | 8 | 1 | 1 | 2 |
 | glassEffect | 7 | 2 | 14 | 3 | 18 |
 | Slider | 6 | 3 | 5 | 3 | 1 |
 | Picker | 6 | 1 | 3 | 1 | 0 |
-| TextField | 3 | 3 | 6 | 2 | 2 |
+| TextField | 4 | 3 | 7 | 2 | 2 |
 | Table | 0 | 0 | 2 | 1 | 0 |
 
 ### Five roles across two shared workflows

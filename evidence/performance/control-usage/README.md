@@ -125,7 +125,7 @@ On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57
 
 ### Web
 
-Three builds with the [adaptive layout and focus changes](../../verification/atlas-adaptive/README.md) produced the same 493,709-byte preview ZIP. SHA-256 was `d137ac018e60453d709361ab987ce35776f501c585c7fa1866778be5d96afd75`. All 86 manifest checks passed. The default entry grew by 2,315 raw JavaScript bytes to 921,584 bytes. Compression limited the ZIP increase to 701 bytes. The standalone and React consumers and 18 browser, viewport and appearance combinations passed from the extracted package.
+Three builds produced identical 495,156-byte preview ZIPs with SHA-256 `12a2d66269160106cea56c2fe5299c3adc303cc0cfc130923bfdcf0ea777602e`. All 86 manifest checks passed. The default entry contains 58 modules and 925,679 raw JavaScript bytes, up 4,095 bytes. The compressed package grew by 1,447 bytes. The [window checks](../../verification/window-scenes/README.md) cover inline and detached scenes. The [launcher](../../verification/document-launch/README.md) checks wider labels and translations. The [visibility comparison](../../verification/window-visibility/README.md) tracks late-bound SwiftUI controls.
 
 #### Previous launcher build
 
