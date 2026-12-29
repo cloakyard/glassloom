@@ -53,14 +53,23 @@ private struct Sample: View, Encodable {
         }
         for scale: CGFloat in [1, 2] {
             func render(_ appearance: ColorScheme) throws -> Data {
-                let content = VStack(spacing: 0) {
-                    ForEach(rows.indices, id: \.self) { index in rows[index] }
+                // Give every sample the same origin. In one tall SwiftUI view
+                // the vertical offsets alone can perturb edge coverage by 1/255.
+                let width = 480 * Int(scale), height = 160 * Int(scale)
+                let sheet = CGContext(data: nil, width: width, height: height * rows.count,
+                    bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                for (index, row) in rows.enumerated() {
+                    let content = row.environment(\.displayScale, scale)
+                        .environment(\.colorScheme, appearance)
+                    let renderer = ImageRenderer(content: content)
+                    renderer.scale = scale
+                    let image = renderer.cgImage!
+                    precondition(image.width == width && image.height == height)
+                    let y = height * (rows.count - 1 - index)
+                    sheet.draw(image, in: CGRect(x: 0, y: y, width: width, height: height))
                 }
-                .environment(\.displayScale, scale)
-                .environment(\.colorScheme, appearance)
-                let renderer = ImageRenderer(content: content)
-                renderer.scale = scale
-                let image = NSBitmapImageRep(cgImage: renderer.cgImage!)
+                let image = NSBitmapImageRep(cgImage: sheet.makeImage()!)
                 return image.representation(using: .png, properties: [:])!
             }
             let light = try render(.light)
