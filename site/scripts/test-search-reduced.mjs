@@ -112,7 +112,45 @@ async function run(engine,folder) {
       await check("map");
       await contact("pointerup");
       await check("map",true);
-      console.log(engine.name(),browser.version(),dir,"Search preview, drag, cancel, preference change and commit passed");
+      // Leave ordinary mouse presses to the browser. A horizontal
+      // drag must move both the solid marker and the glass wash.
+      await page.locator("#find").tap();
+      await page.waitForFunction(()=>document.querySelector("main").dataset.glTabSearch==="selected");
+      const mouse=async preview=>{
+        const s=await page.evaluate(()=>window.read());
+        assert.equal(s.stage,"selected");
+        assert.equal(s.value,"map");
+        assert.equal(s.focus,"map","A mouse press leaves focus on the original tab");
+        assert.equal(s.animations,0);
+        assert.deepEqual(s.edits,["map"]);
+        assert.equal(s.highlight,preview);
+        assert.equal(s.opacity,Number(!!preview));
+        if (preview) assert(Math.abs(s.left-s[preview])<.15,JSON.stringify(s));
+        const picked=["map","trips","back"].indexOf(preview??"back");
+        const rest=s.ink.filter((_,i)=>i!==picked);
+        assert.deepEqual(rest[0],rest[1]);
+        assert.notDeepEqual(s.ink[picked],rest[0]);
+      };
+      const start=await page.locator("#map").boundingBox();
+      const end=await page.locator("#trips").boundingBox();
+      const x=start.x+start.width/2, y=start.y+start.height/2, dest=end.x+end.width/2;
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await mouse();
+      await page.mouse.move(x+Math.sign(dest-x)*12,y);
+      await mouse("map");
+      await page.mouse.move(dest,y);
+      await mouse("trips");
+      await page.mouse.move(dest,y+110);
+      await page.mouse.up();
+      await mouse();
+      await page.locator("#trips").click();
+      const click=await page.evaluate(()=>window.read());
+      assert.equal(click.stage,"tabs");
+      assert.equal(click.focus,"trips");
+      assert.equal(click.value,"trips");
+      assert.deepEqual(click.edits,["map","trips"]);
+      console.log(engine.name(),browser.version(),dir,"Search preview, drag, cancel, preference change, commit and mouse click passed");
     }
     assert.deepEqual(await page.pageErrors(),[]);
   } finally {await browser.close();}

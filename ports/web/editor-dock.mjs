@@ -920,6 +920,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (accessoryGrip && !drag) finishAccessory();
     invalidate?.();
   }
+  function showAccessoryGrip() {
+    accessoryGrip = true;
+    root.toggleAttribute("data-gl-accessory-grip",true);
+  }
   function finishAccessory() {
     accessoryGrip = false;
     root.removeAttribute("data-gl-accessory-grip");
@@ -953,8 +957,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // the drag threshold. Keep that preview if Reduce Motion changes.
   function placePreview() {
     const preview = drag.target ?? drag.items.find(item => item.node === drag.highlight);
-    if (preview) place(preview.box,drag.area);
-    else position();
+    if (!preview) return position();
+    // Mouse presses leave native clicks alone. Once horizontal travel
+    // owns the gesture, move the solid wash with the ink texture too.
+    const reveal = !accessoryGrip && slot.current?.();
+    if (reveal) showAccessoryGrip();
+    if (!place(preview.box,drag.area) && reveal) invalidate?.();
   }
   function highlight(tab) {
     if (drag.highlight === tab) return false;
@@ -1259,8 +1267,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (accessory && !visible && (spring.duration || reduced.matches)) {
           const origin = accessory.getBoundingClientRect();
           if (origin.width && origin.height) {
-            accessoryGrip = true;
-            root.toggleAttribute("data-gl-accessory-grip",true);
+            showAccessoryGrip();
             place(local(origin,area),area,undefined,"catch");
             if (signal.aborted) return false;
           }
