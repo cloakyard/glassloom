@@ -13,6 +13,28 @@
 
 The last two rows are controls. The appearance-based API chooses one foreground for a translucent surface in each appearance. A single color hint only describes one side of a split. With both colors supplied, Glassloom can raise the content backing and select the stronger foreground. Saturated colors can blur to a darker midtone, so the estimate also considers channel bounds. The extra margin on mixed and partially backed fields allows for differences between the estimate and the actual rim.
 
+## Global adaptation and local opt-out
+
+On December 30, 2026, the same M2 Max at 2× ran the matrix with `GlassAdaptiveMaterial::Enabled` installed for the application. The [adaptive recording](adaptive.json) covers Light and Dark windows with standard contrast and transparency. The fixture starts a fresh history for each cell. The grader decodes the supplied colors independently and checks the first decision against the 0.101 threshold. Per appearance it counted 1,480 dark surfaces, 4,220 light surfaces and 620 opaque fallbacks. The [history tests](../../../../crates/glassloom/src/adaptive_material.rs) cover retained decisions on subsequent crossings.
+
+| Input to the label | Cases | Below 4.5∶1 | Minimum contrast |
+| --- | ---: | ---: | ---: |
+| Uniform | 5,320 | 0 | 4.6075∶1 |
+| Uniform with backing | 680 | 0 | 7.2518∶1 |
+| Split with both colors | 2,700 | 0 | 5.0362∶1 |
+| Opaque fallback | 1,240 | 0 | 8.1911∶1 |
+| Split with only the left color | 2,700 | 482 | 1.0000∶1 |
+
+The third cell in this run uses `.adaptive_material(false)` with the same samples. Its ink matched the standard run on all 12,640 labels. All 50,560,000 pixels in the 50 × 20 pt comparison crops matched byte for byte, including the background and antialiasing. With adaptation enabled, 1,088 Light cases and 2,862 Dark cases changed ink relative to that local override.
+
+Use a separate output directory for each run. The second command needs the original crops from the first.
+
+```sh
+python3 scripts/check-metal-luminance.py target/luma/standard --keep
+python3 scripts/check-metal-luminance.py target/luma/adaptive --adaptive-against target/luma/standard
+python3 scripts/test_metal_luminance.py
+```
+
 ## Reproduce
 
 Use the [native inspection prerequisites](../../../../docs/agent-inspection.md#inspect-native-controls-on-macos) and NumPy. Run the following from the repository root with a fresh output path.

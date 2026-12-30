@@ -1,8 +1,8 @@
 //! Public label APIs in a hidden GPUI window. The three cells use the
 //! same artwork and geometry. The first two use the resolved backing.
-//! The third uses the original backing and appearance-based API.
+//! The third uses the appearance-based API or, with --adaptive, a local opt-out.
 use glassloom::{
-    GlassSurface,
+    GlassAdaptiveMaterial, GlassMaterialHistory, GlassSurface,
     gpui::{
         App, Application, Bounds, Context, FontWeight, Render, Window, WindowBounds, WindowOptions,
         div, point, prelude::*, px, rgb, size,
@@ -27,6 +27,8 @@ struct Scene {
     backing: f32,
     opaque: bool,
     ink: [u8; 2],
+    adaptive: bool,
+    tone: Option<bool>,
 }
 
 impl Render for Scene {
@@ -36,7 +38,24 @@ impl Render for Scene {
             let base = GlassSurface::at_strength(self.strength, px(24.))
                 .content_backing(self.backing)
                 .opaque(self.opaque);
-            let (surface, color) = if i == 2 {
+            let (surface, color) = if self.adaptive {
+                let samples = [rgb(self.host), rgb(self.right.unwrap_or(self.host))];
+                let samples = &samples[..if self.mixed { 2 } else { 1 }];
+                // The third cell explicitly opts out of the application policy.
+                let mut history = GlassMaterialHistory::default();
+                let base = if i == 2 {
+                    base.adaptive_material(false)
+                } else {
+                    base
+                };
+                let result = base.with_material_over_samples(samples, &mut history, window, cx);
+                match i {
+                    0 => self.tone = history.is_dark(),
+                    1 => assert_eq!(self.tone, history.is_dark()),
+                    _ => assert_eq!(history.is_dark(), None),
+                }
+                result
+            } else if i == 2 {
                 base.with_adaptive_foreground(window)
             } else if let Some(right) = self.right.filter(|_| self.mixed) {
                 base.with_foreground_over_samples(&[rgb(self.host), rgb(right)], window, cx)
@@ -103,6 +122,10 @@ unsafe extern "C" {
 fn capture(cx: &mut App, out: PathBuf, short: bool) {
     // GPUI invokes this on the main thread after AppKit has launched.
     unsafe { luminance_appearance(env::args().nth(1).as_deref() == Some("Dark")) };
+    let adaptive = env::args().nth(2).as_deref() == Some("--adaptive");
+    if adaptive {
+        GlassAdaptiveMaterial::Enabled.apply(cx);
+    }
     let bounds = Bounds::new(
         point(px(128.), px(128.)),
         size(px((3 * W) as f32), px(H as f32)),
@@ -179,11 +202,13 @@ fn capture(cx: &mut App, out: PathBuf, short: bool) {
                             contrast,
                             reduced,
                             ink,
+                            tone,
                         ) = window
                             .update(cx, |_, w, cx| {
                                 let model = w.root::<Scene>().flatten().unwrap();
                                 model.update(cx, |scene, cx| {
                                     *scene = Scene {
+                                        adaptive,
                                         host,
                                         right,
                                         offset,
@@ -210,6 +235,7 @@ fn capture(cx: &mut App, out: PathBuf, short: bool) {
                                     w.inspect_contrast(),
                                     w.reduced_transparency(),
                                     model.read(cx).ink,
+                                    model.read(cx).tone,
                                 )
                             })
                             .unwrap();
@@ -222,7 +248,7 @@ fn capture(cx: &mut App, out: PathBuf, short: bool) {
                         }
                         let stride = W * scale;
                         // Store only the three matching 50 × 20 pt regions used
-                        // in blank, hinted and appearance-based order.
+                        // in blank, hinted and comparison order.
                         for i in 0..3 {
                             for y in 54 * scale..74 * scale {
                                 let start = ((y * width + i * stride + 95 * scale) * 4) as usize;
@@ -248,8 +274,12 @@ fn capture(cx: &mut App, out: PathBuf, short: bool) {
                             )
                             .unwrap();
                         }
-                        rows.push(json!({"active":active, "strength":strength,"opaque":opaque,"backing":backing,
-                        "host":host,"right":right,"offset":offset,"mixed":mixed,"ink":ink, "saved":save}));
+                        let mut row = json!({"active":active, "strength":strength,"opaque":opaque,"backing":backing,
+                        "host":host,"right":right,"offset":offset,"mixed":mixed,"ink":ink, "saved":save});
+                        if adaptive {
+                            row["materialDark"] = json!(tone);
+                        }
+                        rows.push(row);
                     }
                 }
             }
