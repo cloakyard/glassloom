@@ -1,0 +1,143 @@
+{
+  "name" : "Field notes",
+  "role" : "AXLink",
+  "size" : [
+    67,
+    16
+  ],
+  "steps" : [
+    {
+      "enabled" : true,
+      "opens" : 0,
+      "samples" : 0,
+      "step" : "start",
+      "url" : "https:\/\/example.invalid\/notes"
+    },
+    {
+      "enabled" : true,
+      "opens" : 0,
+      "samples" : 1,
+      "step" : "second",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 0,
+      "samples" : 1,
+      "step" : "changed-release",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 1,
+      "step" : "second-click",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 2,
+      "step" : "first",
+      "url" : "https:\/\/example.invalid\/notes"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 3,
+      "step" : "restored",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 3,
+      "step" : "restored-release",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : false,
+      "opens" : 1,
+      "samples" : 4,
+      "step" : "disabled",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 5,
+      "step" : "enabled",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 5,
+      "step" : "enabled-release",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 1,
+      "samples" : 6,
+      "step" : "repaint",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 2,
+      "samples" : 6,
+      "step" : "repaint-release",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 3,
+      "samples" : 6,
+      "step" : "press-during-hold",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 3,
+      "samples" : 6,
+      "step" : "press-release",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 4,
+      "samples" : 7,
+      "step" : "first-press",
+      "url" : "https:\/\/example.invalid\/notes"
+    },
+    {
+      "enabled" : true,
+      "opens" : 5,
+      "samples" : 7,
+      "step" : "space",
+      "url" : "https:\/\/example.invalid\/notes"
+    },
+    {
+      "enabled" : true,
+      "opens" : 5,
+      "samples" : 7,
+      "step" : "repeat",
+      "url" : "https:\/\/example.invalid\/notes"
+    },
+    {
+      "enabled" : true,
+      "opens" : 5,
+      "samples" : 8,
+      "step" : "replaced-repeat",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    },
+    {
+      "enabled" : true,
+      "opens" : 6,
+      "samples" : 8,
+      "step" : "fresh-space",
+      "url" : "https:\/\/example.invalid\/second?view=map#top"
+    }
+  ]
+}

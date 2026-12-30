@@ -34,11 +34,123 @@ private func wait(_ seconds: Double) {
     RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
 }
 
+private func guide(_ app: AXUIElement, _ pid: pid_t, _ host: String, _ log: URL,
+                   _ active: () -> Bool) throws -> [String: Any] {
+    let label = "Field notes"
+    func control() -> AXUIElement? {
+        (attr(app, "AXWindows") as? [AXUIElement] ?? []).flatMap(tree).first { name($0) == label }
+    }
+    for _ in 0..<80 {
+        wait(0.1)
+        if active(), control() != nil { break }
+    }
+    guard active(), let window = (attr(app, "AXWindows") as? [AXUIElement])?.first
+        else { throw Failure.inactive }
+    // Keep the test away from system banners and other centered windows.
+    var origin = CGPoint(x: 68, y: 112)
+    AXUIElementSetAttributeValue(window, "AXPosition" as CFString, AXValueCreate(.cgPoint, &origin)!)
+    wait(0.4)
+    guard let field = control() else { throw Failure.missing(label) }
+    let bounds = try frame(field)
+    let center = CGPoint(x: bounds.midX, y: bounds.midY)
+    let role = text(field, "AXRole")
+    func pointCheck() throws {
+        var hit: AXUIElement?
+        var owner: pid_t = -1
+        AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(center.x), Float(center.y), &hit)
+        guard active(), let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid,
+              text(hit, "AXRole") == role, name(hit) == label else { throw Failure.obstructed }
+    }
+    func mouse(_ kind: CGEventType) {
+        let e = CGEvent(mouseEventSource: nil, mouseType: kind, mouseCursorPosition: center, mouseButton: .left)!
+        e.setIntegerValueField(.mouseEventClickState, value: 1)
+        e.post(tap: .cghidEventTap)
+        wait(0.16)
+    }
+    func key(_ key: CGKeyCode) throws {
+        guard active() else { throw Failure.inactive }
+        for down in [true, false] {
+            CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: down)!.postToPid(pid)
+            wait(0.09)
+        }
+    }
+    var steps: [[String: Any]] = []
+    func record(_ step: String) throws {
+        guard active(), let target = control(), try frame(target) == bounds,
+              text(target, "AXRole") == role else { throw Failure.missing(step) }
+        let trace = try String(contentsOf: log, encoding: .utf8).split(separator: "\n")
+        let url = (attr(target, "AXURL") as? URL)?.absoluteString
+        steps.append(["step": step, "enabled": attr(target, "AXEnabled") as? Bool as Any,
+                      "url": url ?? "", "opens": trace.filter { $0.hasPrefix("link opened ") }.count,
+                      "samples": trace.filter { $0.hasPrefix("link sample ") }.count])
+    }
+    func press() throws {
+        guard let target = control(), AXUIElementPerformAction(target, kAXPressAction as CFString) == .success
+        else { throw Failure.missing("AXPress") }
+        wait(0.18)
+    }
+    func click(_ step: String, _ changes: [(CGKeyCode, String)] = [], ax: Bool = false) throws {
+        try pointCheck()
+        mouse(.leftMouseDown)
+        do {
+            defer { mouse(.leftMouseUp) }
+            for (code, name) in changes {
+                try key(code)
+                try record(name)
+            }
+            if ax { try press(); try record("press-during-hold") }
+            try pointCheck()
+        }
+        try record(step)
+    }
+    try pointCheck()
+    try record("start")
+    // The SwiftUI destination is inspected only. Every request below goes
+    // through the locally intercepted Glassloom example.
+    if host != "guide-swiftui" {
+        try click("changed-release", [(26, "second")])       // 7
+        try click("second-click")
+        try click("restored-release", [(18, "first"), (26, "restored")]) // 1, 7
+        try click("enabled-release", [(28, "disabled"), (26, "enabled")]) // 8, 7
+        try click("repaint-release", [(26, "repaint")])
+        try click("press-release", ax: true)
+        try key(18)
+        try press()
+        try record("first-press")
+        // Keyboard Navigation may be off. Focus just our own target.
+        guard let target = control(),
+              AXUIElementSetAttributeValue(target, "AXFocused" as CFString, kCFBooleanTrue) == .success
+        else { throw Failure.missing("AXFocused") }
+        wait(0.2)
+        guard attr(target, "AXFocused") as? Bool == true else { throw Failure.missing("keyboard focus") }
+        func space(_ down: Bool, repeating: Bool = false) {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: 49, keyDown: down)!
+            event.setIntegerValueField(.keyboardEventAutorepeat, value: repeating ? 1 : 0)
+            event.postToPid(pid)
+            wait(0.15)
+        }
+        space(true)
+        try record("space")
+        space(true, repeating: true)
+        try record("repeat")
+        try key(26)
+        space(true, repeating: true)
+        space(false)
+        try record("replaced-repeat")
+        try key(49)
+        try record("fresh-space")
+    }
+    return ["name": label, "role": role, "size": [bounds.width, bounds.height], "steps": steps]
+}
+
 private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: path)
     if host == "glassloom-touch" { process.arguments = ["--touch"] }
     if host == "glassloom-covered" { process.arguments = ["--covered-help"] }
+    if host == "guide-link" { process.arguments = ["--links"] }
+    if host == "guide-desktop" { process.arguments = ["--links", "--guide"] }
+    if host == "guide-touch" { process.arguments = ["--links", "--guide", "--touch"] }
     process.environment = ProcessInfo.processInfo.environment.merging(["GLASS_TRACE_FIXTURE": "1"]) { _, value in value }
     let log = out.appendingPathComponent(host + ".log")
     FileManager.default.createFile(atPath: log.path, contents: nil)
@@ -48,6 +160,12 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let pid = process.processIdentifier
     let app = AXUIElementCreateApplication(pid)
     func active() -> Bool { process.isRunning && NSWorkspace.shared.frontmostApplication?.processIdentifier == pid }
+    if host.hasPrefix("guide-") {
+        let report = try guide(app, pid, host, log, active)
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+            .write(to: out.appendingPathComponent(host + ".json"))
+        return
+    }
     func controls() -> [AXUIElement] {
         (attr(app, "AXWindows") as? [AXUIElement] ?? []).flatMap(tree).filter {
             text($0, "AXRole") == "AXButton" && ["Calendar help", "Done"].contains(name($0))
@@ -153,9 +271,16 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
 
 private func run() throws {
     let args = CommandLine.arguments
-    guard args.count == 4, AXIsProcessTrusted(), CGPreflightPostEventAccess() else { throw Failure.noAccess }
+    guard (args.count == 4 || (args.count == 5 && args[4] == "--guides")), AXIsProcessTrusted(), CGPreflightPostEventAccess() else { throw Failure.noAccess }
     let out = URL(fileURLWithPath: args[3])
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: false)
+    if args.count == 5 {
+        try replay(args[1], "guide-swiftui", out)
+        for host in ["guide-link", "guide-desktop", "guide-touch"] {
+            try replay(args[2], host, out)
+        }
+        return
+    }
     try replay(args[1], "swiftui", out)
     try replay(args[2], "glassloom", out)
     try replay(args[2], "glassloom-touch", out)

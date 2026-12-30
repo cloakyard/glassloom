@@ -60,6 +60,78 @@ def grade_covered(rows):
             assert row["focus"] == ["AXButton", "Done" if i == 1 else LABEL], row
 
 
+FIRST = "https://example.invalid/notes"
+SECOND = "https://example.invalid/second?view=map#top"
+
+
+def grade_guide(host, report, trace, *, atspi=False):
+    link = host == "guide-link"
+    assert report["name"] == "Field notes"
+    roles = ("link", "button") if atspi else ("AXLink", "AXButton")
+    assert report["role"] == roles[0 if link else 1]
+    if not link:
+        assert report["size"] == ([44, 44] if host == "guide-touch" else [24, 24])
+    steps = [
+        ("start", 0, 0, FIRST),
+        ("second", 0, 1, SECOND),
+        ("changed-release", 0, 1, SECOND),
+        ("second-click", 1, 1, SECOND),
+        ("first", 1, 2, FIRST),
+        ("restored", 1, 3, SECOND),
+        ("restored-release", 1, 3, SECOND),
+        ("disabled", 1, 4, SECOND),
+        ("enabled", 1, 5, SECOND),
+        ("enabled-release", 1, 5, SECOND),
+        ("repaint", 1, 6, SECOND),
+        ("repaint-release", 2, 6, SECOND),
+        ("press-during-hold", 3, 6, SECOND),
+        ("press-release", 3, 6, SECOND),
+        ("first-press", 4, 7, FIRST),
+        ("space", 5, 7, FIRST),
+        ("repeat", 5, 7, FIRST),
+        ("replaced-repeat", 5, 8, SECOND),
+        ("fresh-space", 6, 8, SECOND),
+    ]
+    expected = [
+        "sample 7", f"opened {SECOND}", "sample 1", "sample 7", "sample 8", "sample 7",
+        "sample 7", f"opened {SECOND}", f"opened {SECOND}", "sample 1", f"opened {FIRST}", f"opened {FIRST}",
+        "sample 7", f"opened {SECOND}",
+    ]
+    if host == "guide-swiftui":
+        steps, expected = steps[:1], []
+    assert trace == ["link " + line for line in expected], (host, trace)
+    assert len(report["steps"]) == len(steps)
+    for row, (step, opens, samples, url) in zip(report["steps"], steps):
+        assert row == dict(step=step, enabled=step != "disabled", opens=opens,
+                           samples=samples, url=url if link else ""), (host, row)
+
+
+def grade_contacts(folder):
+    for profile, role, top in (("link", "AXLink", 42), ("desktop", "AXButton", 38), ("touch", "AXButton", 28)):
+        lines = (folder / f"{profile}-tap.log").read_text().splitlines()
+        events = [line for line in lines if line.startswith(("sample ", "link opened ", "replay "))]
+        expected = []
+        for i in range(9):
+            expected.append(f"sample {i}")
+            if i in (1, 5, 8):
+                expected.append(f"link opened {FIRST}")
+        assert events == expected + ["replay complete"], (profile, events)
+        frames = [json.loads(line[3:])["Field notes"] for line in lines if line.startswith("ax ")]
+        assert len(frames) == 10
+        assert all(frame["role"] == role and frame["top"] == top for frame in frames)
+    print("Verified direct taps, cancellation, AXPress during contact and fresh taps in all three layouts.")
+
+
+def grade_guides(folder, *, atspi=False):
+    hosts = ["guide-link", "guide-desktop", "guide-touch"]
+    if not atspi:
+        hosts.append("guide-swiftui")
+    for host in hosts:
+        grade_guide(host, json.loads((folder / f"{host}.json").read_text()),
+                    (folder / f"{host}.log").read_text().splitlines(), atspi=atspi)
+    print("Verified 54 guide and link routing steps via", "AT-SPI" if atspi else "Mac AX")
+
+
 def grade(folder, web):
     for host, width in (("swiftui", 24), ("glassloom", 24), ("glassloom-touch", 44)):
         assert (folder / f"{host}.log").read_text().splitlines() == [LABEL] * 5
@@ -88,5 +160,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mac", type=Path, default=ARCHIVE)
     parser.add_argument("--web", type=Path, default=ARCHIVE / "web.json")
+    parser.add_argument("--guides", type=Path, default=ARCHIVE)
+    parser.add_argument("--contacts", type=Path, default=ARCHIVE)
+    parser.add_argument("--linux", type=Path, default=ARCHIVE / "linux")
     args = parser.parse_args()
+    grade_contacts(args.contacts)
+    grade_guides(args.guides)
+    grade_guides(args.linux, atspi=True)
     grade(args.mac, args.web)

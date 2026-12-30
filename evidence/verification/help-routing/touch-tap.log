@@ -1,0 +1,32 @@
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 0
+elapsed 68.410
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 1
+link opened https://example.invalid/notes
+elapsed 419.407
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 2
+elapsed 72.033
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 3
+elapsed 333.237
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 4
+elapsed 51.440
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 5
+link opened https://example.invalid/notes
+elapsed 81.701
+ax {"Field notes":{"focused":false,"role":"AXButton","top":28,"value":null}}
+sample 6
+elapsed 416.594
+ax {"Field notes":{"focused":true,"role":"AXButton","top":28,"value":null}}
+sample 7
+elapsed 62.388
+ax {"Field notes":{"focused":true,"role":"AXButton","top":28,"value":null}}
+sample 8
+link opened https://example.invalid/notes
+elapsed 524.931
+ax {"Field notes":{"focused":true,"role":"AXButton","top":28,"value":null}}
+replay complete

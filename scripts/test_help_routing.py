@@ -9,6 +9,34 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-help-routing.py")))
 
 
 class OpenHelp(unittest.TestCase):
+    def test_reject_stale_or_swallowed_link_activation(self):
+        for host in ("guide-link", "guide-desktop", "guide-touch"):
+            report = json.loads((study["ARCHIVE"] / f"{host}.json").read_text())
+            trace = (study["ARCHIVE"] / f"{host}.log").read_text().splitlines()
+            study["grade_guide"](host, report, trace)
+            for step in ("changed-release", "restored-release", "enabled-release", "press-release",
+                         "second-click", "repaint-release", "space", "repeat", "replaced-repeat", "fresh-space"):
+                row = next(r for r in report["steps"] if r["step"] == step)
+                saved = row["opens"]
+                row["opens"] += 1 if step != "repaint-release" else -1
+                with self.subTest(host=host, step=step), self.assertRaises(AssertionError):
+                    study["grade_guide"](host, report, trace)
+                row["opens"] = saved
+            with self.assertRaises(AssertionError):
+                study["grade_guide"](host, report, [line.split("#")[0] for line in trace])
+
+    def test_reject_linux_held_space_repeats(self):
+        linux = study["ARCHIVE"] / "linux"
+        for host in ("guide-link", "guide-desktop", "guide-touch"):
+            def check(folder):
+                report = json.loads((folder / f"{host}.json").read_text())
+                trace = (folder / f"{host}.log").read_text().splitlines()
+                study["grade_guide"](host, report, trace, atspi=True)
+
+            check(linux)
+            with self.subTest(host=host), self.assertRaises(AssertionError):
+                check(linux / "before")
+
     def test_never_reveal_a_covered_half(self):
         current = study["ARCHIVE"] / "glassloom-covered.json"
         study["grade_covered"](json.loads(current.read_text()))

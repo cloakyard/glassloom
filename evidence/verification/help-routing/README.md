@@ -1,4 +1,4 @@
-# Calendar help on Mac and Web
+# Help and guide routing on Mac, Linux and Web
 
 **Partial.** The [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) now expose the same 24 × 24 pt desktop button. Glassloom previously measured 28 × 28 pt. Setting `GlassControlPresentation::Touch` reserves a 44 × 44 pt button in the same toolbar. The profile sets the face diameter, circular hit region and accessible bounds together.
 
@@ -33,7 +33,57 @@ This replay covers a single popover, a partly occluded anchor and a visible sibl
 
 The [public Web module](web.json) ran in Chromium, WebKit and Firefox on the same Mac. Playwright measured 24 × 24 CSS pixels at 688 × 484 with a fine pointer and 44 × 44 at 390 × 844 with touch enabled. All 18 sequences opened the named dialog, focused Done, dismissed once and restored focus to Calendar help. Enter, Space, Escape and click or tap were covered. Destroying the control restored the original Help label. [Guide navigation](../help-web/README.md) used the same build.
 
-The Mac touch layout was tested by AXPress, pointer and keyboard. Physical touch, spoken announcements, native desktop guide destinations and macOS Help Book anchors remain open.
+## Guide destinations
+
+On December 30, 2026, [SwiftUI HelpLink with a destination](../../../reference/interaction/GuideReference.swift) exposed a 24 × 24 pt [AXButton with no AXURL](guide-swiftui.json) on the same Mac. We inspected the SwiftUI role and frame without following the link. Glassloom's `GlassLink::into_help()` keeps the accessible name and URL handler, and exposes a button with the same semantics. A text link still exposes the URL.
+
+The first Mac test opened the replacement URL when a pointer pressed the original link and released after a change. On Ubuntu the [original text link](linux/before/guide-link.json) and [desktop Help](linux/before/guide-desktop.json) each fired 12 times during a single Space hold. [Touch-sized Help](linux/before/guide-touch.json) fired 11 times. Those counts include the first key down. The old fixture also moved focus away on every route change. The new fixture leaves the enabled stop focused so the final independent press exercises the same control.
+
+| Host and input | Text link | Desktop Help | Touch layout |
+| --- | --- | --- | --- |
+| macOS 27.3.1, Quartz pointer, key events and AXPress | [AXLink](guide-link.json) | [24 pt](guide-desktop.json) | [44 pt](guide-touch.json) |
+| Ubuntu 26.10 ARM64 in UTM, Xvfb, Openbox, Mesa software Vulkan, X11 pointer, keyboard and AT-SPI click | [Link](linux/guide-link.json) | [24 px](linux/guide-desktop.json) | [44 px](linux/guide-touch.json) |
+
+Each layout uses one control ID and records 18 steps after the initial inspection. All URLs are intercepted locally. The checks compare the full destination, including the query and fragment, after each activation.
+
+- Replacing a pressed URL, replacing it and restoring it, or disabling and re-enabling the same URL cancels the release. A fresh click and a repaint with the same enabled URL each open once.
+- An accessibility action while the pointer is down opens once. Releasing the pointer adds nothing. An independent accessibility request still opens after another destination change.
+- Holding Space opens once. Changing the destination while Space is down adds nothing. A fresh Space press after key-up opens the replacement. The Mac driver posts repeat events. X11 generates them during an approximately one-second hold.
+- The [AppKit direct contact fixture](contacts.json) exercises a tap, cancellation, AXPress during contact, lift and a fresh tap on a [text link](link-tap.log), [desktop button](desktop-tap.log) and [touch layout](touch-tap.log). Each produced exactly three callbacks, at the first lift, AXPress and final lift.
+
+These checks establish the observed routing behavior. They do not compare SwiftUI URL dispatch or repeat policy. Windows guide routing, Wayland for this sequence, nested panels, Help Book anchors, physical touch and spoken announcements remain open.
+
+### Replay guide input
+
+Run these commands from a prepared checkout on macOS with Accessibility permission. The second build links the test-only contact driver. The regular consumer does not include it.
+
+```sh
+out=$(mktemp -d)
+bin="${CARGO_TARGET_DIR:-target}/debug/examples/button_sizes"
+ev=evidence/verification/help-routing
+swiftc -parse-as-library reference/interaction/GuideReference.swift -o "$out/reference"
+swiftc reference/interaction/HelpReplay.swift -o "$out/replay"
+cargo build --locked -p glassloom --example button_sizes
+"$out/replay" "$out/reference" "$bin" "$out/guides" --guides
+xcrun clang -fobjc-arc -fmodules -c reference/interaction/DirectTouch.m -o "$out/direct.o"
+cargo rustc --locked -p glassloom --example button_sizes -- -C "link-arg=$out/direct.o"
+for profile in link desktop touch; do
+    set -- --links
+    [ "$profile" = link ] || set -- "$@" --guide
+    [ "$profile" != touch ] || set -- "$@" --touch
+    GLASSLOOM_APPKIT_REPLAY="$(cat "$ev/contacts.json")" "$bin" "$@" --scroll-controls > "$out/$profile-tap.log"
+done
+python3 scripts/verify-help-routing.py --guides "$out/guides" --contacts "$out"
+```
+
+On Ubuntu, install the [Linux build dependencies](../../../docs/integration.md) and provide Xvfb, xauth, Openbox, xdotool, the AT-SPI registry and Python bindings, D-Bus session tools and Mesa lavapipe. The [driver](../../../ports/linux/guide_input.py) runs on a private display and session bus.
+
+```sh
+out=$(mktemp -d)
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example button_sizes
+scripts/check-guides-linux "${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/button_sizes" "$out/linux"
+python3 scripts/verify-help-routing.py --linux "$out/linux"
+```
 
 ## Repeat
 
