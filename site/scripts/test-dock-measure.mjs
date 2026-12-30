@@ -133,6 +133,8 @@ function probe({picker,rtl}) {
   change(()=>buttons[1].textContent=title);
   change(()=>buttons[0].style.letterSpacing="1px");
   change(()=>buttons[0].style.letterSpacing="");
+  change(()=>bar.style.setProperty("--gl-tab-wash","#17203280"));
+  change(()=>bar.style.removeProperty("--gl-tab-wash"));
   change(()=>bar.dir=rtl?"ltr":"rtl");
   change(()=>bar.dir=rtl?"rtl":"ltr");
   change(()=>buttons[2].setAttribute("aria-disabled","true"));
@@ -180,8 +182,8 @@ for(const engine of [chromium,webkit,firefox]) {
         assert.equal(result.idle.repaints,1);
         if(!baseline) {
           assert(result.correct && result.restored);
-          assert(result.idle.serializations<=1,"Unchanged ink was repeatedly serialized");
           for(const stage of [result.idle,result.drag]) {
+            assert(stage.serializations<=1,"Unchanged ink was repeatedly serialized");
             assert.equal(stage.offsets,0);
             assert.equal(stage.rects,120);
             assert.equal(stage.barStyles,40);
