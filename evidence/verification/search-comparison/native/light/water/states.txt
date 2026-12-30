@@ -1,8 +1,0 @@
-initial query= scope=1 count=2 submits=0 presented=false
-focus query= scope=1 count=2 submits=0 presented=true
-first query=l scope=1 count=2 submits=0 presented=true
-prefix query=la scope=1 count=2 submits=0 presented=true
-next query=la scope=1 count=2 submits=0 presented=true
-second query=la scope=1 count=2 submits=0 presented=true
-previous query=la scope=1 count=2 submits=0 presented=true
-again query=la scope=1 count=2 submits=0 presented=true

@@ -30,7 +30,7 @@ On the M2 Max, all 32 recorded Metal cases had zero idle submissions and missed 
 
 The [Web release](https://github.com/cloakyard/glassloom/releases/download/v0.2.0/Glassloom-Web-0.2.0.zip) matched the [tested ZIP](WEB-SHA256SUMS). All 56 internal hashes passed. The extracted app moved from 50% to 51% and reached both fader endpoints in Chromium with WebGPU and WebGL 2, WebKit with WebGL 2 and Firefox with opaque controls.
 
-In Chromium with SwiftShader, the [browser replay](../../evidence/web/consumer.json) matched a full repaint for 108 frames on each of WebGPU and WebGL 2. With two keyed foregrounds, eight moves reduced image uploads from 24 to zero after warm-up. Eight backdrop resizes reduced uploads from 24 to eight. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
+In Chromium with SwiftShader, the [browser replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/consumer.json) matched a full repaint for 108 frames on each of WebGPU and WebGL 2. With two keyed foregrounds, eight moves reduced image uploads from 24 to zero after warm-up. Eight backdrop resizes reduced uploads from 24 to eight. [Check your device](https://glassloom.cloakyard.com/check-gpu/).
 
 The [resource check](../../site/scripts/check-backdrop-reuse.mjs) tracked buffers and textures on both renderers, plus WebGL programs and framebuffers. All tracked handles were released at teardown. In [Chromium’s collection test](../../site/scripts/test-collection-consumer.mjs), obsolete rows became collectible while the app kept the controllers. These checks do not measure GPU driver memory.
 
@@ -38,7 +38,7 @@ After simulated loss of the backdrop canvas, [both renderers](../../site/scripts
 
 In Chromium, Firefox and WebKit, [interrupted swipes](../../site/scripts/test-contact-consumer.mjs) left the message in place. Resizing an open action preserved focus. Escape cancelled a pull to refresh. Closing a sheet from a native form triggered one dismissal.
 
-The [Linux screen reader check](../../evidence/web/interaction-access.json) follows Sun and Lens on the same slider. In Chromium, Orca sometimes skips the repeated radio name when tabbing back to Lens. The check reads focus and selection through AT-SPI at that step and requires speech for both target changes and the slider values.
+The [Linux screen reader check](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/interaction-access.json) follows Sun and Lens on the same slider. In Chromium, Orca sometimes skips the repeated radio name when tabbing back to Lens. The check reads focus and selection through AT-SPI at that step and requires speech for both target changes and the slider values.
 
 ## Limits
 

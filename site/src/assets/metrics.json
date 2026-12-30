@@ -1,0 +1,329 @@
+{
+  "motion": {
+    "light": {
+      "gpui": {
+        "reverse_break_ms": 71.6
+      },
+      "swiftui": {
+        "reverse_break_ms": 65.0
+      }
+    },
+    "dark": {
+      "gpui": {
+        "reverse_break_ms": 50.2
+      },
+      "swiftui": {
+        "reverse_break_ms": 58.0
+      }
+    }
+  },
+  "switches": {
+    "light": {
+      "motion": {
+        "middle": {
+          "center_mae_pt": 0.556
+        },
+        "cross-back": {
+          "center_mae_pt": 0.639
+        },
+        "drag-on": {
+          "center_mae_pt": 0.34
+        },
+        "drag-off": {
+          "center_mae_pt": 0.264
+        }
+      }
+    },
+    "dark": {
+      "motion": {
+        "middle": {
+          "center_mae_pt": 1.354
+        },
+        "cross-back": {
+          "center_mae_pt": 0.861
+        },
+        "drag-on": {
+          "center_mae_pt": 0.715
+        },
+        "drag-off": {
+          "center_mae_pt": 0.312
+        }
+      }
+    }
+  },
+  "scroll": {
+    "light": {
+      "matched_steps": 128
+    },
+    "dark": {
+      "matched_steps": 127
+    }
+  },
+  "sheets": {
+    "light": {
+      "standard": {
+        "ring_error_ms": 9.633
+      },
+      "reduced": {
+        "ring_error_ms": 29.767
+      }
+    },
+    "dark": {
+      "standard": {
+        "ring_error_ms": 13.4
+      },
+      "reduced": {
+        "ring_error_ms": 16.75
+      }
+    }
+  },
+  "clear": {
+    "light": {
+      "chart": {
+        "before": {
+          "rim": 22.442
+        },
+        "after": {
+          "interior": 4.999,
+          "rim": 16.366
+        }
+      }
+    },
+    "dark": {
+      "chart": {
+        "before": {
+          "rim": 22.442
+        },
+        "after": {
+          "interior": 4.999,
+          "rim": 16.366
+        }
+      }
+    }
+  },
+  "regular": {
+    "light": {
+      "chart": {
+        "before": {
+          "rim": 20.6
+        },
+        "after": {
+          "rim": 16.02,
+          "interior": 6.37
+        }
+      }
+    },
+    "dark": {
+      "chart": {
+        "before": {
+          "rim": 15.08
+        },
+        "after": {
+          "rim": 13.15,
+          "interior": 6.13
+        }
+      }
+    }
+  },
+  "steps": 506,
+  "metal": {
+    "conditions": {
+      "os": "Version 27.3.1 (Build 26C91)",
+      "gpu": "Apple M2 Max"
+    },
+    "runs": [
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "opaque",
+        "target_hz": 60,
+        "gpu_p95_ms": 0.274,
+        "latency_p95_ms": 35.772
+      },
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "independent",
+        "target_hz": 60,
+        "gpu_p95_ms": 1.755,
+        "latency_p95_ms": 28.35
+      },
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "shared",
+        "target_hz": 60,
+        "gpu_p95_ms": 0.714,
+        "latency_p95_ms": 39.452
+      },
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "shared",
+        "target_hz": 120,
+        "gpu_p95_ms": 0.669,
+        "latency_p95_ms": 40.612
+      },
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "independent",
+        "target_hz": 120,
+        "gpu_p95_ms": 1.81,
+        "latency_p95_ms": 40.09
+      },
+      {
+        "width": 1920,
+        "controls": 8,
+        "mode": "opaque",
+        "target_hz": 120,
+        "gpu_p95_ms": 0.324,
+        "latency_p95_ms": 48.546
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "opaque",
+        "target_hz": 60,
+        "gpu_p95_ms": 0.549,
+        "latency_p95_ms": 39.378
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "independent",
+        "target_hz": 60,
+        "gpu_p95_ms": 1.822,
+        "latency_p95_ms": 29.097
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "shared",
+        "target_hz": 60,
+        "gpu_p95_ms": 1.554,
+        "latency_p95_ms": 29.121
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "shared",
+        "target_hz": 120,
+        "gpu_p95_ms": 1.594,
+        "latency_p95_ms": 47.421
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "independent",
+        "target_hz": 120,
+        "gpu_p95_ms": 2.243,
+        "latency_p95_ms": 40.328
+      },
+      {
+        "width": 1920,
+        "controls": 24,
+        "mode": "opaque",
+        "target_hz": 120,
+        "gpu_p95_ms": 0.346,
+        "latency_p95_ms": 40.669
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "opaque",
+        "target_hz": 60,
+        "gpu_p95_ms": 0.444,
+        "latency_p95_ms": 27.477
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "independent",
+        "target_hz": 60,
+        "gpu_p95_ms": 2.227,
+        "latency_p95_ms": 38.794
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "shared",
+        "target_hz": 60,
+        "gpu_p95_ms": 1.205,
+        "latency_p95_ms": 38.874
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "shared",
+        "target_hz": 120,
+        "gpu_p95_ms": 1.541,
+        "latency_p95_ms": 40.638
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "independent",
+        "target_hz": 120,
+        "gpu_p95_ms": 2.236,
+        "latency_p95_ms": 40.481
+      },
+      {
+        "width": 3840,
+        "controls": 8,
+        "mode": "opaque",
+        "target_hz": 120,
+        "gpu_p95_ms": 0.414,
+        "latency_p95_ms": 37.452
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "opaque",
+        "target_hz": 60,
+        "gpu_p95_ms": 0.776,
+        "latency_p95_ms": 29.062
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "independent",
+        "target_hz": 60,
+        "gpu_p95_ms": 2.285,
+        "latency_p95_ms": 29.099
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "shared",
+        "target_hz": 60,
+        "gpu_p95_ms": 1.939,
+        "latency_p95_ms": 29.104
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "shared",
+        "target_hz": 120,
+        "gpu_p95_ms": 2.151,
+        "latency_p95_ms": 37.44
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "independent",
+        "target_hz": 120,
+        "gpu_p95_ms": 2.668,
+        "latency_p95_ms": 40.366
+      },
+      {
+        "width": 3840,
+        "controls": 24,
+        "mode": "opaque",
+        "target_hz": 120,
+        "gpu_p95_ms": 1.303,
+        "latency_p95_ms": 47.35
+      }
+    ]
+  }
+}

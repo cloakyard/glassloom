@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
@@ -50,7 +51,7 @@ import "../../../../ports/web/commands.css";
     <p>Choose a menu, then use the arrow keys or type to find a command. Escape closes the menu. Cut, Copy and Paste use a private clipboard while editing the two fields. Your note and copies last until reload.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#notebook">Desktop recordings</a>
-      <a href="/source/web-notebook.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/notebook.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

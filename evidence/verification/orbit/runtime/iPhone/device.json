@@ -1,7 +1,0 @@
-{
-  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
-  "type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
-  "recordMovie": false,
-  "coldSingle": true,
-  "htmlSha256": "f4fa522863760bd2f05c8d3cf0768d8ab2b1a798c65324987cb36574c10e9710"
-}

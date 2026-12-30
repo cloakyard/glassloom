@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 const transport = ["Dawn", "Noon", "Dusk", "Back", "Play", "Pause", "Step", "Reduce"];
 const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clear", "Frost"];
@@ -41,7 +42,7 @@ const artwork = ["Coast", "Peaks", "Slow", "Cancel", "Missing", "Refresh", "Clea
     <p>Slow starts a four-second load. Cancel it or choose another view before it finishes. Missing tries an unreadable image. Refresh retries with a working landscape.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#daybreak">Desktop recordings</a>
-      <a href="/source/web-daybreak.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/daybreak.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

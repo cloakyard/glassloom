@@ -1,7 +1,0 @@
-running 4 tests
-test a_short_second_read_does_not_append_zeros_or_cancel_the_mark ... ok
-test commit_then_start_a_second_mark_in_the_same_message ... ok
-test fractional_dpi_excludes_the_whole_caret_line_after_a_wrap ... ok
-test missing_cursor_and_imm_errors_do_not_create_a_bogus_selection ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

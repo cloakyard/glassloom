@@ -73,7 +73,7 @@ on:
       - 'scripts/check-registry'
       - 'scripts/check-slider-access'
       - 'reference/interaction/SliderAX.swift'
-      - 'evidence/interaction/slider/macos/ax.json'
+      - 'reference/fixtures/slider/ax.json'
       - 'ports/linux/verify-slider.py'
       - 'ports/linux/atspi_fixture.py'
       - 'scripts/registry_linux.py'
@@ -201,7 +201,7 @@ jobs:
             release
             scripts
             reference/interaction
-            evidence/interaction/slider/macos
+            reference/fixtures/slider
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: ${{ !inputs.public_install }}
         with:

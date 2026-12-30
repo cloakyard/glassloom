@@ -28,7 +28,7 @@ class WindowsProbePackage(unittest.TestCase):
             with ZipFile(first) as archive:
                 charts = ("backdrop.png", "backdrop-shifted.png", "steps-backdrop.png")
                 folders = ("", "dark/", "contrast/increased/light/", "contrast/increased/dark/")
-                fixtures = [f"evidence/macos/{folder}{chart}" for folder in folders for chart in charts]
+                fixtures = [f"reference/fixtures/macos/{folder}{chart}" for folder in folders for chart in charts]
                 fixtures += ["reference/groups/camera.png", "reference/groups/brick.png", "reference/groups/stripes.png"]
                 self.assertCountEqual(archive.namelist(), fixtures + ["d3d11.exe", "Run-Glassloom.cmd"])
                 self.assertEqual(archive.read("d3d11.exe"), executable.read_bytes())

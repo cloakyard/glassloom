@@ -1,8 +1,0 @@
-{"mode": "webgl", "state": "rest", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.21519, "maximum": 51, "changed": 264679, "over8": 914}
-{"mode": "webgl", "state": "open", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.20741, "maximum": 51, "changed": 259833, "over8": 718}
-{"mode": "opaque", "state": "rest", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.20815, "maximum": 61, "changed": 249639, "over8": 1087}
-{"mode": "opaque", "state": "open", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.20142, "maximum": 61, "changed": 246225, "over8": 881}
-{"mode": "webgpu", "state": "rest", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.21388, "maximum": 51, "changed": 263053, "over8": 912}
-{"mode": "webgpu", "state": "open", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.20663, "maximum": 51, "changed": 258089, "over8": 718}
-{"mode": "hardware", "state": "rest", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.0, "maximum": 0, "changed": 0, "over8": 0}
-{"mode": "hardware", "state": "open", "build": "3502bbd1a96339506f5446e294b9fa78bec3b4eab91046355e648a2f7a15b1d3", "mean": 0.0, "maximum": 0, "changed": 0, "over8": 0}

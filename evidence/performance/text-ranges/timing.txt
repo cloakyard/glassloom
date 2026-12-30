@@ -1,5 +1,0 @@
-9984 exact comparisons. Last 64 positions of 32768 cells, three units per query. Cached linear 55455.2 ns, indexed 79.8 ns.
-9984 exact comparisons. Last 64 positions of 32768 cells, three units per query. Cached linear 54721.8 ns, indexed 79.2 ns.
-9984 exact comparisons. Last 64 positions of 32768 cells, three units per query. Cached linear 54977.3 ns, indexed 79.8 ns.
-9984 exact comparisons. Last 64 positions of 32768 cells, three units per query. Cached linear 56163.9 ns, indexed 172.7 ns.
-9984 exact comparisons. Last 64 positions of 32768 cells, three units per query. Cached linear 56716.8 ns, indexed 82.6 ns.

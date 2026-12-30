@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
@@ -58,7 +59,7 @@ import "../../../../ports/web/layout.css";
     <p>Library matches any part of a name. Switch to Toolbar and type “l” to browse eight suggestions by prefix.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#search-completion">Search recording</a>
-      <a href="/source/web-search.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/search.json"}>Browser measurements</a>
       <span id="renderer"></span>
     </div>
   </div>

@@ -1,5 +1,0 @@
-com.apple.CoreSimulator.SimRuntime.iOS-27-3 iPhone 17
-Rust vs SwiftUI: 2480 samples, max error 0.000000337 pt, 0.000010109 pt/s
-Web vs SwiftUI 2480 samples, max error 2.1316282072803006e-14 pt, 4.547473508864641e-13 pt/s
-Rust vs Web button lift: 12208 samples, max width difference 0.000000477 pt
-Rust vs Web outlines: 931 samples, max difference 0.00000000000004 pt

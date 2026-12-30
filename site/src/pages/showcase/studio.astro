@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
@@ -36,7 +37,7 @@ import "../../studio.css";
     <p>Blocked windows open here. Show Tools adjusts the glass on this desk. The drafts and their private clipboard last until reload. Closing a draft discards unsaved edits.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#studio">Desktop recordings</a>
-      <a href="/source/web-studio.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/studio.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

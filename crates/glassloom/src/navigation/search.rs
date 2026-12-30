@@ -490,7 +490,7 @@ mod tests {
     }
 
     // Portrait XCTest taps on iPhone 17 and iPad A16 simulators, 27.3.
-    // See evidence/interaction/convergence/search-apple for source frames.
+    // Source frames in Git at 5e0c9739a:evidence/interaction/convergence/search-apple.
     #[test]
     fn phone_separates_selection_from_focus_and_close_restores_the_previous_row() {
         let t = Instant::now();

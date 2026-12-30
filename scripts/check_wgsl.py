@@ -11,7 +11,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageCms, ImageDraw
 import wgpu
-from glass_replay import (button_scene, button_tile, check_capsule, check_dispersion, check_pull_sheet, check_regular_scroll,
+from glass_replay import (FIXTURES, button_scene, button_tile, check_capsule, check_dispersion, check_pull_sheet, check_regular_scroll,
                           check_web_capsules, lens_parameters, toolbar_tiles)
 from ordered_scene import check_ordered_scene
 import toolbar_motion
@@ -23,7 +23,8 @@ from fixture import STRENGTHS, capsule_masks, center_y, strength_crop, tile_posi
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("directory", nargs="?", type=Path, default=root / "evidence/macos")
+parser.add_argument("directory", nargs="?", type=Path,
+                    help="use a restored or fresh capture directory for the extended replay (default: bundled capsules)")
 parser.add_argument("--inactive", type=Path, help="matching raw focus capture for this appearance")
 parser.add_argument("--hlsl", action="store_true",
                     help="compile Windows HLSL through glslang and run it on the host WebGPU adapter")
@@ -45,7 +46,7 @@ parser.add_argument("--moving-toolbar", type=Path, help="replay all materials in
 args = parser.parse_args()
 if args.save_capsules and (not args.web_capsules or args.hlsl):
     parser.error("--save-capsules requires WGSL and --web-capsules")
-if args.web_capsules and args.directory != root / "evidence/macos":
+if args.web_capsules and args.directory is not None:
     parser.error("--web-capsules selects the four recorded appearances automatically")
 if args.group_edge is not None:
     if not all(0 <= v <= 1 for v in args.group_edge):
@@ -56,7 +57,10 @@ if args.group_refraction_scale is not None:
     if not 0 <= args.group_refraction_scale <= 2 or args.inactive or args.export_steps:
         parser.error("Use a group scale from 0 to 2 on its own with an active reference")
 language = "HLSL" if args.hlsl else "WGSL"
-directory = args.directory
+if args.directory is None and not (args.inactive or args.export_steps or args.capsule or args.moving_toolbar
+                                   or args.group_diffusion or args.group_refraction_scale is not None):
+    args.web_capsules = True
+directory = args.directory or FIXTURES / "macos"
 if args.moving_toolbar:
     # The fixture supplies both fields on each render, independent of capsule charts.
     dark = increased_contrast = False

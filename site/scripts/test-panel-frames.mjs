@@ -11,7 +11,7 @@ import {waitForPresentation} from "./presentation-ready.mjs";
 const unguarded=process.argv[3]==="--unguarded-webkit";
 assert.equal(process.argv.length,unguarded?4:3,"Usage: node site/scripts/test-panel-frames.mjs MODULE [--unguarded-webkit]");
 const folder=resolve(process.argv[2]),files=new Set(await readdir(folder));
-const bridge=fileURLToPath(new URL("../../evidence/verification/status-web/bridge/panel-frames.mjs",import.meta.url));
+const bridge=fileURLToPath(new URL("./panel-frames.mjs",import.meta.url));
 const [home,foreign,outer]=[7011,7012,7013].map(port=>"http://127.0.0.1:"+port);
 const report={module:basename(folder),suspendCaption:!unguarded,platform:process.platform,release:release(),
   input:"Brief exit uses focus() for 20 ms. Sustained exit uses mouse or emulated touch and browser keyboard.",

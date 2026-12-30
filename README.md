@@ -66,16 +66,16 @@ In a [Metal test on an M2 Max running macOS 27.3.1](docs/research.md#metal-frame
 | 24 individual surfaces | 2.67 ms | 40.37 ms |
 | 3 shared rows | 2.15 ms | 37.44 ms |
 
-The two layouts delivered 120 and 119 distinct updates per second respectively. Both missed the 8.33 ms update-to-screen target. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](evidence/performance/metal/27.3.1/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
+The two layouts delivered 120 and 119 distinct updates per second respectively. Both missed the 8.33 ms update-to-screen target. Each ran once on the built-in display, which clipped the outer edges of the 4K window. [See all 32 measurements](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/27.3.1/results.json) · [Build a shared toolbar](crates/glassloom/README.md#give-three-buttons-one-surface)
 
-On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. WebGPU and WebGL 2 each reused the lower panel from the first drag and matched a full repaint pixel for pixel. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
+On the Web, [reuse the backdrop](ports/web/README.md#reuse-an-unchanged-backdrop) while a lens moves. In a [Chromium software GPU replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/consumer.json), eight 4 px moves took **4 WebGPU filter passes instead of 32**. WebGPU and WebGL 2 each reused the lower panel from the first drag and matched a full repaint pixel for pixel. [Try the moving lens](https://glassloom.cloakyard.com/showcase/interaction/).
 
 ### Platform support
 
 | Platform | Rendering | What has been checked |
 | --- | --- | --- |
 | [macOS](docs/integration.md#prepare-the-macos-metal-preview) | Metal | Live windows, matched SwiftUI captures, motion and input |
-| [Windows](docs/integration.md#try-windows-d3d11) | Opaque by default, opt in to D3D11 with `windows-glass` | [Windows 11 ARM64 in UTM](evidence/windows/arm64/README.md), VirtIO and WARP, keyboard, touch injection and UI Automation |
+| [Windows](docs/integration.md#try-windows-d3d11) | Opaque by default, opt in to D3D11 with `windows-glass` | [Windows 11 ARM64 in UTM](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/windows/arm64/README.md), VirtIO and WARP, keyboard, touch injection and UI Automation |
 | [Linux](docs/integration.md#use-the-linux-wgpu-port) | Experimental wgpu on X11 and Wayland | [Ubuntu ARM64 in UTM](docs/integration.md#ubuntu-arm64-in-utm), Mesa software Vulkan, client scaling and AT-SPI |
 | [Web](ports/web/README.md) | Separate experimental browser module with WebGPU, WebGL 2 and opaque fallback | App-supplied backdrops, HTML controls and browser input |
 
@@ -200,7 +200,7 @@ Open [Glass calibration](http://localhost:4321/showcase/calibration/) on the loc
 
 The [editable Icon Composer project](artwork/Glassloom.icon) bends red, green and blue strands through a glass lens. Download the [light circle](artwork/Glassloom-circle.png), [dark circle](artwork/Glassloom-circle-dark.png) or [rounded square](artwork/Glassloom-square.png). The [artwork guide](site/DESIGN.md#product-mark-and-link-previews) explains how to generate the web icons and link preview from the Icon Composer exports.
 
-The [film sources](artwork/film/README.md) include the animated album artwork, player choreography, comparison inputs, music credits and rebuild instructions.
+The [Orbit artwork and credits](artwork/film/README.md) cover the offline player and the archived films.
 
 ## Project structure
 
@@ -210,7 +210,7 @@ The [film sources](artwork/film/README.md) include the animated album artwork, p
 | [src](src) and [reference](reference) | GPUI fixture, SwiftUI and AppKit references |
 | [patches](patches) and [shaders](shaders) | Renderer changes and glass shaders |
 | [ports](ports) | Linux, Windows and Web integrations |
-| [scripts](scripts) and [evidence](evidence) | Build tools, recorded comparisons and measurements |
+| [scripts](scripts) | Build tools, live checks and [on-demand comparisons](docs/integration.md#recheck-the-archived-comparisons) |
 | [site](site) and [artwork](artwork) | Astro showcase, artwork and film |
 | [docs](docs) and [release](release) | Integration guide, research, roadmap and release records |
 
@@ -222,7 +222,9 @@ Run `npm --prefix site run verify` to build the site and check the Worker withou
 
 ## Contributing
 
-Target [dev](https://github.com/cloakyard/glassloom/tree/dev). Record user-facing changes in the unreleased section of the [changelog](CHANGELOG.md). For rendering changes, include the reference, before and after captures, measurements, OS and renderer. For controls, include the input sequence and expected focus or selection. [Measurement guide](docs/integration.md#compare-a-change-against-swiftui) · [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
+For a small checkout, run `git clone --depth 1 --branch dev https://github.com/cloakyard/glassloom.git`. Build and test from the source tree with [these instructions](docs/integration.md#recheck-the-archived-comparisons). Historical captures stay in their original revision.
+
+Target [dev](https://github.com/cloakyard/glassloom/tree/dev). Record user-facing changes in the unreleased section of the [changelog](CHANGELOG.md). For rendering changes, summarize the reference, measured change, OS and renderer in the pull request. Keep captures and temporary packages local and delete them after review. For controls, include the input sequence and expected focus or selection. [Measurement guide](docs/integration.md#compare-a-change-against-swiftui) · [Contributor skill](.agents/skills/build-glassloom/SKILL.md)
 
 ## License
 

@@ -158,56 +158,6 @@
 .highlight video { display: block; inline-size: 100%; block-size: auto; }
 .highlight figcaption { margin-block-start: 16px; color: var(--site-ink-secondary); font-size: var(--site-text-body); }
 .highlight figcaption span { color: var(--site-ink); font-weight: 500; }
-.study-index .picker { margin: 0 0 24px; }
-@media (min-width: 60.01rem) and (min-height: 45rem) {
-  .study-index { position: sticky; top: 24px; max-block-size: calc(100dvh - 48px); overflow: auto; }
-}
-.measurement-study { scroll-margin-block-start: 24px; }
-.measurement-study + .measurement-study {
-  margin-block-start: 48px;
-  padding-block-start: 48px;
-  border-block-start: 1px solid var(--site-line);
-}
-.measurement-study figure { margin: 12px 0 16px; }
-.measurement-study figure a { padding: 0; border: 0; }
-.measurement-study figure > a, .measurement-study img { display: block; }
-.measurement-study img { inline-size: 100%; block-size: auto; }
-.measurement-study video { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
-.measurement-study a + video { margin-block-start: 16px; }
-.pacing-controls { display: flex; flex-wrap: wrap; column-gap: 24px; margin-block-end: 24px; }
-#button-pacing:has([name=pacing-rate][value="60"]:checked) [data-rate="120"],
-#button-pacing:has([name=pacing-rate][value="120"]:checked) [data-rate="60"],
-#button-pacing:has([name=pacing-order][value=first]:checked) [data-order=reverse],
-#button-pacing:has([name=pacing-order][value=reverse]:checked) [data-order=first] { display: none; }
-#button-pacing td:nth-child(2) { width: 38%; }
-#button-pacing img { max-inline-size: 112px; }
-.measurement-study .clip-stack { display: none; }
-@media (max-width: 540px) {
-  .measurement-study .clip-row { display: none; }
-  .measurement-study .clip-stack { display: block; }
-}
-.line-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  font-size: var(--site-text-body);
-  font-weight: 500;
-}
-.line-window { margin-block-start: 8px; aspect-ratio: 280 / 288; overflow: hidden; }
-.line-window img { transform: translateY(var(--line-offset, 0%)); }
-#toolbar-lines:has(input[value="2"]:checked) { --line-offset: -25%; }
-#toolbar-lines:has(input[value="4"]:checked) { --line-offset: -50%; }
-#toolbar-lines:has(input[value="8"]:checked) { --line-offset: -75%; }
-.measurement-study .content-clip { margin-block-end: 24px; }
-.measurement-study .content-clip p, .measurement-study figcaption { margin-block-start: 12px; font-size: var(--site-text-body); color: var(--site-ink-secondary); }
-.measurement-study .study-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
-.measurement-study .content-clip a, .measurement-study figcaption a {
-  display: inline-flex; align-items: center; min-block-size: 44px; max-inline-size: 100%;
-  inline-size: fit-content;
-  color: var(--site-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 main .capture-dark { display: none; }
 main:has(input[name=appearance][value=dark]:checked) .capture-light { display: none; }
 main:has(input[name=appearance][value=dark]:checked) :is(img, figure).capture-dark { display: block; }

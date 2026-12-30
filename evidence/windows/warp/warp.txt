@@ -1,7 +1,0 @@
-
-running 3 tests
-test glass_bytecode_is_shared_across_passes ... ok
-test warp_reads_prior_paints_and_respects_clip_and_opacity ... ok
-test warp_renders_swiftui_contrast_and_focus_fixtures ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.29s

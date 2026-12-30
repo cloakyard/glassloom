@@ -15,10 +15,10 @@ on:
       - 'shaders/glass.wgsl'
       - 'crates/glassloom/src/calibration.rs'
       - 'site/package*.json'
-      - 'artwork/film/camp.png'
-      - 'artwork/film/woodland.png'
+      - 'artwork/film/camp.webp'
+      - 'artwork/film/woodland.webp'
       - 'artwork/film/samples/**'
-      - 'site/public/media/glassloom-0.2-preview.mp4'
+      - 'artwork/film/first-light.mp3'
 
 permissions:
   contents: read
@@ -92,7 +92,6 @@ jobs:
           sparse-checkout: |
             reference/Orbit
             site/orbit
-            site/public/media
             artwork/film/samples
             ports/web
             crates/glassloom/src

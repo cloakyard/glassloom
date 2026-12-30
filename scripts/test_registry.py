@@ -53,8 +53,8 @@ class RegistryTests(unittest.TestCase):
             root = Path(tmp)
             package_web.__globals__["ROOT"] = root
             (root / "crates/glassloom").mkdir(parents=True)
-            (root / "evidence/web").mkdir(parents=True)
-            (root / "evidence/web/consumer.json").write_text(json.dumps(
+            (root / "reference/fixtures/web").mkdir(parents=True)
+            (root / "reference/fixtures/web/consumer.json").write_text(json.dumps(
                 dict(version="glassloom-source", sha256=hashlib.sha256(b"fixture").hexdigest())))
             for version, preview in [("0.3.0-dev.1", False), ("0.3.0", False), ("0.3.0", True)]:
                 (root / "crates/glassloom/Cargo.toml").write_text(f'[package]\nversion = "{version}"\n')

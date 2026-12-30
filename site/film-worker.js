@@ -1,5 +1,5 @@
 // Serve the film through the assets binding, including the byte ranges used
-// by media players to seek. Retain older editions at their original URLs.
+// by media players to seek.
 import filmSizes from "./.wrangler/film-size.json";
 
 function sliceStream(body, start, end) {

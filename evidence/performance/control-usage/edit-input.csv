@@ -1,8 +1,0 @@
-case,bytes,iterations,samples,borrowed,previous_ns,current_ns
-field-key,1,250000,15,true,26.68,2.56
-document-key,1,250000,15,true,55.34,2.48
-marked-field,14,250000,15,true,35.13,6.74
-plain-field,69632,128,15,true,63598.95,21009.12
-lf-document,69632,128,15,true,27154.95,2750.98
-crlf-document,73728,128,15,false,45171.55,45605.80
-mixed-field,53248,128,15,false,97403.97,41100.91

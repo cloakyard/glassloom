@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # Match crates/glassloom/tests/d3d11.rs. Standard light is at the macos root.
 FIXTURES = [
-    Path("evidence/macos", appearance, f"{chart}.png")
+    Path("reference/fixtures/macos", appearance, f"{chart}.png")
     for appearance in ("", "dark", "contrast/increased/light", "contrast/increased/dark")
     for chart in ("steps-backdrop", "backdrop", "backdrop-shifted")
 ] + [Path("reference/groups", f"{scene}.png") for scene in ("camera", "brick", "stripes")]

@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 const routes = [
@@ -56,7 +57,7 @@ const folders = [
     <p>Home saves the current path and returns to Library. Restore opens that path in one step. Browser Back and Forward revisit your choices in this tab, including folder changes. On a narrow screen, Show sidebar brings the folders into view.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#navigation-path">Compare with SwiftUI</a>
-      <a href="/source/web-navigation.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/navigation.json"}>Browser measurements</a>
       <a href="/showcase/library/">Place Library</a>
       <a href="/source/web-guide.txt">Web integration guide</a>
     </div>

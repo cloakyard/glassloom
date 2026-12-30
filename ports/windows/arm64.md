@@ -38,7 +38,7 @@ simulate 96, 120, 144 and 192 DPI for this window. Press D during a drag
 to disable the slider. With `switch.exe --study`, try reversing a drag,
 then disabling the switch before release.
 
-To reproduce the [surface comparison](../../evidence/windows/arm64/README.md),
+To reproduce the [surface comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/windows/arm64/README.md),
 use the default ZIP and a matching checkout on Windows. With the `apps`
 folder in the checkout root, use a fresh PowerShell session on a desktop
 that can give the probes foreground focus.

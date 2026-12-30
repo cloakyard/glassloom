@@ -1,4 +1,0 @@
-navigation initial tab=0 path= folder=0 split=all
-navigation event tab=1 path= folder=0 split=all
-navigation event tab=0 path= folder=0 split=all
-navigation event tab=1 path= folder=0 split=all

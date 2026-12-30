@@ -32,9 +32,9 @@ fn frame(dark: bool, sample: usize, open: bool) -> Result<image::RgbaImage, Stri
     let theme = if dark { "dark" } else { "light" };
     let (_, color, index) = SAMPLES[sample];
     let path = Path::new(ROOT)
-        .join("evidence/interaction/menu/tones/macos/after/tones")
+        .join("reference/fixtures/calibration/menu")
         .join(theme)
-        .join(format!("swiftui/{state}-{index:02}-{color:06x}.png"));
+        .join(format!("{state}-{index:02}-{color:06x}.png"));
     let image = image::open(path).map_err(|_| "SwiftUI capture unavailable")?;
     if (image.width(), image.height()) != (640, 340) {
         return Err("Expected a 1× menu capture".into());

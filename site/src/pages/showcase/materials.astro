@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 const labels = ["Ultra thin", "Thin", "Regular", "Thick", "Ultra thick"];
@@ -45,7 +46,7 @@ const dials = [
     <div class="site-actions">
       <a href="/showcase/studies/#material">Compare with SwiftUI</a>
       <a href="/showcase/folders/">See materials under glass buttons</a>
-      <a href="/source/web-material.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/material.json"}>Browser measurements</a>
       <a href="/source/web-guide.txt">Web integration guide</a>
     </div>
   </div>

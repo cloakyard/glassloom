@@ -22,6 +22,7 @@
     "inspect": "node scripts/inspect.mjs",
     "test:inspect": "node scripts/test-inspection.mjs",
     "test:control-input": "node scripts/test-control-input.mjs",
+    "restore:web": "node scripts/restore-web.mjs",
     "test:web": "node scripts/test-notebook-layout.mjs && node scripts/test-web.mjs",
     "test:web-consumer": "node scripts/test-web-consumer.mjs",
     "test:react-consumer": "node scripts/test-react-consumer.mjs",

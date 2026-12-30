@@ -1,4 +1,0 @@
-read Item 99998
-read Item 99999
-read Item 100000
-count 100000, retained last row, scroll and press succeeded

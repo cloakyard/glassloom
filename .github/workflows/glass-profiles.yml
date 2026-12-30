@@ -10,1026 +10,37 @@ on:
   push:
     branches: [dev]
     paths:
-      - '.github/actions/rust-toolchain/**'
+      - '.github/actions/**'
       - '.github/workflows/glass-profiles.yml'
-      - 'rust-toolchain.toml'
-      - 'scripts/check-preview'
-      - 'crates/glassloom/src/calibration.rs'
-      - 'crates/glassloom/src/collection/grid_layout.rs'
-      - 'crates/glassloom/src/collection/intrinsic.rs'
-      - 'crates/glassloom/src/menu/motion.rs'
-      - 'crates/glassloom/src/menu/surface.rs'
-      - 'crates/glassloom/src/spring.rs'
-      - 'scripts/build-grid-wasm'
-      - 'scripts/check-grid-wasm.mjs'
-      - 'scripts/check-menu-motion.py'
-      - 'scripts/check-menu-motion.mjs'
-      - 'scripts/check-control-defaults.py'
-      - 'scripts/test_control_defaults.py'
-      - 'scripts/check-slider-projection.mjs'
-      - 'scripts/check-webkit-slider'
-      - 'scripts/check-mobile-bars.py'
-      - 'reference/bar-study/**'
-      - 'evidence/verification/mobile-bars/**'
-      - 'evidence/verification/badge/**'
-      - 'evidence/verification/toolbar-spacer/**'
-      - 'site/scripts/test-badges.mjs'
-      - 'site/scripts/test-toolbar-spacer.mjs'
-      - 'site/scripts/test-toolbar-overflow.mjs'
-      - 'evidence/verification/toolbar-overflow/**'
-      - 'evidence/interaction/apple-27/catalog/0.3/sequence/i*.json'
-      - 'evidence/interaction/apple-27/catalog/0.3/paste/**'
-      - 'reference/search-web/SliderProjection*'
-      - 'evidence/verification/slider-response/webkit/**'
-      - 'scripts/check-slider-cadence.mjs'
-      - 'scripts/compare-slider-cadence.py'
-      - 'scripts/test_slider_cadence.py'
-      - 'scripts/compare-slider-response.py'
-      - 'scripts/compare-slider-scrubbing.py'
-      - 'scripts/compare-slider-momentum.py'
-      - 'scripts/summary-slider-*.py'
-      - 'evidence/macos/inspection/cadence/**'
-      - 'scripts/compare-slider-scrubbing.rs'
-      - 'scripts/check-refresh-desktop.mjs'
-      - 'scripts/check-refresh-desktop.rs'
-      - 'crates/glassloom/src/refresh.rs'
-      - 'crates/glassloom/src/refresh/motion.rs'
-      - 'crates/glassloom/src/adaptive_material.rs'
-      - 'crates/glassloom/src/slider_control/momentum.rs'
-      - 'crates/glassloom/src/slider_control/pickup.rs'
-      - 'site/scripts/test-material-history.mjs'
-      - 'site/scripts/test-material-samples.mjs'
-      - 'crates/glassloom/examples/typography.rs'
-      - 'crates/glassloom/src/typography.rs'
-      - 'crates/glassloom/src/editor.rs'
-      - 'crates/glassloom/src/editor/**'
-      - 'crates/glassloom/src/field.rs'
-      - 'crates/glassloom/src/search.rs'
-      - 'crates/glassloom/src/search/**'
-      - 'crates/glassloom/examples/library.rs'
-      - 'crates/glassloom/examples/library/**'
-      - 'crates/glassloom/examples/search.rs'
-      - 'crates/glassloom/examples/search/**'
-      - 'crates/glassloom/examples/touch_edit.rs'
-      - 'crates/glassloom/examples/touch_edit/**'
-      - 'ports/linux/capture'
-      - 'ports/linux/edit_shortcuts.py'
-      - 'ports/linux/atspi_fixture.py'
-      - 'ports/linux/pointer_fixture.py'
-      - 'scripts/record-edit-commands-linux'
-      - 'scripts/ubuntu-software-vulkan'
-      - 'scripts/edit_replay.py'
-      - 'scripts/test_edit_replay.py'
-      - 'crates/glassloom/src/label.rs'
-      - 'patches/zed-linux-text-advance.patch'
-      - 'patches/zed-linux-variable-weight.patch'
-      - 'ports/linux/tests/system_weight.rs'
-      - 'ports/linux/examples/fixture_keyboard.rs'
-      - 'ports/linux/examples/fixture_pointer.rs'
-      - 'scripts/ubuntu-software-vulkan'
-      - 'crates/glassloom/tests/navigation-columns.json'
-      - 'crates/glassloom/tests/tab-search.json'
-      - 'ports/linux/examples/web_profiles.rs'
-      - 'ports/linux/examples/backdrop_regions.rs'
-      - 'ports/linux/renderer/liquid_glass.rs'
-      - 'ports/linux/renderer/copy.wgsl'
-      - 'patches/glass_sampling.rs'
-      - 'patches/glass_region.rs'
-      - 'patches/zed-linux-glass-images.patch'
-      - 'patches/zed-linux-glass-batches.patch'
-      - 'scripts/prepare-linux'
-      - 'scripts/verify-regions.py'
-      - 'scripts/ordinary_shader.py'
-      - 'scripts/shaders.py'
-      - 'scripts/webgl-shader.py'
-      - 'scripts/test_webgl_shader.py'
-      - 'scripts/webgpu/**'
-      - 'evidence/linux/calibration/group-color/regions/regions.json'
       - '.gitattributes'
       - 'LICENSE'
-      - 'ports/web/**'
-      - 'shaders/glass.wgsl'
-      - '.github/actions/web-toolchain/**'
-      - 'site/.node-version'
-      - 'site/package.json'
-      - 'site/package-lock.json'
-      - 'site/scripts/capture-web-glass.mjs'
-      - 'site/scripts/web-motion.mjs'
-      - 'site/scripts/check-apple-gpu.mjs'
-      - 'site/scripts/test-apple-gpu.mjs'
-      - 'site/scripts/web-fader-display.mjs'
-      - 'site/scripts/test-fader-display.mjs'
-      - 'site/scripts/check-surface-order.mjs'
-      - 'site/scripts/device-replay.mjs'
-      - 'site/scripts/build-device-replay.mjs'
-      - 'site/scripts/test-device-replay.mjs'
-      - 'site/scripts/test-device-commands.mjs'
-      - 'site/scripts/test-device-import.mjs'
-      - 'site/scripts/measure-command-dispatch.mjs'
-      - 'ports/windows/status-motion.ps1'
-      - 'ports/windows/status-reconnect.ps1'
-      - 'site/public/brand/glassloom-108.png'
-      - 'evidence/web/hardware/display/**'
-      - 'evidence/verification/hardware/**'
-      - 'evidence/verification/picker/package/**'
-      - 'evidence/web/hardware/coast/raised/**'
-      - 'site/scripts/measure-render-state.mjs'
-      - 'site/scripts/measure-coast.mjs'
-      - 'site/scripts/measure-recovery.mjs'
-      - 'site/scripts/build-offline.mjs'
-      - 'site/scripts/device-check.mjs'
-      - 'site/scripts/test-offline.mjs'
-      - 'site/scripts/check-backdrop-reuse.mjs'
-      - 'site/scripts/test-moving-bands.mjs'
-      - 'site/scripts/test-overlay-consumer.mjs'
-      - 'site/scripts/test-live-split.mjs'
-      - 'site/scripts/test-web-consumer.mjs'
-      - 'site/scripts/check-surface-scale.mjs'
-      - 'site/scripts/opaque-rendering.mjs'
-      - 'site/scripts/inspect.mjs'
-      - 'site/scripts/build-aperture.mjs'
-      - 'site/scripts/test-aperture.mjs'
-      - 'site/scripts/test-aperture-contrast.mjs'
-      - 'site/src/aperture/**'
-      - 'site/scripts/build-luminance.mjs'
-      - 'site/scripts/test-adaptive-scroll.mjs'
-      - 'site/src/luminance/**'
-      - 'crates/glassloom/examples/fieldwork/*.jpg'
-      - 'crates/glassloom/examples/aperture/*.jpg'
-      - 'evidence/interaction/aperture/gesture.jsonl'
+      - 'rust-toolchain.toml'
+      - 'crates/glassloom/**'
+      - 'docs/*.json'
+      - 'docs/components.md'
+      - 'docs/roadmap.md'
       - 'examples/inspect/**'
-      - 'site/scripts/inspect/**'
-      - 'site/scripts/test-inspect-*.mjs'
-      - 'site/scripts/view-inspection.mjs'
-      - 'site/scripts/view-motion.mjs'
-      - 'site/scripts/test-view-motion.mjs'
-      - 'site/scripts/compare-motion.mjs'
-      - 'site/scripts/test-compare-motion.mjs'
-      - 'evidence/web/inspection/matrix/**'
-      - 'evidence/interaction/apple-27/buttons/retaps/phone-light.json'
-      - 'site/scripts/test-inspection.mjs'
-      - 'site/scripts/test-control-cadence.mjs'
-      - 'site/scripts/test-selection-cadence.mjs'
-      - 'site/scripts/audit-control-usage.mjs'
-      - 'docs/control-catalog.json'
-      - 'site/scripts/test-control-input.mjs'
-      - 'site/scripts/test-picker-interruptions.mjs'
-      - 'site/scripts/test-picker-motion-work.mjs'
-      - 'site/scripts/test-picker-travel.mjs'
-      - 'site/scripts/test-gradient-sampling.mjs'
-      - 'evidence/verification/picker/travel/*.json'
-      - 'evidence/verification/picker/travel/validation/*.json'
-      - 'site/scripts/test-typography.mjs'
-      - 'site/scripts/test-calendar-type.mjs'
-      - 'site/scripts/test-calendar-work.mjs'
-      - 'site/scripts/test-table-type.mjs'
-      - 'site/scripts/test-table-scroll.mjs'
-      - 'site/scripts/test-table-reflow.mjs'
-      - 'crates/glassloom/src/table/model.rs'
-      - 'crates/glassloom/src/table/model/**'
-      - 'evidence/performance/table-moves/**'
-      - 'evidence/verification/table-reflow/package/**'
-      - 'evidence/verification/command-scopes/package/**'
-      - 'evidence/verification/inspector-replay/package/**'
-      - 'evidence/verification/inspector-replay/desktop/**'
-      - 'scripts/verify-inspector-layout.py'
-      - 'scripts/test_inspector_layout.py'
-      - 'scripts/control_replay.py'
-      - 'scripts/verify-almanac.py'
-      - 'ports/almanac.steps'
-      - 'ports/folio.steps'
-      - 'evidence/verification/almanac/**'
-      - 'scripts/verify-almanac-desktop.py'
-      - 'scripts/test_almanac_desktop.py'
-      - 'reference/interaction/AlmanacReplay.rs'
-      - 'evidence/verification/dispatch-replay/**'
-      - 'scripts/verify-dispatch-layout.py'
-      - 'scripts/verify-dispatch-motion.py'
-      - 'scripts/test_dispatch_layout.py'
-      - 'reference/interaction/DispatchReplay.rs'
-      - 'evidence/verification/folio/**'
-      - 'scripts/verify-folio-desktop.py'
-      - 'scripts/test_folio_desktop.py'
-      - 'reference/interaction/FolioReplay.rs'
-      - 'scripts/verify-material.py'
-      - 'scripts/verify-web-material.py'
-      - 'ports/studio.steps'
-      - 'ports/material.steps'
-      - 'reference/interaction/NotebookCommands.swift'
-      - 'site/scripts/test-material-package.mjs'
-      - 'site/scripts/test-material-live.mjs'
-      - 'site/scripts/test-material-oblique.mjs'
-      - 'site/scripts/test-window-visibility.mjs'
-      - 'evidence/verification/window-visibility/**'
-      - 'site/scripts/test-notebook-layout.mjs'
+      - 'patches/glass*.rs'
+      - 'patches/zed-linux-*.patch'
+      - 'patches/gpui-*-*contrast*.patch'
+      - 'patches/gpui-*-*display-preferences.patch'
+      - 'ports/linux/**'
+      - 'ports/web/**'
+      - 'ports/windows/**'
+      - 'ports/*.steps'
+      - 'ports/table_replay.py'
+      - 'reference/**'
+      - 'scripts/**'
+      - 'shaders/glass.wgsl'
+      - 'site/.node-version'
+      - 'site/package*.json'
+      - 'site/scripts/**'
+      - 'site/public/brand/glassloom-108.png'
+      - 'site/src/aperture/**'
+      - 'site/src/luminance/**'
+      - 'site/src/components/GroupScene.astro'
       - 'site/src/notebook.ts'
       - 'site/src/pages/showcase/notebook.astro'
-      - 'site/scripts/test-notebook.mjs'
-      - 'evidence/interaction/material/swiftui/**'
-      - 'evidence/verification/document-scenes/**'
-      - 'scripts/verify-library-settings-link.py'
-      - 'scripts/verify-library-settings-fast-close.py'
-      - 'evidence/interaction/postcard/mac/panel-icon.png'
-      - 'scripts/test_library_settings_link.py'
-      - 'evidence/verification/settings-link/**'
-      - 'scripts/verify-postcard-preview.py'
-      - 'scripts/verify-postcard-motion.py'
-      - 'reference/interaction/PostcardMotion.swift'
-      - 'scripts/test_postcard_preview.py'
-      - 'scripts/test_postcard.py'
-      - 'scripts/verify-postcard.py'
-      - 'ports/postcard.steps'
-      - 'evidence/verification/postcard-preview/**'
-      - 'scripts/verify-document-scenes.py'
-      - 'scripts/test_document_scenes.py'
-      - 'reference/interaction/StudioReplay.rs'
-      - 'crates/glassloom/examples/studio.rs'
-      - 'crates/glassloom/examples/studio/**'
-      - 'evidence/verification/material-contrast/**'
-      - 'evidence/verification/material-bounded/**'
-      - 'evidence/verification/material-phases/**'
-      - 'evidence/verification/material-factorial/**'
-      - 'evidence/verification/material-cap/**'
-      - 'evidence/verification/material-stratified/**'
-      - 'evidence/verification/material-twelve/**'
-      - 'evidence/verification/material-eight/**'
-      - 'evidence/verification/material-deep/**'
-      - 'evidence/verification/material-bars/**'
-      - 'evidence/verification/material-oblique/**'
-      - 'evidence/verification/material-split/**'
-      - 'evidence/verification/material-finish/**'
-      - 'evidence/verification/material-text/**'
-      - 'evidence/verification/material-balance/**'
-      - 'evidence/verification/material-motion/**'
-      - 'evidence/verification/status-mac/**'
-      - 'reference/interaction/StatusReference.swift'
-      - 'reference/interaction/StatusReplay.swift'
-      - 'reference/interaction/StatusHost.swift'
-      - 'reference/interaction/StatusMotion.swift'
-      - 'scripts/verify-status-motion.py'
-      - 'site/scripts/test-status-motion.mjs'
-      - 'site/scripts/inspect/step-opening.mjs'
-      - 'patches/zed-linux-x11-repeat.patch'
-      - 'ports/linux/examples/fixture_x11_keys.rs'
-      - 'scripts/verify-status-mac.py'
-      - 'scripts/verify-status-web.py'
-      - 'site/scripts/test-status-web.mjs'
-      - 'site/scripts/test-panel-editors.mjs'
-      - 'site/scripts/test-panel-escape.mjs'
-      - 'site/scripts/test-panel-parent.mjs'
-      - 'site/scripts/test-panel-frames.mjs'
-      - 'site/scripts/check-status-panels.mjs'
-      - 'site/scripts/test-help-web.mjs'
-      - 'site/scripts/test-help-motion.mjs'
-      - 'site/scripts/test-help-faces.mjs'
-      - 'site/scripts/help-press.mjs'
-      - 'site/scripts/help-geometry.mjs'
-      - 'evidence/verification/status-web/**'
-      - 'evidence/verification/device-import/commands/**'
-      - 'evidence/verification/device-import/desktop/**'
-      - 'evidence/verification/device-import/reconnect/camera.json'
-      - 'evidence/verification/status-linux/**'
-      - 'evidence/verification/help-web/**'
-      - 'evidence/verification/material-footprint/**'
-      - 'evidence/verification/menu-native/**'
-      - 'evidence/interaction/menu/tree/previews/linux/**'
-      - 'scripts/verify-menu-native-tree.py'
-      - 'scripts/verify-menu-textures.py'
-      - 'scripts/verify-menu-tree.py'
-      - 'evidence/performance/menu-copy/**'
-      - 'evidence/performance/material-solver/**'
-      - 'evidence/performance/live-bands/**'
-      - 'evidence/performance/dock-projection/**'
-      - 'scripts/check-metal-luminance.py'
-      - 'scripts/test_metal_luminance.py'
-      - 'reference/luminance-metal.rs'
-      - 'reference/luminance-metal.m'
-      - 'evidence/interaction/luminance/metal/**'
-      - 'scripts/test_status_mac.py'
-      - 'scripts/verify-material-motion.py'
-      - 'scripts/capture-material-metal.py'
-      - 'reference/material-motion-metal.m'
-      - 'reference/material-motion-metal.rs'
-      - 'crates/glassloom/examples/material/motion.rs'
-      - 'crates/glassloom/examples/material_motion.rs'
-      - 'ports/windows/material_motion.py'
-      - 'ports/windows/material_appearance.py'
-      - 'ports/windows/appearance.py'
-      - 'ports/windows/window_pixels.py'
-      - 'ports/linux/material_motion.py'
-      - 'scripts/capture-material-linux'
-      - 'patches/gpui-0.2.2-window-contrast.patch'
-      - 'patches/gpui-0.2.2-windows-display-preferences.patch'
-      - 'ports/windows/material_display.py'
-      - 'scripts/test_material_motion.py'
-      - 'site/scripts/test-material-motion.mjs'
-      - 'scripts/verify-material-contrast.py'
-      - 'scripts/verify-material-live.py'
-      - 'scripts/test_material_bars.py'
-      - 'scripts/test_material_phases.py'
-      - 'scripts/test_material_factorial.py'
-      - 'scripts/test_material_oblique.py'
-      - 'scripts/verify-material-oblique.py'
-      - 'scripts/verify-material-text.py'
-      - 'scripts/verify-material-photos.py'
-      - 'site/scripts/test-material-photos.mjs'
-      - 'scripts/test_material_contrast.py'
-      - 'reference/interaction/MaterialReplay.rs'
-      - 'crates/glassloom/examples/material.rs'
-      - 'crates/glassloom/examples/material/**'
-      - 'evidence/verification/notebook-layout/**'
-      - 'scripts/verify-notebook-layout.py'
-      - 'scripts/test_notebook_layout.py'
-      - 'reference/interaction/DeskReplay.rs'
-      - 'crates/glassloom/examples/notebook/**'
-      - 'scripts/verify-atlas.py'
-      - 'scripts/verify-quill.py'
-      - 'ports/quill.steps'
-      - 'ports/atlas.steps'
-      - 'reference/interaction/TablePeers.m'
-      - 'evidence/verification/atlas-desktop/**'
-      - 'scripts/verify-atlas-desktop.py'
-      - 'scripts/test_atlas_desktop.py'
-      - 'reference/interaction/AtlasReplay.rs'
-      - 'crates/glassloom/examples/atlas.rs'
-      - 'crates/glassloom/examples/atlas/**'
-      - 'evidence/verification/text-editor/desktop/**'
-      - 'scripts/verify-quill-desktop.py'
-      - 'scripts/test_quill_desktop.py'
-      - 'reference/interaction/QuillReplay.rs'
-      - 'crates/glassloom/examples/quill.rs'
-      - 'crates/glassloom/examples/quill/**'
-      - 'evidence/verification/disclosure-table/**'
-      - 'scripts/verify-disclosure-table.py'
-      - 'scripts/test_disclosure_table.py'
-      - 'reference/interaction/DisclosureReplay.rs'
-      - 'crates/glassloom/examples/table.rs'
-      - 'crates/glassloom/examples/table/**'
-      - 'reference/interaction/InspectorReplay.rs'
-      - 'crates/glassloom/examples/scroll_bars.rs'
-      - 'crates/glassloom/examples/scroll_bars/**'
-      - 'crates/glassloom/src/split.rs'
-      - 'crates/glassloom/src/split/**'
-      - 'evidence/verification/sheet-web/handoff/package/**'
-      - 'evidence/interaction/scroll-bars/standard/matched/**'
-      - 'evidence/interaction/table/columns.json'
-      - 'evidence/interaction/table/groups.json'
-      - 'evidence/interaction/table/mac/light/swiftui/states.json'
-      - 'scripts/verify-desktop-reader.py'
-      - 'scripts/verify-reader-guests.py'
-      - 'scripts/verify-desktop-search.py'
-      - 'scripts/verify-search-guests.py'
-      - 'scripts/test_search_guests.py'
-      - 'scripts/capture-search-linux'
-      - 'ports/windows/search-panel.ps1'
-      - 'ports/linux/search_panel.py'
-      - 'reference/interaction/SearchReplay.rs'
-      - 'scripts/verify-desktop-table.py'
-      - 'scripts/verify-desktop-toolbar.py'
-      - 'scripts/verify-toolbar-guests.py'
-      - 'scripts/test_toolbar_guests.py'
-      - 'crates/glassloom/examples/adaptive_toolbar.rs'
-      - 'crates/glassloom/examples/adaptive_toolbar/**'
-      - 'scripts/verify-desktop-forms.py'
-      - 'scripts/verify-form-guests.py'
-      - 'scripts/test_form_guests.py'
-      - 'reference/interaction/FormReplay.rs'
-      - 'crates/glassloom/src/form.rs'
-      - 'crates/glassloom/examples/forms.rs'
-      - 'crates/glassloom/examples/forms/**'
-      - 'evidence/verification/forms/mac/**'
-      - 'evidence/verification/forms/guests/**'
-      - 'evidence/verification/labeled/web/swiftui/**'
-      - 'scripts/verify-desktop-commands.py'
-      - 'scripts/verify-command-guests.py'
-      - 'scripts/test_command_guests.py'
-      - 'reference/interaction/CommandReplay.rs'
-      - 'reference/interaction/CommandPeers.m'
-      - 'crates/glassloom/src/commands.rs'
-      - 'crates/glassloom/examples/notebook.rs'
-      - 'crates/glassloom/examples/notebook/scene.rs'
-      - 'evidence/verification/commands/mac/**'
-      - 'evidence/verification/commands/guests/**'
-      - 'evidence/performance/editor-offsets/**'
-      - 'evidence/performance/editor-words/**'
-      - 'scripts/verify-palette.py'
-      - 'scripts/verify-desktop-palette.py'
-      - 'scripts/test_desktop_palette.py'
-      - 'scripts/verify-palette-guests.py'
-      - 'scripts/test_palette_guests.py'
-      - 'ports/palette.steps'
-      - 'reference/interaction/Palette*'
-      - 'reference/interaction/ControlReplay.rs'
-      - 'reference/interaction/ControlPeers.m'
-      - 'crates/glassloom/src/color_picker.rs'
-      - 'crates/glassloom/src/popover.rs'
-      - 'crates/glassloom/examples/palette.rs'
-      - 'crates/glassloom/examples/palette/**'
-      - 'evidence/interaction/palette/swiftui/**'
-      - 'evidence/verification/color-picker/mac/**'
-      - 'evidence/verification/color-picker/guests/**'
-      - 'evidence/verification/color-picker/web/package/**'
-      - 'site/scripts/test-color-picker.mjs'
-      - 'evidence/interaction/quill/mac/swiftui/**'
-      - 'evidence/verification/text-editor/web/**'
-      - 'site/scripts/test-text-editor.mjs'
-      - 'evidence/verification/file-transfers/**'
-      - 'site/scripts/test-file-transfers.mjs'
-      - 'evidence/verification/document-launch/**'
-      - 'site/scripts/test-document-launch.mjs'
-      - 'evidence/verification/atlas-adaptive/native/**'
-      - 'site/scripts/test-atlas-adaptive.mjs'
-      - 'site/scripts/test-document-commands.mjs'
-      - 'evidence/verification/popover-attachment/**'
-      - 'site/scripts/test-popover-attachment.mjs'
-      - 'evidence/verification/button-ownership/iPhone/**'
-      - 'evidence/verification/button-ownership/iPad/**'
-      - 'scripts/verify-adaptive-toolbar.py'
-      - 'reference/interaction/Toolbar*'
-      - 'reference/interaction/AdaptiveToolbar.swift'
-      - 'reference/interaction/EdgeAppearance.m'
-      - 'crates/glassloom/src/toolbar.rs'
-      - 'crates/glassloom/src/toolbar/**'
-      - 'crates/glassloom/src/button_access.m'
-      - 'crates/glassloom/src/button.rs'
-      - 'reference/interaction/ControlGroupReference.swift'
-      - 'scripts/verify-control-group-guests.py'
-      - 'scripts/test_control_group.py'
-      - 'evidence/verification/control-group/**'
-      - 'evidence/interaction/adaptive-toolbar/swiftui/**'
-      - 'scripts/verify-sidebar.py'
-      - 'scripts/verify-sidebar-guests.py'
-      - 'scripts/test_sidebar_guests.py'
-      - 'scripts/verify-desktop-sidebar.py'
-      - 'scripts/test_desktop_sidebar.py'
-      - 'scripts/verify-windows-layouts.py'
-      - 'scripts/verify-forms.py'
-      - 'scripts/verify-field-cards.py'
-      - 'ports/windows/sidebar-descriptions.cpp'
-      - 'reference/interaction/Sidebar*'
-      - 'crates/glassloom/examples/sidebar.rs'
-      - 'crates/glassloom/examples/sidebar/**'
-      - 'crates/glassloom/src/outline_access.*'
-      - 'evidence/interaction/sidebar/light/swiftui/**'
-      - 'evidence/interaction/sidebar/scroll-215/light/swiftui/**'
-      - 'evidence/verification/sidebar/mac/**'
-      - 'evidence/verification/sidebar/guests/**'
-      - 'scripts/verify-outline-navigation.py'
-      - 'scripts/verify-outlines.py'
-      - 'scripts/verify-table.py'
-      - 'scripts/fixture.py'
-      - 'crates/glassloom/src/list.rs'
-      - 'evidence/performance/sidebar-keys/**'
-      - 'scripts/verify-table-drops.py'
-      - 'scripts/verify-edge-visibility.py'
-      - 'evidence/interaction/notebook/swiftui/**'
-      - 'evidence/verification/safe-area/visibility/**'
-      - 'evidence/verification/table-reflow/mac/**'
-      - 'evidence/verification/table-reflow/guests/**'
-      - 'reference/edge-study/**'
-      - 'scripts/capture-edge-study'
-      - 'ports/table*.steps'
-      - 'ports/table_replay.py'
-      - 'reference/interaction/table.steps'
-      - 'reference/interaction/StackReader.rs'
-      - 'evidence/verification/stack-reader/mac/**'
-      - 'evidence/verification/stack-reader/guests/**'
-      - 'evidence/verification/moving-optics/clear-groups/**'
-      - 'site/scripts/test-swipe-motion.mjs'
-      - 'site/scripts/test-swipe-appearance.mjs'
-      - 'site/scripts/test-grid-parity.mjs'
-      - 'site/scripts/test-disclosure.mjs'
-      - 'site/scripts/test-edge-profile.mjs'
-      - 'site/scripts/test-edge-visibility.mjs'
-      - 'site/scripts/test-search-comparison.mjs'
-      - 'site/scripts/tab-key.mjs'
-      - 'scripts/capture-grid-reference'
-      - 'scripts/capture-disclosure'
-      - 'scripts/capture-edge-profile'
-      - 'reference/interaction/ControlRecording.swift'
-      - 'reference/interaction/DisclosureStudy*.swift'
-      - 'reference/interaction/EdgeProfile.swift'
-      - 'reference/interaction/GridReference.swift'
-      - 'reference/interaction/SearchReference.swift'
-      - 'reference/interaction/SidebarReference.swift'
-      - 'reference/interaction/StackPanelAX.swift'
-      - 'reference/interaction/search.steps'
-      - 'evidence/verification/disclosure/swiftui/**'
-      - 'evidence/verification/safe-area/edges/swiftui/**'
-      - 'evidence/verification/search-comparison/native/**'
-      - 'evidence/verification/search-comparison/mac/**'
-      - 'evidence/verification/search-comparison/guests/**'
-      - 'evidence/verification/unavailable/swiftui.json'
-      - 'site/scripts/test-swipe-late-lift.mjs'
-      - 'site/scripts/test-swipe-late-move.mjs'
-      - 'site/scripts/test-swipe-contact.mjs'
-      - 'site/scripts/test-swipe-interrupt.mjs'
-      - 'site/scripts/test-swipe-focus.mjs'
-      - 'site/scripts/test-swipe-speed.mjs'
-      - 'site/scripts/test-swipe-full.mjs'
-      - 'site/scripts/test-window-handoff.mjs'
-      - 'site/scripts/test-window-scenes.mjs'
-      - 'evidence/interaction/apple-27/catalog/windows/*.json'
-      - 'evidence/interaction/apple-27/settings/return.json'
-      - 'evidence/interaction/apple-27/settings/tracking.json'
-      - 'site/scripts/test-tree-handoff.mjs'
-      - 'site/scripts/test-lazy-picker-handoff.mjs'
-      - 'site/scripts/test-search-handoff.mjs'
-      - 'site/scripts/test-calendar-handoff.mjs'
-      - 'site/scripts/test-confirmation-handoff.mjs'
-      - 'site/scripts/test-share-handoff.mjs'
-      - 'site/scripts/test-share-preview.mjs'
-      - 'scripts/verify-share-preview.py'
-      - 'scripts/check-webkit-share'
-      - 'scripts/test_share_destination.py'
-      - 'reference/search-web/ShareDestination.html'
-      - 'reference/search-web/ShareDestinationTests.swift'
-      - 'site/scripts/test-share-items.mjs'
-      - 'crates/glassloom/tests/share-items.json'
-      - 'crates/glassloom/tests/share_items.rs'
-      - 'scripts/verify-help-routing.py'
-      - 'scripts/verify-help-motion-web.py'
-      - 'scripts/verify-help-book.py'
-      - 'scripts/verify-help-motion.py'
-      - 'scripts/check-guides-linux'
-      - 'ports/windows/help-routing.ps1'
-      - 'ports/linux/guide_input.py'
-      - 'scripts/check-webkit-help'
-      - 'scripts/check-webkit-help-markup'
-      - 'scripts/test_webkit_help.py'
-      - 'scripts/test_help_routing.py'
-      - 'reference/search-web/HelpRoute*'
-      - 'reference/search-web/HelpMarkup*'
-      - 'scripts/verify-share-mac.py'
-      - 'scripts/check-share-linux'
-      - 'scripts/verify-share-linux.py'
-      - 'scripts/verify-share-windows.py'
-      - 'scripts/verify-status-windows.py'
-      - 'ports/windows/share-windows.ps1'
-      - 'ports/windows/postcard-receiver/**'
-      - 'ports/windows/status-windows.ps1'
-      - 'ports/linux/share_portal.py'
-      - 'ports/linux/share_receiver.py'
-      - 'evidence/verification/share-linux/**'
-      - 'evidence/verification/share-windows/**'
-      - 'evidence/verification/status-windows/**'
-      - 'reference/interaction/ShareBridge.m'
-      - 'reference/interaction/SharePicker.swift'
-      - 'reference/interaction/ShareReference.swift'
-      - 'reference/interaction/ShareLocal.m'
-      - 'evidence/verification/share-mac/**'
-      - 'site/scripts/test-help-routing.mjs'
-      - 'reference/interaction/HelpReplay.swift'
-      - 'reference/interaction/HelpReference.swift'
-      - 'reference/interaction/HelpBookReference.swift'
-      - 'reference/interaction/HelpBookReplay.swift'
-      - 'reference/interaction/HelpMotion.swift'
-      - 'reference/interaction/GuideReference.swift'
-      - 'evidence/verification/help-routing/**'
-      - 'evidence/verification/shapes/coarse-rim/**'
-      - 'scripts/test_share_preview.py'
-      - 'evidence/verification/share-preview/**'
-      - 'site/scripts/test-modal-handoff.mjs'
-      - 'site/scripts/test-refresh-handoff.mjs'
-      - 'site/scripts/test-column-focus.mjs'
-      - 'site/scripts/test-search-shadow.mjs'
-      - 'site/scripts/test-selection-handoff.mjs'
-      - 'site/scripts/test-slider-focus.mjs'
-      - 'site/scripts/test-library-shadow.mjs'
-      - 'reference/typography/index.html'
-      - 'site/scripts/test-dock-feedback.mjs'
-      - 'site/scripts/test-dock-scale.mjs'
-      - 'site/scripts/test-dock-release.mjs'
-      - 'site/scripts/test-dock-measure.mjs'
-      - 'site/scripts/test-dock-pointer-work.mjs'
-      - 'site/scripts/test-thumb-lift.mjs'
-      - 'site/scripts/test-sheet-interruptions.mjs'
-      - 'site/scripts/test-sheet-editing.mjs'
-      - 'site/scripts/test-sheet-edges.mjs'
-      - 'site/scripts/test-detent-handoff.mjs'
-      - 'site/scripts/test-collection-scroll.mjs'
-      - 'site/scripts/test-lazy-grid.mjs'
-      - 'site/scripts/test-stack-reader.mjs'
-      - 'site/scripts/test-canvas-symbols.mjs'
-      - 'site/scripts/test-group-box.mjs'
-      - 'site/scripts/test-safe-area.mjs'
-      - 'site/scripts/test-refresh-return.mjs'
-      - 'scripts/capture-canvas-symbols'
-      - 'scripts/capture-group-box'
-      - 'scripts/capture-safe-area'
-      - 'reference/interaction/GroupBoxStudy*.swift'
-      - 'reference/interaction/SafeArea.swift'
-      - 'reference/interaction/CanvasSymbols.swift'
-      - 'reference/interaction/CanvasReplay.rs'
-      - 'reference/interaction/CanvasReference.swift'
-      - 'reference/interaction/PathReference.swift'
-      - 'crates/glassloom/examples/paths.rs'
-      - 'crates/glassloom/examples/paths/**'
-      - 'crates/glassloom/src/drawing.rs'
-      - 'scripts/verify-paths.py'
-      - 'scripts/verify-desktop-canvas.py'
-      - 'scripts/verify-canvas-guests.py'
-      - 'scripts/test_desktop_canvas.py'
-      - 'scripts/test_canvas_guests.py'
-      - 'evidence/interaction/paths/light/swiftui/**'
-      - 'evidence/verification/canvas/mac/**'
-      - 'evidence/verification/canvas/guests/**'
-      - 'evidence/performance/path-hits/**'
-      - 'evidence/verification/canvas/swiftui/**'
-      - 'evidence/verification/group-box/swiftui/**'
-      - 'evidence/verification/safe-area/swiftui/**'
-      - 'site/scripts/test-glass-shape-masks.mjs'
-      - 'reference/interaction/GlassShapeMasks.swift'
-      - 'evidence/verification/glass-shape-masks/**'
-      - 'site/scripts/test-concentric-window.mjs'
-      - 'site/scripts/test-concentric-observers.mjs'
-      - 'site/scripts/test-surface-lifetime.mjs'
-      - 'evidence/performance/path-scene/**'
-      - 'evidence/performance/slider-moves/**'
-      - 'evidence/performance/drag_replay.py'
-      - 'evidence/performance/switch-moves/**'
-      - 'scripts/verify-inherited-corners.py'
-      - 'scripts/capture-inherited-corners.py'
-      - 'scripts/test_inherited_corners.py'
-      - 'scripts/test_inherited_actions.py'
-      - 'crates/glassloom/src/corner_scope.rs'
-      - 'reference/interaction/InheritedCorners.swift'
-      - 'evidence/verification/inherited-corners/**'
-      - 'scripts/verify-desktop-shape-masks.py'
-      - 'scripts/verify-ellipse-stroke.py'
-      - 'scripts/test_ellipse_stroke.py'
-      - 'ports/windows/shape-strokes.json'
-      - 'crates/glassloom/examples/shapes.rs'
-      - 'evidence/verification/ellipse-stroke/**'
-      - 'scripts/test_desktop_shape_masks.py'
-      - 'scripts/capture-shape-masks.py'
-      - 'scripts/test_shape_actions.py'
-      - 'crates/glassloom/src/shape.rs'
-      - 'crates/glassloom/examples/shapes/**'
-      - 'evidence/verification/concentric-web/**'
-      - 'evidence/verification/desktop-shape-masks/**'
-      - 'evidence/verification/shape-actions/**'
-      - 'site/scripts/test-canvas-contours.mjs'
-      - 'site/scripts/test-refresh-response.mjs'
-      - 'scripts/capture-stack-reader'
-      - 'scripts/capture-shape-parity'
-      - 'reference/interaction/ShapeParity.swift'
-      - 'reference/interaction/StackReader.swift'
-      - 'scripts/check-refresh-response'
-      - 'reference/search-web/RefreshProbe*'
-      - 'evidence/verification/stack-reader/swiftui/**'
-      - 'evidence/verification/shape-parity/swiftui/**'
-      - 'site/scripts/test-async-image.mjs'
-      - 'evidence/verification/lazy-grid/swiftui/**'
-      - 'evidence/verification/lazy-grid/mobile/**'
-      - 'evidence/verification/async-image/swiftui/**'
-      - 'crates/glassloom/examples/daybreak.rs'
-      - 'crates/glassloom/examples/daybreak/**'
-      - 'crates/glassloom/src/animation.rs'
-      - 'ports/daybreak.steps'
-      - 'reference/interaction/Daybreak*'
-      - 'scripts/verify-daybreak.py'
-      - 'scripts/verify-desktop-daybreak.py'
-      - 'scripts/verify-daybreak-guests.py'
-      - 'scripts/verify-daybreak-motion.py'
-      - 'scripts/verify-daybreak-web.mjs'
-      - 'scripts/test_daybreak.py'
-      - 'site/scripts/test-daybreak.mjs'
-      - 'evidence/verification/daybreak/**'
-      - 'site/scripts/test-control-rebinding.mjs'
-      - 'site/scripts/test-slider-ownership.mjs'
-      - 'site/scripts/test-button-ownership.mjs'
-      - 'site/scripts/test-button-handoff.mjs'
-      - 'site/scripts/test-button-tint.mjs'
-      - 'site/scripts/test-row-action-parity.mjs'
-      - 'evidence/verification/button-ownership/package/**'
-      - 'evidence/verification/slider-web/package/**'
-      - 'site/scripts/test-collection-parity.mjs'
-      - 'reference/interaction/sidebar*.steps'
-      - 'site/src/components/GroupScene.astro'
-      - 'site/scripts/test-tab-parity.mjs'
-      - 'site/scripts/test-tab-focus.mjs'
-      - 'site/scripts/test-tab-grip.mjs'
-      - 'site/scripts/test-dock-occlusion.mjs'
-      - 'evidence/verification/dock-occlusion/**'
-      - 'site/scripts/test-menu-focus.mjs'
-      - 'site/scripts/test-menu-switch.mjs'
-      - 'site/scripts/test-command-scopes.mjs'
-      - 'site/scripts/test-inspector-replay.mjs'
-      - 'site/scripts/test-menu-pair.mjs'
-      - 'site/scripts/test-menu-selection.mjs'
-      - 'site/scripts/test-indicator-parity.mjs'
-      - 'scripts/verify-indicator-parity.py'
-      - 'evidence/verification/dock-feedback/package/**'
-      - 'evidence/verification/control-updates/**'
-      - 'evidence/interaction/apple-27/catalog/indicators-all.json'
-      - 'site/scripts/test-stepper-parity.mjs'
-      - 'site/scripts/test-stepper-work.mjs'
-      - 'site/scripts/replay-stepper-input.mjs'
-      - 'scripts/verify-web-stepper.py'
-      - 'scripts/verify-stepper.py'
-      - 'reference/interaction/StepperReplay.swift'
-      - 'reference/interaction/StepperAX.swift'
-      - 'evidence/verification/stepper/**'
-      - 'site/scripts/test-navigation-input.mjs'
-      - 'site/scripts/measure-search-cadence.mjs'
-      - 'site/scripts/measure-back-pressure.mjs'
-      - 'evidence/interaction/convergence/search-web/cadence/**'
-      - 'evidence/interaction/convergence/search-web/gap/**'
-      - 'site/scripts/test-foreground-history.mjs'
-      - 'site/scripts/check-material-preferences.mjs'
-      - 'evidence/verification/material-preferences/handoff/**'
-      - 'evidence/verification/material-preferences/replacement/**'
-      - 'evidence/verification/material-preferences/windows/**'
-      - 'site/scripts/test-adaptive-material.mjs'
-      - 'site/scripts/test-luminance-preview.mjs'
-      - 'site/scripts/test-luminance-photos.mjs'
-      - 'site/scripts/test-foreground-motion.mjs'
-      - 'scripts/verify-luminance-photos.py'
-      - 'evidence/verification/luminance-split/photos/**'
-      - 'site/scripts/test-dock-startup.mjs'
-      - 'site/scripts/test-dock-pixels.mjs'
-      - 'site/scripts/test-webgl-validation.mjs'
-      - 'site/scripts/test-webgl-tiles.mjs'
-      - 'site/scripts/test-adaptive-reuse.mjs'
-      - 'site/scripts/test-standalone-consumer.mjs'
-      - 'site/scripts/test-contact-overlap.mjs'
-      - 'site/scripts/test-contact-axis.mjs'
-      - 'site/scripts/test-slider-endpoints.mjs'
-      - 'site/scripts/test-menu-handoff.mjs'
-      - 'site/scripts/test-menu-tap.mjs'
-      - 'site/scripts/replay-menu-input.mjs'
-      - 'site/scripts/test-menu-interruptions.mjs'
-      - 'site/scripts/test-menu-ownership.mjs'
-      - 'site/scripts/test-menu-shadow.mjs'
-      - 'site/scripts/test-menu-release.mjs'
-      - 'site/scripts/test-tab-search.mjs'
-      - 'site/scripts/test-search-pressure.mjs'
-      - 'site/scripts/test-search-modality.mjs'
-      - 'site/scripts/test-search-scale.mjs'
-      - 'site/scripts/test-search-disabled-exit.mjs'
-      - 'site/scripts/test-search-focus-loss.mjs'
-      - 'site/scripts/test-search-tablet.mjs'
-      - 'site/scripts/test-search-hold.mjs'
-      - 'site/scripts/test-search-reduced.mjs'
-      - 'site/scripts/test-search-pair.mjs'
-      - 'site/scripts/test-webkit-startup.mjs'
-      - 'site/scripts/test-tab-preview.mjs'
-      - 'site/scripts/capture-search-preview.mjs'
-      - 'site/scripts/test-tab-landing.mjs'
-      - 'evidence/interaction/convergence/desktop/ordinary/**'
-      - 'site/scripts/test-coast-startup.mjs'
-      - 'site/scripts/test-coast-type.mjs'
-      - 'scripts/check-webkit-close.py'
-      - 'scripts/check-search-startup.py'
-      - 'evidence/interaction/convergence/search-mobile/compact/**'
-      - 'evidence/interaction/convergence/search-mobile/close/**'
-      - 'evidence/interaction/convergence/menu/*.png'
-      - 'evidence/interaction/convergence/menu/return.json'
-      - 'evidence/interaction/convergence/menu/settled.json'
-      - 'evidence/interaction/convergence/menu/lift.json'
-      - 'evidence/interaction/convergence/menu/dark/**'
-      - 'evidence/interaction/convergence/menu/study/*/dark/gesture-17.json'
-      - 'evidence/interaction/convergence/menu/study/*/dark/gesture-18.json'
-      - 'scripts/check-menu-dark.py'
-      - 'evidence/interaction/convergence/search-web/tablet/hold/release/**'
-      - 'evidence/interaction/convergence/search-web/tablet/drag/**'
-      - 'scripts/check-search-hold-release.py'
-      - 'scripts/check-search-drag.py'
-      - 'scripts/check-search-drag-clock.py'
-      - 'scripts/check-aperture-pair.py'
-      - 'scripts/check-aperture-work.py'
-      - 'evidence/verification/scene-work/**'
-      - 'evidence/interaction/aperture/swiftui-27/turns/**'
-      - 'scripts/check-search-tap-clock.py'
-      - 'scripts/compare-search-tap-clock.py'
-      - 'scripts/test_search_tap_clock.py'
-      - 'scripts/tablet-clock.html'
-      - 'site/scripts/test-tablet-clock.mjs'
-      - 'scripts/test_search_drag_clock.py'
-      - 'scripts/test_search_pair.py'
-      - 'scripts/inspect-macos.py'
-      - 'scripts/test_inspect_macos.py'
-      - 'scripts/check-webkit-menu-focus'
-      - 'scripts/test_webkit_menu_switch.py'
-      - 'reference/search-web/MenuFocus*'
-      - 'reference/search-web/MenuPair*'
-      - 'scripts/check-swiftui-menu-pair'
-      - 'reference/search-web/MenuSelection*'
-      - 'scripts/check-webkit-menu-selection'
-      - 'scripts/check-webkit-table-scroll'
-      - 'scripts/check-swipe-motion'
-      - 'scripts/verify-swipe-appearance.py'
-      - 'scripts/check-swipe-appearance'
-      - 'reference/search-web/SwipeAppearance*'
-      - 'evidence/verification/grid/web/**'
-      - 'evidence/verification/grid/guests/**'
-      - 'scripts/verify-grid.py'
-      - 'scripts/verify-grid-guests.py'
-      - 'scripts/verify-adaptive.py'
-      - 'scripts/verify-adaptive-editors.py'
-      - 'scripts/test_adaptive.py'
-      - 'evidence/verification/adaptive-layout/desktop/**'
-      - 'evidence/interaction/adaptive/**'
-      - 'reference/interaction/adaptive.steps'
-      - 'crates/glassloom/src/adaptive.rs'
-      - 'crates/glassloom/examples/adaptive/**'
-      - 'evidence/verification/shapes/scroll/**'
-      - 'ports/windows/shape_scroll.py'
-      - 'ports/windows/touch_input.py'
-      - 'crates/glassloom/examples/scroll_glass.rs'
-      - 'crates/glassloom/examples/scroll_glass/**'
-      - 'scripts/test_webkit_swipe_speed.py'
-      - 'scripts/check-webkit-refresh'
-      - 'scripts/check-webkit-lazy-grid'
-      - 'reference/search-web/LazyGrid*'
-      - 'reference/search-web/RefreshPull*'
-      - 'evidence/verification/refresh-handoff/**'
-      - 'evidence/verification/modal-handoff/**'
-      - 'reference/search-web/Swipe*'
-      - 'evidence/verification/swipe-motion/**'
-      - 'evidence/verification/calendar-handoff/**'
-      - 'evidence/verification/confirmation-handoff/**'
-      - 'evidence/verification/share-handoff/**'
-      - 'evidence/verification/window-handoff/**'
-      - 'evidence/verification/window-scenes/**'
-      - 'evidence/verification/tree-handoff/**'
-      - 'evidence/verification/lazy-picker-handoff/**'
-      - 'evidence/verification/search-handoff/**'
-      - 'reference/search-web/TableScroll*'
-      - 'evidence/verification/table-scroll/**'
-      - 'evidence/verification/menu-focus/**'
-      - 'site/scripts/test-default-motion.mjs'
-      - 'site/scripts/test-default-sweep.mjs'
-      - 'scripts/verify-default-sweep.py'
-      - 'scripts/test_default_sweep.py'
-      - 'scripts/verify-shape-motion.py'
-      - 'evidence/verification/shapes/continuous/**'
-      - 'scripts/verify-default-motion.py'
-      - 'scripts/verify-default-windows.py'
-      - 'scripts/verify-default-fractional.py'
-      - 'scripts/verify-default-sweeps.py'
-      - 'scripts/test_default_fractional.py'
-      - 'scripts/test_default_sweeps.py'
-      - 'ports/windows/shape_fractional.py'
-      - 'scripts/test_default_windows.py'
-      - 'scripts/verify-default-coverage.py'
-      - 'scripts/test_default_coverage.py'
-      - 'ports/windows/default_shape.py'
-      - 'evidence/verification/shapes/windows-arm/**'
-      - 'evidence/verification/shapes/fractional/**'
-      - 'evidence/verification/shapes/sweeps/**'
-      - 'scripts/test_default_motion.py'
-      - 'scripts/verify-shapes.py'
-      - 'scripts/verify-web-shapes.py'
-      - 'evidence/verification/shapes/response/**'
-      - 'evidence/verification/shapes/windows/shapes-*/**'
-      - 'evidence/interaction/capsule-refraction/shapes/**'
-      - 'evidence/interaction/shapes/**'
-      - 'scripts/check-webkit-menu-shadow'
-      - 'scripts/webkit_fixture.py'
-      - 'scripts/check-webkit-button'
-      - 'scripts/test_webkit_button.py'
-      - 'reference/search-web/Button.html'
-      - 'reference/search-web/ButtonTests.swift'
-      - 'evidence/verification/button-ownership/tint/**'
-      - 'scripts/check-webkit-stepper'
-      - 'scripts/test_webkit_stepper.py'
-      - 'reference/search-web/Stepper.html'
-      - 'reference/search-web/StepperTests.swift'
-      - 'scripts/check-webkit-touch-scale'
-      - 'scripts/check-webkit-sheet-editing'
-      - 'scripts/test_webkit_touch_scale.py'
-      - 'reference/search-web/TouchScale.html'
-      - 'reference/search-web/SheetEditing.html'
-      - 'reference/search-web/TouchScaleTests.swift'
-      - 'reference/search-web/SheetEditingTests.swift'
-      - 'evidence/verification/touch-scale/**'
-      - 'evidence/verification/sheet-web/editing/**'
-      - 'scripts/check-webkit-picker-travel'
-      - 'scripts/test_webkit_picker_travel.py'
-      - 'reference/search-web/PickerTravel.html'
-      - 'reference/search-web/PickerTravelTests.swift'
-      - 'evidence/verification/picker/travel/webkit/**'
-      - 'scripts/check-webkit-dock-scale'
-      - 'scripts/test_webkit_dock_scale.py'
-      - 'reference/search-web/DockScale.html'
-      - 'reference/search-web/DockScaleTests.swift'
-      - 'evidence/verification/dock-feedback/scale/**'
-      - 'evidence/verification/dock-feedback/release/scale/**'
-      - 'reference/search-web/SearchScale.html'
-      - 'reference/search-web/SearchScaleTests.swift'
-      - 'scripts/check-webkit-disabled-exit'
-      - 'reference/search-web/DisabledExit*.swift'
-      - 'evidence/verification/search-focus-loss/**'
-      - 'evidence/interaction/convergence/search-web/disabled-exit/**'
-      - 'scripts/check-webkit-search-scale'
-      - 'scripts/test_webkit_search_scale.py'
-      - 'evidence/verification/search-parity/scale/**'
-      - 'reference/search-web/SearchFrame.mjs'
-      - 'reference/search-web/SearchFrameTests.swift'
-      - 'scripts/check-webkit-search-frames'
-      - 'scripts/test_webkit_search_frames.py'
-      - 'evidence/verification/search-parity/frames/**'
-      - 'evidence/verification/sheet-parity/results.json'
-      - 'reference/search-web/MenuShadow.html'
-      - 'reference/search-web/MenuShadowTests.swift'
-      - 'reference/search-web/MenuRapidTests.swift'
-      - 'reference/search-web/MenuReleaseTrace.mjs'
-      - 'evidence/interaction/convergence/menu/shadow/**'
-      - 'evidence/verification/queued-toggles/**'
-      - 'evidence/verification/stepper-relocation/**'
-      - 'evidence/verification/stepper-disable/**'
-      - 'evidence/performance/metal/restart/**'
-      - 'evidence/performance/metal/gesture-depth/**'
-      - 'evidence/performance/metal/window-restart/**'
-      - 'evidence/macos/inspection/control-interruptions/**'
-      - 'evidence/macos/inspection/tree/**'
-      - 'evidence/macos/inspection/stepper/**'
-      - 'evidence/macos/inspection/focus-transfer/**'
-      - 'evidence/macos/inspection/slider-focus/**'
-      - 'evidence/macos/inspection/tab-focus/**'
-      - 'evidence/macos/inspection/split-focus/**'
-      - 'evidence/macos/inspection/menu-reveal/**'
-      - 'evidence/macos/inspection/context-interruptions/**'
-      - 'evidence/interaction/convergence/search-web/dark-contrast/**'
-      - 'scripts/check-search-pair.py'
-      - 'scripts/capture-search-pair'
-      - 'scripts/check-webkit-search'
-      - 'scripts/test_webkit_search.py'
-      - 'scripts/test_webkit_search_startup.py'
-      - 'scripts/compare-webkit-search-startup.py'
-      - 'scripts/compare-coast-latency.py'
-      - 'reference/search-web/SearchWeb.swift'
-      - 'reference/search-web/SearchWebTests.swift'
-      - 'scripts/search-pair.html'
-      - 'scripts/view-search-pair.py'
-      - 'scripts/view-webkit-startup.py'
-      - 'scripts/view-tab-preview.py'
-      - 'scripts/tab-preview.html'
-      - 'reference/search-web/ObserveTurn.swift'
-      - 'reference/search-web/ObserveSubmission.js'
-      - 'reference/search-web/ObserveCompletion.js'
-      - 'reference/Orbit/WebKit/replay.py'
-      - 'scripts/verify-orbit-replay.py'
-      - 'scripts/test_orbit_replay.py'
-      - 'evidence/verification/orbit/**'
-      - 'evidence/interaction/convergence/orbit-webkit/readiness/**'
-      - 'site/scripts/measure-search-contrast.mjs'
-      - 'site/scripts/test-search-submission.mjs'
-      - 'scripts/check-tablet-drag.py'
-      - 'scripts/tablet-drag.html'
-      - 'evidence/interaction/convergence/menu/study/*/light/gesture-17.json'
-      - 'evidence/interaction/convergence/menu/study/*/light/gesture-18.json'
-      - 'evidence/interaction/convergence/search-web/tablet/repeats/**'
-      - 'evidence/interaction/convergence/search-web/tablet/landing/**'
-      - 'evidence/interaction/convergence/search-web/tablet/clock/**'
-      - 'scripts/check-tablet-repeats.py'
-      - 'scripts/test_tablet_repeats.py'
-      - 'scripts/tablet-returns.html'
-      - 'reference/search-tabs/**'
-      - 'scripts/capture-search-tabs'
-      - 'scripts/check-search-tabs.py'
-      - 'scripts/check-search-repeats.py'
-      - 'scripts/check-search-close.py'
-      - 'scripts/check-search-back.py'
-      - 'scripts/check-search-back-pressure.py'
-      - 'evidence/interaction/convergence/search-apple/**'
-      - 'scripts/check-catalog-slider.py'
-      - 'evidence/interaction/apple-27/catalog/0.3/limits/**'
-      - 'site/scripts/react-*.tsx'
-      - 'site/scripts/test-*-consumer.mjs'
-      - 'site/scripts/test-editing-viewport.mjs'
-      - 'site/scripts/test-gpu-fallbacks.mjs'
-      - 'site/scripts/test-navigation-columns.mjs'
-      - 'evidence/web/consumer.json'
-      - 'site/scripts/test-profiles.mjs'
-      - 'scripts/package-web'
-      - 'crates/glassloom/Cargo.toml'
-      - 'scripts/fixture.py'
-      - 'scripts/verify-web-glass.py'
-      - 'scripts/verify-web-motion.py'
-      - 'scripts/verify-web-buttons.py'
-      - 'scripts/glass_replay.py'
-      - 'scripts/button_optics.py'
-      - 'scripts/button_scroll_metrics.py'
-      - 'evidence/interaction/button/scroll/paired/stripes/**'
-      - 'evidence/interaction/button/scroll/exposure/photos/**'
-      - 'scripts/toolbar_motion.py'
-      - 'scripts/moving_toolbar.py'
-      - 'scripts/view-moving-toolbar.py'
-      - 'scripts/moving-toolbar.html'
-      - 'site/scripts/test-moving-toolbar.mjs'
-      - 'evidence/verification/moving-optics/samples/**'
-      - 'scripts/toolbar_layers.py'
-      - 'scripts/toolbar_metrics.py'
-      - 'scripts/layer_metrics.py'
-      - 'scripts/scroll_metrics.py'
-      - 'reference/groups/**'
-      - 'evidence/interaction/apple-27/catalog/scroll-timing/i*.json'
-      - 'evidence/interaction/content/**'
-      - 'evidence/interaction/field/*/swiftui/**'
-      - 'evidence/linux/calibration/**/*.calibration'
 
 permissions:
   contents: read
@@ -1071,7 +82,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             crates/glassloom
-            evidence/linux/calibration
+            reference/fixtures
             reference/groups
             patches
             ports/linux
@@ -1160,10 +171,7 @@ jobs:
             crates/glassloom/examples/fieldwork
             site/src/aperture
             site/src/luminance
-            evidence/interaction/aperture
             examples/inspect
-            evidence/web/inspection/matrix
-            evidence/interaction/apple-27/buttons/retaps
             ports/web
             shaders
             site/scripts
@@ -1186,10 +194,6 @@ jobs:
           node site/scripts/test-inspect-matrix.mjs
           node site/scripts/test-view-motion.mjs
           node site/scripts/test-compare-motion.mjs
-          folder=evidence/web/inspection/matrix
-          for gesture in stretch-return regrip drag-on drag-cancel press-exit triple-tap; do
-            node site/scripts/compare-motion.mjs "$folder/$gesture-60.json" "$folder/$gesture-120.json"
-          done
 
   optics:
     runs-on: ubuntu-24.04
@@ -1200,640 +204,118 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          sparse-checkout: |
-            crates/glassloom/examples/search
-            crates/glassloom/src
-            crates/glassloom/tests
-            docs
-            evidence/macos/dark
-            evidence/macos/inspection/control-interruptions
-            evidence/macos/inspection/tree
-            evidence/macos/inspection/stepper
-            evidence/macos/inspection/focus-transfer
-            evidence/macos/inspection/slider-focus
-            evidence/macos/inspection/cadence
-            evidence/macos/inspection/tab-focus
-            evidence/macos/inspection/split-focus
-            evidence/macos/inspection/menu-reveal
-            evidence/macos/inspection/context-interruptions
-            evidence/interaction/convergence/menu/shadow
-            evidence/verification/touch-scale
-            evidence/verification/sheet-web/editing
-            evidence/verification/sheet-parity
-            evidence/verification/queued-toggles
-            evidence/verification/stepper-relocation
-            evidence/verification/stepper-disable
-            evidence/performance/metal/restart
-            evidence/performance/metal/gesture-depth
-            evidence/performance/metal/window-restart
-            evidence/interaction/convergence/search-web/dark-contrast
-            evidence/verification/scene-work
-            evidence/interaction/aperture/swiftui-27/turns
-            reference/search-web
-            reference/typography
-            reference/Orbit/WebKit
-            evidence/interaction/convergence/orbit-webkit/readiness
-            evidence/verification/orbit
-            evidence/macos/contrast/increased/light
-            evidence/macos/contrast/increased/dark
-            evidence/macos/contrast/metal
-            evidence/web/glass
-            evidence/web/hardware/display
-            evidence/verification/hardware
-            evidence/verification/picker/package
-            evidence/verification/picker/travel/validation
-            evidence/verification/picker/travel/webkit
-            evidence/verification/dock-feedback/package
-            evidence/verification/dock-feedback/scale
-            evidence/verification/dock-feedback/release/scale
-            evidence/verification/menu-focus
-            evidence/verification/table-scroll
-            evidence/verification/swipe-motion
-            evidence/verification/grid/web/swiftui
-            evidence/verification/grid/guests
-            evidence/verification/adaptive-layout/desktop
-            evidence/interaction/adaptive
-            evidence/verification/disclosure/swiftui
-            evidence/verification/safe-area/edges/swiftui
-            evidence/verification/search-comparison/native
-            evidence/verification/search-comparison/mac
-            evidence/verification/search-comparison/guests
-            evidence/verification/unavailable
-            evidence/verification/lazy-grid/swiftui
-            evidence/verification/lazy-grid/mobile
-            evidence/verification/stack-reader/swiftui
-            evidence/verification/stack-reader/mac
-            evidence/verification/stack-reader/guests
-            evidence/verification/moving-optics/clear-groups
-            evidence/interaction/table
-            evidence/verification/table-reflow/mac
-            evidence/verification/table-reflow/guests
-            evidence/performance/table-moves
-            evidence/performance/sidebar-keys
-            evidence/interaction/sidebar/light/swiftui
-            evidence/interaction/sidebar/scroll-215/light/swiftui
-            evidence/verification/sidebar/mac
-            evidence/verification/sidebar/guests
-            evidence/interaction/notebook/swiftui
-            evidence/verification/safe-area/visibility
-            evidence/verification/canvas/swiftui
-            evidence/verification/canvas/mac
-            evidence/verification/canvas/guests
-            evidence/verification/control-group
-            evidence/verification/daybreak
-            evidence/interaction/paths/light/swiftui
-            evidence/performance/path-hits
-            evidence/verification/group-box/swiftui
-            evidence/verification/safe-area/swiftui
-            evidence/verification/shape-parity/swiftui
-            evidence/verification/glass-shape-masks
-            evidence/verification/concentric-web
-            evidence/verification/desktop-shape-masks
-            evidence/verification/inherited-corners
-            evidence/performance/path-scene
-            evidence/performance/slider-moves
-            evidence/performance/switch-moves
-            evidence/verification/ellipse-stroke
-            evidence/verification/shape-actions
-            evidence/verification/async-image/swiftui
-            evidence/verification/shapes/scroll
-            evidence/verification/refresh-handoff
-            evidence/verification/shapes/response
-            evidence/verification/shapes/windows-arm
-            evidence/verification/shapes/fractional
-            evidence/verification/shapes/sweeps
-            ports/windows
-            evidence/verification/shapes/continuous
-            evidence/interaction/shapes/motion/mac/light/swiftui
-            evidence/interaction/shapes/motion/mac/dark/swiftui
-            evidence/verification/shapes/windows/shapes-dark
-            evidence/verification/shapes/windows/shapes-light
-            evidence/interaction/shapes/light
-            evidence/interaction/shapes/dark
-            evidence/interaction/shapes/linux
-            evidence/interaction/capsule-refraction/shapes
-            evidence/verification/search-focus-loss/ipad
-            evidence/interaction/convergence/search-web/disabled-exit
-            evidence/verification/search-parity/scale
-            evidence/verification/search-parity/frames
-            evidence/verification/luminance-split/photos
-            evidence/verification/control-updates
-            evidence/verification/button-ownership/package
-            evidence/verification/button-ownership/tint
-            evidence/verification/slider-web/package
-            evidence/verification/slider-response/webkit
-            evidence/verification/mobile-bars
-            evidence/verification/badge
-            evidence/verification/toolbar-spacer
-            evidence/verification/toolbar-overflow/package
-            evidence/verification/toolbar-overflow/mac
-            evidence/verification/toolbar-overflow/guests
-            evidence/verification/forms/mac
-            evidence/verification/forms/guests
-            evidence/verification/labeled/web/swiftui
-            evidence/verification/commands/mac
-            evidence/verification/commands/guests
-            evidence/performance/editor-offsets
-            evidence/performance/editor-words
-            evidence/verification/popover-attachment/package
-            evidence/interaction/palette/swiftui
-            evidence/verification/color-picker/mac
-            evidence/verification/color-picker/guests
-            evidence/verification/color-picker/web/package
-            evidence/interaction/quill/mac/swiftui
-            evidence/verification/text-editor/web
-            evidence/verification/button-ownership/iPhone
-            evidence/verification/button-ownership/iPad
-            evidence/interaction/adaptive-toolbar/swiftui
-            evidence/verification/table-reflow/package
-            evidence/verification/command-scopes/package
-            evidence/verification/inspector-replay/package
-            evidence/verification/inspector-replay/desktop
-            evidence/verification/almanac
-            evidence/verification/dispatch-replay
-            evidence/verification/folio
-            evidence/verification/window-visibility
-            evidence/verification/share-preview
-            evidence/verification/help-routing
-            evidence/verification/help-web
-            evidence/verification/share-mac
-            evidence/verification/share-linux
-            evidence/verification/share-windows
-            evidence/verification/status-windows
-            evidence/verification/shapes/coarse-rim
-            evidence/verification/settings-link
-            evidence/verification/postcard-preview
-            ports/postcard.steps
-            evidence/interaction/postcard/mac/panel-icon.png
-            evidence/interaction/material/swiftui
-            evidence/interaction/apple-27/catalog/windows
-            evidence/verification/window-scenes
-            evidence/verification/document-scenes
-            evidence/verification/material-contrast
-            evidence/verification/material-bounded
-            evidence/verification/material-phases
-            evidence/verification/material-factorial
-            evidence/verification/material-cap
-            evidence/verification/material-stratified
-            evidence/verification/material-twelve
-            evidence/verification/material-eight
-            evidence/verification/material-deep
-            evidence/verification/material-bars
-            evidence/verification/material-oblique
-            evidence/verification/material-split
-            evidence/verification/material-finish
-            evidence/verification/material-text
-            evidence/verification/material-balance
-            evidence/verification/material-motion
-            evidence/verification/status-mac
-            evidence/verification/status-web
-            evidence/verification/device-import/commands
-            evidence/verification/device-import/desktop
-            evidence/verification/device-import/reconnect
-            evidence/verification/status-linux
-            evidence/verification/material-footprint
-            evidence/verification/material-preferences/handoff
-            evidence/verification/material-preferences/replacement
-            evidence/verification/material-preferences/windows
-            evidence/verification/menu-native
-            evidence/interaction/menu/tree/previews/linux
-            evidence/performance/menu-copy
-            evidence/performance/material-solver
-            evidence/performance/live-bands
-            evidence/performance/dock-projection
-            evidence/interaction/luminance/metal
-            evidence/verification/notebook-layout
-            crates/glassloom/examples/quill
-            evidence/verification/atlas-desktop
-            evidence/verification/text-editor/desktop
-            evidence/verification/disclosure-table
-            evidence/verification/sheet-web/handoff/package
-            evidence/interaction/scroll-bars/standard/matched
-            evidence/verification/moving-optics/samples
-            evidence/interaction/apple-27/catalog/0.3/sequence
-            evidence/verification/atlas-adaptive/native
-            evidence/interaction/apple-27/catalog/0.3/paste
-            reference/interaction
-            site/src/components
-            evidence/verification/stepper
-            evidence/web/hardware/coast/raised
-            site/public/brand
-            evidence/interaction/convergence/menu
-            evidence/interaction/convergence/desktop/ordinary
-            evidence/interaction/convergence/search-apple
-            evidence/interaction/convergence/search-mobile/close
-            evidence/interaction/convergence/search-mobile/compact
-            evidence/interaction/convergence/search-web/cadence
-            evidence/interaction/convergence/search-web/gap
-            evidence/interaction/convergence/search-web/tablet/repeats
-            evidence/interaction/convergence/search-web/tablet/landing
-            evidence/interaction/convergence/search-web/tablet/clock
-            evidence/interaction/convergence/search-web/tablet/hold/release
-            evidence/interaction/convergence/search-web/tablet/drag
-            evidence/interaction/apple-27/catalog
-            evidence/interaction/apple-27/settings
-            evidence/interaction/content/text
-            evidence/interaction/button/scroll/paired/stripes
-            evidence/interaction/button/scroll/exposure/photos
-            evidence/interaction/content/photo
-            evidence/interaction/content/layers
-            evidence/interaction/field/light/swiftui
-            evidence/interaction/field/dark/swiftui
-            ports/web
-            reference/groups
-            scripts
-            shaders
-            site/scripts
-            .github/actions/web-toolchain
       - uses: ./.github/actions/web-toolchain
       - name: Install all three browsers with the locked Playwright version
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund
           site/node_modules/.bin/playwright install --with-deps --only-shell chromium firefox webkit
           sudo apt-get install -y python3-numpy python3-pil libvulkan1
-      - name: Compare moving SwiftUI, Metal and WGSL toolbar frames in the offline viewer
-        run: |
-          /usr/bin/python3 scripts/view-moving-toolbar.py "$RUNNER_TEMP/Glassloom-Toolbar.html"
-          node site/scripts/test-moving-toolbar.mjs "$RUNNER_TEMP/Glassloom-Toolbar.html"
-      - name: Regrade desktop controls, commands and editor performance evidence
-        run: |
-          /usr/bin/python3 scripts/verify-desktop-reader.py
-          /usr/bin/python3 scripts/verify-desktop-search.py > "$RUNNER_TEMP/desktop-search.json"
-          diff -u evidence/verification/search-comparison/mac/results.json "$RUNNER_TEMP/desktop-search.json"
-          /usr/bin/python3 scripts/verify-desktop-table.py
-          /usr/bin/python3 scripts/verify-desktop-toolbar.py > "$RUNNER_TEMP/desktop-toolbar.json"
-          diff -u evidence/verification/toolbar-overflow/mac/results.json "$RUNNER_TEMP/desktop-toolbar.json"
-          /usr/bin/python3 scripts/verify-desktop-forms.py > "$RUNNER_TEMP/desktop-forms.json"
-          diff -u evidence/verification/forms/mac/results.json "$RUNNER_TEMP/desktop-forms.json"
-          /usr/bin/python3 scripts/verify-desktop-commands.py > "$RUNNER_TEMP/desktop-commands.json"
-          diff -u evidence/verification/commands/mac/results.json "$RUNNER_TEMP/desktop-commands.json"
-          /usr/bin/python3 scripts/verify-desktop-palette.py > "$RUNNER_TEMP/desktop-palette.json"
-          diff -u evidence/verification/color-picker/mac/results.json "$RUNNER_TEMP/desktop-palette.json"
-          /usr/bin/python3 -m unittest scripts.test_desktop_palette
-          /usr/bin/python3 -m unittest scripts.test_desktop_sidebar scripts.test_desktop_canvas
-          /usr/bin/python3 -m unittest scripts.test_inspector_layout scripts.test_control_group scripts.test_daybreak
-          /usr/bin/python3 scripts/verify-inspector-layout.py > "$RUNNER_TEMP/inspector-layout.json"
-          diff -u evidence/verification/inspector-replay/desktop/results.json "$RUNNER_TEMP/inspector-layout.json"
-          /usr/bin/python3 -m unittest scripts.test_almanac_desktop scripts.test_dispatch_layout scripts.test_folio_desktop
-          /usr/bin/python3 scripts/verify-almanac-desktop.py > "$RUNNER_TEMP/almanac-desktop.json"
-          diff -u evidence/verification/almanac/desktop/results.json "$RUNNER_TEMP/almanac-desktop.json"
-          /usr/bin/python3 scripts/verify-dispatch-layout.py > "$RUNNER_TEMP/dispatch-layout.json"
-          /usr/bin/python3 scripts/verify-dispatch-motion.py
-          /usr/bin/python3 evidence/verification/dispatch-replay/motion/windows/verify.py
-          /usr/bin/python3 evidence/verification/dispatch-replay/motion/linux/verify.py
-          diff -u evidence/verification/dispatch-replay/results.json "$RUNNER_TEMP/dispatch-layout.json"
-          /usr/bin/python3 scripts/verify-folio-desktop.py > "$RUNNER_TEMP/folio-desktop.json"
-          diff -u evidence/verification/folio/desktop/results.json "$RUNNER_TEMP/folio-desktop.json"
-          /usr/bin/python3 -m unittest scripts.test_document_scenes scripts.test_notebook_layout
-          /usr/bin/python3 scripts/test_material_contrast.py
-          /usr/bin/python3 scripts/verify-document-scenes.py > "$RUNNER_TEMP/document-scenes.json"
-          diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
-          /usr/bin/python3 scripts/verify-material-contrast.py
-          /usr/bin/python3 scripts/verify-material-contrast.py --finish
-          /usr/bin/python3 evidence/verification/material-bounded/verify.py
-          /usr/bin/python3 evidence/verification/material-phases/verify.py
-          /usr/bin/python3 evidence/verification/material-factorial/verify.py
-          /usr/bin/python3 evidence/verification/material-cap/verify.py
-          /usr/bin/python3 evidence/verification/material-cap/test_cap.py
-          /usr/bin/python3 evidence/verification/material-stratified/verify.py
-          /usr/bin/python3 evidence/verification/material-twelve/verify.py
-          /usr/bin/python3 evidence/verification/material-eight/verify.py
-          /usr/bin/python3 evidence/verification/material-deep/verify.py
-          /usr/bin/python3 scripts/verify-material-live.py
-          /usr/bin/python3 scripts/test_material_bars.py
-          /usr/bin/python3 scripts/test_material_phases.py
-          /usr/bin/python3 scripts/test_material_factorial.py
-          /usr/bin/python3 evidence/verification/material-bars/verify.py
-          /usr/bin/python3 scripts/test_material_oblique.py
-          /usr/bin/python3 scripts/verify-material-oblique.py
-          /usr/bin/python3 scripts/verify-material-text.py
-          /usr/bin/python3 scripts/verify-material-text.py --balanced
-          /usr/bin/python3 scripts/verify-material-photos.py
-          /usr/bin/python3 scripts/verify-material-motion.py
-          /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
-          /usr/bin/python3 scripts/verify-material-motion.py --metal
-          /usr/bin/python3 scripts/verify-material-motion.py --linux
-          /usr/bin/python3 scripts/verify-material-motion.py --windows
-          /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
-          /usr/bin/python3 evidence/verification/menu-native/retina/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/hover/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/visibility/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/palette/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/textures/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/diffusion/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
-          /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
-          /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
-          /usr/bin/python3 evidence/verification/material-preferences/replacement/verify.py
-          /usr/bin/python3 evidence/verification/material-preferences/windows/verify.py
-          /usr/bin/python3 evidence/verification/material-preferences/windows/display/verify.py
-          /usr/bin/python3 evidence/performance/menu-copy/verify.py
-          /usr/bin/python3 evidence/performance/material-solver/run.py
-          /usr/bin/python3 evidence/performance/material-solver/history.py
-          /usr/bin/python3 evidence/performance/material-solver/gradient/check.py
-          /usr/bin/python3 evidence/performance/live-bands/verify.py
-          /usr/bin/python3 scripts/test_metal_luminance.py
-          /usr/bin/python3 scripts/test_material_motion.py
-          /usr/bin/python3 scripts/verify-status-mac.py
-          /usr/bin/python3 scripts/verify-status-motion.py
-          /usr/bin/python3 evidence/verification/status-web/motion/verify.py
-          /usr/bin/python3 evidence/verification/device-import/commands/verify.py
-          /usr/bin/python3 evidence/verification/device-import/desktop/verify.py
-          /usr/bin/python3 evidence/verification/status-windows/motion/verify.py
-          /usr/bin/python3 evidence/verification/status-linux/verify.py
-          /usr/bin/python3 scripts/verify-status-web.py
-          /usr/bin/python3 scripts/test_status_mac.py
-          /usr/bin/python3 -m unittest scripts.test_share_preview
-          /usr/bin/python3 scripts/verify-share-preview.py
-          /usr/bin/python3 scripts/check-webkit-share --check-recorded
-          /usr/bin/python3 scripts/test_share_destination.py
-          /usr/bin/python3 scripts/verify-help-routing.py
-          /usr/bin/python3 scripts/verify-help-book.py
-          /usr/bin/python3 scripts/verify-help-motion.py
-          /usr/bin/python3 evidence/verification/help-routing/motion/windows/verify.py
-          /usr/bin/python3 evidence/verification/help-routing/motion/linux/verify.py
-          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py
-          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/cold
-          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/paired --strict
-          /usr/bin/python3 scripts/verify-help-motion-web.py
-          /usr/bin/python3 scripts/check-webkit-help --check-recorded
-          /usr/bin/python3 scripts/test_webkit_help.py
-          /usr/bin/python3 scripts/test_help_routing.py
-          /usr/bin/python3 scripts/verify-share-mac.py
-          /usr/bin/python3 scripts/verify-share-linux.py
-          /usr/bin/python3 scripts/verify-share-windows.py
-          /usr/bin/python3 scripts/verify-status-windows.py
-          /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
-          /usr/bin/python3 evidence/verification/shapes/coarse-rim/sampling.py
-          /usr/bin/python3 evidence/verification/shapes/coarse-rim/rim_budget.py
-          /usr/bin/python3 evidence/verification/shapes/coarse-rim/neighbors/verify.py
-          /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
-          /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
-          /usr/bin/python3 scripts/verify-postcard-preview.py
-          /usr/bin/python3 scripts/verify-postcard-motion.py
-          /usr/bin/python3 -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions scripts.test_ellipse_stroke
-          /usr/bin/python3 scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
-          /usr/bin/python3 scripts/capture-shape-masks.py --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_inherited_corners scripts.test_inherited_actions
-          /usr/bin/python3 scripts/verify-inherited-corners.py --check-recorded > /dev/null
-          /usr/bin/python3 scripts/capture-inherited-corners.py --check-recorded
-          /usr/bin/python3 evidence/performance/path-scene/measure.py > /dev/null
-          /usr/bin/python3 evidence/performance/slider-moves/replay.py --check > /dev/null
-          /usr/bin/python3 evidence/performance/switch-moves/replay.py --check > /dev/null
-          stroke=evidence/verification/ellipse-stroke
-          /usr/bin/python3 scripts/verify-ellipse-stroke.py --capture "$stroke/current" --check-recorded "$stroke/results.json" > /dev/null
-          /usr/bin/python3 scripts/verify-ellipse-stroke.py --baseline "$stroke/current" --capture "$stroke/tighter" --check-recorded "$stroke/test.json" > /dev/null
-          node site/scripts/test-concentric-window.mjs --check
-          /usr/bin/python3 scripts/verify-notebook-layout.py > "$RUNNER_TEMP/notebook-layout.json"
-          diff -u evidence/verification/notebook-layout/results.json "$RUNNER_TEMP/notebook-layout.json"
-          /usr/bin/python3 -m unittest scripts.test_atlas_desktop scripts.test_quill_desktop scripts.test_disclosure_table
-          /usr/bin/python3 scripts/verify-atlas-desktop.py > "$RUNNER_TEMP/atlas-desktop.json"
-          diff -u evidence/verification/atlas-desktop/results.json "$RUNNER_TEMP/atlas-desktop.json"
-          /usr/bin/python3 scripts/verify-quill-desktop.py > "$RUNNER_TEMP/quill-desktop.json"
-          diff -u evidence/verification/text-editor/desktop/results.json "$RUNNER_TEMP/quill-desktop.json"
-          /usr/bin/python3 scripts/verify-disclosure-table.py > "$RUNNER_TEMP/disclosure-table.json"
-          diff -u evidence/verification/disclosure-table/results.json "$RUNNER_TEMP/disclosure-table.json"
-          folder=evidence/verification/control-group/mac
-          /usr/bin/python3 scripts/verify-control-group-guests.py --mac "$folder" > "$RUNNER_TEMP/control-group-mac.json"
-          diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-mac.json"
-          for study in sidebar canvas daybreak; do
-            /usr/bin/python3 "scripts/verify-desktop-$study.py" > "$RUNNER_TEMP/desktop-$study.json"
-            diff -u "evidence/verification/$study/mac/results.json" "$RUNNER_TEMP/desktop-$study.json"
-          done
-          /usr/bin/python3 scripts/verify-daybreak-motion.py > "$RUNNER_TEMP/daybreak-motion.json"
-          diff -u evidence/verification/daybreak/motion.json "$RUNNER_TEMP/daybreak-motion.json"
-          /usr/bin/python3 evidence/performance/path-hits/run.py
-          /usr/bin/python3 evidence/performance/editor-offsets/run.py
-          /usr/bin/python3 evidence/performance/editor-words/run.py
-          /usr/bin/python3 evidence/performance/sidebar-keys/check.py
-          /usr/bin/python3 evidence/performance/sidebar-keys/run.py
-          /usr/bin/python3 evidence/performance/table-moves/run.py
-          /usr/bin/python3 scripts/verify-edge-visibility.py
-      - name: Compare saved Windows and Ubuntu control captures with SwiftUI
-        run: |
-          /usr/bin/python3 -m unittest scripts.test_search_guests scripts.test_toolbar_guests scripts.test_form_guests
-          /usr/bin/python3 -m unittest scripts.test_command_guests scripts.test_palette_guests
-          /usr/bin/python3 -m unittest scripts.test_sidebar_guests scripts.test_canvas_guests
-          for guest in windows ubuntu; do
-            folder="evidence/verification/grid/guests/$guest"
-            /usr/bin/python3 scripts/verify-grid-guests.py --captures "$folder" > "$RUNNER_TEMP/grid-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/grid-$guest.json"
-            folder="evidence/verification/stack-reader/guests/$guest"
-            /usr/bin/python3 scripts/verify-reader-guests.py --captures "$folder" > "$RUNNER_TEMP/reader-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/reader-$guest.json"
-            folder="evidence/verification/search-comparison/guests/$guest"
-            /usr/bin/python3 scripts/verify-search-guests.py --captures "$folder" > "$RUNNER_TEMP/search-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/search-$guest.json"
-            folder="evidence/verification/toolbar-overflow/guests/$guest"
-            /usr/bin/python3 scripts/verify-toolbar-guests.py --captures "$folder" > "$RUNNER_TEMP/toolbar-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/toolbar-$guest.json"
-            folder="evidence/verification/forms/guests/$guest"
-            /usr/bin/python3 scripts/verify-form-guests.py --captures "$folder" > "$RUNNER_TEMP/forms-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/forms-$guest.json"
-            folder="evidence/verification/commands/guests/$guest"
-            /usr/bin/python3 scripts/verify-command-guests.py --captures "$folder" > "$RUNNER_TEMP/commands-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/commands-$guest.json"
-            folder="evidence/verification/color-picker/guests/$guest"
-            /usr/bin/python3 scripts/verify-palette-guests.py --captures "$folder" > "$RUNNER_TEMP/palette-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/palette-$guest.json"
-            folder="evidence/verification/control-group/$guest"
-            /usr/bin/python3 scripts/verify-control-group-guests.py --captures "$folder" > "$RUNNER_TEMP/control-group-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/control-group-$guest.json"
-            for study in sidebar canvas daybreak; do
-              folder="evidence/verification/$study/guests/$guest"
-              /usr/bin/python3 "scripts/verify-$study-guests.py" --captures "$folder" > "$RUNNER_TEMP/$study-$guest.json"
-              diff -u "$folder/results.json" "$RUNNER_TEMP/$study-$guest.json"
-            done
-            folder="evidence/verification/table-reflow/guests/$guest"
-            /usr/bin/python3 scripts/verify-table-drops.py --captures "$folder" > "$RUNNER_TEMP/table-$guest.json"
-            diff -u "$folder/results.json" "$RUNNER_TEMP/table-$guest.json"
-          done
-      - name: Check adaptive layouts, rejected builders and focus across reflow
-        run: |
-          /usr/bin/python3 -m unittest scripts.test_adaptive
-          /usr/bin/python3 scripts/verify-adaptive-editors.py > "$RUNNER_TEMP/adaptive.json"
-          diff -u evidence/verification/adaptive-layout/desktop/results.json "$RUNNER_TEMP/adaptive.json"
+      - name: Run portable checks before loading any recordings
+        run: PYTHON=/usr/bin/python3 scripts/check-preview
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/macos/inspection/cadence'
+          'evidence/interaction/apple-27/catalog/indicators-all.json'
+          'evidence/interaction/apple-27/catalog/0.3/sequence/*.json'
+          'evidence/interaction/apple-27/catalog/0.3/paste/*/interactions.json'
+          'evidence/interaction/apple-27/catalog/0.3/paste/accepted/*/interactions.json'
+          'evidence/interaction/apple-27/catalog/0.3/paste/accepted/*/*/contacts.txt'
+          'evidence/interaction/apple-27/catalog/windows/*.json'
+          'evidence/interaction/apple-27/settings/return.json'
+          'evidence/interaction/apple-27/settings/tracking.json'
+          'evidence/interaction/table/columns.json'
+          'evidence/interaction/table/groups.json'
+          'evidence/interaction/scroll-bars/standard/matched/*/frames.json'
+          'evidence/interaction/notebook/swiftui/frames.json'
+          'evidence/interaction/palette/swiftui'
+          'evidence/interaction/quill/mac/swiftui/conditions.json'
+          'evidence/interaction/convergence/menu/*.png'
+          'evidence/interaction/convergence/menu/*.json'
+          'evidence/interaction/convergence/menu/dark/*.json'
+          'evidence/interaction/convergence/menu/study/*/*/gesture-1[78].json'
+          'evidence/interaction/convergence/desktop/ordinary/taps.json'
+          'evidence/interaction/convergence/search-apple/**/*.csv'
+          'evidence/interaction/convergence/search-apple/**/gestures.json'
+          'evidence/interaction/convergence/search-apple/**/replay.json'
+          'evidence/interaction/convergence/search-web/tablet/repeats/*/lens.csv'
+          'evidence/interaction/convergence/search-web/tablet/landing/transit-hardware.json'
+          'evidence/interaction/convergence/search-web/tablet/clock/new-*.json'
+          'evidence/verification/grid/web/swiftui'
+          'evidence/verification/disclosure/swiftui'
+          'evidence/verification/safe-area/edges/swiftui'
+          'evidence/verification/safe-area/visibility/lines.json'
+          'evidence/verification/safe-area/swiftui'
+          'evidence/verification/search-comparison/native'
+          'evidence/verification/lazy-grid/swiftui'
+          'evidence/verification/stack-reader/swiftui'
+          'evidence/verification/canvas/swiftui'
+          'evidence/verification/group-box/swiftui'
+          'evidence/verification/shape-parity/swiftui'
+          'evidence/verification/glass-shape-masks/samples.json'
+          'evidence/verification/glass-shape-masks/swiftui-*.png'
+          'evidence/verification/async-image/swiftui'
+          'evidence/verification/refresh-handoff/return/swiftui'
+          'evidence/verification/refresh-handoff/response/swiftui'
+          'evidence/verification/swipe-motion/swiftui'
+          'evidence/verification/swipe-motion/travel/swiftui'
+          'evidence/verification/swipe-motion/full/swiftui'
+          'evidence/verification/swipe-motion/paired/swiftui'
+          'evidence/verification/swipe-motion/paired/baseline'
+          'evidence/verification/swipe-motion/contact/baseline'
+          'evidence/verification/swipe-motion/contact/swiftui'
+          'evidence/verification/swipe-motion/contact/replay/before.jsonl'
+          'evidence/verification/swipe-motion/contact/sweep/before.jsonl'
+          'evidence/verification/swipe-motion/contact/sweep/swiftui'
+          'evidence/verification/swipe-motion/contact/sweep/baseline'
+          'evidence/verification/slider-response/webkit'
+          'evidence/verification/mobile-bars/*.json'
+          'evidence/verification/picker/travel/*.json'
+          'evidence/verification/picker/travel/validation/*.json'
+          'evidence/verification/sheet-parity/results.json'
+          'evidence/verification/text-editor/web/swiftui.json'
+          'evidence/verification/text-editor/web/*-selected.png'
+          'evidence/verification/atlas-adaptive/native'
+          'evidence/verification/button-ownership/*/*/testDialogs Detail popover.png'
+          'evidence/verification/window-visibility/*.json'
+          'evidence/verification/share-preview'
+          'evidence/verification/help-routing/*.json'
+          'evidence/verification/help-routing/*.log'
+          'evidence/verification/help-routing/nested'
+          'evidence/verification/help-routing/windows'
+          'evidence/verification/help-routing/linux'
+          'evidence/verification/help-routing/motion/swiftui/faces.png'
+          'evidence/verification/help-web/motion'
+          'evidence/verification/status-mac/*.json'
+          'evidence/verification/status-mac/motion/swiftui-*/events.json'
+          'evidence/verification/status-mac/motion/swiftui-menu/skip.png'
+          'evidence/verification/status-web/*.json'
+          'evidence/verification/status-web/bridge/*.json'
+          'evidence/verification/stepper/mobile'
+          'evidence/verification/stepper/web/*/*/before.png'
+          'evidence/interaction/button/scroll/paired/stripes/*/swiftui/'
+          'evidence/interaction/button/scroll/paired/stripes/*/gpui/*.crop.png'
+          'evidence/interaction/button/scroll/exposure/photos/*/swiftui/'
+          'evidence/interaction/button/scroll/exposure/photos/*/gpui/*.crop.png'
+          'evidence/interaction/content/text/*/swiftui/'
+          'evidence/interaction/content/photo/*/swiftui/'
+          'evidence/interaction/content/layers/*.png'
+          'evidence/interaction/field/*/swiftui/'
       - name: Replay inspection scenes and reject stale builds
         run: node site/scripts/test-inspection.mjs
-      - name: Verify shared control motion at 60 and 120 Hz
-        run: node site/scripts/test-control-cadence.mjs
-      - name: Check moving overlay strips and snapshot invalidation
-        run: node --test site/scripts/test-moving-bands.mjs
       - name: Check keyboard input, interruption and focus in navigation and pickers
         run: |
           node site/scripts/test-control-input.mjs
           node site/scripts/test-picker-interruptions.mjs
           node site/scripts/test-navigation-input.mjs
-      - name: Recompute Search timing from the saved queue and browser callbacks
-        run: |
-          for report in evidence/interaction/convergence/search-web/cadence/*.json; do
-            node site/scripts/measure-search-cadence.mjs --summarize "$report" | diff -u "$report" -
-          done
       - name: Verify automatic material and ink on mixed backdrops
         run: |
           node site/scripts/test-adaptive-material.mjs
           node --test site/scripts/test-luminance-preview.mjs
-          node site/scripts/test-foreground-motion.mjs
-          /usr/bin/python3 scripts/verify-luminance-photos.py --check-recorded
       - name: Verify foreground history and readback cancellation
         run: node site/scripts/test-foreground-history.mjs
-      - name: Verify tab layouts, openings, Back and Close recordings
+      - name: Check stepped slider endpoints in the packaged Web control
         run: |
-          /usr/bin/python3 scripts/check-search-tabs.py
-          /usr/bin/python3 evidence/interaction/convergence/orbit-webkit/readiness/check.py
-          /usr/bin/python3 scripts/verify-orbit-replay.py
-          /usr/bin/python3 evidence/verification/orbit/overlap/verify.py
-          /usr/bin/python3 -m unittest discover -s scripts -p test_orbit_replay.py
-          /usr/bin/python3 scripts/check-search-repeats.py
-          /usr/bin/python3 scripts/check-search-close.py
-          /usr/bin/python3 scripts/check-search-back.py
-          /usr/bin/python3 scripts/check-search-back-pressure.py
-          /usr/bin/python3 scripts/check-search-hold-release.py
-          /usr/bin/python3 scripts/check-search-drag.py
-          /usr/bin/python3 scripts/check-search-drag-clock.py
-          /usr/bin/python3 scripts/check-aperture-pair.py
-          /usr/bin/python3 scripts/check-aperture-work.py
-          /usr/bin/python3 scripts/check-search-tap-clock.py
-          /usr/bin/python3 scripts/compare-search-tap-clock.py --viewer "$RUNNER_TEMP/tablet-clock.html"
-          node site/scripts/test-tablet-clock.mjs "$RUNNER_TEMP/tablet-clock.html"
-          /usr/bin/python3 scripts/check-menu-dark.py
-          /usr/bin/python3 scripts/check-tablet-drag.py --viewer "$RUNNER_TEMP/tablet-drag.html"
-          /usr/bin/python3 scripts/check-tablet-drag.py --compare evidence/interaction/convergence/search-web/tablet/drag/turn
-          /usr/bin/python3 scripts/check-tablet-drag.py --timed --viewer "$RUNNER_TEMP/tablet-timed.html"
-          /usr/bin/python3 scripts/check-tablet-drag.py --dwell --viewer "$RUNNER_TEMP/tablet-dwell.html"
-          /usr/bin/python3 scripts/check-tablet-repeats.py --compare transit --check
-          /usr/bin/python3 -m unittest scripts.test_tablet_repeats scripts.test_search_drag_clock scripts.test_search_tap_clock scripts.test_search_pair
-          /usr/bin/python3 -m unittest discover -s scripts -p test_default_motion.py
-          /usr/bin/python3 scripts/verify-default-motion.py --check-recorded
-          /usr/bin/python3 scripts/verify-default-windows.py --check-recorded
-          /usr/bin/python3 scripts/test_default_fractional.py
-          /usr/bin/python3 scripts/test_default_sweeps.py
-          /usr/bin/python3 scripts/verify-default-fractional.py
-          /usr/bin/python3 scripts/verify-default-sweeps.py
-          /usr/bin/python3 evidence/verification/shapes/sweeps/resolution/verify.py
-          /usr/bin/python3 evidence/verification/shapes/sweeps/resolution/test_resolution.py
-          /usr/bin/python3 evidence/verification/shapes/coarse-rim/incident-light/fractional/verify.py
-          /usr/bin/python3 -m unittest scripts.test_default_windows scripts.test_default_coverage
-          /usr/bin/python3 -m unittest scripts.test_default_sweep
-          /usr/bin/python3 scripts/verify-default-sweep.py --check-recorded
-          /usr/bin/python3 evidence/verification/shapes/scroll/verify.py
-          /usr/bin/python3 evidence/verification/shapes/scroll/test_replay.py
-          /usr/bin/python3 evidence/verification/shapes/scroll/windows/verify.py
-          /usr/bin/python3 evidence/verification/shapes/scroll/windows/test_replay.py
-          /usr/bin/python3 scripts/verify-swipe-appearance.py
-          /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
-          /usr/bin/python3 evidence/verification/menu-focus/desktop/verify.py
-          /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
-          /usr/bin/python3 scripts/check-webkit-menu-selection --check-recorded
-          /usr/bin/python3 scripts/check-webkit-table-scroll --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --travel --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --speed --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --single-speed --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --wide-speed --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --full --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --paired-full --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --contact --check-recorded
-          /usr/bin/python3 scripts/check-swipe-motion --contact-sweep --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_swipe_speed
-          /usr/bin/python3 scripts/check-webkit-refresh --check-recorded
-          /usr/bin/python3 scripts/check-webkit-lazy-grid --check-recorded
-          /usr/bin/python3 scripts/check-refresh-response --check-recorded
-          /usr/bin/python3 scripts/check-refresh-response --check-recorded --motion
-          /usr/bin/python3 -m unittest scripts.test_webkit_menu_switch
-          /usr/bin/python3 scripts/check-webkit-menu-shadow --check-recorded
-          /usr/bin/python3 scripts/check-webkit-button --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_button
-          /usr/bin/python3 scripts/check-webkit-stepper --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_stepper
-          /usr/bin/python3 scripts/check-webkit-touch-scale --check-recorded
-          /usr/bin/python3 scripts/check-webkit-sheet-editing --check-recorded
-          /usr/bin/python3 scripts/test_webkit_touch_scale.py
-          /usr/bin/python3 scripts/check-webkit-dock-scale --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_dock_scale
-          /usr/bin/python3 scripts/check-webkit-picker-travel --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_picker_travel
-          /usr/bin/python3 scripts/check-webkit-disabled-exit --check-recorded
-          /usr/bin/python3 scripts/check-webkit-search-scale --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_search_scale
-          /usr/bin/python3 scripts/check-webkit-search-frames --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_webkit_search_frames
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_queued_toggles
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_relocation
-          /usr/bin/python3 scripts/verify-stepper.py evidence/verification/stepper-disable --check-recorded
-          /usr/bin/python3 evidence/performance/metal/restart/check.py evidence/performance/metal/restart/live --check-recorded
-          /usr/bin/python3 evidence/performance/metal/window-restart/check.py evidence/performance/metal/window-restart/live --check-recorded
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_control_interruptions
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_stepper_interruptions
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_focus_transfer
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_slider_focus
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_reveal
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_command_ownership scripts.test_inspect_macos.Inspection.test_menu_touch_owner
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_nested_menu_ownership
-          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_context_interruptions scripts.test_inspect_macos.NativeQuery
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-startup.html"
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-startup.html"
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-matched.html" --matched --report "$RUNNER_TEMP/matched.json"
-          cmp "$RUNNER_TEMP/matched.json" evidence/interaction/convergence/search-mobile/compact/parallel/comparison.json
-          c=evidence/interaction/convergence/search-mobile/compact/controls
-          out=$(mktemp -d "$RUNNER_TEMP/controls.XXXXXX")
-          for side in before after; do
-            mkdir "$out/$side"
-            cp -R "$c/$side/iPhone-17" "$c/repeat/$side/iPad-A16" "$out/$side/"
-          done
-          /usr/bin/python3 scripts/view-webkit-startup.py "$out/pair.html" --matched --before "$c/before" --after "$c/after" --report "$out/pair.json"
-          /usr/bin/python3 scripts/view-webkit-startup.py "$out/repeat.html" --matched --before "$out/before" --after "$out/after" --report "$out/repeat.json"
-          cmp "$out/pair.json" "$c/comparison.json"
-          cmp "$out/repeat.json" "$c/repeat/comparison.json"
-          node site/scripts/check-apple-gpu.mjs "$c/validation" --validation-only
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-matched.html" --matched
-          launch=evidence/interaction/convergence/search-mobile/compact/launch
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-launch.html" --before "$launch/before" --after "$launch/after" --report "$RUNNER_TEMP/launch.json"
-          cmp "$RUNNER_TEMP/launch.json" "$launch/comparison.json"
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-launch.html" --launch
-          /usr/bin/python3 -m unittest scripts.test_webkit_search_startup
-          ready=evidence/interaction/convergence/search-mobile/compact/ready
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-ready.html" --before "$ready/before" --after "$ready/after" --report "$RUNNER_TEMP/ready.json"
-          cmp "$RUNNER_TEMP/ready.json" "$ready/comparison.json"
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-ready.html" --ready
-          snaps=evidence/interaction/convergence/search-mobile/compact/snapshots
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-snaps.html" --before "$snaps/before" --after "$snaps/after" --report "$RUNNER_TEMP/snaps.json"
-          cmp "$RUNNER_TEMP/snaps.json" "$snaps/comparison.json"
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-snaps.html" --snapshots
-          compact=evidence/interaction/convergence/search-mobile/compact
-          for run in dock dock-repeat immediate immediate-repeat; do
-            study="$compact/${run%-repeat}"
-            if [[ "$run" == *-repeat ]]; then study="$study/repeat"; fi
-            /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/$run.html" --before "$study/before" --after "$study/after" --report "$RUNNER_TEMP/$run.json"
-            cmp "$RUNNER_TEMP/$run.json" "$study/comparison.json"
-            node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/$run.html" "--$run"
-          done
-          /usr/bin/python3 scripts/view-tab-preview.py "$RUNNER_TEMP/tab-preview.html"
-          node site/scripts/test-tab-preview.mjs "$RUNNER_TEMP/tab-preview.html"
-          study="$compact/immediate"
-          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/previews.html" --before "$study/before" --after "$study/previews" --report "$RUNNER_TEMP/previews.json"
-          cmp "$RUNNER_TEMP/previews.json" "$study/previews/comparison.json"
-          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/previews.html" --previews
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-rim.html" --rim
-          taps=evidence/interaction/convergence/search-web/tablet/clock/presented
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-recovery.html" --taps --before "$taps/ink" --after "$taps/recovery"
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-caps.html" --caps
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pipeline.html" --pipeline
-          repair=evidence/interaction/convergence/search-web/tablet/drag/presented/repair
-          /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-repair.html" --pipeline --before "$repair/before" --after "$repair/after"
-          node site/scripts/test-search-pair.mjs "$RUNNER_TEMP/search-pair.html" "$RUNNER_TEMP/search-press.html" "$RUNNER_TEMP/search-taps.html" "$RUNNER_TEMP/search-rim.html" "$RUNNER_TEMP/search-recovery.html" "$RUNNER_TEMP/search-caps.html" "$RUNNER_TEMP/search-pipeline.html" "$RUNNER_TEMP/search-repair.html"
-          captures=evidence/interaction/convergence/search-mobile/close
-          /usr/bin/python3 scripts/check-webkit-close.py "$captures" --json | diff -u "$captures/timing.json" -
-          /usr/bin/python3 scripts/check-search-startup.py evidence/interaction/convergence/search-mobile/compact
-      - name: Check stepped slider endpoints on SwiftUI captures and the packaged Web control
-        run: |
-          /usr/bin/python3 scripts/check-catalog-slider.py
-          /usr/bin/python3 scripts/check-catalog-slider.py --control-updates evidence/verification/control-updates
           node site/scripts/test-slider-endpoints.mjs
       - name: Measure raised slider, switch and picker optics with Dawn
         working-directory: scripts/webgpu
@@ -1852,43 +334,21 @@ jobs:
         if: github.ref_name == 'dev' && contains(github.event.head_commit.message, '[web study]')
         with:
           name: web-consumer-${{ github.sha }}
-          path: evidence/web/consumer.json
+          path: reference/fixtures/web/consumer.json
           retention-days: 7
           if-no-files-found: error
       - name: Build and unpack the Web ZIP
         run: |
-          if ! git diff --exit-code -- evidence/web/consumer.json; then
+          if ! git diff --exit-code -- reference/fixtures/web/consumer.json; then
             echo "::error::Review web-consumer-$GITHUB_SHA and commit the updated report before packaging."
             exit 1
           fi
           python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.ref_name == 'dev' && '--preview' || '' }}
           python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
-      - name: Check recorded display changes and build the portable device test
+      - name: Check display changes and build the portable device test
         run: |
           node site/scripts/test-fader-display.mjs
           PYTHON=/usr/bin/python3 node site/scripts/test-search-submission.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --software
-          node site/scripts/check-apple-gpu.mjs evidence/web/hardware/display --display
-          node site/scripts/check-apple-gpu.mjs evidence/verification/hardware
-          node site/scripts/check-apple-gpu.mjs evidence/verification/hardware/bars
-          node site/scripts/check-apple-gpu.mjs evidence/verification/toolbar-overflow/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/table-reflow/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/command-scopes/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/inspector-replay/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/sheet-web/handoff/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/popover-attachment/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/color-picker/web/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/text-editor/web/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/picker/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/dock-feedback/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/control-updates/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/button-ownership/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/slider-web/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/scene-work/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/verification/stepper/package --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/web/hardware/coast/raised --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-web/tablet/drag/presented/repair/validation --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-mobile/compact/delivery/validation --validation-only
-          node site/scripts/check-apple-gpu.mjs evidence/interaction/convergence/search-mobile/compact/parallel/validation --validation-only
           node site/scripts/build-device-replay.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/Glassloom-Device.html"
           node site/scripts/test-device-replay.mjs "$RUNNER_TEMP/Glassloom-Device.html"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -1920,8 +380,6 @@ jobs:
           node site/scripts/test-stack-reader.mjs "${modules[0]}" > "$RUNNER_TEMP/stack-reader.json"
           node site/scripts/test-canvas-symbols.mjs "${modules[0]}" > "$RUNNER_TEMP/canvas-symbols.json"
           node site/scripts/test-group-box.mjs "${modules[0]}" > "$RUNNER_TEMP/group-box.json"
-          /usr/bin/python3 scripts/check-mobile-bars.py --check-recorded
-          /usr/bin/python3 evidence/verification/badge/compare.py
           node site/scripts/test-badges.mjs "${modules[0]}" > "$RUNNER_TEMP/badges.json"
           node site/scripts/test-toolbar-spacer.mjs "${modules[0]}" > "$RUNNER_TEMP/toolbar-spacer.json"
           node site/scripts/test-toolbar-overflow.mjs "${modules[0]}" > "$RUNNER_TEMP/toolbar-overflow.json"
@@ -1949,7 +407,7 @@ jobs:
           node site/scripts/test-swipe-contact.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-contact.jsonl"
           node site/scripts/test-swipe-contact.mjs "${modules[0]}" --sweep > "$RUNNER_TEMP/swipe-sweep.jsonl"
           node site/scripts/test-swipe-interrupt.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-interrupt.jsonl"
-          node evidence/verification/swipe-motion/interrupt/routed.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-interrupt-touch.jsonl"
+          node site/scripts/test-swipe-interrupt-touch.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-interrupt-touch.jsonl"
           node site/scripts/test-swipe-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-focus.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-full.jsonl"
           node site/scripts/test-swipe-full.mjs "${modules[0]}" --paired > "$RUNNER_TEMP/swipe-paired.jsonl"
@@ -1969,8 +427,8 @@ jobs:
           /usr/bin/python3 scripts/verify-help-motion-web.py --web "$RUNNER_TEMP/help-motion.json"
           node site/scripts/test-status-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --step-openings > "$RUNNER_TEMP/status-motion.json"
           node site/scripts/test-device-commands.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --step-openings > "$RUNNER_TEMP/device-commands.json"
-          /usr/bin/python3 evidence/verification/device-import/commands/verify.py --web "$RUNNER_TEMP/device-commands.json"
-          /usr/bin/python3 evidence/verification/status-web/motion/verify.py --web "$RUNNER_TEMP/status-motion.json"
+          /usr/bin/python3 scripts/verify-device-commands.py --web "$RUNNER_TEMP/device-commands.json"
+          /usr/bin/python3 scripts/verify-status-motion-web.py --web "$RUNNER_TEMP/status-motion.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
           node site/scripts/test-panel-frames.mjs "${modules[0]}" > "$RUNNER_TEMP/status-bridge.json"
           /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json" --bridge "$RUNNER_TEMP/status-bridge.json"
@@ -1978,7 +436,7 @@ jobs:
           node site/scripts/test-panel-editors.mjs "${modules[0]}" --ownership > "$RUNNER_TEMP/status-ownership.json"
           node site/scripts/test-panel-escape.mjs "${modules[0]}" > "$RUNNER_TEMP/status-escape.json"
           node site/scripts/test-panel-parent.mjs "${modules[0]}" > "$RUNNER_TEMP/status-parent.json"
-          node evidence/verification/status-web/nested.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-nested.json"
+          node site/scripts/test-status-nested.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-nested.json"
           node site/scripts/test-share-preview.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-preview.jsonl"
           /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
@@ -2033,8 +491,6 @@ jobs:
           /usr/bin/python3 scripts/verify-indicator-parity.py --web-only --web-dir "$RUNNER_TEMP/indicators"
       - name: Compare stepper symbols with SwiftUI and exercise the extracted buttons
         run: |
-          /usr/bin/python3 scripts/verify-web-stepper.py
-          node site/scripts/replay-stepper-input.mjs --check-recorded evidence/verification/stepper/web/handoff.json
           node site/scripts/test-stepper-parity.mjs "$RUNNER_TEMP/stepper" "$RUNNER_TEMP"/unpacked/glassloom-web/glassloom-*
           /usr/bin/python3 scripts/verify-web-stepper.py --web-dir "$RUNNER_TEMP/stepper"
       - name: Verify the extracted app in Chromium, Firefox and WebKit
@@ -2045,7 +501,7 @@ jobs:
             node site/scripts/test-web-consumer.mjs --stress
           else
             node site/scripts/test-web-consumer.mjs --write
-            git diff --exit-code -- evidence/web/consumer.json
+            git diff --exit-code -- reference/fixtures/web/consumer.json
           fi
       - name: Check WebGL artwork startup, menu interruption and tab search
         env:

@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import StackScene from "../../components/StackScene.astro";
 import ShapeScene from "../../components/ShapeScene.astro";
@@ -94,7 +95,7 @@ const labels = [
       <a href="/showcase/studies/#stack-layout">Compare stacks with SwiftUI</a>
       <a href="/showcase/studies/#shape-outlines">Compare shapes with SwiftUI</a>
       <a href="/showcase/studies/#links-and-labels">Compare links and labels</a>
-      <a href="/source/web-layout.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/layout.json"}>Browser measurements</a>
       <a href="/source/web-guide.txt">Web integration guide</a>
     </div>
   </div>

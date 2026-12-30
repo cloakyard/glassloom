@@ -4,7 +4,7 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
 import {execFileSync, spawn} from "node:child_process";
 import {once} from "node:events";
-import {mkdtemp, readFile, rm, stat, writeFile} from "node:fs/promises";
+import {mkdir, mkdtemp, readFile, rm, stat, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {setTimeout as wait} from "node:timers/promises";
@@ -356,6 +356,7 @@ async function replay(engine, dir) {
 const engines = [chromium, firefox, webkit];
 const ime = process.argv.includes("--ime");
 if (process.argv[2] !== "--session") {
+  if (process.argv.includes("--write")) await mkdir(new URL(".", output), {recursive:true});
   if (separate && !ime) {
     // A previous browser's accessibility session can divert the arrow
     // keys in Firefox. Give each replay a fresh bus and reader.

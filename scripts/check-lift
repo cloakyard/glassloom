@@ -11,6 +11,6 @@ for side in before after; do
     esac
     git show "$revision:crates/glassloom/src/spring.rs" > "$work/$side.rs"
 done
-cp evidence/performance/rust-lift/bench.rs "$work/"
+cp reference/benchmarks/lift.rs "$work/bench.rs"
 rustc --edition 2024 -O "$work/bench.rs" -o "$work/bench"
 "$work/bench"

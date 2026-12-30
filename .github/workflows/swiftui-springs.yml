@@ -10,6 +10,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/workflows/swiftui-springs.yml'
       - 'reference/interaction/SpringSamples.swift'
       - 'reference/interaction/Touch*.swift'
@@ -42,7 +44,6 @@ on:
       - 'site/scripts/replay-touch.mjs'
       - 'scripts/check-springs*'
       - 'scripts/check-button-load.mjs'
-      - 'evidence/interaction/apple-27/buttons/**/*.json'
 permissions:
   contents: read
 
@@ -297,11 +298,16 @@ jobs:
           sparse-checkout: |
             reference/interaction
             crates/glassloom/src
-            evidence/interaction/apple-27/buttons
             ports/web
             scripts
             site/scripts
             .github/actions/web-toolchain
+            docs
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/interaction/apple-27/buttons/*/*.json'
+          'evidence/interaction/apple-27/buttons/retaps/*/*.json'
       - uses: ./.github/actions/web-toolchain
       - name: Refresh stable Rust and select the latest installed stable Xcode
         run: |

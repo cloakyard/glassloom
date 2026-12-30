@@ -9,7 +9,7 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST = ROOT / "evidence/macos/inspection/handoff/boundary/TouchTests.swift"
+TEST = ROOT / "reference/interaction/boundary/TouchTests.swift"
 DEVICES = {"iPhone-17": ("iOS", "iPhone18,3"), "iPad-A16": ("iPadOS", "iPad15,7")}
 
 

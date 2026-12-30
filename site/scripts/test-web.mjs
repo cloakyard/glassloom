@@ -29,7 +29,7 @@ import { checkDispatch } from "./test-dispatch.mjs";
 import { checkLightbox, checkPostcard } from "./test-device-actions.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const url = new URL("/showcase/web/", process.env.SITE_URL || "http://localhost:4321");
 const path = file => new URL("../../" + file, import.meta.url);
@@ -284,6 +284,7 @@ for (const engine of [chromium, firefox, webkit]) {
 }
 if (process.argv.includes("--write")) {
   assert(gpu, "Record with --webgpu to include both render paths");
+  await mkdir(path("evidence/web"), {recursive:true});
   await writeFile(path("evidence/web/preferences.json"), JSON.stringify(results, null, 2) + "\n");
   await writeFile(path("evidence/web/library.json"), JSON.stringify(library, null, 2) + "\n");
   await writeFile(path("evidence/web/navigation.json"), JSON.stringify(navigation, null, 2) + "\n");

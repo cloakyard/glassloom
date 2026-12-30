@@ -1,6 +1,6 @@
 # Validate a live Direct3D 11 window
 
-The [standalone probe](examples/live_window/probe.rs) renders the production [GlassPass](renderer/glass_d3d11.rs) and [glass shader](renderer/glass.hlsl) into a Win32 window. It uses an HWND swap chain with three BGRA8 buffers, flip sequential presentation, no scaling and ignored alpha. This isolates the renderer from GPUI controls and window management. For the complementary offscreen suite, see [Windows ARM64](../../evidence/windows/arm64/README.md).
+The [standalone probe](examples/live_window/probe.rs) renders the production [GlassPass](renderer/glass_d3d11.rs) and [glass shader](renderer/glass.hlsl) into a Win32 window. It uses an HWND swap chain with three BGRA8 buffers, flip sequential presentation, no scaling and ignored alpha. This isolates the renderer from GPUI controls and window management. For the complementary offscreen suite, see [Windows ARM64](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/windows/arm64/README.md).
 
 ## Build
 

@@ -6,6 +6,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/workflows/upstream-gpui.yml'
       - 'scripts/check-gpui'
       - 'scripts/compare-edit-composition-linux'
@@ -16,7 +18,6 @@ on:
       - 'scripts/compare-touch-x11'
       - 'scripts/compare-touch-wayland'
       - 'scripts/ordinary_shader.py'
-      - 'evidence/interaction/*/linux/wayland-touch.json'
       - 'rust-toolchain.toml'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/**'
@@ -68,20 +69,24 @@ jobs:
           sparse-checkout: |
             patches
             ports/linux
-            evidence/interaction/splits/linux
-            evidence/interaction/menu/linux
-            evidence/interaction/navigation/linux
-            evidence/interaction/nested/linux
-            evidence/interaction/table/linux
-            evidence/interaction/edit/linux
-            evidence/interaction/rows/linux
-            evidence/interaction/targets/linux
             crates/glassloom/src
             crates/glassloom/examples
             reference/interaction
             src
             scripts
             shaders
+            docs
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/interaction/splits/linux/wayland-touch.json'
+          'evidence/interaction/menu/linux/wayland-touch.json'
+          'evidence/interaction/navigation/linux/wayland-touch.json'
+          'evidence/interaction/nested/linux/wayland-touch.json'
+          'evidence/interaction/table/linux/wayland-touch.json'
+          'evidence/interaction/edit/linux/wayland-touch.json'
+          'evidence/interaction/rows/linux/wayland-touch.json'
+          'evidence/interaction/targets/linux/wayland-touch.json'
       - name: Install stable Rust and software Vulkan
         run: |
           rustup toolchain install stable --profile minimal

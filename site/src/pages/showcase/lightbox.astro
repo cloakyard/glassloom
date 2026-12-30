@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import {readFile} from "node:fs/promises";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
@@ -45,7 +46,7 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
     <p>This demo uses local sample images. It never requests camera, scanner or tablet access.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#lightbox">Desktop recordings</a>
-      <a href="/source/web-lightbox.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/lightbox.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

@@ -1,7 +1,7 @@
 // Run with a freshly built showcase served on loopback. No credentials or real user profiles.
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import assert from "node:assert/strict";
-import {writeFile} from "node:fs/promises";
+import {mkdir, writeFile} from "node:fs/promises";
 import {chromium, firefox, webkit} from "playwright";
 
 const origin = new URL(process.env.SITE_URL || "http://127.0.0.1:4321");
@@ -228,5 +228,6 @@ for (const engine of [chromium, firefox, webkit]) {
   } finally { await browser.close(); }
 }
 if (process.argv.includes("--write")) {
+  await mkdir(new URL("../../evidence/web/", import.meta.url), {recursive:true});
   await writeFile(new URL("../../evidence/web/pane-persistence.json", import.meta.url), JSON.stringify(report,null,2)+"\n");
 }

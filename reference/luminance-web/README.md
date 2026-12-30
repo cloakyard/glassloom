@@ -19,8 +19,8 @@ The Web build `glassloom-3fd6eacff934d684` ran under Xcode 27.3 (27C47), macOS 2
 
 | Device and system | Viewport in CSS pixels | Label checks | Lowest enabled median estimate |
 | --- | --- | --- | --- |
-| [iPhone 17, iOS 27.3](../../evidence/interaction/luminance/mobile/iPhone-17-27.3.json) | 402 × 874 at 3× | 45/45 | 5.29∶1 |
-| [iPad A16, iPadOS 27.3](../../evidence/interaction/luminance/mobile/iPad-A16-27.3.json) | 820 × 1180 at 2× | 45/45 | 5.29∶1 |
+| [iPhone 17, iOS 27.3](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/luminance/mobile/iPhone-17-27.3.json) | 402 × 874 at 3× | 45/45 | 5.29∶1 |
+| [iPad A16, iPadOS 27.3](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/luminance/mobile/iPad-A16-27.3.json) | 820 × 1180 at 2× | 45/45 | 5.29∶1 |
 
 All five labels were black on light artwork. With clear glass on the reversed artwork, the title, value and Frosted label turned white. Clear stayed black. Regular crossed the boundary of two tones. Its backing was white with black text on iPhone and black with white text on iPad. Increasing strength to 50% and 100% removed the backing and made the five labels black. Returning to clear glass and reversing the artwork again reproduced the split. Turning automatic contrast off on the reversed artwork cleared all five inline colors and the backing. The rendered text returned to the original black.
 
@@ -30,8 +30,8 @@ The same Web build, Xcode and scripted inputs ran in the earlier simulator runti
 
 | Device and system | Viewport in CSS pixels | Label checks | Lowest enabled median estimate |
 | --- | --- | --- | --- |
-| [iPhone 17, iOS 26.2](../../evidence/interaction/luminance/mobile/iPhone-17-26.2.json) | 402 × 874 at 3× | 45/45 | 5.29∶1 |
-| [iPad A16, iPadOS 26.2](../../evidence/interaction/luminance/mobile/iPad-A16-26.2.json) | 820 × 1180 at 2× | 45/45 | 5.29∶1 |
+| [iPhone 17, iOS 26.2](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/luminance/mobile/iPhone-17-26.2.json) | 402 × 874 at 3× | 45/45 | 5.29∶1 |
+| [iPad A16, iPadOS 26.2](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/luminance/mobile/iPad-A16-26.2.json) | 820 × 1180 at 2× | 45/45 | 5.29∶1 |
 
 The first iPhone replay caught a difference at the Regular stop on the mixed background. Its text box began at y = 314 and was 18 CSS pixels high on 26.2, compared with y = 316.5 and 16 pixels on 27.3. Both 26.2 simulators used white text on black there. Both restored the original text and removed the backing on opt-out.
 

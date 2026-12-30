@@ -25,13 +25,13 @@ impl Track {
 
     pub fn root(self, dark: bool) -> PathBuf {
         let folder = match self {
-            Self::Slider => "slider/motion",
-            Self::Stripes => "refraction/scroll-repeat",
-            Self::Switch => "switch/interruptions/standard",
-            Self::ReducedSwitch => "switch/interruptions/reduced",
+            Self::Slider => "slider",
+            Self::Stripes => "stripes",
+            Self::Switch => "switch/standard",
+            Self::ReducedSwitch => "switch/reduced",
         };
         PathBuf::from(super::ROOT)
-            .join("evidence/interaction")
+            .join("reference/fixtures/calibration")
             .join(folder)
             .join(if dark { "dark" } else { "light" })
     }

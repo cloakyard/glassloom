@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 const views = ["Dawn", "Noon", "Dusk"];
@@ -58,7 +59,7 @@ const views = ["Dawn", "Noon", "Dusk"];
     </section>
     <div class="site-actions">
       <a href="/showcase/studies/#split-views">Desktop recordings</a>
-      <a href="/source/web-splits.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/splits.json"}>Browser measurements</a>
     </div>
   </div>
 </Frame>

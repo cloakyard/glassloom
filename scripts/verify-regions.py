@@ -88,12 +88,15 @@ def verify(data, require_direct=False):
 
 
 def compare_sampling(data):
-    # Compare the same motion, independently of CPU and GPU clock speeds.
-    previous = Path(__file__).resolve().parents[1] / "evidence/linux/calibration/group-color/regions/regions.json"
+    # One cycle of the four-level Vulkan group-color reference. The same
+    # 12 offsets repeat across 32 trials. Only geometry and work counts matter.
+    previous = Path(__file__).resolve().parents[1] / "reference/fixtures/calibration/group-regions.json"
     baseline = json.loads(previous.read_text())
-    for old, current in zip(baseline["timings"], data["timings"], strict=True):
+    for old, current in zip(baseline, data["timings"], strict=True):
         assert old["size"] == current["size"] and old["scale"] == current["scale"]
-        for before, after in zip(old["trials"], current["trials"], strict=True):
+        assert len(old["positions"]) == 12 and len(current["trials"]) == 32
+        for i, after in enumerate(current["trials"]):
+            before = old["positions"][i % 12]
             assert before["offset_pt"] == after["offset_pt"]
             # Previous records generated all four levels. The 1× Regular
             # thumb now stops at level three. Check the new bounds exactly

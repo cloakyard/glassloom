@@ -1,3 +1,0 @@
-glassloom-calibration-v1
-menu.opaque.tint=0
-menu.opaque.rim=0

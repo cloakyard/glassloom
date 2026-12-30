@@ -4,6 +4,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/actions/rust-toolchain/**'
       - 'ports/windows/requirements.txt'
       - 'ports/windows/desktop.py'
@@ -77,7 +79,6 @@ on:
       - 'scripts/verify-lightbox.py'
       - 'scripts/verify-postcard.py'
       - 'scripts/verify-material.py'
-      - 'evidence/interaction/material/swiftui/**'
       - 'patches/gpui-0.2.2-standard-material.patch'
       - 'scripts/verify-atlas.py'
       - 'scripts/verify-quill.py'
@@ -119,8 +120,12 @@ jobs:
             reference
             scripts
             shaders
-            evidence/interaction/material/swiftui
             .github/actions/rust-toolchain
+            docs
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/interaction/material/swiftui'
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
@@ -317,9 +322,13 @@ jobs:
             /ports/atlas.steps
             /ports/quill.steps
             /scripts/
-            /evidence/interaction/material/swiftui/
             /src/
             /.github/actions/rust-toolchain/
+            /docs/studies.json
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python scripts/restore-study.py --fetch
+          'evidence/interaction/material/swiftui'
       - name: Install Windows capture dependencies
         run: python -m pip install -r ports/windows/requirements.txt
       - name: Check partial scanline detection before recording

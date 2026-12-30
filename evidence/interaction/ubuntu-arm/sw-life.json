@@ -1,1 +1,0 @@
-{"adapter":"llvmpipe (LLVM 22.1.8, 128 bits)","snapshot":{"extent":[3840,2160],"base_bytes":33177640,"full_bytes":44198440},"lifecycle":{"cycles":100,"matching_frames":800,"levels":[1,2,3,4,5,5,1,1],"idle_allocations":3,"idle_bytes":524568}}

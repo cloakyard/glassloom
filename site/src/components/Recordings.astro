@@ -1,21 +1,13 @@
 ---
 import Icon from "./Icon.astro";
-import motion from "../../../evidence/interaction/group-motion/retarget/results.json";
-import switches from "../../../evidence/interaction/switch/results.json";
-import scroll from "../../../evidence/interaction/refraction/scroll/results.json";
-import sheets from "../../../evidence/interaction/sheet/motion/results.json";
-
-const media = import.meta.glob<string>([
-  "../../../evidence/interaction/group-motion/retarget/{light,dark}.{mp4,png}",
-  "../../../evidence/interaction/switch/{light,dark}.{mp4,png}",
-  "../../../evidence/interaction/refraction/scroll/{light,dark}.{mp4,png}",
-  "../../../evidence/interaction/sheet/motion/{light,dark}.{mp4,png}",
-], { eager: true, query: "?url", import: "default" });
+import { motion, switches, sheets, scroll } from "../assets/metrics.json";
+const media = import.meta.glob<string>("../assets/motion/*/*.{mp4,png}",
+  { eager: true, query: "?url", import: "default" });
 type Theme = "light" | "dark";
 const themes: Theme[] = ["light", "dark"];
 const highlights = [
   {
-    id: "toolbar-groups", title: "Two buttons, one surface", scene: "group-motion/retarget",
+    id: "toolbar-groups", title: "Two buttons, one surface", scene: "merge",
     width: 640, height: 244, speed: "Quarter speed",
     description: "Watch the narrow bridge of glass form between the buttons. On the final pass, the buttons reverse before they meet.",
     result(theme: Theme) {
@@ -35,7 +27,7 @@ const highlights = [
     },
   },
   {
-    id: "toolbar-refraction", title: "Light bending at the rim", scene: "refraction/scroll",
+    id: "toolbar-refraction", title: "Light bending at the rim", scene: "scroll",
     width: 664, height: 184, speed: "Half speed",
     description: "Follow one orange stripe as it slides behind the controls. The stripe bends near the rim while the plus and minus signs stay sharp.",
     result(theme: Theme) {
@@ -45,7 +37,7 @@ const highlights = [
     },
   },
   {
-    id: "sheet-motion", title: "Focus as a sheet opens", scene: "sheet/motion",
+    id: "sheet-motion", title: "Focus as a sheet opens", scene: "sheet",
     width: 664, height: 720, speed: "Half speed",
     description: "Follow the blue focus ring from Map options to Cancel and back. In the bottom row, Reduce Motion keeps the sheet in place.",
     result(theme: Theme) {
@@ -55,7 +47,7 @@ const highlights = [
   },
 ];
 function asset(scene: string, theme: Theme, extension: string) {
-  const path = `../../../evidence/interaction/${scene}/${theme}.${extension}`;
+  const path = `../assets/motion/${scene}/${theme}.${extension}`;
   if (!media[path]) throw new Error(`Missing showcase recording ${path}`);
   return media[path];
 }

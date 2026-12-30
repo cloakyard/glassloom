@@ -1,8 +1,0 @@
-Supported paste AX enabled=true, frame=(157.33333333333331, 409.6666666666667, 87.33333333333331, 34.33333333333326)
-    t =     3.38s Added attachment named 'Text ready'
-    t =     3.38s Tap "paste-route" Button
-    t =     3.81s Added attachment named 'First delivery'
-    t =     3.81s Press "paste-route" Button[0.50, 0.50] for 0.6 seconds, then drag to "paste-route" Button[0.50, 0.50] -> (0.0, 182.0) with velocity of 180.00 pixels per second, and then hold for 0.2 seconds
-    t =     6.02s Added attachment named 'Released outside'
-    t =     6.03s Press "paste-route" Button for 0.6 seconds
-61: error: -[CatalogTests.CatalogTests testAcceptedPaste] : XCTAssertTrue failed - Missing "Pastes 2, matches 2" StaticText

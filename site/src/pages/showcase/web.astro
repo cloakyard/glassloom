@@ -1,7 +1,8 @@
 ---
+import { archive } from "../../archive";
 import "../../../../ports/web/layout.css";
 import Frame from "../../layouts/Frame.astro";
-import report from "../../../../evidence/web/glass/results.json";
+import report from "../../../../reference/fixtures/web/glass/results.json";
 const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews", "Previews", "V"], ["section", "Both alerts", "B"]];
 ---
 <Frame title="Glassloom on the Web" description="Try WebGPU or WebGL 2 glass and keyboard navigation in a live Settings form.">
@@ -64,11 +65,11 @@ const locks = [["drop", "Drop", "D"], ["sound", "All sounds", "A"], ["previews",
       <a href="/showcase/library/">Try the Place Library</a>
       <a href="/showcase/studies/#preferences">Desktop recordings</a>
       <a href="/source/glass.wgsl.txt">Shared shader</a>
-      <a href="/source/web-glass.txt">WebGPU results</a>
-      <a href="/source/web-webgl.txt">WebGL 2 results</a>
-      <a href="/source/web-preferences.txt">Browser controls</a>
+      <a href={archive + "evidence/web/glass/results.json"}>WebGPU results</a>
+      <a href={archive + "evidence/web/webgl/results.json"}>WebGL 2 results</a>
+      <a href={archive + "evidence/web/preferences.json"}>Browser controls</a>
       <a href="/source/web-slider.mjs.txt">Touch slider source</a>
-      <a href="/source/web-touch.txt">Touch and keyboard results</a>
+      <a href={archive + "evidence/web/touch.json"}>Touch and keyboard results</a>
       <a href="/showcase/layers/">Glass in motion</a>
       <a href="/roadmap/#web">Web roadmap</a>
     </div>

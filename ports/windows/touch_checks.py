@@ -1,7 +1,7 @@
 """Independent pixel, accessibility and callback checks for Win32 contacts.
 
 This module deliberately has no Windows dependencies. Run it against the
-archived frames on any platform with Pillow.
+captured frames on any platform with Pillow.
 """
 import argparse
 from dataclasses import replace
@@ -18,7 +18,6 @@ import rows_touch
 import targets_touch
 import edit_touch
 
-ROOT = REPO / "evidence/interaction/touch/windows"
 MENU = json.loads((REPO / "reference/interaction/menu-touch.json").read_text())
 COLUMN, ROW = "Column width", "Row height"
 # Expected leading sizes in logical pixels, with the focused resize axis.
@@ -353,10 +352,16 @@ def verify(root):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("capture", type=Path, nargs="?")
+    parser.add_argument("capture", type=Path, nargs="?", help="contact capture folder or pen folder with --pen")
     parser.add_argument("--pen", action="store_true", help="Check just the pen study in the given directory")
     args = parser.parse_args()
+    if args.capture is None:
+        args.capture = REPO / "evidence/interaction/touch/windows"
+        if args.pen:
+            args.capture /= "pen"
+        if not args.capture.is_dir():
+            parser.error(f"pass a capture folder or restore {args.capture.relative_to(REPO)}")
     if args.pen:
-        verify_pen(args.capture or ROOT / "pen")
+        verify_pen(args.capture)
     else:
-        verify(args.capture or ROOT)
+        verify(args.capture)

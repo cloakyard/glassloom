@@ -1,10 +1,10 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import coffee from "../../../../reference/groups/coffee.png?url";
-import light from "../../../../evidence/web/motion/light/compare.webp?url";
-import dark from "../../../../evidence/web/motion/dark/compare.webp?url";
-import report from "../../../../evidence/web/motion/results.json";
-const steps = Object.values(report.motion).flatMap(theme => Object.values(theme)).reduce((n, run) => n + run.steps, 0);
+import light from "../../assets/motion/light-layers.webp?url";
+import dark from "../../assets/motion/dark-layers.webp?url";
+import { steps } from "../../assets/metrics.json";
 ---
 <Frame title="Glass in motion" description="Scroll a backdrop under two glass toolbars. Switch the paint order and compare registered browser frames with SwiftUI.">
   <header class="site-intro">
@@ -55,7 +55,7 @@ const steps = Object.values(report.motion).flatMap(theme => Object.values(theme)
     <p>Chromium used the SwiftShader software adapter. The tests matched {steps} scroll steps across text and photography in two appearances. They check pixels at the same position. Display timing and physical GPU performance remain open.</p>
     <p class="credit">Coffee photograph by Rachel Michetti, <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee">CC0 via scikit-image</a>.</p>
     <div class="site-actions">
-      <a href="/source/web-motion.txt">Measurements</a>
+      <a href={archive + "evidence/web/motion/results.json"}>Measurements</a>
       <a href="/source/web-guide.txt">Browser guide</a>
       <a href="/showcase/library/">Place Library</a>
       <a href="/showcase/web/">Settings</a>

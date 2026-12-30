@@ -10,6 +10,7 @@ from PIL import Image
 
 from fixture import (capsule_masks, center_y, check_contrast_capsule,
                      check_regular_capsule, read_rgb, transect_offset)
+from glass_replay import FIXTURES, WEBGPU, read_web_crop
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "evidence/web/glass"
@@ -24,7 +25,7 @@ CHARTS = (
 def cases():
     for theme in ("light", "dark"):
         for contrast in (False, True):
-            folder = ROOT / "evidence/macos"
+            folder = FIXTURES / "macos"
             if contrast:
                 folder /= "contrast/increased/" + theme
             elif theme == "dark":
@@ -33,7 +34,7 @@ def cases():
                 source = read_rgb(folder, bare)
                 w = source.shape[1]
                 scale = w / 700
-                cy = center_y(source, read_rgb(folder, clear))
+                cy = center_y(source, read_rgb(folder, native_clear))
                 x, y = round(w/2 - 136*scale), round(cy - 48*scale)
                 crop = [x, y, int(272*scale), int(96*scale)]
                 for mode, metal, native, strength in [("clear", clear, native_clear, 0),
@@ -57,13 +58,13 @@ def capture(out, webgl, calibration=None):
     subprocess.run(["node", "site/scripts/capture-web-glass.mjs", out, *flags], cwd=ROOT, check=True)
 
 
-def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
+def grade(folder, webgl=False, webgpu=WEBGPU, *, custom=False):
     results = {}
     offsets = {}
     for spec, pixels, cy, refs, metal, native in cases():
         x, y, w, h = spec["crop"]
         area = np.s_[y:y+h, x:x+w]
-        actual = read_rgb(folder, spec["id"])
+        actual = read_web_crop(folder, spec["id"])
         assert actual.shape == (h, w, 3)
         lens = spec["lens"]
         _, masks = capsule_masks(pixels, cy, shoulders=lens["strength"] == .5 or lens["contrast"])
@@ -72,7 +73,7 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
         if webgl:
             # Compare both the fill and the thin rim with the existing
             # browser capture, independently of the native fit.
-            delta = abs(actual - read_rgb(webgpu, spec["id"]))
+            delta = abs(actual - read_web_crop(webgpu, spec["id"]))
             for region, mask in masks.items():
                 error = float(delta[mask[area]].mean())
                 assert error < RGB_TOLERANCE, (spec["id"], region, "WebGL 2 vs WebGPU", error)
@@ -84,7 +85,7 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
                 # The calibrated Metal archive retains only the held-out steps.
                 if not target.startswith("steps-"):
                     continue
-                directory = ROOT / "evidence/macos/contrast/metal" / refs.name
+                directory = FIXTURES / "macos/contrast/metal" / refs.name
             expected = read_rgb(directory, target)[area]
             delta = abs(actual - expected)
             if not custom and label == "swiftui" and lens["strength"] == 0 and "steps" not in spec["id"]:
@@ -112,7 +113,7 @@ def grade(folder, webgl=False, webgpu=ARCHIVE, *, custom=False):
     differences = [name for name, row in results.items() if row.get("metal_interior", 0) >= 4]
     print("At or above 4/255 vs the historical Metal reference", differences)
     if differences:
-        print("Increased contrast uses the SwiftUI limits. For the later M2 Max comparison see evidence/verification/glass-effect/README.md.")
+        print("Increased contrast uses the SwiftUI limits.")
     report = dict(browser=json.loads((folder/"browser.json").read_text()), maxima=maxima,
                   aboveMetalLimit=differences, frames=results)
     if offsets:
@@ -186,7 +187,7 @@ if __name__ == "__main__":
             if not options.write:
                 # Both renderers use the same reviewed SwiftUI scores. Leave
                 # explicit calibration experiments and baseline updates separate.
-                check_swiftui_fit(report, json.loads((ARCHIVE/"results.json").read_text()))
+                check_swiftui_fit(report, json.loads((WEBGPU/"results.json").read_text()))
             else:
                 archive.mkdir(parents=True, exist_ok=True)
                 for filename in ["browser.json", *(k + ".png" for k in report["frames"])]:
@@ -195,4 +196,7 @@ if __name__ == "__main__":
     elif options.write:
         parser.error("Use --capture with --write")
     else:
-        assert grade(archive, options.webgl) == json.loads((archive/"results.json").read_text())
+        baseline = archive if options.webgl else WEBGPU
+        if not baseline.is_dir():
+            parser.error("run --capture --webgl or restore evidence/web/webgl")
+        assert grade(baseline, options.webgl) == json.loads((baseline/"results.json").read_text())

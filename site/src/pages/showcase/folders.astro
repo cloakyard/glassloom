@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import GroupScene from "../../components/GroupScene.astro";
 import "../../../../ports/web/layout.css";
@@ -94,7 +95,7 @@ const indicators = [
       <a href="/showcase/studies/#settings-form">Form recording</a>
       <a href="/showcase/studies/#glass-sheet">Sheet recording</a>
       <a href="/showcase/studies/#glass-indicators">Indicators</a>
-      <a href="/source/web-folders.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/folders.json"}>Browser measurements</a>
     </div>
   </div>
 </Frame>

@@ -17,7 +17,7 @@ MakeAppx.exe pack /d $stage /p target\Receiver.msix
 if ($LASTEXITCODE) {throw 'Packing failed'}
 ```
 
-Build Postcard with Windows glass as described in the [flyout replay](../../../evidence/verification/share-windows/README.md). In an elevated PowerShell window under the same test account, check that this name is unused before registering the local package.
+Build Postcard with Windows glass as described in the [flyout replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/share-windows/README.md). In an elevated PowerShell window under the same test account, check that this name is unused before registering the local package.
 
 ```powershell
 if (Get-AppxPackage Glassloom.PostcardReceipt) {throw 'Test identity already registered'}

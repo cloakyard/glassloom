@@ -1,8 +1,0 @@
-running 5 tests
-test a_saved_drag_can_be_repainted_after_release ... ok
-test appearance_profiles_share_edits_without_discarding_local_changes ... ok
-test calibration_profiles_are_validated_and_portable ... ok
-test scoped_settings_validate_each_destination_and_reject_ambiguous_files ... ok
-test switch_motion_preserves_turns_and_distinguishes_reduced_from_instant ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

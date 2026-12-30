@@ -5,6 +5,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/actions/rust-toolchain/**'
       - 'crates/glassloom/examples/support/pane_file.rs'
       - 'ports/windows/requirements.txt'
@@ -55,7 +57,6 @@ on:
       - 'patches/touch_events.rs'
       - 'patches/gpui-0.2.2-mac-touch.patch'
       - 'patches/gpui-0.2.2-windows-*.patch'
-      - 'evidence/interaction/*/*/swiftui/**'
       - 'reference/interaction/adaptive.steps'
       - 'reference/interaction/splits.steps'
       - 'reference/interaction/menu-touch.json'
@@ -120,12 +121,16 @@ jobs:
             /reference/interaction/adaptive.steps
             /reference/interaction/splits.steps
             /reference/interaction/menu-touch.json
-            /evidence/interaction/collections/*/swiftui/
-            /evidence/interaction/adaptive/*/swiftui/
-            /evidence/interaction/splits/*/swiftui/
-            /evidence/interaction/paths/*/swiftui/
-            /evidence/interaction/stepper/*/swiftui/
             /.github/actions/rust-toolchain/
+            /docs/studies.json
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python scripts/restore-study.py --fetch
+          'evidence/interaction/collections/*/swiftui/'
+          'evidence/interaction/adaptive/*/swiftui/'
+          'evidence/interaction/splits/*/swiftui/'
+          'evidence/interaction/paths/*/swiftui/'
+          'evidence/interaction/stepper/*/swiftui/'
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

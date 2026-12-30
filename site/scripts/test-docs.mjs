@@ -6,9 +6,9 @@ import { groups } from "../src/docs/sidebar.mjs";
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
 const topics = groups.flatMap(([, entries]) => entries.map(([slug]) => `/docs/${slug}/`));
 
-// Verify the actual resources readers open, including shared comparisons
-// whose URL can stay valid when an old report is accidentally published.
+// Verify the archive revision and exact path linked for every platform.
 const root = new URL("../../", import.meta.url);
+const {revision, reports} = JSON.parse(await readFile(new URL("docs/studies.json", root)));
 const catalog = JSON.parse(await readFile(new URL("docs/swiftui-components.json", root), "utf8"));
 const platforms = ["macOS", "Linux", "Windows", "Web"];
 const targets = catalog.filter(group => !group.reference).flatMap(group => group.items);
@@ -81,7 +81,6 @@ async function checkComponentReports(page) {
   const rows = page.locator(".component-row:visible");
   const platform = page.locator("#component-platform");
   const names = () => rows.locator("dt a").allTextContents();
-  const sources = new Map();
   let checked = 0;
   for (const [i, p] of platforms.entries()) {
     await platform.selectOption(String(i));
@@ -91,7 +90,7 @@ async function checkComponentReports(page) {
       return {
         name: row.querySelector("dt a").textContent,
         status: row.querySelector("dt span").textContent,
-        label: anchor.textContent, url: anchor.pathname,
+        label: anchor.textContent, url: anchor.href,
       };
     }), i);
     assert.deepEqual(links.map(row => row.name), targets.map(item => item.name), p);
@@ -103,13 +102,10 @@ async function checkComponentReports(page) {
         assert.equal(url, undefined, name);
         continue;
       }
-      assert(url.startsWith("/source/"), name);
-      if (!sources.has(url)) {
-        const response = await page.request.get(url);
-        assert.equal(response.status(), 200, url);
-        sources.set(url, await response.body());
-      }
-      assert(sources.get(url).equals(await readFile(new URL(entry.evidence, root))), name + " " + entry.evidence);
+      const archived = Object.hasOwn(reports, entry.evidence);
+      if (!archived) assert.match(entry.evidence, /^docs\/verification\/[a-z0-9][a-z0-9_-]*\.md$/);
+      const ref = archived ? revision : "dev";
+      assert.equal(url, `https://github.com/cloakyard/glassloom/blob/${ref}/${entry.evidence}`, name + " " + p);
       checked++;
     }
     await filter.selectOption("Verified");
@@ -175,6 +171,10 @@ for (const engine of [chromium, webkit, firefox]) {
       await main.locator(url.hash).waitFor();
       assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
     }
+    await staticPage.goto("/docs/install-from-cratesio/");
+    const archived = main.locator('a[href="/docs/platform-support/#recheck-the-archived-comparisons"]');
+    await archived.click();
+    await main.locator("#recheck-the-archived-comparisons").waitFor();
     // Both source starters must select dev. A default clone gives readers the
     // published branch, which lacks the editor generator and new Rust APIs.
     await staticPage.goto("/docs/");

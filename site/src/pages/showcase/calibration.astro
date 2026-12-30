@@ -2,14 +2,14 @@
 import Frame from "../../layouts/Frame.astro";
 import {glassParameters} from "../../../../ports/web/parameters.mjs";
 const captures = import.meta.glob<string>([
-  "../../../../evidence/macos/{backdrop,swiftui-clear,swiftui-regular,steps-backdrop,steps-swiftui-clear,steps-swiftui-regular}.png",
-  "../../../../evidence/macos/dark/{backdrop,swiftui-clear,swiftui-regular,steps-backdrop,steps-swiftui-clear,steps-swiftui-regular}.png",
-  "../../../../evidence/macos/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
-  "../../../../evidence/macos/dark/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
-  "../../../../evidence/macos/activation/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}-inactive.png",
-  "../../../../evidence/macos/contrast/increased/{light,dark}/{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
-  "../../../../evidence/macos/contrast/increased/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
-  "../../../../evidence/macos/contrast/increased/inactive/{light,dark}/chart-swiftui-{clear,regular,frosted}-inactive.png",
+  "../../../../reference/fixtures/macos/{backdrop,swiftui-clear,swiftui-regular,steps-backdrop,steps-swiftui-clear,steps-swiftui-regular}.png",
+  "../../../../reference/fixtures/macos/dark/{backdrop,swiftui-clear,swiftui-regular,steps-backdrop,steps-swiftui-clear,steps-swiftui-regular}.png",
+  "../../../../reference/fixtures/macos/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
+  "../../../../reference/fixtures/macos/dark/strength/{swiftui-frosted,steps-swiftui-frosted}.png",
+  "../../../../reference/fixtures/macos/activation/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}-inactive.png",
+  "../../../../reference/fixtures/macos/contrast/increased/{light,dark}/{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
+  "../../../../reference/fixtures/macos/contrast/increased/{light,dark}/steps-{backdrop,swiftui-clear,swiftui-regular,swiftui-frosted}.png",
+  "../../../../reference/fixtures/macos/contrast/increased/inactive/{light,dark}/chart-swiftui-{clear,regular,frosted}-inactive.png",
 ], {eager: true, query: "?url", import: "default"});
 const paths = Object.fromEntries(Object.entries(captures).map(([path, src]) => [path.split("macos/")[1], src]));
 if (Object.keys(paths).length !== 46) throw new Error("Incomplete calibration references");

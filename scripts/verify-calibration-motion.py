@@ -11,9 +11,9 @@ from switch_recording import edge_error, rim
 from toolbar_metrics import recorded_frames
 
 HERE = Path(__file__).resolve().parent
-ARCHIVE = HERE.parent / "evidence/interaction/slider/motion"
+ARCHIVE = HERE.parent / "reference/fixtures/calibration/slider"
 STUDY = HERE.parent / "evidence/linux/calibration/motion"
-SWITCH = HERE.parent / "evidence/interaction/switch/interruptions"
+SWITCH = HERE.parent / "reference/fixtures/calibration/switch"
 SWITCH_STUDY = STUDY.parent / "switch"
 thumb_row = runpy.run_path(str(HERE / "verify-slider-motion.py"))["thumb_row"]
 

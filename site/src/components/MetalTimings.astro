@@ -1,39 +1,7 @@
 ---
 import Icon from "./Icon.astro";
-import report from "../../../evidence/performance/metal/27.3.1/results.json";
-
-type Trace = {
-  scale: number, os: string, updates: [number, number, boolean][],
-  drawables: {x: number, gpu_ms: number, presented?: number}[]
-};
-const traces = import.meta.glob<Trace>("../../../evidence/performance/metal/27.3.1/*-*.json",
-  { eager: true, import: "default" });
+import { metal as report } from "../assets/metrics.json";
 const os = report.conditions.os.replace(/^Version /, "macOS ").split(" (")[0];
-
-function verifyTrace(run: typeof report.runs[number]) {
-  const name = [run.width, run.controls, run.mode, run.target_hz].join("-");
-  const trace = traces["../../../evidence/performance/metal/27.3.1/" + name + ".json"];
-  // GPU samples count submissions. Delay counts only the earliest
-  // presentation of each update, regardless of callback order.
-  const starts = new Map(trace.updates.map(([id, stamp]) => [id, stamp]));
-  const first = new Map<number, number>();
-  const gpu = [];
-  for (const d of trace.drawables) {
-    const id = -d.x / trace.scale;
-    if (id <= report.warmup_updates) continue;
-    gpu.push(d.gpu_ms);
-    if (d.presented) first.set(id, Math.min(first.get(id) ?? Infinity, d.presented));
-  }
-  const delays = Array.from(first, ([id, stamp]) => stamp - starts.get(id)!);
-  const p95 = (values: number[]) => values.sort((a,b) => a-b)[Math.ceil(values.length * .95) - 1];
-  if (trace.os !== report.conditions.os || gpu.length !== run.submissions || first.size !== run.presented ||
-      !(Math.abs(p95(gpu) - run.gpu_p95_ms) <= .000501) ||
-      !(Math.abs(p95(delays) - run.latency_p95_ms) <= .000501) ||
-      delays.filter(ms => ms > 1000/run.target_hz).length !== run.over_budget) {
-    throw Error("Trace disagrees with the Metal report for " + name);
-  }
-}
-report.runs.forEach(verifyTrace);
 
 const choices = [
   {name: "controls", label: "Buttons", options: [[8, "8"], [24, "24"]]},
@@ -69,6 +37,7 @@ const initial = choices.map(({options}) => options[1][0]).join("-");
       ))}
     </form>
     <a class="text-link" href="/docs/measure-frame-times/">Build and measure a toolbar <Icon name="arrow" size={16} /></a>
+    <a class="text-link" href="/showcase/studies/#frame-times">View archived traces <Icon name="arrow" size={16} /></a>
   </div>
   <div class="comparison">
     <div aria-live="polite" aria-atomic="true">

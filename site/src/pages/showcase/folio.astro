@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
@@ -19,7 +20,7 @@ import "../../../../ports/web/documents.css";
     <p>Try importing the two notes together. Adding Map.csv rejects the whole selection. Edit lets you forget recent entries while keeping the files.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#folio">Desktop recordings</a>
-      <a href="/source/web-folio.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/folio.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

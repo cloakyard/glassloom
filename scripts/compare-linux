@@ -331,8 +331,8 @@ if [ -n "$calibration" ]; then
 fi
 appearance=${GLASS_APPEARANCE:-light}
 case "$appearance" in
-    dark) reference=/study/evidence/macos/dark ;;
-    light) reference=/study/evidence/macos ;;
+    dark) reference=/study/reference/fixtures/macos/dark ;;
+    light) reference=/study/reference/fixtures/macos ;;
     *) echo "Expected GLASS_APPEARANCE=light or dark" >&2; exit 2 ;;
 esac
 image=glassloom-linux-window
@@ -840,5 +840,5 @@ fi
 mkdir -p "$out/verified"
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/study:ro" -v "$out:/out" \
     "$image" python3 /study/ports/linux/verify.py /out --native "$reference" \
-        --activation-native "/study/evidence/macos/activation/$appearance" --save /out/verified
+        --activation-native "/study/reference/fixtures/macos/activation/$appearance" --save /out/verified
 echo "Captures and comparisons: $out"

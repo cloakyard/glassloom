@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
 import "../../../../ports/web/documents.css";
@@ -27,7 +28,7 @@ import "../../../../ports/web/share.css";
     <p>The picture and icon stay in the preview. Choose sends the displayed text or link to your browser’s share picker. If the picker is unavailable, use Copy or select the value on the card.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#postcard">Desktop recordings</a>
-      <a href="/source/web-postcard.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/postcard.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

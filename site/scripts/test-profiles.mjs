@@ -224,7 +224,7 @@ for (const [name, {min, max}] of Object.entries(glassParameters)) {
 }
 const samples = [pair, tuned, extremes, GlassProfiles.parse(prior),
   ...["profile", "filter/paired", "finish", "motion/edited", "diffusion/diffusion"].map(name =>
-    GlassProfiles.parse(readFileSync(new URL("../../evidence/linux/calibration/" + name + ".calibration", import.meta.url), "utf8")))];
+    GlassProfiles.parse(readFileSync(new URL("../../reference/fixtures/calibration/" + name + ".calibration", import.meta.url), "utf8")))];
 for (const sample of samples) assert.equal(GlassProfiles.parse(sample.toString()).toString(), sample.toString());
 console.log("Profile edits, atomic rejection, standard materials and saved workbench files passed.");
 

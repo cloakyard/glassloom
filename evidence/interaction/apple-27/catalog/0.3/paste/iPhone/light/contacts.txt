@@ -1,9 +1,0 @@
-    t =     5.12s Checking existence of `"Pastes 0, saves 0" StaticText`
-Unsupported paste AX enabled=true, frame=(157.33333333333331, 378.6666666666667, 87.33333333333331, 34.33333333333326)
-    t =     5.49s Tap Target Application 'org.cloakyard.glass.catalog'[0.00, 0.00] -> (201.0, 395.8)
-    t =     6.29s Checking existence of `"Pastes 0, saves 0" StaticText`
-    t =     6.30s Press Target Application 'org.cloakyard.glass.catalog'[0.00, 0.00] -> (201.0, 395.8) for 0.6 seconds
-    t =     7.71s Checking existence of `"Pastes 0, saves 0" StaticText`
-    t =     7.75s Tap "Save route" Button
-    t =     9.05s Checking existence of `"Pastes 0, saves 1" StaticText`
-Test Case '-[CatalogTests.CatalogTests testUnsupportedPaste]' passed (10.424 seconds).

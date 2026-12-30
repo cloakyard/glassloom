@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from fixture import center_y
 
-NATIVE = ROOT / "evidence/macos"
+NATIVE = ROOT / "reference/fixtures/macos"
 PRESETS = {
     "clear": "steps-swiftui-clear",
     "regular": "steps-swiftui-regular",

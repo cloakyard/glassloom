@@ -35,6 +35,6 @@ export default defineConfig({
       "import.meta.env.GLASSLOOM_MARKS": JSON.stringify(marks),
       "import.meta.env.GLASSLOOM_VERSION": JSON.stringify(registryVersion),
     },
-    server: { fs: { allow: [local("."), local("../docs"), local("../evidence/macos"), local("../evidence/performance/metal"), local("../evidence/linux/windows"), local("../evidence/interaction"), local("../evidence/web"), local("../reference/groups"), local("../ports/web"), local("../shaders")] } },
+    server: { fs: { allow: [local("."), local("../docs"), local("../reference/fixtures"), local("../reference/groups"), local("../ports/web"), local("../shaders")] } },
   },
 });

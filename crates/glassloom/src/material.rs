@@ -138,7 +138,7 @@ impl GlassMaterialThickness {
         // Saturation preserves the weighted channel mean but scales
         // variance by s². Bound those two quantities separately instead
         // of treating every channel as the brightest saturated one.
-        // See evidence/verification/material-balance for the derivation.
+        // Derivation in Git at 5e0c9739a:evidence/verification/material-balance/README.md.
         let limit = self.ink_limit(dark);
         let weight = 1. - lens.strength;
         let tone = if dark {

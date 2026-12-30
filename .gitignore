@@ -9,3 +9,8 @@ __pycache__/
 /ports/windows/target/
 /ports/windows/postcard-receiver/target/
 /site/.wrangler/
+
+# Local captures and replay outputs. Keep only required test inputs in reference/fixtures/.
+/evidence/
+.DS_Store
+.ruff_cache/

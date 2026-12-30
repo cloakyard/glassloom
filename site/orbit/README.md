@@ -2,9 +2,11 @@
 
 Try the music player from the [Glassloom film](../../artwork/film/README.md) in a single offline page. The [SwiftUI project](../../reference/Orbit) gives you Apple's rendering of the same scene for comparison.
 
+The browser and SwiftUI builds use the same two WebP covers and the same MP3 of First Light. FFmpeg assembles the other two tracks from the included instrument samples.
+
 ## Run the player
 
-From a full checkout, use Node.js LTS, npm and FFmpeg with MP3 encoding. If your FFmpeg lacks the `libwebp` encoder, install the standalone `cwebp` command (on macOS, `brew install webp`). Both the browser and SwiftUI builds use the same encoder selection. Choose a new output name.
+Use Node.js LTS, npm and FFmpeg with MP3 encoding. Choose a new output name.
 
 ```sh
 npm ci --prefix site
@@ -57,13 +59,13 @@ node orbit/measure-allocation.mjs ../Orbit.html --verify
 node orbit/test-relink.mjs ../Orbit.html
 ```
 
-The last command uses real context loss in Chromium and injects a setup error. Only a single `INVALID_VALUE` on the restored context should recover automatically. A persistent failure leaves track controls editable and exposes Retry graphics. The [iPhone simulator runs](../../evidence/interaction/convergence/orbit-webkit/recovery/transient.md) reproduce the error without injection.
+The last command uses real context loss in Chromium and injects a setup error. Only a single `INVALID_VALUE` on the restored context should recover automatically. A persistent failure leaves track controls editable and exposes Retry graphics. The [iPhone simulator runs](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/orbit-webkit/recovery/transient.md) reproduce the error without injection.
 
-The second check injects a memory error after real WebGL draws, then rejects the first direct copy on a separate launch. It compares [texture requests and screenshots](../../evidence/interaction/convergence/orbit-webkit/chromium/README.md) at rest, with the seek thumb held and after lift. Append `--apple-gpu` on an Apple silicon Mac to require Metal in Chromium. The first check also forces two consecutive memory failures, changes the track in opaque mode and retries graphics through the menu.
+The second check injects a memory error after real WebGL draws, then rejects the first direct copy on a separate launch. It compares [texture requests and screenshots](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/orbit-webkit/chromium/README.md) at rest, with the seek thumb held and after lift. Append `--apple-gpu` on an Apple silicon Mac to require Metal in Chromium. The first check also forces two consecutive memory failures, changes the track in opaque mode and retries graphics through the menu.
 
 The test runs with networking disabled. Chromium checks WebGPU and WebGL 2 separately, including a simulated missing adapter, touch cancellation, catching the sleeve mid-return, changed panel pixels and idle GPU submissions during playback. Firefox and WebKit check solid controls, keyboard selection and small layouts.
 
-The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file on the newest available 27 or 26 **iPhone** and **iPad** simulators. Check `device.json` for the runtime and `contact.json` for accessibility settings, renderer and `graphics` events before reviewing the stills. The hosted job uses `python3 replay.py --no-movie iPhone` or `iPad` to leave video encoding off. Omit `--no-movie` locally to save `replay.mp4` as well. The [recovery report](../../evidence/verification/orbit/README.md) explains the hosted and local results.
+The [mobile WebKit replay](../../reference/Orbit/WebKit) loads the offline file on the newest available 27 or 26 **iPhone** and **iPad** simulators. Check `device.json` for the runtime and `contact.json` for accessibility settings, renderer and `graphics` events before reviewing the stills. The hosted job uses `python3 replay.py --no-movie iPhone` or `iPad` to leave video encoding off. Omit `--no-movie` locally to save `replay.mp4` as well. The [recovery report](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/orbit/README.md) explains the hosted and local results.
 
 With standard settings, the replay requires live Frosted glass in portrait, Clear in landscape and a live renderer after rotation. It checks for an active glass layer as the seek thumb lifts and the tab lens moves between destinations before selection changes. Reduce Motion skips travel checks. Increased Contrast and Reduce Transparency allow solid controls. These traces record control state. Use the PNGs to inspect settled states and an optional movie to review intermediate frames.
 
@@ -79,7 +81,7 @@ WebKit launches the same offline file in three fresh app processes. Check `pixel
 - In `panel.json`, the observer skips the diagnostic artwork read. The page still paints the same artwork. The test requires at least 192 visible panel samples and repeats the live slider, tab and rotation checks. Inspect `PanelFrosted.png` and `PanelClear.png` for this launch. A successful second launch cannot replace a failed first comparison.
 - In `single.json`, the test host records the original `displayScale` and sets the JavaScript `devicePixelRatio` to 1 before the page script runs. Both canvases must match the CSS viewport at the first read. This separates starting at 1× from falling back to 1× after context loss. It repeats the full artwork, panel, drag and rotation checks. Compare `SingleFrosted.png` and `SingleClear.png` with the normal-scale stills to judge the cost in detail. The shipped file keeps its automatic scale and 2.5 million pixel limit.
 
-Compare all three runs on the same simulator before attributing a graphics failure to the observer or backing size. Launch order, shader warmup and memory pressure can affect the result. Each launch must pass independently. The [recorded comparisons](../../evidence/interaction/convergence/orbit-webkit/README.md) include offline verification commands.
+Compare all three runs on the same simulator before attributing a graphics failure to the observer or backing size. Launch order, shader warmup and memory pressure can affect the result. Each launch must pass independently. The [recorded comparisons](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/orbit-webkit/README.md) include offline verification commands.
 
 The test waits for all four menu row centres to accept hits after the reveal in each orientation. `exposed` records that hit test and `stable` also requires visible ink and a settled clip. DOM samples include recording overhead. A stalled frame or a Solid fallback cannot verify live optics.
 

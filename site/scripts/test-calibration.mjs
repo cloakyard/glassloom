@@ -6,7 +6,7 @@ import {chromium} from "playwright";
 import {GlassProfiles} from "../../ports/web/profiles.mjs";
 
 const pageURL = new URL("/showcase/calibration/",process.env.SITE_URL || "http://127.0.0.1:4321");
-const evidence = new URL("../../evidence/web/calibration.json",import.meta.url);
+const evidence = new URL("../../reference/fixtures/web/calibration.json",import.meta.url);
 
 async function replay(backend) {
   const gpu = backend === "WebGPU";

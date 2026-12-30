@@ -1,5 +1,0 @@
-chromium Opaque page.evaluate: Error: {"backend":"Opaque","appearance":"light","high":false,"index":1,"actual":["rgb(222, 222, 222)","rgb(67, 67, 67)","rgb(95, 95, 95)"],"changes":2}
-firefox Opaque page.evaluate: {"backend":"Opaque","appearance":"light","high":false,"index":1,"actual":["rgb(222, 222, 222)","rgb(67, 67, 67)","rgb(95, 95, 95)"],"changes":2}
-webkit Opaque page.evaluate: Error: {"backend":"Opaque","appearance":"light","high":false,"index":1,"actual":["rgb(222, 222, 222)","rgb(67, 67, 67)","rgb(95, 95, 95)"],"changes":2}
-chromium WebGPU page.evaluate: Error: {"backend":"WebGPU","appearance":"light","high":false,"index":0,"actual":["rgba(0, 0, 0, 0)","rgba(255, 255, 255, 0.92)","rgba(255, 255, 255, 0.82)"],"changes":0}
-chromium WebGL 2 page.evaluate: Error: {"backend":"WebGL 2","appearance":"light","high":false,"index":0,"actual":["rgba(0, 0, 0, 0)","rgba(255, 255, 255, 0.92)","rgba(255, 255, 255, 0.82)"],"changes":0}

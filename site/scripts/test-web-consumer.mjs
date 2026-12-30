@@ -476,9 +476,9 @@ try {
     }
   }
   if (process.argv.includes("--write")) {
-    await writeFile(path("evidence/web/consumer.json"), JSON.stringify(report, null, 2) + "\n");
+    await writeFile(path("reference/fixtures/web/consumer.json"), JSON.stringify(report, null, 2) + "\n");
   } else {
-    const saved = JSON.parse(await readFile(path("evidence/web/consumer.json")));
+    const saved = JSON.parse(await readFile(path("reference/fixtures/web/consumer.json")));
     assert.equal(report.version, saved.version, "Web package changed. Review and refresh the build evidence.");
   }
 } finally {

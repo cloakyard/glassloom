@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import "../../../../ports/web/layout.css";
 import Frame from "../../layouts/Frame.astro";
 import Icon from "../../components/Icon.astro";
@@ -94,9 +95,9 @@ import {places} from "../../places";
     <p>With focus in the library, use Control+comma or Command+comma to open Settings where the browser allows it. Press Escape to close Settings. If you opened it from search, focus returns to the results list so typing won’t change your filter.</p>
     <div class="site-actions">
       <a href="/showcase/web/">Notification settings</a>
-      <a href="/source/web-library.txt">Browser recordings</a>
-      <a href="/source/web-access.txt">Orca and zoom</a>
-      <a href="/source/web-ime.txt">Pinyin input</a>
+      <a href={archive + "evidence/web/library.json"}>Browser recordings</a>
+      <a href={archive + "evidence/web/access.json"}>Orca and zoom</a>
+      <a href={archive + "evidence/web/ime.json"}>Pinyin input</a>
       <a href="/source/web-guide.txt">Standalone app guide</a>
       <a href="/showcase/layers/">Glass in motion</a>
       <a href="/showcase/navigation/">Photo navigation</a>

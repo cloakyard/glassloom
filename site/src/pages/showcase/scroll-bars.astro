@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
@@ -55,7 +56,7 @@ import "../../../../ports/web/layout.css";
     <p>Drag the inspector divider or focus it and use Left and Right. Home and End set its minimum and maximum widths. Tap the width field or press Enter on the divider to edit the exact size. On narrow screens Details fills the palette. Choose Done to return. Escape cancels a drag or closes Details.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#scroll-bars">Desktop recordings</a>
-      <a href="/source/web-scroll-bars.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/scroll-bars.json"}>Browser measurements</a>
     </div>
   </div>
 </Frame>

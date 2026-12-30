@@ -5,15 +5,14 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
+      - 'reference/fixtures/**'
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/windows-glass.yml'
       - 'ports/windows/**'
       - 'scripts/test_windows_field_ranges.py'
       - 'scripts/test_windows_readback.py'
-      - 'evidence/interaction/scroll-glass/windows/**'
-      - 'evidence/verification/search-comparison/mac/*/plain-initial.png'
-      - 'evidence/verification/search-comparison/mac/*/plain-focus.png'
-      - 'evidence/verification/settings-link/mac/light/swiftui/**'
       - 'shaders/glass.wgsl'
       - 'reference/groups/stripes.png'
       - 'reference/groups/brick.png'
@@ -35,12 +34,6 @@ on:
       - 'reference/groups/rocket.png'
       - 'reference/groups/page-light.png'
       - 'reference/groups/page-dark.png'
-      - 'evidence/interaction/refraction/scroll-repeat/**'
-      - 'evidence/interaction/menu/tones/macos/after/tones/*/swiftui/**'
-      - 'evidence/interaction/slider/motion/light/**'
-      - 'evidence/interaction/slider/motion/dark/**'
-      - 'evidence/interaction/switch/interruptions/standard/**'
-      - 'evidence/interaction/switch/interruptions/reduced/**'
       - 'crates/glassloom/examples/fields.rs'
       - 'crates/glassloom/examples/fields/**'
       - 'crates/glassloom/examples/library.rs'
@@ -86,7 +79,6 @@ on:
       - 'scripts/package-windows-probe.py'
       - 'scripts/test_package_windows_probe.py'
       - 'scripts/glass_replay.py'
-      - 'evidence/web/glass/*.png'
       - 'scripts/verify-library*.py'
       - 'scripts/verify-windows-library.py'
       - 'scripts/verify-windows-fields.py'
@@ -95,8 +87,6 @@ on:
       - 'scripts/verify-windows-navigation.py'
       - 'scripts/verify-windows-search-scroll.py'
       - 'scripts/verify-bitmap-alignment.py'
-      - 'evidence/interaction/images/windows/before-alignment/**'
-      - 'evidence/interaction/images/windows/alignment-only/**'
       - 'scripts/verify-windows-progress-groups.py'
       - 'scripts/verify-indicators.py'
       - 'scripts/verify-activity.py'
@@ -106,55 +96,29 @@ on:
       - 'scripts/fixture.py'
       - 'scripts/indicator_motion.py'
       - 'scripts/toolbar_metrics.py'
-      - 'evidence/interaction/indicators/*/swiftui/**'
-      - 'evidence/interaction/activity/results.json'
-      - 'evidence/interaction/timed/active/*/swiftui/**'
-      - 'evidence/interaction/groups/*/swiftui/**'
-      - 'evidence/interaction/gaps/*/*/swiftui/**'
       - 'scripts/verify-windows-drawing.py'
       - 'scripts/verify-images.py'
       - 'scripts/verify-gradients.py'
       - 'scripts/verify-shapes.py'
       - 'scripts/verify-shape-motion.py'
-      - 'evidence/interaction/shapes/motion/mac/*/swiftui/**'
       - 'scripts/drawing_capture.py'
-      - 'evidence/interaction/images/*/swiftui/**'
-      - 'evidence/interaction/gradients/*/swiftui/**'
-      - 'evidence/interaction/shapes/*/swiftui/**'
       - 'scripts/verify-windows-overlays.py'
       - 'scripts/verify-menu.py'
       - 'scripts/verify-sheet.py'
       - 'scripts/sheet_pixels.py'
-      - 'evidence/interaction/menu/*/swiftui/**'
-      - 'evidence/interaction/sheet/*/swiftui/**'
       - 'scripts/verify-search.py'
       - 'scripts/verify-wheel-diagonals.py'
       - 'scripts/verify-nested-scroll.py'
       - 'scripts/verify-scroll-glass.py'
-      - 'evidence/interaction/search/*/swiftui/**'
-      - 'evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/**'
       - 'scripts/verify-navigation.py'
-      - 'evidence/interaction/navigation/*/swiftui/**'
-      - 'evidence/interaction/navigation/focus/*/*/swiftui/**'
       - 'scripts/verify-windows-links.py'
       - 'scripts/verify-links.py'
       - 'scripts/verify-stacks.py'
-      - 'evidence/interaction/links/navigation/*/swiftui/**'
-      - 'evidence/interaction/stacks/*/swiftui/**'
       - 'scripts/verify-sidebar.py'
       - 'scripts/verify-forms.py'
-      - 'evidence/interaction/forms/light/swiftui/**'
-      - 'evidence/interaction/sidebar/**/swiftui/**'
-      - 'evidence/interaction/fields/ranges/light/swiftui/**'
       - 'reference/interaction/LibraryActionReadback.swift'
       - 'crates/glassloom/src/**'
       - 'Cargo.lock'
-      - 'evidence/macos/**/steps-*.png'
-      - 'evidence/macos/**/backdrop*.png'
-      - 'evidence/macos/**/swiftui-clear*.png'
-      - 'evidence/macos/**/swiftui-regular*.png'
-      - 'evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png'
-      - 'evidence/interaction/library*/light/swiftui/**'
       - 'patches/*.patch'
       - 'patches/glass.rs'
       - 'patches/glass_region.rs'
@@ -203,15 +167,11 @@ jobs:
             /crates/glassloom/
             /patches/
             /ports/windows/
-            /evidence/interaction/scroll-glass/windows/
             /scripts/
             /src/
             /reference/interaction/toolbar-motion.json
             /reference/interaction/navigation*.steps
             /reference/interaction/search.steps
-            /evidence/verification/search-comparison/mac/*/plain-initial.png
-            /evidence/verification/search-comparison/mac/*/plain-focus.png
-            /evidence/verification/settings-link/mac/light/swiftui/
             /reference/interaction/nested-scroll-input.json
             /reference/interaction/shapes.points
             /reference/interaction/forms.points
@@ -221,35 +181,25 @@ jobs:
             /reference/groups/stripes.png
             /reference/groups/brick.png
             /reference/groups/camera.png
-            /evidence/interaction/button/scroll/paired/stripes/*/swiftui/
-            /evidence/interaction/button/scroll/paired/stripes/*/gpui/*.crop.png
-            /evidence/interaction/button/scroll/exposure/photos/*/swiftui/
-            /evidence/interaction/button/scroll/exposure/photos/*/gpui/*.crop.png
             /reference/groups/coffee.png
             /reference/groups/chelsea.png
             /reference/groups/rocket.png
             /reference/groups/page-light.png
             /reference/groups/page-dark.png
-            /evidence/interaction/refraction/scroll-repeat/
-            /evidence/interaction/menu/tones/macos/after/tones/*/swiftui/
-            /evidence/interaction/slider/motion/light/
-            /evidence/interaction/slider/motion/dark/
-            /evidence/interaction/switch/interruptions/standard/
-            /evidence/interaction/switch/interruptions/reduced/
-            /evidence/macos/steps-*.png
-            /evidence/macos/dark/steps-*.png
-            /evidence/macos/contrast/increased/*/steps-*.png
-            /evidence/macos/backdrop*.png
-            /evidence/macos/swiftui-*.png
-            /evidence/macos/dark/backdrop*.png
-            /evidence/macos/dark/swiftui-*.png
-            /evidence/macos/contrast/increased/*/backdrop*.png
-            /evidence/macos/contrast/increased/*/swiftui-*.png
-            /evidence/web/glass/*.png
-            /evidence/macos/contrast/increased/inactive/*/chart-swiftui-*.png
-            /evidence/macos/strength/steps-swiftui-frosted.png
-            /evidence/macos/dark/strength/steps-swiftui-frosted.png
             /.github/actions/rust-toolchain/
+            /docs/studies.json
+            /reference/fixtures/
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python scripts/restore-study.py --fetch
+          'evidence/interaction/scroll-glass/windows'
+          'evidence/verification/search-comparison/mac/*/plain-initial.png'
+          'evidence/verification/search-comparison/mac/*/plain-focus.png'
+          'evidence/verification/settings-link/mac/light/swiftui'
+          'evidence/interaction/button/scroll/paired/stripes/*/swiftui/'
+          'evidence/interaction/button/scroll/paired/stripes/*/gpui/*.crop.png'
+          'evidence/interaction/button/scroll/exposure/photos/*/swiftui/'
+          'evidence/interaction/button/scroll/exposure/photos/*/gpui/*.crop.png'
       - uses: ./.github/actions/rust-toolchain
         id: cargo-cache
         with:
@@ -497,15 +447,12 @@ jobs:
           sparse-checkout: |
             /scripts/verify-library*.py
             /reference/interaction/toolbar-motion.json
-            /evidence/interaction/library-toolbar-motion/mac/*/swiftui/
             /scripts/verify-windows-library.py
             /scripts/verify-windows-fields.py
             /scripts/verify-windows-layouts.py
             /scripts/verify-navigation-focus.py
             /scripts/verify-windows-navigation.py
             /scripts/verify-windows-search-scroll.py
-            /evidence/interaction/images/windows/before-alignment/
-            /evidence/interaction/images/windows/alignment-only/
             /scripts/verify-bitmap-alignment.py
             /reference/groups/pointers.csv
             /scripts/verify-windows-progress-groups.py
@@ -515,54 +462,62 @@ jobs:
             /scripts/indicator_motion.py
             /scripts/fixture.py
             /scripts/toolbar_metrics.py
-            /evidence/interaction/indicators/*/swiftui/
-            /evidence/interaction/activity/results.json
-            /evidence/interaction/timed/active/*/swiftui/
-            /evidence/interaction/groups/*/swiftui/
-            /evidence/interaction/gaps/*/*/swiftui/
             /scripts/verify-windows-drawing.py
             /scripts/verify-images.py
             /scripts/verify-gradients.py
             /scripts/verify-shapes.py
             /scripts/verify-shape-motion.py
-            /evidence/interaction/shapes/motion/mac/*/swiftui/
             /scripts/drawing_capture.py
-            /evidence/interaction/images/*/swiftui/
-            /evidence/interaction/gradients/*/swiftui/
-            /evidence/interaction/shapes/*/swiftui/
             /crates/glassloom/examples/images/coast.rgba
             /scripts/verify-windows-overlays.py
             /scripts/verify-menu.py
             /scripts/verify-sheet.py
             /scripts/sheet_pixels.py
-            /evidence/interaction/menu/*/swiftui/
-            /evidence/interaction/sheet/*/swiftui/
             /scripts/verify-search.py
             /scripts/verify-wheel-diagonals.py
             /scripts/verify-nested-scroll.py
             /scripts/verify-scroll-glass.py
             /reference/interaction/nested-scroll-input.json
-            /evidence/interaction/search/*/swiftui/
-            /evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/
             /scripts/verify-navigation.py
-            /evidence/interaction/navigation/*/swiftui/
-            /evidence/interaction/navigation/focus/*/*/swiftui/
             /scripts/verify-windows-links.py
             /scripts/verify-links.py
             /scripts/verify-stacks.py
-            /evidence/interaction/links/navigation/*/swiftui/
-            /evidence/interaction/stacks/*/swiftui/
             /scripts/verify-forms.py
             /scripts/verify-sidebar.py
             /reference/interaction/sidebar.steps
-            /evidence/interaction/forms/light/swiftui/
-            /evidence/interaction/sidebar/light/swiftui/
-            /evidence/interaction/sidebar/scroll/light/swiftui/
-            /evidence/interaction/sidebar/scroll-215/light/swiftui/
-            /evidence/interaction/fields/ranges/light/swiftui/
             /ports/windows/window_pixels.py
             /reference/interaction/LibraryActionReadback.swift
-            /evidence/interaction/library*/light/swiftui/
+            /docs/studies.json
+            /scripts/restore-study.py
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/interaction/library-toolbar-motion/mac/*/swiftui/'
+          'evidence/interaction/images/windows/before-alignment'
+          'evidence/interaction/images/windows/alignment-only'
+          'evidence/interaction/indicators/*/swiftui/'
+          'evidence/interaction/activity/results.json'
+          'evidence/interaction/timed/active/*/swiftui/'
+          'evidence/interaction/groups/*/swiftui/'
+          'evidence/interaction/gaps/*/*/swiftui/'
+          'evidence/interaction/shapes/motion/mac/*/swiftui/'
+          'evidence/interaction/images/*/swiftui/'
+          'evidence/interaction/gradients/*/swiftui/'
+          'evidence/interaction/shapes/*/swiftui/'
+          'evidence/interaction/menu/*/swiftui/'
+          'evidence/interaction/sheet/*/swiftui/'
+          'evidence/interaction/search/*/swiftui/'
+          'evidence/interaction/scroll-glass/regular-rim/mac/notches/*/*/forward/swiftui/'
+          'evidence/interaction/navigation/*/swiftui/'
+          'evidence/interaction/navigation/focus/*/*/swiftui/'
+          'evidence/interaction/links/navigation/*/swiftui/'
+          'evidence/interaction/stacks/*/swiftui/'
+          'evidence/interaction/forms/light/swiftui'
+          'evidence/interaction/sidebar/light/swiftui'
+          'evidence/interaction/sidebar/scroll/light/swiftui'
+          'evidence/interaction/sidebar/scroll-215/light/swiftui'
+          'evidence/interaction/fields/ranges/light/swiftui'
+          'evidence/interaction/library*/light/swiftui/'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-glass

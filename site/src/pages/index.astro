@@ -1,26 +1,24 @@
 ---
 import Motion from "../components/Motion.astro";
-import PlayerFilm from "../components/PlayerFilm.astro";
 import study from "../assets/glass-study.webp?url";
 import MetalTimings from "../components/MetalTimings.astro";
 import Platforms from "../components/Platforms.astro";
 import CaptureAppearance from "../components/CaptureAppearance.astro";
 import Icon from "../components/Icon.astro";
 import Frame from "../layouts/Frame.astro";
-import swiftClear from "../../../evidence/macos/swiftui-clear.png?url";
-import swiftRegular from "../../../evidence/macos/swiftui-regular.png?url";
-import swiftFrosted from "../../../evidence/macos/strength/swiftui-frosted.png?url";
-import atlas from "../../../evidence/interaction/scroll-glass/regular-rim/charts/light/gpui-strength.webp?url";
-import darkClear from "../../../evidence/macos/dark/swiftui-clear.png?url";
-import darkRegular from "../../../evidence/macos/dark/swiftui-regular.png?url";
-import darkFrosted from "../../../evidence/macos/dark/strength/swiftui-frosted.png?url";
-import darkAtlas from "../../../evidence/interaction/scroll-glass/regular-rim/charts/dark/gpui-strength.webp?url";
-import clear from "../../../evidence/macos/clear-rim/results.json";
-import regular from "../../../evidence/interaction/scroll-glass/regular-rim/results.json";
+import swiftClear from "../../../reference/fixtures/macos/swiftui-clear.png?url";
+import swiftRegular from "../../../reference/fixtures/macos/swiftui-regular.png?url";
+import swiftFrosted from "../../../reference/fixtures/macos/strength/swiftui-frosted.png?url";
+import atlas from "../assets/platforms/light/gpui-strength.webp?url";
+import darkClear from "../../../reference/fixtures/macos/dark/swiftui-clear.png?url";
+import darkRegular from "../../../reference/fixtures/macos/dark/swiftui-regular.png?url";
+import darkFrosted from "../../../reference/fixtures/macos/dark/strength/swiftui-frosted.png?url";
+import darkAtlas from "../assets/platforms/dark/gpui-strength.webp?url";
+import { clear, regular } from "../assets/metrics.json";
 const series = import.meta.env.GLASSLOOM_VERSION.split(".").slice(0, 2).join(".");
 const comparisons = [
   { level: 0, name: "Clear", scores: clear },
-  { level: 50, name: "Regular", scores: regular.charts },
+  { level: 50, name: "Regular", scores: regular },
 ];
 const appearances = ["light", "dark"] as const;
 const references = [
@@ -29,14 +27,14 @@ const references = [
   { name: "Frosted", level: 100, image: swiftFrosted, dark: darkFrosted },
 ];
 ---
-<Frame description="See Glassloom in a music player, compare the glass with SwiftUI and explore Metal GPU timings and platform support.">
+<Frame description="See Glass Studio on macOS and Ubuntu, compare the glass with SwiftUI and explore Metal GPU timings and platform support.">
   <section class="hero" aria-labelledby="title">
     <div class="hero-copy">
       <h1 id="title">Liquid Glass for Rust apps.</h1>
       <p>Build buttons, sliders and toolbars in GPUI. Tune how the glass bends light and blurs moving content while labels stay sharp.</p>
       <div class="site-actions">
         <a class="site-button site-button--primary" href="#motion">Try the glass <Icon name="arrow" size={16} /></a>
-        <a class="site-button site-button--quiet" href="#film"><Icon name="play" size={16} /> Watch Orbit · 44s</a>
+        <a class="site-button site-button--quiet" href="#film"><Icon name="play" size={16} /> Watch Glass Studio · 15s</a>
       </div>
       <nav class="jump" aria-label="Explore Glassloom">
         <a class="text-link" href="#compare">Compare glass <Icon name="arrow" size={16} /></a>
@@ -46,8 +44,6 @@ const references = [
     </div>
     <div class="hero-art"><img src={study} width="1200" height="800" alt="" fetchpriority="high" /></div>
   </section>
-
-  <PlayerFilm />
 
   <Motion />
 
@@ -124,9 +120,10 @@ const references = [
 <script>
   // Keep existing links to individual recordings usable after the move.
   const legacy = location.hash.slice(1);
-  if (legacy === "accuracy" || legacy === "chapters") {
+  if (legacy === "accuracy") {
     document.querySelector<HTMLDetailsElement>("#" + legacy)!.open = true;
   }
+  if (legacy === "chapters") location.replace("#film");
   if (legacy === "measurements") location.replace("/showcase/");
   else if (["window-focus", "increase-contrast", "button-pacing", "glass-button", "button-sizes", "button-tones", "button-detail", "button-scroll", "button-validation", "button-contrast", "button-input", "button-stripes", "button-edges", "button-focus", "button-recovery", "button-traversal", "segmented-picker", "glass-switch", "switch-motion", "glass-menu", "glass-sheet", "sheet-motion", "sheet-interruptions", "nested-sheets", "sheet-recovery", "nested-motion", "nested-interruptions", "toolbar-groups", "toolbar-trio", "toolbar-layouts", "toolbar-contours", "toolbar-rim", "toolbar-refraction", "toolbar-content", "toolbar-field", "toolbar-lines", "toolbar-overlap", "press-and-drag"].includes(legacy)) {
     location.replace("/showcase/studies/" + location.hash);

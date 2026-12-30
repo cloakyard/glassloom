@@ -2,7 +2,7 @@
 // One file is one signal. A single page can use several files and vice versa.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync} from "node:fs";
 import {registerHooks} from "node:module";
 import {tmpdir} from "node:os";
 import {dirname, join, relative, resolve} from "node:path";
@@ -125,8 +125,10 @@ if (process.argv[2] === "--check-entry") {
     const version = execFileSync(process.execPath, [join(web,"build.mjs"), out], {encoding:"utf8"}).trim();
     const results = await audit(realpathSync(join(out, version)));
     const data = JSON.stringify(results, null, 2)+"\n";
-    if (process.argv.includes("--write")) writeFileSync(report, data);
-    else assert(read(report) === data, "Review the Web inventory and refresh with --write");
+    if (process.argv.includes("--write")) {
+      mkdirSync(dirname(report), {recursive:true});
+      writeFileSync(report, data);
+    } else assert(existsSync(report) && read(report) === data, "Review the Web inventory and refresh with --write");
     const {direct,...summary} = results;
     console.log(summary);
   } finally {

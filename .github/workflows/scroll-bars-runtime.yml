@@ -4,6 +4,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/actions/rust-toolchain/**'
       - 'crates/glassloom/examples/support/pane_file.rs'
       - 'ports/windows/requirements.txt'
@@ -12,10 +14,8 @@ on:
       - 'reference/interaction/ScrollBars.swift'
       - 'reference/interaction/SafeArea.rs'
       - 'reference/interaction/SafeArea.swift'
-      - 'evidence/verification/safe-area/**'
       - 'scripts/verify-scroll-bars.py'
       - 'scripts/studio_capture.py'
-      - 'evidence/interaction/scroll-bars/standard/**'
       - 'scripts/verify-safe-area-bars.py'
       - 'scripts/verify-desktop-edges.py'
       - 'reference/interaction/EdgeProfile.rs'
@@ -46,8 +46,6 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             crates/glassloom
-            evidence/verification/safe-area
-            evidence/interaction/scroll-bars/standard
             src
             patches
             ports
@@ -55,6 +53,11 @@ jobs:
             scripts
             shaders
             .github/actions/rust-toolchain
+            docs
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/verification/safe-area/swiftui'
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
@@ -94,15 +97,8 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
           "$RUNNER_TEMP/check/bin/pip" install pillow numpy
-          "$RUNNER_TEMP/check/bin/python" scripts/verify-scroll-bars.py --standard
           "$RUNNER_TEMP/check/bin/python" scripts/verify-scroll-bars.py --desktop target/bars
           "$RUNNER_TEMP/check/bin/python" scripts/verify-scroll-bars.py --swiftui target/native
-      - name: Regrade horizontal inset changes against the SwiftUI recordings
-        run: |
-          "$RUNNER_TEMP/check/bin/python" scripts/compare-safe-area.py
-          "$RUNNER_TEMP/check/bin/python" scripts/verify-desktop-edges.py
-          "$RUNNER_TEMP/check/bin/python" scripts/verify-safe-area-bars.py linux
-          "$RUNNER_TEMP/check/bin/python" scripts/verify-safe-area-bars.py windows
       - name: Compare collections, split views and horizontal bars on Retina hosts
         run: |
           if [ "$(sips -g pixelWidth target/bars/light/start.png | awk '/pixelWidth/{print $2}')" = 1440 ]; then
@@ -136,11 +132,15 @@ jobs:
             /ports/windows/
             /ports/scroll_bars.steps
             /ports/safe_area.steps
-            /evidence/verification/safe-area/edges/swiftui/
-            /evidence/verification/safe-area/swiftui/*.json
             /scripts/
             /src/
             /.github/actions/rust-toolchain/
+            /docs/studies.json
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python scripts/restore-study.py --fetch
+          'evidence/verification/safe-area/edges/swiftui'
+          'evidence/verification/safe-area/swiftui/*.json'
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

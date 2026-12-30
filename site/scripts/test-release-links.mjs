@@ -59,11 +59,11 @@ for (const text of [root, readme]) {
   }
 }
 
-// The crate's poster is immutable. Verify its bytes against the current film.
+// Verify the poster linked by the published crate against the original bytes.
 const poster = readme.match(/\]\((https:\/\/raw\.githubusercontent\.com\/cloakyard\/glassloom\/[\da-f]{40}\/site\/public\/media\/glassloom-0\.2-poster\.webp)\)/);
 assert(poster, "Missing pinned crate poster");
-const bytes = await readFile(new URL("../public/media/glassloom-0.2-poster.webp", import.meta.url));
-assert(bytes.equals(Buffer.from(await (await get(new URL(poster[1]))).arrayBuffer())), "Stale crate poster");
+const bytes = await (await get(new URL(poster[1]))).arrayBuffer();
+assert.equal(createHash("sha256").update(Buffer.from(bytes)).digest("hex"), "2bd2609f62f9a976a0e665fbb59e2b94dd2e4050fd77a0096024dae3f4f5a047", "Stale crate poster");
 
 const pages = new Map();
 for (const path of paths) pages.set(path, await page(path));
@@ -195,14 +195,9 @@ for (const link of ["build-a-table", "adapt-a-toolbar-to-available-width", "size
   await page(href);
 }
 console.log("Verified the desktop and Web setup commands and linked examples");
-const player = querySelector(landing.doc, "#film video");
-assert(player, "Missing preview player");
 const studio = querySelector(landing.doc, "#glass-studio video");
 assert(studio, "Missing Glass Studio comparison");
 for (const [name, source, type] of [
-  ["glassloom-0.2-preview.mp4", querySelector(player, "source")?.attributes.src, "video/mp4"],
-  ["glassloom-0.2-poster.webp", player.attributes.poster, "image/webp"],
-  ["glassloom-0.2.vtt", querySelector(player, 'track[kind="captions"]')?.attributes.src, "text/vtt"],
   ["glassloom-0.3-studio.mp4", querySelector(studio, "source")?.attributes.src, "video/mp4"],
   ["glassloom-0.3-studio.webp", studio.attributes.poster, "image/webp"],
   ["glassloom-0.3-studio.vtt", querySelector(studio, 'track[kind="captions"]')?.attributes.src, "text/vtt"],

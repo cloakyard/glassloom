@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "crates/glassloom/src"
-REFERENCE = ROOT / "evidence/interaction/morph/compare.rs"
+REFERENCE = ROOT / "reference/benchmarks/morph.rs"
 
 
 def alternate(source):
@@ -27,7 +27,7 @@ def alternate(source):
 
 
 def run(work):
-    shutil.copy(REFERENCE, work)
+    shutil.copy(REFERENCE, work / "compare.rs")
     for name in ("morph.rs", "spring.rs"):
         shutil.copy(SOURCE / name, work)
     (work / "alternate.rs").write_text(alternate((work / "morph.rs").read_text()))

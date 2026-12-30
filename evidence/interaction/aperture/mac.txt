@@ -1,9 +1,0 @@
-0 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.54, y: 0.42 } held=false playing=false
-1 scene=2 grid=true settings=true crosshair=true shape=0 material=0 pos=Point { x: 0.54, y: 0.42 } held=false playing=false
-2 scene=2 grid=true settings=false crosshair=true shape=1 material=1 pos=Point { x: 0.54, y: 0.42 } held=false playing=false
-3 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.54, y: 0.42 } held=false playing=false
-4 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.6748215, y: 0.35252362 } held=true playing=false
-5 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.54, y: 0.42 } held=false playing=false
-6 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.6060163, y: 0.50981885 } held=false playing=true
-7 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.6060163, y: 0.50981885 } held=false playing=false
-8 scene=0 grid=false settings=false crosshair=true shape=0 material=0 pos=Point { x: 0.64173055, y: 0.50981885 } held=false playing=false

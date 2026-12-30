@@ -9,14 +9,27 @@ import struct
 import numpy as np
 from PIL import Image
 
-ART = Path(__file__).resolve().parents[1] / "reference/groups"
+REFERENCE = Path(__file__).resolve().parents[1] / "reference"
+ART = REFERENCE / "groups"
+FIXTURES = REFERENCE / "fixtures"
+WEBGPU = FIXTURES / "web/glass"
+
+
+def read_web_crop(directory, key):
+    from fixture import read_rgb
+
+    # Only the six bundled Clear pairs were byte identical. Fresh captures
+    # and profile experiments must always read the requested appearance.
+    if directory == WEBGPU and key.startswith("dark-") and key.endswith("-clear"):
+        key = "light-" + key.removeprefix("dark-")
+    return read_rgb(directory, key)
 
 
 def check_web_capsules(render=None, *, readback=None, capture=None):
     """Grade the same desktop draw against SwiftUI and the reviewed WebGPU crop."""
     if (render is None) == (readback is None):
         raise ValueError("Supply either a live renderer or a crop reader")
-    refs = Path(__file__).resolve().parents[1] / "evidence/macos"
+    refs = FIXTURES / "macos"
     native, web = {}, {}
     for contrast in (False, True):
         for style in ("clear", "regular"):
@@ -82,7 +95,7 @@ def check_capsule(directory, render, style, theme, *, contrast=False, web=None, 
                 pixels = actual.astype(np.uint8)
                 assert np.array_equal(pixels, actual), (key, "expected 8-bit RGB")
                 capture[key] = pixels
-            browser = read_rgb(Path(__file__).resolve().parents[1] / "evidence/web/glass", key)
+            browser = read_web_crop(WEBGPU, key)
             assert browser.shape == (192, 544, 3) and np.array_equal(browser[:2], bare[area][:2, :, :3]), key
             delta = np.abs(actual.astype(float) - browser)
             web[key] = {region: round(float(delta[mask].mean()), 3) for region, mask in masks.items()}
@@ -140,7 +153,7 @@ def scaled_regular(render, source, swift, cy, theme):
 def short_capsule(render, theme):
     """A short straight run on a flat backdrop exposes excess shoulder inset."""
     shapes = runpy.run_path(str(Path(__file__).with_name("verify-shapes.py")))
-    path = shapes["REFERENCE"] / theme / "swiftui/wide.png"
+    path = FIXTURES / "macos/shapes" / theme / "wide.png"
     ref = shapes["read"](path, 2)
     key = "glass_capsule"
     native = shapes["tiles"](ref, theme, "wide")[key]
@@ -161,7 +174,7 @@ def check_regular_scroll(render, theme):
     """Replay each pair of compact Regular lenses on the recorded scroll offsets."""
     wheel = runpy.run_path(str(Path(__file__).with_name("verify-wheel-diagonals.py")))
     study = wheel["study"]
-    folder = study["SCROLL"]["ROOT"] / "regular-rim"
+    folder = FIXTURES / "macos/regular-rim"
     baseline = json.loads((folder / "replay-rim.json").read_text())
     scores = {}
     for page in ("vertical", "horizontal"):
@@ -169,7 +182,7 @@ def check_regular_scroll(render, theme):
         assert set(limits) == set(wheel["STAGES"])
         scores[page] = {}
         for stage in wheel["STAGES"]:
-            path = folder / "mac" / page / theme / "forward/swiftui" / (stage + ".png")
+            path = folder / page / theme / (stage + ".png")
             reference = study["SCROLL"]["read_image"](path, 2)
             source = Image.fromarray(study["bare_backdrop"](reference, 2, page)).convert("RGBA")
             pair = []

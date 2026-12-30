@@ -18,7 +18,7 @@ def measure(directory, mode, warp=False, state="standard", *, recorded=False):
         assert conditions["dark"] == (mode == "dark") and not conditions["increased_contrast"]
         assert conditions["scale"] == 2 and conditions["center"] == [272, 96]
         assert conditions["crop"] == crop
-    reference = ROOT / "evidence/macos"
+    reference = ROOT / "reference/fixtures/macos"
     if state == "standard":
         reference /= "dark" if mode == "dark" else ""
     else:

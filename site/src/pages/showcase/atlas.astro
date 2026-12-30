@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import journal from "../../../../crates/glassloom/examples/quill/note.txt?raw";
 import "../../../../ports/web/layout.css";
@@ -49,7 +50,7 @@ const options = ["Mini", "Swap", "Hide", "Slim", "Overlay", "Flip", "Frost"];
     <p>Swap moves Route before Notes. Hide removes the Forecast section. Bring Forecast back to restore a hidden selection. Edits to the journal last until you reload.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#atlas">Desktop recordings</a>
-      <a href="/source/web-atlas.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/atlas.json"}>Browser measurements</a>
     </div>
   </div>
 </Frame>

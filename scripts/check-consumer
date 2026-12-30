@@ -49,7 +49,7 @@ else
     python3 - "$run/ax.json" <<'PY'
 import json, sys
 from pathlib import Path
-if json.loads(Path(sys.argv[1]).read_text()) != json.loads(Path("evidence/interaction/slider/macos/ax.json").read_text()):
+if json.loads(Path(sys.argv[1]).read_text()) != json.loads(Path("reference/fixtures/slider/ax.json").read_text()):
     sys.exit("Installed slider accessibility differs from the reference")
 PY
 fi

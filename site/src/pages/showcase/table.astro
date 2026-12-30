@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
@@ -50,7 +51,7 @@ import "../../../../ports/web/layout.css";
     <div class="site-actions">
       <a href="/showcase/studies/#table-rows">Desktop recordings</a>
       <a href="/docs/build-a-table/">Build a table</a>
-      <a href="/source/web-table.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/table.json"}>Browser measurements</a>
     </div>
   </div>
 </Frame>

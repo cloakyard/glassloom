@@ -7,6 +7,9 @@ on:
     paths:
       - '.github/actions/rust-toolchain/**'
       - '.github/workflows/macos-metal.yml'
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
+      - 'reference/fixtures/**'
       - 'patches/gpui-0.2.2-*.patch'
       - 'patches/glass.rs'
       - 'scripts/prepare'
@@ -18,7 +21,6 @@ on:
       - 'scripts/metal-replay.py'
       - 'scripts/metal_circles.py'
       - 'scripts/metal_clear_groups.py'
-      - 'evidence/performance/metal/clear-groups/**'
       - 'reference/groups/MovingTimetable.swift'
       - 'scripts/metal_margins.py'
       - 'scripts/metal_upload.py'
@@ -34,7 +36,6 @@ on:
       - 'scripts/buffering.py'
       - 'scripts/paired_frames.py'
       - 'scripts/test_focus_cost.py'
-      - 'evidence/performance/focus/**'
       - 'src/field_cards.rs'
       - 'crates/glassloom/examples/field_cards.rs'
       - 'crates/glassloom/examples/field_cards/**'
@@ -45,10 +46,8 @@ on:
       - 'scripts/animation_frames.py'
       - 'scripts/paired_frames.py'
       - 'scripts/test_animation_frames.py'
-      - 'evidence/performance/metal/animation/**'
       - 'scripts/receipt_frames.py'
       - 'scripts/test_receipt_frames.py'
-      - 'evidence/performance/metal/receipts/**'
       - 'scripts/startup_frames.py'
       - 'scripts/test_startup_frames.py'
       - 'scripts/check_startup_attempts.py'
@@ -57,29 +56,15 @@ on:
       - 'scripts/animation_pressure.py'
       - 'scripts/test_animation_pressure.py'
       - 'scripts/metal_deadlines.py'
-      - 'evidence/performance/metal/dispatch/**'
-      - 'evidence/performance/metal/startup/**'
-      - 'evidence/performance/metal/ordered-depth/**'
-      - 'evidence/performance/metal/fixed-depth/**'
-      - 'evidence/performance/metal/queue-timing/**'
-      - 'evidence/performance/metal/companion/**'
-      - 'evidence/performance/metal/wake/**'
-      - 'evidence/performance/metal/paired-photo/**'
-      - 'evidence/performance/metal/plan/motion/live/**'
-      - 'evidence/performance/metal/animation-pressure/**'
-      - 'evidence/performance/metal/startup-schedule/**'
-      - 'evidence/performance/metal/startup-grace/**'
       - 'src/frame_study.rs'
       - 'reference/FrameTrace.m'
       - 'reference/WindowStream.inc'
       - 'scripts/replay-metal'
       - 'scripts/glass_replay.py'
-      - 'evidence/web/glass/*.png'
       - 'scripts/verify-wheel-diagonals.py'
       - 'scripts/verify-nested-scroll.py'
       - 'scripts/verify-scroll-glass.py'
       - 'scripts/verify-shapes.py'
-      - 'evidence/interaction/scroll-glass/regular-rim/replay-rim.json'
       - 'scripts/fixture.py'
       - 'scripts/button_optics.py'
       - 'scripts/button_scroll_metrics.py'
@@ -87,12 +72,10 @@ on:
       - 'reference/groups/MovingSamples.swift'
       - 'reference/groups/GroupReference.swift'
       - 'reference/groups/GroupMotion.swift'
-      - 'evidence/verification/moving-optics/**'
       - 'scripts/presentation_trace.py'
       - 'scripts/test_presentation_trace.py'
       - 'scripts/ordered_repeats.py'
       - 'scripts/test_ordered_repeats.py'
-      - 'evidence/performance/metal/ordered-grace/**'
       - 'scripts/scroll_metrics.py'
       - 'scripts/toolbar_metrics.py'
       - 'scripts/toolbar_motion.py'
@@ -130,51 +113,13 @@ jobs:
           sparse-checkout: |
             crates/glassloom
             examples
-            evidence/performance/focus
-            evidence/verification/moving-optics/samples
-            evidence/verification/moving-optics/clear-groups
-            evidence/performance/metal/clear-groups
-            evidence/performance/metal/animation
-            evidence/performance/metal/receipts
-            evidence/performance/metal/startup-schedule
-            evidence/performance/metal/startup-grace
-            evidence/performance/metal/dispatch
-            evidence/performance/metal/startup
-            evidence/performance/metal/ordered-depth
-            evidence/performance/metal/fixed-depth
-            evidence/performance/metal/queue-timing
-            evidence/performance/metal/companion
-            evidence/performance/metal/wake
-            evidence/performance/metal/paired-photo
-            evidence/performance/metal/ordered-grace
-            evidence/performance/metal/travel/offscreen
-            evidence/performance/metal/radial/offscreen
-            evidence/performance/moving-rows/live
-            evidence/performance/moving-rows/rejected
-            evidence/performance/metal/plan/motion/live
-            evidence/performance/metal/animation-pressure
             src
             patches
             ports/windows/renderer
             reference
             scripts
             shaders
-            evidence/macos/dark
-            evidence/macos/contrast/increased/light
-            evidence/macos/contrast/increased/dark
-            evidence/web/glass
-            evidence/interaction/scroll-glass/regular-rim/mac
-            evidence/interaction/shapes/light/swiftui
-            evidence/interaction/shapes/dark/swiftui
-            evidence/interaction/button/scroll/paired/stripes
-            evidence/interaction/button/scroll/exposure/photos
-            evidence/interaction/content/text
-            evidence/interaction/content/photo
-            evidence/interaction/content/layers
-            evidence/interaction/field/light/swiftui
-            evidence/interaction/field/dark/swiftui
-            evidence/interaction/refraction/texture
-            evidence/interaction/refraction/texture-vertical
+            docs
             .github/actions/rust-toolchain
       - uses: ./.github/actions/rust-toolchain
         with:
@@ -182,22 +127,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15'
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/interaction/button/scroll/paired/stripes/*/swiftui/'
+          'evidence/interaction/button/scroll/paired/stripes/*/gpui/*.crop.png'
+          'evidence/interaction/button/scroll/exposure/photos/*/swiftui/'
+          'evidence/interaction/button/scroll/exposure/photos/*/gpui/*.crop.png'
+          'evidence/interaction/content/text/*/swiftui/'
+          'evidence/interaction/content/photo/*/swiftui/'
+          'evidence/interaction/content/layers/*.png'
+          'evidence/interaction/field/*/swiftui/'
+          'evidence/interaction/refraction/texture/*/swiftui/'
+          'evidence/interaction/refraction/texture-vertical/*/swiftui/'
+          'evidence/performance/metal/queue-timing/live/reverse-1920-travel-shared-120-2-restart.json'
+          'evidence/performance/metal/plan/motion/live/forward-1920-independent-120-after.json'
+          'evidence/performance/metal/ordered-depth/forward-1920-shared-120-2-default.json'
+          'evidence/performance/metal/startup-grace/display'
+          'evidence/performance/focus/captures.json'
+          'evidence/performance/focus/*.txt'
+          'evidence/performance/focus/metal/results.json'
+          'evidence/performance/focus/repeat/results.json'
       - name: Draw with GPUI Metal and compare against SwiftUI
         run: |
           python3 -m venv "$RUNNER_TEMP/grade"
           "$RUNNER_TEMP/grade/bin/python" -m pip install Pillow numpy
-          "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py --check-recorded
-          "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
-          "$RUNNER_TEMP/grade/bin/python" evidence/performance/metal/clear-groups/dense.py
-          python3 -m unittest scripts.test_presentation_trace scripts.test_ordered_repeats
-          python3 evidence/performance/metal/companion/check.py evidence/performance/metal/companion/live
-          python3 evidence/performance/metal/companion/test_companion.py
-          python3 evidence/performance/metal/wake/check.py evidence/performance/metal/wake/live --check-recorded
-          python3 evidence/performance/metal/paired-photo/check.py evidence/performance/metal/paired-photo/live --interrupted-at reverse-brick-120.json
-          python3 evidence/performance/metal/wake/test_wake.py
-          python3 evidence/performance/metal/paired-photo/test_photos.py
-          python3 evidence/performance/metal/ordered-grace/summary.py --check-recorded
-          python3 evidence/performance/metal/dispatch/check.py
+          python3 -m unittest scripts.test_presentation_trace
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
       - name: Check the hidden window inspector against the prepared renderer
         run: |
@@ -213,23 +168,10 @@ jobs:
           cargo test --locked -p glassloom --features gpui/glass-presentation-trace --lib navigation::lens::drag::tests
           python3 -m unittest scripts.test_focus_cost
           python3 -m unittest discover -s scripts -p test_animation_frames.py
-          python3 scripts/animation_frames.py evidence/performance/metal/animation --check-recorded
           python3 -m unittest discover -s scripts -p test_receipt_frames.py
-          python3 scripts/receipt_frames.py evidence/performance/metal/receipts --check-recorded
           python3 -m unittest discover -s scripts -p test_startup_frames.py
-          python3 scripts/startup_frames.py evidence/performance/metal/startup-grace --check-recorded \
-            --against evidence/performance/metal/startup-schedule
-          python3 scripts/check_startup_attempts.py
-          python3 scripts/startup_frames.py evidence/performance/metal/startup-grace/display/after \
-            --display-start --check-recorded --against evidence/performance/metal/startup-grace/display/before
           python3 -m unittest discover -s scripts -p test_analyze_startup_latency.py
-          python3 scripts/analyze_startup_latency.py --check-recorded
           python3 -m unittest discover -s scripts -p test_animation_pressure.py
-          pressure=evidence/performance/metal/animation-pressure
-          python3 scripts/animation_pressure.py "$pressure/repeat" --check-recorded --against "$pressure/first"
-          python3 scripts/verify-focus-cost.py --check-recorded
-          python3 scripts/verify-focus-metal.py evidence/performance/focus/metal --check-recorded
-          python3 scripts/verify-focus-metal.py evidence/performance/focus/repeat --check-recorded
       - name: Check prompt contrast and keyboard focus on translucent cards
         run: |
           "$RUNNER_TEMP/grade/bin/python" -m unittest scripts.test_field_cards

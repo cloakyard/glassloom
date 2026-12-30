@@ -50,7 +50,7 @@ struct Samples {
 
 impl Samples {
     fn load(dark: bool, steps: bool, cx: &mut App) -> Self {
-        let mut root = Path::new(ROOT).join("evidence/macos");
+        let mut root = Path::new(ROOT).join("reference/fixtures/macos");
         if dark {
             root.push("dark");
         }

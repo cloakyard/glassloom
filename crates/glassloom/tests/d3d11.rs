@@ -419,7 +419,7 @@ fn renders_swiftui_contrast_and_focus_fixtures(driver: D3D_DRIVER_TYPE) -> Resul
     use std::path::Path;
 
     let (device, context) = renderer(driver)?;
-    let root = fixture_root().join("evidence/macos");
+    let root = fixture_root().join("reference/fixtures/macos");
     let output = output(driver);
     for theme in ["light", "dark"] {
         let dark = theme == "dark";

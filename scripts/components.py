@@ -6,6 +6,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "docs/swiftui-components.json"
+STUDIES = json.loads((ROOT / "docs/studies.json").read_text())
 PLATFORMS = ("macOS", "Linux", "Windows", "Web")
 PRIORITIES = {"must": "Must have", "good": "Good to have", "post-1.0": "Post-1.0"}
 
@@ -15,6 +16,22 @@ def status(item):
     if all(s == "Verified" for s in states):
         return "Verified"
     return "Partial" if any(states) else "Planned"
+
+
+def report_url(path):
+    """Resolve a pinned comparison, or a new short report tracked under docs/."""
+    if path in STUDIES["reports"]:
+        if not re.fullmatch(r"evidence/(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\.md", path) or ".." in path.split("/"):
+            raise ValueError(f"Invalid study path {path}")
+        if not all(re.fullmatch("[0-9a-f]{40}", oid) for oid in (STUDIES["revision"], STUDIES["reports"][path])):
+            raise ValueError(f"Invalid revision or object ID for {path}")
+        return f'https://github.com/cloakyard/glassloom/blob/{STUDIES["revision"]}/{path}'
+    if not re.fullmatch(r"docs/verification/[a-z0-9][a-z0-9_-]*\.md", path):
+        raise ValueError(f"Missing evidence at {path}")
+    report = (ROOT / path).resolve()
+    if report == ROOT / path and report.is_file() and report.stat().st_size:
+        return report.relative_to(ROOT / "docs").as_posix()
+    raise ValueError(f"Missing evidence at {path}")
 
 
 def load_catalog():
@@ -53,9 +70,7 @@ def load_catalog():
                 entry = item[os]
                 if group.get("reference") or "rust" not in item or entry["status"] not in ("Partial", "Verified"):
                     raise ValueError(f"Invalid coverage for {name} on {os}")
-                path = (ROOT/entry["evidence"]).resolve()
-                if not path.is_file() or ROOT/"evidence" not in path.parents or not path.stat().st_size:
-                    raise ValueError(f"Missing evidence for {name} on {os}")
+                report_url(entry["evidence"])
     return groups
 
 
@@ -286,14 +301,14 @@ def render(groups, controls):
                 fields.append(item["priority"])
                 fields.append(f'`{item["rust"]}`' if "rust" in item else "—")
                 for os in PLATFORMS:
-                    fields.append(f'[{item[os]["status"]}](../{item[os]["evidence"]})' if os in item else "Planned")
+                    fields.append(f'[{item[os]["status"]}]({report_url(item[os]["evidence"])})' if os in item else "Planned")
             lines.append("| "+" | ".join([*fields, item["check"]])+" |")
         lines.append("")
     lines.extend(["## Maintenance", "", "Run `python3 scripts/progress.py --remaining` to list the backlog. "
                   "Use `python3 scripts/progress.py --remaining Web --tier must` for the Web 1.0 backlog. "
                   "The other tier keys are `good` and `post-1.0`. "
                   "The release checks always cover the full project.", "", "Edit [the inventory](swiftui-components.json) and assign each role in [the catalog](control-catalog.json). Add the Rust export and a platform result "
-                  "with its evidence path when a comparison lands. Run `python3 scripts/progress.py --write`, then "
+                  "with a short report under `docs/verification/`. [Historical comparisons](studies.json) link to the archive. Run `python3 scripts/progress.py --write`, then "
                   "`python3 scripts/progress.py`. On a Mac with the macOS, watchOS and visionOS SDKs, add `--sdk` "
                   "to check the listed SwiftUI names. Review new APIs and explain any change to the denominator.", ""])
     return "\n".join(lines)

@@ -380,7 +380,7 @@ def build(folder, testing, *, speed=False):
         shutil.copy(ROOT/"reference/catalog"/source, folder)
     if speed:
         # Replay the archived XCTest variant on the disposable copy only.
-        patch = ROOT/"evidence/interaction/apple-27/catalog/scroll-timing/speed.patch"
+        patch = ROOT/"reference/catalog/speed.patch"
         subprocess.run(["patch", "-f", "-F", "0", "-p3", "-i", patch], cwd=folder, check=True)
     subprocess.run(["xcodegen", "generate"], cwd=folder, check=True)
     subprocess.run(["xcodebuild", "-quiet", "-scheme", "Catalog", "-configuration", "Debug",

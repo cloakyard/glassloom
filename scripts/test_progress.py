@@ -95,6 +95,16 @@ class WorkloadTest(unittest.TestCase):
 
 
 class CatalogTest(unittest.TestCase):
+    def test_only_pinned_studies_and_checked_in_reports_count(self):
+        path = next(iter(components.STUDIES["reports"]))
+        self.assertIn(f'/{components.STUDIES["revision"]}/{path}', components.report_url(path))
+        for missing in ("evidence/unknown/README.md", "docs/verification/../research.md", "target/trace.json"):
+            with self.assertRaisesRegex(ValueError, "Missing evidence"):
+                components.report_url(missing)
+        with patch.dict(components.STUDIES["reports"], {path: ""}):
+            with self.assertRaisesRegex(ValueError, "Invalid revision"):
+                components.report_url(path)
+
     def test_families_preserve_every_comparison(self):
         groups = components.load_catalog()
         catalog = components.load_controls(groups)

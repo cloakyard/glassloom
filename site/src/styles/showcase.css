@@ -49,10 +49,8 @@
 /* Grow the settings around a comparison. Its measured reference drawing
    keeps the exact coordinates used in the desktop recordings. */
 @media (any-pointer: coarse) {
-  .site-page .site-adjustments :is(input[type=range], input[type=color], select),
-  .site-page .measurement-study .travel input[type=range] { min-height: 44px; }
-  .site-page .site-adjustments label:has(> input:is([type=checkbox],[type=radio])):not(.site-option),
-  .site-page .measurement-study label:has(> input[type=checkbox]) {
+  .site-page .site-adjustments :is(input[type=range], input[type=color], select) { min-height: 44px; }
+  .site-page .site-adjustments label:has(> input:is([type=checkbox],[type=radio])):not(.site-option) {
     display: flex;
     align-items: center;
     gap: 8px;

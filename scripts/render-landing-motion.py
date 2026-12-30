@@ -1,20 +1,63 @@
 #!/usr/bin/env python3
 """Render the landing page's interactive spacing study using the Orbit landscape."""
 
+from functools import lru_cache
+from math import cos, pi, sin
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "artwork/film"))
 from glass_replay import lens_parameters
 from horizon import H, W, Stage
-from player import INK, icon
+
 
 DEST = ROOT / "site/src/assets"
 COLS, ROWS = 5, 7
 WIDTH, HEIGHT = 768, 432
+
+
+INK = "#081f27"
+
+
+def put(im, pic, x, y):
+    im.alpha_composite(pic, (round(x - pic.width / 2), round(y - pic.height / 2)))
+
+
+@lru_cache(96)
+def glyph(name, size, fill):
+    u = 4
+    side = size * u
+    icon = Image.new("RGBA", (side, side))
+    d = ImageDraw.Draw(icon)
+    k = side / 100
+
+    def coords(points):
+        return [round(v * k) for v in points]
+
+    if name == "moon":
+        d.ellipse(coords([7, 7, 94, 94]), fill)
+        d.ellipse(coords([36, -10, 104, 65]), (0, 0, 0, 0))
+    elif name == "sun":
+        d.ellipse(coords([26, 26, 74, 74]), fill)
+        for angle in range(8):
+            a = angle * pi / 4
+            d.line(coords([50 + r * f(a) for r in (33, 47) for f in (cos, sin)]), fill, max(1, round(6 * k)))
+    else:
+        raise ValueError(name)
+    small = icon.resize((size, size), Image.Resampling.LANCZOS)
+    with_shadow = Image.new("RGBA", (size + 24, size + 24))
+    mask = Image.new("L", with_shadow.size)
+    mask.paste(small.getchannel("A"), (12, 15))
+    with_shadow.paste((9, 3, 31, 86), (0, 0, *mask.size), mask.filter(ImageFilter.GaussianBlur(4)))
+    with_shadow.alpha_composite(small, (12, 12))
+    return with_shadow
+
+
+def icon(im, x, y, name, size, color):
+    put(im, glyph(name, round(size), color), x, y)
 
 
 def render():

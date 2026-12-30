@@ -1,8 +1,10 @@
 # Inspect a running Web app from a coding agent
 
+Historical runs are available [on demand](integration.md#recheck-the-archived-comparisons). Restore the listed inputs before running examples that read from `evidence/`.
+
 In a Glassloom 0.3 development checkout, Codex, Claude Code or any shell client can inspect a local UI, send input and verify a change in one Chromium process. The [CLI](../site/scripts/inspect.mjs) uses standard input and output. It opens no server and needs no MCP configuration. Start with [installation](agent-inspection.md#first-replay). Include `examples/inspect` in sparse checkouts.
 
-For a glass surface you can drag, use the built-in scene `app/aperture`. Its [sample replay](../evidence/interaction/aperture/README.md#web-and-mobile) checks pickup, reversal, release, a shape change and the settings panel at phone width. Run from a full checkout or include `site/src/aperture`, `crates/glassloom/examples/aperture`, `crates/glassloom/examples/fieldwork` and `evidence/interaction/aperture` alongside the usual inspection files.
+For a glass surface you can drag, use the built-in scene `app/aperture`. Its [sample replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/aperture/README.md#web-and-mobile) checks pickup, reversal, release, a shape change and the settings panel at phone width. Run from a full checkout or include `site/src/aperture`, `crates/glassloom/examples/aperture`, `crates/glassloom/examples/fieldwork` and `evidence/interaction/aperture` alongside the usual inspection files.
 
 ## Verify a real control
 
@@ -65,7 +67,7 @@ Change the tap target to `route` to try a failure. Tapping the card succeeds geo
 
 Use `expect` on mouse, touch, keyboard, focus, fill, background and wait actions. Malformed expectations fail before input. After input, the inspector checks once, after the requested trace interval if present. It resolves the current controls even if a render replaced the originals. The trace itself follows the original elements. Check the initial state separately to distinguish an actual change from an already satisfied condition.
 
-Read `observed.nodes` for the requested controls and their ancestors in body order. These [smaller replies](../evidence/performance/inspection-state/README.md) retain full node bounds and states. Use `tree` for unrelated siblings and glass composition. Blocked input keeps the original hit diagnostic and full tree. From Playwright, call `await checkState(page, expect)` from [tree.mjs](../site/scripts/inspect/tree.mjs) and assert `passed` on the result.
+Read `observed.nodes` for the requested controls and their ancestors in body order. These [smaller replies](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/inspection-state/README.md) retain full node bounds and states. Use `tree` for unrelated siblings and glass composition. Blocked input keeps the original hit diagnostic and full tree. From Playwright, call `await checkState(page, expect)` from [tree.mjs](../site/scripts/inspect/tree.mjs) and assert `passed` on the result.
 
 ## Inspect swipe actions in Inbox
 
@@ -93,7 +95,7 @@ node site/scripts/inspect.mjs drive app/inbox --renderer webgl --viewport 390x52
 JSON
 ```
 
-On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` to derive the drag from the live row bounds, check the exposed edge through release and exercise all four actions and Reset. This runs in WebGL and in the solid fallback with reduced motion. For simulator touch comparisons see the [SwiftUI swipe study](../evidence/verification/swipe-motion/speed/carry/README.md).
+On macOS 27.3.1 with headless Chromium, the mouse drag exposed 100 px at step 3 and settled at 140.75 px. The emulated tap made `iris.flag-set` visible, closed the tray and returned focus to `iris`. Run `node site/scripts/test-inspect-inbox.mjs` to derive the drag from the live row bounds, check the exposed edge through release and exercise all four actions and Reset. This runs in WebGL and in the solid fallback with reduced motion. For simulator touch comparisons see the [SwiftUI swipe study](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/swipe-motion/speed/carry/README.md).
 
 ## Drive a touch gesture
 
@@ -192,17 +194,17 @@ Each hit includes its `target`, `sample` (`center`, `top`, `right`, `bottom`, `l
 
 The four side points sit 2 CSS px inside the full bounding box, capped at a quarter of its width or height. Using the full box exposes clipped controls. Midpoints avoid the corners of a capsule. An irregular or rotated face may deliberately exclude a point. Inspect the frame before changing the control. Five points can miss a narrow obstruction between samples.
 
-In a live session send `{"id":1,"op":"verify","targets":["aperture.scene-1","aperture.scene-3"],"edges":true}`. In Playwright call `verifyTargets(page, targets, undefined, {edges:true})`. The [Aperture comparison](../evidence/performance/target-lookup/README.md#checking-control-edges) covers 14 controls across three viewport sizes.
+In a live session send `{"id":1,"op":"verify","targets":["aperture.scene-1","aperture.scene-3"],"edges":true}`. In Playwright call `verifyTargets(page, targets, undefined, {edges:true})`. The [Aperture comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/target-lookup/README.md#checking-control-edges) covers 14 controls across three viewport sizes.
 
 ## Keep the app warm
 
-For rapid corrections, capture the full tree once and use `probe` on a unique `data-gl-inspect` target between edits. The [lookup benchmark](../evidence/performance/target-lookup/README.md) measures handle and hit checks on a 4,004-node document. Each call resolves the current element and checks the live page. Request a new tree after an edit before reusing anonymous positions.
+For rapid corrections, capture the full tree once and use `probe` on a unique `data-gl-inspect` target between edits. The [lookup benchmark](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/target-lookup/README.md) measures handle and hit checks on a 4,004-node document. Each call resolves the current element and checks the live page. Request a new tree after an edit before reusing anonymous positions.
 
 Run `node site/scripts/inspect.mjs drive SCENE` and keep stdin open. Read the initial `ready` reply with ID 0 before sending commands. Use one JSON object per line up to 4096 characters, a nonnegative integer `id` and `op`. Include the current `generation` on commands tied to previous geometry. The inspector processes lines in order. Each response includes `schema`, `status`, `session`, `generation`, source fingerprint `input`, build fingerprint `build` and `elapsedMs` for that request. Invalid input is sanitized. Sessions with a failed command exit 1 even if a later command passes. Invalid CLI usage exits 2.
 
 Successful `ready`, `reset` and `reload` replies include `startup`. Its `method` is `queue` for WebGPU, `fence` for WebGL 2 and `none` for Solid. The measured `waitMs` is already included in `elapsedMs`. The inspector waits once for submitted work on the active glass canvas. A stalled load uses the command deadline. No wait is added between gesture samples.
 
-In interactive software sessions Chromium uses CPU rasterization for the page and 2D canvases. The requested glass renderer remains active. Keep the renderer, adapter and inspection mode fixed when comparing pixels. The [first-swipe measurements](../evidence/verification/inspection-motion/startup/README.md) show how to separate startup time, input delivery and frame callbacks. Screen presentation and physical touch need separate measurements.
+In interactive software sessions Chromium uses CPU rasterization for the page and 2D canvases. The requested glass renderer remains active. Keep the renderer, adapter and inspection mode fixed when comparing pixels. The [first-swipe measurements](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/inspection-motion/startup/README.md) show how to separate startup time, input delivery and frame callbacks. Screen presentation and physical touch need separate measurements.
 
 | Operation | Request fields and behavior |
 | --- | --- |
@@ -254,9 +256,9 @@ JSON
 
 Use an integer `hz` from 30 to 240 and a nonnegative `stepPx`. Omit `relativeTo` for viewport motion. Otherwise include the reference in `targets` and use a stable container. Its initial size sets the scale for the other boxes. This removes shared translation and positive axis-aligned scaling. Layout resizing, rotation and perspective need separate checks. The original viewport bounds stay in `trace.rows`. In Playwright, pass the same motion options as the fifth argument to `traceBounds`.
 
-The inspector calculates motion on the host after recording. [Time to analyze the samples](../evidence/verification/inspection-motion/scan/README.md) is separate from the callback gaps measured during the gesture.
+The inspector calculates motion on the host after recording. [Time to analyze the samples](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/inspection-motion/scan/README.md) is separate from the callback gaps measured during the gesture.
 
-The [Inbox replay](../evidence/verification/inspection-motion/README.md) shows why it helps to record the first swipe separately. The same motion could cross a long callback gap on first use and stay below the step limit on both retries.
+The [Inbox replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/inspection-motion/README.md) shows why it helps to record the first swipe separately. The same motion could cross a long callback gap on first use and stay below the step limit on both retries.
 
 ### Check for backward travel
 
@@ -267,7 +269,7 @@ In the example above, read `trace.motion.targets[0].reverse` for the message fac
 - `count` and `totalPx` cover backward steps strictly larger than the tolerance. `first` and `max` identify the first and largest such steps, or return `null`. Use the step's `row` and `delayed` alongside the trusted input events.
 - `excursion` reports the largest retreat above tolerance from an earlier peak, with `fromRow`, `row` and `reversePx`. It can reveal slow drift even when every individual step stays below tolerance. It is `null` when no qualifying retreat was observed. Missing geometry breaks the comparison.
 
-An intentional return after cancellation or a spring settling after overshoot can also move backward. Check the requested gesture and the final value before treating a reversal as a defect. In the [startup comparison](../evidence/verification/inspection-motion/startup/README.md), the two WebGL reversals measured 8.395 and 8.883 CSS px. Both were smaller than the 16 px step threshold.
+An intentional return after cancellation or a spring settling after overshoot can also move backward. Check the requested gesture and the final value before treating a reversal as a defect. In the [startup comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/inspection-motion/startup/README.md), the two WebGL reversals measured 8.395 and 8.883 CSS px. Both were smaller than the 16 px step threshold.
 
 ### Compare motion across backgrounds
 
@@ -281,7 +283,7 @@ node site/scripts/view-motion.mjs target/inspect/slider.json target/inspect/slid
 
 Also try `player/position` with `regrip`, `player/repeat` with `drag-on` or `drag-cancel` and `player/play` with `press-exit` or `triple-tap`. Use both `--hz 60` and `--hz 120`. Add `--reduced-motion` to test accessibility behavior. For an actual WebGPU adapter use `--renderer webgpu --adapter hardware`.
 
-To find dropped presses, run the following replay. It uses [iPhone contact times](../evidence/web/inspection/matrix/README.md#three-rapid-taps) with two gaps shorter than a frame. In the offline viewer, step through the three taps and check that the button grows on the third tap and compresses during recoil. With reduced motion, check the tint instead. Synthetic pointer events test feedback. They do not generate browser clicks.
+To find dropped presses, run the following replay. It uses [iPhone contact times](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/inspection/matrix/README.md#three-rapid-taps) with two gaps shorter than a frame. In the offline viewer, step through the three taps and check that the button grows on the third tap and compresses during recoil. With reduced motion, check the tint instead. Synthetic pointer events test feedback. They do not generate browser clicks.
 
 ```sh
 node site/scripts/inspect.mjs matrix player/play --scenario triple-tap \
@@ -289,7 +291,7 @@ node site/scripts/inspect.mjs matrix player/play --scenario triple-tap \
 node site/scripts/view-motion.mjs target/inspect/taps.json target/inspect/taps.html
 ```
 
-To compare the two virtual rates, run the same command with `--hz 60` into `target/inspect/slider-60.json`. Run `node site/scripts/compare-motion.mjs target/inspect/slider-60.json target/inspect/slider.json`. This checks every common timestamp, rejects mismatched build or gesture settings and locates the first disagreement. [Recheck the archived Apple GPU runs](../evidence/web/inspection/matrix/README.md) without a browser.
+To compare the two virtual rates, run the same command with `--hz 60` into `target/inspect/slider-60.json`. Run `node site/scripts/compare-motion.mjs target/inspect/slider-60.json target/inspect/slider.json`. This checks every common timestamp, rejects mismatched build or gesture settings and locates the first disagreement. [Recheck the archived Apple GPU runs](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/inspection/matrix/README.md) without a browser.
 
 The matrix changes the artwork under the same controls while holding appearance constant. It compares state, event counts, target bounds, grip, lift and trajectory on light, dark and detailed backgrounds. The light trajectory is stored once with named columns. Failures identify the first divergent tick. Step through the trajectory and inspect real checkpoint PNGs separately. The virtual rate is the simulation rate. Callback intervals exclude screenshot pauses. Physical frame presentation, optical agreement with iOS and GPU time require separate measurements.
 

@@ -26,7 +26,7 @@ if [[ ${3:-} == back* ]]; then
         sed -i '' '/.tabViewSearchActivation/a\
             .background(TimingProbe())
 ' SearchTabs.swift
-        cat "$root/evidence/interaction/convergence/search-web/tablet/repeats/TimingProbe.swift" >>SearchTabs.swift
+        cat "$root/reference/search-web/TimingProbe.swift" >>SearchTabs.swift
     fi
 elif [[ ${3:-} == drag* ]]; then
     # XCUICoordinate supports one destination per gesture. Use Xcode

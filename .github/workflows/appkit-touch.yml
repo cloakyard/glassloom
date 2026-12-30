@@ -5,6 +5,8 @@ on:
   push:
     branches: [dev]
     paths:
+      - 'scripts/restore-study.py'
+      - 'docs/studies.json'
       - '.github/actions/rust-toolchain/**'
       - 'crates/glassloom/examples/support/pane_file.rs'
       - '.github/workflows/appkit-touch.yml'
@@ -37,7 +39,6 @@ on:
       - 'scripts/verify-share-mac.py'
       - 'crates/glassloom/tests/share-items.json'
       - 'reference/interaction/ShareBridge.m'
-      - 'evidence/verification/share-mac/**'
       - 'patches/*mac-accessibility*'
       - 'reference/interaction/TextInput.m'
       - 'reference/interaction/TextCandidates.m'
@@ -74,10 +75,15 @@ jobs:
             patches
             ports/windows/renderer
             reference/interaction
-            evidence/verification/share-mac
             scripts
             shaders
             .github/actions/rust-toolchain
+            docs
+      - name: Load the reference inputs for live comparisons
+        run: >-
+          python3 scripts/restore-study.py --fetch
+          'evidence/verification/share-mac/before.json'
+          'evidence/verification/share-mac/lifecycle-before.json'
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

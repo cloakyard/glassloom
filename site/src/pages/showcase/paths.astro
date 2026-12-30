@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 ---
 <Frame title="Paths and nested corners" description="Compare circular and continuous corners, test a path by touch and inspect a clipped drawing through glass.">
@@ -39,7 +40,7 @@ import Frame from "../../layouts/Frame.astro";
     <p>The blue path uses the nonzero winding rule. Reversing its inner contour opens a hole. The green path uses the even-odd rule and always has a hole. On the right, only the rectangles are clipped. The stroke can cross the edges.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#vector-paths">Desktop recordings</a>
-      <a href="/source/web-paths.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/paths.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

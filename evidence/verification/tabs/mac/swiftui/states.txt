@@ -1,5 +1,0 @@
-root tab=0 path= folder=0 split=all
-folders tab=1 path= folder=0 split=all
-reselect tab=1 path= folder=0 split=all
-library tab=0 path= folder=0 split=all
-retained tab=1 path= folder=0 split=all

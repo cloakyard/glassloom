@@ -16,7 +16,7 @@ Use the same control when the user is doing the same thing. For example, selecti
 
 ## Keep the shared controls small
 
-The [usage audit](../evidence/performance/control-usage/README.md) traces direct imports and Rust mappings separately. Prioritize surfaces, buttons, switches, sliders, pickers and the navigation and editing flows that use them. Before adding a public control, try the interaction with an existing role and shared motion. A new input model, focus contract or accessibility action can justify a separate primitive. Keep page-specific policy, fields and shortcuts in the app.
+The [usage audit](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/control-usage/README.md) traces direct imports and Rust mappings separately. Prioritize surfaces, buttons, switches, sliders, pickers and the navigation and editing flows that use them. Before adding a public control, try the interaction with an existing role and shared motion. A new input model, focus contract or accessibility action can justify a separate primitive. Keep page-specific policy, fields and shortcuts in the app.
 
 For a small Web app, [load just the controls in use](../ports/web/README.md#load-only-the-controls-a-page-uses). Library and its settings dialog have explicit modules. For desktop, use the same GPUI controls across all three hosts. Keep shape variants, toolbar items and command groups as operations on shared types.
 
@@ -46,7 +46,7 @@ fn enable_touch(cx: &mut App) {
 }
 ```
 
-Touch selects 44 pt list and table rows, enlarged navigation link targets, touch feedback on tab drags, grip pickup for continuous touch sliders and [longer fades under pinned bars](../evidence/verification/safe-area/visibility/README.md). Override a single bar with `.presentation(GlassControlPresentation::Desktop)`. Keep dense areas with `.row_size(GlassRowSize::Desktop)`. Use `.touch_target(false)`, `.tab_motion(GlassTabMotion::Automatic)` or `.touch_pickup(false)` for individual exceptions. Tab placement, momentum, keyboard navigation and adaptive contrast remain independent. See the [runtime example](../crates/glassloom/examples/control_presentation.rs) and [live Mac results](../evidence/verification/control-presentation/README.md).
+Touch selects 44 pt list and table rows, enlarged navigation link targets, touch feedback on tab drags, grip pickup for continuous touch sliders and [longer fades under pinned bars](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/safe-area/visibility/README.md). Override a single bar with `.presentation(GlassControlPresentation::Desktop)`. Keep dense areas with `.row_size(GlassRowSize::Desktop)`. Use `.touch_target(false)`, `.tab_motion(GlassTabMotion::Automatic)` or `.touch_pickup(false)` for individual exceptions. Tab placement, momentum, keyboard navigation and adaptive contrast remain independent. See the [runtime example](../crates/glassloom/examples/control_presentation.rs) and [live Mac results](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/control-presentation/README.md).
 
 ## Shared control defaults
 
@@ -54,9 +54,9 @@ Rust defines 21 shared values for material selection, slider momentum and pull t
 
 | Behavior | How to use it | What the replay found |
 | --- | --- | --- |
-| [Adaptive material](../evidence/verification/material-history/README.md) | Call `GlassAdaptiveMaterial::Enabled.apply(cx)` or `setAdaptiveMaterial(true)`. Keep one history per plate. | One translucent sample restores the host appearance and clears only that plate’s history. The next complete set starts at 0.101. Dark plates switch at 0.103 and light plates switch below 0.099. |
-| [Slider momentum](../evidence/verification/slider-response/README.md) | On a continuous slider use `.touch_pickup(true).touch_momentum(true)` or pass `{touchThreshold: "delivered", touchMomentum: {sampling: "delivered"}}` to `mountTouchSlider`. | Both use a 350 ms fast response, 90% of release speed on slow returns and a 450 ms commit deadline. Rust and three browsers agreed within 0.001 pt at all six sample times on 15 strokes with compact pickup. |
-| [Elastic refresh](../evidence/verification/refresh-desktop/loading/README.md) | Use `GlassRefreshable::elastic` or pass `response: "elastic"` to `mountRefreshable`. Keep the viewport fixed and translate the rows by the supplied offset. | Elastic mode fires once at threshold crossing and eases resistance as the finger continues downward. All 68 decisions matched the reference. The default release mode lets a retreat disarm the request. |
+| [Adaptive material](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/material-history/README.md) | Call `GlassAdaptiveMaterial::Enabled.apply(cx)` or `setAdaptiveMaterial(true)`. Keep one history per plate. | One translucent sample restores the host appearance and clears only that plate’s history. The next complete set starts at 0.101. Dark plates switch at 0.103 and light plates switch below 0.099. |
+| [Slider momentum](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/slider-response/README.md) | On a continuous slider use `.touch_pickup(true).touch_momentum(true)` or pass `{touchThreshold: "delivered", touchMomentum: {sampling: "delivered"}}` to `mountTouchSlider`. | Both use a 350 ms fast response, 90% of release speed on slow returns and a 450 ms commit deadline. Rust and three browsers agreed within 0.001 pt at all six sample times on 15 strokes with compact pickup. |
+| [Elastic refresh](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/refresh-desktop/loading/README.md) | Use `GlassRefreshable::elastic` or pass `response: "elastic"` to `mountRefreshable`. Keep the viewport fixed and translate the rows by the supplied offset. | Elastic mode fires once at threshold crossing and eases resistance as the finger continues downward. All 68 decisions matched the reference. The default release mode lets a retreat disarm the request. |
 
 These checks use synthetic browser input and recorded XCTest drags from the iOS and iPadOS 27.3 simulators. Install Rust, the site dependencies and Playwright browsers first. Each Node replay also accepts an extracted Web module directory as its first argument. The slider response report includes failing observations in its JSON output.
 
@@ -85,7 +85,7 @@ let grid = GlassGrid::intrinsic("profile", 2)
         .unsized_axis(Axis::Horizontal, 2, div().w_full().h(px(2.))));
 ```
 
-Use `.baseline(guide, child)` in place of `.cell(child)` when the first baseline is known. The guide is a distance from the top. Use `.direction(GlassLayoutDirection::RightToLeft)` for a mirrored grid. Keep logical row order unchanged. [See measured output and limitations](../evidence/verification/grid/shared/README.md).
+Use `.baseline(guide, child)` in place of `.cell(child)` when the first baseline is known. The guide is a distance from the top. Use `.direction(GlassLayoutDirection::RightToLeft)` for a mirrored grid. Keep logical row order unchanged. [See measured output and limitations](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/grid/shared/README.md).
 
 The [desktop example](../crates/glassloom/examples/intrinsic_grid.rs) and [Metal probe](../src/grid_study.rs) now share one [scene](../crates/glassloom/examples/intrinsic_grid/scene.rs). On Mac, run `cargo run --locked -p glassloom --example intrinsic_grid` and press Space to cycle through 36 layouts. Append `-- --focus-study` to edit two fields and use F2 to change the profile without replacing the editor.
 

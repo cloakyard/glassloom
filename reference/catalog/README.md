@@ -1,5 +1,7 @@
 # SwiftUI catalog on iPhone and iPad
 
+Historical runs are available [on demand](../../docs/integration.md#recheck-the-archived-comparisons). Restore the listed inputs before running examples that read from `evidence/`.
+
 Use Xcode with an iOS 27.1 or later 27.x simulator runtime, XcodeGen and Python
 with Pillow. The catalog uses the SDK's `ArrangementView`. The XCTest queries
 expect English system labels. Run the commands from the repository root.
@@ -213,12 +215,12 @@ use channel medians from 6 × 2 pt patches to limit the effect of dithering.
 
 ## Read the 27.3 results
 
-The [0.3 rerun](../../evidence/interaction/apple-27/catalog/0.3/README.md)
+The [0.3 rerun](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/0.3/README.md)
 includes first-attempt failures and the focused reruns that followed.
 The counts below refer to the earlier combined baseline.
 
-The [iPhone 17](../../evidence/interaction/apple-27/catalog/iPhone.json) and
-[iPad A16](../../evidence/interaction/apple-27/catalog/iPad.json) receipts
+The [iPhone 17](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/iPhone.json) and
+[iPad A16](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/iPad.json) receipts
 record iOS and iPadOS 27.3 (24C64) on Xcode 27.3 (27C47). Both simulators ran
 in portrait with standard motion, transparency and contrast. Each of the 51
 cases passed on both devices in both appearances, for 204 executions. Each device
@@ -234,14 +236,14 @@ and attachments remain unchanged.
 
 The baseline's 122 named targets include 44 of 45 Must have, 48 of 53 Good
 to have and 30 of 36 Post-1.0 entries. The [separate PasteButton
-test](../../evidence/interaction/apple-27/catalog/0.3/paste/README.md)
+test](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/0.3/paste/README.md)
 brings the current plan to 52 cases and 123 targets, including 31 Post-1.0
 entries. The other eleven APIs are unavailable on these devices.
 The test taps and holds with a fresh unsupported content type, checks for
 zero deliveries and uses an adjacent action. It never seeds a pasteboard
 or loads a provider.
 
-For [supported text](../../evidence/interaction/apple-27/catalog/0.3/paste/accepted/README.md)
+For [supported text](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/0.3/paste/accepted/README.md)
 run `./scripts/compare-catalog iPhone --accepted-paste --screenshots` and
 repeat with `iPad`. The extra case uses `simctl pbcopy` on the disposable
 simulator. It checks delivery, cancellation and a subsequent tap. The
@@ -329,7 +331,7 @@ isolates the settled edge effect. Its response during a swipe remains open.
 
 ### Linear progress and capacity
 
-The [20 indicator measurements](../../evidence/interaction/apple-27/catalog/indicators-all.json)
+The [20 indicator measurements](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/indicators-all.json)
 show 4 pt high fills on both simulators. Inside the group box, progress and
 capacity each occupied 72 of 288 pt at 25% and 216 of 288 pt at 75%. On the
 plain writing page, the 65% progress fill occupied 240 of 370 pt on iPhone
@@ -464,8 +466,8 @@ initial control frames and requested drag endpoints across appearances.
 cumulative and include the switch reset. The attachments show the states
 after lift, before any reset.
 
-The [iPhone 17](../../evidence/interaction/apple-27/catalog/scroll-tracking/iPhone.json)
-and [iPad A16](../../evidence/interaction/apple-27/catalog/scroll-tracking/iPad.json)
+The [iPhone 17](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-tracking/iPhone.json)
+and [iPad A16](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-tracking/iPad.json)
 receipts use iOS and iPadOS 27.3 (24C64) in portrait. The same control can
 give different results depending on the delay before moving.
 
@@ -511,11 +513,11 @@ python3 scripts/review-scroll-tracking.py "$iphone_run" "$ipad_run" \
 
 Expand **Native timing** and select the start of a drag to inspect its
 full screenshot. The viewer embeds 216 frames. With only the [archived
-reports](../../evidence/web/scroll-tracking/README.md#replay), omit
+reports](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/scroll-tracking/README.md#replay), omit
 `--timing-images` to keep the timing tables alongside the original 40 frames.
 
-The [iPhone](../../evidence/interaction/apple-27/catalog/scroll-timing/iPhone.json)
-and [iPad](../../evidence/interaction/apple-27/catalog/scroll-timing/iPad.json)
+The [iPhone](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/iPhone.json)
+and [iPad](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/iPad.json)
 timing runs each record 36 drags per appearance. At 300 pt/s, the switch
 and the selected segment use 12 requested delays from 80 to 720 ms. The
 slider starts at 50%. Six delays start on the thumb, six on the bare track
@@ -531,16 +533,16 @@ without writing a control value.
 move reaching each distance. A single event can cross several distances.
 `contact.origin` is in seconds on the device's uptime clock.
 
-For the [iPhone](../../evidence/interaction/apple-27/catalog/scroll-timing/iPhone-speed.json)
-and [iPad](../../evidence/interaction/apple-27/catalog/scroll-timing/iPad-speed.json)
+For the [iPhone](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/iPhone-speed.json)
+and [iPad](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/iPad-speed.json)
 speed runs, the script applies the
-[XCTest variant](../../evidence/interaction/apple-27/catalog/scroll-timing/speed.patch)
+[XCTest variant](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/speed.patch)
 to the temporary project copy. It checks the bare track at 100 and 120 ms
 at 300 pt/s in dark and light, then repeats the switch, selected segment
 and bare track at 80 and 100 ms with 150 and 600 pt/s in light alone.
 These recordings remain separate from the earlier 48 drags.
 
-The [first speed calibration](../../evidence/interaction/apple-27/catalog/scroll-timing/speed-calibration.json)
+The [first speed calibration](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-timing/speed-calibration.json)
 failed when a fast swipe moved the heading 388 pt despite exactly 148 pt
 of touch travel. The replay still checks finger travel within 1 pt. At
 600 pt/s it records page displacement independently, then checks the return
@@ -591,8 +593,8 @@ picker is on Mid, the slider is at 50% and the page is back at the top
 before the next trial. Changes in the visible counters include all three
 groups. A release frame cannot establish when the glass began moving.
 
-The [iPhone](../../evidence/interaction/apple-27/catalog/scroll-origins/iPhone.json)
-and [iPad](../../evidence/interaction/apple-27/catalog/scroll-origins/iPad.json)
+The [iPhone](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/iPhone.json)
+and [iPad](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/iPad.json)
 recordings use simulated portrait touch on 27.3 (24C64). Both appearances
 gave the following results in the first 16 contacts.
 
@@ -609,8 +611,8 @@ on iPad. Each reached 10 pt of travel about 133 ms after touch down.
 The eight held vertical drags over an unselected segment left both the
 page and the selection unchanged.
 
-The second 16 contacts on [iPhone](../../evidence/interaction/apple-27/catalog/scroll-origins/iPhone-distance.json)
-and [iPad](../../evidence/interaction/apple-27/catalog/scroll-origins/iPad-distance.json)
+The second 16 contacts on [iPhone](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/iPhone-distance.json)
+and [iPad](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/iPad-distance.json)
 compare shorter holds, travel and taps. The switch flipped once in each
 direction for an 80 ms crossing and a tap. After 450 ms it also flipped
 when released 5% inside the opposite edge or after traveling 96 pt,
@@ -622,7 +624,7 @@ The 16 taps lasted about 66–67 ms. Across both cases, XCTest used
 32 setup taps and 96 recovery gestures outside the 128 measured contacts.
 
 With `--screenshots`, both cases write `selection.json`. Each entry in the
-[release samples](../../evidence/interaction/apple-27/catalog/scroll-origins/selection)
+[release samples](https://github.com/cloakyard/glassloom/tree/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/selection)
 lists median RGB values from 2 pt squares, left to right. The script adjusts
 the sample height by measured scroll and checks the switch at 25% and 75%
 of its width. It samples each segment at 72% of its own width to avoid
@@ -631,7 +633,7 @@ checks selection position on this fixture. Repeat the check with
 `./scripts/compare-catalog --extract-screenshots "$run"` using a retained
 Xcode result directory.
 
-The [iPhone calibration](../../evidence/interaction/apple-27/catalog/scroll-origins/calibration.json)
+The [iPhone calibration](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/scroll-origins/calibration.json)
 failed in light and dark when a tap on Near left Mid selected. Publishing
 the touch timestamp on the enclosing view at lift interfered with picker
 selection. A first-contact tap also failed after an extra 650 ms of
@@ -648,32 +650,32 @@ Control-Command-S as the first key event. Its four runs are separate from the
 204 baseline executions. A failed assertion returns a nonzero exit status.
 Open the result bundle to see the first screenshot even on a failed run.
 
-The [iPad report](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad.json)
-records two failures. In [light](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-light.png)
-and [dark](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-dark.png),
+The [iPad report](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad.json)
+records two failures. In [light](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-light.png)
+and [dark](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-dark.png),
 the sidebar stayed open and the Show Sidebar button never appeared during
 the six-second check. An earlier light calibration did hide the sidebar on
 the first shortcut, so the failure can vary between launches.
-The [iPhone](../../evidence/interaction/apple-27/catalog/first-shortcut/iPhone.json)
+The [iPhone](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPhone.json)
 stayed on compact detail in both appearances. Its subsequent inspector
 shortcut worked. Unchanged detail alone cannot prove delivery of the first key.
 
 #### First key after a pause
 
-In a [separate iPad run](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle.json)
+In a [separate iPad run](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle.json)
 on iPadOS 27.3 (24C64), XCTest waited three seconds after the pin count
 changed and checked that Routes was still hittable before sending any key.
-The [first light frame](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-first.png)
+The [first light frame](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-first.png)
 shows the system keyboard detection prompt over a collapsed sidebar.
-The [next frame](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-settled.png)
+The [next frame](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-light-settled.png)
 shows detail alone. In dark mode the sidebar remained visible
-[immediately](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-first.png)
-and [after six seconds](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-settled.png).
-The [second shortcut](../../evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-second.png)
+[immediately](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-first.png)
+and [after six seconds](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-settled.png).
+The [second shortcut](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/iPad-idle-dark-second.png)
 hid it. This still counts as a first-key failure. The pause did not reliably
 prevent it. Test order, keyboard attachment and appearance are confounded.
 
-To repeat, apply [the diagnostic patch](../../evidence/interaction/apple-27/catalog/first-shortcut/idle.patch)
+To repeat, apply [the diagnostic patch](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/catalog/first-shortcut/idle.patch)
 to a clean checkout of `d2ab8325` and run `./scripts/compare-catalog iPad --first-shortcut`.
 Only the test changes. Both observations stay outside the baseline.
 

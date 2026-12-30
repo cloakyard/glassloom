@@ -16,7 +16,7 @@ command = host["command"]
 
 def build(folder, html, previous=None):
     tabs = ROOT / "reference/search-tabs"
-    reference = ROOT / "evidence/interaction/aperture/swiftui-27/Reference.swift"
+    reference = ROOT / "reference/aperture/Reference.swift"
     project = (tabs / "project.yml").read_text().replace("SearchTabs", "Scene").replace(
         "org.cloakyard.glass.searchtabs", "org.cloakyard.glass.scene").replace(
         "sources: [Scene.swift]", "sources: [Scene.swift, Aperture.html, coast.jpg, river.jpg, prism.jpg]").replace(

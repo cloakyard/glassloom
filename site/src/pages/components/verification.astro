@@ -1,7 +1,7 @@
 ---
 import Reading from "../../layouts/Reading.astro";
 import Icon from "../../components/Icon.astro";
-import { sources } from "../../source";
+import { archive } from "../../archive";
 import catalog from "../../../../docs/swiftui-components.json";
 import scope from "../../../../docs/control-catalog.json";
 const deferred = new Map(Object.entries(scope.deferred));
@@ -9,15 +9,13 @@ const owners = new Map<string, string>();
 for (const [name, entry] of Object.entries(scope.controls) as [string, {variants?:string[], actions?:Record<string, string>}][]) {
   for (const role of [...(entry.variants ?? []), ...Object.keys(entry.actions ?? {})]) owners.set(role, name);
 }
+const reportUrl = (path: string) => path.startsWith("docs/verification/")
+  ? "https://github.com/cloakyard/glassloom/blob/dev/" + path
+  : archive + path;
 const platforms = ["macOS", "Linux", "Windows", "Web"] as const;
 const priorities = ["Must have", "Good to have", "Post-1.0"] as const;
 type Coverage = { status: string; evidence: string };
 type Item = { name: string; check: string; topic?: string; rust?: string; priority?: string } & Partial<Record<typeof platforms[number], Coverage>>;
-function evidence(path: string) {
-  const source = sources.find(s => s.path === path);
-  if (!source) throw new Error(`Missing component evidence: ${path}`);
-  return `/source/${source.file}.txt`;
-}
 const groups = catalog.map(group => ({
   slug: group.title.toLowerCase().replace(/[^a-z]+/g, "-"), text: group.title,
   rows: group.items.map((item: Item) => {
@@ -69,7 +67,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
         </tr>)}</tbody>
       </table>
     </div>
-    <p>Partial results stay open. Linux comparisons currently use software Vulkan. The <a href="/showcase/web/">Web prototype</a> tries WebGPU, then WebGL 2, with an opaque fallback. Each row counts one check per component, regardless of the engineering time needed.</p>
+    <p>Platform links open the archived comparisons on GitHub. Partial results stay open. Linux comparisons currently use software Vulkan. The <a href="/showcase/web/">Web prototype</a> tries WebGPU, then WebGL 2, with an opaque fallback. Each row counts one check per component, regardless of the engineering time needed.</p>
     <p>Styles are grouped by control. The {references} additional references cover specialized Apple experiences and companion frameworks.</p>
   </section>
   <section aria-labelledby="release-priorities">
@@ -132,7 +130,7 @@ const headings = [{slug: "coverage", text: "Coverage"}, {slug: "release-prioriti
           {item.rust && <div class="component-evidence">
             <code>{item.rust}</code>
             {platforms.map((p, i) => item[p]
-              ? <a href={evidence(item[p]!.evidence)}>{p} · {states[i]}</a>
+              ? <a href={reportUrl(item[p]!.evidence)}>{p} · {states[i]}</a>
               : <span>{p} · Planned</span>)}
           </div>}
           {item.check}

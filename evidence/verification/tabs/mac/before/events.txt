@@ -1,1 +1,0 @@
-navigation initial tab=0 path= folder=0 split=all

@@ -560,10 +560,10 @@ async function checkScrollHandoff(page,src) {
   // Reconstruct the three measured movement landmarks as a delayed input
   // packet. Real browser scrolling is checked separately in test-touch-scroll.
   const samples = [];
-  const archive = new URL("../../evidence/interaction/apple-27/catalog/scroll-timing/",import.meta.url);
+  const fixtures = new URL("./fixtures/scroll-timing/",import.meta.url);
   for (const family of ["iPhone","iPad"]) for (const suffix of ["","-speed"]) {
     const file = family+suffix+".json";
-    const report = JSON.parse(await readFile(new URL(file,archive),"utf8"));
+    const report = JSON.parse(await readFile(new URL(file,fixtures),"utf8"));
     for (const mode of ["light","dark"]) {
       const run = report.modes[mode];
       assert(run.matchingConditions && run.tests.testScrollTiming==="Passed");

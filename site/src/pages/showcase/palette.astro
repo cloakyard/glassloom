@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import Frame from "../../layouts/Frame.astro";
 import "../../../../ports/web/layout.css";
 ---
@@ -49,7 +50,7 @@ import "../../../../ports/web/layout.css";
     <div class="site-actions">
       <a href="/showcase/studies/#palette">Compare desktop captures</a>
       <a href="/showcase/drawing/">Try gradients under glass</a>
-      <a href="/source/web-palette.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/palette.json"}>Browser measurements</a>
       <a href="/source/web-guide.txt">Web integration guide</a>
     </div>
   </div>

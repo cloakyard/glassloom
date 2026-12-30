@@ -1,4 +1,5 @@
 ---
+import { archive } from "../../archive";
 import {readFile} from "node:fs/promises";
 import Frame from "../../layouts/Frame.astro";
 import DocumentGlass from "../../components/DocumentGlass.astro";
@@ -75,7 +76,7 @@ const note = await readFile("../crates/glassloom/examples/quill/note.txt", "utf8
     <p>Save keeps the current draft in this tab until reload. Revert restores that saved version. Download keeps a plain text file without formatting. Cut and Paste share an app clipboard. Keyboard shortcuts use the browser clipboard.</p>
     <div class="site-actions">
       <a href="/showcase/studies/#quill">Desktop recordings</a>
-      <a href="/source/web-quill.txt">Browser measurements</a>
+      <a href={archive + "evidence/web/quill.json"}>Browser measurements</a>
     </div>
   </section>
 </Frame>

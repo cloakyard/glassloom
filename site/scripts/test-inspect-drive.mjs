@@ -186,7 +186,7 @@ test("state checks can follow contact, release and keyboard focus without ending
 });
 
 test("Aperture keeps the lens under the pointer through pickup, reversal and release",async t=>{
-  const script = await readFile(join(root,"evidence/interaction/aperture/gesture.jsonl"),"utf8");
+  const script = await readFile(join(root,"site/scripts/fixtures/aperture.jsonl"),"utf8");
   const commands = script.trim().split(/\r?\n/).map(line=>JSON.parse(line));
   const {receive,send,end} = await cli(t,"drive","app/aperture","--renderer","webgl",
     "--viewport","390x844","--capture","never");

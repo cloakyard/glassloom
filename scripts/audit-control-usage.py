@@ -213,6 +213,7 @@ def main():
     text = ('{\n  "consumers": ' + dump(report["consumers"]) + ',\n  "entries": [\n    '
             + ',\n    '.join(map(dump, report["entries"])) + '\n  ]\n}\n')
     if args.write:
+        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_text(text)
     elif not OUTPUT.exists() or OUTPUT.read_text() != text:
         raise SystemExit("Desktop inventory changed. Review and regenerate with --write.")

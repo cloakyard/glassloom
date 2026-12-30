@@ -1,7 +1,0 @@
-{
-  "version": "glassloom-e8241688b221d687",
-  "browser": "chromium",
-  "build": "161.0.8219.4",
-  "surface": "WebGPU",
-  "scale": 1
-}

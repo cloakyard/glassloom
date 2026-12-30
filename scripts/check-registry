@@ -461,7 +461,7 @@ def consumer(work, index, version, names, linux, *, host_test=False):
                 slider.terminate()
     if not linux:
         ax = json.loads(subprocess.check_output([ROOT / "scripts/check-slider-access", app_path]))
-        if ax != json.loads((ROOT / "evidence/interaction/slider/macos/ax.json").read_text()):
+        if ax != json.loads((ROOT / "reference/fixtures/slider/ax.json").read_text()):
             raise ValueError("Packaged slider accessibility differs from the reference")
         print("Verified macOS slider accessibility", json.dumps(ax, sort_keys=True))
     print(f"Verified the {'Linux' if linux else 'macOS'} app and external API tests for {version} from {index}.")

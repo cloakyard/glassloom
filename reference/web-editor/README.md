@@ -2,7 +2,7 @@
 
 The [fixture](EditorHost.swift) loads the packaged Web editor from a loopback server in WKWebView. The [UI test](EditorTests.swift) enters a title through the system keyboard, rotates with the field focused, switches Solid controls on and off, drags the title size and undoes once. It checks the title throughout. A second undo must be unavailable.
 
-On December 27, 2026, Xcode 27.3 on macOS 27.3.1 ran the extracted [development ZIP](../../evidence/web/hardware/README.md) `003455be9ade`. Both XCUITest runs saw one keyboard, preserved the inserted digits in `777Above the tree line` and returned to WebGL 2 after the solid treatment.
+On December 27, 2026, Xcode 27.3 on macOS 27.3.1 ran the extracted [development ZIP](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/hardware/README.md) `003455be9ade`. Both XCUITest runs saw one keyboard, preserved the inserted digits in `777Above the tree line` and returned to WebGL 2 after the solid treatment.
 
 | Simulator | Web view width in points | Title size in pixels |
 | --- | --- | --- |
