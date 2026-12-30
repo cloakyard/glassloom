@@ -164,7 +164,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--rows", action="store_true", help="Grade raw captures in a new rows/ archive without encoding full frames")
     args = parser.parse_args()
+    if args.rows:
+        if args.check_recorded:
+            parser.error("--rows requires a fresh capture and a separate output")
+        args.directory = motion["pack_rows"](args.directory, MODES)
     path = args.directory/"results.json"
     # Only the archived pre-0.3 runs expected 45 refusals in "both".
     ordered = not args.check_recorded or "ordered_double" in json.loads(path.read_text())

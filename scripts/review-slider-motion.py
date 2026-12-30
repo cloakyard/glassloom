@@ -9,7 +9,6 @@ This reads the measured row from each frame. It never packs or changes a run.
 """
 import argparse
 import base64
-import gzip
 import io
 import json
 from pathlib import Path
@@ -44,15 +43,7 @@ def measurement_rows(folder, count):
                 raise ValueError(f"Unexpected 10-column atlas in {folder}")
             rows = np.asarray(image.convert("RGB"))[32::80].reshape(-1, 400, 3)
             return rows[ids]
-    raw = folder / "frames.bgra"
-    if raw.is_file():
-        pixels = np.memmap(raw, dtype=np.uint8, mode="r")
-    else:
-        with gzip.open(folder / "frames.bgra.gz", "rb") as stream:
-            pixels = np.frombuffer(stream.read(count * 400 * 80 * 4 + 1), dtype=np.uint8)
-    if pixels.size != count * 400 * 80 * 4:
-        raise ValueError(f"Frame length does not match the clock in {folder}")
-    return pixels.reshape(count, 80, 400, 4)[:, 32, :, 2::-1]
+    return motion["raw_measurement_rows"](folder, count)
 
 
 def timing(name, event, times, widths, centers):

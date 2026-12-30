@@ -5,7 +5,9 @@ cd "$(dirname "$0")/.."
 tracking=
 case "${1:-}" in --tracking|--travel|--stepped|--geometry) tracking=$1; shift ;; esac
 unset GLASS_SLIDER_STROKES GLASS_SLIDER_REGRIP GLASS_SLIDER_SCHEDULE GLASS_SLIDER_STEPPED GLASS_SLIDER_GEOMETRY
-if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking|--travel|--stepped|--geometry] [built-probe]" >&2; exit 2; fi
+rows=
+case "$tracking/${1:-}" in --tracking/--rows|--travel/--rows) rows=--rows; shift ;; esac
+if [ "$#" -gt 1 ]; then echo "Usage: scripts/compare-slider-motion [--tracking [--rows]|--travel [--rows]|--stepped|--geometry] [built-probe]" >&2; exit 2; fi
 if [ "$#" -eq 1 ]; then probe=$1; else
     ./scripts/prepare
     cargo build --locked -p glassloom-probe
@@ -79,9 +81,9 @@ if [ -n "$tracking" ]; then
         done
     done
     if [ "$tracking" = --travel ]; then
-        exec "${PYTHON:-python3}" scripts/verify-slider-travel.py "$run"
+        exec "${PYTHON:-python3}" scripts/verify-slider-travel.py "$run" $rows
     fi
-    exec "${PYTHON:-python3}" scripts/verify-slider-tracking.py "$run"
+    exec "${PYTHON:-python3}" scripts/verify-slider-tracking.py "$run" $rows
 fi
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui"

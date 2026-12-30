@@ -48,6 +48,33 @@ class MotionReviewTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), payload)
             path.unlink()
 
+    def test_fast_grade_uses_raw_rows_even_with_stale_sidecars(self):
+        frames = np.zeros((2, 80, 400, 4), dtype=np.uint8)
+        frames[1, 32, 50] = (10, 20, 30, 255)
+        for order in ("first", "reverse"):
+            for theme in ("light", "dark"):
+                folder = self.root / order / theme / "swiftui"
+                folder.mkdir(parents=True)
+                (folder / "timeline.json").write_text('{"frames_ms":[10,20]}')
+                (folder / "frames.bgra").write_bytes(frames.tobytes())
+                Image.new("RGB", (400, 2)).save(folder / "sections.png")
+                Image.new("RGB", (10, 10)).save(folder / "settled.png")
+        pack = review["motion"]["pack_rows"]
+        raw = folder / "frames.bgra"
+        raw.write_bytes(frames.tobytes()[:-1])
+        with self.assertRaisesRegex(ValueError, "Frame length"):
+            pack(self.root, ())
+        self.assertFalse((self.root / "rows").exists())
+        raw.write_bytes(frames.tobytes())
+        out = pack(self.root, ()) / folder.relative_to(self.root)
+        np.testing.assert_array_equal(review["measurement_rows"](out, 2), frames[:, 32, :, 2::-1])
+        for name in ("timeline.json", "settled.png"):
+            self.assertEqual((out / name).read_bytes(), (folder / name).read_bytes())
+        self.assertEqual(raw.read_bytes(), frames.tobytes())
+        self.assertFalse((folder / "frames.webp").exists())
+        with self.assertRaises(FileExistsError):
+            pack(self.root, ())
+
     def test_disallow_unpaired_reference_and_mismatched_schedule(self):
         directory = self.root / "first/light"
         for mode in ("smooth", "swiftui"):

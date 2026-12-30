@@ -103,7 +103,12 @@ if __name__ == "__main__":
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--pack", type=Path, help="Write a regradable archive of the measured rows and final stills")
+    parser.add_argument("--rows", action="store_true", help="Grade raw captures in a new rows/ archive without encoding full frames")
     args = parser.parse_args()
+    if args.rows:
+        if args.check_recorded or args.video or args.pack:
+            parser.error("--rows requires a fresh capture and a separate output")
+        args.directory = tracking["motion"]["pack_rows"](args.directory, MODES)
     path = args.directory/"results.json"
     recorded = json.loads(path.read_text()) if args.check_recorded else None
     report = verify(args.directory, recorded=recorded)

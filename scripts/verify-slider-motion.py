@@ -1,8 +1,11 @@
 """Grade width over time from matching 2× ScreenCaptureKit slider crops."""
 import argparse
+import gzip
 import json
 from pathlib import Path
+import shutil
 import subprocess
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -16,9 +19,47 @@ PLAN = {"rest": (0, 1, 0), "lift": (0, 1, 0), "slow": (60, 12, 40), "fast": (-60
 BASELINE = Path(__file__).resolve().parents[1]/"evidence/interaction/slider/motion/before"
 
 
+SAMPLE_ROW = 32  # 4 pt above the track at 2×.
+
+
+def raw_measurement_rows(folder, count):
+    """Read the exact scoring pixels from the capture, ignoring any existing sidecars."""
+    raw = folder / "frames.bgra"
+    if raw.is_file():
+        pixels = np.memmap(raw, dtype=np.uint8, mode="r")
+    else:
+        with gzip.open(folder / "frames.bgra.gz", "rb") as stream:
+            pixels = np.frombuffer(stream.read(count * 400 * 80 * 4 + 1), dtype=np.uint8)
+    if pixels.size != count * 400 * 80 * 4:
+        raise ValueError(f"Frame length does not match the clock in {folder}")
+    return pixels.reshape(count, 80, 400, 4)[:, SAMPLE_ROW, :, 2::-1]
+
+
+def pack_rows(root, modes):
+    """Skip full-frame atlas encoding for tracking and travel measurements."""
+    destination = root / "rows"
+    if destination.exists():
+        raise FileExistsError(destination)
+    with tempfile.TemporaryDirectory(dir=root) as scratch:
+        for order in ("first", "reverse"):
+            for theme in ("light", "dark"):
+                for mode in ("swiftui", *modes):
+                    path = Path(order) / theme / mode
+                    source, target = root / path, Path(scratch) / path
+                    info = json.loads((source / "timeline.json").read_text())
+                    rows = raw_measurement_rows(source, len(info["frames_ms"]))
+                    target.mkdir(parents=True)
+                    Image.fromarray(rows).save(target / "sections.png")
+                    for name in ("timeline.json", "settled.png"):
+                        shutil.copyfile(source / name, target / name)
+        Path(scratch).rename(destination)
+    print("Slider measurement rows:", destination)
+    return destination
+
+
 def section(frame):
     # Use the same cut as the still study, 4 pt above the track.
-    return thumb_row(frame[32])
+    return thumb_row(frame[SAMPLE_ROW])
 
 
 def thumb_row(row, *, width_limits=(15, 35)):
@@ -51,7 +92,7 @@ class Recording:
                 self.rows = np.asarray(image)
         else:
             self.frames = recorded_frames(path, len(self.times), dimensions=(400, 80), compact=compact)
-            self.rows = self.frames[:, 32]
+            self.rows = self.frames[:, SAMPLE_ROW]
         self.width, self.center = np.array([thumb_row(row) for row in self.rows]).T
         self.events = {}
         last, x = 0, 0
