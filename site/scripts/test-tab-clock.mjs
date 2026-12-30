@@ -209,8 +209,10 @@ export async function sampleTabClock(page,src) {
         }
       }
       // Same rounded iPhone 27.3 stroke as GPUI navigation/lens.rs.
-      // Distances are model positions on a 94 pt pitch, not native rim
-      // measurements. Check both the lift position and residual velocity.
+      // Model positions on a 94 pt pitch at lift and through the return.
+      // Check the default and force the other layout's follower as well.
+      const phone = [63.012,67.057,70.895,77.518,82.588,86.265,90.600,93.406];
+      const tablet = [59.107,63.143,67.007,73.859,79.346,83.535,88.870,92.880];
       const moves = [[86,7],[103,16],[120,25],[136,35],[153,44],[170,54],
         [186,64],[203,73],[220,82],[236,89],[253,94]];
       const stroke = [["down",0,0],...moves.map(([t,x])=>["move",t,x/94]),["up",254,1]];
@@ -279,8 +281,10 @@ export async function sampleTabClock(page,src) {
         for (const events of [stroke,held]) {
           const release = events===stroke, at=events.at(-1)[1];
           const a=replay(width,at,events,false,dir), b=replay(width,at,events,true,dir);
-          const expected = release ? [59.107,63.143,67.007,73.859,79.346,83.535,88.870,92.880] : [82];
-          const matched = [a,b].every(r=>r.selection===(release?"clock-b":"clock-a") &&
+          const expected = release ? (width===390 ? phone : tablet) : [82];
+          const alternate = release && replay(width,at,events,true,dir,"equal",{followDuration:width===390 ? 215 : 190});
+          const matched = (!alternate || (width===390 ? tablet : phone).every((v,i)=>Math.abs(alternate.travel[i]-v)<.12)) &&
+            [a,b].every(r=>r.selection===(release?"clock-b":"clock-a") &&
             r.changes.join()===(release?"clock-b":"") &&
             expected.every((v,i)=>Math.abs(r.travel[i]-v)<.12));
           records.push({width,dir,name:release?"landing":"restart",at,matched,onTime:a,queued:b});
@@ -303,7 +307,9 @@ export async function sampleTabClock(page,src) {
           // At +80 ms the widening face spends some speed on expansion.
           // The shrinking rim can flex past its marker while the marker
           // stays inside the rail. Neither may jump when touched again.
-          const [position,rim]=shape==="widen" ? [90.60,90.60] : [89.15,92.08];
+          const [position,rim]=width===390
+            ? (shape==="widen" ? [92.52,92.52] : [90.57,93.67])
+            : (shape==="widen" ? [90.60,90.60] : [89.15,92.08]);
           // A slower switch leans into the stop, a fast one holds back
           // briefly. Swapping the clocks must swap the rim response.
           const lean=(width===820)!==swap ? -.17 : 1.50;

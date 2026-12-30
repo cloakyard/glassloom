@@ -45,9 +45,12 @@ export function dockOptions(options) {
   spring.tabletOutline = outline(duration*1.3,pressPeriod/4,.75);
   // Both bars carry the trailing rim past the grip on the same clock.
   spring.rimPeriod = spring.switchShapeDuration ?? duration*1.5;
-  // Both bars trail a slow 85 pt/s stroke by about 6 pt. At 520 pt/s
-  // a moving grip can trail by 40 pt. Keep landing independent.
+  // In a compact bar the moving rim also carries the symbol tint.
+  // A shorter trail matches the phone turns without speeding up the
+  // tablet's whole-label handoff. A custom period covers both layouts.
   spring.follow = createSpring({duration:spring.followDuration ?? Math.min(215,duration)});
+  spring.phoneFollow = spring.followDuration==null && duration>190
+    ? createSpring({duration:190}) : spring.follow;
   const widthPeriod = spring.widthDuration ?? Math.min(300,duration);
   spring.width = createSpring({duration:widthPeriod,bounce:spring.bounce});
   spring.resize = ratio => ratio>1 && spring.widthDuration===undefined
@@ -1009,7 +1012,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (!cancelled && drag?.touch && drag.follow && drag.speed && landing?.direct) {
       const left = drag.grip.left+drag.offset;
       const room = drag.speed>0 ? drag.right-drag.grip.width-left : left-drag.left;
-      edge = Math.max(0,1-Math.max(0,room)*spring.follow.omega/Math.abs(drag.speed));
+      edge = Math.max(0,1-Math.max(0,room)*drag.follow.omega/Math.abs(drag.speed));
     }
     const now = contactTime(drag?.touch,stamp);
     if (landing && drag?.touch) {
@@ -1026,7 +1029,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           room = point.velocity>0 ? drag.slots.at(-1).box.right-left-last.width
             : left-drag.slots[0].box.left;
         }
-        landing.carry = {wave:spring.follow,distance:drag.offset-point.value,velocity:point.velocity,
+        landing.carry = {wave:drag.follow,distance:drag.offset-point.value,velocity:point.velocity,
           resize:drag.resize ? sampleWidth(now).velocity : 0,room};
       }
     }
@@ -1047,7 +1050,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   const atGrip = (point,offset) => Math.abs(point.value-offset)<.01 && Math.abs(point.velocity)<.5;
   function sampleGrip(now) {
     const {trail,offset,time} = drag;
-    return trail ? spring.follow.sample(trail.value,offset,trail.velocity,Math.max(0,now-time))
+    return trail ? drag.follow.sample(trail.value,offset,trail.velocity,Math.max(0,now-time))
       : {value:offset,velocity:0};
   }
   // The outline responds to the divider under the contact. Its
@@ -1178,7 +1181,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // (2v / omega) plus one time constant of travel between inputs.
         // The lens can be momentarily still while the finger is already
         // travelling back. Keep room for both velocities until they decay.
-        const omega = spring.follow.omega;
+        const omega = drag.follow.omega;
         const step = Math.min(12,grip.width*.15);
         // A burst at one timestamp has distance but no sustained travel.
         // Admit finger speed over the first spring time constant.
@@ -1280,7 +1283,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
         drag.touch = e.pointerType==="touch";
-        drag.follow = drag.touch && spring.duration && spring.lift && spring.follow.omega;
+        const wave = spaciousDock(root) ? spring.follow : spring.phoneFollow;
+        drag.follow = drag.touch && spring.duration && spring.lift && wave.omega && wave;
         // Stop a moving selection at contact, before the horizontal gesture
         // threshold. Otherwise a slow grab catches it several frames late.
         const visible = motion && marker.getBoundingClientRect();

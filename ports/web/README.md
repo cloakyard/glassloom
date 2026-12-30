@@ -197,7 +197,7 @@ surface = mountSurface({...options, layers: tabDockLayers(dock)})
 
 The lens responds to small horizontal movements before the gesture locks. The buttons stay in place. The finger’s release position chooses the tab, even if the lens is still catching up.
 
-Touch uses a short tracking spring. Set `adaptive.spring.followDuration` in milliseconds to adjust its response. It defaults to the shorter of 215 ms and `duration`. Set it to zero for immediate tracking. On a single jump from rest, the lens trails the resisted grip by at most 12 px or 15% of the starting width, whichever is smaller. As it gains speed, that limit can rise to 44 px or 60% of the starting width, whichever is smaller. Mouse and pen track directly.
+Touch uses a short tracking spring. Set `adaptive.spring.followDuration` in milliseconds to adjust its response. The default period is 190 ms on phone and short bars or 215 ms on tablet and wide bars, capped at `duration`. An explicit period applies to both layouts. Set it to zero for immediate tracking. On a single jump from rest, the lens trails the resisted grip by at most 12 px or 15% of the starting width, whichever is smaller. As it gains speed, that limit can rise to 44 px or 60% of the starting width, whichever is smaller. Mouse and pen track directly.
 
 On a phone, each magnified symbol stays centered over its label as the bar spreads. The rim can cross two symbols at once. Only the parts inside the lens carry the accent. On a tablet, the whole destination label changes color. A fully raised tablet lens reuses the lettering until the destination or appearance changes.
 
