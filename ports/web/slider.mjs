@@ -128,27 +128,34 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const box = field.getBoundingClientRect();
     const origin = vertical ? box.top : box.left;
     const length = vertical ? box.height : box.width;
-    const span = length - 2*inset;
+    // Pointer travel is in viewport pixels. Resolve the thumb geometry
+    // through a scaled ancestor once per grip, keeping fractional widths.
+    let local = parseFloat(style.inlineSize);
+    if (style.boxSizing==="content-box") local +=
+      parseFloat(style.paddingInlineStart)+parseFloat(style.paddingInlineEnd)+
+      parseFloat(style.borderInlineStartWidth)+parseFloat(style.borderInlineEndWidth);
+    const scale = local>0 && Math.abs(length-local)>.001 ? length/local : 1;
+    const pad = inset*scale, span = length - 2*pad;
     if (!(high > low) || span <= 0) return;
     const reversed = (direction === "rtl") !== (writingMode === "sideways-lr");
     const fraction = (valueAsNumber-low)/(high-low);
     const down = coordinate(event);
-    const center = origin + inset + span*(reversed ? 1-fraction : fraction);
+    const center = origin + pad + span*(reversed ? 1-fraction : fraction);
     const relative = finger && touchThreshold!==0 && step.toLowerCase()==="any";
-    const grip = Math.abs(down-center) <= (relative ? touchGripRadius : gripRadius);
+    const grip = Math.abs(down-center) <= (relative ? touchGripRadius : gripRadius)*scale;
     // At a limit the outer half of the thumb is beyond the track. Counting
     // that overhang as travel shifts the entire return stroke by half a thumb.
     const overhang = (valueAsNumber === low || valueAsNumber === high) &&
-      (down < origin+inset || down > origin+length-inset);
+      (down < origin+pad || down > origin+length-pad);
     const threshold = relative && grip ? Math.min(pickup(win,touchThreshold),span/2) : 0;
     return {min,max,step,form,low,high,direction,writingMode,box,origin,span,reversed,down,grip,
-      length,fraction,scrubbing:false,threshold,
+      length,fraction,scrubbing:false,threshold,inset:pad,scale,localSpan:span/scale,
       kinetic:glide && threshold && !reduced.matches ? {at:down,speed:0,rate:0,advance:0} : null,
       crossing:typeof touchThreshold==="string" && threshold>compactPickup ? 0 : null,
       offset:grip && !overhang ? down-center : 0};
   }
   function position(event,final=true,crossingPacket=false) {
-    const {low,high,origin,span,reversed,grip,down,offset} = track;
+    const {low,high,origin,span,reversed,grip,down,offset,inset} = track;
     const at = coordinate(event);
     if (track.threshold) {
       // A continuous finger drag starts at the binding, even on an
@@ -593,7 +600,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (!track) return false;
       // A track tap sets the initial position. Only travel after this
       // preview can stretch the thumb. Use the original input clock.
-      onSample?.(event.timeStamp,track.span);
+      onSample?.(event.timeStamp,track.localSpan);
     },
     move({axis},event,history) {
       if (!ownsTrack() || (event.type==="pointerup" && coveredRelease(field,event,track.box))) return cancel();
@@ -630,7 +637,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       if (path) for (const point of history) {
         if (k && !glide.delivered) sampleSpeed(point);
         const fraction = sampleFraction(point);
-        if (!late) onSample?.(point.timeStamp,active.span,fraction);
+        if (!late) onSample?.(point.timeStamp,active.localSpan,fraction);
         if (track!==active) return;
       }
       const value = position(event,true,crossingPacket);
@@ -653,10 +660,10 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       const previous = preview;
       write(value);
       if (track===active && (previous!==preview || path))
-        onSample?.(event.timeStamp,active.span);
+        onSample?.(event.timeStamp,active.localSpan);
       // The final coordinate may already be back inside the rail. Release
-      // tension from there, even when the last move was past the stop.
-      if (finger && axis && track===active) onOverrun?.(active.overrun);
+      // tension from there, in the same local pixels as the thumb.
+      if (finger && axis && track===active) onOverrun?.(active.overrun/active.scale);
     },
     end(contact,event) {
       const {axis} = contact;

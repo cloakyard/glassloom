@@ -44,7 +44,8 @@ async function fixture(page,dir) {
         }
       }
       const mount=kind==="media"?ranges.mountMediaSlider:ranges.mountTouchSlider;
-      const slider=mount(field,{onEnd(){actions.push("end"); if (!queued) update()},
+      const size=mode==="scaled" ? {width:40,inset:20} : {};
+      const slider=mount(field,{...size,onEnd(){actions.push("end"); if (!queued) update()},
         onCancel(){actions.push("cancel")}});
       if (queued) field.addEventListener("keydown",update);
       field.onchange=()=>actions.push(field.valueAsNumber);
@@ -130,6 +131,27 @@ async function playback(page) {
       }
     } finally {delete style.setProperty;delete style.removeProperty}
     return {writes,samples,aligned};
+  });
+}
+
+// Preserve the off-centre grip when a player scales the whole rail.
+async function scaled(page) {
+  await page.evaluate(()=>{
+    for (const kind of ["range","media"]) for (const scale of [.5,2]) {
+      for (const value of [0,25,75,100]) {
+        const {field,send,actions}=setup(kind,"scaled");
+        field.parentElement.style.cssText="position:absolute;left:24px;width:160px;transform-origin:top left;transform:scale("+scale+")";
+        field.style.width="160px";
+        const offset=value<50 ? -12 : 12;
+        const at=(20+120*value/100+offset)/160;
+        send("down",.5+offset/160);
+        send("move",at);
+        const preview=field.valueAsNumber;
+        send("up",at);
+        if (preview!==value || field.valueAsNumber!==value || actions.join()!=="end,"+value)
+          throw Error(JSON.stringify({kind,scale,value,preview,actions}));
+      }
+    }
   });
 }
 
@@ -241,6 +263,7 @@ for (const engine of [chromium,webkit,firefox]) {
       if (!baseline) {
         grade(run);
         await mixedDirection(page,dir);
+        await scaled(page);
       }
       await page.close();
     }
