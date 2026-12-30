@@ -206,8 +206,8 @@ impl GlassMaterialSurface {
         self
     }
 
-    /// Explicitly request the solid treatment. False still honors macOS
-    /// Reduce Transparency and the Windows build without backdrop rendering.
+    /// Explicitly request the solid treatment. False still honors system
+    /// transparency preferences and the Windows build without backdrop rendering.
     pub fn opaque(mut self, opaque: bool) -> Self {
         self.opaque = opaque;
         self
@@ -231,6 +231,14 @@ impl GlassMaterialSurface {
     }
 
     fn solid(&self, window: &Window, dark: bool) -> Option<[Rgba; 3]> {
+        // A Windows contrast theme supplies its own background and text
+        // colors. Both roles use the selected ink even on a pinned surface.
+        #[cfg(target_os = "windows")]
+        if window.increased_contrast()
+            && let Some([face, ink]) = window.windows_contrast_colors()
+        {
+            return Some([rgb(face), rgb(ink), rgb(ink)]);
+        }
         if self.increased || !crate::button::standard_contrast(window) {
             Some(self.thickness.increased(dark))
         } else if !crate::can_sample_backdrop(self.opaque, reduced_transparency(window)) {

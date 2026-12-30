@@ -75,10 +75,10 @@ fn same_app_handoff(window: &Window) -> bool {
 
 pub(crate) fn standard_contrast(_window: &Window) -> bool {
     // Keep control colors and the renderer on the same per-window snapshot.
-    // GPUI refreshes it on macOS display notifications, even without a theme change.
-    #[cfg(any(target_os = "macos", gpui_accesskit))]
+    // GPUI refreshes it on display notifications, even without a theme change.
+    #[cfg(any(target_os = "macos", target_os = "windows", gpui_accesskit))]
     return !_window.increased_contrast();
-    #[cfg(not(any(target_os = "macos", gpui_accesskit)))]
+    #[cfg(not(any(target_os = "macos", target_os = "windows", gpui_accesskit)))]
     true
 }
 

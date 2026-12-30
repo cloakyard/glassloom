@@ -199,14 +199,14 @@ pub use toolbar::{
 pub use toolbar_group::GlassToolbarGroup;
 pub use window_group::GlassWindowGroup;
 
-// Read the per-window snapshot once per control. GPUI refreshes idle windows
-// from NSWorkspace display notifications, including when the theme is unchanged.
+// Rendering and foreground colors use the same per-window preferences,
+// including changes delivered while the appearance stays light or dark.
 fn reduced_transparency(window: &Window) -> bool {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(all(any(target_os = "macos", target_os = "windows"), not(gpui_accesskit)))]
     {
         window.reduced_transparency()
     }
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(any(not(any(target_os = "macos", target_os = "windows")), gpui_accesskit))]
     {
         let _ = window;
         false
