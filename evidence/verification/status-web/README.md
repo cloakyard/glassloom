@@ -106,6 +106,7 @@ From the repository root, set `WEB` to the extracted glassloom-web directory. Se
 python3 scripts/verify-status-web.py
 node evidence/verification/status-web/nested.mjs "$WEB" > target/status-child.json
 node site/scripts/test-status-web.mjs "$WEB" target/status-web.json
+python3 scripts/verify-status-web.py --site target/status-web.json
 ```
 
 To check the six package profiles independently, leave the site address unset.

@@ -248,6 +248,12 @@ on:
       - 'evidence/verification/status-mac/**'
       - 'reference/interaction/StatusReference.swift'
       - 'reference/interaction/StatusReplay.swift'
+      - 'reference/interaction/StatusHost.swift'
+      - 'reference/interaction/StatusMotion.swift'
+      - 'scripts/verify-status-motion.py'
+      - 'site/scripts/test-status-motion.mjs'
+      - 'patches/zed-linux-x11-repeat.patch'
+      - 'ports/linux/examples/fixture_x11_keys.rs'
       - 'scripts/verify-status-mac.py'
       - 'scripts/verify-status-web.py'
       - 'site/scripts/test-status-web.mjs'
@@ -1415,6 +1421,8 @@ jobs:
           /usr/bin/python3 scripts/test_metal_luminance.py
           /usr/bin/python3 scripts/test_material_motion.py
           /usr/bin/python3 scripts/verify-status-mac.py
+          /usr/bin/python3 scripts/verify-status-motion.py
+          /usr/bin/python3 evidence/verification/status-web/motion/verify.py
           /usr/bin/python3 scripts/verify-status-web.py
           /usr/bin/python3 scripts/test_status_mac.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
@@ -1425,6 +1433,10 @@ jobs:
           /usr/bin/python3 scripts/verify-help-book.py
           /usr/bin/python3 scripts/verify-help-motion.py
           /usr/bin/python3 evidence/verification/help-routing/motion/windows/verify.py
+          /usr/bin/python3 evidence/verification/help-routing/motion/linux/verify.py
+          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py
+          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/cold
+          /usr/bin/python3 evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/paired --strict
           /usr/bin/python3 scripts/verify-help-motion-web.py
           /usr/bin/python3 scripts/check-webkit-help --check-recorded
           /usr/bin/python3 scripts/test_webkit_help.py
@@ -1823,6 +1835,8 @@ jobs:
           node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
           node site/scripts/test-help-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/help-motion.json"
           /usr/bin/python3 scripts/verify-help-motion-web.py --web "$RUNNER_TEMP/help-motion.json"
+          node site/scripts/test-status-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-motion.json"
+          /usr/bin/python3 evidence/verification/status-web/motion/verify.py --web "$RUNNER_TEMP/status-motion.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
           node site/scripts/test-panel-frames.mjs "${modules[0]}" > "$RUNNER_TEMP/status-bridge.json"
           /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json" --bridge "$RUNNER_TEMP/status-bridge.json"

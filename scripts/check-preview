@@ -37,6 +37,8 @@ python=${PYTHON:-python3}
 "$python" scripts/test_metal_luminance.py
 "$python" scripts/test_material_motion.py
 "$python" scripts/verify-status-mac.py
+"$python" scripts/verify-status-motion.py
+"$python" evidence/verification/status-web/motion/verify.py
 "$python" scripts/verify-status-windows.py
 "$python" scripts/verify-status-web.py
 "$python" scripts/test_status_mac.py
@@ -53,6 +55,10 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/verify-help-book.py
 "$python" scripts/verify-help-motion.py
 "$python" evidence/verification/help-routing/motion/windows/verify.py
+"$python" evidence/verification/help-routing/motion/linux/verify.py
+"$python" evidence/verification/help-routing/motion/windows/face/verify.py
+"$python" evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/cold
+"$python" evidence/verification/help-routing/motion/windows/face/verify.py evidence/verification/help-routing/motion/windows/face/paired --strict
 "$python" scripts/verify-help-motion-web.py
 "$python" scripts/check-webkit-help --check-recorded
 "$python" scripts/test_webkit_help.py

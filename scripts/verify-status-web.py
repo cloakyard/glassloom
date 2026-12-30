@@ -177,6 +177,7 @@ def verify(path, *, before=False, package_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, help="Also check an extracted ZIP replay")
+    parser.add_argument("--site", type=Path, help="Check all extracted ZIP and Lightbox site profiles")
     parser.add_argument("--bridge", type=Path, help="Also check a fresh test-panel-frames.mjs replay")
     args = parser.parse_args()
     before = verify(SAVED / "before.json", before=True)
@@ -199,6 +200,10 @@ if __name__ == "__main__":
         count = verify(args.package, package_only=True)
         verify_panels(args.package)
         print(f"Verified {count} ZIP runs against the Mac actions and {edges} edge placements.")
+    if args.site:
+        count = verify(args.site)
+        placements = verify_panels(args.site)
+        print(f"Verified {count} ZIP and Lightbox runs with {placements} embedded panel placements.")
     if args.bridge:
-        count = verify_bridge(args.bridge, compare_with=args.package)
+        count = verify_bridge(args.bridge, compare_with=args.package or args.site)
         print(f"Verified {count} fresh frame bridge runs with no hidden edits or unintended actions.")

@@ -4,7 +4,7 @@ import json
 import runpy
 import unittest
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, copytree
 from tempfile import TemporaryDirectory
 
 STUDY = runpy.run_path(str(Path(__file__).with_name("verify-status-mac.py")))
@@ -116,6 +116,49 @@ class StatusReplay(unittest.TestCase):
             file.write("Field record\tScanner\tStandard\t2\n")
         with self.assertRaises(AssertionError):
             STUDY["verify"](self.folder)
+
+
+class StatusMotion(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.motion = runpy.run_path(str(Path(__file__).with_name("verify-status-motion.py")))
+        self.folder = Path(tmp.name) / "glass-menu"
+        copytree(ARCHIVE / "motion/glass-menu", self.folder)
+
+    def test_rejects_stale_selection_after_lift_or_reconnect(self):
+        path = self.folder / "events.json"
+        original = path.read_text()
+        for action in ("miss-released", "Scanner", "replace-released"):
+            report = json.loads(original)
+            event = next(e for e in report["events"] if e["action"] == action)
+            event["selected"] = ["Scan Document"]
+            path.write_text(json.dumps(report))
+            with self.subTest(action=action), self.assertRaises(ValueError):
+                self.motion["check"](self.folder)
+
+    def test_accessibility_selection_alone_does_not_prove_a_visible_highlight(self):
+        copyfile(self.folder / "open.png", self.folder / "dragged.png")
+        with self.assertRaisesRegex(ValueError, "highlight"):
+            self.motion["check"](self.folder)
+
+    def test_rejects_duplicate_drag_activation(self):
+        path = self.folder / "events.json"
+        report = json.loads(path.read_text())
+        report["actions"].append(report["actions"][1])
+        path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "duplicate callback"):
+            self.motion["check"](self.folder)
+
+    def test_rejects_snapped_exit(self):
+        from PIL import Image
+
+        path = self.folder / "alpha.png"
+        with Image.open(path) as img:
+            snapped = img.point(lambda a: 255 if a > 128 else 0)
+        snapped.save(path)
+        with self.assertRaisesRegex(ValueError, "missing exit samples"):
+            self.motion["check"](self.folder)
 
 
 if __name__ == "__main__":
