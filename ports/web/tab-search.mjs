@@ -19,7 +19,7 @@ export function searchTransition(spring) {
   // for a reversal, a wide toolbar or a developer-supplied duration.
   const compactBack = spring?.duration===undefined
     ? createSpring({duration:260,bounce:spring?.bounce ?? .18}) : opening;
-  let wave = opening, rebound = false;
+  let wave = opening, rebound = false, landing = Infinity;
   // On the compact bar, pressure launches the leading edge immediately.
   // The trailing edge tucks inward, then relaxes on a slower clock.
   const peak = duration/4;
@@ -48,8 +48,7 @@ export function searchTransition(spring) {
       tail.velocity *= scale;
       // The first negative lobe carries the rail about 4 px past rest.
       // Stop before the next crossing could briefly reopen the field.
-      const landed = rebound && target===0 && elapsed>=375;
-      if (!landed && (Math.abs(state.value-target) > .0005 || Math.abs(state.velocity) > .005 ||
+      if (elapsed<landing && (Math.abs(state.value-target) > .0005 || Math.abs(state.velocity) > .005 ||
           Math.abs(tail.value) > .001 || Math.abs(tail.velocity) > .01)) {
         const recoil = rebound ? Math.min(4,Math.max(0,-360*state.value)) : 0;
         return {...state,pull:tail.value,rate:tail.velocity,moving:true,recoil};
@@ -65,9 +64,11 @@ export function searchTransition(spring) {
     from = state.value;
     impulse = !!next && !state.moving;
     wave = next || state.moving ? opening : back ? compactBack : returning;
-    rebound = (wave===compactBack && wave!==opening && spring?.bounce===undefined) ||
-      (!!next && !!state.recoil);
+    rebound = (wave===compactBack && wave!==opening && spring?.bounce===undefined) || !!state.recoil;
     speed = impulse ? wave.omega*1.1 : state.velocity;
+    // Dismissing a re-open while the cap is still compressed can leave
+    // only a few milliseconds to rest. Stop there even on a skipped frame.
+    landing = next || !rebound ? Infinity : from<0 ? wave.firstZero(from,speed) : 375;
     pull = state.pull;
     rate = state.rate;
     target = next;
@@ -118,7 +119,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   let releaseShift = 0, releaseFrom = 0, departure, clearance = 0, backLift = 0, recoil = 0;
   let backCovered, closeCovered;
   const live = () => !signal.aborted;
-  const traveling = () => value>0 || recoil>0;
+  const traveling = () => value>0 || (!wide && recoil>0);
   const idle = () => live() && !traveling();
   const row = () => live() && (wide ? focus===0 : !traveling());
   // On the tablet Search shares the plate. Preserve the last real tab
@@ -185,16 +186,17 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const lift = stage==="tabs" && !wide ? Math.max(0,previous.scale-1)*Math.max(0,2*next-1) : 0;
     // Register the next geometry update before the surface's paint.
     if (a.moving || b.moving || departure || buttons.some(button=>button.layer.needsFrame())) queue();
-    const extra = wide ? 0 : a.recoil ?? 0;
-    if (next===value && editing===focus && carry===grip && lift===backLift && extra===recoil &&
-        (wide || tuck===pull)) {
+    const extra = a.recoil ?? 0;
+    if (next===value && editing===focus && carry===grip && lift===backLift &&
+        (wide || (tuck===pull && extra===recoil))) {
       pull = tuck;
+      recoil = extra;
       return;
     }
     const wasTraveling = traveling();
     if (extra!==recoil) {
       recoil = extra;
-      root.style.setProperty(vars[6],recoil+"px");
+      if (!wide) root.style.setProperty(vars[6],recoil+"px");
     }
     if (lift!==backLift) {
       backLift = lift;
@@ -358,9 +360,12 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       // A split pane can hide the current keyboard target. Only move
       // focus when that specific control becomes unavailable.
       const owner = root.getRootNode().activeElement;
+      const wasTraveling = traveling();
       wide = next;
       root.toggleAttribute("data-gl-search-wide",wide);
       if (pull) root.style.setProperty(vars[3],wide ? "0" : String(pull));
+      if (recoil) root.style.setProperty(vars[6],wide ? "0px" : recoil+"px");
+      if (wasTraveling!==traveling()) root.toggleAttribute("data-gl-search-travel",traveling());
       semantics();
       if (owner===close && close.inert && stage==="editing") input.focus({preventScroll:true});
       if (bar.inert && bar.contains(owner) && stage==="selected") back.focus({preventScroll:true});

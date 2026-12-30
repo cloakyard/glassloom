@@ -75,6 +75,19 @@ The captures also informed the fit. The replay checks 374 reversal times, shared
 
 To repeat with a prior unpacked package, set `GLASSLOOM_WEB_PACKAGE` to the current package and run `node site/scripts/test-search-pressure.mjs --compare /path/to/previous/glassloom-web target/back.json`.
 
+### Interrupting compact Back
+
+The [paired traces](interrupted.csv) compare `glassloom-9ef6369ef6f7635e` and `glassloom-28a28d4ebb57ae48`. Only `tab-search.mjs` changed between these packages. On macOS 27.3.1, the [same test](../../../../site/scripts/test-search-pressure.mjs) replayed a synthetic 100 ms Back press in both reading directions on Chromium 161, Firefox 162 and WebKit 27.2. It widened the dock from 402 to 820 CSS px 219 ms after release and restored it 8 ms later. The clock stayed fixed between the compact layout and its next animation callback.
+
+| Measured displacement | Before | After |
+| --- | ---: | ---: |
+| Wide Search button relative to its field | 3.91–3.92 px | 0 px |
+| Compact field width change at the same timestamp | 3.98 px | 0 px |
+| Field width change on Escape | 1.33 px | 0 px |
+| Excess field width 68 ms after Escape | 9.35–9.36 px | 0 px |
+
+Search reopened at 227 ms and received a synthetic Escape 8 ms later. The field now keeps its compression until it first reaches rest. The Web spring passed 1,369 interrupted returns across 0–10 ms delays. The Rust controller checked both reading directions at 0, 4 and 8 ms. These checks measure continuity and hit geometry. The [SwiftUI recordings](../search-apple/back/README.md) cover uninterrupted returns on iOS 27.3 and iPadOS 27.3. The split resize and immediate dismissal have no captured Apple counterpart, and physical touch latency remains unmeasured.
+
 ## Closing above an overlay keyboard
 
 The [controlled replay](close.json) compares two Coastline builds with the [two iPhone 17 SwiftUI recordings](../search-apple/close/README.md). The browser supplies an overlay keyboard that vanishes in one geometry update. The field previously fell the entire 308 px on release. It now starts at y = 514 and follows the Close spring toward y = 822. The magnifier and Close share a final center. The returning tab row clips its contents to the rail and stays inert while invisible.

@@ -390,7 +390,7 @@ impl Axis {
         if self.target != target {
             self.launch = open && self.start.is_none();
             self.returning = !open && self.start.is_none();
-            self.back = (back && self.returning) || (open && self.back && state.value < 0.);
+            self.back = (back && self.returning) || (self.back && state.value < 0.);
             self.target = target;
             self.from = state;
             if self.launch {
@@ -442,7 +442,14 @@ impl Axis {
             }
             state.velocity *= scale;
             pull.velocity *= scale;
-            let landed = self.back && self.returning && time >= 0.375;
+            // A re-open dismissed before the rims reach rest inherits
+            // the compression. Catch its first crossing even if no
+            // intervening display frame saw the turn.
+            let landed = if self.returning {
+                self.back && time >= 0.375
+            } else {
+                self.back && self.target == 0. && time >= spring.landing_seconds(self.from, false)
+            };
             if !landed
                 && ((state.value - self.target).abs() > 0.0005
                     || state.velocity.abs() > 0.005
@@ -704,6 +711,21 @@ mod tests {
                     let changed = reverse.sample(Selected, phone(), at(ms), false).unwrap();
                     assert_eq!(changed.field_plate, frame.field_plate);
                     assert_eq!(changed.rail, frame.rail);
+                    for delay in [0, 4, 8] {
+                        let mut interrupted = reverse.clone();
+                        let now = at(ms + delay);
+                        let caught = interrupted.sample(Selected, phone(), now, false).unwrap();
+                        let closed = interrupted.sample(Tabs, phone(), now, false).unwrap();
+                        assert!(caught.field_plate.size.width < rest.field.size.width);
+                        assert_eq!(closed.field_plate, caught.field_plate);
+                        assert_eq!(closed.rail, caught.rail);
+                        assert_eq!(closed.field, rest.field);
+                        let settled = at(ms + if delay == 0 { 500 } else { 80 });
+                        assert_eq!(
+                            interrupted.sample(Tabs, phone(), settled, false),
+                            Some(rest)
+                        );
+                    }
                 }
                 if ms >= 375 {
                     assert_eq!(frame, rest);

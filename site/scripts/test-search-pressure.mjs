@@ -197,6 +197,45 @@ function trace({rtl,times,backTimes,loads}) {
   const press=dismiss(300);
   const returned=settle();
 
+  // Widen during the compact rebound, let a frame pass, then return
+  // to the phone width. Read each leading edge before the next paint.
+  function outline() {
+    const f=field.getBoundingClientRect(), b=button.getBoundingClientRect();
+    return {width:f.width,rail:rail.getBoundingClientRect().width,
+      inset:rtl ? f.right-b.right : b.left-f.left,
+      travel:bar.hasAttribute("data-gl-search-travel")};
+  }
+  function resize(width) {
+    bar.style.width=width;
+    window.dispatchEvent(new Event("resize"));
+    return outline();
+  }
+  touch("click");
+  settle();
+  touch("pointerdown",back);
+  tick(100);
+  touch("pointerup",back);
+  touch("click",back);
+  tick(219);
+  const wide=resize("820px");
+  tick(8);
+  const compact=resize("");
+  tick(0);
+  const painted=outline();
+  // A host can veto Search immediately or dismiss it on the next
+  // 120 Hz tick. Both rims should land without reopening the field.
+  touch("click");
+  tick(8);
+  const caught=outline();
+  const escape=new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true});
+  Object.defineProperty(escape,"timeStamp",{value:now});
+  bar.dispatchEvent(escape);
+  const dismissed=outline();
+  tick(68);
+  const landed=outline();
+  const interrupted={wide,compact,painted,caught,dismissed,landed};
+  settle();
+
   // A host may remove an overlay keyboard in a single geometry event.
   // Keep the dock above it, then follow the actual control, in CSS px.
   const keyboard=navigator.virtualKeyboard;
@@ -315,7 +354,7 @@ function trace({rtl,times,backTimes,loads}) {
   flush.push(center());
   settle();
   flush.push(center(),frames.size);
-  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip:samples,reopen,repeat,flush};
+  return {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip:samples,reopen,repeat,flush,interrupted};
 }
 
 function pressureError(pressure) {
@@ -366,13 +405,32 @@ async function checkReversals(dir,module) {
     assert.deepEqual(at120.sample(n*1000/60),at60.sample(n*1000/60));
   }
   const dense=returning(true);
+  let interrupted=0;
   for (let ms=1;ms<375;ms++) {
     const sparse=returning(true);
     const before=dense.sample(ms);
     assert.deepEqual(sparse.sample(ms),before);
     assert.deepEqual(sparse.to(1,ms),before,"Back reversal at "+ms+" ms");
     assert.equal(sparse.sample(ms+1000).value,1);
+    if (!before.recoil) continue;
+    for (let delay=0;delay<=10;delay++) {
+      const fold=returning(true);
+      fold.to(1,ms);
+      const at=ms+delay, caught=fold.sample(at);
+      if (!caught.recoil) break;
+      interrupted++;
+      assert.deepEqual(fold.to(0,at),caught,"lost compression at "+ms+" + "+delay);
+      // Sample across the next arc, including the case where Escape
+      // arrives before any opening frame reached the display.
+      for (let t=1;t<=500;t++) {
+        const frame=fold.sample(at+t);
+        assert(frame.value<=0,"Search reopened at "+ms+" + "+delay+" + "+t);
+        if (!frame.moving) break;
+      }
+      assert(!fold.sample(at+500).moving);
+    }
   }
+  assert(interrupted>0);
   assert.equal(dense.sample(375).moving,false);
   assert.equal(returning(true).sample(236,true).value,0);
   assert.equal(returning(true,{duration:0}).sample(0).moving,false);
@@ -380,7 +438,7 @@ async function checkReversals(dir,module) {
   for (const ms of [0,63,125,210,380,1000]) {
     assert.deepEqual(returning(true,spring).sample(ms),returning(false,spring).sample(ms));
   }
-  console.log("Compact Back passed 374 reversals, paired clocks and custom timing");
+  console.log("Compact Back passed 374 reversals,",interrupted,"interruptions, paired clocks and custom timing");
 }
 
 async function test(engine,folder,baseline=false) {
@@ -401,7 +459,7 @@ async function test(engine,folder,baseline=false) {
     };
     for (const rtl of [false,true]) {
       await load();
-      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip,reopen,repeat,flush}=await page.evaluate(trace,{rtl,times,backTimes,loads});
+      const {cancelled,held,released,first,input,hits,at120,at60,selected,tap,tapped,press,returned,raised,path,end,idle,pressure,regrip,reopen,repeat,flush,interrupted}=await page.evaluate(trace,{rtl,times,backTimes,loads});
       const name=engine.name()+(rtl ? " RTL" : " LTR");
       const error=compare(path);
       const overlapping=samples.filter(row=>{
@@ -410,8 +468,14 @@ async function test(engine,folder,baseline=false) {
       }).length;
       const back={tap:backError(tap,false),press:backError(press,true)};
       const loading=pressureError(pressure);
-      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading,reopen,repeat,flush};
+      report[rtl?"rtl":"ltr"]={error,releaseY:+path[0].y.toFixed(2),overlapping,back,loading,reopen,repeat,flush,interrupted};
       if (baseline) continue;
+      const {wide,compact,painted,caught,dismissed,landed}=interrupted;
+      assert.deepEqual(wide,{width:49,rail:300,inset:0,travel:false},name+" wide Search");
+      assert.deepEqual(compact,painted,name+" split resize changed the next frame");
+      assert(compact.inset<-3.8 && caught.inset<-1,name+" lost compression");
+      assert.deepEqual(caught,dismissed,name+" Escape displaced a rim");
+      assert.deepEqual(landed,{width:62,rail:290,inset:0,travel:false},name+" reopened on Escape");
       for (const r of reopen) {
         const context=name+" refocus at "+r.ms+" ms "+JSON.stringify(r);
         assert(r.before>514 && r.before<800 && r.editing && r.rest===822,context);
