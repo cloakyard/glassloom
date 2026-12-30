@@ -68,12 +68,8 @@ def live_clicks(report, *, compare_actions=False):
         groups = contact_groups(sample)
         clicks = [[e[2] for e in group if e[0] == "click"] for group in groups]
         if compare_actions:
-            for pair, action in zip(sample["pairs"], ROW_ACTIONS, strict=True):
-                contacts = [point[1:] for point in pair["contacts"]]
-                expected_contacts = [[name, "pinch-zoom", "auto", 1]] + [["Coast", action, "pinch-zoom", 1]] * 2
-                if (pair["open"] or pair["chosen"] != ["Coast"] or pair["scales"] != [1, 1]
-                        or contacts != expected_contacts):
-                    raise ValueError(f"Unexpected {action} result in {name}: {pair}")
+            if len(sample["pairs"]) != len(ROW_ACTIONS):
+                raise ValueError(f"Incomplete row comparison in {name}")
             expected = ["Coast"] * len(ROW_ACTIONS)
             cycles = len(expected)
         else:
@@ -84,14 +80,33 @@ def live_clicks(report, *, compare_actions=False):
             groups, clicks = groups[2:5], clicks[2:5]
             expected = ["Lake", "Lake"] + ["Coast"] * 3 + ["Lake"]
             cycles = 8
-        native = 0
-        for group, targets in zip(groups, clicks):
-            down = [e[2] for e in group if e[0] == "pointerdown"]
+        native = queued = 0
+        for i, (group, targets) in enumerate(zip(groups, clicks)):
+            presses = [e for e in group if e[0] == "pointerdown"]
+            down = [e[2] for e in presses]
             invoked = [e[2] for e in group if e[0] == "invoke"]
-            if down != [name, "Coast", "Coast"] or targets + invoked != [name, "Coast"] or group[-1][2]:
+            exposed = down == [name, "Coast", name]
+            if exposed:
+                # WebKit delivered the native command before dispatching
+                # an already queued second contact to the uncovered button.
+                row = [e for e in group if e[0] == "click" and e[2] == "Coast"]
+                if (len(row) != 1 or presses[-1][-1] != "prevented" or presses[-1][1] > row[0][1]
+                        or group.index(presses[-1]) < group.index(row[0])):
+                    raise ValueError(f"Unexpected second trigger press in {name}")
+                targets = [e[2] for e in group if e[0] == "click" and e[-1] != "prevented"]
+                queued += 1
+            if ((not exposed and down != [name, "Coast", "Coast"])
+                    or targets + invoked != [name, "Coast"] or group[-1][2]):
                 raise ValueError(f"Expected one selection in {name}, got {down=}, {targets=}, {invoked=}")
+            if compare_actions:
+                pair, action = sample["pairs"][i], ROW_ACTIONS[i]
+                button = [name, "pinch-zoom", "auto", 1]
+                row = ["Coast", action, "pinch-zoom", 1]
+                if (pair["open"] or pair["chosen"] != ["Coast"] or pair["scales"] != [1, 1]
+                        or [point[1:] for point in pair["contacts"]] != [button, row, button if exposed else row]):
+                    raise ValueError(f"Unexpected {action} result in {name}: {pair}")
             native += not invoked
-        counts[name] = dict(native=native, recovered=len(groups)-native)
+        counts[name] = dict(native=native, recovered=len(groups)-native, blockedReopens=queued)
         if sample["commands"] != expected or sample["changes"] != ["open", "close"] * cycles:
             raise ValueError(f"Menu actions disagree with delivered clicks in {name}")
     return counts

@@ -330,13 +330,30 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     panel.removeAttribute("data-gl-sliding");
     start = bounds = undefined;
   }
-  let rowGuard, pendingTap;
-  panel.addEventListener("click",()=>{ pendingTap = undefined; },{signal,capture:true});
+  let rowGuard, pendingTap, revoked, launcher, activatedAt;
+  // A compatibility click can trail a keyboard handoff or the next
+  // row's release. A pen taking over the same row can still slide
+  // away, so wait for its lift. Keyboard clicks have zero detail.
+  function revokeTap() {
+    if (!pendingTap) return;
+    (revoked ??= new WeakSet()).add(pendingTap.item);
+    pendingTap = undefined;
+  }
+  panel.addEventListener("click",event=>{
+    const item = row(event.target);
+    if (event.detail && revoked?.delete(item)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    } else if (pendingTap && item===pendingTap.item) {
+      if (event.detail) activatedAt = event.timeStamp;
+      pendingTap = undefined;
+    }
+  },{signal,capture:true});
   const cancel = bindContact(panel,{
     signal,capture:false,
     begin(event,lifetime) {
       const item = row(event.target);
-      if (event.pointerType!=="touch" || item!==pendingTap?.item) pendingTap = undefined;
+      if (event.pointerType!=="touch" || item!==pendingTap?.item) revokeTap();
       if (!item || !panel.contains(item)) return false;
       // A stationary hold can outlive the reveal. A touch beginning on
       // invisible ink never owns a row, even when this short panel fits.
@@ -346,7 +363,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         return cancel();
       }
       if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
-          !panel.hasAttribute("data-gl-slide") || !fits()) return false;
+          !panel.hasAttribute("data-gl-slide") || !fits()) {
+        revoked?.delete(item);
+        return false;
+      }
       rowGuard = claimTouch(event,lifetime);
       start = item;
       choices = watchChoices(panel,cancel);
@@ -356,6 +376,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     },
     move({axis},event) {
       if (!axis && event.type!=="pointerup") return;
+      // A second finger press on the same row can turn into a slide.
+      // The first click loses ownership as soon as that happens.
+      if (axis) revokeTap();
       preview(event);
     },
     end({axis,touch},event) {
@@ -367,7 +390,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       const elapsed = event.timeStamp - pendingTap?.time;
       const repeat = touch && pendingTap?.item===item && elapsed>=0 && elapsed<menuHoldMs;
       const tap = !axis && !!valid && item===start && !repeat;
-      if (tap) rowGuard?.abort();
+      if (tap) {
+        revoked?.delete(item);
+        rowGuard?.abort();
+      }
       clear();
       if (tap && touch) pendingTap = {item,time:event.timeStamp};
       if ((axis || repeat) && valid) item.click();
@@ -403,7 +429,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     };
   }
   function interrupt(keep) {
-    pendingTap = undefined;
+    revokeTap();
     settleLift(keep);
     if (opening?.opener!==keep) opening = undefined;
     if (!owner && !start) return;
@@ -501,6 +527,11 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       signal,capture:false,
       begin(event,lifetime) {
         if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
+        // WKWebView can queue the second down before it clicks the row
+        // and deliver it to the button exposed by that click. A press
+        // begun after activation can re-grip the return immediately.
+        if (event.pointerType==="touch" && opener===launcher && event.timeStamp<=activatedAt)
+          return "disabled";
         tapGuard = claimTouch(event,lifetime,signal);
         owner = grip;
         const width = handoff?.effect.target===opener ? opener.getBoundingClientRect().width : 0;
@@ -582,6 +613,8 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   panel.addEventListener("keydown",preventReturnRepeat,{signal});
   return {stop,attach,hold,interrupt,settleLift,watch(keep) {
     interrupt(keep);
+    launcher = keep;
+    activatedAt = undefined;
     measure();
     size.observe(panel);
   }};

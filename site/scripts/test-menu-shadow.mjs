@@ -39,6 +39,20 @@ async function setup(mode) {
     const {left,top,width,height}=node.getBoundingClientRect();
     return [left+width/2,top+height/2];
   };
+  const click=(row,stamp)=>{
+    const e=new MouseEvent("click",{bubbles:true,cancelable:true,detail:1});
+    if (stamp!=null) Object.defineProperty(e,"timeStamp",{value:stamp});
+    return row.dispatchEvent(e);
+  };
+  const press=(row,id,pointerType="touch")=>{
+    const [clientX,clientY]=center(row);
+    return (type,ms=0)=>{
+      const event=new PointerEvent(type,{pointerType,pointerId:id,isPrimary:true,
+        clientX,clientY,buttons:type==="pointerdown" || type==="pointermove"?1:0,bubbles:true,composed:true,cancelable:true});
+      Object.defineProperty(event,"timeStamp",{value:id*100+ms});
+      (row.isConnected?row:button).dispatchEvent(event);
+    };
+  };
   window.test={
     open:()=>panel.matches(":popover-open"),
     state:()=>{
@@ -46,29 +60,41 @@ async function setup(mode) {
       return {open:window.test.open(),commands,focus:focus===button?"trigger":focus===panel?"panel":focus?.id||focus?.textContent};
     },
     button:()=>center(button),row:()=>center(panel.children[1]),
+    exposedTrigger() {
+      // On iPadOS the second tap can begin at the first lift but be
+      // delivered to the exposed button after the native row click.
+      const coast=panel.firstElementChild, count=commands.length;
+      const first=press(coast,1);
+      first("pointerdown");
+      first("pointerup",100);
+      click(coast,203);
+      const queued=press(button,2);
+      queued("pointerdown");
+      queued("pointerup",51);
+      if (click(button) || window.test.open() || commands.slice(count).join()!=="Coast")
+        throw Error("Queued tap reopened the exposed trigger");
+      const fresh=press(button,3);
+      fresh("pointerdown");
+      fresh("pointerup",60);
+      click(button);
+      if (!window.test.open()) throw Error("Fresh press could not re-open the menu");
+    },
     repeatRow(earlyClick) {
       const [first,next]=panel.children;
       const before=commands.length;
       const tap=(row,id,{cancel=false,last=false}={})=>{
-        const [clientX,clientY]=center(row);
-        const pointer=(type,ms)=>{
-          const event=new PointerEvent(type,{pointerType:"touch",pointerId:id,isPrimary:true,
-            clientX,clientY,buttons:type==="pointerdown"?1:0,bubbles:true,composed:true,cancelable:true});
-          Object.defineProperty(event,"timeStamp",{value:id*100+ms});
-          (row.isConnected?row:button).dispatchEvent(event);
-        };
+        const pointer=press(row,id);
         const touch=type=>{
           const event=new Event(type,{bubbles:true,composed:true,cancelable:true});
           Object.defineProperty(event,"changedTouches",{value:[{identifier:id}]});
           return row.dispatchEvent(event);
         };
-        const click=()=>row.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
         pointer("pointerdown",0);
         touch("touchstart");
         if (!window.test.open()) throw Error("Repeat committed before lift");
         // WebKit may deliver the first click between the second down and up.
         if (last && earlyClick) {
-          click();
+          click(row);
           if (window.test.open()) throw Error("Delayed native click was lost");
         }
         pointer(cancel?"pointercancel":"pointerup",60);
@@ -76,11 +102,12 @@ async function setup(mode) {
         if (last) {
           if (window.test.open()) throw Error("Second same-row lift lost its command");
           if (native) throw Error("Repeat left a compatibility click for the exposed opener");
-          click();
+          click(row);
         } else if (!native || !window.test.open()) throw Error("Unrelated tap lost native activation");
       };
       tap(first,1);
       tap(next,2);
+      if (click(first) || !window.test.open()) throw Error("Old row stole the new tap");
       tap(next,3,{cancel:true});
       tap(next,4);
       tap(next,6); // Two releases 200 ms apart are separate taps.
@@ -88,6 +115,28 @@ async function setup(mode) {
       tap(next,7);
       tap(next,8,{last:true});
       if (window.test.open() || commands.slice(before).join()!=="Lake") throw Error("Expected one row action");
+    },
+    handoff(owner) {
+      const [,lake,river]=panel.children;
+      const touch=press(lake,1);
+      touch("pointerdown");
+      touch("pointerup",60);
+      const pointerType=owner==="touchSlide"?"touch":"pen";
+      const next=press(river,2,pointerType);
+      if (owner==="touchSlide" || owner==="penSlide") {
+        press(lake,2,pointerType)("pointerdown");
+        next("pointermove",30);
+        if (!river.hasAttribute("data-gl-preview")) throw Error("Slide did not take over");
+      } else if (owner==="pen") next("pointerdown");
+      else panel.dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true,composed:true}));
+      // Sometimes the touch click never arrives. A new mouse press on
+      // the same row must still work without an intervening click.
+      if (owner==="mouse") return;
+      if (click(lake) || !window.test.open()) throw Error("Delayed tap stole "+owner+" input");
+      if (owner!=="keyboard") {
+        next("pointerup",60);
+        if (owner==="pen") click(river);
+      }
     },
     coverSlide(pointerType) {
       const [start,end]=panel.children;
@@ -176,10 +225,25 @@ async function run(engine,viewport) {
         await page.evaluate(()=>window.test.sibling());
         assert.equal((await read()).open,false);
       }
+      await tap();
+      await page.evaluate(()=>window.test.settled());
+      await page.evaluate(()=>window.test.exposedTrigger());
+      await key("Escape");
       for (const earlyClick of [false,true]) {
         await tap();
         await page.evaluate(()=>window.test.settled());
         await page.evaluate(early=>window.test.repeatRow(early),earlyClick);
+      }
+      for (const [owner,command] of Object.entries({keyboard:"Coast",pen:"River",penSlide:"River",touchSlide:"River",mouse:"Lake"})) {
+        await tap();
+        await page.evaluate(()=>window.test.settled());
+        const count=(await read()).commands.length;
+        await page.evaluate(owner=>window.test.handoff(owner),owner);
+        if (owner==="keyboard") await key("Enter");
+        if (owner==="mouse") await page.mouse.click(...await page.evaluate(()=>window.test.row()));
+        const state=await read();
+        assert.deepEqual(state.commands.slice(count),[command]);
+        assert.equal(state.open,false);
       }
       assert.deepEqual(await page.pageErrors(),[]);
     }
