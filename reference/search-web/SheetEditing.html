@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sheet editing</title>
+<link rel="stylesheet" href="./current/presentation.css">
+<style>
+  body { margin:25vh 0 0; text-align:center; font:17px system-ui }
+  input, button, [contenteditable] { display:block; margin:4px auto; min-height:44px; font:inherit }
+  input, [contenteditable] { box-sizing:border-box; width:75%; border:1px solid; padding:8px; text-align:left }
+</style>
+<body>
+<button id="show" disabled>Loading</button>
+<dialog class="gl-sheet gl-translucent" aria-label="Notes">
+  <div id="grip" aria-label="Sheet height"></div>
+  <button id="close">Close notes</button>
+  <input id="name" aria-label="Name" autocomplete="off" autocorrect="off">
+  <section aria-disabled="true"><button id="locked">Locked</button></section>
+  <div contenteditable="plaintext-only" id="caption" role="textbox" aria-label="Caption" autocorrect="off"></div>
+</dialog>
+<script type="module">
+import {mountPresentation} from "./current/index.mjs";
+
+const get = id=>document.getElementById(id);
+const dialog=document.querySelector("dialog"), grip=get("grip"), show=get("show");
+const records={viewport:[innerWidth,innerHeight,devicePixelRatio],touches:[],changes:[],edits:[],tabs:[]};
+const sheet=mountPresentation(dialog,{initial:grip,grip,closeButton:get("close"),expandToEdges:true,
+  detents:innerWidth<700?[302,812]:[280,1128],onChange:h=>records.changes.push(h)});
+const focus=()=>document.activeElement.id;
+let index=0;
+const save=()=>fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
+function geometry() {
+  const {x,y,width,height}=get("close").getBoundingClientRect();
+  const cx=x+width/2, cy=y+height/2;
+  return {viewport:[visualViewport.offsetTop,visualViewport.height],center:[cx,cy],
+    hit:document.elementFromPoint(cx,cy)?.id,focus:focus()};
+}
+// The software keyboard can resize the sheet while WebKit scrolls the
+// editor into view. Publish a fresh accessibility target after both settle.
+function awaitCloseTarget() {
+  let last, count=0;
+  records.layout=[];
+  function frame() {
+    const current=geometry();
+    if (JSON.stringify(last)!==JSON.stringify(current)) {
+      records.layout.push(current);
+      count=0;
+      last=current;
+      save();
+    }
+    if (current.hit==="close" && current.focus==="name" && ++count>=8) {
+      get("close").setAttribute("aria-label","Close edited notes");
+      return;
+    }
+    if (dialog.open) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+document.addEventListener("pointerdown",e=>{
+  if (!e.isTrusted || !e.isPrimary || e.pointerType!=="touch") return;
+  records.touches.push(e.target.id);
+  if (e.target===grip) records.start=e.clientY;
+  if (e.target===get("name")) records.expanded=Number(grip.getAttribute("aria-valuenow"));
+  if (records.tabs.length===2) {
+    records.closePress={...geometry(),point:[e.clientX,e.clientY]};
+    save();
+  }
+},true);
+grip.addEventListener("pointerup",e=>{
+  if (e.isTrusted && e.pointerType==="touch") records.end=e.clientY;
+});
+dialog.addEventListener("input",e=>{
+  const el=e.target;
+  records.edits.push([el.id,focus(),e.isTrusted,el.value??el.textContent]);
+  save();
+});
+// Observe the controller's decision after the original key has bubbled.
+dialog.addEventListener("keydown",e=>{
+  if (e.key!=="Tab") return;
+  records.tabs.push([e.target.id,focus(),e.shiftKey,e.isTrusted,e.defaultPrevented]);
+  save();
+  if (e.shiftKey) awaitCloseTarget();
+});
+dialog.addEventListener("close",async()=>{
+  records.restored=focus();
+  records.values=[get("name").value,get("caption").textContent];
+  if ((await save()).ok) show.textContent="Recorded";
+});
+show.disabled=false;
+show.textContent="Show notes";
+show.onclick=()=>sheet.open(show);
+</script>

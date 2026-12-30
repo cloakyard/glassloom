@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,watchGesture} from "./contact.mjs";
+import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,trackComposition,watchGesture} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -64,7 +64,7 @@ export function presentationMotion(dialog,signal,spring) {
 
 // Let a native scroll finish before offering the *next* outward swipe
 // to the sheet. Don't replace the browser's pan, zoom or momentum.
-function bindSheetScroll(scroller,dialog,grip,signal,{pickup,move,release,restore}) {
+function bindSheetScroll(scroller,dialog,grip,signal,{pickup,move,release,restore,composing}) {
   const doc = dialog.ownerDocument, win = doc.defaultView;
   let active;
   function cancel() {
@@ -94,7 +94,8 @@ function bindSheetScroll(scroller,dialog,grip,signal,{pickup,move,release,restor
     win.addEventListener("touchstart",cancel,options);
     win.addEventListener("pointerdown",cancel,options);
     doc.addEventListener("keydown",e=>{
-      if (e.key==="Escape" && !e.isComposing && active.claimed) {
+      if (composing(e)) return;
+      if (e.key==="Escape" && active.claimed) {
         e.preventDefault();
         e.stopPropagation();
       }
@@ -181,6 +182,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   const events = new AbortController();
   const {signal} = events;
   const motion = presentationMotion(dialog,signal,spring);
+  const composing = trackComposition(dialog,signal);
   let opener, presented, selected = 0, dragHeight;
   let pull = 0, preview = 0, caught = 0;
   let dragMin, dragMax, dragExpanded;
@@ -308,7 +310,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     cancel:restore,
   });
   const cancelScroll = (sheet && scroller) ? bindSheetScroll(scroller,dialog,grip,signal,
-    {pickup,move,release,restore}) : null;
+    {pickup,move,release,restore,composing}) : null;
   function cancel() {
     cancelGrip?.();
     cancelScroll?.();
@@ -387,7 +389,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     },{signal,passive:false});
   }
   dialog.addEventListener("keydown",event => {
-    if (!dialog.open || event.target.closest("dialog")!==dialog) return;
+    if (!dialog.open || event.target.closest("dialog")!==dialog || composing(event)) return;
     if (event.target.localName === "button") preventReturnRepeat(event);
     if (sheet && event.target === grip) grip.dataset.glGrip = "keyboard";
     if (!dialogNavigation(event)) return;

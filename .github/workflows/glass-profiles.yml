@@ -600,6 +600,7 @@ on:
       - 'site/scripts/test-dock-pointer-work.mjs'
       - 'site/scripts/test-thumb-lift.mjs'
       - 'site/scripts/test-sheet-interruptions.mjs'
+      - 'site/scripts/test-sheet-editing.mjs'
       - 'site/scripts/test-sheet-edges.mjs'
       - 'site/scripts/test-detent-handoff.mjs'
       - 'site/scripts/test-collection-scroll.mjs'
@@ -889,10 +890,14 @@ on:
       - 'reference/search-web/Stepper.html'
       - 'reference/search-web/StepperTests.swift'
       - 'scripts/check-webkit-touch-scale'
+      - 'scripts/check-webkit-sheet-editing'
       - 'scripts/test_webkit_touch_scale.py'
       - 'reference/search-web/TouchScale.html'
+      - 'reference/search-web/SheetEditing.html'
       - 'reference/search-web/TouchScaleTests.swift'
+      - 'reference/search-web/SheetEditingTests.swift'
       - 'evidence/verification/touch-scale/**'
+      - 'evidence/verification/sheet-web/editing/**'
       - 'scripts/check-webkit-picker-travel'
       - 'scripts/test_webkit_picker_travel.py'
       - 'reference/search-web/PickerTravel.html'
@@ -1205,6 +1210,7 @@ jobs:
             evidence/macos/inspection/context-interruptions
             evidence/interaction/convergence/menu/shadow
             evidence/verification/touch-scale
+            evidence/verification/sheet-web/editing
             evidence/verification/sheet-parity
             evidence/verification/queued-toggles
             evidence/verification/stepper-relocation
@@ -1718,6 +1724,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-stepper --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_stepper
           /usr/bin/python3 scripts/check-webkit-touch-scale --check-recorded
+          /usr/bin/python3 scripts/check-webkit-sheet-editing --check-recorded
           /usr/bin/python3 scripts/test_webkit_touch_scale.py
           /usr/bin/python3 scripts/check-webkit-dock-scale --check-recorded
           /usr/bin/python3 -m unittest scripts.test_webkit_dock_scale
@@ -1953,6 +1960,7 @@ jobs:
           /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
           node site/scripts/test-calendar-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-handoff.json"
           node site/scripts/test-modal-handoff.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/modal-handoff.jsonl"
+          node site/scripts/test-sheet-editing.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/sheet-editing.jsonl"
           node site/scripts/test-refresh-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/refresh-handoff.json"
           node site/scripts/test-selection-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/selection-handoff.json"
           node site/scripts/test-column-focus.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/column-focus.jsonl"

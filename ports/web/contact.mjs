@@ -43,14 +43,28 @@ export function dialogNavigation(event) {
   return !event.altKey || (event.key === "Tab" && /^Mac/.test(navigator.platform));
 }
 
-// Both sheets and Settings wrap at their own modal boundary. Recompute on
-// each Tab because a control can be disabled, hidden or gain the radio stop.
+// A collapsed disclosure can leave its descendants with layout boxes even
+// though the browser refuses focus. Only its summary stays in the Tab loop.
+function modalStop(el) {
+  // An editing host without an explicit tabindex reports -1. Nested
+  // editable spans belong to that host unless given their own tab stop.
+  if (el.tabIndex < 0 && (el.hasAttribute("tabindex") || !el.isContentEditable ||
+      el.parentElement?.isContentEditable)) return false;
+  if (el.matches(":disabled") || disabledRegion(el) || el.closest("[hidden]")) return false;
+  return el.checkVisibility ? el.checkVisibility({visibilityProperty:true}) :
+    el.getClientRects().length && getComputedStyle(el).visibility === "visible";
+}
+
+// Recompute on each Tab. If the host just disabled the focused control,
+// continue from its position. Test visibility only until the next stop.
 export function dialogTabTarget(dialog,backwards) {
-  const items = [...dialog.querySelectorAll("button,input,select,textarea,[href],[tabindex]")].filter(el =>
-    !el.matches(":disabled") && el.tabIndex >= 0 && !el.closest("[inert]") &&
-    el.getClientRects().length && getComputedStyle(el).visibility === "visible");
-  const i = items.indexOf(dialog.getRootNode().activeElement);
-  return backwards ? (i <= 0 ? items.at(-1) : items[i-1]) : items[i+1] ?? items[0];
+  const items = [...dialog.querySelectorAll("button,input,select,textarea,[href],[tabindex],summary,[contenteditable]")];
+  const start = items.indexOf(dialog.getRootNode().activeElement);
+  let i = start<0 && backwards ? 0 : start;
+  for (let left=items.length; left; left--) {
+    i = (i + (backwards ? -1 : 1) + items.length) % items.length;
+    if (modalStop(items[i])) return items[i];
+  }
 }
 
 // Opening or dismissing a panel can transfer focus before Return lifts.

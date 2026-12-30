@@ -1,0 +1,101 @@
+{
+  "model": "iPhone-17",
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3",
+  "module": "glassloom-3404ebfe8d5762c0",
+  "records": {
+    "viewport": [
+      402,
+      874,
+      3
+    ],
+    "touches": [
+      "show",
+      "grip",
+      "name",
+      "close"
+    ],
+    "changes": [
+      812
+    ],
+    "edits": [
+      [
+        "name",
+        "name",
+        true,
+        "7"
+      ],
+      [
+        "caption",
+        "caption",
+        true,
+        "8"
+      ]
+    ],
+    "tabs": [
+      [
+        "name",
+        "caption",
+        false,
+        true,
+        true
+      ],
+      [
+        "caption",
+        "name",
+        true,
+        true,
+        true
+      ]
+    ],
+    "start": 586,
+    "end": 105.33333333333333,
+    "expanded": 812,
+    "layout": [
+      {
+        "viewport": [
+          379,
+          478
+        ],
+        "center": [
+          201,
+          95
+        ],
+        "hit": "close",
+        "focus": "name"
+      },
+      {
+        "viewport": [
+          283,
+          478
+        ],
+        "center": [
+          201,
+          191
+        ],
+        "hit": "close",
+        "focus": "name"
+      }
+    ],
+    "closePress": {
+      "viewport": [
+        283,
+        478
+      ],
+      "center": [
+        201,
+        191
+      ],
+      "hit": "close",
+      "focus": "name",
+      "point": [
+        201,
+        191
+      ]
+    },
+    "restored": "show",
+    "values": [
+      "7",
+      "8"
+    ]
+  }
+}

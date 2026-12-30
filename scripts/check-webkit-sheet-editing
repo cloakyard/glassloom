@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Exercise the packaged Web sheet with trusted simulator touch, typing and Tab."""
+import math
+
+from webkit_fixture import MODELS, RUNTIME, run_fixture
+
+
+def verify(report, model):
+    assert report["model"] == model and report["runtime"] == RUNTIME
+    viewport, expanded = ([402, 874, 3], 812) if model == MODELS[0] else ([820, 1180, 2], 1128)
+    r = report["records"]
+    assert r["viewport"] == viewport
+    assert r["touches"] == ["show", "grip", "name", "close"], r
+    assert math.isclose(r["end"] - r["start"], -.55 * viewport[1], abs_tol=2), r
+    assert r["changes"] == [expanded] and r["expanded"] == expanded, r
+    assert r["tabs"] == [["name", "caption", False, True, True], ["caption", "name", True, True, True]], r
+    assert r["edits"] == [["name", "name", True, "7"], ["caption", "caption", True, "8"]], r
+    settled, press = r["layout"][-1], r["closePress"]
+    assert settled["hit"] == "close" and settled["focus"] == "name", r
+    assert all(press[key] == value for key, value in settled.items()), r
+    assert math.dist(press["point"], settled["center"]) <= 1, r
+    assert r["values"] == ["7", "8"] and r["restored"] == "show", r
+    print(model, "passed sheet expansion, two edits, Tab, Shift-Tab and opener recovery")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O to check every edit")
+    run_fixture(__doc__, "Sheet Editing", "evidence/verification/sheet-web/editing/mobile",
+                "glassloom-3404ebfe8d5762c0", verify)
