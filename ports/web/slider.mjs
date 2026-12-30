@@ -73,7 +73,7 @@ function settledValue(active,glide,value,released) {
 // Finger and pen previews use its own range/step sanitization, including decimal steps.
 export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewOnPress = false,
   thumbOnly = false, mouse = false, touchThreshold = 0, touchGripRadius = gripRadius,
-  touchMomentum = false, onBegin, onEnd, onCancel, onReturn = onCancel, onOverrun, onSample, onLift, onRangeChange} = {}) {
+  touchMomentum = false, onBegin, onEnd, onCancel, onReturn = onCancel, onOverrun, onSample, onLift, onRangeChange, onDirection} = {}) {
   if (field.tagName !== "INPUT" || field.type !== "range") throw new TypeError("Expected a range input");
   if (!Number.isFinite(inset) || inset < 0) throw new RangeError("Invalid thumb inset");
   if (![gripRadius,touchGripRadius].every(n=>Number.isFinite(n) && n>=0) ||
@@ -94,14 +94,15 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   // A host can reuse a mounted range for another document or track,
   // even when that track happens to have the same numeric value.
   let owner = 0, blurs = 0;
-  function syncAxis(writingMode) {
-    const next = isVertical(writingMode);
+  function syncAxis(style) {
+    onDirection?.(style.direction);
+    const next = isVertical(style.writingMode);
     if (vertical === next) return;
     vertical = next;
     field.style.touchAction = vertical ? "pan-x pinch-zoom" : "pan-y pinch-zoom";
   }
   const coordinate = event => vertical ? event.clientY : event.clientX;
-  syncAxis(win.getComputedStyle(field).writingMode);
+  syncAxis(win.getComputedStyle(field));
   const notify = name => field.dispatchEvent(new win.Event(name, {bubbles:true}));
   function write(value) {
     const previous = field.value;
@@ -121,8 +122,9 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const {min,max,step,form,valueAsNumber} = field;
     const low = min === "" ? 0 : Number(min);
     const high = max === "" ? 100 : Number(max);
-    const {direction,writingMode} = win.getComputedStyle(field);
-    syncAxis(writingMode);
+    const style = win.getComputedStyle(field);
+    const {direction,writingMode} = style;
+    syncAxis(style);
     const box = field.getBoundingClientRect();
     const origin = vertical ? box.top : box.left;
     const length = vertical ? box.height : box.width;
@@ -285,7 +287,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         field.type !== "range" || field.value !== value || field.form !== expected.form ||
         field.min !== expected.min || field.max !== expected.max || field.step !== expected.step) return false;
     const style = win.getComputedStyle(field);
-    return style.direction === expected.direction && style.writingMode === expected.writingMode &&
+    if (style.direction !== expected.direction) {
+      onDirection?.(style.direction);
+      return false;
+    }
+    return style.writingMode === expected.writingMode &&
       sameBox(expected.box,field.getBoundingClientRect());
   }
   // Capture has ended by the time onEnd runs. A player can replace
@@ -683,7 +689,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   // can also swap the physical axes without changing the logical size.
   function layout() {
     if (signal.aborted) return;
-    syncAxis(win.getComputedStyle(field).writingMode);
+    syncAxis(win.getComputedStyle(field));
     if (track && !ownsTrack()) cancel();
   }
   const size = new win.ResizeObserver(layout);
@@ -713,6 +719,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     }
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(event.key)) return;
     if (disabledRegion(field)) return event.preventDefault();
+    if (!track) onDirection?.(win.getComputedStyle(field).direction);
     if ((start == null && !touching) || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     track?.coast?.check();
     // A tray can move without resizing the field. Validate the pointer's

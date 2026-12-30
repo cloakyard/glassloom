@@ -132,6 +132,41 @@ async function playback(page) {
   });
 }
 
+// A player can override its document's direction using CSS alone.
+// The range still owns native key handling and every preview.
+async function mixedDirection(page,dir) {
+  const [start,end]=await page.evaluate(dir=>{
+    const {field,point,slider}=setup("media","same");
+    field.style.direction=dir==="ltr"?"rtl":"ltr";
+    slider.setValue(25);
+    return [point(.75),point(.25)];
+  },dir);
+  const aligned=()=>page.evaluate(()=>{
+    const {field,slider:{rail,thumb}}=study;
+    const rtl=getComputedStyle(field).direction==="rtl";
+    const b=rail.getBoundingClientRect(), cap=thumb.getBoundingClientRect();
+    const progress=field.valueAsNumber/100;
+    const x=b.left+thumb.offsetWidth/2+(b.width-thumb.offsetWidth)*(rtl?1-progress:progress);
+    const fill=getComputedStyle(rail,"::before").getPropertyValue("--gl-media-direction").trim();
+    return Math.abs(cap.left+cap.width/2-x)<.1 && fill===(rtl?"to left":"to right");
+  });
+  assert(await aligned(),"Misplaced media thumb or fill at rest");
+  await page.mouse.move(start.x,start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x,end.y);
+  assert(await aligned() && await page.evaluate(()=>study.field.valueAsNumber>60),"Reversed media preview");
+  await page.evaluate(()=>study.field.style.removeProperty("direction"));
+  await page.mouse.up();
+  assert(await aligned() && await page.evaluate(()=>study.field.valueAsNumber===25),"Stale mirrored release");
+  await page.evaluate(dir=>{
+    study.field.parentElement.style.direction=dir==="ltr"?"rtl":"ltr";
+    study.slider.refresh();
+  },dir);
+  assert(await aligned(),"Explicit refresh missed a player direction change");
+  await page.keyboard.press("ArrowUp");
+  assert(await aligned() && await page.evaluate(()=>study.field.valueAsNumber===26),"Misplaced keyboard step");
+}
+
 // End on the keyboard before the pointer lifts. If the host replaces
 // the limits, applying End to the next track would jump all the way to 200.
 async function routed(page,touch) {
@@ -203,7 +238,10 @@ for (const engine of [chromium,webkit,firefox]) {
       await fixture(page,dir);
       const run=result[dir]={playback:await playback(page),replay:await synthetic(page),mouse:await routed(page,false)};
       if (engine===chromium) run.touch=await routed(page,true);
-      if (!baseline) grade(run);
+      if (!baseline) {
+        grade(run);
+        await mixedDirection(page,dir);
+      }
       await page.close();
     }
   } finally { await browser.close() }

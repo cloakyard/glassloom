@@ -334,8 +334,16 @@ export function mountMediaSlider(field,options = {}) {
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
     duration:timing.duration,instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
   let displayed, grip = 0;
+  // :dir() follows HTML. Only override it when CSS changes the axis
+  // of the native range that owns keyboard and pointer input.
+  function onDirection(direction) {
+    if ((direction==="rtl")===field.matches(":dir(rtl)")) {
+      if (rail.dir) rail.removeAttribute("dir");
+    } else if (rail.dir!==direction) rail.dir = direction;
+  }
   function refresh(force) {
     if (signal.aborted) return;
+    if (force===true) onDirection(win.getComputedStyle(field).direction);
     const f = fraction();
     // Playback ticks can quantize to the same native step. The slider
     // still owns the edit and event handling, but neither the rail nor
@@ -355,6 +363,7 @@ export function mountMediaSlider(field,options = {}) {
     refresh();
   }
   const slider = mountTouchSlider(field,{
+    onDirection,
     inset:width/2,gripRadius,mouse:true,previewOnPress:true,thumbOnly:touch.thumbOnly,
     touchThreshold:touch.dragThreshold,
     touchMomentum:config.instant || timing.releaseDuration===0 ? false : touch.momentum,
