@@ -14,7 +14,7 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
     await page.route("**/*.wgsl",route => ++fetches === 1 ? route.continue() : route.abort());
     await page.goto(new URL("standalone.html", url).href);
     const result = await page.evaluate(async ({src,pairs,webgl,measureControls}) => {
-      const {mountSurface,loadShader} = await import(src);
+      const {mountSurface,loadShader,GlassProfiles,lensParameters} = await import(src);
       let full = await loadShader();
       let adapterRequests = 0;
       if (webgl) {
@@ -37,24 +37,29 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       // Inspect the source actually bound to each real pipeline. Passing
       // an override to the full shader still makes the driver parse it.
       const programs = [], devices = new WeakSet(), live = new Set();
-      let compact, controls, hold, deviceCount = 0;
+      let compact, controls, hold, lastDevice, deviceCount = 0;
       function record(device,standalone,code) {
+        lastDevice = device;
         if (!devices.has(device)) { devices.add(device); deviceCount++; }
         if (standalone) {
           if (!code || code.length >= full.length || code.includes("@general-only") || code.includes("@button-only"))
             throw Error("Standalone startup still parses general-only glass");
           if (standalone === "controls") controls = code;
-          else compact = code;
+          else if (standalone === true) compact = code;
         } else if (code !== full) throw Error("Missing full shader after material switch");
         programs.push(standalone);
       }
       if (webgl) {
         const {glassFragment} = await import(new URL("glass-glsl.mjs", new URL(src,location.href)).href);
         const buttons = glassFragment("controls");
+        const dock = !pairs && glassFragment("dock");
+        if (dock && (dock.length >= buttons.length || dock === glassFragment(true)))
+          throw Error("Dock needs a distinct, smaller WebGL shader");
         const proto = WebGL2RenderingContext.prototype;
         const {shaderSource,linkProgram,deleteProgram,getExtension,getProgramParameter} = proto;
         proto.shaderSource = function(shader,code) {
-          if (code.includes("GlassParameters")) record(this,code === buttons ? "controls" : code !== full,code);
+          if (code.includes("GlassParameters"))
+            record(this,code === dock ? "dock" : code === buttons ? "controls" : code !== full,code);
           return shaderSource.call(this,shader,code);
         };
         proto.linkProgram = function(program) {
@@ -101,8 +106,7 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
         for (const strength of [0,.5,1]) buttons.push({role:"button",pressed,strength,dark});
       buttons.push({role:"button",contrast:true},{role:"switch",controlBevel:"tab",strength:0});
       const expected = new Map();
-      function mount(preferStandalone, denyOnce = false) {
-        const canvas = document.createElement("canvas");
+      function mount(preferStandalone, denyOnce = false, canvas = document.createElement("canvas")) {
         if (denyOnce) canvas.getContext = () => null;
         let finish = active[0], done, fail;
         const surface = mountSurface({art,canvas,target,...source,shader:loadShader,preferStandalone,webgpu:!webgl,
@@ -173,6 +177,22 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       }
       const reference = mount(false,webgl);
       for (const finish of [...active,...buttons,...general]) await reference.draw(finish);
+      const matchedMaterials = expected.size;
+      // Exercise the actual lifted tab branch. A default frosted switch
+      // can accept controlBevel without ever requesting that bevel.
+      const clear = new GlassProfiles(), tuned = new GlassProfiles();
+      clear.set("frost.active.clear",0);
+      tuned.set("button.dark.press",30);
+      const lifted = {role:"switch",strength:0,profiles:clear,bend:-7,magnification:1.015,dispersion:.75};
+      const tab = {...lifted,controlBevel:"tab",plateHeight:54,plateWidth:184,plateOffsetX:5};
+      const press = {role:"button",pressed:true,strength:.5,dark:true,profiles:tuned};
+      if (lensParameters({x:0,y:0,width:188,height:58,radius:29,...tab})[19] !== 16)
+        throw Error("Missing tab bevel");
+      const dockExtra = [active[0],active[4],{role:"pull-sheet",continuous:false},
+        {...lifted,role:"slider",controlBevel:"track"},{...lifted,controlBevel:"selection"}];
+      const dockGeneral = [...general.slice(1),{radius:undefined,ellipse:true},{radius:undefined,radii:[2,14,22,8]}];
+      const dockActive = [tab,press,...buttons,...active.slice(1,4),{...tab,dark:true,contrast:true}];
+      for (const finish of [...dockActive,...dockExtra,...dockGeneral]) await reference.draw(finish);
       reference.surface.destroy();
       if (programs.join() !== "false") throw Error("Unexpected general pipeline");
       for (const finish of general) {
@@ -235,8 +255,28 @@ export async function checkStandalone(browser, url, src, pairs = 0, webgl = fals
       await draw(active[1]);
       surface.destroy();
       if (live.size) throw Error("Undeleted WebGL glass program");
+      const replacement = programs.slice(-3);
+      // Reuse one canvas across the WebGL dock cases to stay within the
+      // browser's context limit. Each mount must upgrade independently.
+      const shared = webgl ? document.createElement("canvas") : undefined;
+      const mode = webgl ? "dock" : "controls", controlSource = controls;
+      if (webgl) dockGeneral.push(...dockExtra);
+      else dockActive.push(...dockExtra);
+      for (const [i,finish] of dockGeneral.entries()) {
+        const start = programs.length;
+        const {surface,draw} = mount("dock",false,shared);
+        for (const layer of i ? [tab] : dockActive) await draw(layer);
+        if (programs.slice(start).join() !== mode || controls !== controlSource)
+          throw Error("Unexpected dock shader before " + JSON.stringify(finish));
+        const device = lastDevice;
+        await draw(finish);
+        await draw(press);
+        surface.destroy();
+        if (lastDevice !== device || programs.slice(start).join() !== mode+",false" || live.size)
+          throw Error("Expected one dock upgrade on the same context for " + JSON.stringify(finish));
+      }
       const bytes = source => new TextEncoder().encode(source).length;
-      return {matchedMaterials:expected.size, switches:general.length+2, replacement:programs.slice(-3),
+      return {matchedMaterials, switches:general.length+2, replacement,
         moduleBytes:{full:bytes(full),standalone:bytes(compact),controls:bytes(controls)}};
     },{src,pairs,webgl,measureControls});
     assert.deepEqual(errors,[]);
