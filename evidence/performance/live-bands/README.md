@@ -38,6 +38,14 @@ The previous and current builds passed the same eight scaled tab and picker drag
 
 Three builds produced the same 517,635-byte preview ZIP. All 86 checksums and 85 extracted runtime files matched. The [browser consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit. The extracted package also reproduced every [diagonal stripe and photo sample](../../verification/material-oblique/README.md) across all three rendering variants.
 
+## Recovery after suspension
+
+The extracted build passed 100 rotations and 100 restorations each of panels, tabs and pages per renderer in Chromium. The [allocation meter](../../../site/scripts/measure-recovery.mjs) counted zero live buffer and texture bytes during suspension and after teardown in all three runs. These counts cover resources tracked by the test. They do not measure process memory. Both software backends also passed 100 artwork revocations each, preserving the draft and selection.
+
+The [first-frame measurements](recovery.json) include the canvas copy and pixel readback for verification. A simulated page return also reinitializes the rendering pipeline. Page restore p95 reached 746.8 ms on SwiftShader WebGPU, 65.5 ms on software WebGL 2 and 41.9 ms on hardware WebGPU. The hardware repeat used headless Chromium with the Apple Metal adapter confirmed for every device. Other checks ran concurrently. Use these timings to identify slow recovery paths, separately from steady-state GPU completion and physical display timing.
+
+Run `GLASSLOOM_WEB_PACKAGE="$after" node site/scripts/test-web-consumer.mjs --stress` on the extracted package for the software replay. The [hardware validation guide](../../web/hardware/README.md#repeat) covers the same [100-cycle comparison](../../../site/scripts/check-backdrop-reuse.mjs) in visible browsers.
+
 ## Reproduce
 
 Use the site's Playwright installation. The WebKit check needs a WebGPU-capable browser. The timing script takes the output roots of two separate `node ports/web/build.mjs` builds, each containing one versioned module directory. The measured modules were `glassloom-2fb19230da30eeba` and `glassloom-278be39c825341a8`.
