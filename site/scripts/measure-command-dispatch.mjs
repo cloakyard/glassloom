@@ -37,19 +37,22 @@ async function measure() {
     bar.remove();
 
     const {createTextDocument} = await import("/" + version + "/text-document.mjs");
-    const doc = createTextDocument("x\n".repeat(4096));
-    // Count full-document style buffers only during the synchronous edit.
-    // A real edit of the same length checks the counter in both versions.
+    const initial = "x\n".repeat(4096);
+    // Older revisions allocate one style map on creation. Current plain
+    // documents defer it. Measure initialization separately from each edit.
     const Bytes = window.Uint8Array;
     let buffers = 0;
     try {
       window.Uint8Array = new Proxy(Bytes, {
         construct(target,args) {
           const array = Reflect.construct(target,args);
-          if (array.byteLength === doc.text.length) buffers++;
+          if (array.byteLength === initial.length) buffers++;
           return array;
         },
       });
+      const doc = createTextDocument(initial);
+      result[version].initialBuffers = buffers;
+      buffers = 0;
       let changes = 0;
       for (let i=0; i<10; i++) {
         for (const value of ["x\n","x\r","x\r\n"]) changes += doc.replaceAll("x\n",value);
@@ -57,6 +60,13 @@ async function measure() {
       result[version].unchanged = {changes,buffers,bytes:buffers*doc.text.length,dirty:doc.dirty};
       buffers = 0;
       result[version].changed = {changes:doc.replaceAll("x\n","y\n"),buffers};
+      // A formatted edit remains the positive control for the counter.
+      doc.select(0,1);
+      doc.format("bold");
+      buffers = 0;
+      result[version].formatted = {changes:doc.replaceAll("y\n","z\n"),buffers};
+      doc.select(0,1);
+      result[version].formatted.bold = doc.marked("bold");
     } finally {
       window.Uint8Array = Bytes;
     }
@@ -80,7 +90,11 @@ for (const engine of [chromium, firefox, webkit]) {
       assert.equal(result.before[input].runs, 1000);
       assert.deepEqual(result.after[input], {reads:1000, checks:1000, runs:1000});
     }
-    for (const side of ["before","after"]) assert.deepEqual(result[side].changed,{changes:4096,buffers:1});
+    for (const {initialBuffers,changed,formatted} of Object.values(result)) {
+      assert.ok(initialBuffers === 0 || initialBuffers === 1);
+      assert.deepEqual(changed, {changes:4096,buffers:initialBuffers});
+      assert.deepEqual(formatted, {changes:4096,buffers:1,bold:true});
+    }
     assert.deepEqual(result.after.unchanged,{changes:0,buffers:0,bytes:0,dirty:false});
     assert.deepEqual(await page.pageErrors(), []);
     console.log(JSON.stringify({engine:engine.name(), version:browser.version(), modules, result}));
