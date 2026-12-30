@@ -392,6 +392,33 @@ export async function checkSwitchAndPicker(page,src) {
         }
       }
       form.style.removeProperty("transform");
+      // The visible rail follows an explicit checkbox dir or the wrapper's
+      // computed direction. Mirror only the rail before lifting the finger.
+      const wrapper = field.parentElement;
+      const offset = ()=>rail.thumb.getBoundingClientRect().left-rail.rail.getBoundingClientRect().left;
+      for (const dir of ["ltr","rtl"]) {
+        form.dir = dir==="ltr" ? "rtl" : "ltr";
+        field.style.direction = form.dir;
+        const sign = dir==="ltr" ? -1 : 1;
+        const start = .5-sign*11/63, end = start+sign*15/63;
+        for (const explicit of [true,false]) {
+          if (explicit) field.dir = dir;
+          else wrapper.style.direction = dir;
+          const from = offset();
+          send(field,"down",start);
+          send(field,"move",end);
+          await frame();
+          expect(from===(dir==="ltr" ? 24 : 2) && Math.abs(offset()-from-sign*15)<.1,
+            "Switch thumb moved against the visible rail in "+dir);
+          field.removeAttribute("dir");
+          wrapper.style.removeProperty("direction");
+          send(field,"up",end);
+          await frame();
+          expect(field.checked && changes.length===count && offset()===(dir==="ltr" ? 2 : 24),
+            "Mirrored switch retained or committed a stale grip");
+        }
+      }
+      field.style.removeProperty("direction");
       form.dir = "ltr";
       reduce(false);
       // The same throw during a hold, after release and on a new grip.

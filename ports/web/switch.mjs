@@ -113,7 +113,9 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     signal,coalesced:true,retainPan:heldVertical,
     begin(e,lifetime) {
       if (field.matches(":disabled") || motion.contrast) return false;
-      const direction = win.getComputedStyle(field).direction==="rtl" ? -1 : 1;
+      // The hidden checkbox can have a text direction of its own.
+      // Track the rail that positions the visible thumb.
+      const direction = win.getComputedStyle(rail).direction==="rtl" ? -1 : 1;
       // Pointer samples are in viewport pixels. Map the unlifted thumb's
       // travel there once, including an ancestor's scale. Measuring the
       // painted thumb instead would shorten travel on a mid-flight catch.
@@ -139,7 +141,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
         (e.type==="pointerup" && !heldVertical(contact)));
       if (yieldPan || (e.type==="pointerup" && coveredRelease(field,e,drag.box))) return cancel(e.timeStamp);
       if (motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
-          (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
+          (win.getComputedStyle(rail).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
       if (axis!=="x") return;
       // Starting on the exposed end is a press, even when the finger

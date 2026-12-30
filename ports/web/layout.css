@@ -92,7 +92,8 @@
   background-color: color-mix(in srgb,var(--gl-switch-off),var(--gl-switch-on) var(--gl-tint));
 }
 .gl-switch:has(> input:checked) .gl-switch-track { --gl-slide: 1; }
-.gl-switch:has(> input:dir(rtl)) .gl-switch-track { direction: rtl; }
+.gl-switch:has(> input[dir]:dir(ltr)) .gl-switch-track { direction: ltr; }
+.gl-switch:has(> input[dir]:dir(rtl)) .gl-switch-track { direction: rtl; }
 .gl-switch-thumb {
   --gl-lift: 0;
   position: absolute; inset-block-start: 2px; inset-inline-start: calc(2px + var(--gl-slide) * 22px);
