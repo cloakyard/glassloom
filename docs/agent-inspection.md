@@ -717,6 +717,19 @@ The JSON separates the first 24 warmup inputs from the next 120. Without a selec
 
 For each step, compare dispatch time, drawable wait, GPU work and time from GPU completion to first presentation. `intervening_steps` lists older presentations observed in that last interval. The optional callback clocks show when the host learned the result. Position 73 in this recording is `skipped`. Its command buffer finished but Metal returned a zero presentation time. A missing callback invalidates the trace. An input with no submission is `unsubmitted`, and a successful retry after a skipped first attempt is `recovered`. Check the missing list before comparing percentiles, which omit absent presentations.
 
+### Find repeated Metal draws
+
+Run the [wheel trace comparison](../evidence/performance/metal/ordered-grace/README.md) on a saved frame study without opening a window.
+
+```sh
+trace=evidence/performance/moving-rows/live/forward-1920-independent-60-before.json
+python3 scripts/presentation_trace.py "$trace" --repeats
+```
+
+Look at `repeat_work.events` and the corresponding `steps[].attempts`. A `recovered` draw supplied the first positive presentation after a skipped attempt. The `duplicates` group covers copies that did not supply the first presentation. Each entry in `late_refreshes` matches the timing of the scheduled refresh during a long hold. In this recording the second copy of step 1 was encoded after step 2 entered the queue but before its handler ran.
+
+`prior_pending_at_enqueue` counts how many earlier distinct positions first reached the display after each measured wheel enqueue. A position with multiple drawables counts once. The histogram describes observed timing and cannot tell you how many drawable slots were occupied. Repeat counts include warmup and endpoint work. Missing positions remain in `steps` even if they had no submissions.
+
 ## Reading a result
 
 1. Read each line as JSON. Match `schema` 1, `session`, `generation`, `scene` and `scenario`. Use the newest generation. `input` fingerprints source files including uncommitted edits. `build` fingerprints the Web package or the actual macOS executable. The Web `module` name alone misses host changes.

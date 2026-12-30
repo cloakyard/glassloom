@@ -1,7 +1,7 @@
 """Inspect ordered AppKit wheel updates from enqueue through Metal presentation."""
 import argparse
 from bisect import bisect_right
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
@@ -174,13 +174,65 @@ def dispatch_summary(frames):
                         for k in frames[0]["previous_draw"]})
 
 
-def report(trace, step=None, all_steps=False, dispatch=False):
+def repeat_work(trace):
+    """Classify attempts after validating the trace and the wheel event order."""
+    starts = {i: t for i, t, _ in trace["updates"]}
+    queued = dict(trace["wheel_queued"])
+    draws = defaultdict(list)
+    for row in trace["drawables"]:
+        draws[int(-row["x"] / trace["scale"])].append(row)
+    # Zero denotes an explicit skip. Callback arrival order is not display order.
+    first = {i: min(shown, key=lambda r: r["presented"]) for i, rows in draws.items()
+             if (shown := [r for r in rows if r["presented"]])}
+    # Each measured enqueue gets one observation. Include earlier warmups,
+    # count each step once, and never infer occupancy from drawable counts.
+    waiting = Counter(str(sum(j < i and r["presented"] > t for j, r in first.items()))
+                      for i, t in queued.items() if i > 24)
+    counts = Counter(windows=1, submissions=len(trace["drawables"]), repeats=0,
+                     duplicates=0, queued_duplicates=0, awaiting_first=0, recovered=0, overtook=0,
+                     failed_retries=0, late_refreshes=0, missing=len(queued)-len(first))
+    events = []
+    for i, rows in draws.items():
+        original = rows[0]
+        for n, row in enumerate(rows[1:], 2):
+            counts["repeats"] += 1
+            encoded = row["encoded"]
+            next_queued = i+1 in queued and queued[i+1] <= encoded
+            if first.get(i) is row:
+                kind = "overtook" if original["presented"] else "recovered"
+            elif not first.get(i) or not any(r["presented"] for r in rows[:n-1]):
+                kind = "failed_retries"
+            elif (not next_queued and 900 <= encoded-original["encoded"] < 1000
+                  and first[i]["presented"] <= encoded and encoded < trace["end"]-1000):
+                # A long hold, like the final step, may get a scheduled
+                # refresh. Its timing is consistent with that opportunity.
+                kind = "late_refreshes"
+            else:
+                kind = "duplicates"
+                counts["queued_duplicates"] += int(next_queued)
+                counts["awaiting_first"] += int(encoded < first[i]["presented"])
+            counts[kind] += 1
+            events.append(dict(step=i, attempt=n, kind=kind, gpu_ms=row["gpu_ms"],
+                               encoded_ms=encoded, first_encoded_ms=original["encoded"],
+                               original_presented_ms=original["presented"],
+                               first_presented_ms=first[i]["presented"] if i in first else None,
+                               presented_ms=row["presented"], next_queued=next_queued,
+                               next_enqueue_ms=queued.get(i+1), next_handler_ms=starts.get(i+1)))
+    return counts, waiting, events
+
+
+def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     if ((step is not None and (type(step) is not int or not 1 <= step <= 144))
-            or sum((step is not None, all_steps, dispatch)) > 1):
-        raise ValueError("Select one step from 1 to 144, all steps or slow dispatches")
+            or sum((step is not None, all_steps, dispatch, repeats)) > 1):
+        raise ValueError("Select one step from 1 to 144, all steps, slow dispatches or repeats")
     frames = inspect(trace)
     measured = frames[24:]
-    if step is not None:
+    detail = {}
+    if repeats:
+        counts, waiting, events = repeat_work(trace)
+        detail["repeat_work"] = dict(counts=counts, prior_pending_at_enqueue=waiting, events=events)
+        selected = [f for f in frames if f["submissions"] > 1 or f["state"] != "shown"]
+    elif step is not None:
         selected = [frames[step - 1]]
     elif all_steps:
         selected = frames
@@ -199,7 +251,7 @@ def report(trace, step=None, all_steps=False, dispatch=False):
         f["attempts"] = attempts[f["step"]]
     return dict(case=trace["case"], limit=trace["drawables"][0]["limit"],
                 measured_dispatch=dispatch_summary(measured),
-                warmup=summarize(frames[:24]), measured=summarize(measured), steps=selected)
+                warmup=summarize(frames[:24]), measured=summarize(measured), steps=selected, **detail)
 
 
 if __name__ == "__main__":
@@ -210,8 +262,10 @@ if __name__ == "__main__":
     choose.add_argument("--all", action="store_true", help="Include every step and submission")
     choose.add_argument("--dispatch", action="store_true",
                         help="Include delivery failures and the five slowest measured wheel dispatches")
+    choose.add_argument("--repeats", action="store_true",
+                        help="Attribute repeated draws and show all affected or missing steps")
     args = parser.parse_args()
     if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
         parser.error("Use assertions and a position from 1 to 144")
     trace = json.loads(args.trace.read_text())
-    print(json.dumps(report(trace, args.step, args.all, args.dispatch), indent=2, allow_nan=False))
+    print(json.dumps(report(trace, args.step, args.all, args.dispatch, repeats=args.repeats), indent=2, allow_nan=False))
