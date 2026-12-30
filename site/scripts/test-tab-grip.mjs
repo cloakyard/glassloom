@@ -150,6 +150,90 @@ function exercise() {
   return result;
 }
 
+// Compare the same stationary overpull before and after a system motion
+// change. A second pass approaches the far edge while motion is off.
+// Use Chromium's touch routing so a cancelled drag cannot hide a late tap.
+async function restoreMotion(browser,width) {
+  const page=await browser.newPage({viewport:{width,height:844},hasTouch:true});
+  const results=[];
+  try {
+    const cdp=await page.context().newCDPSession(page);
+    async function touch(type,x) {
+      await cdp.send("Input.dispatchTouchEvent",{type,touchPoints:x==null?[]:[{x,y:58}]});
+      // Delivery can trail dispatch. Keep the current preference until
+      // the dock actually receives this move.
+      if (type==="touchMove") await page.waitForFunction(at=>window.grip.x===at,x,{timeout:4000});
+    }
+    await page.setContent('<!doctype html><style>'+css.join("\n")+'</style><body style="margin:30px"></body>');
+    await page.addScriptTag({content:outputFiles[0].text});
+    const read=async reduced=>{
+      await page.waitForFunction(expected=>{
+        const {dock,bar}=window.grip;
+        return bar.hasAttribute("data-gl-tracking") && !dock.pressurePending &&
+          (expected ? !dock.lift : dock.lift>.99);
+      },reduced,{timeout:4000});
+      return page.evaluate(()=>{
+        const {dock,bar,changes}=window.grip;
+        if (dock.value!=="b" || changes.length || bar.querySelector("[data-gl-highlight]")?.id!=="b")
+          throw Error("A contact outside the tabs changed the selection");
+        const {x,width}=dock.indicator.getBoundingClientRect();
+        return [x,width,dock.tension].map(n=>+n.toFixed(4));
+      });
+    };
+    // Both touch points lie outside the 308 px rail at x=30.
+    for (const dir of ["ltr","rtl"]) for (const [x,opposite] of [[24,342],[342,24]]) {
+      let reference;
+      for (const exit of ["cancel","outside","reenter"]) {
+        const entry=await page.evaluate(({dir,x})=>{
+          window.grip?.dock.destroy();
+          document.body.innerHTML='<nav style="width:308px" dir="'+dir+'"><div data-gl-section="views" role="tablist">'+
+            ["a","b","c"].map((id,i)=>'<button style="flex:0 0 '+[60,148,92][i]+'px" id="'+id+
+              '" role="tab" aria-controls="p'+id+'">'+id+'</button>').join("")+
+            '</div></nav><main id="pa"></main><main id="pb"></main><main id="pc"></main>';
+          const bar=document.querySelector("nav"),changes=[];
+          const dock=controls.mountTabDock(bar,{selection:"b",onChange:k=>changes.push(k),adaptive:{}});
+          window.grip={dock,bar,changes};
+          bar.addEventListener("pointermove",e=>{
+            if (e.isTrusted && e.pointerType==="touch") window.grip.x=e.clientX;
+          });
+          const boxes=[...bar.querySelectorAll("button")].map(tab=>{
+            const {left,width}=tab.getBoundingClientRect();
+            return {id:tab.id,center:left+width/2,width};
+          }).sort((a,b)=>a.center-b.center);
+          return {start:boxes[1],edge:boxes[x<boxes[1].center ? 0 : 2]};
+        },{dir,x});
+        const {start,edge}=entry;
+        await touch("touchStart",start.center);
+        await touch("touchMove",exit==="outside" ? opposite : x);
+        const held=await read(false);
+        if (exit==="cancel") reference=held;
+        assert(Math.abs(reference[1]-edge.width)<.05 && Math.abs(held[2])>.1);
+        assert.equal(Math.sign(held[2]),Math.sign(reference[2])*(exit==="outside" ? -1 : 1));
+        await page.emulateMedia({reducedMotion:"reduce"});
+        await read(true);
+        if (exit==="outside") await touch("touchMove",x);
+        const quiet=await read(true);
+        assert.deepEqual(quiet,[start.center-start.width/2,start.width,0]);
+        await page.emulateMedia({reducedMotion:"no-preference"});
+        const restored=await read(false);
+        const matched=reference.every((n,i)=>Math.abs(n-restored[i])<(i===2 ? .002 : .05));
+        results.push({width,dir,x,exit,reference,restored,matched});
+        if (!baseline) assert(matched,JSON.stringify(results.at(-1)));
+        if (exit==="reenter") await touch("touchMove",edge.center);
+        await touch(exit==="cancel"?"touchCancel":"touchEnd");
+        const state=await page.evaluate(()=>{
+          const {dock,bar,changes}=window.grip;
+          return [dock.value,changes,bar.matches("[data-gl-pressed],[data-gl-tracking]"),
+            bar.contains(document.activeElement)?document.activeElement.id:null];
+        });
+        assert.deepEqual(state,exit==="reenter"?[edge.id,[edge.id],false,edge.id]:["b",[],false,null]);
+      }
+    }
+    assert.deepEqual(await page.pageErrors(),[]);
+    return results;
+  } finally {await page.close();}
+}
+
 for (const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch();
   try {
@@ -166,6 +250,10 @@ for (const engine of [chromium,firefox,webkit]) {
       for (const [name,count] of Object.entries({...r,...r.wrong})) {
         if (name!=="wrong") total[name]=(total[name]??0)+count;
       }
+    }
+    if (engine===chromium) for (const width of [390,820]) {
+      const cases=await restoreMotion(browser,width);
+      console.log(JSON.stringify({version:browser.version(),cases}));
     }
     console.log(engine.name(),browser.version(),JSON.stringify(total));
     if (!baseline) assert.deepEqual(total,{lifts:576,heldMoves:2880,invalidations:0,rectReads:0,missedStarts:0,

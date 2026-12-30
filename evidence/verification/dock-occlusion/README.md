@@ -19,6 +19,8 @@ The browser-routed runs deliver mouse drags in all three engines and touch drags
 
 The replay checks browser input, focus and selection. Physical touch and pen delivery, screen reader announcements, SwiftUI visual comparisons and displayed frame timing remain unverified by this study.
 
+The [held lens replay](motion/README.md) also tests changing Reduce Motion outside either end of a tab row, followed by cancellation, release or re-entry.
+
 ## Repeat
 
 From a checkout with the site's dependencies and Playwright engines installed, use the previous Web sources for the baseline. The first command group prints observed outcomes without enforcing the updated counts. The final two commands enforce the regression limits.

@@ -938,7 +938,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (drag && root.hasAttribute("data-gl-pressed")) {
         const idle = !lens.pending;
         lens.press(drag.grip ?? drag.start.box,drag.input);
-        if (!root.hasAttribute("data-gl-tracking") || !placeGrip(true)) wake(idle);
+        if (!root.hasAttribute("data-gl-tracking")) return wake(idle);
+        // A reduced preview can be the selection even while the finger
+        // pulls past a different slot. Restore the held shape and load
+        // from the contact, with no velocity from the suppressed motion.
+        travel(drag.dx,win.performance.now(),"restore");
+        if (!placeGrip(true)) wake(idle);
       }
       return;
     }
@@ -946,7 +951,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.speed = 0;
       drag.trail = null;
       drag.resize = null;
-      if (drag.timed) drag.span = (drag.target ?? drag.start).box.width;
+      drag.catching = false;
     }
     lens.reset();
     invalidate?.();
@@ -1051,7 +1056,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const t = span ? Math.max(0,Math.min(1,.5+((center-a.center)/span-.5)/range)) : 0;
     return a.box.width+change*t*t*(3-2*t);
   }
-  function fitSlot(contact,time) {
+  function fitSlot(contact,time,restore) {
     // A sparse stroke can skip the entire last tab on an end pull.
     // Clamp only the outline. The release still uses the real hit test.
     const {slots} = drag;
@@ -1059,6 +1064,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       : slots.find(({box})=>contact>=box.left && contact<box.right);
     const width = slot?.box.width ?? drag.span;
     if (width===drag.span) return;
+    if (restore) {
+      drag.span = width;
+      return;
+    }
     const start = Math.max(drag.time,time);
     const {value,velocity} = sampleWidth(start);
     drag.span = width;
@@ -1119,7 +1128,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   }
   // Integrate the resisted path, including any reversal between two
   // paints. The contact bounds and the hit-tested tab stay fixed.
-  function travel(dx,time,release) {
+  function travel(dx,time,phase) {
     const {grip,left,right} = drag;
     const raw = grip.left+dx;
     const edge = Math.max(left,Math.min(right-grip.width,raw));
@@ -1131,7 +1140,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (limit && spring.duration) {
       const contact = Math.tanh((raw-edge)/limit);
       offsetBeyond = limit*contact;
-      if (drag.direct && !reduced.matches) {
+      if (drag.direct) {
         // The phone gives about 4 pt early in the pull. The tablet
         // barely moves until the finger passes the end. Both keep
         // yielding on a long pull. Scale by the bar, never the label.
@@ -1143,12 +1152,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     }
     const at = edge+offsetBeyond;
     const offset = at-grip.left, delta = offset-drag.offset;
-    if (delta || release || drag.catching) {
-      if (drag.timed) {
-        if (reduced.matches) drag.span = (drag.target ?? drag.start).box.width;
-        else fitSlot(drag.origin+dx,time);
-      }
-      if (drag.follow && !reduced.matches) {
+    if (delta || phase || drag.catching) {
+      const restore = phase==="restore";
+      if (drag.timed) fitSlot(drag.origin+dx,time,restore);
+      if (drag.follow && !restore) {
         const point = sampleGrip(time);
         // One large input step must not strand the lens. During a
         // continuous sweep, allow the critical spring's steady lag
@@ -1195,11 +1202,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         point.value = value;
         drag.trail = point;
       }
-      drag.speed = reduced.matches ? 0 : dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
+      drag.speed = restore ? 0 : dragSpeed(drag.speed,delta,time-drag.time,spring.velocityWindow);
       drag.time = Math.max(drag.time,time);
       drag.offset = offset;
       drag.pull = limit ? Math.abs(at-edge)/limit : 0;
-      if (delta && drag.touch && !reduced.matches)
+      if (delta && drag.touch && !restore)
         lens.move(drag.speed,drag.pull,drag.time,true,drag.spacious && drag.timed ? delta : 0);
       if (delta) drag.moved = true;
     }
@@ -1344,16 +1351,17 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const changed = highlight(drag.target?.node ?? selected());
       // Retain the grip position across motion preference changes. Only
       // the live lens needs the intermediate path through a reversal.
-      drag.moved = false;
-      if (history && !reduced.matches)
-        for (const point of history) travel((point.clientX-x)/area.sx,point.timeStamp,false);
-      travel(dx/area.sx,e.timeStamp,up);
+      drag.dx = dx/area.sx;
       if (reduced.matches) {
         // Gaps, disabled tabs and excursions outside the row preview the
         // selection. Use the same grip geometry as an in-row preview.
         // Keep drag.target empty so an outside lift can never commit.
         placePreview();
       } else {
+        drag.moved = false;
+        if (history)
+          for (const point of history) travel((point.clientX-x)/area.sx,point.timeStamp);
+        travel(drag.dx,e.timeStamp,up ? "up" : undefined);
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
         const placed = placeGrip(drag.moved,undefined,drag.touch ? clock.input(e.timeStamp) : undefined);
