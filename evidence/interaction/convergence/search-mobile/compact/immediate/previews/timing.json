@@ -1,0 +1,70 @@
+{
+  "browser": "161.0.8219.4",
+  "versions": [
+    "glassloom-b0d7979184ed1a70",
+    "glassloom-bb3c45027b4ebce3"
+  ],
+  "units": "median ms since interactive",
+  "results": [
+    {
+      "backend": "WebGL 2",
+      "width": 402,
+      "pairs": 16,
+      "live": {
+        "before": 69.8,
+        "after": 52.45,
+        "fasterPairs": 15
+      },
+      "nextFrame": {
+        "before": 80.35,
+        "after": 62.9,
+        "fasterPairs": 16
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "width": 820,
+      "pairs": 16,
+      "live": {
+        "before": 69.1,
+        "after": 53.05,
+        "fasterPairs": 16
+      },
+      "nextFrame": {
+        "before": 79.8,
+        "after": 63.45,
+        "fasterPairs": 16
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 402,
+      "pairs": 16,
+      "live": {
+        "before": 30.85,
+        "after": 30.65,
+        "fasterPairs": 7
+      },
+      "nextFrame": {
+        "before": 31.75,
+        "after": 31.8,
+        "fasterPairs": 7
+      }
+    },
+    {
+      "backend": "WebGPU",
+      "width": 820,
+      "pairs": 16,
+      "live": {
+        "before": 31.2,
+        "after": 31.15,
+        "fasterPairs": 9
+      },
+      "nextFrame": {
+        "before": 31.4,
+        "after": 31.15,
+        "fasterPairs": 12
+      }
+    }
+  ]
+}

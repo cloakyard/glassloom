@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Tab previews · Glassloom 0.3</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#122c3c;font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:1140px;padding:clamp(18px,4vw,54px);margin:auto}
+header,nav,figure div,footer{display:flex;align-items:center;gap:12px}
+header{font-weight:640;font-size:18px}
+header img{border-radius:23%;box-shadow:0 1px 4px #071d3026}
+header span{margin-left:auto;color:#526777;font-weight:450;font-size:14px}
+h1{margin:36px 0 8px;line-height:1.08;letter-spacing:-.042em;font-size:clamp(30px,5vw,48px)}
+p{margin:0;max-width:66ch;color:#476072}
+nav{margin:26px 0;flex-wrap:wrap}
+label{display:grid;gap:5px;font-weight:550;font-size:14px;flex:1 1 auto}
+select{color:#172e3c;border:1px solid #bed0dc;border-radius:10px;padding:10px 14px;background:white;font:inherit;font-size:16px}
+select:focus-visible{outline:3px solid #0078c8;outline-offset:3px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;overflow:hidden;background:white;border-radius:18px;box-shadow:0 2px 4px #0a264009;border:1px solid #dce4ea}
+figure div{padding:14px 18px;font-weight:650;justify-content:space-between}
+figure span{font-size:14px;font-weight:480;color:#526777}
+figure img{width:100%;height:auto;display:block}
+figcaption{padding:14px 18px;font-size:15px;color:#476072}
+b{color:#12394b}
+#explain{margin:24px 0 32px;font-size:18px;max-width:78ch}
+footer{border-top:1px solid #d8e3ea;justify-content:space-between;flex-wrap:wrap;color:#526777;font-size:13px;padding-top:14px}
+@media(max-width:760px){section{grid-template-columns:1fr}nav{margin:18px 0;gap:9px}h1{margin-top:24px}figure div,figcaption{padding:9px 14px}#explain{margin:16px 0}header span{font-size:12px}}
+</style>
+<main>
+<header><img alt="" width="38" height="38" src="data:image/png;base64,LOGO_DATA">Glassloom 0.3<span>Coastline</span></header>
+<h1>Tab previews with Reduce Motion</h1>
+<p>Start on Search. Follow the selection as a finger moves across the tab bar, then try the mouse gesture.</p>
+<nav aria-label="Compare captures">
+<label>Gesture<select id="step">
+<option value="selected">Start on Search</option>
+<option value="press">Touch Guide</option>
+<option value="drag" selected>Drag to Saved</option>
+<option value="cancel">Cancel touch</option>
+<option value="mouse">Drag to Route with a mouse</option>
+<option value="outside">Release outside the row</option>
+</select></label>
+<label>Renderer<select id="api"><option selected>WebGL 2</option><option>WebGPU</option><option value="solid">Solid fallback</option></select></label>
+<label>Appearance<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</nav>
+<section aria-label="Actual browser captures">
+<figure><div>Before<span></span></div><img width="850" height="210" alt=""><figcaption></figcaption></figure>
+<figure><div>After<span></span></div><img width="850" height="210" alt=""><figcaption></figcaption></figure>
+</section>
+<p id="explain" aria-live="polite"></p>
+<footer><span id="browser"></span><span>820 × 1180 CSS px · 2× · 72 verified captures</span></footer>
+</main>
+<script>
+const [before,after,images]=CAPTURE_DATA;
+const byId=id=>document.getElementById(id);
+const destinations={press:"Guide",drag:"Saved",mouse:"Route"};
+const notes={
+  selected:"Both builds start with Search selected. The previous destination remains Guide until a new tab is chosen.",
+  press:"The new marker appears under Guide as soon as you touch it. Search stays selected until you lift.",
+  drag:"The highlight follows your finger to Saved. The preview changes immediately, without a sliding animation.",
+  cancel:"Cancelling the drag restores the Search highlight without changing the selected destination.",
+  mouse:"The marker moves to Route once horizontal movement begins. An ordinary press still leaves focus on the tab you clicked.",
+  outside:"Releasing outside the row cancels the mouse drag. Search stays selected."
+};
+const driver=after.runs.find(row=>row.backend==="WebGL 2").driver;
+const device=driver.match(/Metal Renderer: ([^,]+)/)?.[1];
+byId("browser").textContent="Chromium "+after.browser+(device?" · "+device:"");
+function update(){
+  const step=byId("step").value;
+  document.querySelectorAll("figure").forEach((figure,index)=>{
+    const report=index?after:before;
+    const row=report.runs.find(r=>r.backend===byId("api").value&&r.colorScheme===byId("theme").value);
+    const {file}=row.states[step];
+    const name=(index&&destinations[step])||"Search";
+    figure.querySelector("span").textContent=report.version.slice(10,18);
+    const image=figure.querySelector("img");
+    image.src="data:image/png;base64,"+images[file];
+    image.alt=(index?"New":"Previous")+" tab bar with "+name+" highlighted";
+    const caption=figure.querySelector("figcaption");
+    const highlighted=document.createElement("b");
+    highlighted.textContent=name;
+    caption.replaceChildren("Highlight on ",highlighted);
+  });
+  byId("explain").textContent=notes[step];
+}
+document.querySelectorAll("select").forEach(select=>select.addEventListener("change",update));
+update();
+</script>
+</html>

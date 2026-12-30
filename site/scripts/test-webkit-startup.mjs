@@ -4,10 +4,11 @@ import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const matched=process.argv[3]==="--matched";
-const local=["--dock-repeat","--immediate-repeat"].includes(process.argv[3]) ? process.argv[3].slice(2).replace("-repeat","/repeat") :
+const local=process.argv[3]==="--previews" ? "immediate/previews" :
+  ["--dock-repeat","--immediate-repeat"].includes(process.argv[3]) ? process.argv[3].slice(2).replace("-repeat","/repeat") :
   ["--launch","--ready","--snapshots","--dock","--immediate"].includes(process.argv[3]) ? process.argv[3].slice(2) : null;
 assert.equal(process.argv.length,matched || local ? 4 : 3,
-  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots|--dock|--dock-repeat|--immediate|--immediate-repeat]");
+  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots|--dock|--dock-repeat|--immediate|--immediate-repeat|--previews]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
 const comparison=local ? JSON.parse(await readFile(new URL("../"+local+"/comparison.json",evidence),"utf8")).devices : null;
@@ -18,8 +19,9 @@ const states=["start","selected","editing","typed"];
 const reports={before:{},after:{}};
 for (const side of Object.keys(reports)) for (const device of Object.keys(devices)) {
   const model=device==="phone" ? "iPhone-17" : "iPad-A16";
-  const path=local || matched ? "../"+(local || "parallel")+"/"+side+"/"+model+"/startup.json" :
-    side+"/"+device+".json";
+  const pair=local==="immediate/previews" ? (side==="before"?"immediate/before":local) :
+    (local || "parallel")+"/"+side;
+  const path=local || matched ? "../"+pair+"/"+model+"/startup.json" : side+"/"+device+".json";
   reports[side][device]=JSON.parse(await readFile(new URL(path,evidence),"utf8"));
 }
 

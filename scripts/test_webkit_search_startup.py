@@ -268,6 +268,28 @@ class EagerSubmission(unittest.TestCase):
                 dict(reducedMotion=motion, cancel="Search", movingOnRegrip=motion == "no-preference",
                      commits=["route"], focus="route") for motion in ("no-preference", "reduce")])
 
+    def test_mouse_followup_checks_rendered_previews_on_the_timed_build(self):
+        folder = self.study / "previews"
+        load = runpy.run_path(str(Path(__file__).with_name("view-tab-preview.py")))["load"]
+        compare = runpy.run_path(str(Path(__file__).with_name("compare-coast-latency.py")))["compare"]
+        timing = compare(folder / "forward.jsonl", folder / "reverse.jsonl")
+        self.assertEqual(timing, read(folder, "timing"))
+        for index, side in enumerate(("before", "after")):
+            report, _ = load(folder / side, index == 0)
+            self.assertEqual(report["version"], timing["versions"][index])
+            self.assertEqual(report["browser"], timing["browser"])
+        for model, (device, _, _, count) in grader["MODELS"].items():
+            comparison = read(folder, "comparison")["devices"][device]
+            self.assertEqual(comparison["packages"], timing["versions"])
+            self.assertEqual(comparison["rectangles"], [count, count])
+            self.assertEqual(comparison["changedControls"], {})
+            layout = read(folder / model, "frames")
+            self.assertEqual(layout["package"], report["version"])
+            rest, _ = grader["samples"](folder / model, layout)
+            self.assertTrue(rest["matched"])
+        for replay in read(folder, "holds")["results"]:
+            self.assertEqual(replay["package"], report["version"])
+
     def test_cold_openings_and_rotations_use_the_compared_builds(self):
         versions = read(self.study, "timing")["versions"]
         for model, (device, _, _, count) in grader["MODELS"].items():

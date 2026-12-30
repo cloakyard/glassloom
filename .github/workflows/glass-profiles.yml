@@ -708,6 +708,8 @@ on:
       - 'site/scripts/test-search-reduced.mjs'
       - 'site/scripts/test-search-pair.mjs'
       - 'site/scripts/test-webkit-startup.mjs'
+      - 'site/scripts/test-tab-preview.mjs'
+      - 'site/scripts/capture-search-preview.mjs'
       - 'site/scripts/test-tab-landing.mjs'
       - 'evidence/interaction/convergence/desktop/ordinary/**'
       - 'site/scripts/test-coast-startup.mjs'
@@ -882,6 +884,8 @@ on:
       - 'scripts/search-pair.html'
       - 'scripts/view-search-pair.py'
       - 'scripts/view-webkit-startup.py'
+      - 'scripts/view-tab-preview.py'
+      - 'scripts/tab-preview.html'
       - 'reference/search-web/ObserveTurn.swift'
       - 'reference/search-web/ObserveSubmission.js'
       - 'reference/search-web/ObserveCompletion.js'
@@ -1635,6 +1639,12 @@ jobs:
             cmp "$RUNNER_TEMP/$run.json" "$study/comparison.json"
             node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/$run.html" "--$run"
           done
+          /usr/bin/python3 scripts/view-tab-preview.py "$RUNNER_TEMP/tab-preview.html"
+          node site/scripts/test-tab-preview.mjs "$RUNNER_TEMP/tab-preview.html"
+          study="$compact/immediate"
+          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/previews.html" --before "$study/before" --after "$study/previews" --report "$RUNNER_TEMP/previews.json"
+          cmp "$RUNNER_TEMP/previews.json" "$study/previews/comparison.json"
+          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/previews.html" --previews
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps

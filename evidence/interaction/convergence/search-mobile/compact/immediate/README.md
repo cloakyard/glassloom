@@ -1,6 +1,6 @@
 # First WebGL frame and tablet Search
 
-The 0.3 Web build `glassloom-212af6cf27b3c877` reached live glass sooner in 31 of 32 warm WebGL 2 pairs on an Apple M2 Max. Every live hardware crop matched the previous package. The first frame of a new simulator visit still depends on the driver and on when the screenshot lands.
+The first 0.3 Web build in this study, `glassloom-212af6cf27b3c877`, reached live glass sooner in 31 of 32 warm WebGL 2 pairs on an Apple M2 Max. Every live hardware crop matched the previous package. The first frame of a new simulator visit still depends on the driver and on when the screenshot lands.
 
 ## When the first draw runs
 
@@ -28,6 +28,39 @@ In the [direct shader comparison](pixels.json) all 144 cases matched both the co
 With Search selected and Reduce Motion enabled, pressing a destination used to update the highlighted tab in the DOM while the glass still showed Search and the solid marker was invisible. Both paths now preview the destination immediately. Cancelling restores Search. A lift over a valid destination selects it once.
 
 The [browser test](../../../../../../site/scripts/test-search-reduced.mjs) starts with a real Search tap, then uses scripted touch events to check the solid marker, foreground pixels, focus and value. Chromium, Firefox and WebKit passed in both reading directions, including switching Reduce Motion during contact. The [Chromium hardware runs](holds.json) used browser touch input for drag, reversal, cancellation, re-grip and release on WebGPU and WebGL 2. Each committed Route once, restored Search on cancellation and left focus on Route. With motion enabled, a second press interrupted the return. With reduced motion, the marker was already at rest.
+
+### Mouse and touch on the packaged controls
+
+The follow-up build `glassloom-bb3c45027b4ebce3` also exposes the solid marker when a mouse drag begins. Only `editor-dock.mjs` changed inside the runtime module directory. An ordinary mouse press leaves focus on the original tab. Releasing outside cancels the preview, and a click on a different destination selects it once.
+
+The [before](previews/before/report.json) and [after](previews/after/report.json) runs captured 72 images of the packaged app with Reduce Motion enabled. They cover light and dark appearances, the solid fallback, WebGL 2 and WebGPU. In the original build, all 18 active previews still showed Search. In the new one, all 18 showed the tab under the pointer. Search remained selected until a successful lift. [Touch interruptions](previews/holds.json) passed on both hardware renderers.
+
+The [viewer](../../../../../../scripts/view-tab-preview.py) checks the image hashes and reads the selection directly from the flat sky above the four labels. It requires the intended highlight to differ from the next closest fill by at least 30 summed RGB levels, about ten per channel. This test applies to the recorded Coastline crop at 2×. The HTML embeds the original PNGs and works offline.
+
+```sh
+python3 scripts/view-tab-preview.py target/Glassloom-Tabs.html
+node site/scripts/test-tab-preview.mjs target/Glassloom-Tabs.html
+```
+
+For new data, set `BEFORE` and `AFTER` to the extracted Web package roots. Use this command only when comparing the original missing preview to the fixed behavior.
+
+```sh
+node site/scripts/capture-search-preview.mjs "$BEFORE" target/tabs-old --baseline
+node site/scripts/capture-search-preview.mjs "$AFTER" target/tabs-new
+python3 scripts/view-tab-preview.py target/My-Tabs.html --archive target/tabs-study \
+  --pack target/tabs-old target/tabs-new
+```
+
+The [final paired measurement](previews/timing.json) repeated both argument orders with the same baseline on the same Mac. These samples measure warm renderer readiness.
+
+| Renderer and width | Median to live, ms | New build faster |
+| --- | ---: | ---: |
+| WebGL 2 at 402 px | 69.80 → 52.45 | 15 of 16 |
+| WebGL 2 at 820 px | 69.10 → 53.05 | 16 of 16 |
+| WebGPU at 402 px | 30.85 → 30.65 | 7 of 16 |
+| WebGPU at 820 px | 31.20 → 31.15 | 9 of 16 |
+
+The [final simulator check](previews/comparison.json) preserved all 49 bounds. Both devices showed glass at opening and on return. The new build reached live glass in 1,631 ms on iPhone and 1,775 ms on iPad while other tests ran.
 
 ## Cold simulator visits
 
