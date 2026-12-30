@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readdir, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import sharp from "sharp";
@@ -208,9 +208,9 @@ async function replay(folder, backend, engine = chromium) {
     assert.deepEqual(errors,[]);
     console.log(engine.name(),browser.version(),backend,changes,"material handoff checks passed");
     if (renderer) console.log(renderer);
-    const delivered = await checkMaterialPreferences(page,backend);
+    const {changes:delivered,interrupted} = await checkMaterialPreferences(page,backend);
     assert.deepEqual(errors,[]);
-    console.log(engine.name(),backend,delivered,"browser preference changes passed");
+    console.log(engine.name(),backend,delivered,"browser preference changes passed including",interrupted,"interrupted paints on five plates");
     if (backend==="Opaque") return;
     await page.reload();
     // Count real CPU canvas reads, without replacing any sampled bytes.
@@ -418,8 +418,12 @@ async function replay(folder, backend, engine = chromium) {
 const work = await mkdtemp(join(tmpdir(),"glassloom-adaptive-"));
 try {
   const build = fileURLToPath(new URL("../../ports/web/build.mjs",import.meta.url));
-  const output = join(work,"web");
-  const version = execFileSync(process.execPath,[build,output],{encoding:"utf8"}).trim();
+  const supplied = process.env.GLASSLOOM_WEB_PACKAGE;
+  const output = supplied ? resolve(supplied) : join(work,"web");
+  const versions = supplied ? (await readdir(output)).filter(f=>/^glassloom-[0-9a-f]{16}$/.test(f))
+    : [execFileSync(process.execPath,[build,output],{encoding:"utf8"}).trim()];
+  assert.equal(versions.length,1);
+  const [version] = versions;
   console.log(version);
   if (!apple) {
     for (const engine of [chromium,firefox,webkit]) await replay(join(output,version),"Opaque",engine);

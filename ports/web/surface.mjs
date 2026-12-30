@@ -356,12 +356,22 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     tones = undefined;
   }
 
-  // Revocation can run inside either appearance callback. Fall back using
-  // the last presented pair without re-entering application code to read it.
+  // A preference change can schedule a frame that a later listener cancels.
+  // Read the current browser settings at handoff, but keep the last presented
+  // app overrides. Revocation can run inside either appearance callback.
   let shownDark, shownContrast;
+  function syncSolidPreferences() {
+    const scheme = followsScheme ? dark.matches : shownDark;
+    const high = contrast.matches || requestedContrast;
+    if (scheme === shownDark && high === shownContrast) return false;
+    shownDark = scheme;
+    shownContrast = high;
+    return true;
+  }
   function present(live, dark, increased, omitted, fallbackScale) {
     const current = revision;
     if (dark === undefined) {
+      syncSolidPreferences();
       dark = shownDark;
       increased = shownContrast;
     } else {
@@ -394,12 +404,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // A mounted control can stay visible without a drawable backdrop. Update
   // only built-in material colors, never the painter, profile or app hooks.
   function refreshSolid() {
-    const scheme = followsScheme ? dark.matches : shownDark;
-    const high = contrast.matches || requestedContrast;
-    if (scheme === shownDark && high === shownContrast) return;
-    shownDark = scheme;
-    shownContrast = high;
-    for (const layer of layers) layer[coverMaterial]?.(scheme, high);
+    if (!syncSolidPreferences()) return;
+    for (const layer of layers) layer[coverMaterial]?.(shownDark, shownContrast);
   }
 
   function clearBackdrop() {
@@ -416,6 +422,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // The app can hide its canvas before suspending the surface.
     if (showing || !canvas.hidden) present(false);
     else {
+      refreshSolid();
       resizeCanvas(canvas, 1, 1);
       // A CSS lens can still be raised with a hidden canvas. Revoke its
       // projection synchronously without re-entering app presentation hooks.
@@ -649,7 +656,6 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (!w || !h) {
       cancelSetup();
       releaseCanvases();
-      refreshSolid();
       return;
     }
     // Constrain only backing pixels. Keep CSS layout, input targets and
