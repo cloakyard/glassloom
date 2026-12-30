@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+When a Web app replaces panels during a drag, [both panels](evidence/verification/material-preferences/replacement/README.md) now reflect the current appearance and contrast immediately. Explicit app preferences stay in effect. In the [native material chart](evidence/verification/material-preferences/windows/README.md), press A to follow the system or pin the current appearance. Press D to switch and pin it.
+
 [Regular menus](evidence/verification/menu-native/diffusion/README.md) soften fine background detail between commands. The Web Almanac title picker now uses the live glass shader over the calendar artwork. Changing a [parent menu](evidence/verification/menu-native/ownership/README.md) during a press disarms the old command, even if it returns before release.
 
 The [Web inspector](docs/agent-protocol.md) checks opacity and magnification at each active thumb frame. Motion reports identify the first failing tick even when the saved screenshots miss it.

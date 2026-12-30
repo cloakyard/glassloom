@@ -6,6 +6,8 @@ The [packaged Web module](../../performance/control-usage/README.md#web) was `gl
 
 The [Metal](metal/README.md), [Ubuntu ARM64](linux/README.md) and [Windows ARM64](windows/README.md) replays each checked the same five materials across 128 frames. All 3,840 native labels cleared 4.5∶1. With the two Web runs, that gives **8,960 passing labels**. These counts measure contrast during a sequence of frames. Display timing and live system preference changes need separate tests.
 
+[Held Web replacements](../material-preferences/replacement/README.md) and [live Windows theme changes](../material-preferences/windows/README.md) check appearance updates independently of contrast. The [wider blur experiment](../material-twelve/README.md) still misses the fine stripe and 2× performance targets.
+
 ## What changed on screen
 
 A 15 px title and 13 px subtitle stay fixed over an animated crop of each of [four photographs](../../../reference/groups/) and a moving black-and-white boundary. The study uses the package's standard material layers, label colors and per-layer `protectText` option. An animation-frame callback invalidates the surface throughout the run, including while preferences change. Each backend visits the following sequence in light and then dark appearance.
