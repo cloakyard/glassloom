@@ -5,6 +5,7 @@
   {"buttons":{"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Session help"],"inner":0,"outer":2,"step":"click Calendar help"},
   {"buttons":{"Back":[208,28],"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Back"],"inner":1,"outer":2,"step":"click Session help"},
   {"buttons":{"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Session help"],"inner":1,"outer":2,"step":"Escape"},
+  {"buttons":{"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Session help"],"inner":1,"outer":2,"step":"held Escape"},
   {"buttons":{"Calendar help":[44,44]},"focus":["AXButton","Calendar help"],"inner":1,"outer":2,"step":"Escape"},
   {"buttons":{"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Session help"],"inner":1,"outer":3,"step":"AXPress Calendar help"},
   {"buttons":{"Back":[208,28],"Calendar help":[44,44],"Done":[60,28],"Session help":[44,44]},"focus":["AXButton","Back"],"inner":2,"outer":3,"step":"AXPress Session help"},

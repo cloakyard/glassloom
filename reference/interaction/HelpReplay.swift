@@ -223,7 +223,21 @@ private func nested(_ app: AXUIElement, _ pid: pid_t, _ host: String, _ log: URL
     try key("Escape", 53)
     try click("Calendar help")
     try click("Session help")
-    try key("Escape", 53)
+    // Keep the key down across focus return. A repeat is still part of
+    // the same press, even though the parent now owns keyboard focus.
+    func escape(_ down: Bool, repeating: Bool = false) throws {
+        guard active() else { throw Failure.inactive }
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)!
+        event.flags = []
+        event.setIntegerValueField(.keyboardEventAutorepeat, value: repeating ? 1 : 0)
+        event.postToPid(pid)
+        wait(0.04)
+    }
+    try escape(true)
+    try sample("Escape")
+    try escape(true, repeating: true)
+    try escape(false)
+    try sample("held Escape")
     try key("Escape", 53)
     if controls().contains(where: { name($0) == "Back" }) { try press("Back") }
     if controls().contains(where: { name($0) == "Done" }) { try press("Done") }

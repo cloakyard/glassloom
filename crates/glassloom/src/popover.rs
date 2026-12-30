@@ -45,6 +45,12 @@ struct Session {
     scope: FocusHandle,
 }
 
+impl Session {
+    fn closing(&self) -> bool {
+        self.transition.get().is_some_and(|t| t.closing.is_some())
+    }
+}
+
 type Dismiss = Rc<dyn Fn(GlassPopoverDismissal, &mut Window, &mut App)>;
 
 /// Retain one popover per opener. Put [Self::anchor] around the opener and
@@ -369,10 +375,7 @@ impl GlassPopover {
         w: &Window,
     ) -> impl IntoElement + gpui::Styled + use<> {
         let scope = session.scope.clone();
-        let closing = session
-            .transition
-            .get()
-            .is_some_and(|t| t.closing.is_some());
+        let closing = session.closing();
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
         let (surface, ink) = self.material(w);
@@ -382,8 +385,10 @@ impl GlassPopover {
         };
         let tap = self.clone();
         let outside = self.clone();
+        let painted = session.backdrop.clone();
         let dismiss = move |_: &gpui::MouseDownEvent, w: &mut Window, cx: &mut App| {
-            if !w.is_touch_tap() {
+            // A dismissal callback can present a replacement before repaint.
+            if !w.is_touch_tap() && !painted.retired() {
                 outside.cancel(GlassPopoverDismissal::Outside, w, cx);
             }
             w.prevent_default();
@@ -470,14 +475,20 @@ impl GlassPopover {
             .child(body)
             .when(closing, |el| el.child(div().absolute().inset_0().occlude()))
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
-                if closing {
+                // Recheck live state so Tab cannot leave a retiring scope,
+                // even when input outruns the next paint.
+                if session.backdrop.retired() || session.closing() {
                     w.prevent_default();
                     cx.stop_propagation();
                     return;
                 }
                 let key = &event.keystroke;
                 if key.key == "escape" && key.modifiers == Default::default() {
-                    keys.cancel(GlassPopoverDismissal::Escape, w, cx);
+                    // Repeated Escape must not close the parent after a
+                    // child returns focus, or cancel a newly reopened panel.
+                    if !event.is_held {
+                        keys.cancel(GlassPopoverDismissal::Escape, w, cx);
+                    }
                 } else if key.key == "tab"
                     && !key.modifiers.control
                     && !key.modifiers.alt

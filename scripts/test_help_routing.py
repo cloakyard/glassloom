@@ -123,10 +123,12 @@ class OpenHelp(unittest.TestCase):
             study["grade_nested"](host, json.loads(raw), log)
             for i, field, bad in [
                 (5, "focus", ["AXButton", "Calendar help"]),
-                (6, "buttons", json.loads(raw)[5]["buttons"]),
-                (15, "focus", ["AXButton", "Done"]),
-                (16, "inner", 4),
-                (18, "focus", ["AXButton", "Session help"]),
+                (6, "buttons", json.loads(raw)[7]["buttons"]),
+                (6, "focus", ["AXButton", "Calendar help"]),
+                (7, "buttons", json.loads(raw)[5]["buttons"]),
+                (16, "focus", ["AXButton", "Done"]),
+                (17, "inner", 4),
+                (19, "focus", ["AXButton", "Session help"]),
             ]:
                 rows = json.loads(raw)
                 rows[i][field] = bad

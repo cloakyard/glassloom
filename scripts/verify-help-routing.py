@@ -22,10 +22,10 @@ def grade_nested(host, rows, trace):
     ]
     if native:
         # Two Escapes left both SwiftUI popovers open on this host.
-        steps += [("Escape", "Back"), ("Escape", "Back"),
+        steps += [("Escape", "Back"), ("held Escape", "Back"), ("Escape", "Back"),
                   ("AXPress Back", session), ("AXPress Done", calendar)]
     else:
-        steps += [("Escape", session), ("Escape", calendar)]
+        steps += [("Escape", session), ("held Escape", session), ("Escape", calendar)]
     steps += [("AXPress Calendar help", session), ("AXPress Session help", "Back"),
               ("AXPress Back", session), ("AXPress Done", calendar)]
     if not native:
@@ -60,7 +60,7 @@ def grade_layers(folder):
         rows = json.loads((folder / f"nested-{host}.json").read_text())
         trace = (folder / f"nested-{host}.log").read_text().splitlines()
         grade_nested(host, rows, trace)
-    print("Verified 51 nested Help checkpoints across SwiftUI and both Glassloom layouts.")
+    print("Verified 54 nested Help checkpoints across SwiftUI and both Glassloom layouts.")
 
 
 def grade_mac(host, width, rows):

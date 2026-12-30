@@ -1,6 +1,6 @@
 # Help and guide routing on Mac, Linux, Windows and Web
 
-**Partial.** The [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) now expose the same 24 × 24 pt desktop button. Glassloom previously measured 28 × 28 pt. Setting `GlassControlPresentation::Touch` reserves a 44 × 44 pt button in the same toolbar. The profile sets the face diameter, circular hit region and accessible bounds together.
+**Verified on macOS.** Linux and Windows remain partial. See the [Web comparison](../help-web/README.md) for browser coverage. The [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) now expose the same 24 × 24 pt desktop button. Glassloom previously measured 28 × 28 pt. Setting `GlassControlPresentation::Touch` reserves a 44 × 44 pt button in the same toolbar. The profile sets the face diameter, circular hit region and accessible bounds together.
 
 On December 30, 2026, two [Mac replays](../../../reference/interaction/HelpReplay.swift) produced identical traces on the built-in 2× display of an Apple M2 Max running macOS 27.3.1 (26C91) with Xcode 27.3. Each replay opened and dismissed help four times in each layout, waiting 360 ms after each input.
 
@@ -31,11 +31,14 @@ On December 30, 2026 two runs on the same M2 Max running macOS 27.3.1 (26C91) an
 | --- | --- | --- | --- |
 | Both Help buttons | 24 pt | 24 pt | 44 pt |
 | Escape with only Calendar open | Closes Calendar | Closes Calendar | Closes Calendar |
-| Two Escapes after opening Session | Both panels remained open | Closes Session, then Calendar | Closes Session, then Calendar |
+| Hold Escape after opening Session | Both panels remained open | Only Calendar remained | Only Calendar remained |
+| Two separate Escapes after opening Session | Both panels remained open | Closes Session, then Calendar | Closes Session, then Calendar |
 | AXPress Back, then Done | Closes one panel per action | Closes one panel per action | Closes one panel per action |
 | Focus after Back, then Done | Window both times | Session help, then Calendar help | Session help, then Calendar help |
 
 The [driver](../../../reference/interaction/HelpReplay.swift) requires each opening click to hit the intended AXButton in the foreground app. It sends unmodified Quartz key presses directly to the process and samples after 400 ms. The initial single-panel Escape checks that the keyboard path works. With both panels open the SwiftUI run needed Back and Done before the next cycle. Glassloom keeps its one-layer-per-Escape behavior for keyboard users. This is an observed difference on this host.
+
+For the held Escape check, the driver kept the key down through the first focus change, sent a Quartz autorepeat, then released the key. Both Glassloom layouts kept focus on Session help in the outer panel. A fresh Escape then returned focus to Calendar help. The 54 checkpoints include this repeat in all three runs.
 
 In both Glassloom layouts, Space on the restored opener starts another cycle. Tab and Shift-Tab move between Session help and Done. Space opens Session, Tab stays on Back, and Space restores Session help. Tab followed by Space dismisses Calendar and restores its toolbar button. The [desktop](nested/nested-desktop.log) and [touch](nested/nested-touch.log) traces each record four Calendar requests and three Session requests. [SwiftUI](nested/nested-swiftui.log) reported window focus throughout, so the extra keyboard traversal runs only in Glassloom. This test covers synthetic clicks, key events and AXPress. Spoken feedback, physical touch and nested outside clicks remain unverified.
 
