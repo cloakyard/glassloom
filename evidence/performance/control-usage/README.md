@@ -90,9 +90,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After interrupted material updates, glassloom-f45bd1de55732ca7 | 58 | 979,277 |
 | After menu diffusion, glassloom-f2e7a9edc014537e | 58 | 979,550 |
 | After Web appearance handoff, glassloom-fa4914b36b85a3f3 | 58 | 979,729 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 412,893 |
+| After restoring the held tab lens, glassloom-55c7651390cb05ed | 58 | 979,985 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 413,149 |
 
-The default entry now loads 66,893 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 67,149 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -161,6 +162,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of `glassloom-55c7651390cb05ed` produced the same 517,020-byte preview ZIP with SHA-256 `27867411628397362412204a08c70f37392783b344d3c637e74f1c8d2efa887c`. All 86 checksums and 85 runtime and example files matched. [Keeping the tab lens under a held finger](../../verification/dock-occlusion/motion/README.md) added 256 bytes to each JavaScript import path and 101 bytes to the ZIP. The [standalone consumer](../../web/consumer.json) and extracted React editor passed in Chromium, Firefox and WebKit. The extracted modules also passed 720 slider handoffs and [18 window profiles](../../verification/window-scenes/README.md).
 
 Three builds of `glassloom-fa4914b36b85a3f3` produced the same 516,919-byte preview ZIP with SHA-256 `9547ae76b7e88d8e8543c830657260a6c591f775a8351c56e766e8aab8767951`. All 86 checksums passed and all 85 runtime and example files matched. Keeping [both rows current during a material replacement](../../verification/material-preferences/replacement/README.md) added 179 bytes to each JavaScript import path and 58 bytes to the ZIP. The extracted [standalone consumer](../../web/consumer.json) and React editor passed in Chromium, Firefox and WebKit. The same package passed 720 slider handoffs with and without reduced motion and [18 window profiles](../../verification/window-scenes/README.md).
 
