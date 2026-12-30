@@ -54,6 +54,7 @@ apply_patches() {
         "$PWD/patches/zed-linux-touch-sample.patch" \
         "$PWD/patches/zed-linux-wgpu31.patch" \
         "$PWD/patches/zed-linux-glyph-definition.patch" \
+        "$PWD/patches/zed-linux-variable-weight.patch" \
         "$PWD/patches/zed-linux-materials.patch" \
         "$PWD/patches/zed-linux-surface-retry.patch" \
         "$PWD/patches/zed-linux-recovery-readback.patch" \

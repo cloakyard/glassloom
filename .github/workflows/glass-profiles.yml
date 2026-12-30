@@ -82,6 +82,10 @@ on:
       - 'scripts/test_edit_replay.py'
       - 'crates/glassloom/src/label.rs'
       - 'patches/zed-linux-text-advance.patch'
+      - 'patches/zed-linux-variable-weight.patch'
+      - 'ports/linux/tests/system_weight.rs'
+      - 'ports/linux/examples/fixture_keyboard.rs'
+      - 'ports/linux/examples/fixture_pointer.rs'
       - 'scripts/ubuntu-software-vulkan'
       - 'crates/glassloom/tests/navigation-columns.json'
       - 'crates/glassloom/tests/tab-search.json'
@@ -1012,6 +1016,7 @@ jobs:
         run: node site/scripts/test-profiles.mjs --native
       - name: Check fractional line advances in Linux GPUI
         run: |
+          cargo test --locked --manifest-path ports/linux/Cargo.toml --test system_weight
           cargo build --locked --manifest-path ports/linux/Cargo.toml --example typography
           export XDG_RUNTIME_DIR=$(mktemp -d)
           timeout 60s xvfb-run -a dbus-run-session -- scripts/ubuntu-software-vulkan bash -ec '
