@@ -4129,7 +4129,7 @@ The reference injected increased contrast into the SwiftUI view and confirmed th
 
 #### Photo reversals on Web and SwiftUI
 
-On December 30, Chromium 161 ran WebGPU and WebGL 2 on an M2 Max at 2× under macOS 27.3.1 (26C91). The packaged build was `glassloom-c103f5cca8f2a565`. We scripted eight pan positions in each appearance, reversing after step five. Each browser renderer drew the same background twice, once with small-text protection and once at the default setting. We checked frame IDs and unglazed pixels against 160 SwiftUI captures.
+On December 31, Chromium 161 ran WebGPU and WebGL 2 on an M2 Max at 2× under macOS 27.3.1 (26C91). We compared `glassloom-83ac559ef8b4b544` and `glassloom-9c6fe0c6e8c57363`. Both gave the results below at the reported precision. We scripted eight pan positions in each appearance, reversing after step five. Each browser renderer drew the same background twice, once with small-text protection and once at the default setting. We checked frame IDs and unglazed pixels against 160 SwiftUI captures.
 
 | Material setting | Mean RGB error out of 255 | Mean error in signed changes | Light Ultra Thin over coffee | Change error over coffee |
 | --- | ---: | ---: | ---: | ---: |
@@ -4157,6 +4157,22 @@ for pan in center quarter; do
     --apple-gpu --reversal --swiftui
 done
 ```
+
+#### Standard material sampling cost
+
+A fully tinted standard material does not use the blurred color. At zero blur all 16 taps coincide. Both cases now skip the filter, preserving partial coverage at rounded edges. For ordinary Metal blur the shader computes four coordinates per axis once and reuses them across all 16 taps.
+
+On December 31, macOS 27.3.1 (26C91), Apple M2 Max, we compared the Metal shader at `5f72fd519` and `d5bde6bb4`. These are median GPU command times in microseconds for one offscreen draw. Presentation, backdrop preparation and input latency are excluded.
+
+| Standard material | 1080p before | 1080p after | 4K before | 4K after |
+| --- | ---: | ---: | ---: | ---: |
+| Full tint | 226 | 154 | 858 | 576 |
+| Zero blur | 247 | 176 | 991 | 690 |
+| Ordinary blur | 226 | 224 | 859 | 850 |
+
+To repeat the comparison, use `scripts/prepare` and `cargo check --locked -p glassloom --example material` at each revision. Load the generated `stitched_shaders.metal` with Metal and draw a rounded quad inset about 5 px on a BGRA8 target. Use a patterned opaque backdrop with four mip levels above the base, 2× scale, saturation 1.3, alpha 0.85 and a 27 px filter span. Compare tint strengths 1, 0.9951 and 0.47, then repeat 0.47 with zero span. Alternate the two pipelines, warm up 64 pairs and collect 256 pairs using GPU command start and end times. Full tint and both blurred cases matched exactly. Zero blur differed by at most one channel level on 11 of 2,073,600 pixels at 1080p and 66 of 8,294,400 at 4K.
+
+On Chromium 161, an 801 × 505 CSS px test with one Ultra Thick layer at 1× and 2× reduced WebGPU render passes from five to one at full tint. WebGL 2 skipped its mipmap generation call. Both renderers agreed on every pixel. Full tint and zero blur matched the earlier build exactly. At 2×, ordinary and nearly opaque blur changed at most three pixels by one channel level per image. Run `node --test site/scripts/test-moving-bands.mjs` to check the full-tint cutoff and read bounds. Windows and Linux still need a runtime repeat for this change.
 
 ### Desktop controls in Lightbox
 
@@ -4252,18 +4268,19 @@ The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigg
 
 #### Web menu return timing
 
-The [menu replay](../site/scripts/test-menu-handoff.mjs) compares quick and settled returns with SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. [Restore the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed --light` and repeat with `--dark`. Add `--baseline` to measure `b3d8b6b0f` with the same script. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-83ac559ef8b4b544`. The largest reversal jump was under 0.001 CSS px.
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares quick and settled returns with SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. [Restore the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed --light` and repeat with `--dark`. Add `--baseline` for the package built at `5f72fd519`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-9c6fe0c6e8c57363`. The largest reversal jump was under 0.001 CSS px.
 
-During a return to an elongated button, the menu keeps more width as the sides move. A quick reversal stretches the menu toward the button as the near edge closes. Both appearances use the same curve. The implementation computes the extra width factor once per animation sample and reuses it across menus. Opening, row bounds and the final interval of the shape curve stay unchanged. Preparing a fully opened menu and its return still took 332 calls to `toFixed` with a warm timing cache.
+As the labels fade, a tall menu pulls its far edge inward before the sides narrow. The extra movement scales with the depth of the panel and the amount of text revealed at release. Both appearances use the same curve. A reversal preserves the two samples surrounding the handoff and reuses the corner radii from opening.
 
-| Mean absolute error | Earlier Web build | Current Web build |
+| Mean absolute error in points | Earlier Web build | Current Web build |
 | --- | ---: | ---: |
-| Width over 169 samples per engine, measured from peak width | 5.56 pt | 4.97 pt |
-| Height over the same samples | 6.05 pt | 5.82 pt |
-| Width at minimum width, eight paths weighted equally | 2.45 pt | 2.46 pt |
-| Height at each path’s minimum width | 2.76 pt | 2.70 pt |
+| Width from peak width, 169 samples per engine | 4.97 | 4.97 |
+| Height from peak width, same samples | 5.82 | 4.90 |
+| Height from the input marker | 5.50 | 4.62 |
+| Height on settled iPad return, light | 7.10 | 3.67 |
+| Height on settled iPad return, dark | 6.88 | 3.20 |
 
-The quick light iPad return reached minimum width 9 ms early. Mean height error fell from 4.05 to 3.77 pt. The quick dark iPad return reached minimum width 15 ms late relative to peak width. Its mean width and height errors were 11.54 and 15.29 pt. Measuring from the blue input marker 27 ms earlier gave 3.81 and 2.78 pt. The settled light iPad path gained 0.13 pt of mean width error. Mean width remaining one simulated frame before rest fell to 3.44 pt at 60 Hz and 1.72 pt at 120 Hz. Physical display timing remains unverified.
+Timing remains open. Relative to peak width, the quick light iPad return reached minimum width 9 ms early and the dark return 15 ms late. The dark path still had 15.17 pt mean height error. Aligning to the input marker 27 ms earlier gave 2.70 pt. The quick light path measured from its input marker worsened from 6.33 to 6.44 pt. Check physical display timing before adjusting the curve further.
 
 ### Desktop glass menu
 
