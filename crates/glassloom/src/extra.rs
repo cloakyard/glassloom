@@ -213,12 +213,16 @@ impl GlassMenuBarExtra {
     pub fn install(&self, w: &mut Window, cx: &mut App) -> Task<io::Result<GlassStatusItem>> {
         let extra = self.clone();
         GlassStatusItem::install(self.label.clone(), w, cx, move |w, cx| {
-            extra.activate(w, cx)
+            extra.activate_from(true, w, cx)
         })
     }
 
     /// A second activation dismisses the active surface.
     pub fn activate(&self, w: &mut Window, cx: &mut App) {
+        self.activate_from(false, w, cx);
+    }
+
+    fn activate_from(&self, status_item: bool, w: &mut Window, cx: &mut App) {
         if self.is_presented(cx) {
             self.dismiss(w, cx);
             return;
@@ -229,9 +233,19 @@ impl GlassMenuBarExtra {
                     return;
                 };
                 let at = point(anchor.origin.x, anchor.bottom() + px(4.));
+                // A registered status item already chose the command menu.
+                // Its point only places the surface. Keep the reveal local to
+                // this popup so later toolbar and shortcut entries still unfold.
+                let surface = crate::GlassMenuSurface::default();
+                let surface = if status_item {
+                    surface.reveal_duration(std::time::Duration::ZERO)
+                } else {
+                    surface
+                };
                 let popup = self
                     .commands
                     .trigger("extra-commands")
+                    .surface(surface)
                     .strength(self.strength)
                     .opaque(self.opaque)
                     .open_at(at, w, cx);
