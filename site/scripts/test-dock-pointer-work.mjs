@@ -1,4 +1,4 @@
-// Move a held mouse lens through the actual dock's optical layers. The
+// Move a held mouse or touch lens through the actual dock's optical layers. The
 // optional reference directory runs the same input against a previous build.
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
@@ -9,7 +9,8 @@ import {chromium,firefox,webkit} from "playwright";
 import {launch} from "./inspect/adapter.mjs";
 
 const gl=process.argv.includes("--webgl");
-const dirs=process.argv.slice(2).filter(arg=>arg!=="--webgl");
+const touch=process.argv.includes("--touch");
+const dirs=process.argv.slice(2).filter(arg=>arg!=="--webgl" && arg!=="--touch");
 const shader=gl && await readFile(new URL("../../shaders/glass.wgsl",import.meta.url),"utf8");
 
 async function bundle(root) {
@@ -65,7 +66,7 @@ async function initialize(shader) {
   };
 }
 
-function replay({picker,dir,gap}) {
+function replay({picker,dir,gap,touch}) {
   const frames=new Map();
   let now=performance.now()+500,serial=0;
   Object.defineProperty(performance,"now",{value:()=>now});
@@ -95,12 +96,27 @@ function replay({picker,dir,gap}) {
   const [plate,lens]=picker?ctrl.layers:controls.tabDockLayers(ctrl,optics);
   const tone=matchMedia("(prefers-color-scheme:dark)").matches;
   const face=lens.target, measure=face.getBoundingClientRect.bind(face);
+  // Style declarations normalize floats on read. Count actual property
+  // assignments, including no-ops that a MutationObserver could miss.
+  const inline=face.style;
+  let counting=false,scaleWrites=0,translateWrites=0;
+  Object.defineProperty(face,"style",{value:new Proxy(inline,{
+    get(style,name) {
+      const value=style[name];
+      return typeof value==="function" ? value.bind(style) : value;
+    },
+    set(style,name,value) {
+      if(counting && name==="scale") scaleWrites++;
+      if(counting && name==="translate") translateWrites++;
+      return Reflect.set(style,name,value);
+    }
+  })});
   let reads=0;
   face.getBoundingClientRect=()=>{reads++;return measure()};
   const [a,,c]=buttons.map(el=>el.getBoundingClientRect());
   const start=a.x+a.width/2,end=c.x+c.width/2;
   function send(type,position) {
-    const event=new PointerEvent(type,{pointerType:"mouse",pointerId:10,isPrimary:true,
+    const event=new PointerEvent(type,{pointerType:touch?"touch":"mouse",pointerId:10,isPrimary:true,
       button:0,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true,
       clientX:start+(end-start)*position,clientY:a.y+a.height/2});
     Object.defineProperty(event,"timeStamp",{value:now});
@@ -129,6 +145,7 @@ function replay({picker,dir,gap}) {
   send("pointerdown",0);
   for(const dt of [16,32,48,900,16]) {tick(dt);draw()}
   reads=writes=0;
+  counting=true;
   if(window.submit) window.uploads=0;
   for(const [from,to] of [[0,1],[1,0],[0,1]]) for(let i=1;i<=32;i++) {
     send("pointermove",from+(to-from)*i/32);
@@ -136,8 +153,17 @@ function replay({picker,dir,gap}) {
     draw();
   }
   const held=trace.slice(-96);
-  const work={reads,writes,uploads:window.uploads};
+  counting=false;
+  const work={reads,writes,uploads:window.uploads,scaleWrites,translateWrites};
   const tracking=bar.hasAttribute("data-gl-tracking");
+  // If the host changes a retained inline transform the next draw must
+  // restore it, even while the pointer stays still.
+  const {scale,translate}=inline;
+  inline.scale="2 3";
+  inline.translate="20px";
+  draw();
+  const repaired=inline.scale===scale && inline.translate===translate &&
+    trace.at(-1).every((value,i)=>value===held.at(-1)[i]);
   // A palette update with a stationary pointer must still repaint.
   const saved=trace.at(-1)[0];
   bar.style.setProperty("--gl-tab-wash","#316ca4");
@@ -146,16 +172,22 @@ function replay({picker,dir,gap}) {
   bar.style.removeProperty("--gl-tab-wash");
   draw();
   const restored=trace.at(-1)[0]===saved;
+  buttons[1].textContent="Music";
+  draw();
+  const retitled=trace.at(-1)[0]!==saved;
+  buttons[1].textContent="Library";
+  draw();
+  const reset=trace.at(-1)[0]===saved;
   send("pointerup",1);
   for (const dt of [16,32,48,900,16]) {tick(dt);draw()}
   const distinct=index=>new Set(held.map(row=>row[index])).size;
   if(!picker) {plate.destroy();lens.destroy()}
   ctrl.destroy();
-  return {work,trace,checks:{recolored,restored,tracking,changes,images:distinct(0),positions:distinct(1),magnifications:distinct(5)}};
+  return {work,trace,checks:{repaired,recolored,restored,retitled,reset,tracking,changes,images:distinct(0),positions:distinct(1),magnifications:distinct(5)}};
 }
 
 async function run(browser,{src,css},config) {
-  const page=await browser.newPage({viewport:{width:820,height:820},deviceScaleFactor:2,
+  const page=await browser.newPage({viewport:{width:config.touch?390:820,height:820},deviceScaleFactor:2,
     hasTouch:true,colorScheme:config.dir==="rtl"?"dark":"light"});
   try {
     if(gl) {
@@ -181,18 +213,28 @@ for(const type of gl?[chromium]:[chromium,firefox,webkit]) {
   const browser=gl?await launch("software","webgl"):await type.launch();
   try {
     for(const gap of [false,true]) for(const picker of [false,true]) for(const dir of ["ltr","rtl"]) {
-      const config={picker,dir,gap};
+      const config={picker,dir,gap,touch};
       const before=reference && await run(browser,reference,config);
       const {work,trace,checks}=await run(browser,current,config);
       if(before) {
         assert.deepEqual(checks,before.checks);
         assert.deepEqual(trace,before.trace);
       }
-      assert(checks.recolored && checks.restored && checks.tracking && checks.positions>=28 && checks.magnifications>=8);
+      assert(checks.recolored && checks.restored && checks.tracking && checks.positions>=28);
       assert.deepEqual(checks.changes,[2]);
-      assert.equal(work.reads,0);
+      // Touch deliberately follows the grip instead of tinting a whole slot.
+      assert.equal(work.reads,touch?96:0);
+      assert(checks.repaired && checks.retitled && checks.reset);
+      assert.equal(work.translateWrites,0);
+      assert.equal(work.scaleWrites,touch?96:0);
       if(gl) assert.equal(work.uploads,work.writes);
-      assert(work.writes<=(gap ? 12 : 6) && checks.images>=(gap ? 4 : 3));
+      if(touch) {
+        assert.equal(work.writes,96);
+        assert(checks.images>=28);
+      } else {
+        assert(checks.magnifications>=8);
+        assert(work.writes<=(gap ? 12 : 6) && checks.images>=(gap ? 4 : 3));
+      }
       if(gl) assert(checks.images>=28,"The glass must still move over the retained artwork");
       console.log(JSON.stringify({engine:type.name(),version:browser.version(),...config,
         before:before?.work,work,checks,matchedFrames:before && trace.length}));

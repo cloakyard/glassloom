@@ -298,6 +298,7 @@ on:
       - 'evidence/performance/menu-copy/**'
       - 'evidence/performance/material-solver/**'
       - 'evidence/performance/live-bands/**'
+      - 'evidence/performance/dock-projection/**'
       - 'scripts/check-metal-luminance.py'
       - 'scripts/test_metal_luminance.py'
       - 'reference/luminance-metal.rs'
@@ -1396,6 +1397,7 @@ jobs:
             evidence/performance/menu-copy
             evidence/performance/material-solver
             evidence/performance/live-bands
+            evidence/performance/dock-projection
             evidence/interaction/luminance/metal
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
@@ -1990,6 +1992,7 @@ jobs:
           node site/scripts/test-dock-release.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-release.jsonl"
           node site/scripts/test-dock-measure.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-measure.jsonl"
           node site/scripts/test-dock-pointer-work.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-pointer-work.jsonl"
+          node site/scripts/test-dock-pointer-work.mjs "${modules[0]}" --touch > "$RUNNER_TEMP/dock-touch-work.jsonl"
           node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"
           node site/scripts/test-sheet-interruptions.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-interruptions.json"
           node site/scripts/test-sheet-edges.mjs "${modules[0]}" > "$RUNNER_TEMP/sheet-edges.json"

@@ -1,4 +1,4 @@
-import {editorLayer,fallbackMotion,usesArtwork} from "./surface.mjs";
+import {editorLayer,fallbackMotion,styledEditorLayer,usesArtwork} from "./surface.mjs";
 import {tabTitle} from "./badge.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
@@ -76,9 +76,10 @@ export const disabledRadio = button => button.matches(':disabled,[aria-disabled=
 // Snapshot the computed values. CSSStyleDeclaration itself stays live and
 // cannot key the texture when a host changes its type treatment.
 export function labelFont(style) {
-  return [style.fontStyle+" "+style.fontWeight+" "+style.fontSize+" "+style.fontFamily,
-    style.letterSpacing==="normal" ? "0px" : style.letterSpacing,
-    style.wordSpacing==="normal" ? "0px" : style.wordSpacing];
+  const {fontStyle,fontWeight,fontSize,fontFamily,letterSpacing,wordSpacing} = style;
+  return [fontStyle+" "+fontWeight+" "+fontSize+" "+fontFamily,
+    letterSpacing==="normal" ? "0px" : letterSpacing,
+    wordSpacing==="normal" ? "0px" : wordSpacing];
 }
 
 export function applyLabelFont(ctx,[font,tracking,spacing]) {
@@ -128,6 +129,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
   let plateHeight, plateWidth, plateCenter, plateProfile, slots, reflection = 1;
+  let lastScale, lastTranslate, cssScale, cssTranslate;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
     flight = previousCenter = undefined;
@@ -260,10 +262,21 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // height and return to its own resting size without a snap on lift.
     const sy = (1+overY*riseY-2*Math.max(trim,cut)*(1-riseY)/grip.height)*
       (1-flatten-squeeze)/(1-2*cut/grip.height);
-    face.style.scale = sx+" "+sy;
+    // A moving grip can carry an unchanged face for many frames. CSSOM
+    // rounds the numbers it returns, so remember both forms. A host edit
+    // or a reset must still force the projection back onto the face.
+    const size = sx+" "+sy;
+    if (size!==lastScale || face.style.scale!==cssScale) {
+      face.style.scale = lastScale = size;
+      cssScale = face.style.scale;
+    }
     // Follow the spread ink, leaving the hit targets and grip untouched.
-    face.style.translate = touch && (outset || shift || compensation)
+    const translation = touch && (outset || shift || compensation)
       ? (shift+compensation+((2*(grip.x-box.x)+grip.width)/box.width-1)*outset)/px+"px" : "";
+    if (translation!==lastTranslate || face.style.translate!==cssTranslate) {
+      face.style.translate = lastTranslate = translation;
+      cssTranslate = face.style.translate;
+    }
     return {height,plateBox,flex,transit,cut};
   }
   // The phone's resting selection overlaps neighbouring slots. Keep a
@@ -287,7 +300,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     project(box,scale,grip,metrics,true,true,top ? 0 : shoulder(box,grip,metrics.px));
     return true;
   }
-  const layer = editorLayer(bar,(box,scale,dark)=>{
+  const layer = styledEditorLayer(bar,(box,scale,dark,style)=>{
     const material = finish(box,scale,dark);
     moving = false;
     inset = outset = shift = 0;
@@ -302,7 +315,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Pickers bind by index. Their radio buttons don't need DOM IDs.
     const activeIndex = tabs.indexOf(active);
     const activeKey = picker ? activeIndex : active.id;
-    const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
+    const font = win.getComputedStyle(active);
     // The texture covers the transformed viewport rectangle. Keep local
     // font metrics, gaps and spring offsets on the same grid as its icons.
     const color = style.color, accent = font.color;
@@ -326,14 +339,17 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Availability can change without moving a single label. Include it
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));
-    const type = labelFont(font);
+    const {fontStyle,fontWeight,fontSize,fontFamily,letterSpacing,wordSpacing} = font;
+    const type = labelFont({fontStyle,fontWeight,fontSize,fontFamily,letterSpacing,wordSpacing});
+    const direction = style.direction;
     // Take one viewport measurement per slot for this draw. Integer
     // offsets miss fractional motion within the plate. Keep translations
     // of the entire dock out of the key and paint at full precision.
     const boxes = tabs.map(tab=>tab.getBoundingClientRect());
     const grid = x=>Math.round(x*64);
+    const titles = tabs.map(tabTitle);
     const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,muted,type,
-      style.direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,tabTitle(tabs[i]),
+      direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,titles[i],
         grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height)])]);
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
@@ -378,7 +394,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
         range.selectNodeContents(text || tab);
         const label = range.getBoundingClientRect();
-        return {tab,b,label,graphic,disabled:muted[i]};
+        return {tab,b,label,graphic,disabled:muted[i],text:titles[i].trim()};
       });
     }
     function paint(ctx,w,h,all) {
@@ -389,9 +405,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       // Center the cap height rather than the font's ascender box. Reuse
       // one baseline for all labels, including those with descenders.
       const baseline = top ? ctx.measureText("H").actualBoundingBoxAscent/2 : 0;
-      ctx.direction = style.direction;
+      ctx.direction = direction;
       layout ??= measure();
-      for (const {tab,b,label,graphic,disabled} of layout) {
+      for (const {tab,b,label,graphic,disabled,text} of layout) {
         if (!b.width || !b.height) continue;
         const selected = !disabled && (all ?? (tab===active && transfer<.5));
         ctx.save();
@@ -417,12 +433,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         // baseline steady, even with an app's own font size.
         const stacked = touch && !top && graphic?.height;
         const y = top ? b.height/(2*py)+baseline : (label.y-b.y+label.height/2)/py+
-          (stacked ? .12*parseFloat(font.fontSize) : 0);
-        const text = tabTitle(tab).trim();
+          (stacked ? .12*parseFloat(fontSize) : 0);
         // Give the active title a little more weight without changing
         // advance widths at the handoff or emboldening an already bold face.
-        if ((top || stacked) && selected && Number(font.fontWeight)<=500) {
-          ctx.lineWidth = parseFloat(font.fontSize)*.019;
+        if ((top || stacked) && selected && Number(fontWeight)<=500) {
+          ctx.lineWidth = parseFloat(fontSize)*.019;
           ctx.strokeText(text,x,y,b.width/px);
         }
         ctx.fillText(text,x,y,b.width/px);

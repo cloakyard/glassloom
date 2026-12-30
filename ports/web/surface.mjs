@@ -15,6 +15,12 @@ export const fallbackMotion = Symbol("fallbackMotion");
 // by CSS. Keep scalar radii on the common path. A 50% radius uses a
 // different axis for each percentage and fills the whole ellipse.
 export function shapeLayer(target, finish = () => ({})) {
+  return styledShape(target, (box, scale, dark) => finish(box, scale, dark));
+}
+
+// Let a built-in layer read the same declaration as its corners. Keep
+// the public callbacks at three arguments and measure anew on each draw.
+function styledShape(target, finish) {
   return {target, material(box, scale, dark) {
     const css = getComputedStyle(target);
     const tl = css.borderTopLeftRadius, tr = css.borderTopRightRadius;
@@ -22,11 +28,11 @@ export function shapeLayer(target, finish = () => ({})) {
     const uniform = tr === tl && br === tl && bl === tl;
     const limit = Math.min(box.width, box.height) / 2;
     if (uniform && tl === "50%") {
-      return {...finish(box, scale, dark), ellipse: true};
+      return {...finish(box, scale, dark, css), ellipse: true};
     }
     const length = /^[\d.]+px$/;
     if (uniform && length.test(tl)) {
-      return {...finish(box, scale, dark), radius: Math.min(parseFloat(tl), limit)};
+      return {...finish(box, scale, dark, css), radius: Math.min(parseFloat(tl), limit)};
     }
     const corners = [tl, tr, br, bl];
     if (!corners.every(value => length.test(value))) {
@@ -38,7 +44,7 @@ export function shapeLayer(target, finish = () => ({})) {
     const [a, b, c, d] = radii;
     const ratio = Math.min(1, box.width / Math.max(a+b, c+d), box.height / Math.max(a+d, b+c));
     if (ratio < 1) for (let i=0; i<4; i++) radii[i] *= ratio;
-    return {...finish(box, scale, dark), radii};
+    return {...finish(box, scale, dark, css), radii};
   }};
 }
 
@@ -1118,10 +1124,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
 // Match one solid DOM group to one lens in the host's ordered surface.
 // Controls keep their own readable fill until a live frame is presented.
 export function editorLayer(target, finish) {
+  return styledEditorLayer(target, (box, scale, dark) => finish?.(box, scale, dark));
+}
+
+export function styledEditorLayer(target, finish) {
   // The dock's hit geometry stays fixed while its inner lens stretches.
   const face = target.firstElementChild;
   const lens = face?.classList.contains("gl-selection-face") ? face : target;
-  return {...shapeLayer(lens, finish),
+  return {...styledShape(lens, finish),
     present({live}) { target.toggleAttribute("data-gl-live", live); },
     destroy() { target.removeAttribute("data-gl-live"); }};
 }

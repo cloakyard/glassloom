@@ -13,6 +13,7 @@ except ModuleNotFoundError:
 
 ARCHIVE = SOURCE.parents[1] / "evidence/verification/dock-feedback/scale"
 RELEASE = ARCHIVE.parent / "release/scale"
+PROJECTION = SOURCE.parents[1] / "evidence/performance/dock-projection"
 
 
 def edge_error(marker, target):
@@ -95,11 +96,12 @@ def main():
             for archive, previous, current in (
                 (ARCHIVE, "glassloom-76dd8afc86cbb58e", "glassloom-bf13aa11951f6755"),
                 (RELEASE, "glassloom-066328ab721bf001", "glassloom-8ea27363203d77e8"),
+                (PROJECTION, "glassloom-3404ebfe8d5762c0", "glassloom-c17a41ea8074c9e2"),
             ):
                 report = json.loads((archive / (model + ".json")).read_text())
                 if report["packages"] != {"previous": previous, "current": current}:
                     raise ValueError(f"{model} unexpected archived package")
-                verify(report, model, regression=archive == RELEASE)
+                verify(report, model, regression=archive != ARCHIVE)
         return
     if not args.previous or not args.current or not args.output:
         parser.error("Supply previous and current Web packages and a new output directory")

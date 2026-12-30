@@ -12,8 +12,26 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   export {mountTabDock} from "./navigation.mjs";
   export {mountPicker} from "./picker.mjs";
   export {tabDockLayers} from "./dock-lens.mjs";
+  export {shapeLayer,editorLayer} from "./surface.mjs";
 `},bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
+
+// Sharing a live style declaration inside the dock must not expose it
+// through either of the public material callbacks.
+function checkCallbacks() {
+  const element=document.body.appendChild(document.createElement("div"));
+  const box=element.getBoundingClientRect();
+  for(const layer of [controls.shapeLayer,controls.editorLayer]) {
+    const projection=layer(element,(...args)=>({valid:args.length===3 &&
+      args[0]===box && args[1]===2 && args[2]===true}));
+    for(const radius of ["50%","12px","2px 4px"]) {
+      element.style.borderRadius=radius;
+      if(!projection.material(box,2,true).valid) throw Error("Unexpected material callback arguments");
+    }
+    projection.destroy?.();
+  }
+  element.remove();
+}
 
 function probe({picker,rtl}) {
   const host=document.body.appendChild(document.createElement("main"));
@@ -40,9 +58,19 @@ function probe({picker,rtl}) {
   const layers=picker?ctrl.layers:controls.tabDockLayers(ctrl);
   const dark=matchMedia("(prefers-color-scheme:dark)").matches;
   let counts;
-  // Only count slot geometry in the plate material call. Input events,
+  // Only count slot and style queries in the plate material call. Input events,
   // text ranges, marker transforms and the host's own reads are separate.
+  const computed=window.getComputedStyle;
+  window.getComputedStyle=function(element,...args) {
+    if(counts && element===bar) counts.barStyles++;
+    return computed.call(this,element,...args);
+  };
+  const text=Object.getOwnPropertyDescriptor(Node.prototype,"textContent");
   for(const button of buttons) {
+    Object.defineProperty(button,"textContent",{get() {
+      if(counts) counts.titles++;
+      return text.get.call(this);
+    },set:text.set});
     for(const name of ["offsetLeft","offsetTop","offsetWidth","offsetHeight"]) {
       const {get}=Object.getOwnPropertyDescriptor(HTMLElement.prototype,name);
       Object.defineProperty(button,name,{get() {
@@ -60,7 +88,7 @@ function probe({picker,rtl}) {
     return layers[0].material(bar.getBoundingClientRect(),2,tone);
   }
   function series(move) {
-    counts={rects:0,offsets:0};
+    counts={rects:0,offsets:0,barStyles:0,titles:0};
     let repaints=0,previous;
     for(let i=0;i<40;i++) {
       const save=counts;
@@ -97,6 +125,7 @@ function probe({picker,rtl}) {
   const drag=series(i=>contact("pointermove",[1,2,1,0][i%4]));
   const tracking=bar.hasAttribute("data-gl-tracking");
   contact("pointerup",2);
+  window.getComputedStyle=computed;
   if(!picker) layers.forEach(layer=>layer.destroy?.());
   ctrl.destroy();
   host.remove();
@@ -112,6 +141,7 @@ for(const engine of [chromium,webkit,firefox]) {
       await page.setContent('<style>:root{color-scheme:light dark}'+css.join("\n")+
         '</style><div id="p0"></div><div id="p1"></div><div id="p2"></div>');
       await page.addScriptTag({content:outputFiles[0].text});
+      await page.evaluate(checkCallbacks);
       for(const picker of [false,true]) for(const rtl of [false,true]) {
         const result=await page.evaluate(probe,{picker,rtl});
         console.log(JSON.stringify({browser:engine.name(),version:browser.version(),width,picker,rtl,...result}));
@@ -123,6 +153,8 @@ for(const engine of [chromium,webkit,firefox]) {
           for(const stage of [result.idle,result.drag]) {
             assert.equal(stage.offsets,0);
             assert.equal(stage.rects,120);
+            assert.equal(stage.barStyles,40);
+            assert.equal(stage.titles,120);
           }
         }
       }

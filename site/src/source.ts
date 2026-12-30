@@ -321,6 +321,7 @@ export const sources = [
   { path: "evidence/verification/dock-feedback/README.md", file: "dock-feedback", label: "Web tab feedback during a host update" },
   { path: "evidence/performance/dock-pressure/README.md", file: "dock-pressure", label: "Sharing pressure motion between tab and picker axes" },
   { path: "evidence/performance/dock-pointer/README.md", file: "dock-pointer", label: "Moving the mouse lens without repainting tab labels" },
+  { path: "evidence/performance/dock-projection/README.md", file: "dock-projection", label: "Reducing style updates during tab and picker drags" },
   { path: "evidence/verification/indicators/README.md", file: "indicator-verification", label: "Progress and capacity on four platforms" },
   { path: "evidence/verification/picker-mac/keyboard/README.md", file: "picker-keyboard", label: "Space during a Mac picker drag" },
   { path: "evidence/verification/orbit/README.md", file: "orbit-verification", label: "Orbit WebGL recovery, gestures and simulator limits" },
