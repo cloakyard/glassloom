@@ -118,10 +118,29 @@ function trackEditors(dialog,dismiss,deactivate,signal) {
       }
     }
     visit(dialog);
-    if (child && deactivate && doc.hasFocus()) checkEditor();
+    if (child && deactivate) {
+      watchAncestors(child.signal);
+      if (doc.hasFocus()) checkEditor();
+    }
   }
-  // An opaque child cannot notify us when focus leaves it. Check only
-  // the host's focus, only while this panel delegates to such a child.
+  // An opaque editor cannot tell us it lost focus. A same-origin ancestor
+  // can observe even a short departure to a peer field between two checks.
+  // Finish the focus transfer before closing, even if focus has come back.
+  function watchAncestors(lifetime) {
+    for (let host = win.frameElement; host; host = host.ownerDocument.defaultView?.frameElement) {
+      host.ownerDocument.addEventListener("focus",event => {
+        if (!event.isTrusted || event.target === host || doc.hasFocus()) return;
+        win.queueMicrotask(() => {
+          if (signal.aborted || !dialog.open) return;
+          // A control about to disappear has regained focus. Restore the
+          // launcher only in this case, never over a newly focused editor.
+          if (doc.hasFocus() && dialog.contains(dialog.getRootNode().activeElement)) dismiss("deactivate");
+          else deactivate();
+        });
+      },{capture:true,signal:lifetime});
+    }
+  }
+  // Retain the host-only check for departures we cannot observe directly.
   function checkEditor() {
     if (check !== undefined) return;
     let node = dialog.getRootNode().activeElement;

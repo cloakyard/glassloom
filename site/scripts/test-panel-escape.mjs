@@ -8,7 +8,8 @@ import {release} from "node:os";
 import {chromium,firefox,webkit} from "playwright";
 import {waitForPresentation} from "./presentation-ready.mjs";
 
-assert.equal(process.argv.length,3,"Usage: node site/scripts/test-panel-escape.mjs MODULE");
+const before=process.argv[3]==="--before";
+assert.equal(process.argv.length,before?4:3,"Usage: node site/scripts/test-panel-escape.mjs MODULE [--before]");
 const folder=resolve(process.argv[2]),files=new Set(await readdir(folder));
 const home="http://127.0.0.1:7011",foreign="http://127.0.0.1:7012";
 const report={module:basename(folder),platform:process.platform,release:release(),
@@ -128,27 +129,36 @@ async function run(browser,touch,opaque,nested) {
       // Two real focus transitions in one task, with no chance for the
       // delegated-focus timer to fire between them. Read the host's
       // focus from the app document only. The editor stays opaque.
-      result.brief=await app.evaluate(()=>{
+      result.brief=await app.evaluate(async before=>{
         const wasFocused=document.hasFocus();
         const outside=parent.document.querySelector("input");
         outside.focus();
         const away=!document.hasFocus() && parent.document.activeElement===outside;
         document.querySelector("#next").focus();
         const back=document.hasFocus() && document.activeElement.id==="next";
+        await Promise.resolve();
+        if (extra.expanded!==before) throw Error("Unexpected panel state after the focus transfer");
         return {wasFocused,away,back};
-      });
+      },before);
       assert.deepEqual(result.brief,{wasFocused:true,away:true,back:true});
       await app.evaluate(()=>new Promise(resolve=>setTimeout(resolve,250)));
       result.returned=await state();
-      assert.equal(result.returned.open,result.returned.expanded);
-      if (result.returned.open) {
-        assert.equal(result.returned.focus,"next");
-      } else {
-        // Keep recording if a browser starts reporting even a very
-        // short departure. Verify that a sustained exit still works.
+      assert.equal(result.returned.open,before);
+      assert.equal(result.returned.expanded,before);
+      assert.equal(result.returned.focus,before?"next":"opener");
+      assert(await app.evaluate(()=>document.hasFocus()));
+      if (!before) {
         await enter();
+        // An old focus transfer must not dismiss the next opening.
+        await app.evaluate(()=>{
+          parent.document.querySelector("input").focus();
+          extra.activate();
+          extra.activate();
+        });
+        await waitForPresentation(panel);
+        assert(await app.evaluate(()=>extra.expanded && document.hasFocus() && document.activeElement.id==="next"));
       }
-      if (result.returned.open) await press(field);
+      await press(field);
       await press(peer);
       await page.keyboard.type("a");
       await panel.waitFor({state:"hidden"});
