@@ -648,6 +648,9 @@ impl GlassMenu {
         self.focus = Some(focus.clone());
         self
     }
+    /// Disabling a focused trigger or removing all its items moves focus
+    /// to the next available control. A point popup returns input to its
+    /// previous owner if that owner is still present.
     pub fn disabled(mut self, value: bool) -> Self {
         self.disabled = value;
         self
@@ -872,10 +875,22 @@ impl RenderOnce for GlassMenu {
             state.update(cx, |s, _| s.revalidate_command(&items));
         }
         let current = state.read(cx);
-        if disabled
-            || !current.tracking.valid(&items)
-            || (current.tracking.open && !current.owns_input(window))
-        {
+        if disabled || !current.tracking.valid(&items) {
+            // close saves the editor's return path before dismissal drops
+            // the popup's temporary input capture.
+            // Preserve a host focus change made during the same update.
+            if current.tracking.open && current.owns_input(window) {
+                close(&state, window, cx);
+            } else {
+                dismiss(&state, cx);
+            }
+            // An inline trigger can still own focus even when already
+            // closed. Its disabled face will have no focus node this frame.
+            if disabled {
+                let focus = state.read(cx).focus.clone();
+                crate::focus::leave_disabled(&focus, window, cx);
+            }
+        } else if current.tracking.open && !current.owns_input(window) {
             dismiss(&state, cx);
         }
         if state.read(cx).early_hover.is_some() {
@@ -1349,6 +1364,20 @@ mod tests {
                 assert_eq!(t.active, Some(expected));
             }
         }
+    }
+
+    #[test]
+    fn disabling_the_active_row_invalidates_its_selection_but_allows_reopening() {
+        let before = GlassMenu::new("edit", "Edit").item("Restore", |_, _| {});
+        let after = GlassMenu::new("edit", "Edit").disabled_item("Restore");
+        let mut tracking = Tracking::opened(false);
+        tracking.step(&before.commands.items, true);
+        assert_eq!(tracking.active, Some(0));
+        assert!(!tracking.valid(&after.commands.items));
+        let mut reopened = Tracking::opened(false);
+        reopened.step(&after.commands.items, true);
+        assert!(reopened.valid(&after.commands.items));
+        assert!(reopened.active.is_none());
     }
 
     #[test]

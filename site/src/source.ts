@@ -207,6 +207,7 @@ export const sources = [
   { path: "evidence/performance/metal/plan/dependencies/README.md", file: "glass-dependencies", label: "Planning glass transfers for moving controls" },
   { path: "evidence/verification/menu-focus/adjacent/README.md", file: "adjacent-menus", label: "Touch placement for adjacent menus" },
   { path: "evidence/verification/menu-focus/selection/README.md", file: "menu-selection", label: "Cut and Copy after menu dismissal" },
+  { path: "evidence/verification/menu-focus/desktop/README.md", file: "desktop-menu-focus", label: "When an open menu becomes unavailable" },
   { path: "evidence/verification/web-gradients/projections/README.md", file: "gradient-projections", label: "Linear and radial gradient cost" },
   { path: "evidence/macos/inspection/tree/README.md", file: "native-inspection-tree", label: "Native elements and hitboxes" },
   { path: "evidence/verification/menu-focus/switch/README.md", file: "menu-switch", label: "Changing menus during a focus change" },

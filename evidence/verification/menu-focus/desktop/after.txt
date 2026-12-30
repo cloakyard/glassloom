@@ -1,0 +1,8 @@
+disable-closed after rendered=true
+disable-open after rendered=true
+empty-open after rendered=true
+remove-selection menu rendered=true
+disable-popup before rendered=true
+redirect-popup after rendered=true
+redirect-trigger before rendered=true
+Passed 7 menu focus changes

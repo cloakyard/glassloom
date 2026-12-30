@@ -166,6 +166,7 @@ done
 "$python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
 "$python" scripts/check-webkit-disabled-exit --check-recorded
 "$python" scripts/check-webkit-menu-shadow --check-recorded
+"$python" evidence/verification/menu-focus/desktop/verify.py
 "$python" scripts/check-webkit-touch-scale --check-recorded
 "$python" scripts/check-webkit-sheet-editing --check-recorded
 "$python" scripts/test_webkit_touch_scale.py

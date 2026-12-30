@@ -1706,6 +1706,7 @@ jobs:
           /usr/bin/python3 evidence/verification/shapes/scroll/windows/test_replay.py
           /usr/bin/python3 scripts/verify-swipe-appearance.py
           /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
+          /usr/bin/python3 evidence/verification/menu-focus/desktop/verify.py
           /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
           /usr/bin/python3 scripts/check-webkit-menu-selection --check-recorded
           /usr/bin/python3 scripts/check-webkit-table-scroll --check-recorded

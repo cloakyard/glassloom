@@ -10,6 +10,7 @@ on:
       - '.github/workflows/appkit-touch.yml'
       - 'crates/glassloom/examples/ranges.rs'
       - 'crates/glassloom/examples/menu.rs'
+      - 'crates/glassloom/examples/menu/**'
       - 'crates/glassloom/examples/calendar.rs'
       - 'scripts/calendar_touch.py'
       - 'scripts/rows_touch.py'

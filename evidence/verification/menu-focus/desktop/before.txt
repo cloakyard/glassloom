@@ -1,0 +1,8 @@
+disable-closed menu rendered=false
+disable-open menu rendered=false
+empty-open menu rendered=false
+remove-selection menu rendered=true
+disable-popup none rendered=false
+redirect-popup after rendered=true
+redirect-trigger before rendered=true
+4 menu focus checks failed

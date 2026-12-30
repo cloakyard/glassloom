@@ -1,4 +1,6 @@
 //! An action menu shared by the Metal and Linux wgpu previews.
+#[path = "menu/focus.rs"]
+mod focus;
 use glassloom::{
     GlassMenu,
     gpui::{
@@ -94,6 +96,9 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args_os().any(|arg| arg == "--focus-study") {
+            return focus::run(cx);
+        }
         let tree = std::env::var("GLASS_MENU_TREE").ok().or_else(|| {
             std::env::args()
                 .any(|arg| arg == "--submenus")

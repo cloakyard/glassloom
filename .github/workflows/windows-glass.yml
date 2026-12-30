@@ -62,6 +62,7 @@ on:
       - 'crates/glassloom/examples/button_sizes.rs'
       - 'crates/glassloom/examples/button/grid.rs'
       - 'crates/glassloom/examples/menu.rs'
+      - 'crates/glassloom/examples/menu/**'
       - 'crates/glassloom/examples/sheet.rs'
       - 'crates/glassloom/examples/search.rs'
       - 'crates/glassloom/examples/search/**'
