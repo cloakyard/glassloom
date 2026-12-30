@@ -12,6 +12,7 @@ except ModuleNotFoundError:
     from scripts.webkit_fixture import MODELS, RUNTIME, SOURCE, capture, host, stage_module
 
 ARCHIVE = SOURCE.parents[1] / "evidence/verification/search-parity/frames"
+GAP = SOURCE.parents[1] / "evidence/interaction/convergence/search-web/gap"
 CASES = ("combined", "hidden-span", "no-transform", "width-only", "scale-only",
          "translate-only", "center-origin", "zoom")
 
@@ -96,11 +97,13 @@ def main():
     if args.check_recorded:
         if args.model or args.current or args.output:
             cli.error("Use --check-recorded alone")
-        for model in MODELS:
-            report = json.loads((ARCHIVE / (model + ".json")).read_text())
-            if report["package"] != "glassloom-066328ab721bf001":
-                raise ValueError(f"{model} unexpected package")
-            verify(report, model)
+        for archive, module in ((ARCHIVE, "glassloom-066328ab721bf001"),
+                                (GAP, "glassloom-9cca15fa4e3f2d93")):
+            for model in MODELS:
+                report = json.loads((archive / (model + ".json")).read_text())
+                if report["package"] != module:
+                    raise ValueError(f"{model} unexpected package in {archive}")
+                verify(report, model)
         return
     if not args.current or not args.output:
         cli.error("Supply a current package and a new output directory")

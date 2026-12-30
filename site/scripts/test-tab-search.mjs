@@ -44,6 +44,20 @@ function compare(samples,data) {
   }));
 }
 
+// Measure the space between the two inner rims on the same frame.
+// This separates spacing from launch time differences across captures.
+function compareGap(samples,data) {
+  const readings=[];
+  for (const [ms,,right,left] of data) {
+    if (left===null || right===null) continue;
+    const [,rail,field]=samples[timestamps.indexOf(ms)], gap=field-rail;
+    assert(gap>=0,"Search rail overlapped the field at "+ms+" ms");
+    readings.push(Math.abs(gap-(left-right)));
+  }
+  return {count:readings.length,mae:+(readings.reduce((a,b)=>a+b,0)/readings.length).toFixed(4),
+    max:+Math.max(...readings).toFixed(4)};
+}
+
 const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="/layout.css"><link rel="stylesheet" href="/editor.css">
 <style>body {margin:0} footer {position:fixed;bottom:12px;left:0;right:0}</style>
@@ -870,6 +884,7 @@ async function run(engine,dir) {
         }
         const expansion=await exercise(page,width);
         if (expansion) {
+          report.gaps=captures.map(data=>compareGap(expansion,data));
           report.edges=compare(expansion,native);
           report.repeats=captures.slice(1).map(data=>compare(expansion,data));
           console.log(engine.name(),JSON.stringify(report.edges));
@@ -877,17 +892,25 @@ async function run(engine,dir) {
           // Each capture includes its own presentation timestamps. Keep
           // separate limits so a slower repeat cannot mask a regression.
           const limits=[
-            {max:[1,16,19,8],mae:[.5,2.8,2.5,2]},
-            {max:[1,37,28,10],mae:[.5,5.1,4.3,2.2]},
-            {max:[1,16,19,8],mae:[.5,2.3,2.8,1.6]},
+            {max:[1,15.5,19,8],mae:[.5,2.65,2.5,2]},
+            {max:[1,34.5,28,10],mae:[.5,4.8,4.3,2.2]},
+            {max:[1,15.5,19,8],mae:[.5,2.16,2.8,1.6]},
           ];
           for (const [trial,result] of [report.edges,...report.repeats].entries()) {
+            const gap=report.gaps[trial];
+            assert.equal(gap.count,captures[trial].length);
+            assert(gap.max<7 && gap.mae<[1.45,2,1.35][trial],
+              `Search rim gap drift in take ${trial+1} (max ${gap.max}, mean ${gap.mae})`);
             for (const [i,name] of edges.entries()) {
               const {count,max,mae}=result[name];
               assert.equal(count,captures[trial].length);
               assert(max<limits[trial].max[i] && mae<limits[trial].mae[i],
                 `Expansion drift on ${name} in take ${trial+1} (max ${max}, mean ${mae})`);
             }
+          }
+          for (const [ms,expected] of [[25,3.05],[50,8.46]]) {
+            const [,rail,field]=expansion[timestamps.indexOf(ms)];
+            assert(Math.abs(field-rail-expected)<.05,"Shared Rust/Web inner rim gap at "+ms+" ms");
           }
           // The inward pull and the subsequent leading-edge overshoot.
           for (const ms of [101.7,196.7]) {

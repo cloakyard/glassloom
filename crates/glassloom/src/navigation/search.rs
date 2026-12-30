@@ -300,7 +300,12 @@ impl GlassTabSearch {
         };
         let y = (center - side / 2.).clamp(0., height - side);
         let span = width - 112.;
-        let tuck = 46_f32.min(0.12 * width) * pull.clamp(0., 2. * f);
+        let pull = pull.clamp(0., 2. * f);
+        let tuck = 46_f32.min(0.12 * width) * pull;
+        // The rims close the gap during the first eighth of inward pull.
+        // Release the extra width smoothly before the Back button settles.
+        let slack = (1. - 8. * pull).max(0.);
+        let bridge = 8. * (1. - slack * slack) * (1. - f).max(0.).powi(2) * (1. + f);
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
         let right = width - edge - 36. * e - tuck;
         let field = rect(left, y, (right - left).max(side), side);
@@ -320,7 +325,8 @@ impl GlassTabSearch {
             rail: rect(
                 edge,
                 y,
-                (span * (1. - f) + 48. * f).min(left - edge - 8.).max(44.) + 0.75 * recoil,
+                ((span * (1. - f) + 48. * f).min(left - edge - 8.) + bridge).max(44.)
+                    + 0.75 * recoil,
                 side,
             ),
             rail_opacity: (3. - 2. * f - e).clamp(0., 1.),
@@ -609,6 +615,45 @@ mod tests {
                 (f.field.right(), right),
             ] {
                 assert!((f32::from(edge) - expected).abs() < 2.);
+            }
+        }
+    }
+
+    #[test]
+    fn search_rims_approach_and_part_without_moving_the_pressed_field_target() {
+        let t = Instant::now();
+        for direction in [
+            GlassLayoutDirection::LeftToRight,
+            GlassLayoutDirection::RightToLeft,
+        ] {
+            let mut dock = GlassTabSearch {
+                direction,
+                ..Default::default()
+            };
+            dock.sample(Tabs, phone(), t, false);
+            dock.sample(Selected, phone(), t, false);
+            let gap = |rail: Bounds<Pixels>, field: Bounds<Pixels>| {
+                if direction.is_rtl() {
+                    rail.left() - field.right()
+                } else {
+                    field.left() - rail.right()
+                }
+            };
+            for ms in 1..=150 {
+                let now = t + Duration::from_millis(ms);
+                let frame = dock.sample(Selected, phone(), now, false).unwrap();
+                let lifted = frame.pressed_field_plate(78. / 62.);
+                assert!(gap(frame.rail, lifted) >= px(-0.001));
+                assert_eq!(frame.hit_test(frame.field.center()), Some(Target::Field));
+                if ms == 25 || ms == 50 {
+                    // Same logical widths as the 402 pt browser replay.
+                    let expected = if ms == 25 { 3.05 } else { 8.46 };
+                    assert!((gap(frame.rail, frame.field) - px(expected)).abs() < px(0.05));
+                    let mut reverse = dock.clone();
+                    let turn = reverse.sample(Tabs, phone(), now, false).unwrap();
+                    assert_eq!(turn.rail, frame.rail);
+                    assert_eq!(turn.field, frame.field);
+                }
             }
         }
     }

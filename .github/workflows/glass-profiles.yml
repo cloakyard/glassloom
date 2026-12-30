@@ -734,6 +734,7 @@ on:
       - 'site/scripts/measure-search-cadence.mjs'
       - 'site/scripts/measure-back-pressure.mjs'
       - 'evidence/interaction/convergence/search-web/cadence/**'
+      - 'evidence/interaction/convergence/search-web/gap/**'
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/check-material-preferences.mjs'
       - 'evidence/verification/material-preferences/handoff/**'
@@ -1421,6 +1422,7 @@ jobs:
             evidence/interaction/convergence/search-mobile/close
             evidence/interaction/convergence/search-mobile/compact
             evidence/interaction/convergence/search-web/cadence
+            evidence/interaction/convergence/search-web/gap
             evidence/interaction/convergence/search-web/tablet/repeats
             evidence/interaction/convergence/search-web/tablet/landing
             evidence/interaction/convergence/search-web/tablet/clock

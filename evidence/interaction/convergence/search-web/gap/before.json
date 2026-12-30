@@ -1,0 +1,351 @@
+{
+  "package": "glassloom-c17a41ea8074c9e2",
+  "samples": [
+    38,
+    38,
+    38
+  ],
+  "fromMs": 0,
+  "toMs": 593.3,
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "gaps": [
+        {
+          "count": 38,
+          "mae": 1.7693,
+          "max": 8.1581
+        },
+        {
+          "count": 38,
+          "mae": 2.3711,
+          "max": 8.4375
+        },
+        {
+          "count": 38,
+          "mae": 1.7427,
+          "max": 7.8281
+        }
+      ],
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2433,
+          "max": 0.4862,
+          "atMs": 33.3,
+          "signedAtMax": -0.4862
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 2.7469,
+          "max": 15.3612,
+          "atMs": 25,
+          "signedAtMax": -15.3612
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.4447,
+          "max": 18.7637,
+          "atMs": 33.3,
+          "signedAtMax": 18.7637
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.9162,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      },
+      "repeats": [
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.3123,
+            "max": 0.92,
+            "atMs": 50,
+            "signedAtMax": 0.92
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 5.0275,
+            "max": 36.2519,
+            "atMs": 50,
+            "signedAtMax": -36.2519
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 4.2002,
+            "max": 27.8144,
+            "atMs": 50,
+            "signedAtMax": -27.8144
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 2.0722,
+            "max": 9.8456,
+            "atMs": 50,
+            "signedAtMax": -9.8456
+          }
+        },
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.3024,
+            "max": 0.4862,
+            "atMs": 33.3,
+            "signedAtMax": -0.4862
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 2.171,
+            "max": 15.8144,
+            "atMs": 40,
+            "signedAtMax": -15.8144
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 2.7351,
+            "max": 18.4238,
+            "atMs": 33.3,
+            "signedAtMax": 18.4238
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 1.522,
+            "max": 7.2656,
+            "atMs": 33.3,
+            "signedAtMax": 7.2656
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "gaps": [
+        {
+          "count": 38,
+          "mae": 1.7725,
+          "max": 8.1467
+        },
+        {
+          "count": 38,
+          "mae": 2.3728,
+          "max": 8.4333
+        },
+        {
+          "count": 38,
+          "mae": 1.7467,
+          "max": 7.8167
+        }
+      ],
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2389,
+          "max": 0.48,
+          "atMs": 33.3,
+          "signedAtMax": -0.48
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 2.743,
+          "max": 15.3467,
+          "atMs": 25,
+          "signedAtMax": -15.3467
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.4461,
+          "max": 18.77,
+          "atMs": 33.3,
+          "signedAtMax": 18.77
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.9146,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      },
+      "repeats": [
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.3065,
+            "max": 0.92,
+            "atMs": 50,
+            "signedAtMax": 0.92
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 5.0225,
+            "max": 36.2467,
+            "atMs": 50,
+            "signedAtMax": -36.2467
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 4.2013,
+            "max": 27.8133,
+            "atMs": 50,
+            "signedAtMax": -27.8133
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 2.0732,
+            "max": 9.8467,
+            "atMs": 50,
+            "signedAtMax": -9.8467
+          }
+        },
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.2961,
+            "max": 0.48,
+            "atMs": 33.3,
+            "signedAtMax": -0.48
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 2.1682,
+            "max": 15.8133,
+            "atMs": 40,
+            "signedAtMax": -15.8133
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 2.7358,
+            "max": 18.43,
+            "atMs": 33.3,
+            "signedAtMax": 18.43
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 1.5232,
+            "max": 7.2667,
+            "atMs": 33.3,
+            "signedAtMax": 7.2667
+          }
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "gaps": [
+        {
+          "count": 38,
+          "mae": 1.7693,
+          "max": 8.1581
+        },
+        {
+          "count": 38,
+          "mae": 2.3711,
+          "max": 8.4375
+        },
+        {
+          "count": 38,
+          "mae": 1.7427,
+          "max": 7.8281
+        }
+      ],
+      "edges": {
+        "leadingLeft": {
+          "count": 38,
+          "mae": 0.2433,
+          "max": 0.4862,
+          "atMs": 33.3,
+          "signedAtMax": -0.4862
+        },
+        "leadingRight": {
+          "count": 38,
+          "mae": 2.7469,
+          "max": 15.3612,
+          "atMs": 25,
+          "signedAtMax": -15.3612
+        },
+        "searchLeft": {
+          "count": 38,
+          "mae": 2.4447,
+          "max": 18.7637,
+          "atMs": 33.3,
+          "signedAtMax": 18.7637
+        },
+        "searchRight": {
+          "count": 38,
+          "mae": 1.9162,
+          "max": 7,
+          "atMs": 0,
+          "signedAtMax": -7
+        }
+      },
+      "repeats": [
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.3123,
+            "max": 0.92,
+            "atMs": 50,
+            "signedAtMax": 0.92
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 5.0275,
+            "max": 36.2519,
+            "atMs": 50,
+            "signedAtMax": -36.2519
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 4.2002,
+            "max": 27.8144,
+            "atMs": 50,
+            "signedAtMax": -27.8144
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 2.0722,
+            "max": 9.8456,
+            "atMs": 50,
+            "signedAtMax": -9.8456
+          }
+        },
+        {
+          "leadingLeft": {
+            "count": 38,
+            "mae": 0.3024,
+            "max": 0.4862,
+            "atMs": 33.3,
+            "signedAtMax": -0.4862
+          },
+          "leadingRight": {
+            "count": 38,
+            "mae": 2.171,
+            "max": 15.8144,
+            "atMs": 40,
+            "signedAtMax": -15.8144
+          },
+          "searchLeft": {
+            "count": 38,
+            "mae": 2.7351,
+            "max": 18.4238,
+            "atMs": 33.3,
+            "signedAtMax": 18.4238
+          },
+          "searchRight": {
+            "count": 38,
+            "mae": 1.522,
+            "max": 7.2656,
+            "atMs": 33.3,
+            "signedAtMax": 7.2656
+          }
+        }
+      ]
+    }
+  ]
+}

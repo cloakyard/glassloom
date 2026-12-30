@@ -504,6 +504,7 @@ export const sources = [
   { path: "evidence/interaction/convergence/search-web/tablet/hold/README.md", file: "tablet-hold", label: "Tablet tab motion with and without GPU rendering" },
   { path: "evidence/interaction/convergence/menu/README.md", file: "touch-menu-reveal", label: "Menu reveal, reversal and touch selection" },
   { path: "evidence/interaction/convergence/search-web/README.md", file: "search-motion", label: "Phone search expansion across three browser engines" },
+  { path: "evidence/interaction/convergence/search-web/gap/README.md", file: "search-gap", label: "Spacing between Search and the retreating tabs" },
   { path: "evidence/interaction/convergence/search-mobile/README.md", file: "search-keyboard", label: "WebKit search placement and keyboard behavior on iPhone and iPad" },
   { path: "evidence/web/navigation.json", file: "web-navigation", label: "Photo navigation, sidebar, keyboard and history comparisons" },
   { path: "evidence/web/layout.json", file: "web-layout", label: "Browser stack and shape masks, hit tests, text, links and labels" },
