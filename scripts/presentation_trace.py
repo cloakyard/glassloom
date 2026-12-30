@@ -221,6 +221,62 @@ def repeat_work(trace):
     return counts, waiting, events
 
 
+def window_restart(trace, frames):
+    """Read the moving test photograph independently of drawable timestamps."""
+    from base64 import b64decode
+    from math import isfinite
+
+    assert trace.get("restart_ms") and trace["scale"] == 2
+    start = frames[72]["enqueued"]
+    times, rows = [], []
+    for pts, arrival, data in trace["window_samples"]:
+        assert all(isfinite(t) for t in (pts, arrival)) and start-225 <= pts <= start+180
+        assert pts <= arrival and (not times or times[-1][0] < pts), "Window sample order"
+        row = b64decode(data, validate=True)
+        assert len(row) == 704, "Unexpected photograph width"
+        times.append((pts, arrival))
+        rows.append(row)
+
+    # A long rest can reduce the idle stream to 30 Hz. Require a stable
+    # reference across at least 120 ms, including the last idle interval.
+    held = [i for i, (pts, _) in enumerate(times) if pts < start]
+    assert len(held) >= 5, "Insufficient window history"
+    last = held[-1]
+    assert times[last][0] - times[0][0] >= 120 and start - times[last][0] <= 40
+    base = rows[last]
+    assert all(rows[i] == base for i in held), "Photograph moved before restart"
+    # One input moves the photograph two pixels. Compare every integer
+    # offset so a one-pixel mismatch cannot be rounded to a valid input.
+    stationary = 0
+    for first in range(last+1, len(rows)):
+        if rows[first] == base:
+            continue
+        # A color conversion can move a stationary row by a code value.
+        # Demand the same unique shift under both L1 and squared error.
+        costs = []
+        for k in range(17):
+            delta = [a-b for a, b in zip(rows[first][:688], base[k:k+688], strict=True)]
+            costs.append((sum(abs(x) for x in delta), sum(x*x for x in delta), k))
+        (error, squared, shift), (runner_up, _, _) = sorted(costs)[:2]
+        best, second = sorted(costs, key=lambda row: row[1])[:2]
+        assert (best[2] == shift and error * 2 < runner_up and squared * 3 < second[1]
+                and shift % 2 == 0), "Ambiguous displacement"
+        if shift:
+            break
+        stationary += 1
+    else:
+        raise ValueError("No displacement observed after restart")
+    pts, arrival = times[first]
+    step = 72 + shift // 2
+    assert frames[step-1]["handled"] <= pts, "Window changed before the matching input"
+    presented = next(f for f in frames[72:] if "queue_to_screen_ms" in f)
+    return dict(held=len(held), changed_stationary=stationary, offset_px=shift,
+                error=error, second_error=runner_up, squared_error=squared, second_squared_error=second[1],
+                sample_step=step, sample_ms=round(pts-start, 3), arrival_ms=round(arrival-start, 3),
+                sampled_step_receipt=frames[step-1]["state"], metal_step=presented["step"],
+                metal_ms=round(presented["enqueued"]-start+presented["queue_to_screen_ms"], 3))
+
+
 def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     if ((step is not None and (type(step) is not int or not 1 <= step <= 144))
             or sum((step is not None, all_steps, dispatch, repeats)) > 1):
@@ -228,6 +284,8 @@ def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     frames = inspect(trace)
     measured = frames[24:]
     detail = {}
+    if "window_samples" in trace:
+        detail["window_restart"] = window_restart(trace, frames)
     if repeats:
         counts, waiting, events = repeat_work(trace)
         detail["repeat_work"] = dict(counts=counts, prior_pending_at_enqueue=waiting, events=events)
@@ -257,6 +315,9 @@ def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
+    parser.add_argument("--capture-window", type=Path, metavar="PROBE",
+                        help="Create a new ordered 1080p Mac restart trace with window samples")
+    parser.add_argument("--hz", choices=(60, 120), type=int, help="Input rate for --capture-window (default 120)")
     choose = parser.add_mutually_exclusive_group()
     choose.add_argument("--step", type=int, help="Inspect position 1–144, including all attempts")
     choose.add_argument("--all", action="store_true", help="Include every step and submission")
@@ -267,5 +328,22 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
         parser.error("Use assertions and a position from 1 to 144")
+    if args.hz and not args.capture_window:
+        parser.error("--hz applies only to --capture-window")
+    if args.capture_window:
+        from tempfile import TemporaryDirectory
+        if __package__:
+            from .frame_study import capture_case
+        else:
+            from frame_study import capture_case
+
+        if args.trace.exists():
+            parser.error("Choose an unused trace path")
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "trace.json"
+            capture_case(out, args.capture_window.resolve(strict=True), 1920, 24, "travel-shared",
+                         args.hz or 120, wheel=True, layer="ordered", restart_ms=3000, window_stream=True)
+            with args.trace.open("x") as dest:
+                dest.write(out.read_text())
     trace = json.loads(args.trace.read_text())
     print(json.dumps(report(trace, args.step, args.all, args.dispatch, repeats=args.repeats), indent=2, allow_nan=False))

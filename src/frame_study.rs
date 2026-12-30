@@ -22,6 +22,7 @@ unsafe extern "C" {
     );
     fn probe_frame_acquire(layer: *mut c_void) -> *mut c_void;
     fn probe_frame_restart(milliseconds: u32);
+    fn start_window_stream(host: *mut c_void);
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_display_start();
@@ -331,6 +332,14 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         unsafe { probe_frame_restart(ms) };
         Duration::from_millis(ms.into())
     });
+    let stream = match std::env::var("GLASS_FRAME_WINDOW").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => false,
+        Ok("1") => {
+            assert!(pause.is_some(), "The window observer requires a restart");
+            true
+        }
+        _ => panic!("GLASS_FRAME_WINDOW must be 0 or 1"),
+    };
     let opaque = mode == "opaque";
     let (display_start, pressure) = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => (false, false),
@@ -414,6 +423,9 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                     assert!(policy.apply(w), "Metal buffering change was rejected");
                 }
                 w.resize(bounds.size);
+                if stream {
+                    unsafe { start_window_stream(crate::mac::host(w)) };
+                }
                 crate::mac::set_capture_appearance(w, false)
             })
             .unwrap();

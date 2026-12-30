@@ -11,7 +11,7 @@ The first independent 1920-wide run and the reverse-order independent 3840-wide 
 
 ## What the stream showed
 
-The [observer](WindowStream.inc) requests only the probe’s own window at up to 120 Hz. It saves timestamps and 704 green-channel samples centered on row 160, above the controls. The moving photograph supplies the displacement without an overlay.
+The [observer](../../../../reference/WindowStream.inc) requests only the probe’s own window at up to 120 Hz. It saves timestamps and 704 green-channel samples centered on row 160, above the controls. The moving photograph supplies the displacement without an overlay.
 
 The [grader](check.py) requires a stable row over the final 220 ms before enqueue, with at least eight identical samples and the last within 25 ms. It matches the first changed sample over 688 pixels against shifts of 0–16 px, requiring less than one third the error of the runner-up. All eight first changes measured 2 px, the displacement for one update. Their sample timestamps fell 11.153–17.988 ms after enqueue. Metal reported 23.331–23.937 ms for the corresponding first presentations. A captured window timestamp is not a measurement of physical scanout.
 
@@ -46,7 +46,7 @@ git archive 67d83d6c3 Cargo.toml Cargo.lock LICENSE artwork build.rs crates patc
   patch -p1 < "$study/../travel/motion.patch"
   patch -p1 < "$study/../gesture-depth/probe.patch"
   patch -p1 < "$study/stream.patch"
-  cp "$study/WindowStream.inc" reference/
+  cp "$study/../../../../reference/WindowStream.inc" reference/
   unset GLASS_STUDY_FLEX GLASS_OBSERVE
   for build in before after
   do

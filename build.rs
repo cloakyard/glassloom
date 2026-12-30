@@ -3,6 +3,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
         if std::env::var_os("CARGO_FEATURE_PRESENTATION_TRACE").is_some() {
             println!("cargo:rerun-if-changed=reference/FrameTrace.m");
+            println!("cargo:rerun-if-changed=reference/WindowStream.inc");
             cc::Build::new()
                 .file("reference/FrameTrace.m")
                 .flag("-fobjc-arc")

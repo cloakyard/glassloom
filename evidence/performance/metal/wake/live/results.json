@@ -1,0 +1,477 @@
+{
+  "conditions": {
+    "gpu": "Apple M2 Max",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "os": "Version 27.3.1 (Build 26C91)",
+    "scale": 2,
+    "appearance": "NSAppearanceNameAqua",
+    "screen_width": 3456,
+    "screen_height": 2234,
+    "max_hz": 120,
+    "reduce_transparency": false,
+    "increase_contrast": false
+  },
+  "probes": {
+    "before": "d71061af06cf4be53b731fe0e0930172af4cb36f15e473460537888eeee6333e",
+    "after": "816663df3644f8edf3295377a794b0a82b17e429f3e2d481b2f05654336cfab7"
+  },
+  "groups": {
+    "plain-before": {
+      "presented": 473,
+      "first_presented": 0,
+      "first_sampled": null,
+      "median_ms": 49.933,
+      "repeats": 14
+    },
+    "plain-after": {
+      "presented": 470,
+      "first_presented": 0,
+      "first_sampled": null,
+      "median_ms": 53.506,
+      "repeats": 12
+    },
+    "sampled-before": {
+      "presented": 471,
+      "first_presented": 0,
+      "first_sampled": 4,
+      "median_ms": 55.933,
+      "repeats": 16
+    },
+    "sampled-after": {
+      "presented": 472,
+      "first_presented": 0,
+      "first_sampled": 4,
+      "median_ms": 49.94,
+      "repeats": 16
+    }
+  },
+  "runs": {
+    "forward-1920-plain-120-before.json": {
+      "mode": "plain",
+      "hz": 120,
+      "build": "before",
+      "gap_ms": 3101.171,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.009,
+      "first_step": 75,
+      "first_ms": 55.832,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74
+      ],
+      "shown": 118,
+      "idle": 0,
+      "repeats": 3,
+      "update_p95_ms": 40.418
+    },
+    "forward-1920-plain-120-after.json": {
+      "mode": "plain",
+      "hz": 120,
+      "build": "after",
+      "gap_ms": 3149.841,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 2.922,
+      "first_step": 77,
+      "first_ms": 61.222,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75,
+        76
+      ],
+      "shown": 116,
+      "idle": 0,
+      "repeats": 2,
+      "update_p95_ms": 28.498
+    },
+    "forward-1920-plain-60-before.json": {
+      "mode": "plain",
+      "hz": 60,
+      "build": "before",
+      "gap_ms": 3150.016,
+      "beyond_five_percent": true,
+      "first_gpu_ms": 3.152,
+      "first_step": 74,
+      "first_ms": 45.736,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 19.591
+    },
+    "forward-1920-plain-60-after.json": {
+      "mode": "plain",
+      "hz": 60,
+      "build": "after",
+      "gap_ms": 3148.443,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.378,
+      "first_step": 74,
+      "first_ms": 45.754,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 20.771
+    },
+    "forward-1920-sampled-120-before.json": {
+      "mode": "sampled",
+      "hz": 120,
+      "build": "before",
+      "gap_ms": 3029.671,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.496,
+      "first_step": 76,
+      "first_ms": 57.735,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75
+      ],
+      "shown": 117,
+      "idle": 0,
+      "repeats": 3,
+      "update_p95_ms": 40.496,
+      "window": {
+        "held": 17,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 217,
+        "second_error": 509,
+        "squared_error": 223,
+        "second_squared_error": 2325,
+        "sample_step": 73,
+        "sample_ms": 12.295,
+        "arrival_ms": 12.729,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 76,
+        "metal_ms": 57.735
+      }
+    },
+    "forward-1920-sampled-120-after.json": {
+      "mode": "sampled",
+      "hz": 120,
+      "build": "after",
+      "gap_ms": 3150.015,
+      "beyond_five_percent": true,
+      "first_gpu_ms": 3.061,
+      "first_step": 76,
+      "first_ms": 45.762,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75
+      ],
+      "shown": 117,
+      "idle": 0,
+      "repeats": 3,
+      "update_p95_ms": 30.012,
+      "window": {
+        "held": 22,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 223,
+        "second_error": 527,
+        "squared_error": 229,
+        "second_squared_error": 2273,
+        "sample_step": 73,
+        "sample_ms": 11.58,
+        "arrival_ms": 12.035,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 76,
+        "metal_ms": 45.762
+      }
+    },
+    "forward-1920-sampled-60-before.json": {
+      "mode": "sampled",
+      "hz": 60,
+      "build": "before",
+      "gap_ms": 3148.286,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 2.459,
+      "first_step": 74,
+      "first_ms": 54.13,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 5,
+      "update_p95_ms": 27.407,
+      "window": {
+        "held": 16,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 236,
+        "second_error": 529,
+        "squared_error": 238,
+        "second_squared_error": 2439,
+        "sample_step": 73,
+        "sample_ms": 9.084,
+        "arrival_ms": 9.437,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 74,
+        "metal_ms": 54.13
+      }
+    },
+    "forward-1920-sampled-60-after.json": {
+      "mode": "sampled",
+      "hz": 60,
+      "build": "after",
+      "gap_ms": 3149.622,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.213,
+      "first_step": 74,
+      "first_ms": 54.095,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 5,
+      "update_p95_ms": 20.751,
+      "window": {
+        "held": 7,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 223,
+        "second_error": 527,
+        "squared_error": 229,
+        "second_squared_error": 2273,
+        "sample_step": 73,
+        "sample_ms": 8.352,
+        "arrival_ms": 8.735,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 74,
+        "metal_ms": 54.095
+      }
+    },
+    "reverse-1920-sampled-60-after.json": {
+      "mode": "sampled",
+      "hz": 60,
+      "build": "after",
+      "gap_ms": 3148.403,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.193,
+      "first_step": 74,
+      "first_ms": 45.785,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 20.747,
+      "window": {
+        "held": 8,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 217,
+        "second_error": 509,
+        "squared_error": 223,
+        "second_squared_error": 2325,
+        "sample_step": 73,
+        "sample_ms": 7.033,
+        "arrival_ms": 7.445,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 74,
+        "metal_ms": 45.785
+      }
+    },
+    "reverse-1920-sampled-60-before.json": {
+      "mode": "sampled",
+      "hz": 60,
+      "build": "before",
+      "gap_ms": 3148.338,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.227,
+      "first_step": 74,
+      "first_ms": 45.756,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 5,
+      "update_p95_ms": 20.757,
+      "window": {
+        "held": 6,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 223,
+        "second_error": 527,
+        "squared_error": 229,
+        "second_squared_error": 2273,
+        "sample_step": 73,
+        "sample_ms": 7.596,
+        "arrival_ms": 8.006,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 74,
+        "metal_ms": 45.756
+      }
+    },
+    "reverse-1920-sampled-120-after.json": {
+      "mode": "sampled",
+      "hz": 120,
+      "build": "after",
+      "gap_ms": 3148.299,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 2.954,
+      "first_step": 76,
+      "first_ms": 54.131,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75
+      ],
+      "shown": 117,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 43.792,
+      "window": {
+        "held": 15,
+        "changed_stationary": 0,
+        "offset_px": 2,
+        "error": 236,
+        "second_error": 529,
+        "squared_error": 238,
+        "second_squared_error": 2439,
+        "sample_step": 73,
+        "sample_ms": 7.559,
+        "arrival_ms": 7.929,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 76,
+        "metal_ms": 54.131
+      }
+    },
+    "reverse-1920-sampled-120-before.json": {
+      "mode": "sampled",
+      "hz": 120,
+      "build": "before",
+      "gap_ms": 3149.841,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 4.372,
+      "first_step": 77,
+      "first_ms": 60.948,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75,
+        76
+      ],
+      "shown": 116,
+      "idle": 0,
+      "repeats": 3,
+      "update_p95_ms": 29.096,
+      "window": {
+        "held": 6,
+        "changed_stationary": 1,
+        "offset_px": 2,
+        "error": 217,
+        "second_error": 509,
+        "squared_error": 223,
+        "second_squared_error": 2325,
+        "sample_step": 73,
+        "sample_ms": 15.663,
+        "arrival_ms": 16.047,
+        "sampled_step_receipt": "skipped",
+        "metal_step": 77,
+        "metal_ms": 60.948
+      }
+    },
+    "reverse-1920-plain-60-after.json": {
+      "mode": "plain",
+      "hz": 60,
+      "build": "after",
+      "gap_ms": 3148.3,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.055,
+      "first_step": 74,
+      "first_ms": 45.79,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 19.487
+    },
+    "reverse-1920-plain-60-before.json": {
+      "mode": "plain",
+      "hz": 60,
+      "build": "before",
+      "gap_ms": 3148.345,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.953,
+      "first_step": 74,
+      "first_ms": 45.751,
+      "warmup_missing": [],
+      "missing": [
+        73
+      ],
+      "shown": 119,
+      "idle": 0,
+      "repeats": 4,
+      "update_p95_ms": 20.724
+    },
+    "reverse-1920-plain-120-after.json": {
+      "mode": "plain",
+      "hz": 120,
+      "build": "after",
+      "gap_ms": 3149.589,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 3.067,
+      "first_step": 77,
+      "first_ms": 61.261,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75,
+        76
+      ],
+      "shown": 116,
+      "idle": 0,
+      "repeats": 2,
+      "update_p95_ms": 28.327
+    },
+    "reverse-1920-plain-120-before.json": {
+      "mode": "plain",
+      "hz": 120,
+      "build": "before",
+      "gap_ms": 3148.403,
+      "beyond_five_percent": false,
+      "first_gpu_ms": 2.633,
+      "first_step": 76,
+      "first_ms": 54.116,
+      "warmup_missing": [],
+      "missing": [
+        73,
+        74,
+        75
+      ],
+      "shown": 117,
+      "idle": 0,
+      "repeats": 3,
+      "update_p95_ms": 37.426
+    }
+  }
+}

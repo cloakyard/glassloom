@@ -4,8 +4,8 @@
 
 static NSMutableArray *samples;
 static SCStream *probeStream;
-static NSInteger captureWidth;
-static const int rowCount = 704;
+static size_t captureWidth;
+enum { rowCount = 704 };
 
 @interface WindowFrames : NSObject <SCStreamOutput>
 @end
@@ -14,12 +14,13 @@ static const int rowCount = 704;
 - (void)stream:(SCStream *)stream didOutputSampleBuffer:(CMSampleBufferRef)buffer
         ofType:(SCStreamOutputType)type {
     double arrival = CACurrentMediaTime();
+    if (type != SCStreamOutputTypeScreen) return;
     CVPixelBufferRef image = CMSampleBufferGetImageBuffer(buffer);
     NSArray *metadata = (__bridge NSArray *)CMSampleBufferGetSampleAttachmentsArray(buffer, false);
     NSNumber *status = metadata.firstObject[SCStreamFrameInfoStatus];
     if (!image || !status || status.intValue != SCFrameStatusComplete ||
         CVPixelBufferGetPixelFormatType(image) != kCVPixelFormatType_32BGRA ||
-        CVPixelBufferGetWidth(image) != captureWidth || CVPixelBufferGetHeight(image) <= 160 ||
+        captureWidth < rowCount || CVPixelBufferGetWidth(image) != captureWidth || CVPixelBufferGetHeight(image) <= 160 ||
         CVPixelBufferLockBaseAddress(image, kCVPixelBufferLock_ReadOnly) != kCVReturnSuccess) return;
     uint8_t row[rowCount];
     const uint8_t *base = CVPixelBufferGetBaseAddress(image);
@@ -40,6 +41,10 @@ void start_window_stream(void *host) {
     CGFloat scale = view.window.backingScaleFactor;
     samples = [NSMutableArray array];
     [SCShareableContent getCurrentProcessShareableContentWithCompletionHandler:^(SCShareableContent *list, NSError *error) {
+        if (error) {
+            NSLog(@"Window list unavailable: %@", error);
+            return;
+        }
         for (SCWindow *source in list.windows) {
             if (source.windowID != target) continue;
             SCContentFilter *filter = [[SCContentFilter alloc] initWithDesktopIndependentWindow:source];

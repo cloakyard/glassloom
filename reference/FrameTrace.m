@@ -2,6 +2,7 @@
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/QuartzCore.h>
+#include "WindowStream.inc"
 
 static NSMutableArray *frames;
 static NSMutableArray *buffers;
@@ -152,7 +153,7 @@ static double now_ms(void) {
 // Probe-only, read and written on the main thread. Record the first eligible
 // callback even if the producer moves the update to the next refresh.
 static BOOL observePressure, relievePressure;
-static unsigned slowDraws, lastYield, samples;
+static unsigned slowDraws, lastYield, pressureCount;
 static double previousEncode;
 static struct { unsigned step; double stamp; BOOL yield; } opportunities[288];
 
@@ -162,13 +163,13 @@ void probe_pressure_enable(bool relieve) {
 }
 
 bool probe_pressure_tick(uint32_t step) {
-    if (!observePressure || samples >= 288) abort();
+    if (!observePressure || pressureCount >= 288) abort();
     double stamp = now_ms();
     // Only after GPUI's startup boost, following two consecutive drawable
     // waits of at least 6 ms and a callback within 1 ms of encoding.
     BOOL defer = relievePressure && stamp >= (windowOpened - epoch) * 1000 + 1000
         && slowDraws >= 2 && stamp - previousEncode < 1 && step >= lastYield + 12;
-    opportunities[samples++] = (typeof(opportunities[0])){step, stamp, defer};
+    opportunities[pressureCount++] = (typeof(opportunities[0])){step, stamp, defer};
     if (defer) lastYield = step;
     return defer;
 }
@@ -220,7 +221,7 @@ void probe_frame_drawable(void *raw, void *commands, bool transaction, float ima
     [buffers addObject:row];
     if (restartMs) {
         row[@"acquired"] = @((acquired - epoch) * 1000);
-        [buffer addScheduledHandler:^(id<MTLCommandBuffer> result) {
+        [buffer addScheduledHandler:^(id<MTLCommandBuffer> __unused result) {
             double stamp = now_ms();
             @synchronized (buffers) {
                 row[@"scheduled_callback"] = @(stamp);
@@ -267,8 +268,8 @@ bool probe_frame_finish(void *host, const char *path) {
             info[@"window_open_ms"] = @((windowOpened - epoch) * 1000);
             if (displayStart) info[@"display_start"] = @YES;
             if (observePressure) {
-                NSMutableArray *calls = [NSMutableArray arrayWithCapacity:samples];
-                for (unsigned i = 0; i < samples; i++) {
+                NSMutableArray *calls = [NSMutableArray arrayWithCapacity:pressureCount];
+                for (unsigned i = 0; i < pressureCount; i++) {
                     [calls addObject:@[@(opportunities[i].step), @(opportunities[i].stamp),
                                        @(opportunities[i].yield)]];
                 }
@@ -285,6 +286,17 @@ bool probe_frame_finish(void *host, const char *path) {
         if (wheels) {
             NSMutableDictionary *input = [trace mutableCopy];
             input[@"wheel_queued"] = wheels;
+            if (samples && wheels.count > 72) {
+                // Retain only the stable hold and the first few changes. The
+                // capture covers this process's own photo test window alone.
+                NSMutableArray *around = [NSMutableArray array];
+                double restart = [wheels[72][1] doubleValue];
+                for (NSArray *row in window_samples(epoch)) {
+                    double dt = [row[0] doubleValue] - restart;
+                    if (dt >= -225 && dt <= 180) [around addObject:row];
+                }
+                input[@"window_samples"] = around;
+            }
             if (restartMs) input[@"restart_ms"] = @(restartMs);
             if (links.created || links.requests) {
                 input[@"layer"] = @{

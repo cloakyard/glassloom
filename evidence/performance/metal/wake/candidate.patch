@@ -1,0 +1,44 @@
+--- a/.deps/gpui/src/platform/mac/metal_renderer.rs
++++ b/.deps/gpui/src/platform/mac/metal_renderer.rs
+@@ -171,6 +171,7 @@
+     layer: metal::MetalLayer,
+     layer_issued: bool,
+     pub(super) pacing: glass_pacing::Pacing,
++    last_encode: Option<std::time::Instant>,
+     presents_with_transaction: bool,
+     command_queue: CommandQueue,
+     paths_rasterization_pipeline_state: metal::RenderPipelineState,
+@@ -354,6 +355,7 @@
+             layer,
+             layer_issued: false,
+             pacing: glass_pacing::Pacing::default(),
++            last_encode: None,
+             presents_with_transaction: false,
+             command_queue,
+             paths_rasterization_pipeline_state,
+@@ -521,7 +523,17 @@
+
+     pub fn draw(&mut self, scene: &Scene) {
+         self.pacing.invalidate();
++        // One ordinary scene after a quiet layer. No timer, forced flush,
++        // display link change, added draw or delay for subsequent input.
++        let cold = !self.presents_with_transaction
++            && self.last_encode.is_some_and(|t| t.elapsed() > std::time::Duration::from_secs(1));
++        if cold {
++            self.set_presents_with_transaction(true);
++        }
+         self.submit(scene);
++        if cold {
++            self.set_presents_with_transaction(false);
++        }
+     }
+
+     pub fn draw_idle_animation(&mut self, scene: &Scene, grace: u8) {
+@@ -596,6 +608,7 @@
+                     let block = block.copy();
+                     command_buffer.add_completed_handler(&block);
+
++                    self.last_encode = Some(std::time::Instant::now());
+                     let receipt = self.pacing.receipt();
+                     #[cfg(feature = "glass-presentation-trace")]
+                     if let Some(trace) = crate::GLASS_RECEIPT_TRACE.get() {

@@ -63,12 +63,14 @@ on:
       - 'evidence/performance/metal/fixed-depth/**'
       - 'evidence/performance/metal/queue-timing/**'
       - 'evidence/performance/metal/companion/**'
+      - 'evidence/performance/metal/wake/**'
       - 'evidence/performance/metal/plan/motion/live/**'
       - 'evidence/performance/metal/animation-pressure/**'
       - 'evidence/performance/metal/startup-schedule/**'
       - 'evidence/performance/metal/startup-grace/**'
       - 'src/frame_study.rs'
       - 'reference/FrameTrace.m'
+      - 'reference/WindowStream.inc'
       - 'scripts/replay-metal'
       - 'scripts/glass_replay.py'
       - 'evidence/web/glass/*.png'
@@ -141,6 +143,7 @@ jobs:
             evidence/performance/metal/fixed-depth
             evidence/performance/metal/queue-timing
             evidence/performance/metal/companion
+            evidence/performance/metal/wake
             evidence/performance/metal/ordered-grace
             evidence/performance/metal/travel/offscreen
             evidence/performance/metal/radial/offscreen
@@ -187,6 +190,8 @@ jobs:
           python3 -m unittest scripts.test_presentation_trace scripts.test_ordered_repeats
           python3 evidence/performance/metal/companion/check.py evidence/performance/metal/companion/live
           python3 evidence/performance/metal/companion/test_companion.py
+          python3 evidence/performance/metal/wake/check.py evidence/performance/metal/wake/live --check-recorded
+          python3 evidence/performance/metal/wake/test_wake.py
           python3 evidence/performance/metal/ordered-grace/summary.py --check-recorded
           python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal

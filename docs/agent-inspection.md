@@ -717,6 +717,29 @@ The JSON separates the first 24 warmup inputs from the next 120. Without a selec
 
 For each step, compare dispatch time, drawable wait, GPU work and time from GPU completion to first presentation. `intervening_steps` lists older presentations observed in that last interval. The optional callback clocks show when the host learned the result. Position 73 in this recording is `skipped`. Its command buffer finished but Metal returned a zero presentation time. A missing callback invalidates the trace. An input with no submission is `unsubmitted`, and a successful retry after a skipped first attempt is `recovered`. Check the missing list before comparing percentiles, which omit absent presentations.
 
+### Check window movement independently
+
+When step 73 returns a zero timestamp, the Metal callback alone cannot tell you whether the window compositor received the movement. Read both observations in [a sampled three-second restart](../evidence/performance/metal/wake/README.md).
+
+```sh
+trace=evidence/performance/metal/wake/live/reverse-1920-sampled-120-before.json
+python3 scripts/presentation_trace.py "$trace" --step 73
+```
+
+Compare `window_restart.sample_step` with `metal_step`. In this run the photograph moved by two pixels at step 73. The first positive Metal timestamp belonged to step 77. Both `sample_ms` and `metal_ms` start at the enqueue of step 73. The window sample time differs from the time the recording callback arrived, shown as `arrival_ms`. The `measured.missing` list always uses Metal timestamps. Unsampled traces omit `window_restart`.
+
+For a fresh trace on a Mac with 2× scaling and a 120 Hz maximum refresh rate, keep the foreground test window active. This opt-in exercise samples only the probe's photograph. It keeps one 704-pixel green-channel row per sample around the restart. Use a new trace path for each run. Pass `--hz 60` for the other input rate.
+
+```sh
+./scripts/prepare
+cargo build --release --locked --features presentation-trace --bin glassloom-probe
+out=$(mktemp -d)
+python3 scripts/presentation_trace.py "$out/window.json" --step 73 \
+  --capture-window "${CARGO_TARGET_DIR:-target}/release/glassloom-probe" --hz 120
+```
+
+A capture stream can change timing. Compare unsampled runs separately. Neither source measures physical scanout.
+
 ### Find repeated Metal draws
 
 Run the [wheel trace comparison](../evidence/performance/metal/ordered-grace/README.md) on a saved frame study without opening a window.

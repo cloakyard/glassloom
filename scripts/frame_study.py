@@ -25,7 +25,8 @@ def environment(trace):
 
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
-                 link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False, pressure=None):
+                 link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False, pressure=None,
+                 window_stream=False):
     env = os.environ.copy()
     # Extra scheduler observations must not change the cost of an ordinary study.
     env.pop("GLASS_FRAME_SCHEDULE", None)
@@ -38,6 +39,11 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
         env["GLASS_FRAME_SCHEDULE"] = pressure
     elif schedule:
         env["GLASS_FRAME_SCHEDULE"] = "display" if display_start else "1"
+    env.pop("GLASS_FRAME_WINDOW", None)
+    if window_stream:
+        if not restart_ms or not wheel or layer != "ordered" or mode not in ("travel", "travel-shared"):
+            raise ValueError("Window sampling requires an ordered moving wheel restart")
+        env["GLASS_FRAME_WINDOW"] = "1"
     env.pop("GLASS_FRAME_RESTART_MS", None)
     if restart_ms is not None:
         env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
@@ -49,6 +55,8 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     trace = json.loads(path.read_text())
     if wheel and trace == {"interrupted": True}:
         raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
+    if ("window_samples" in trace) != window_stream or (window_stream and not trace["window_samples"]):
+        raise ValueError("Missing or unexpected window samples")
     if trace.get("display_start", False) is not display_start:
         raise ValueError("Probe did not record the requested animation start")
     if ("pressure" in trace) != (pressure is not None):
