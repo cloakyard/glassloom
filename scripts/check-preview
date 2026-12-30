@@ -4,6 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 python=${PYTHON:-python3}
 "$python" scripts/progress.py
+"$python" -m unittest scripts.test_webgl_shader
 "$python" scripts/verify-desktop-forms.py | diff -u evidence/verification/forms/mac/results.json -
 "$python" scripts/verify-desktop-commands.py | diff -u evidence/verification/commands/mac/results.json -
 "$python" scripts/verify-desktop-palette.py | diff -u evidence/verification/color-picker/mac/results.json -
@@ -17,6 +18,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
+"$python" scripts/verify-material-live.py
 "$python" scripts/verify-material-text.py
 "$python" scripts/verify-material-text.py --balanced
 "$python" scripts/verify-material-photos.py

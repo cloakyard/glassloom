@@ -102,6 +102,7 @@ on:
       - 'scripts/ordinary_shader.py'
       - 'scripts/shaders.py'
       - 'scripts/webgl-shader.py'
+      - 'scripts/test_webgl_shader.py'
       - 'scripts/webgpu/**'
       - 'evidence/linux/calibration/group-color/regions/regions.json'
       - '.gitattributes'
@@ -209,6 +210,7 @@ on:
       - 'ports/material.steps'
       - 'reference/interaction/NotebookCommands.swift'
       - 'site/scripts/test-material-package.mjs'
+      - 'site/scripts/test-material-live.mjs'
       - 'site/scripts/test-window-visibility.mjs'
       - 'evidence/verification/window-visibility/**'
       - 'site/scripts/test-notebook-layout.mjs'
@@ -274,6 +276,7 @@ on:
       - 'scripts/test_material_motion.py'
       - 'site/scripts/test-material-motion.mjs'
       - 'scripts/verify-material-contrast.py'
+      - 'scripts/verify-material-live.py'
       - 'scripts/verify-material-text.py'
       - 'scripts/verify-material-photos.py'
       - 'site/scripts/test-material-photos.mjs'
@@ -678,6 +681,7 @@ on:
       - 'scripts/verify-luminance-photos.py'
       - 'evidence/verification/luminance-split/photos/**'
       - 'site/scripts/test-dock-startup.mjs'
+      - 'site/scripts/test-dock-pixels.mjs'
       - 'site/scripts/test-webgl-validation.mjs'
       - 'site/scripts/test-webgl-tiles.mjs'
       - 'site/scripts/test-adaptive-reuse.mjs'
@@ -956,12 +960,14 @@ jobs:
             /scripts/ordinary_shader.py
             /scripts/shaders.py
             /scripts/webgl-shader.py
+            /scripts/test_webgl_shader.py
             /shaders/glass.wgsl
             /ports/web/glass-glsl.mjs
             /.github/actions/rust-toolchain/
       - uses: ./.github/actions/rust-toolchain
-      - name: Reproduce both WebGL 2 variants from the shared shader
+      - name: Reproduce the WebGL 2 variants from the shared shader
         run: |
+          python3 -m unittest scripts.test_webgl_shader
           cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug
           python3 scripts/webgl-shader.py --check
 
@@ -1367,6 +1373,7 @@ jobs:
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
+          /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced
           /usr/bin/python3 scripts/verify-material-photos.py
@@ -1618,6 +1625,14 @@ jobs:
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-snaps.html" --before "$snaps/before" --after "$snaps/after" --report "$RUNNER_TEMP/snaps.json"
           cmp "$RUNNER_TEMP/snaps.json" "$snaps/comparison.json"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-snaps.html" --snapshots
+          dock=evidence/interaction/convergence/search-mobile/compact/dock
+          for run in dock dock-repeat; do
+            study="$dock"
+            if [ "$run" = dock-repeat ]; then study="$dock/repeat"; fi
+            /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/$run.html" --before "$study/before" --after "$study/after" --report "$RUNNER_TEMP/$run.json"
+            cmp "$RUNNER_TEMP/$run.json" "$study/comparison.json"
+            node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/$run.html" "--$run"
+          done
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
@@ -1854,6 +1869,7 @@ jobs:
           node site/scripts/test-menu-release.mjs
           node site/scripts/test-menu-shadow.mjs > "$RUNNER_TEMP/menu-shadow.jsonl"
           node site/scripts/test-dock-startup.mjs
+          node site/scripts/test-dock-pixels.mjs "$GLASSLOOM_WEB_PACKAGE"/glassloom-*
           node site/scripts/test-webgl-validation.mjs
           node site/scripts/test-tab-search.mjs
           node site/scripts/test-search-pressure.mjs
