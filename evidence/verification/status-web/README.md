@@ -24,13 +24,29 @@ An embedded field can receive focus while its parent window emits a blur. In the
 
 The [same-origin replay](nested.json) uses one application frame and one nested caption frame. It types `x` in the caption, checks the panel and accessible expansion state, then switches to the outer document and types `y`. All six revised status panels kept the field and then closed on departure. The six standalone popovers retained the caption too. The status replay also checks cleanup during a synthetic persisted pagehide and a switch back to commands.
 
-Firefox reports the host body during blur and sets the focused frame afterward. For panels containing a frame, [the controller](../../../ports/web/extra.mjs) waits one task before checking focus and subscribes to the focused child window's next blur. Cleanup uses an abort signal so navigation cannot invalidate a window lookup during dismissal. Panels without a frame still dismiss synchronously. Cross-origin child departures, deeper frame hierarchies and live frame navigation remain unverified.
+Firefox reports the host body during blur and sets the focused frame afterward. For panels containing a frame, [the controller](../../../ports/web/extra.mjs) waits one task before checking focus. It listens in each same-origin child window and renews those listeners after navigation. Panels without a frame still dismiss synchronously. Cross-origin child departures remain unverified.
+
+## Panel placement and keyboard ownership
+
+The [edge replay](../../../site/scripts/check-status-panels.mjs) tested a 500 × 380 px application frame with mouse and reduced motion and a 390 × 380 px frame with emulated touch and ordinary motion. Each browser opened the panel from all four corners. A separate top-level page exercised the bottom right corner with reduced motion under both input modes.
+
+| Observation | [Before](edges-before.json) | [After](edges.json) |
+| --- | --- | --- |
+| Touch panels covering the trigger, embedded | 12 of 12 | 0 of 12 |
+| Touch panels starting the shared 400 ms reveal | 0 of 12 | 12 of 12 |
+| Top-level reduced-motion openings with animation | 0 of 6 | 0 of 6 |
+| Panels still open after unhandled Escape in a nested editor | 6 of 6 | 0 of 6 |
+| Panels still open after leaving a nested editor, including after navigation | 12 of 12 | 0 of 12 |
+
+A marker for command menus remained on the opener in panel mode. Removing it while the panel owns the opener restores the shared popover placement and touch animation. All 24 embedded openings now leave 13 CSS px between panel and trigger and at least 8 px at the viewport edge. The [SwiftUI panel trace](../status-mac/panel.json) supplied the fixture dimensions of 288 × 162 and the actions Next device and Done. Its measured vertical gap was 6.5 pt. The Web in-page anchor follows Glassloom's popover spacing. The test measures the requested animation duration, with no claim about delivered frames.
+
+In each profile, Tab moved from Next device to Done and back. A caption field two frames deep received text and consumed its first Escape. A second Escape closed the panel and restored Capture focus. Moving to an external input closed the panel without stealing the keystroke, including after replacing the editor document. Repeated activation closed the panel and returning to command mode restored the trigger. Two runs of `glassloom-9d303716b3d15f56` produced identical panel traces. The comparison used `glassloom-23db107b5bb4811d`.
 
 ## Test conditions
 
 On December 30, 2026, Playwright ran headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1 (26C91). For the package and Lightbox comparisons, each browser used a 700 px wide light frame with mouse input and reduced motion, then a 390 px wide dark frame with emulated touch and ordinary motion. The nested replay used a 410 × 380 px app frame and a 220 × 72 px child frame with reduced motion. Both tests used keyboard input. The previous ZIP contained `glassloom-67ec106dc39ec3c7`. The nested replay compared `glassloom-c5c70e730525be9a` with `glassloom-a629ee335e17194d`. A synthetic persisted pagehide separately exercised cleanup in the package.
 
-The browser control is in-page. The replay does not establish OS status item placement, a handoff between native windows, spoken feedback, physical touch, browser tab suspension, optical agreement or frame timing. Standalone browser windows need separate checks.
+The browser control is in-page. The replay does not establish OS status item placement, a handoff between native windows, spoken feedback, physical touch, browser tab suspension, optical agreement or frame timing. Switching between standalone browser windows needs separate checks.
 
 ## Repeat
 
@@ -51,3 +67,9 @@ python3 scripts/verify-status-web.py --package target/status-zip.json
 ```
 
 Use the previous ZIP and append `--before` to the Node command to reproduce the earlier failures.
+
+To repeat only the panel edge and editor tests, run the following command. Append `--before` for the earlier `glassloom-23db107b5bb4811d` module.
+
+```sh
+node site/scripts/test-status-web.mjs "$WEB" target/status-panels.json --panels-only
+```

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {readdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {chromium,firefox,webkit} from "playwright";
+import {checkStatusPanels} from "./check-status-panels.mjs";
 import {tabKey} from "./tab-key.mjs";
 import {waitForPresentation} from "./presentation-ready.mjs";
 
@@ -12,6 +13,7 @@ const versions = (await readdir(root)).filter(x => /^glassloom-[a-f0-9]{16}$/.te
 assert.equal(versions.length,1);
 const folder = join(root,versions[0]), files = new Set(await readdir(folder));
 const report = {module:versions[0], runs:[]};
+const panelsOnly = process.argv.includes("--panels-only");
 const before = process.argv.includes("--before");
 const site = process.env.SITE_URL;
 
@@ -189,6 +191,12 @@ async function run(browser,touch,lightbox) {
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   try {
+    if (panelsOnly || !before) {
+      for (const touch of [false,true]) {
+        (report.panels ??= []).push(await checkStatusPanels(browser,touch,folder,files,before));
+      }
+    }
+    if (panelsOnly) continue;
     for (const lightbox of site&&!before?[false,true]:[false]) {
       for (const touch of [false,true]) {
         const row = await run(browser,touch,lightbox);

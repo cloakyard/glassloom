@@ -13,6 +13,41 @@ def native(name):
     return {row["step"]: row for row in rows}
 
 
+def verify_panels(path, *, before=False):
+    reference = native("panel")
+    for step in ("cancel-panel", "close-panel", "deactivate-panel"):
+        assert "window" not in reference[step]
+    panel = reference["panel"]
+    profiles = json.loads(path.read_text())["panels"]
+    assert [(r["engine"], r["touch"]) for r in profiles] == [
+        (engine, touch)
+        for engine in ("chromium", "firefox", "webkit")
+        for touch in (False, True)
+    ]
+    for r in profiles:
+        touch = r["touch"]
+        assert r["edits"] == "yy"
+        gap = -44 if before and touch else 13
+        assert r["standalone"] == dict(initial="next", animations=[], side="top", gap=gap)
+        assert [case["action"] for case in r["cases"]] == ["escape", "leave", "reload", "toggle"]
+        for i, case in enumerate(r["cases"]):
+            assert case["initial"] == "next" and case["buttons"] == ["Next device", "Done"]
+            assert all(button in panel for button in case["buttons"])
+            x, y, w, h = case["panel"]
+            assert [w, h] == panel["window"][2:]
+            assert 8 <= x <= r["width"] - w - 8 and 8 <= y <= r["height"] - h - 8
+            ax, ay, aw, ah = case["anchor"]
+            assert aw == panel["status"][2] and ah == (44 if touch else panel["status"][3])
+            assert ax == (r["width"] - aw - 10 if i % 2 else 10)
+            assert ay == (r["height"] - ah - 10 if i >= 2 else 10)
+            assert case["side"] == ("top" if i >= 2 else "bottom")
+            assert (ay - y - h if i >= 2 else y - ay - ah) == gap
+            assert case["animations"] == ([400] if touch and not before else [])
+            assert case["open"] is (before and case["action"] != "toggle")
+            assert case["returned"] is (not case["open"] and i in (0, 3))
+    return sum(len(r["cases"]) for r in profiles)
+
+
 def verify(path, *, before=False, package_only=False):
     menu = native("menu")
     panel = native("panel")
@@ -55,6 +90,10 @@ if __name__ == "__main__":
     before = verify(SAVED / "before.json", before=True)
     after = verify(SAVED / "results.json")
     print(f"Verified {before} previous failures and {after} passing browser runs.")
+    edges = verify_panels(SAVED / "edges.json")
+    assert verify_panels(SAVED / "edges-before.json", before=True) == edges
+    print(f"Verified {edges} embedded panel placements before and after, plus top-level dismissal.")
     if args.package:
         count = verify(args.package, package_only=True)
-        print(f"Verified {count} ZIP runs against the Mac actions.")
+        verify_panels(args.package)
+        print(f"Verified {count} ZIP runs against the Mac actions and {edges} edge placements.")
