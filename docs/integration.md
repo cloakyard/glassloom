@@ -2201,7 +2201,9 @@ Opening the sheet captures the item, destination and completion handler together
 
 On macOS the [system picker](../evidence/verification/share-mac/README.md) attaches to the visible Share button when the review closes. A request without a mounted opener uses the window center. Selecting a service reports `HandedOff` even if the user later discards the draft. Escape reports `Cancelled`.
 
-Windows reports when the share flyout requests the data. Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. On X11 the chooser belongs to the window that requested it. Wayland requests currently omit the parent. [Ubuntu tests](../evidence/verification/share-linux/README.md) cover local drafts, cancellation and portal refusal. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
+[Windows](../evidence/verification/share-windows/README.md) waits for the system share to complete or be cancelled. Copy link inside the flyout leaves it open. Closing it after copying still reports `Cancelled` for the share. Use the review's own Copy action for an explicit `Copied` result. If Windows lacks the completion or cancellation interface, `HandedOff` only confirms that the shell requested the data. A missing data request after 30 seconds or a missing terminal event after five minutes reports `Failed`. A link that Windows would rewrite is offered as the original reviewed text.
+
+Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. On X11 the chooser belongs to the window that requested it. Wayland requests currently omit the parent. [Ubuntu tests](../evidence/verification/share-linux/README.md) cover local drafts, cancellation and portal refusal. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
 
 Try the [Postcard example](../crates/glassloom/examples/postcard/scene.rs) or [compare the recorded reviews](research.md#sharing-in-postcard).
 

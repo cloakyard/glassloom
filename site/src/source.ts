@@ -22,6 +22,7 @@ export const sources = [
   { path: "evidence/verification/material-footprint/README.md", file: "material-footprint", label: "Blur width, stripe motion and sampling cost" },
   { path: "evidence/verification/share-mac/README.md", file: "share-mac", label: "AppKit share picker payloads" },
   { path: "evidence/verification/share-linux/README.md", file: "share-linux", label: "Linux share destinations and focus recovery" },
+  { path: "evidence/verification/share-windows/README.md", file: "share-windows", label: "Windows share flyout and focus recovery" },
   { path: "evidence/verification/share-preview/destination/README.md", file: "share-destination", label: "Web Share to Files on iPhone and iPad" },
   { path: "evidence/verification/share-preview/README.md", file: "share-preview", label: "SwiftUI and Web share previews" },
   { path: "evidence/verification/postcard-preview/README.md", file: "postcard-preview", label: "Desktop share previews" },
