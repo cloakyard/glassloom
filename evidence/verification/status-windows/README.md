@@ -1,6 +1,6 @@
 # Capture in the Windows notification area
 
-**Partial.** On December 30, 2026 the [Lightbox example](../../../crates/glassloom/examples/lightbox/scene.rs) ran on Windows 11 ARM64 build 26300.10251 at 96 DPI in UTM 5 on an M2 Max running macOS 27.3.1. Two runs produced byte-identical JSON and action logs. Five notification clicks per run exercised the system callback. The earlier [desktop replay](../../interaction/lightbox/README.md) used the toolbar and shortcut.
+**Representative verification.** On December 30, 2026 the [Lightbox example](../../../crates/glassloom/examples/lightbox/scene.rs) ran on Windows 11 ARM64 build 26300.10251 at 96 DPI in UTM 5 on an M2 Max running macOS 27.3.1. Two runs produced byte-identical JSON and action logs. Five notification clicks per run exercised the system callback. The earlier [desktop replay](../../interaction/lightbox/README.md) used the toolbar and shortcut.
 
 The [driver](../../../ports/windows/status-windows.ps1) opened Show Hidden Icons in Explorer using UI Automation. Before each pointer press it identified the Capture button and used `Shell_NotifyIconGetRect` to verify that the center belonged to the running example’s window and icon ID. It checked that Lightbox was in front before sending keyboard input and at every recorded state. It never sent the application a tray callback directly.
 
@@ -14,7 +14,7 @@ The [driver](../../../ports/windows/status-windows.ps1) opened Show Hidden Icons
 
 The [14 states](session.json) record enabled and keyboard focus flags for each named control. The [action log](actions.tsv) records registration, device, style changes and import count. The imports use local sample data. The [Mac comparison](../status-mac/README.md) uses a detached menu and panel. Windows activates the owning window and opens its existing Glassloom surfaces there.
 
-These runs used injected mouse and keyboard input. Explorer restart, a minimized owner, other DPI settings, Narrator speech, real device transfer and appearance comparisons remain open.
+The [appearance and motion comparison](motion/README.md) pairs SwiftUI with the Windows menu and panel. It also covers held input, dismissal, row drags, restore from minimized and recovery after removing the example’s icon. All runs used injected mouse and keyboard input. A full Explorer restart, other DPI settings, Narrator speech and real device transfer remain untested.
 
 ## Repeat
 

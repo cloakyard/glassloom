@@ -1,0 +1,103 @@
+{
+  "swiftui-menu": [
+    62,
+    67,
+    125,
+    125
+  ],
+  "swiftui-panel": [
+    59,
+    54,
+    117,
+    117
+  ],
+  "before": {
+    "menu": {
+      "ms90": 252,
+      "span": 151,
+      "middle": 9
+    },
+    "escape": {
+      "ms90": 21,
+      "span": 0,
+      "middle": 0
+    },
+    "menu-right": {
+      "ms90": 255,
+      "span": 169,
+      "middle": 10
+    },
+    "dismiss": {
+      "ms90": 37,
+      "span": 0,
+      "middle": 0
+    },
+    "panel": {
+      "ms90": 188,
+      "span": 117,
+      "middle": 7
+    },
+    "panel-escape": {
+      "ms90": 130,
+      "span": 82,
+      "middle": 5
+    },
+    "panel-right": {
+      "ms90": 192,
+      "span": 134,
+      "middle": 8
+    },
+    "panel-dismiss": {
+      "ms90": 132,
+      "span": 92,
+      "middle": 5
+    }
+  },
+  "current": {
+    "menu": {
+      "ms90": 27,
+      "span": 0,
+      "middle": 0
+    },
+    "escape": {
+      "ms90": 25,
+      "span": 0,
+      "middle": 0
+    },
+    "menu-right": {
+      "ms90": 27,
+      "span": 0,
+      "middle": 0
+    },
+    "dismiss": {
+      "ms90": 22,
+      "span": 0,
+      "middle": 0
+    },
+    "panel": {
+      "ms90": 203,
+      "span": 133,
+      "middle": 7
+    },
+    "panel-escape": {
+      "ms90": 133,
+      "span": 90,
+      "middle": 5
+    },
+    "panel-right": {
+      "ms90": 181,
+      "span": 107,
+      "middle": 6
+    },
+    "panel-dismiss": {
+      "ms90": 133,
+      "span": 88,
+      "middle": 5
+    },
+    "shortcut": {
+      "ms90": 252,
+      "span": 152,
+      "middle": 9
+    }
+  }
+}

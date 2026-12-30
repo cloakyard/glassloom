@@ -1,6 +1,7 @@
 # Interactive, English Windows 11 test desktop at 96 DPI. Use a fresh output directory.
 param([Parameter(Mandatory=$true)][string]$Examples,
-      [Parameter(Mandatory=$true)][string]$OutputDirectory)
+      [Parameter(Mandatory=$true)][string]$OutputDirectory,
+      [switch]$Motion)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,WindowsBase
 Add-Type -TypeDefinition @'
@@ -129,6 +130,10 @@ try {
     $null = [TrayInput]::SetForegroundWindow($handle)
     Start-Sleep -Milliseconds 700
     $dpi = [TrayInput]::GetDpiForWindow($handle)
+    if ($Motion) {
+        . (Join-Path $PSScriptRoot 'status-motion.ps1')
+        return
+    }
     $rows = @()
     $rows += Snapshot 'start'
     Click (Icon)
