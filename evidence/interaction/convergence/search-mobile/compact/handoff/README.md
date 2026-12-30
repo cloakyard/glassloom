@@ -59,7 +59,21 @@ A separate Chromium WebGL 2 replay on the M2 Max isolated this behavior. The pag
 
 On the earlier build, WebGL draw counts stayed at 6 through the pan, then rose to 7 on the window resize. The revised build reached 7 on the pan and stayed at 7 on resize. The [regression test](../../../../../../site/scripts/test-dock-startup.mjs) checks the rim through scroll, resize and a virtual keyboard overlay. It also taps Lake Cove. The [offline check](../../../../../../scripts/test_webkit_search.py) compares the archived RGB pixels.
 
-Xcode repeated the six rotation states with this build. Both the [iPhone](viewport/phone-rotation.json) and [iPad](viewport/pad-rotation.json) matched the earlier 66 rectangles and opened the destination. The [new iPhone capture](viewport/phone-after.webp) shows one field. The controlled WebGL replay isolates the drawing issue. A passing simulator rerun cannot rule out an intermittent missed tap.
+On hardware WebGPU the queue submission count rose from 3 to 4 when the field moved and to 5 on return. Neither extra window resize submitted work. In the [panned](viewport/gpu-95scroll.png) and [rechecked](viewport/gpu-95window.png) pair, 69 pixels along one row of the lower edge differed by one RGB level out of 255. The [return](viewport/gpu-0resize.png) and [second check](viewport/gpu-0window.png) showed the same difference. The crop moved 190 device pixels for 95 CSS pixels of travel. These desktop tests use simulated keyboard changes.
+
+Xcode repeated the six rotation states with this build. Both the [iPhone](viewport/phone-rotation.json) and [iPad](viewport/pad-rotation.json) matched the earlier 66 rectangles and opened the destination. The [new iPhone capture](viewport/phone-after.webp) shows one field. The eight light and dark first-paint crops on this build matched the revised crops above byte for byte. The controlled WebGL replay isolates the drawing issue. A passing simulator rerun cannot rule out an intermittent missed tap.
+
+### First display after the viewport change
+
+The same package went through portrait expansion, keyboard input, close and submission on fresh simulators. Both visits used a new WKWebView. The first capture and the live signal can occur at different times. All 49 rectangles still matched the earlier build.
+
+| Device | Interactive to live | Link interval | Second visit | Opening and returned Search |
+| --- | ---: | ---: | ---: | --- |
+| [iPhone 17](viewport/phone/controls.webp) | [2,325 ms](viewport/phone/startup.json) | 1,871 ms | 177 ms | [Solid on opening](viewport/phone/rest.json) |
+| [iPad A16](viewport/pad/controls.webp) | [1,445 ms](viewport/pad/startup.json) | 1,263 ms | 165 ms | [Identical](viewport/pad/rest.json) |
+| [iPhone 17 repeat](viewport/phone-repeat/controls.webp) | [2,814 ms](viewport/phone-repeat/startup.json) | 2,089 ms | 182 ms | [Solid on opening](viewport/phone-repeat/rest.json) |
+
+The phone showed its solid launch palette in both attempts and live glass on both returns. The iPad opened with live glass. All submissions succeeded. These checks keep the pixel comparison separate from geometry and input. The startup figures come from simulators on a shared development machine, with concurrent browser checks.
 
 ## Repeat
 

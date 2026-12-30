@@ -44,6 +44,12 @@ class SearchRotation(unittest.TestCase):
                 r, g, b = diff.split()
                 equal = ImageChops.lighter(r, ImageChops.lighter(g, b)).histogram()[0]
                 self.assertEqual(pan.width * pan.height - equal, count)
+        for event, position, y in (("95scroll", 95, 343), ("0resize", 0, 153)):
+            with self.subTest(event=event), Image.open(folder / f"gpu-{event}.png") as moved, \
+                    Image.open(folder / f"gpu-{position}window.png") as aligned:
+                diff = ImageChops.difference(moved.convert("RGB"), aligned.convert("RGB"))
+                self.assertEqual(diff.getbbox(), (401, y, 470, y + 1))
+                self.assertEqual(max(high for _, high in diff.getextrema()), 1)
         for name in ("phone", "pad"):
             rotation = json.loads((folder / f"{name}-rotation.json").read_bytes())
             check["check_rotation"](rotation)
@@ -133,10 +139,14 @@ class SearchRestingPixels(unittest.TestCase):
                     self.assertLess(changes[1], changes[0])
 
     def test_first_live_frame_is_independent_of_layout(self):
-        for name in ("phone", "pad", "pad-repeat"):
+        # Keep both failures and passes in the archive. A working tap and
+        # matching control bounds cannot establish first-frame glass.
+        for name, solid in (("phone", False), ("pad", True), ("pad-repeat", False),
+                            ("viewport/phone", True), ("viewport/phone-repeat", True),
+                            ("viewport/pad", False)):
             with self.subTest(name=name):
-                device = name.split("-")[0]
                 folder = archive / "handoff" / name
+                device = folder.name.split("-")[0]
                 report = json.loads((folder / "frames.json").read_bytes())
                 previous = archive / "interruptions" / device / "frames.json"
                 self.assertEqual(report["frames"], json.loads(previous.read_bytes())["frames"])
@@ -144,9 +154,9 @@ class SearchRestingPixels(unittest.TestCase):
                 self.assertEqual(report["submitted"], "Lake Cove")
                 rest = check["resting_search"](folder, report, from_strip=True)
                 self.assertEqual(rest, json.loads((folder / "rest.json").read_bytes()))
-                self.assertEqual(rest["samples"]["start"]["fallbackColor"], name == "pad")
+                self.assertEqual(rest["samples"]["start"]["fallbackColor"], solid)
                 self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
-                self.assertEqual(rest["matched"], name != "pad")
+                self.assertEqual(rest["matched"], not solid)
                 startup = json.loads((folder / "startup.json").read_bytes())
                 for key in ("model", "runtime", "package", "sha256", "submitted"):
                     self.assertEqual(startup[key], report[key])
