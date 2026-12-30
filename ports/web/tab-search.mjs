@@ -370,17 +370,18 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (next!==wide) {
       // A split pane can hide the current keyboard target. Only move
       // focus when that specific control becomes unavailable.
-      const owner = root.getRootNode().activeElement;
+      const owner = root.getRootNode().activeElement ?? doc.activeElement;
       const wasTraveling = traveling();
       wide = next;
       root.toggleAttribute("data-gl-search-wide",wide);
       if (pull) root.style.setProperty(vars[3],wide ? "0" : String(pull));
       if (recoil) root.style.setProperty(vars[6],wide ? "0px" : recoil+"px");
       if (wasTraveling!==traveling()) root.toggleAttribute("data-gl-search-travel",traveling());
-      // A compact editor can lose its field before widening hides Close.
-      // Restore the row even if the browser has already delivered blur.
-      // Transfer only a disappearing Close, leaving outside focus alone.
-      if (wide && stage==="editing" && owner!==input && !(owner===close && wideClose) && unavailable()) {
+      // Compact Search stays expanded when focus moves away. On widening,
+      // honor an outside keyboard owner just as a wide focusout would.
+      // A plain blur alone must not dismiss a usable editor.
+      const outside = owner && owner!==doc.body && !root.contains(owner);
+      if (wide && stage==="editing" && owner!==input && !(owner===close && wideClose) && (outside || unavailable())) {
         change("selected",undefined,owner===close ? "resize" : "outside");
         return;
       }

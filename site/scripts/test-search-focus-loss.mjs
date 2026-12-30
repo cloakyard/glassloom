@@ -128,7 +128,9 @@ const splitCases=[
   ["close","term","disabled"],["close","field","hidden"],["close","term","aria-disabled"],
   ["term","term","disabled"],["term","term","inert"],["term","term","hidden"],
   ["after","term","disabled"],["term","host","disabled"],
-  // Controls: a usable input, an ARIA lock that kept focus and a visible Close.
+  ["after","term",null],["after","term",null,true],
+  // Plain blur has no new keyboard owner. Keep the editor open.
+  ["","term",null],
   ["close","term",null],["term","term","aria-disabled"],["close","term","disabled",true],
 ];
 
@@ -141,7 +143,8 @@ async function widen(page,engine,version,reduced,settle,[owner,id,attribute,wide
   await settle();
   await page.evaluate(owner=>{
     test.term.setSelectionRange(1,3);
-    document.getElementById(owner).focus();
+    if (owner) document.getElementById(owner).focus();
+    else test.term.blur();
   },owner);
   assert.equal(await page.evaluate(()=>document.activeElement.id),owner);
   const hold=owner==="close" && !wideClose;
@@ -158,13 +161,17 @@ async function widen(page,engine,version,reduced,settle,[owner,id,attribute,wide
   await page.waitForSelector("main[data-gl-search-wide]");
   if (hold) await page.keyboard.up("Space");
   await settle();
+  if (owner==="after") {
+    await page.keyboard.type("Other");
+    assert.equal(await page.locator("#after").inputValue(),"Other");
+  }
   const state=await page.evaluate(([id,key])=>{
     const {term,view,bar}=test;
     const kept=!key || document.getElementById(id).hasAttribute(key);
     return {stage:view.stage,focused:document.activeElement.id,editing:view.editing,inert:bar.inert,
       kept,query:term.value,selection:[term.selectionStart,term.selectionEnd]};
   },[id,attribute]);
-  const recover=locked && !wideClose;
+  const recover=owner==="after" || (locked && !wideClose);
   if (recover && state.stage==="selected" && !state.inert) {
     // Remove only a fieldset-wide lock. The restored destinations must
     // already be usable alongside an individually unavailable input.
@@ -177,7 +184,7 @@ async function widen(page,engine,version,reduced,settle,[owner,id,attribute,wide
   console.log(JSON.stringify(row));
   if (baseline) return;
   try {
-    const focus=recover ? {close:"back",term:"",after:"after"}[owner] : wideClose ? "close" : "term";
+    const focus=recover ? {close:"back",term:"",after:"after"}[owner] : wideClose ? "close" : owner && "term";
     assert.deepEqual(state,{stage:recover?"selected":"editing",focused:focus,editing:recover?0:1,
       inert:!recover,kept:true,query:"Lake",selection:[1,3]});
     assert.deepEqual(end,{changes:recover?["editing","selected","tabs"]:["editing"],
