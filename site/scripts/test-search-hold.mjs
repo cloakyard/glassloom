@@ -67,15 +67,13 @@ function compare(run,native) {
   const held=native.slice(0,web.length);
   const reference=shape(held),replay=shape(web);
   const gaps=replay.widths.map((w,i)=>Math.abs(w-reference.widths[i]));
-  // Bound the travel and the fully raised pose separately. Solid controls
-  // have a much smaller highlight, even when the slot and timing agree.
-  assert(Math.max(...gaps)<(hardware ? 3 : 20),"Held stretch drift "+gaps);
-  assert(Math.abs(reference.peakWidth-replay.peakWidth)<(hardware ? 2 : 30),"Missing peak");
-  assert(Math.abs(reference.liftCenter-replay.liftCenter)<(hardware ? 5 : 10),"Wrong held slot");
-  if (hardware) {
-    assert(Math.abs(reference.peakAfterDownMs-replay.peakAfterDownMs)<17,"Peak timing drift");
-    assert(replay.peakWidth>replay.liftWidth+4,"Missing contraction before release");
-  }
+  // The CSS silhouette now uses the same projection as the live lens.
+  // Apply identical tolerances at each crossing and at peak lift.
+  assert(Math.max(...gaps)<3,"Held stretch drift "+gaps);
+  assert(Math.abs(reference.peakWidth-replay.peakWidth)<2,"Missing peak");
+  assert(Math.abs(reference.liftCenter-replay.liftCenter)<5,"Wrong held slot");
+  assert(Math.abs(reference.peakAfterDownMs-replay.peakAfterDownMs)<17,"Peak timing drift");
+  assert(replay.peakWidth>replay.liftWidth+4,"Missing contraction before release");
   assert(run.landing.count>=27 && run.landing.center.mae<1 && run.landing.width.mae<2.6);
   assert.deepEqual(run.rest,[304.5,81]);
   return {capture:captures[run.take-1],liftMs:run.lift,reference,replay,
@@ -144,7 +142,13 @@ async function interrupt(browser,folder,backend,reducedMotion) {
       const marker=dock.querySelector(".gl-selection");
       const rect=marker.firstElementChild.getBoundingClientRect();
       const active=document.activeElement;
-      return {stage:document.querySelector(".bar").dataset.glTabSearch,
+      const slots=[...dock.querySelectorAll("[role=tab]")].map(tab=>{
+        const r=tab.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2;
+        return [tab.id,x,y,r.width,r.height,document.elementFromPoint(x,y)?.closest("[role=tab]")?.id];
+      });
+      const rail=dock.parentElement;
+      const clear=[rail,dock,marker].every(node=>getComputedStyle(node).overflow==="visible");
+      return {slots,clear,stage:document.querySelector(".bar").dataset.glTabSearch,
         selected:dock.querySelector("[aria-selected=true]").id,
         hidden:document.querySelector(".story").hidden,focus:active.id || active.ariaLabel,
         pressed:flag("pressed"),tracking:flag("tracking"),grip:flag("accessory-grip"),
@@ -163,6 +167,9 @@ async function interrupt(browser,folder,backend,reducedMotion) {
             return document.querySelector("#"+id+"[data-gl-highlight]") && Math.abs(r.x+r.width/2-x)<16;
           },[target,points[target][0]]);
           const s=await state();
+          assert(s.clear,"A raised lens is clipped");
+          for (const [id,x,y,w,h,hit] of s.slots)
+            assert.deepEqual([x,y,w,h,hit],[...points[id],81,44,id],"Tab target changed during motion");
           assert(s.stage==="selected" && s.selected==="guide" && s.focus==="Back to tabs" && s.hidden);
           assert(s.pressed && s.tracking===(target!=="guide") && s.grip===!reduce);
           if (reduce) assert(!s.animating && Math.abs(s.x-points[target][0])<.1 && Math.abs(s.width-81)<.1);

@@ -32,6 +32,24 @@ These are the widest sampled poses. Between-frame timing is unknown. The first h
 
 The [ordinary tab test](../../../../../../site/scripts/test-tab-landing.mjs) also checks the 49 to 81 pt switch with no Search handlers, in both layout directions. It skips intermediate paints and checks width during travel, at the crest and after contraction in Chromium, WebKit and Firefox.
 
+## Tablet touch when GPU APIs are unavailable
+
+The [previous package](no-gpu-before.json) painted just the CSS press. In the [revised package](no-gpu.json) the CSS face also follows the same pressure, spread and shoulder motion as the live lens. The shared calculation leaves tab bounds unchanged. Explicit opaque mode, reduced transparency and forced colors retain the compact highlight. The projection stops under reduced motion.
+
+The packages differ only in `surface.mjs` and `dock-lens.mjs`. The same two 300 ms recordings above supplied 16 crossings per browser. The [hold test](../../../../../../site/scripts/test-search-hold.mjs) used Playwright touch with WebGPU and WebGL 2 unavailable on macOS 27.3.1 at 820 × 1180 CSS px and 2×. Errors are absolute differences in width at matched positions.
+
+| Browser | Previous mean / maximum | Revised mean / maximum |
+| --- | ---: | ---: |
+| Chromium 161 | 5.69 / 19.07 px | 0.75 / 2.81 px |
+| Firefox 162 | 5.68 / 19.06 px | 0.75 / 2.83 px |
+| WebKit 27.2 | 5.69 / 19.07 px | 0.75 / 2.79 px |
+
+The largest previous miss was at x 310 in take two. SwiftUI measured 105.09 pt between frames 718 and 719, while the previous CSS highlight never exceeded 86.68 px anywhere in the hold. Changing the clock origin could not account for that difference. Both revised peaks occurred on the same sampled frames as SwiftUI, at 180 and 185 ms from inferred down, compared with 230 and 235 ms previously.
+
+The [tablet replay](../../../../../../site/scripts/test-search-tablet.mjs) now lets pending paints finish before replacing the frame clock. It checks reduced transparency separately. For the two original short taps, all 23 CSS center and width samples in each browser came within 0.03 px of the [submitted WebGPU geometry](../landing/transit-hardware.json). This includes a tradeoff at frame 576. The center error against SwiftUI grew from 51.35 to 53.06 px at 30 ms on the second tap. The [two input clocks](../clock/README.md) still leave early alignment uncertain.
+
+Chromium also checked 81 × 44 px tab targets and center hits through hold, drag and reversal, normal and reduced motion. The rail, dock and marker had visible overflow. These tests cover geometry in the light portrait fixture. They do not establish displayed frame pacing, physical touch latency or optical equivalence on a solid background.
+
 ## Interrupted drag
 
 A second Chromium pass uses browser-routed touch with the normal browser clock. Hold Guide for 300 ms, drag right to Saved, reverse to Route and cancel. The moving face must reach within 16 px of each destination while the Guide selection, Search results and Back focus persist. Re-grip Guide during the return to Search, repeat the drag and lift. Only Route should activate, once, with focus and the final lens on Route.

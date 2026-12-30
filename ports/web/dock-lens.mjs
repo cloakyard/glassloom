@@ -1,4 +1,4 @@
-import {editorLayer,usesArtwork} from "./surface.mjs";
+import {editorLayer,fallbackMotion,usesArtwork} from "./surface.mjs";
 import {tabTitle} from "./badge.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
@@ -147,6 +147,139 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
   // The surface can be asleep while the dock clears its springs. Drop
   // the optical stretch and cached motion before another grip or paint.
   reduced.addEventListener("change",clearMotion);
+  function dimensions(box,style,top) {
+    const {sx:px,sy:py} = dockScale(box,style);
+    // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
+    // targets at least 44 px tall and trim just the optical bounds.
+    const trim = top ? Math.min(plateInset*py,Math.max(0,(box.height-44*py)/2)) : 0;
+    // A compact plate can already be 44 px high. Its semantic targets
+    // reach the edge, while the glass face keeps a concentric gutter.
+    const faceInset = Math.max(0,Number(style.getPropertyValue("--gl-tab-face-inset")) || 0);
+    const gutter = height => Math.min(faceInset*py,height/4);
+    return {px,py,trim,gutter,faceInset};
+  }
+  function approach(center,animation,pressed,contact,target) {
+    // Distance to the destination alone would give a tap full pressure
+    // on frame one. Measure both ends of this particular glide, including
+    // reversals, and catch a travelling lens at its displayed pressure.
+    if (flight !== animation) {
+      caught = pressed && flight && !contact ? lift : 0;
+      flight = animation;
+      launchCenter = previousCenter ?? center;
+      launchLift = lift;
+    }
+    previousCenter = center;
+    lift = Math.max(dock.lift,caught);
+    // A released drag already has a pressure trajectory. Reapplying the
+    // distance ramp holds the lens up over wide labels and can lift it
+    // again after a missed frame. Taps and keyboard glides still use it.
+    const returning = contact && !pressed && (!animation || animation.id==="gl-tab-drag-return");
+    if (animation && target && !returning) {
+      const ramp = x => {
+        const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
+        return t*t*(3-2*t);
+      };
+      const rise = launchLift+(1-launchLift)*ramp(launchCenter);
+      lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
+      tabGlideLift.set(animation,lift);
+    }
+    return returning;
+  }
+  // The same raised outline drives the GPU sample and the CSS face.
+  // Neither path changes the marker or the underlying hit regions.
+  function project(box,scale,grip,{px,py,trim,gutter},touch,contact,pad) {
+    const top = geometry===tablet;
+    const clearance = Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1);
+    const margin = Math.min(box.width*geometry.spread/2,box.height*.2,clearance);
+    // Split a narrow gutter between press and pull. Consuming the
+    // whole margin on press used to lock both ends against the screen.
+    // Allocate at the resulting full press width. The texture stays
+    // fixed throughout the gesture and settled ink maps 1:1 to texels.
+    const reach = touch ? Math.min(plateTravel*px,margin,clearance/2) : 0;
+    const padding = Math.floor(Math.min(margin,clearance-reach)*scale)/scale;
+    const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
+    outset = spreadLift*padding;
+    // Anchor the far shoulder as the pulled end yields. Project the ink
+    // and lens together, without resizing the texture or the DOM targets.
+    const flex = (dock.flex ?? 0)*reach;
+    shift = flex*Math.max(-1,Math.min(1,2*(dock.tension ?? 0)))/2;
+    outset += flex/2;
+    // The plate rises by 1.5 px per side with a 4 px inset. Allocate
+    // its largest texture once, including when motion reverses in flight.
+    const cut = gutter(grip.height);
+    const rise = top ? .375*Math.max(trim,cut) : touch ? Math.min(1.5*py,padding) : 0;
+    inset = trim-rise*spreadLift+flex*.25;
+    const height = box.height-2*inset;
+    plateHeight = height;
+    plateWidth = box.width+2*outset;
+    plateCenter = box.x+box.width/2+shift;
+    const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
+    // The touch bar's end pull shifts the capsule without squeezing it.
+    // An explicit elasticity still controls both directions on all sizes.
+    const shape = dock.deformation ?? 0;
+    const sweep = dock.strain ?? dock.sweep ?? Math.max(0,shape);
+    const strain = geometry===pointer ? 0 : elasticity*(autoElasticity ? sweep : shape);
+    // The phone loses a little area even as the stretch changes sign.
+    // Its narrower shoulder yields more than the one being drawn out.
+    const squeeze = geometry===direct && autoElasticity ? switchCompression*(dock.compression ?? 0) : 0;
+    // A short label still needs a finger-sized shoulder. The SwiftUI
+    // three-tab bar lifts to about 116 × 74 points across held drags.
+    let extra = geometry.overhangX;
+    if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
+    if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width/px+6));
+    let sx = (1+extra*lift+2*pad*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
+    // While a switch is moving quickly, reserve more of the expansion
+    // for arrival. Ease the resistance to zero with the slot velocity.
+    // No changes to explicit overhang, elasticity or vertical pressure.
+    const transit = geometry===tablet && contact && tabTransit.get(face);
+    let compensation = 0;
+    if (transit?.rate) {
+      const {rate,offset} = transit;
+      const energy = rate*rate;
+      const margin = autoWidth ? extra/(1+energy/(1+rate)) : extra;
+      // Half the free stretch is available when the grip travels a
+      // quarter radius per spring time constant. Filtering the raw
+      // pulse here lets a held tab crest instead of flattening out.
+      const stretch = autoElasticity && strain>0
+        ? Math.max(strain,elasticity*transit.outline)/(1+16*energy) : strain;
+      const projected = (1+margin*lift)*(1+stretch);
+      // CSS scale multiplies the inner translateX as well. Keep its
+      // center on the original path without a second layout read.
+      compensation = (sx-projected)*offset*px;
+      sx = projected;
+    }
+    const overY = geometry===direct && options.overhangY===undefined
+      ? Math.min(overhangY,14/(grip.height/py+6)) : geometry.overhangY;
+    // The free pulse trades width for height. The signed speed at
+    // the stop adds compression on arrival and relieves it on return.
+    // Scale only the visible pulse so a resting grip cannot jump.
+    const pulse = autoElasticity && geometry!==pointer ? elasticity*(dock.releaseStrain ?? 0) : 0;
+    const flatten = strain>0 ? (strain-pulse)*1.6+pulse*(1+(dock.edgeRate ?? 0)) : strain*1.2;
+    const riseY = Math.max(lift,dock.verticalLift ?? 0);
+    // The CSS face is shorter than its grip. Raise it to the same held
+    // height and return to its own resting size without a snap on lift.
+    const sy = (1+overY*riseY-2*Math.max(trim,cut)*(1-riseY)/grip.height)*
+      (1-flatten-squeeze)/(1-2*cut/grip.height);
+    face.style.scale = sx+" "+sy;
+    // Follow the spread ink, leaving the hit targets and grip untouched.
+    face.style.translate = touch && (outset || shift || compensation)
+      ? (shift+compensation+((2*(grip.x-box.x)+grip.width)/box.width-1)*outset)/px+"px" : "";
+    return {height,plateBox,flex,transit,cut};
+  }
+  function fallback(scale) {
+    if (!face.style.transform || picker || reduced.matches || !spaciousDock(bar) ||
+        !face.hasAttribute("data-gl-direct")) return false;
+    const box = bar.getBoundingClientRect(), grip = marker.getBoundingClientRect();
+    if (!box.width || !box.height || !grip.width || !grip.height) return false;
+    bar.removeAttribute("data-gl-tab-ink");
+    const pressed = bar.hasAttribute("data-gl-pressed");
+    const animation = !pressed && marker.getAnimations()[0];
+    const target = animation && animation.id!=="gl-tab-drag-return" && (bar.querySelector("[data-gl-highlight]") ?? bar.querySelector(selectedItem));
+    approach(grip.x+grip.width/2,animation,pressed,true,target && target.getBoundingClientRect());
+    geometry = tablet;
+    project(box,scale,grip,dimensions(box,win.getComputedStyle(bar),true),true,true,0);
+    return true;
+  }
   const layer = editorLayer(bar,(box,scale,dark)=>{
     const material = finish(box,scale,dark);
     moving = false;
@@ -164,19 +297,13 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const font = win.getComputedStyle(active), style = win.getComputedStyle(bar);
     // The texture covers the transformed viewport rectangle. Keep local
     // font metrics, gaps and spring offsets on the same grid as its icons.
-    const {sx:px,sy:py} = dockScale(box,style);
     const color = style.color, accent = font.color;
     const mouse = face.hasAttribute("data-gl-mouse");
     const touch = !mouse && (coarse.matches || face.hasAttribute("data-gl-direct"));
     const wash = style.getPropertyValue("--gl-tab-wash").trim();
     const top = touch && spaciousDock(bar);
-    // The native 36 pt tab sits inside a 44 pt plate. Keep the Web hit
-    // targets at least 44 px tall and trim just the optical bounds.
-    const trim = top ? Math.min(plateInset*py,Math.max(0,(box.height-44*py)/2)) : 0;
-    // A compact plate can already be 44 px high. Its semantic targets
-    // reach the edge, while the glass face keeps a concentric gutter.
-    const faceInset = Math.max(0,Number(style.getPropertyValue("--gl-tab-face-inset")) || 0);
-    const gutter = height => Math.min(faceInset*py,height/4);
+    const metrics = dimensions(box,style,top);
+    const {px,py,trim,gutter,faceInset} = metrics;
     // The phone's resting selection overlaps neighbouring slots. Keep a
     // four-point gutter on the outer tabs, even in a tightly fitted dock.
     const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset*px,
@@ -312,110 +439,13 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     }
     const grip = marker.getBoundingClientRect();
     const center = grip.x+grip.width/2;
-    // Distance to the destination alone would give a tap full pressure
-    // on frame one. Measure both ends of this particular glide, including
-    // reversals, and catch a travelling lens at its displayed pressure.
-    if (flight !== animation) {
-      caught = pressed && flight && !contact ? lift : 0;
-      flight = animation;
-      launchCenter = previousCenter ?? center;
-      launchLift = lift;
-    }
-    previousCenter = center;
-    lift = Math.max(dock.lift,caught);
-    // A released drag already has a pressure trajectory. Reapplying the
-    // distance ramp holds the lens up over wide labels and can lift it
-    // again after a missed frame. Taps and keyboard glides still use it.
-    const returning = contact && !pressed && (!animation || animation.id==="gl-tab-drag-return");
-    if (animation && !returning) {
-      const target = boxes[activeIndex] ?? active.getBoundingClientRect();
-      const ramp = x => {
-        const t = Math.min(1,Math.abs(center-x)/(Math.max(1,target.width)*settleWidth));
-        return t*t*(3-2*t);
-      };
-      const rise = launchLift+(1-launchLift)*ramp(launchCenter);
-      lift = Math.max(lift,Math.min(rise,ramp(target.x+target.width/2)));
-      tabGlideLift.set(animation,lift);
-    }
+    const returning = approach(center,animation,pressed,contact,
+      animation && (boxes[activeIndex] ?? active.getBoundingClientRect()));
     geometry = mouse ? pointer : top ? tablet : direct;
     // The dark phone loses the bright contact line on the first release
     // frame. The wider glow recedes more slowly with the shrinking lens.
     reflection = dark && geometry===direct && returning ? releaseHighlight : 1;
-    const clearance = Math.max(0,Math.min(box.left,win.innerWidth-box.right)-1);
-    const margin = Math.min(box.width*geometry.spread/2,box.height*.2,clearance);
-    // Split a narrow gutter between press and pull. Consuming the
-    // whole margin on press used to lock both ends against the screen.
-    // Allocate at the resulting full press width. The texture stays
-    // fixed throughout the gesture and settled ink maps 1:1 to texels.
-    const reach = touch ? Math.min(plateTravel*px,margin,clearance/2) : 0;
-    const padding = Math.floor(Math.min(margin,clearance-reach)*scale)/scale;
-    const spreadLift = contact ? dock.plateLift ?? dock.lift : lift;
-    outset = spreadLift*padding;
-    // Anchor the far shoulder as the pulled end yields. Project the ink
-    // and lens together, without resizing the texture or the DOM targets.
-    const flex = (dock.flex ?? 0)*reach;
-    shift = flex*Math.max(-1,Math.min(1,2*(dock.tension ?? 0)))/2;
-    outset += flex/2;
-    // The plate rises by 1.5 px per side with a 4 px inset. Allocate
-    // its largest texture once, including when motion reverses in flight.
-    const cut = gutter(grip.height);
-    const rise = top ? .375*Math.max(trim,cut) : touch ? Math.min(1.5*py,padding) : 0;
-    inset = trim-rise*spreadLift+flex*.25;
-    const height = box.height-2*inset;
-    plateHeight = height;
-    plateWidth = box.width+2*outset;
-    plateCenter = box.x+box.width/2+shift;
-    const plateBox = {width:box.width+2*padding,height:box.height-2*(trim-rise)};
-    // The touch bar's end pull shifts the capsule without squeezing it.
-    // An explicit elasticity still controls both directions on all sizes.
-    const shape = dock.deformation ?? 0;
-    const sweep = dock.strain ?? dock.sweep ?? Math.max(0,shape);
-    const strain = geometry===pointer ? 0 : elasticity*(autoElasticity ? sweep : shape);
-    // The phone loses a little area even as the stretch changes sign.
-    // Its narrower shoulder yields more than the one being drawn out.
-    const squeeze = geometry===direct && autoElasticity ? switchCompression*(dock.compression ?? 0) : 0;
-    // A short label still needs a finger-sized shoulder. The SwiftUI
-    // three-tab bar lifts to about 116 × 74 points across held drags.
-    let extra = geometry.overhangX;
-    if (autoWidth && geometry===direct) extra = Math.max(overhangX,Math.min(.26,.415*grip.height/grip.width));
-    if (autoWidth && geometry===tablet) extra = Math.min(.21,16/(grip.width/px+6));
-    let sx = (1+extra*lift+2*shoulder(grip)*(1-lift)/grip.width)*(1+strain-squeeze*(1-.5*sweep));
-    // While a switch is moving quickly, reserve more of the expansion
-    // for arrival. Ease the resistance to zero with the slot velocity.
-    // No changes to explicit overhang, elasticity or vertical pressure.
-    const transit = geometry===tablet && contact && tabTransit.get(face);
-    let compensation = 0;
-    if (transit?.rate) {
-      const {rate,offset} = transit;
-      const energy = rate*rate;
-      const margin = autoWidth ? extra/(1+energy/(1+rate)) : extra;
-      // Half the free stretch is available when the grip travels a
-      // quarter radius per spring time constant. Filtering the raw
-      // pulse here lets a held tab crest instead of flattening out.
-      const stretch = autoElasticity && strain>0
-        ? Math.max(strain,elasticity*transit.outline)/(1+16*energy) : strain;
-      const projected = (1+margin*lift)*(1+stretch);
-      // CSS scale multiplies the inner translateX as well. Keep its
-      // center on the original path without a second layout read.
-      compensation = (sx-projected)*offset*px;
-      sx = projected;
-    }
-    const overY = geometry===direct && options.overhangY===undefined
-      ? Math.min(overhangY,14/(grip.height/py+6)) : geometry.overhangY;
-    // The free pulse trades width for height. The signed speed at
-    // the stop adds compression on arrival and relieves it on return.
-    // Scale only the visible pulse so a resting grip cannot jump.
-    const pulse = autoElasticity && geometry!==pointer ? elasticity*(dock.releaseStrain ?? 0) : 0;
-    const flatten = strain>0 ? (strain-pulse)*1.6+pulse*(1+(dock.edgeRate ?? 0)) : strain*1.2;
-    const riseY = Math.max(lift,dock.verticalLift ?? 0);
-    // The CSS face is shorter than its grip. Raise it to the same held
-    // height and return to its own resting size without a snap on lift.
-    const sy = (1+overY*riseY-2*Math.max(trim,cut)*(1-riseY)/grip.height)*
-      (1-flatten-squeeze)/(1-2*cut/grip.height);
-    face.style.scale = sx+" "+sy;
-    // Follow the spread ink, leaving the hit targets and grip untouched.
-    face.style.translate = touch && (outset || shift || compensation)
-      ? (shift+compensation+(2*(center-box.x)/box.width-1)*outset)/px+"px" : "";
+    const {height,plateBox,flex,transit,cut} = project(box,scale,grip,metrics,touch,contact,shoulder(grip));
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
     // fully raised tablet path free of a second layout read.
@@ -543,6 +573,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     needsFrame:()=>enabled() && (dock.pressurePending ?? dock.pending),
     paintBounds(box) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
+    },
+    [fallbackMotion](scale) {
+      layer.present({live:false});
+      if (!enabled() || marker.hidden || !fallback(scale)) reset();
     },
     present(state) {
       layer.present(state);

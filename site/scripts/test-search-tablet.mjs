@@ -427,11 +427,15 @@ function install({lift,points,landing,moves,contacts:receipts,regripMs}) {
   };
 }
 
-async function replay(browser,engine,flight,folder) {
+async function replay(browser,engine,flight,folder,solid=false) {
   const page=await browser.newPage({viewport:{width:820,height:1180},deviceScaleFactor:2,
     colorScheme:flight.colorScheme,hasTouch:true,isMobile:engine!==firefox});
   try {
     page.setDefaultTimeout(10000);
+    if (solid) await page.addInitScript(()=>{
+      const query=window.matchMedia.bind(window);
+      window.matchMedia=media=>query(media.includes("prefers-reduced-transparency") ? "all" : media);
+    });
     if (hardware && !webgl) await installAdapterProbe(page,"hardware");
     await page.addInitScript(hardware ? observeLenses : disableGlassAPIs,{webgl,landing});
     await page.route("http://localhost/**",route=>route.fulfill({path:join(folder,new URL(route.request().url()).pathname)}));
@@ -439,6 +443,10 @@ async function replay(browser,engine,flight,folder) {
     if (hardware) await page.waitForSelector('#coast[data-renderer="'+backend+'"]');
     await page.getByRole("button",{name:"Search",exact:true}).tap();
     await page.waitForFunction(()=>document.querySelector(".bar").style.getPropertyValue("--gl-search-fold")==="1");
+    // Drain the selected Search paint before switching the animation clock.
+    // A queued native RAF would otherwise retain the surface callback
+    // through a whole simulated press on slower browser startups.
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
     const box=await page.locator("#guide").boundingBox();
     await page.evaluate(install,flight);
     if (!drag) await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
@@ -467,7 +475,7 @@ async function replay(browser,engine,flight,folder) {
         .getConfiguration().device.queue.onSubmittedWorkDone());
       return {box,readings,adapter:await verifyAdapter(page,"hardware")};
     }
-    return {box,readings};
+    return {box,readings,solid};
   } finally { await page.close(); }
 }
 
@@ -496,7 +504,11 @@ function firstLeg(points,lift,visible) {
   return {center:error("x"),width:error("width")};
 }
 
-function compare({take,points,lift},{box,readings},measureOnly) {
+// Under reduced transparency the original solid highlight stays compact.
+// With no renderer, the face should follow the submitted glass silhouette.
+const projectedLaunch=!reference && !drag && !tapClock ?
+  JSON.parse(await readFile(new URL("../search-web/tablet/landing/transit-hardware.json",apple))).browsers[0].runs : null;
+function compare({take,points,lift},{box,readings,solid},measureOnly) {
   assert.equal(box.x+box.width/2,304.5);
   assert.equal(box.width,81);
   assert.deepEqual(readings.map(p=>p.time),[0,...points.map(p=>p.time)]);
@@ -511,7 +523,17 @@ function compare({take,points,lift},{box,readings},measureOnly) {
   assert(Math.abs(readings[0].x-531.5)<.1 && Math.abs(readings[0].width-49)<.1,"Incorrect Search origin");
   assert(readings.every((p,i)=>!i || p.x<=readings[i-1].x+.1),"Lens reversed during flight");
   assert(result.webHalfway!==null && Math.abs(result.webHalfway-result.nativeHalfway)<16,"Late or early crossing");
-  const [xMean,xMax,wMean,wMax]=take===1 ? [13,29,8,26] : [19,53,11.5,27];
+  if (!solid) {
+    const lens=projectedLaunch[take-1].samples;
+    for (const [time,x,w] of result.samples) {
+      const frame=lens.find(row=>row[0]===round(time-lift));
+      const [,cx,cw,,px,pw]=frame;
+      assert(Math.abs(x-(cx??px))<.1 && Math.abs(w-(cw??pw))<.1,
+        "CSS and glass diverged at "+time+" ms");
+    }
+  }
+  const [xMean,xMax,wMean,wMax]=solid ? (take===1 ? [13,29,8,26] : [19,53,11.5,27])
+    : (take===1 ? [11,26,5,10] : [16,54,5,10]);
   assert(result.center.mae<xMean && result.center.max<xMax && result.width.mae<wMean && result.width.max<wMax,
     "Tablet lens drift "+JSON.stringify(result));
   assert(Math.abs(readings.at(-1).x-304.5)<15 && readings.at(-1).width>=80,"Missed Listen slot");
@@ -692,8 +714,8 @@ function landingTrace(flight,frames) {
       result.idle={callbacks:last.callbacks.length,submissions:last.submissions?.length ?? 0};
     }
     if (!measureOnly) {
-      // Keep the two speeds separate. The opaque face follows the grip
-      // without the additional expansion provided by the glass layer.
+      // Keep the two speeds separate. Score the projected CSS face
+      // and the stronger submitted layer at the same timestamps.
       const check=(phase,x,w,peakX,peakW)=>{
         const {center,width}=result[phase];
         assert(center.mae<x && width.mae<w && center.max<peakX && width.max<peakW,
@@ -753,11 +775,34 @@ if (measureOnly) console.log("Measurement only. Calibrated error limits disabled
 // error always passes. Keep measurement-only mode for new experiments.
 const tapBaseline=tapClock && !measureOnly ? JSON.parse(await readFile(new URL(
   "../search-web/tablet/clock/new-"+(webgl?"webgl":hardware?"hardware":"trajectory")+".json",apple))) : null;
-function checkTapScores(engine,result) {
+const projectedTaps=tapBaseline && !hardware ?
+  JSON.parse(await readFile(new URL("../search-web/tablet/clock/new-hardware.json",apple))).browsers[0].runs : null;
+function checkTapScores(engine,result,solid=false) {
   const {session,take,clock}=result;
   const expected=tapBaseline.browsers.find(b=>b.engine===engine).runs.find(run=>
     run.session===session && run.take===take && run.clock===clock);
   assert(expected,"Missing reference for "+[engine,session,take,clock].join(" "));
+  if (projectedTaps && !solid) {
+    // Only one CSS silhouette is visible. During landing compare with
+    // the moving rim, even where the GPU plate has the stronger opacity.
+    const glass=projectedTaps.find(r=>r.session===session && r.take===take && r.clock===clock);
+    assert.equal(result.samples.length,glass.samples.length);
+    result.samples.forEach(([ms,x,w],i)=>{
+      const [time,cx,cw,,px,pw]=glass.samples[i];
+      assert.equal(ms,time);
+      assert(Math.abs(x-(cx??px))<1.5 && Math.abs(w-(cw??pw))<1.5,
+        [engine,session,take,clock,ms,"CSS face diverged from glass"].join(" "));
+    });
+    for (const span of ["first100","landing"]) {
+      assert.equal(result[span].count,glass[span].count);
+      for (const axis of ["center","width"]) {
+        assert(result[span][axis].mae<=glass[span][axis].mae+.5);
+        const reference=span==="landing" && axis==="width" ? expected : glass;
+        assert(result[span][axis].max<=reference[span][axis].max+.1);
+      }
+    }
+    return;
+  }
   for (const span of ["first100","landing"]) {
     assert.equal(result[span].count,expected[span].count,"Different paired frames");
     for (const axis of ["center","width"]) for (const stat of ["mae","max"]) {
@@ -783,6 +828,14 @@ try {
     try {
       const runs=[];
       for(const flight of flights) {
+        if (!hardware && !measureOnly && !drag) {
+          const solid=await replay(browser,engine,flight,folder,true);
+          if (!landing) compare(flight,solid,false);
+          else {
+            const result=landingTrace(flight,solid);
+            if (tapClock) checkTapScores(engine.name(),result,true);
+          }
+        }
         const frames=await replay(browser,engine,flight,folder);
         if (landing) {
           const result=landingTrace(flight,frames);

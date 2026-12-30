@@ -8,6 +8,8 @@ import {trackForeground} from "./foreground.mjs";
 // Mark layers that supply canvas artwork. Keep this internal hint through
 // layer spreads without evaluating a material or reading layout at startup.
 export const usesArtwork = Symbol("usesArtwork");
+// Internal opt-in for layers that can project motion without a renderer.
+export const fallbackMotion = Symbol("fallbackMotion");
 
 // Resolve physical corners after layout, including logical radii mirrored
 // by CSS. Keep scalar radii on the common path. A 50% radius uses a
@@ -357,7 +359,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Revocation can run inside either appearance callback. Fall back using
   // the last presented pair without re-entering application code to read it.
   let shownDark, shownContrast;
-  function present(live, dark, increased, omitted) {
+  function present(live, dark, increased, omitted, fallbackScale) {
     const current = revision;
     if (dark === undefined) {
       dark = shownDark;
@@ -382,7 +384,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (canvas.hidden !== !live) canvas.hidden = !live;
     for (const anchor of layers) {
       const mode = tones?.dark(anchor.toneSource ?? anchor.target,dark) ?? dark;
-      anchor.present?.({live:live && !omitted?.has(anchor), dark:mode, contrast:increased});
+      if (fallbackScale && anchor[fallbackMotion]) anchor[fallbackMotion](fallbackScale);
+      else anchor.present?.({live:live && !omitted?.has(anchor), dark:mode, contrast:increased});
       // A layer can synchronously revoke the artwork or suspend the view.
       if (current !== revision) return;
     }
@@ -781,7 +784,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     if (current !== revision) return;
     if (followSample) scheduleGeometry();
-    present(visible && !solid && !!renderer, dark, increased, omitted);
+    // Only an unavailable renderer falls back to the moving CSS face.
+    // Keep explicit opaque mode and accessibility settings independent.
+    present(visible && !solid && !!renderer, dark, increased, omitted,
+      !solid && failure ? scale : undefined);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? (initialReason ? "Opaque · WebGL 2 unavailable" : "Opaque · WebGPU unavailable")
