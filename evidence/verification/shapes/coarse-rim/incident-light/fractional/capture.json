@@ -1,0 +1,17 @@
+{
+  "version": "glassloom-2fb19230da30eeba",
+  "source": "6d35cc2407c01270f04686c83a0b73cba82c7858495ae46a0bff6efb4f71f5ac",
+  "shadow": "0627bfa7b71e1257d8c5f2e1acda2ae8e93484a6d49ac44f1db3c6ed4e2e3028",
+  "reflection": "e860b3c21c5e67575bf821fffd918a9f9dfb276ed3001a544d4fbcbdd509ebb9",
+  "candidate": "b72526e0b66471364d97dd4f21c5709c017555a3536752c910871d82cc090f33",
+  "chromium": "161.0.8219.4",
+  "adapter": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+  "tiles": {
+    "light-base.png": "ee1eb870c2b64d59b561f8dd4eac954e88ad1b1b6f28f53fa2788af47f19f390",
+    "light-candidate.png": "ee1eb870c2b64d59b561f8dd4eac954e88ad1b1b6f28f53fa2788af47f19f390",
+    "dark-base.png": "72471d37ba2c3d09082adf218adc447280969bfad52215e39183c487d22e6487",
+    "dark-candidate.png": "b5b7ca139fd08db16f844a705a46955ec78ff508bcbabec30fc69ef3c244407b",
+    "dark-shadow.png": "5a8b71cd513f38c772d3da0e21dfc71f8c54d1940098e8a5535b43d852cfef1c",
+    "dark-reflection.png": "12bf63bd1f3785e5165ce20149a03393d1ce47200567ab4252d643ad38457d4b"
+  }
+}

@@ -60,6 +60,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-default-windows.py --check-recorded
 "$python" scripts/test_default_fractional.py
 "$python" scripts/verify-default-fractional.py
+"$python" evidence/verification/shapes/coarse-rim/incident-light/fractional/verify.py
 "$python" -m unittest scripts.test_default_windows scripts.test_default_coverage
 "$python" evidence/verification/shapes/scroll/windows/verify.py
 "$python" evidence/verification/shapes/scroll/windows/test_replay.py
