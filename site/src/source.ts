@@ -429,6 +429,7 @@ export const sources = [
   { path: "evidence/interaction/convergence/controls/slider.md", file: "slider-handoff", label: "Catching a moving slider with a different device" },
   { path: "evidence/interaction/convergence/search-mobile/compact/handoff/README.md", file: "search-first-frame", label: "From a solid dock to live glass" },
   { path: "evidence/interaction/convergence/search-mobile/compact/launch/README.md", file: "search-launch", label: "Search startup and keyboard taps" },
+  { path: "evidence/interaction/convergence/search-mobile/compact/ready/README.md", file: "search-ready", label: "The first live WebGPU frame" },
   { path: "evidence/interaction/convergence/search-web/tablet/hold/README.md", file: "tablet-hold", label: "Tablet tab motion with and without GPU rendering" },
   { path: "evidence/interaction/convergence/menu/README.md", file: "touch-menu-reveal", label: "Menu reveal, reversal and touch selection" },
   { path: "evidence/interaction/convergence/search-web/README.md", file: "search-motion", label: "Phone search expansion across three browser engines" },

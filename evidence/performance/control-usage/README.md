@@ -77,9 +77,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After tab and slider input changes and Search sizing, glassloom-b29906564600f0ba | 58 | 966,921 |
 | After visual viewport tracking, glassloom-9053855589437a01 | 58 | 967,388 |
 | After shared WebGL shaders and Search focus, glassloom-8ea99e761229fb7a | 58 | 969,424 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 410,617 |
+| After eager WebGPU submission and wide Search exits, glassloom-a7eb818351f0b73d | 58 | 970,450 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 410,972 |
 
-The default entry now loads 56,588 more bytes of JavaScript than before removal. Direct imports save 558,807 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 57,614 more bytes of JavaScript than before removal. Direct imports save 559,478 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -148,6 +149,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three 512,909-byte preview ZIPs of `glassloom-a7eb818351f0b73d` matched with SHA-256 `131336b43cab2cb34c2dcc4e7d6ac11d700a7e331b0be51933aed56e2b544fcf`. The [first live frame and keyboard changes](../../interaction/convergence/search-mobile/compact/ready/README.md) added 294 bytes to the ZIP and 1,026 raw JavaScript bytes to the entry. The inventory still contains 90 exports and 58 eager modules. All 86 checksums passed and the 85 runtime files matched both simulator builds. The [standalone consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit. The extracted ZIP passed React checks, 720 slider handoffs and 18 window profiles.
 
 Three 512,615-byte preview ZIPs of `glassloom-8ea99e761229fb7a` matched with SHA-256 `c4a515d172b49abe64da00d52527933d49362429f10d057d3b9832bf8df16dec`. The [Search and WebGL changes](../../interaction/convergence/search-mobile/compact/launch/README.md) added 774 bytes to the ZIP and 2,036 raw JavaScript bytes to the entry. The inventory still contains 90 exports and 58 eager modules. All 86 checksums passed and the 85 runtime files matched the simulator builds. The [standalone consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit.
 

@@ -107,15 +107,15 @@ For automated review, read `devices.phone` and `devices.pad` in [the JSON report
 
 For each visit, `changeMs` reports the new interval minus the old one. Compare `threeWayOverlapMs` with `changeMs.contextToCompile`. If downloads overlap but glass still appears late, check `lastLinkToFirstStatus` and `frameCheck` in each original trace. A negative `downMinusLive` in a trace means Search accepted the press before the canvas appeared. Omit `--matched` to view the earlier two-file experiment.
 
-For the [latest local launches](../evidence/interaction/convergence/search-mobile/compact/launch/README.md), supply two folders with matching phone and tablet captures. Each folder contains `iPhone-17` and `iPad-A16` from `scripts/check-webkit-search --profile-startup --require-matched-rest`.
+For the [latest local launches](../evidence/interaction/convergence/search-mobile/compact/ready/README.md), supply two folders with matching phone and tablet captures. Each folder contains `iPhone-17` and `iPad-A16` from `scripts/check-webkit-search --profile-startup --require-matched-rest`.
 
 ```sh
-captures=evidence/interaction/convergence/search-mobile/compact/launch
+captures=evidence/interaction/convergence/search-mobile/compact/ready
 python3 scripts/view-webkit-startup.py target/Launch.html \
   --before "$captures/before" --after "$captures/after" --report target/launch.json
 ```
 
-Read `devices.phone.expansion.observed.after` for the latest phone launch or select `pad` and `submission` for the tablet revisit. Compare `maxCallbackGap` with each program’s `linkToFirstPoll` and `firstPollToReady`. A program can pass its first poll after waiting behind another program. The gap measures the time between callbacks, so use a synchronized recording to confirm what reached the display.
+Read `devices.phone.expansion.observed.after` for the latest phone launch or select `pad` and `submission` for the tablet revisit. Compare `maxCallbackGap` with each program’s `linkToFirstPoll` and `firstPollToReady`. A program can pass its first poll after waiting behind another program. For pending links, recent traces also show `flushBusy` and `flushToSecondPoll`. These separate the driver call from the delay before the browser checked again. Zero means the millisecond clock recorded no elapsed time. Older traces omit these fields. The gap measures the time between callbacks, so use a synchronized recording to confirm what reached the display.
 
 Open `target/search-pipeline.html` for the [touch and rendering timeline](../evidence/interaction/convergence/search-web/tablet/drag/presented/pipeline/README.md). Select **From press** or **From lift** below the crops. Both columns start at UIKit receipt. The image strip always follows the press. **Completion seen** includes the time JavaScript took to learn that the GPU had finished. **Visible** uses the first changed frame or the disappearance of Search on lift. For headless comparisons read `aligned.down`, `aligned.up`, `firstMs` and `capGoneMs` from each Web take in `results.json`. Check `aligned.uncertaintyMs` and `movieClock.p90Ms` before interpreting small differences. Repeat with `--bridge` in place of `--completion` to check how much the fence changes the result.
 
