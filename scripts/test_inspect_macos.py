@@ -915,6 +915,52 @@ class Inspection(unittest.TestCase):
                 image = folder / f"{name}-{stage}-{version}.png"
                 self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), step[version]["sha256"])
 
+    def check_menu_touch_highlight(self, hashes):
+        for stage in ("mouse", "mouse-up"):
+            self.assertEqual(hashes[stage], hashes["held"], stage)
+        if "cancel" in hashes:
+            self.assertNotEqual(hashes["cancel"], hashes["held"])
+            self.assertEqual(hashes["retry-press"], hashes["held"])
+
+    def test_menu_touch_owner(self):
+        folder = mac.ROOT / "evidence/verification/menu-native/touch-owner"
+        report = json.loads((folder / "replays.json").read_bytes())
+        runs = report["runs"]
+        self.assertEqual(runs["before"]["settings"], runs["after"]["settings"])
+        for version, passed in (("before", 38), ("after", 42)):
+            run = runs[version]
+            self.assertEqual((run["passed"], run["scenarios"], run["checked"], run["frames"]),
+                             (passed, 42, 3106, 409))
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/menu"]["scenarios"]))
+        hashes = {path.stem: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.glob("*.png")}
+        notes = dict(value=0, changes=0, panels=1, sha256=hashes["notes"])
+        chosen = dict(value=2, changes=1, panels=0, sha256=hashes["closed"])
+        for suffix, point, early in (("tap", [61, 70], 1), ("outside", [300, 60], 0),
+                                     ("same", [61, 114], 2), ("cancel", [61, 70], 1)):
+            with self.subTest(scenario=suffix):
+                case = cases[f"touch-incidental-{suffix}"]
+                old, new, inputs = case["before"], case["after"], case["inputs"]
+                self.check_menu_touch_highlight({k: v["sha256"] for k, v in new.items()})
+                self.assertEqual(inputs["held"]["args"], dict(id=2, phase="down", x=61, y=114))
+                self.assertEqual(inputs["mouse"], dict(kind="press", args=point))
+                self.assertEqual(inputs["mouse-up"], dict(kind="release", args=point))
+                self.assertEqual(old["held"], notes)
+                if early == 1:
+                    self.assertEqual(old["mouse"]["sha256"], hashes["map"])
+                self.assertEqual(old["mouse-up"], dict(chosen, value=early, changes=int(early != 0)))
+                for stage in ("held", "mouse", "mouse-up"):
+                    self.assertEqual(new[stage], notes)
+                if suffix == "cancel":
+                    self.assertEqual(inputs["cancel"]["args"], dict(id=2, phase="cancel", x=61, y=114))
+                    self.assertEqual(new["cancel"], dict(notes, sha256=hashes["cancelled"]))
+                    self.assertEqual(new["retry-press"], notes)
+                    self.assertEqual(inputs["release"], dict(kind="release", args=[61, 114]))
+                else:
+                    self.assertEqual(inputs["release"]["args"], dict(id=2, phase="up", x=61, y=114))
+                for stage in ("release", "final"):
+                    self.assertEqual(new[stage], chosen)
+
     def test_nested_menu_ownership(self):
         folder = mac.ROOT / "evidence/verification/menu-native/ownership"
         report = json.loads((folder / "replays.json").read_bytes())
@@ -2167,6 +2213,8 @@ class Inspection(unittest.TestCase):
                 if name == "native/menu":
                     stages = {f["stage"]: f for f in frames}
                     self.assertEqual((frames[-1]["value"], frames[-1]["changes"]), (2, 1))
+                    if scenario.startswith("touch-incidental-"):
+                        self.check_menu_touch_highlight({a["stage"]: a["sha256"] for a in record["artifacts"]})
                     if "interrupted" in stages:
                         self.assertFalse(stages["interrupted"]["notesVisible"])
                     if "late-up" in stages:

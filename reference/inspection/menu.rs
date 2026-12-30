@@ -114,7 +114,7 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         step("initial", Initial, 0),
         step("trigger", down(1, 61, 27), 0),
     ];
-    if scenario.contains("-row-") || scenario.starts_with("mouse-incidental-") {
+    if scenario.contains("-row-") || scenario.contains("-incidental-") {
         steps.extend([
             step("opening", up(1, 61, 27), 0),
             step("revealed", WaitMs(420), 0),
@@ -132,6 +132,30 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
                 step("late-up", up(2, x, y), 0),
                 step("choose", Burst(&[ArrowDown, Space]), 2),
             ]);
+        } else if scenario.starts_with("touch-incidental-") {
+            let (mx, my) = match scenario {
+                "touch-incidental-outside" => (300, 60),
+                "touch-incidental-same" => (x, y),
+                _ => (61, 70),
+            };
+            steps.push(step("mouse", Press(mx, my), 0));
+            if scenario == "touch-incidental-cancel" {
+                steps.extend([
+                    step("mouse-up", Release(mx, my), 0),
+                    step(
+                        "cancel",
+                        sample(2, self::Contact::Cancel, x, y, &["drag-cancelled"]),
+                        0,
+                    ),
+                    step("retry-press", Press(x, y), 0),
+                    step("release", Release(x, y), 2),
+                ]);
+            } else {
+                steps.extend([
+                    step("mouse-up", Release(mx, my), 0),
+                    step("release", up(2, x, y), 2),
+                ]);
+            }
         } else if scenario.starts_with("mouse-incidental-") {
             let tx = if scenario.ends_with("-tap") { 61 } else { 300 };
             steps.extend([

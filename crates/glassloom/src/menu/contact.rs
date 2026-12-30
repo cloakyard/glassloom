@@ -444,8 +444,17 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window,
     }
     let previous = state.clone();
     let commands = items.clone();
-    w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
-        if phase.capture() && e.button == MouseButton::Left {
+    w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, w, cx| {
+        if !phase.capture() {
+            return;
+        }
+        // A direct contact owns the whole popup until lift or cancel.
+        // Block both row presses and outside dismissal before dispatch.
+        let s = previous.read(cx);
+        if s.contact.is_some() && s.owns_input(w) {
+            return PendingPress::protect_mouse(w, cx);
+        }
+        if e.button == MouseButton::Left {
             previous.update(cx, |s, _| {
                 s.release_mouse();
                 // Snapshot just the row under the original down. A drag

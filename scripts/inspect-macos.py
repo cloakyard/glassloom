@@ -48,6 +48,8 @@ CATALOG = {
                                    "mouse-row-replace", "touch-row-replace",
                                    "mouse-row-restore", "touch-row-restore",
                                    "mouse-incidental-tap", "mouse-incidental-outside",
+                                   "touch-incidental-tap", "touch-incidental-outside",
+                                   "touch-incidental-same", "touch-incidental-cancel",
                                    "touch-trigger-escape", "touch-trigger-key",
                                    "touch-deactivate", "touch-trigger-relocate",
                                    "touch-opening-escape", "mouse-opening-escape",
