@@ -356,7 +356,10 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     let (display_start, pressure) = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => (false, false),
         Ok(mode @ ("1" | "display" | "observe" | "relieve")) => {
-            assert!(!wheel && pacing == GlassFramePacing::Standard);
+            assert!(pacing == GlassFramePacing::Standard);
+            // A restart already requires the ordered wheel path. Never enable
+            // animation startup or pressure experiments for wheel diagnostics.
+            assert!(!wheel || (mode == "1" && pause.is_some()));
             gpui::GLASS_SCHEDULE_TRACE
                 .set(probe_frame_schedule)
                 .unwrap();

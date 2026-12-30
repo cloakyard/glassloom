@@ -35,6 +35,9 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     env.pop("GLASS_FRAME_SCHEDULE", None)
     if display_start and (not schedule or wheel or link or pacing != "standard"):
         raise ValueError("Display start requires a standard animation scheduling trace")
+    if schedule and wheel and (layer != "ordered" or not restart_ms or link or pacing != "standard"
+                               or mode not in ("travel", "travel-shared")):
+        raise ValueError("Wheel scheduling requires a standard ordered restart")
     if pressure is not None:
         if (pressure not in ("observe", "relieve") or not display_start or limit != 3
                 or mode not in ("opaque", "independent", "shared") or hz != 120):
@@ -65,6 +68,8 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     trace = json.loads(path.read_text())
     if wheel and trace == {"interrupted": True}:
         raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
+    if wheel and ("window_open_ms" in trace) != schedule:
+        raise ValueError("Missing or unexpected wheel scheduling instrumentation")
     if ("window_samples" in trace) != window_stream or (window_stream and not trace["window_samples"]):
         raise ValueError("Missing or unexpected window samples")
     if ("display_samples" in trace) != display_stream or (display_stream and not trace["display_samples"]):

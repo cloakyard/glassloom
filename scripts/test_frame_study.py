@@ -1,7 +1,9 @@
 """Guard event identity, p95 and pacing calculations using a deterministic clock."""
 import unittest
+from unittest.mock import Mock, patch
 
-from frame_study import cases, check_budget, check_pacing, compare_policies, grade, p95
+from frame_study import capture_case, cases, check_budget, check_pacing, compare_policies, grade, p95
+from presentation_trace import wheel_schedule
 from resize_study import measure, sequence
 
 
@@ -36,6 +38,38 @@ class Frames(unittest.TestCase):
         r = self.report()
         self.assertEqual((r["submissions"], r["presented"], r["idle_submissions"]), (121, 120, 1))
         self.assertEqual(r["delivered_hz"], 60)
+
+    @patch.dict("os.environ", GLASS_FRAME_SCHEDULE="display")
+    @patch("frame_study.subprocess.run")
+    def test_ordered_restart_scheduling_is_opt_in(self, run):
+        path = Mock()
+        args = path, "probe", 1920, 24, "travel-shared", 60
+        options = dict(wheel=True, layer="ordered", restart_ms=3000)
+        path.read_text.return_value = "{}"
+        capture_case(*args, **options)
+        self.assertNotIn("GLASS_FRAME_SCHEDULE", run.call_args.kwargs["env"])
+        with self.assertRaisesRegex(ValueError, "instrumentation"):
+            capture_case(*args, **options, schedule=True)
+        path.read_text.return_value = '{"window_open_ms":-450}'
+        capture_case(*args, **options, schedule=True)
+        self.assertEqual(run.call_args.kwargs["env"]["GLASS_FRAME_SCHEDULE"], "1")
+        for change in (dict(layer="queued"), dict(restart_ms=None), dict(pacing="confirmed"), dict(link=1)):
+            with self.assertRaisesRegex(ValueError, "standard ordered restart"):
+                capture_case(*args, **dict(options, **change), schedule=True)
+
+    def test_input_clock_can_restart_after_last_wheel(self):
+        row = dict(encoded=4667, schedule="repeat_idle", schedule_elapsed_ns=908_000_000, schedule_has_input=True)
+        trace = dict(self.trace, restart_ms=3000, end=4900, drawables=[row])
+        tail, = wheel_schedule(trace)["final_step"]
+        self.assertEqual(tail, dict(reason="repeat_idle", encoded_after_wheel_ms=2267, input_age_ms=908,
+                                    final_idle=True))
+        earlier = dict(row, encoded=2405, schedule="short_animation", schedule_elapsed_ns=5_000_000)
+        summary = wheel_schedule(dict(trace, drawables=[earlier, row]))
+        self.assertEqual(summary["branches"], {"short_animation": 1, "repeat_idle": 1})
+        self.assertFalse(summary["final_step"][0]["final_idle"])
+        for change in (dict(schedule="unknown"), dict(schedule_elapsed_ns=True), dict(schedule_has_input=False)):
+            with self.assertRaises(AssertionError):
+                wheel_schedule(dict(trace, drawables=[dict(row, **change)]))
 
     def test_stale_repeat_after_newer_scene_fails_even_if_first_presentations_match(self):
         self.rows.reverse()

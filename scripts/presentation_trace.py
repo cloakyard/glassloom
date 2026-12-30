@@ -295,6 +295,25 @@ def window_restart(trace, frames, *, source="window_samples"):
                 metal_ms=round(presented["enqueued"]-start+presented["queue_to_screen_ms"], 3))
 
 
+def wheel_schedule(trace):
+    """Separate time since the last test wheel from GPUI's input clock."""
+    assert trace.get("restart_ms"), "Scheduling requires a wheel restart"
+    last = trace["updates"][-1][1]
+    counts = Counter()
+    tail = []
+    for draw in trace["drawables"]:
+        reason = draw.get("schedule")
+        age = draw.get("schedule_elapsed_ns")
+        assert reason in ("forced", "requested_draw", "requested", "ordinary", "active_draw",
+                          "animation_eligible", "short_animation", "retry_reserve", "repeat_input", "repeat_idle"), reason
+        assert draw.get("schedule_has_input") is True and type(age) is int and age >= 0
+        counts[reason] += 1
+        if draw["encoded"] >= last:
+            tail.append(dict(reason=reason, encoded_after_wheel_ms=round(draw["encoded"] - last, 3),
+                             input_age_ms=round(age / 1e6, 3), final_idle=draw["encoded"] >= trace["end"] - 1000))
+    return dict(branches=counts, final_step=tail)
+
+
 def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     if ((step is not None and (type(step) is not int or not 1 <= step <= 144))
             or sum((step is not None, all_steps, dispatch, repeats)) > 1):
@@ -302,6 +321,8 @@ def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     frames = inspect(trace)
     measured = frames[24:]
     detail = {}
+    if "window_open_ms" in trace:
+        detail["wheel_schedule"] = wheel_schedule(trace)
     if "window_samples" in trace:
         photo = trace.get("photo", "coffee")
         assert photo in PHOTOS, "Unknown photograph"
@@ -346,6 +367,8 @@ if __name__ == "__main__":
                          help="Also sample the same photo strip on the display, filtered to the probe window")
     parser.add_argument("--photo", choices=PHOTOS, help="Capture a built-in test photo (default coffee)")
     parser.add_argument("--hz", choices=(60, 120), type=int, help="Input rate during capture (default 120)")
+    parser.add_argument("--schedule", action="store_true",
+                        help="Record GPUI scheduling decisions and time since input during capture")
     choose = parser.add_mutually_exclusive_group()
     choose.add_argument("--step", type=int, help="Inspect position 1–144, including all attempts")
     choose.add_argument("--all", action="store_true", help="Include every step and submission")
@@ -357,8 +380,8 @@ if __name__ == "__main__":
     if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
         parser.error("Use assertions and a position from 1 to 144")
     probe = args.capture_window or args.capture_paired
-    if (args.hz or args.photo) and not probe:
-        parser.error("--hz and --photo apply only to a new capture")
+    if (args.hz or args.photo or args.schedule) and not probe:
+        parser.error("--hz, --photo and --schedule apply only to a new capture")
     if probe:
         from tempfile import TemporaryDirectory
         if __package__:
@@ -372,7 +395,8 @@ if __name__ == "__main__":
             out = Path(temp) / "trace.json"
             capture_case(out, probe.resolve(strict=True), 1920, 24, "travel-shared",
                          args.hz or 120, wheel=True, layer="ordered", restart_ms=3000,
-                         window_stream=True, display_stream=bool(args.capture_paired), photo=args.photo)
+                         window_stream=True, display_stream=bool(args.capture_paired), photo=args.photo,
+                         schedule=args.schedule)
             with args.trace.open("x") as dest:
                 dest.write(out.read_text())
     trace = json.loads(args.trace.read_text())

@@ -735,7 +735,7 @@ For a fresh trace on a Mac with 2× scaling and a 120 Hz maximum refresh rate, k
 ```sh
 ./scripts/prepare
 cargo build --release --locked --features presentation-trace --bin glassloom-probe
-out=$(mktemp -d)
+out=$(mktemp -d target/restart.XXXXXX)
 python3 scripts/presentation_trace.py "$out/window.json" --step 73 \
   --capture-window "${CARGO_TARGET_DIR:-target}/release/glassloom-probe" --hz 120
 ```
@@ -749,6 +749,16 @@ python3 scripts/presentation_trace.py evidence/performance/metal/paired-photo/li
 ```
 
 In the [Chelsea trace](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/paired-photo/README.md), `window_restart.sample_step` is 73 and `display_restart.sample_step` is 74. The Metal timestamps first resume at 76. A display buffer can arrive before its scheduled presentation. Compare `sample_ms` and `arrival_ms` separately. A stream can miss an intermediate position or change timing. Compare unsampled runs separately. None of these observations establishes physical scanout.
+
+To investigate unexpected redraws after the last wheel input, opt into scheduler tracing for one restart. Leave it off for budget measurements.
+
+```sh
+python3 scripts/presentation_trace.py "$out/scheduled.json" --step 144 --schedule \
+  --capture-window "${CARGO_TARGET_DIR:-target}/release/glassloom-probe" --photo brick --hz 60
+python3 scripts/presentation_trace.py "$out/scheduled.json" --step 144
+```
+
+Read `wheel_schedule.final_step` in order. Compare `encoded_after_wheel_ms` with `input_age_ms`. A smaller input age can indicate another event since the last scripted wheel. The trace records the scheduling reason and timing without recording the event payload. A `repeat_idle` during the initial keep-alive is distinct from a submission in the final idle second. Only the latter sets `final_idle`.
 
 ### Find repeated Metal draws
 
