@@ -1,6 +1,7 @@
 """Verify the focused owner after each desktop menu edit."""
 
 import argparse
+import codecs
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent
@@ -18,7 +19,14 @@ EXPECTED = [
 def check(path):
     expected = [f"{event} {target} rendered=true" for event, target in EXPECTED]
     expected.append(f"Passed {len(EXPECTED)} menu focus changes")
-    rows = path.read_text(encoding="utf-8-sig").splitlines()
+    # Windows PowerShell may redirect stdout to UTF-16 with a byte order mark.
+    raw = path.read_bytes()
+    encoding = "utf-16" if raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)) else "utf-8-sig"
+    rows = raw.decode(encoding).splitlines()
+    # UTM's Windows driver writes diagnostics before the app starts. Keep
+    # the ordered focus trace and its completion line strict once it starts.
+    while rows and rows[0].startswith("neptune: "):
+        rows.pop(0)
     if rows != expected:
         raise ValueError(f"Unexpected focus state in {path}\n{rows}")
     print(f"All {len(EXPECTED)} changes left focus on the expected rendered control.")

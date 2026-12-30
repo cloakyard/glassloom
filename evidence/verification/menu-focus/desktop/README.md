@@ -30,3 +30,15 @@ cargo test --offline --locked -p glassloom --test api_0_3
 ```
 
 Use the Linux manifest with `cargo run --offline --locked --manifest-path ports/linux/Cargo.toml --example menu -- --focus-study` after preparing that workspace. Run the [grader](verify.py) without arguments to check the archived report.
+
+### Windows
+
+Run the example from Windows PowerShell or PowerShell 7 with the interactive desktop unlocked. Keep the menu window in front until the study exits.
+
+```powershell
+cargo run --locked -p glassloom --features windows-glass --example menu -- --focus-study > menu-focus.txt
+if ($LASTEXITCODE -ne 0) { throw "Menu focus study failed" }
+py -3 evidence/verification/menu-focus/desktop/verify.py menu-focus.txt
+```
+
+The grader reads UTF-8 and byte-order-marked UTF-16. It skips only leading `neptune: ` diagnostics from the UTM graphics driver. A missing step, an unexpected line within the trace or extra output after the completion line fails the check.
