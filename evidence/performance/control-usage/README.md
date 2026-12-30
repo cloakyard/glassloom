@@ -80,9 +80,11 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After eager WebGPU submission and wide Search exits, glassloom-a7eb818351f0b73d | 58 | 970,450 |
 | After brief panel focus exits, glassloom-fc25c195e95b2a86 | 58 | 971,379 |
 | After the Coastline dock shader, glassloom-b0d7979184ed1a70 | 58 | 971,829 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 411,422 |
+| After eager WebGL submission and the reduced-motion Search fix, glassloom-212af6cf27b3c877 | 58 | 972,303 |
+| After the mouse drag fix, glassloom-bb3c45027b4ebce3 | 58 | 972,625 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 412,218 |
 
-The default entry now loads 58,993 more bytes of JavaScript than before removal. Direct imports save 560,407 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 59,789 more bytes of JavaScript than before removal. Direct imports save 560,407 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -151,6 +153,10 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+The [mouse drag fix](../../interaction/convergence/search-mobile/compact/immediate/README.md#mouse-and-touch-on-the-packaged-controls) added 322 bytes to both import paths. Three builds of `glassloom-bb3c45027b4ebce3` produced identical 513,644-byte ZIPs with SHA-256 `edeb1603a8e0a008ea4ca5aa1dda41fbab174520fdd922802daea133294852e9`. The [consumer](../../web/consumer.json), all 86 checksum checks, 85 runtime and example file comparisons, the React editor, 720 slider handoffs and 18 window profiles passed.
+
+[Earlier WebGL submission and the tablet Search preview](../../interaction/convergence/search-mobile/compact/immediate/README.md) added 474 raw bytes to both import paths. Three builds of `glassloom-212af6cf27b3c877` produced identical 513,539-byte ZIPs with SHA-256 `982285349c211b0f9ba02814d25b16239238bdad9b6391a44e2bd228cfb24eea`. All 86 checksums passed and all 85 runtime and example files matched the tested build. The [standalone consumer](../../web/consumer.json), React editor, 720 slider handoffs and 18 window profiles passed across Chromium, Firefox and WebKit.
 
 [Coastline’s dock](../../interaction/convergence/search-mobile/compact/dock/README.md) adds 450 raw JavaScript bytes to both import paths. The WebGL 2 driver receives 13,329 fewer bytes for the first glass program. Three builds of `glassloom-b0d7979184ed1a70` produced identical 513,357-byte ZIPs with SHA-256 `69c311827189ade5979caac71ca9f462de0943f97f236a797682c99c840db956`. All 86 checksums passed and all 85 runtime files matched the tested build. The [consumer](../../web/consumer.json), React editor and 720 slider handoffs passed in Chromium, Firefox and WebKit. The extracted app also passed 18 window profiles.
 
