@@ -56,7 +56,10 @@ def contact_groups(sample, count=6):
     return groups
 
 
-def live_clicks(report):
+ROW_ACTIONS = ("auto", "manipulation", "manipulation", "auto", "auto", "manipulation")
+
+
+def live_clicks(report, *, compare_actions=False):
     # Count native clicks separately from the menu's release actions.
     # A delayed first click must still preempt a second activation.
     counts = {}
@@ -64,20 +67,32 @@ def live_clicks(report):
         sample = report["events"][name]
         groups = contact_groups(sample)
         clicks = [[e[2] for e in group if e[0] == "click"] for group in groups]
-        if clicks[:2] != [[name, "Lake", name]] * 2 or clicks[-1]:
-            raise ValueError(f"Unexpected reopen or hold in {name}")
-        if any(e[0] == "invoke" for group in groups[:2] for e in group):
-            raise ValueError(f"Single tap bypassed the browser in {name}")
+        if compare_actions:
+            for pair, action in zip(sample["pairs"], ROW_ACTIONS, strict=True):
+                contacts = [point[1:] for point in pair["contacts"]]
+                expected_contacts = [[name, "pinch-zoom", "auto", 1]] + [["Coast", action, "pinch-zoom", 1]] * 2
+                if (pair["open"] or pair["chosen"] != ["Coast"] or pair["scales"] != [1, 1]
+                        or contacts != expected_contacts):
+                    raise ValueError(f"Unexpected {action} result in {name}: {pair}")
+            expected = ["Coast"] * len(ROW_ACTIONS)
+            cycles = len(expected)
+        else:
+            if clicks[:2] != [[name, "Lake", name]] * 2 or clicks[-1]:
+                raise ValueError(f"Unexpected reopen or hold in {name}")
+            if any(e[0] == "invoke" for group in groups[:2] for e in group):
+                raise ValueError(f"Single tap bypassed the browser in {name}")
+            groups, clicks = groups[2:5], clicks[2:5]
+            expected = ["Lake", "Lake"] + ["Coast"] * 3 + ["Lake"]
+            cycles = 8
         native = 0
-        for group, targets in zip(groups[2:5], clicks[2:5]):
+        for group, targets in zip(groups, clicks):
             down = [e[2] for e in group if e[0] == "pointerdown"]
             invoked = [e[2] for e in group if e[0] == "invoke"]
             if down != [name, "Coast", "Coast"] or targets + invoked != [name, "Coast"] or group[-1][2]:
                 raise ValueError(f"Expected one selection in {name}, got {down=}, {targets=}, {invoked=}")
             native += not invoked
-        counts[name] = dict(native=native, recovered=3-native)
-        expected = ["Lake", "Lake"] + ["Coast"] * 3 + ["Lake"]
-        if sample["commands"] != expected or sample["changes"] != ["open", "close"] * 8:
+        counts[name] = dict(native=native, recovered=len(groups)-native)
+        if sample["commands"] != expected or sample["changes"] != ["open", "close"] * cycles:
             raise ValueError(f"Menu actions disagree with delivered clicks in {name}")
     return counts
 
@@ -121,7 +136,7 @@ def rapid_contacts(report):
 def check_row_actions(report, *, study):
     # Inspect the computed values on the contacts. One opener never showed
     # the row and must not enter either side of the touch-action comparison.
-    order = ["auto", "manipulation", "manipulation", "auto", "auto", "manipulation"]
+    order = ROW_ACTIONS
     for name in ("Document", "Closed"):
         sample = report["events"][name]
         # In the revised replay one first contact chose Coast. The second
@@ -304,10 +319,10 @@ def replay(model, source, out, packages, traces, args):
         report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
     (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     if args.rapid:
-        if args.compare_actions or args.probe_release:
+        if args.probe_release:
             print("Captured", model, rows, flush=True)
         else:
-            print(model, "row clicks from three double taps per menu", live_clicks(report), flush=True)
+            print(model, "double-tap commands", live_clicks(report, compare_actions=args.compare_actions), flush=True)
         return
     check(report)
     print("Verified", model, rows, flush=True)
