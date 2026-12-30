@@ -93,6 +93,14 @@ export async function dockContrast(page) {
           }));
         assert.equal(regions.length,6);
         await checkPixels(page,regions,minima,`Scene ${scene} at ${width}, held=${held}`,false);
+        // A bright grid line can cross the resting label on Blue hour.
+        if (!held && scene==="2" && width>=760 && height>500) {
+          await page.keyboard.press("g");
+          assert.ok(await page.locator("#grid").isChecked());
+          await frames(page);
+          await checkPixels(page,regions,minima,`Blue hour grid at ${width}`,false);
+          await page.keyboard.press("g");
+        }
       }
       await input.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     }
