@@ -121,11 +121,13 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         case "click": try host.click(host.item)
         case "right": try host.click(host.item, right: true)
         case "peer": try peer.click(peer.windows.first { name($0) == "Reference" })
-        case "escape": try host.key(53, direct: native)
+        case "escape": try host.key(53, direct: native || !host.front)
         case "down": try host.key(125, direct: native)
         case "enter": try host.key(36, direct: native)
-        case "tab": try host.key(48, direct: native)
+        case "tab": try host.key(48, direct: native || !host.front)
         case "v": try host.key(9, direct: native)
+        case "space": try host.key(49, direct: false)
+        case "cycle": try host.click(host.windows.flatMap(tree).first { name($0) == "Next device" })
         case "done": try host.click(host.windows.flatMap(tree).first { name($0) == "Done" })
         default: throw Failure("Unknown action")
         }
@@ -138,7 +140,15 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
             let el = focus as! AXUIElement
             row["focus"] = [role(el), name(el)]
         }
-        if let window = host.windows.first { row["window"] = rect(window) }
+        if native {
+            if let window = host.windows.first { row["window"] = rect(window) }
+        } else {
+            for window in host.windows {
+                let key = name(window) == "Lightbox" ? "window" : "detached"
+                guard row[key] == nil else { throw Failure("Duplicate window") }
+                row[key] = rect(window)
+            }
+        }
         if let menu = nodes.first(where: { role($0) == "AXMenu" && !frame($0).isEmpty }) {
             row["menu"] = rect(menu)
             let items = tree(menu).filter { role($0) == "AXMenuItem" }
@@ -171,6 +181,12 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         try record("return-menu", "click")
         try record("leave-menu", "escape")
         try record("panel-mode", "v")
+        try record("active-panel", "click")
+        try record("active-cancel", "escape")
+        try record("inline-panel", "space")
+        try record("inline-advance", "tab")
+        try record("inline-wrap", "tab")
+        try record("inline-cancel", "escape")
         try record("switch", "peer")
     }
     if kind != "menu" {
@@ -179,6 +195,7 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         if !native { try record("wrap", "tab") }
         try record("cancel-panel", "escape")
         try record("reopen", "click")
+        if !native { try record("refreshed", "cycle") }
         try record("done", "done")
         try record("toggle-panel", "click")
         try record("close-panel", "click")

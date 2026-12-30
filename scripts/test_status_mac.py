@@ -40,6 +40,13 @@ class StatusReplay(unittest.TestCase):
             ("return-menu", "front", "peer"),
             ("deactivate-panel", "Done", [0, 0, 88, 28]),
             ("advance", "focus", ["AXButton", "Next device"]),
+            ("panel", "front", "owner"),
+            ("done", "front", "owner"),
+            ("active-cancel", "focus", ["AXWindow", ""]),
+            ("inline-advance", "focus", ["AXButton", "Next device"]),
+            ("inline-panel", "detached", [1089, 35, 288, 162]),
+            ("reopen", "detached", [1010, 70, 288, 162]),
+            ("refreshed", "Next device", [1107, 149, 100, 28]),
             ("scan", "selected", []),
             ("menu", "menu", [1200, 32, 129, 82]),
         ):

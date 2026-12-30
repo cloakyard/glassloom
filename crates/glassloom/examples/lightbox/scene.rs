@@ -1,6 +1,6 @@
 //! A fixture provider supplies local images. No camera, scanner or paired phone is required.
 use glassloom::{
-    GlassButton, GlassCommand, GlassCommandGroup, GlassCommandMenu,
+    GlassButton, GlassButtonSize, GlassCommand, GlassCommandGroup, GlassCommandMenu,
     GlassDefaultToolbarItem::{Inspector, Sidebar},
     GlassImage, GlassImageData, GlassMenuBarExtra, GlassMenuBarStyle, GlassSegmentedPicker,
     GlassStatusItem, GlassToolbar, GlassToolbarPlacement, GlassWindow,
@@ -107,6 +107,9 @@ impl Lightbox {
         w.focus(extra.focus_handle(), cx);
         #[cfg(not(gpui_accesskit))]
         w.focus(extra.focus_handle());
+        #[cfg(target_os = "macos")]
+        let registration = extra.install_with_panel(w, cx, Self::panel);
+        #[cfg(not(target_os = "macos"))]
         let registration = extra.install(w, cx);
         cx.spawn(async move |weak, cx| {
             let result = registration.await;
@@ -122,7 +125,7 @@ impl Lightbox {
         })
         .detach();
         cx.observe_window_activation(w, |this, w, cx| {
-            if !w.is_window_active() && this.extra.is_presented(cx) {
+            if !w.is_window_active() && this.extra.is_presented_in(w, cx) {
                 this.extra.dismiss(w, cx);
             }
         })
@@ -245,10 +248,17 @@ impl Lightbox {
             .justify_center()
             .px(px(18.))
             .gap(px(9.))
-            .child(heading("Capture source"))
+            .text_size(px(13.))
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("Capture source"),
+            )
             .child(format!(
-                "{}    /    {} imports",
-                DEVICES[self.device], self.count
+                "{}    /    {} {}",
+                DEVICES[self.device],
+                self.count,
+                if self.count == 1 { "import" } else { "imports" }
             ))
             .child(if CAPTURES[self.device].is_empty() {
                 "No device connected"
@@ -267,11 +277,12 @@ impl Lightbox {
                                 this.device((this.device + 1) % DEVICES.len(), cx)
                             });
                         })
+                        .control_size(GlassButtonSize::Regular)
                         .track_focus(self.extra.panel_focus()),
                     )
                     .child(
                         GlassButton::new("done", "Done", move |w, cx| done.dismiss(w, cx))
-                            .prominent(true),
+                            .control_size(GlassButtonSize::Regular),
                     ),
             )
     }

@@ -1,6 +1,7 @@
 #import <AppKit/AppKit.h>
 
-typedef void (*GlassStatusPress)(const void *);
+typedef struct { double x, y; } GlassStatusAnchor;
+typedef void (*GlassStatusPress)(const void *, GlassStatusAnchor);
 
 @interface GlassStatusTarget : NSObject
 @property(nonatomic, strong) NSStatusItem *item;
@@ -10,7 +11,9 @@ typedef void (*GlassStatusPress)(const void *);
 
 @implementation GlassStatusTarget
 - (void)activate:(id)sender {
-    if (_context) _press(_context);
+    NSStatusBarButton *button = self.item.button;
+    NSRect frame = [button.window convertRectToScreen:[button convertRect:button.bounds toView:nil]];
+    if (_context) _press(_context, (GlassStatusAnchor){NSMinX(frame), NSMinY(frame)});
 }
 @end
 
@@ -37,4 +40,26 @@ void glass_status_remove(void *handle) {
     target.item.button.target = nil;
     target.item.button.action = NULL;
     [NSStatusBar.systemStatusBar removeStatusItem:target.item];
+}
+
+// AppKit screen coordinates keep each display's origin and scale. The
+// NSPanel itself is GPUI's nonactivating PopUp, including its event loop.
+bool glass_status_position(void *view, GlassStatusAnchor anchor) {
+    NSWindow *panel = ((__bridge NSView *)view).window;
+    if (![panel isKindOfClass:NSPanel.class]) return false;
+    for (NSScreen *screen in NSScreen.screens) {
+        if (!NSPointInRect(NSMakePoint(anchor.x, anchor.y), screen.frame)) continue;
+        NSRect visible = screen.visibleFrame;
+        NSRect frame = panel.frame;
+        if (frame.size.width > visible.size.width) return false;
+        frame.origin.x = MAX(NSMinX(visible), MIN(anchor.x, NSMaxX(visible) - frame.size.width));
+        frame.origin.y = MIN(anchor.y, NSMaxY(visible)) - frame.size.height - 2;
+        if (NSMinY(frame) < NSMinY(visible)) return false;
+        panel.hidesOnDeactivate = NO;
+        panel.hasShadow = YES;
+        [panel setFrame:frame display:YES];
+        [panel makeKeyAndOrderFront:nil];
+        return true;
+    }
+    return false;
 }

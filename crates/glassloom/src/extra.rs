@@ -1,6 +1,6 @@
 //! A desktop status item and its window-owned menu or glass panel.
 //! Native callbacks only enqueue activation. Views and actions stay on GPUI's
-//! foreground executor and the owning window retains keyboard focus.
+//! foreground executor. macOS can present a nonactivating status panel.
 use crate::{GlassButton, GlassCommandMenu, GlassMenu, GlassPopover};
 use gpui::{
     AnyElement, App, ElementId, FocusHandle, Pixels, SharedString, Size, Task, Window, div, point,
@@ -51,7 +51,23 @@ impl GlassStatusItem {
         cx: &mut App,
         activate: impl Fn(&mut Window, &mut App) + 'static,
     ) -> Task<io::Result<Self>> {
-        let label = label.into();
+        Self::register(
+            label.into(),
+            w,
+            cx,
+            activate,
+            #[cfg(target_os = "macos")]
+            None,
+        )
+    }
+
+    fn register(
+        label: SharedString,
+        w: &mut Window,
+        cx: &mut App,
+        activate: impl Fn(&mut Window, &mut App) + 'static,
+        #[cfg(target_os = "macos")] intercept: Option<native::Intercept>,
+    ) -> Task<io::Result<Self>> {
         if label.trim().is_empty()
             || label.chars().any(char::is_control)
             || label.encode_utf16().count() > 127
@@ -66,9 +82,13 @@ impl GlassStatusItem {
         #[cfg(target_os = "macos")]
         let mut activate = native::when_key(activate);
         let events = w.spawn(cx, async move |cx| {
-            while receive.recv().await.is_ok() {
+            while let Ok(_press) = receive.recv().await {
                 if cx
                     .update(|w, cx| {
+                        #[cfg(target_os = "macos")]
+                        if intercept.as_ref().is_some_and(|open| open(_press, w, cx)) {
+                            return;
+                        }
                         cx.activate(true);
                         w.activate_window();
                         activate(w, cx);
@@ -104,6 +124,8 @@ pub struct GlassMenuBarExtra {
     style: Rc<Cell<GlassMenuBarStyle>>,
     menu: Rc<RefCell<Option<GlassMenu>>>,
     panel: GlassPopover,
+    #[cfg(target_os = "macos")]
+    detached: Rc<Cell<Option<gpui::AnyWindowHandle>>>,
     opener: FocusHandle,
     initial: FocusHandle,
     strength: f32,
@@ -120,6 +142,8 @@ impl GlassMenuBarExtra {
         let label = label.into();
         Self {
             panel: GlassPopover::new(panel_size).label(label.clone()),
+            #[cfg(target_os = "macos")]
+            detached: Default::default(),
             label,
             commands,
             style: Default::default(),
@@ -163,6 +187,10 @@ impl GlassMenuBarExtra {
         &self.initial
     }
     pub fn is_presented(&self, cx: &App) -> bool {
+        #[cfg(target_os = "macos")]
+        if self.detached.get().is_some() {
+            return true;
+        }
         self.panel.is_presented()
             || self
                 .menu
@@ -170,6 +198,16 @@ impl GlassMenuBarExtra {
                 .as_ref()
                 .is_some_and(|m| m.is_popup_open(cx))
     }
+    /// Whether this window hosts the open surface. The toolbar losing focus
+    /// to a detached status panel must not dismiss the panel it just opened.
+    pub fn is_presented_in(&self, _w: &Window, cx: &App) -> bool {
+        #[cfg(target_os = "macos")]
+        if let Some(handle) = self.detached.get() {
+            return handle == _w.window_handle();
+        }
+        self.is_presented(cx)
+    }
+
     /// Install the optional desktop entry point. Keep the in-window trigger
     /// mounted as the anchor, including on desktops with no status area.
     pub fn install(&self, w: &mut Window, cx: &mut App) -> Task<io::Result<GlassStatusItem>> {
@@ -204,6 +242,15 @@ impl GlassMenuBarExtra {
         w.refresh();
     }
     pub fn dismiss(&self, w: &mut Window, cx: &mut App) {
+        #[cfg(target_os = "macos")]
+        if let Some(handle) = self.detached.take() {
+            if handle == w.window_handle() {
+                w.remove_window();
+            } else {
+                let _ = handle.update(cx, |_, w, _| w.remove_window());
+            }
+            return;
+        }
         if let Some(menu) = self.menu.take() {
             menu.dismiss_popup(w, cx);
         }

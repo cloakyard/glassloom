@@ -257,6 +257,18 @@ impl GlassPopover {
         .into_any_element()
     }
 
+    #[cfg(target_os = "macos")]
+    pub(crate) fn extent(&self) -> Size<Pixels> {
+        self.extent
+    }
+
+    pub(crate) fn material(&self, w: &Window) -> (GlassSurface, gpui::Rgba) {
+        GlassSurface::at_strength(self.strength, px(18.))
+            .content_backing(self.backing)
+            .opaque(self.opaque)
+            .with_adaptive_foreground(w)
+    }
+
     fn layer(
         &self,
         id: ElementId,
@@ -269,10 +281,7 @@ impl GlassPopover {
         let scope = session.scope;
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
-        let (surface, ink) = GlassSurface::at_strength(self.strength, px(18.))
-            .content_backing(self.backing)
-            .opaque(self.opaque)
-            .with_adaptive_foreground(w);
+        let (surface, ink) = self.material(w);
         let arrow = match surface.paired_tones {
             Some([tone, _]) => rgb(u32::from(tone) * 0x010101),
             None => crate::GlassColor::adaptive(0xececf0, 0x39393e).resolve(w),

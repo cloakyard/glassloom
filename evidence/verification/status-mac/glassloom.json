@@ -517,6 +517,222 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
+    "Done" : [
+      1303,
+      149,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      ""
+    ],
+    "front" : "owner",
+    "input" : "click",
+    "Next device" : [
+      1107,
+      149,
+      96,
+      24
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "active-panel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "active-cancel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "Done" : [
+      1122,
+      530,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXButton",
+      "Next device"
+    ],
+    "front" : "owner",
+    "input" : "space",
+    "Next device" : [
+      926,
+      530,
+      96,
+      24
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "inline-panel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "Done" : [
+      1122,
+      530,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "front" : "owner",
+    "input" : "tab",
+    "Next device" : [
+      926,
+      530,
+      96,
+      24
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "inline-advance",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "Done" : [
+      1122,
+      530,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXButton",
+      "Next device"
+    ],
+    "front" : "owner",
+    "input" : "tab",
+    "Next device" : [
+      926,
+      530,
+      96,
+      24
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "inline-wrap",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Capture"
+    ],
+    "front" : "owner",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "inline-cancel",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
     "focus" : [
       "AXButton",
       "Capture"
@@ -544,23 +760,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Next device"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "click",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
@@ -583,23 +805,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Done"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "tab",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
@@ -622,23 +850,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Next device"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "tab",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
@@ -665,7 +899,7 @@
       "AXButton",
       "Capture"
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "escape",
     "status" : [
       1088,
@@ -688,23 +922,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Next device"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "click",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
@@ -727,11 +967,56 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
+    "Done" : [
+      1303,
+      149,
+      56,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      ""
+    ],
+    "front" : "peer",
+    "input" : "cycle",
+    "Next device" : [
+      1107,
+      149,
+      96,
+      24
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "refreshed",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
     "focus" : [
       "AXButton",
       "Capture"
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "done",
     "status" : [
       1088,
@@ -754,23 +1039,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Next device"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "click",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
@@ -797,7 +1088,7 @@
       "AXButton",
       "Capture"
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "click",
     "status" : [
       1088,
@@ -820,23 +1111,29 @@
       77,
       28
     ],
+    "detached" : [
+      1089,
+      35,
+      288,
+      162
+    ],
     "Done" : [
-      1118,
-      533.5,
-      60,
-      28
+      1303,
+      149,
+      56,
+      24
     ],
     "focus" : [
-      "AXButton",
-      "Next device"
+      "AXWindow",
+      ""
     ],
-    "front" : "owner",
+    "front" : "peer",
     "input" : "click",
     "Next device" : [
-      926,
-      533.5,
-      100,
-      28
+      1107,
+      149,
+      96,
+      24
     ],
     "status" : [
       1088,
