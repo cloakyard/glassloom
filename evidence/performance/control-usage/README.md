@@ -72,6 +72,7 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After foreground reads and covered selection handling, glassloom-46b566800928947a | 58 | 955,713 |
 | After editor focus, command cancellation and drag updates, glassloom-c6b4c8e9c84a6de4 | 58 | 958,199 |
 | After tablet Search focus recovery, glassloom-e849f15bdf059960 | 58 | 958,357 |
+| After Help sizing in tall rows, glassloom-9ef6369ef6f7635e | 58 | 958,357 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 402,454 |
 
 The default entry now loads 45,521 more bytes of JavaScript than before removal. Direct imports save 555,903 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
@@ -143,6 +144,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+The [circular Help targets](../../verification/help-web/README.md#circular-targets-in-tall-form-rows) added 28 compressed bytes and left JavaScript sizes unchanged. Three 508,732-byte preview ZIPs matched with SHA-256 `1d170a269f322f158341e4ae546e13a4eb04ccd1597d0e511f26708e7647a6c8`. All 86 checksums and 90 exports passed. The packaged replay matched the local build on all 15 navigations and both face sizes.
 
 Three preview builds with [tablet Search focus recovery](../../verification/search-focus-loss/README.md#interrupting-a-held-close-button) produced identical 508,704-byte ZIPs. SHA-256 was `79fc9adc60c45c0421cc3f42ebe18c46531085e9b64755910b6a6fdbf2dad4a0`. All 86 checksums and the 90-export inventory passed. The ZIP grew by 51 bytes and the default entry by 158 bytes. Direct imports for the illustrated form stayed at 402,454 bytes.
 
