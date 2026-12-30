@@ -38,6 +38,14 @@ impl Almanac {
         w.focus(&title, cx);
         #[cfg(not(gpui_accesskit))]
         w.focus(&title);
+        let mut help = GlassPopover::new(size(px(306.), px(222.))).label("Calendar help");
+        if std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+            && std::env::args_os().any(|arg| arg == "--help-motion")
+        {
+            help = help
+                .reduce_motion(std::env::args_os().any(|arg| arg == "--reduce-help-motion"))
+                .on_dismiss(|reason, _, _| println!("Dismiss {reason:?}"));
+        }
         Self {
             study: study(),
             covered_help: std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
@@ -58,7 +66,7 @@ impl Almanac {
             limited: false,
             strength: 0.5,
             title,
-            help: GlassPopover::new(size(px(306.), px(222.))).label("Calendar help"),
+            help,
             opener: cx.focus_handle().tab_stop(true),
             done: cx.focus_handle().tab_stop(true),
         }

@@ -23,7 +23,11 @@ def plan():
 
 
 def inputs():
-    return "\n".join(step.replace("Tab", "tab").replace(" ", ":") for step in plan()[0]["steps"])
+    # The desktop comparison samples settled Help content and returned focus.
+    transitions = {"help", "dismiss", "keyboard", "outside"}
+    return "\n".join(step.replace("Tab", "tab").replace(" ", ":")
+                     + (":wait:240" if step.split()[0] in transitions else "")
+                     for step in plan()[0]["steps"])
 
 
 def capture(out):

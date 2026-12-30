@@ -1,0 +1,121 @@
+{
+  "diameter": [
+    24,
+    24
+  ],
+  "events": [
+    {
+      "action": "rest",
+      "focus": [
+        "AXMenuButton",
+        "Winter studio"
+      ],
+      "ms": 417.318,
+      "opens": 0
+    },
+    {
+      "action": "down",
+      "ms": 756.602
+    },
+    {
+      "action": "held",
+      "focus": [
+        "AXMenuButton",
+        "Winter studio"
+      ],
+      "ms": 1011.596,
+      "opens": 0
+    },
+    {
+      "action": "lift",
+      "ms": 1011.679
+    },
+    {
+      "action": "opened",
+      "done": [
+        40,
+        237.5,
+        270,
+        28
+      ],
+      "focus": [
+        "AXButton",
+        "Done"
+      ],
+      "ms": 1612.839,
+      "opens": 1
+    },
+    {
+      "action": "escape",
+      "ms": 1613.532
+    },
+    {
+      "action": "closed",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 2192.209,
+      "opens": 1
+    },
+    {
+      "action": "early",
+      "ms": 2194.342
+    },
+    {
+      "action": "interrupt",
+      "ms": 2287.796
+    },
+    {
+      "action": "interrupted",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 2925.526,
+      "opens": 2
+    },
+    {
+      "action": "again",
+      "ms": 2936.539
+    },
+    {
+      "action": "reopened",
+      "done": [
+        40,
+        237.5,
+        270,
+        28
+      ],
+      "focus": [
+        "AXButton",
+        "Done"
+      ],
+      "ms": 3544.156,
+      "opens": 3
+    },
+    {
+      "action": "dismiss",
+      "ms": 3551.894
+    },
+    {
+      "action": "finished",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 4106.804,
+      "opens": 3
+    }
+  ],
+  "increaseContrast": false,
+  "profile": "desktop",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "scale": 2,
+  "actions": [
+    "Calendar help",
+    "Calendar help",
+    "Calendar help"
+  ]
+}

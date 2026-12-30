@@ -1,4 +1,5 @@
 //! In-window presentations anchored to the current, clipped trigger geometry.
+mod motion;
 use crate::{
     GlassLayoutDirection, GlassSurface,
     focus::{ReturnFocus, focus, snapshot},
@@ -8,9 +9,11 @@ use gpui::{
     PathBuilder, Pixels, Point, SharedString, Size, Window, canvas, div, point, prelude::*, px,
     rgb, size,
 };
+use motion::Transition;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    time::Instant,
 };
 
 /// Preferred side of the opener. Leading and trailing follow layout direction.
@@ -33,8 +36,8 @@ pub enum GlassPopoverDismissal {
     AnchorHidden,
 }
 
-#[derive(Clone)]
 struct Session {
+    transition: Cell<Option<Transition>>,
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     opener: Rc<crate::button_access::PopoverOpener>,
     backdrop: crate::touch::Backdrop,
@@ -50,7 +53,7 @@ type Dismiss = Rc<dyn Fn(GlassPopoverDismissal, &mut Window, &mut App)>;
 /// use their own menus, scroll views and other deferred elements.
 #[derive(Clone)]
 pub struct GlassPopover {
-    session: Rc<RefCell<Option<Session>>>,
+    session: Rc<RefCell<Option<Rc<Session>>>>,
     anchor: Rc<Cell<Option<Bounds<Pixels>>>>,
     extent: Size<Pixels>,
     edge: GlassPopoverEdge,
@@ -58,6 +61,7 @@ pub struct GlassPopover {
     strength: f32,
     backing: f32,
     opaque: bool,
+    reduce: bool,
     label: SharedString,
     dismissed: Option<Dismiss>,
 }
@@ -79,6 +83,7 @@ impl GlassPopover {
             strength: 0.5,
             backing: 0.,
             opaque: false,
+            reduce: false,
             label: "Popover".into(),
             dismissed: None,
         }
@@ -115,6 +120,16 @@ impl GlassPopover {
         self
     }
 
+    /// Skip entry and interactive exit motion. The system setting also wins.
+    pub fn reduce_motion(mut self, enabled: bool) -> Self {
+        self.reduce = enabled;
+        self
+    }
+
+    fn reduced(&self, cx: &App) -> bool {
+        self.reduce || crate::pair_motion::reduced_motion(cx)
+    }
+
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = label.into();
         self
@@ -128,6 +143,7 @@ impl GlassPopover {
         self
     }
 
+    /// True during entry and interactive dismissal, until focus returns.
     pub fn is_presented(&self) -> bool {
         self.session.borrow().is_some()
     }
@@ -135,6 +151,8 @@ impl GlassPopover {
     /// Give a control inside the panel initial focus. Repeated requests leave
     /// an edit inside the panel alone. If the platform has focused the
     /// opener again, move back into the existing panel for keyboard input.
+    /// Presenting during an Escape or outside dismissal resumes the current
+    /// panel without firing its dismissal callback.
     pub fn present(
         &self,
         opener: &FocusHandle,
@@ -146,29 +164,61 @@ impl GlassPopover {
         // Without a focused descendant, Escape and Tab miss the open panel.
         // Only recover through the original trigger and a live child. Drop
         // the session borrow before focus callbacks can dismiss the panel.
-        let recover = self.session.borrow().as_ref().map(|session| {
-            session.restore.focused_opener(opener, w) && session.scope.contains(initial, w)
-        });
-        if let Some(recover) = recover {
-            if recover {
+        let current = self.session.borrow().clone();
+        if let Some(session) = current {
+            let pending = session.transition.get();
+            let resuming = pending.is_some_and(|t| t.closing.is_some());
+            if resuming {
+                session.transition.set(
+                    (!self.reduced(cx))
+                        .then(|| Transition::retarget(pending, None, Instant::now())),
+                );
+                w.refresh();
+            }
+            if (resuming || session.restore.focused_opener(opener, w))
+                && session.scope.contains(initial, w)
+            {
                 focus(initial, w, cx);
             }
             return;
         }
         self.anchor.take();
-        self.session.replace(Some(Session {
+        self.session.replace(Some(Rc::new(Session {
+            transition: Cell::new((!self.reduced(cx)).then(|| Transition::open(Instant::now()))),
             #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
             opener: crate::button_access::PopoverOpener::register(w, cx, opener),
             backdrop: Default::default(),
             restore: ReturnFocus::capture(opener, w),
             scope: cx.focus_handle(),
-        }));
+        })));
         w.refresh();
         focus(initial, w, cx);
     }
 
+    /// Close immediately and return focus before invoking the dismissal handler.
     pub fn dismiss(&self, w: &mut Window, cx: &mut App) {
         self.close(GlassPopoverDismissal::Action, w, cx);
+    }
+
+    fn cancel(&self, reason: GlassPopoverDismissal, w: &mut Window, cx: &mut App) {
+        let Some(session) = self.session.borrow().clone() else {
+            return;
+        };
+        let pending = session.transition.get();
+        if pending.is_some_and(|t| t.closing.is_some()) {
+            return;
+        }
+        if self.reduced(cx) {
+            self.close(reason, w, cx);
+            return;
+        }
+        session.transition.set(Some(Transition::retarget(
+            pending,
+            Some(reason),
+            Instant::now(),
+        )));
+        w.refresh();
+        focus(&session.scope, w, cx);
     }
 
     fn close(&self, reason: GlassPopoverDismissal, w: &mut Window, cx: &mut App) {
@@ -180,7 +230,7 @@ impl GlassPopover {
         session.opener.backdrop.set(None);
         self.anchor.take();
         w.refresh();
-        session.restore.restore(w, cx);
+        session.restore.clone().restore(w, cx);
         if let Some(f) = &self.dismissed {
             f(reason, w, cx);
         }
@@ -238,6 +288,34 @@ impl GlassPopover {
                     w.refresh();
                     return None;
                 };
+                let mut opacity = 1.;
+                if let Some(transition) = session.transition.get() {
+                    let (value, speed) = transition.sample(Instant::now(), popover.reduced(cx));
+                    opacity = value;
+                    if speed == 0. && value == 0. && transition.closing.is_some() {
+                        // Prepaint holds the host borrow. A reopen or replacement
+                        // before this runs must neither steal focus nor notify.
+                        w.defer(cx, move |w, cx| {
+                            let current = popover
+                                .session
+                                .borrow()
+                                .as_ref()
+                                .is_some_and(|active| Rc::ptr_eq(active, &session));
+                            if current
+                                && session.transition.get() == Some(transition)
+                                && let Some(reason) = transition.closing
+                            {
+                                popover.close(reason, w, cx);
+                            }
+                        });
+                        return None;
+                    }
+                    if speed == 0. && value == 1. && transition.closing.is_none() {
+                        session.transition.set(None);
+                    } else {
+                        w.request_animation_frame();
+                    }
+                }
                 // On AppKit insert the backdrop explicitly so AX can cross
                 // exactly this hitbox, leaving other occluding layers intact.
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
@@ -247,6 +325,7 @@ impl GlassPopover {
                 )));
                 let mut layer = popover
                     .layer(id, anchor, bounds, session, content, w)
+                    .opacity(opacity)
                     .into_any_element();
                 layer.prepaint_as_root(
                     bounds.origin,
@@ -285,11 +364,15 @@ impl GlassPopover {
         id: ElementId,
         anchor: Bounds<Pixels>,
         bounds: Bounds<Pixels>,
-        session: Session,
+        session: Rc<Session>,
         content: AnyElement,
         w: &Window,
-    ) -> impl IntoElement + use<> {
-        let scope = session.scope;
+    ) -> impl IntoElement + gpui::Styled + use<> {
+        let scope = session.scope.clone();
+        let closing = session
+            .transition
+            .get()
+            .is_some_and(|t| t.closing.is_some());
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
         let (surface, ink) = self.material(w);
@@ -301,7 +384,7 @@ impl GlassPopover {
         let outside = self.clone();
         let dismiss = move |_: &gpui::MouseDownEvent, w: &mut Window, cx: &mut App| {
             if !w.is_touch_tap() {
-                outside.close(GlassPopoverDismissal::Outside, w, cx);
+                outside.cancel(GlassPopoverDismissal::Outside, w, cx);
             }
             w.prevent_default();
             cx.stop_propagation();
@@ -353,7 +436,7 @@ impl GlassPopover {
                         d.occlude()
                     })
                     .child(session.backdrop.taps(true, move |w, cx| {
-                        tap.close(GlassPopoverDismissal::Outside, w, cx)
+                        tap.cancel(GlassPopoverDismissal::Outside, w, cx)
                     }))
                     .on_mouse_down(MouseButton::Left, dismiss.clone())
                     .on_mouse_down(MouseButton::Right, dismiss),
@@ -385,10 +468,16 @@ impl GlassPopover {
                 .size_full(),
             )
             .child(body)
+            .when(closing, |el| el.child(div().absolute().inset_0().occlude()))
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
+                if closing {
+                    w.prevent_default();
+                    cx.stop_propagation();
+                    return;
+                }
                 let key = &event.keystroke;
                 if key.key == "escape" && key.modifiers == Default::default() {
-                    keys.close(GlassPopoverDismissal::Escape, w, cx);
+                    keys.cancel(GlassPopoverDismissal::Escape, w, cx);
                 } else if key.key == "tab"
                     && !key.modifiers.control
                     && !key.modifiers.alt

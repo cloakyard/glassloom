@@ -103,8 +103,15 @@ def capture(out):
         for theme in ("light", "dark"):
             folder = out / theme
             folder.mkdir()
+            # The placement and swatch checks need the settled layer. The
+            # independent Help motion trace measures intermediate frames.
+            transitions = {"below", "dismiss", "again", "outside", "reopened",
+                           "edit", "cancel", "reopen", "saved", "rollback",
+                           "cancel-open", "rgb", "closed", "open-ax", "again-ax",
+                           "alpha-open", "escape"}
+            commands = (s + ":wait:240" if s.split(":")[0] in transitions else s for s in plan())
             data = subprocess.check_output(
-                [binary, theme, "\n".join(plan())], cwd=folder, timeout=100
+                [binary, theme, "\n".join(commands)], cwd=folder, timeout=100
             )
             # Save equal PNGs once per appearance. Keep the full input
             # sequence and recheck the pixels for every state.

@@ -1,0 +1,148 @@
+{
+  "diameter": [
+    24,
+    24
+  ],
+  "events": [
+    {
+      "action": "rest",
+      "focus": [
+        "AXMenuButton",
+        "Winter studio"
+      ],
+      "ms": 423.604,
+      "opens": 0
+    },
+    {
+      "action": "down",
+      "ms": 760.581
+    },
+    {
+      "action": "held",
+      "focus": [
+        "AXMenuButton",
+        "Winter studio"
+      ],
+      "ms": 997.915,
+      "opens": 0
+    },
+    {
+      "action": "lift",
+      "ms": 997.973
+    },
+    {
+      "action": "opened",
+      "done": [
+        40,
+        237.5,
+        270,
+        28
+      ],
+      "focus": [
+        "AXButton",
+        "Done"
+      ],
+      "ms": 1584.632,
+      "opens": 1
+    },
+    {
+      "action": "escape",
+      "ms": 1584.865
+    },
+    {
+      "action": "closed",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 2156.532,
+      "opens": 1
+    },
+    {
+      "action": "early",
+      "ms": 2217.096
+    },
+    {
+      "action": "interrupt",
+      "ms": 2312.964
+    },
+    {
+      "action": "interrupted",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 2930.652,
+      "opens": 2
+    },
+    {
+      "action": "again",
+      "ms": 2939.971
+    },
+    {
+      "action": "reopened",
+      "done": [
+        40,
+        237.5,
+        270,
+        28
+      ],
+      "focus": [
+        "AXButton",
+        "Done"
+      ],
+      "ms": 3551.719,
+      "opens": 3
+    },
+    {
+      "action": "leave",
+      "ms": 3553.845
+    },
+    {
+      "action": "resume",
+      "ms": 3611.388
+    },
+    {
+      "action": "resumed",
+      "done": [
+        40,
+        237.5,
+        270,
+        28
+      ],
+      "focus": [
+        "AXButton",
+        "Done"
+      ],
+      "ms": 4099.016,
+      "opens": 4
+    },
+    {
+      "action": "dismiss",
+      "ms": 4105.179
+    },
+    {
+      "action": "finished",
+      "focus": [
+        "AXButton",
+        "Calendar help"
+      ],
+      "ms": 4651.334,
+      "opens": 4
+    }
+  ],
+  "increaseContrast": false,
+  "profile": "desktop",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "scale": 2,
+  "actions": [
+    "Calendar help",
+    "Dismiss Escape",
+    "Calendar help",
+    "Dismiss Escape",
+    "Calendar help",
+    "Calendar help",
+    "Dismiss Action"
+  ]
+}

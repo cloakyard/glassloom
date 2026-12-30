@@ -21,6 +21,8 @@ At each of ten checkpoints, the driver probed the center and points 1 pt inside 
 
 The [SwiftUI](swiftui.log), [Glassloom Desktop](glassloom.log) and [Glassloom Touch](glassloom-touch.log) action traces agree. The three opening clicks and both AXPress requests each fired once. The final dismissal click fired no action. SwiftUI reported the window as focused throughout. Glassloom explicitly moves focus to Done and restores it to Help for keyboard operation.
 
+The [Mac motion replay](motion/README.md) compares the held face, initial reveal, Escape during entry, reopening during dismissal and the developer motion override against SwiftUI.
+
 ## Nested Calendar and Session help
 
 On December 30, 2026 two runs on the same M2 Max running macOS 27.3.1 (26C91) and Xcode 27.3 (27C47) produced byte-identical logs and accessibility snapshots. A second Help button inside Calendar help opens instructions about changing a session. This fixture uses two ordinary Glassloom popovers anchored to separate Help buttons. Both overlays live at the window level so the inner panel can draw beyond the first. The normal Almanac example remains a single panel.
