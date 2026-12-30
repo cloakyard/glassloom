@@ -26,6 +26,16 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
                 }
                 try await Task.sleep(for: .milliseconds(10))
             }
+            // On macOS 27 an AppKit menu adds child windows to this filter.
+            // ScreenCaptureKit otherwise scales the whole window group into
+            // the host's bounds, shrinking each nested level differently.
+            // With no child, the independent window uses local coordinates.
+            if #available(macOS 27, *) {
+                let popup = await MainActor.run {
+                    NSApp.windows.contains { $0.isVisible && $0.level == .popUpMenu }
+                }
+                recording.config.sourceRect = popup ? recording.filter.contentRect : .zero
+            }
         }
         let destination = directory.appendingPathComponent(name+".png")
         try await recording.capture(to: destination)
