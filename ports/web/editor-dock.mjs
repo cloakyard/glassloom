@@ -1,4 +1,4 @@
-import {bindContact,changedAttribute} from "./contact.mjs";
+import {bindContact,changedAttribute,claimTouch} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
@@ -1290,6 +1290,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // never had focus, so focusout on the dock alone cannot catch it.
         // Suppress the compatibility mousedown after a cancelled tap too.
         e.preventDefault();
+        // Direct taps already activate at pointerup. A later touch click
+        // can steal a newer trackpad click before the browser dispatches it.
+        claimTouch(e,lifetime);
         const options = {signal:lifetime,capture:true};
         doc.addEventListener("focusin",cancel,options);
         // Changes within one shadow tree can be invisible to the document.

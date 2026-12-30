@@ -132,6 +132,45 @@ async function routed(page,input) {
   } finally { await session?.detach(); }
 }
 
+// Chromium can discard the trackpad click if the previous finger's
+// compatibility click fires between the mouse press and release.
+async function takeover(page) {
+  const client=await page.context().newCDPSession(page);
+  const result={lifts:0,wrong:0};
+  try {
+    for (const width of [390,820]) {
+      await page.setViewportSize({width,height:844});
+      for (const kind of ["tab","radio"]) for (const shadow of [false,true])
+        for (const pointerType of ["mouse","pen"]) for (const fingerFirst of [true,false]) {
+        const [finger,pointer]=await page.evaluate(({kind,shadow})=>{
+          const t=window.test=window.mount({kind,shadow,dir:shadow?"rtl":"ltr"});
+          return [t.b,t.c].map(node=>{
+            const r=node.getBoundingClientRect();
+            return {x:r.left+r.width/2,y:r.top+r.height/2};
+          });
+        },{kind,shadow});
+        const touch=down=>client.send("Input.dispatchTouchEvent",
+          {type:down?"touchStart":"touchEnd",touchPoints:down?[finger]:[]});
+        const press=down=>client.send("Input.dispatchMouseEvent",{...pointer,pointerType,
+          type:down?"mousePressed":"mouseReleased",button:"left",buttons:+down,clickCount:1});
+        await touch(true);
+        await press(true);
+        if (fingerFirst) await touch(false);
+        assert.equal(await page.evaluate(()=>test.value()==="a" && !test.changes.length),true);
+        await press(false);
+        if (!fingerFirst) await touch(false);
+        result.lifts++;
+        if (!await page.evaluate(()=>{
+          const ok=test.value()==="c" && test.changes.length===1 && test.clean() && test.scope.activeElement===test.c;
+          test.control.destroy();
+          return ok;
+        })) result.wrong++;
+      }
+    }
+    return result;
+  } finally { await client.detach(); }
+}
+
 // WebKit can blur the focused radio on mousedown before the first
 // horizontal move. Verify uninterrupted drags, reversals and ordinary
 // clicks while focus already belongs to the picker.
@@ -180,13 +219,15 @@ for (const type of [chromium,firefox,webkit]) {
       const mouse=await routed(page,"mouse");
       const touch=type===chromium ? await routed(page,"touch") : undefined;
       const focused=await focusedPicker(page);
+      const mixed=type===chromium ? await takeover(page) : undefined;
       await page.close();
-      console.log(type.name(),browser.version(),reducedMotion,JSON.stringify({result,mouse,touch,focused}));
+      console.log(type.name(),browser.version(),reducedMotion,JSON.stringify({result,mouse,touch,focused,mixed}));
       assert.deepEqual(errors,[]);
       if (!baseline) {
         assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
         assert.deepEqual(mouse,{lifts:6,wrong:0});
         if (touch) assert.deepEqual(touch,{lifts:6,wrong:0});
+        if (mixed) assert.deepEqual(mixed,{lifts:32,wrong:0});
         assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
       }
     }
