@@ -53,6 +53,14 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
                     handle
                         .update(cx, |_, w, _| request.invoke(w, label))
                         .unwrap();
+                    // probe_outline_action queues its work on the main
+                    // thread. Let it run before starting the settling timer.
+                    let dispatched = handle
+                        .update(cx, |_, w, _| crate::mac::capture_barrier(w))
+                        .unwrap();
+                    dispatched
+                        .await
+                        .expect("window closed before AppKit action");
                 } else {
                     match &parts[..] {
                         [_] => {}
@@ -158,8 +166,18 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
                     }
                 }
                 cx.background_executor()
-                    .timer(Duration::from_millis(240))
+                    .timer(Duration::from_millis(if action.is_some() {
+                        500
+                    } else {
+                        240
+                    }))
                     .await;
+                // An AX collapse can already hide the child in the tree
+                // while ScreenCaptureKit still has its selected row.
+                let ready = handle
+                    .update(cx, |_, w, _| crate::mac::capture_barrier(w))
+                    .unwrap();
+                ready.await.expect("window closed before table capture");
                 let capture = handle
                     .update(cx, |_, w, _| {
                         if access {

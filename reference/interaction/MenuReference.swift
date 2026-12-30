@@ -82,6 +82,7 @@ private final class FixtureWindow: NSWindow {
         app.activate(ignoringOtherApps: true)
         startMenuReplay(window: window, directory: URL(fileURLWithPath: CommandLine.arguments[1])) { op in
             switch op {
+            case -2: return 1 // No GPUI display callback to await.
             case 0x02000000...0x02000003:
                 let scene = Int(op - 0x02000000)
                 let file = ["stripes", "stripes", "coffee", "page-" + CommandLine.arguments[2]][scene]

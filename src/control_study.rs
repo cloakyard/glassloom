@@ -41,6 +41,7 @@ struct Specimen {
     sheet: Option<GlassSheet>,
     sheet_interrupts: bool,
     menu_tree: bool,
+    menu_frame: Option<futures_channel::oneshot::Receiver<()>>,
     menu_scene: Option<usize>,
     textures: menu_texture::Textures,
     nested: Option<gpui::Entity<nested::NestedSheet>>,
@@ -611,6 +612,21 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             if op == -1 {
                 return i32::from(w.is_window_active());
             }
+            // The Swift driver polls from the main actor. Never block the
+            // event loop or invalidate the scene while awaiting the frame.
+            if op == -2 && v.control == Control::Menu {
+                let ready = v
+                    .menu_frame
+                    .get_or_insert_with(|| crate::mac::capture_barrier(w));
+                return match ready.try_recv() {
+                    Ok(None) => 0,
+                    Ok(Some(())) => {
+                        v.menu_frame = None;
+                        1
+                    }
+                    Err(_) => -1,
+                };
+            }
             if let Some(grid) = &v.grid {
                 if (100..=799).contains(&op)
                     && let Some(input) = &mut v.input
@@ -915,6 +931,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 |_, cx| {
                     cx.new(|cx| Specimen {
                         menu_tree,
+                        menu_frame: None,
                         menu_scene: None,
                         textures: Default::default(),
                         focus: cx.focus_handle(),

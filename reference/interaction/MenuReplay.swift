@@ -8,10 +8,25 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
     let recording = try await ControlRecording(windowID: windowID, scale: scale)
     var events = [[String: Any]]()
     let tree = ProcessInfo.processInfo.environment["GLASS_MENU_SUBMENUS"] == "1"
+    let motion = ProcessInfo.processInfo.environment["GLASS_MENU_MOTION"] == "1"
     var backdropRetries = [String: Int]()
     var frameRetries = [String: Int]()
     func snap(_ name: String, backdrop: Int32? = nil, after previous: String? = nil) async throws {
         try await Task.sleep(for: .milliseconds(tree ? 600 : 340))
+        // A branch highlights first and previews its child on a later frame.
+        // Cross a complete GPUI frame before taking the still. Never extend
+        // the timed motion trace or choose a sample by its panel geometry.
+        if previous != nil && !motion {
+            let deadline = ContinuousClock.now + .seconds(5)
+            while true {
+                let ready = await command(-2)
+                if ready == 1 { break }
+                guard ready == 0 && ContinuousClock.now < deadline else {
+                    throw ReplayError(message: "Missing frame before \(name)")
+                }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
         let destination = directory.appendingPathComponent(name+".png")
         try await recording.capture(to: destination)
         if let previous {
@@ -98,7 +113,7 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
     try await snap("rest")
     let tones = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TONES"] == "1"
     let textures = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TEXTURES"] == "1"
-    if tree && ProcessInfo.processInfo.environment["GLASS_MENU_MOTION"] == "1" {
+    if tree && motion {
         // The stills are checkpoints. Measure the reveal and dismissal
         // from the stream clock, never from the sleeps between inputs.
         _ = await command(0x02000000)

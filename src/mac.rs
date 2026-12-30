@@ -132,6 +132,19 @@ pub fn pointer_clicks(window: &Window, phase: u8, point: gpui::Point<Pixels>, cl
     }
 }
 
+/// GPUI runs frame callbacks before presentation. Wait across a complete
+/// frame after the settling timer so an updated AX tree or menu selection
+/// isn't sampled alongside the preceding drawable. Do not force a repaint.
+pub fn capture_barrier(window: &Window) -> oneshot::Receiver<()> {
+    let (presented, ready) = oneshot::channel();
+    window.on_next_frame(move |w, _| {
+        w.on_next_frame(move |_, _| {
+            let _ = presented.send(());
+        });
+    });
+    ready
+}
+
 pub fn capture(window: &Window, path: &Path) -> oneshot::Receiver<bool> {
     extern "C" fn finished(context: *mut c_void, ok: bool) {
         // Each native completion consumes precisely one sender.
