@@ -72,6 +72,7 @@ struct State {
     contact: Option<contact::Contact>,
     typeahead: model::Typeahead,
     aim: Option<aim::Aim>,
+    early_hover: Option<contact::EarlyHover>,
     pending: Option<gpui::Task<()>>,
     scrolls: Vec<ScrollHandle>,
     #[cfg(target_os = "windows")]
@@ -114,6 +115,7 @@ impl State {
             contact: None,
             typeahead: Default::default(),
             aim: None,
+            early_hover: None,
             pending: None,
             scrolls: vec![ScrollHandle::new()],
             #[cfg(target_os = "windows")]
@@ -184,6 +186,7 @@ impl State {
 
     fn set(&mut self, tracking: Tracking, cx: &mut Context<Self>) {
         self.trigger_press.cancel();
+        self.early_hover = None;
         if !tracking.pressed
             || self
                 .mouse
@@ -875,6 +878,9 @@ impl RenderOnce for GlassMenu {
         {
             dismiss(&state, cx);
         }
+        if state.read(cx).early_hover.is_some() {
+            state.update(cx, |s, cx| s.resume_hover(&items, window, cx));
+        }
         let focus = state.read(cx).focus.clone();
         let input = state.read(cx).input().clone();
         let tracking = state.read(cx).tracking.clone();
@@ -1195,7 +1201,7 @@ impl RenderOnce for GlassMenu {
                 .child(
                     canvas(
                         |_, _, _| (),
-                        move |_, _, w, _| contact::listen(listener, commands, w),
+                        move |_, _, w, cx| contact::listen(listener, commands, w, cx),
                     )
                     .absolute()
                     .size_0(),
@@ -1232,6 +1238,9 @@ impl RenderOnce for GlassMenu {
                 modifiers.shift = false;
                 if modifiers != Default::default() {
                     return;
+                }
+                if state.read(cx).early_hover.is_some() {
+                    state.update(cx, |s, _| s.early_hover = None);
                 }
                 let mut next = state.read(cx).tracking.keyboard();
                 let Some(current) = next.current(&items) else {

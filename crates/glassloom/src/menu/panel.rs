@@ -274,6 +274,10 @@ impl Panels {
             let rows_visible = list_reveal.is_none_or(|(_, _, ink)| ink > 0.);
             if state.read(cx).reveals[depth].rows_visible != rows_visible {
                 state.update(cx, |s, _| s.reveals[depth].rows_visible = rows_visible);
+                if rows_visible && state.read(cx).early_hover.is_some() {
+                    // A slow frame can jump straight to the settled state.
+                    window.request_animation_frame();
+                }
             }
             let (panel, ink) = self.surface.panel(window, cx, reveal, move |w| {
                 if let Some((list, i, bounds, offset, row)) = anchor

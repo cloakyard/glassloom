@@ -123,7 +123,35 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
     try await snap("rest")
     let tones = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TONES"] == "1"
     let textures = tree && ProcessInfo.processInfo.environment["GLASS_MENU_TEXTURES"] == "1"
-    if tree && motion {
+    if tree && ProcessInfo.processInfo.environment["GLASS_MENU_EARLY_HOVER"] == "1" {
+        // Post exactly one move from Style to Weight. The cursor must
+        // still be there when the labels appear, without a second move.
+        for (name, delay) in [("early", 75), ("edge", 150), ("settled", 470),
+                              ("leave", 75), ("key", 75), ("down", 75)] {
+            await pointer(.mouseMoved, 50, 300)
+            try await click(142, 90)
+            try await Task.sleep(for: .milliseconds(460))
+            await pointer(.mouseMoved, 173, 170)
+            try await Task.sleep(for: .milliseconds(delay))
+            if name == "down" {
+                await pointer(.leftMouseDown, 289, 194)
+                try await Task.sleep(for: .milliseconds(460))
+                await pointer(.leftMouseUp, 289, 194)
+            } else {
+                await pointer(.mouseMoved, 289, 229)
+                if name == "leave" {
+                    await pointer(.mouseMoved, 530, 305)
+                } else if name == "key" {
+                    key("\u{f702}", 123)
+                }
+            }
+            try await Task.sleep(for: .milliseconds(460))
+            try await snap(name)
+            try await click(50, 300)
+            try await Task.sleep(for: .milliseconds(360))
+        }
+        try await snap("closed")
+    } else if tree && motion {
         // The stills are checkpoints. Measure the reveal and dismissal
         // from the stream clock, never from the sleeps between inputs.
         _ = await command(0x02000000)

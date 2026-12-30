@@ -12,6 +12,20 @@ struct Row {
     bounds: Bounds<Pixels>,
 }
 
+// Only a pointer move can create this intent. Never turn an early down
+// into a press, even if the same command appears beneath the pointer.
+pub(super) struct EarlyHover {
+    at: Point<Pixels>,
+    depth: usize,
+    row: Row,
+}
+
+impl EarlyHover {
+    fn matches(&self, at: Point<Pixels>, depth: Option<usize>, row: Option<&Row>) -> bool {
+        self.at == at && depth == Some(self.depth) && row == Some(&self.row)
+    }
+}
+
 pub(super) struct MousePress {
     pub(super) depth: usize,
     row: Row,
@@ -45,6 +59,7 @@ impl Contact {
 impl State {
     pub(super) fn release_mouse(&mut self) -> bool {
         self.mouse = None;
+        self.early_hover = None;
         std::mem::take(&mut self.tracking.pressed)
     }
 
@@ -117,7 +132,17 @@ impl State {
         if !self.reveals.get(depth)?.rows_visible {
             return None;
         }
-        let list = &self.scrolls[depth];
+        self.measured_row(depth, at, items, held)
+    }
+
+    fn measured_row(
+        &self,
+        depth: usize,
+        at: Point<Pixels>,
+        items: &[Item],
+        held: Option<usize>,
+    ) -> Option<Row> {
+        let list = self.scrolls.get(depth)?;
         let height = self.row_height();
         let mut items = items;
         for &i in self.tracking.path.get(..depth)? {
@@ -144,7 +169,33 @@ impl State {
         }
     }
 
+    // Run only after the first frame with visible labels has been painted.
+    // Recheck the actual clipped hit, including scroll offsets and changed
+    // command identity. Never synthesize movement from a parked cursor.
+    pub(super) fn resume_hover(&mut self, items: &[Item], w: &Window, cx: &mut Context<Self>) {
+        let Some(hover) = self.early_hover.take() else {
+            return;
+        };
+        let depth = hover.depth;
+        if self.contact.is_some() || !self.owns_input(w) || !self.tracking.open {
+            return;
+        }
+        let at = w.mouse_position();
+        let row = self.measured_row(depth, at, items, Some(hover.row.index));
+        if !hover.matches(at, self.panel_at(at), row.as_ref()) {
+            return;
+        }
+        if self.reveals.get(depth).is_some_and(|r| !r.rows_visible) {
+            self.early_hover = Some(hover);
+            return;
+        }
+        let mut next = self.tracking.clone();
+        next.point(depth, Some(hover.row.index), hover.row.branch);
+        self.hover(depth, next, at, w, cx);
+    }
+
     fn begin_contact(&mut self, start: Point<Pixels>, items: &[Item], cx: &mut Context<Self>) {
+        self.early_hover = None;
         self.pending = None;
         self.aim = None;
         self.typeahead = Default::default();
@@ -291,19 +342,54 @@ impl GlassMenu {
     }
 }
 
-pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window) {
+pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window, cx: &App) {
     // Capture spans all panels, the gaps between them and the area
     // outside. A move without the button or a replacement press ends the
     // old drag. An enabled row may arm a fresh press during bubbling.
     let pressed = state.clone();
-    w.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, _, cx| {
-        if phase.capture()
-            && e.pressed_button != Some(MouseButton::Left)
-            && pressed.read(cx).tracking.pressed
-        {
+    // The final row layout exists before the opening glass exposes the
+    // ink. Observe movement only during that short interval.
+    let opening = state
+        .read(cx)
+        .reveals
+        .last()
+        .is_some_and(|r| !r.rows_visible)
+        || state.read(cx).early_hover.is_some();
+    let hover_items = opening.then(|| items.clone());
+    let mut pointer = w.mouse_position();
+    w.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, w, cx| {
+        if !phase.capture() {
+            return;
+        }
+        if e.pressed_button != Some(MouseButton::Left) && pressed.read(cx).tracking.pressed {
             pressed.update(cx, |s, _| s.release_mouse());
         }
+        let at = e.position;
+        if pointer == at {
+            return;
+        }
+        pointer = at;
+        let Some(items) = &hover_items else { return };
+        pressed.update(cx, |s, _| {
+            s.early_hover = None;
+            if s.contact.is_none()
+                && s.owns_input(w)
+                && let Some(depth) = s.panel_at(at)
+                && s.reveals.get(depth).is_some_and(|r| !r.rows_visible)
+                && let Some(row) = s.measured_row(depth, at, items, None)
+            {
+                s.early_hover = Some(EarlyHover { at, depth, row });
+            }
+        });
     });
+    if opening {
+        let exit = state.clone();
+        w.on_mouse_event(move |_: &gpui::MouseExitEvent, phase, _, cx| {
+            if phase.capture() && exit.read(cx).early_hover.is_some() {
+                exit.update(cx, |s, _| s.early_hover = None);
+            }
+        });
+    }
     let previous = state.clone();
     let commands = items.clone();
     w.on_mouse_event(move |e: &gpui::MouseDownEvent, phase, _, cx| {
@@ -365,6 +451,51 @@ pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_deferred_hover_requires_the_same_pointer_panel_and_row() {
+        let at = point(px(25.), px(75.));
+        let branch = || Row {
+            index: 2,
+            label: "Weight".into(),
+            hint: None,
+            branch: true,
+            bounds: Bounds::new(point(px(8.), px(64.)), gpui::size(px(92.), px(24.))),
+        };
+        let hover = EarlyHover {
+            at,
+            depth: 1,
+            row: branch(),
+        };
+        assert!(hover.matches(at, Some(1), Some(&branch())));
+        assert!(!hover.matches(point(at.x + px(1.), at.y), Some(1), Some(&branch())));
+        assert!(!hover.matches(at, Some(2), Some(&branch())));
+        assert!(!hover.matches(at, None, Some(&branch())));
+        assert!(!hover.matches(at, Some(1), None));
+        let mut scrolled = branch();
+        scrolled.bounds.origin.y -= px(1.);
+        for changed in [
+            scrolled,
+            Row {
+                index: 1,
+                ..branch()
+            },
+            Row {
+                branch: false,
+                ..branch()
+            },
+            Row {
+                label: "Style".into(),
+                ..branch()
+            },
+            Row {
+                hint: Some("⌘W".into()),
+                ..branch()
+            },
+        ] {
+            assert!(!hover.matches(at, Some(1), Some(&changed)));
+        }
+    }
 
     #[test]
     fn restored_command_needs_its_own_press() {
