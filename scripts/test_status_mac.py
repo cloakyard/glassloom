@@ -32,6 +32,20 @@ class StatusReplay(unittest.TestCase):
         with self.assertRaises(AssertionError):
             STUDY["verify"](self.folder)
 
+    def test_disconnected_device_cannot_keep_the_opening_selection(self):
+        path = self.folder / "glassloom.json"
+        current = json.loads(path.read_text())
+        previous = json.loads((ARCHIVE / "before/disconnect.json").read_text())
+        stale = next(row for row in previous if row["step"] == "offline")
+        self.assertEqual(stale["selected"], ["Take Photo"])
+        self.assertEqual(stale["enabled"], [True, False, True])
+        row = next(row for row in current if row["step"] == "offline")
+        for key in ("enabled", "selected", "focus"):
+            row[key] = stale[key]
+        path.write_text(json.dumps(current))
+        with self.assertRaises(AssertionError):
+            STUDY["verify"](self.folder)
+
     def test_interrupted_focus_or_geometry(self):
         path = self.folder / "glassloom.json"
         text = path.read_text()
@@ -44,7 +58,21 @@ class StatusReplay(unittest.TestCase):
             ("skip", "detached", [1084, 37, 129, 82]),
             ("tablet-sketch", "selected", ["Take Photo"]),
             ("tablet-menu", "enabled", [False, True, False]),
+            ("offline", "enabled", [True, False, True]),
+            ("offline", "selected", ["Take Photo"]),
+            ("stale-enter", "front", "owner"),
+            ("reconnect", "enabled", [False, False, False]),
+            ("reconnect-enter", "selected", ["Take Photo"]),
+            ("retain-photo", "selected", []),
+            ("new-sketch", "focus", ["AXMenu", "Capture"]),
+            ("switch-source", "selected", ["Add Sketch"]),
+            ("switch-enter", "selected", ["Scan Document"]),
             ("offline-enter", "selected", ["Take Photo"]),
+            ("hold-photo", "selected", []),
+            ("hold-offline", "enabled", [True, False, False]),
+            ("hold-online", "enabled", [False, False, False]),
+            ("release-photo", "front", "owner"),
+            ("fresh-photo", "focus", ["AXMenu", "Capture"]),
             ("handoff-enter", "focus", ["AXButton", "Capture"]),
             ("camera-photo", "enabled", [True, False, True]),
             ("deactivate-panel", "Done", [0, 0, 88, 28]),
@@ -79,7 +107,7 @@ class StatusReplay(unittest.TestCase):
         path = self.folder / "actions.tsv"
         before = path.read_text()
         for source in ("Offline", "Camera"):
-            path.write_text(before + f"Delta survey\t{source}\tStandard\t3\n")
+            path.write_text(before + f"Delta survey\t{source}\tStandard\t4\n")
             with self.subTest(source=source), self.assertRaises(AssertionError):
                 STUDY["verify"](self.folder)
 

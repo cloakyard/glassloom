@@ -6,15 +6,20 @@ The [Mac adapter](../../../crates/glassloom/src/extra/mac.rs) uses the same [Gla
 
 ## Command ownership
 
-A detached menu reads the owning window's focused command path before taking keyboard input. It preserves that snapshot while tracking a selection. Dispatch rechecks the original window, focus and action availability. A lost owner, changed focus or unavailable action cancels the request. [The action log](actions.tsv) records the two successful imports and all device changes.
+A detached menu reads the owning window's focused command path before taking keyboard input. When the owning view calls `cx.notify()`, the registered menu checks its commands again after the owner has drawn the new action handlers. The adapter combines notifications for the same frame. It leaves the popup alone if availability is unchanged. If a highlighted command disappears, its selection clears without choosing another command or restarting the reveal. Dispatch rechecks the original window, focus and action availability. A lost owner, changed focus or unavailable action cancels the request. [The action log](actions.tsv) records three successful imports and all device changes.
 
 | Input in Lightbox | Observed result |
 | --- | --- |
 | Open from another app, press Down then Return | Only Scan Document was enabled. It imported one Field record. |
 | Next device in the panel, reopen the menu, Down twice and click Add Sketch | The tablet enabled Take Photo and Add Sketch. Down skipped Scan Document. One Contour study was imported. |
-| Highlight Take Photo, change to Offline via accessibility, then Return | The opening snapshot stayed visible. The stale action did nothing. Reopening showed three disabled commands. Down and Return could not select or run one. |
+| Highlight Take Photo, change to Offline via accessibility, then Return | The open menu disabled all three commands. Selection cleared, focus returned to the menu and Return did nothing. |
+| Reconnect Camera, press Return, then Down | Take Photo became available again. Return did nothing until a fresh selection. Down highlighted Take Photo. |
+| Switch to Tablet, press Down, then switch to Scanner | Take Photo stayed highlighted when Add Sketch became available. Down skipped Scan Document. Switching to Scanner cleared Add Sketch and enabled Scan Document. Return did nothing. A fresh Down selected Scan Document. |
+| Hold the mouse on Take Photo, disconnect, reconnect and release | The old press produced no import. A fresh click imported one Delta survey. |
 | Change to Camera, highlight Take Photo and move owner focus to Inspector via accessibility | Return dismissed the menu without importing or moving focus back to Capture. |
 | Close the owning window via accessibility with the [menu](menu-close.json) or [panel](panel-close.json) open | Both windows and the status item disappeared. The process still answered accessibility queries and the other app stayed in front. A [fresh owner](panel-owner.tsv) registered successfully. |
+
+The [previous disconnect](before/disconnect.json), four consecutive states from the archived replay at `5b7701d72`, left the tablet command state visible until dismissal. This comparison uses accessibility to change the simulated device while the menu owns keyboard focus. It does not measure hardware disconnect latency. An owner that changes focus invalidates dispatch to that new target. Separate focus changes and changes made without an owner notification are outside the live availability check.
 
 ## Lost first press
 
@@ -24,7 +29,7 @@ GPUI schedules AppKit's key-window request asynchronously. The shared menu relea
 
 ## SwiftUI comparison
 
-On December 30, 2026, three runs on an Apple M2 Max, macOS 27.3.1 (26C91), Xcode 27.3 and the built-in 2× display produced identical accessibility traces for each host. Keyboard Navigation was off. The [driver](../../../reference/interaction/StatusReplay.swift) launched a separate test app with a small window. It posted synthetic Quartz clicks to the actual menu bar after checking the accessibility element and process at the point. It sent keys to the [SwiftUI fixtures](../../../reference/interaction/StatusReference.swift) and inactive Lightbox by process ID, and to foreground Lightbox through Quartz. The tests used sample devices. Direct accessibility actions changed the source, moved owner focus and closed the owner without an intervening outside click.
+On December 30, 2026, two runs on an Apple M2 Max, macOS 27.3.1 (26C91), Xcode 27.3 and the built-in 2× display produced identical accessibility traces for each host. Keyboard Navigation was off. The [driver](../../../reference/interaction/StatusReplay.swift) launched a separate test app with a small window. It posted synthetic Quartz clicks to the actual menu bar after checking the accessibility element and process at the point. It sent keys to the [SwiftUI fixtures](../../../reference/interaction/StatusReference.swift) and inactive Lightbox by process ID, and to foreground Lightbox through Quartz. The tests used sample devices. Direct accessibility actions changed the source, moved owner focus and closed the owner without an intervening outside click.
 
 | Observation | SwiftUI | Glassloom |
 | --- | --- | --- |
@@ -35,7 +40,7 @@ On December 30, 2026, three runs on an Apple M2 Max, macOS 27.3.1 (26C91), Xcode
 | Panel controls | Next device is 95.5 × 24 pt. Done is 56 × 24 pt. | Next device is 96 × 24 pt. Done matches. Same leading edges. |
 | [Selection](menu.log) | One Scan Document activation | [One Field record](actions.tsv) |
 
-The [61 Lightbox checkpoints](glassloom.json) include activation from both apps, a right click, dismissal, device changes and Tab traversal in the toolbar popover. The 19 SwiftUI checkpoints cover both presentation styles. Only one test status item was installed at a time. Settled accessibility state was sampled 400 ms after each input.
+The [77 Lightbox checkpoints](glassloom.json) include activation from both apps, a right click, dismissal, device changes and Tab traversal in the toolbar popover. The 19 SwiftUI checkpoints cover both presentation styles. Only one test status item was installed at a time. Settled accessibility state was sampled 400 ms after each input.
 
 ### Visual check
 
@@ -52,7 +57,7 @@ These separate window captures show the [SwiftUI reference](swiftui-panel.png), 
 | --- | --- | --- |
 | ![Reference](swiftui-panel.png) | ![Scanner](glassloom-panel.png) | ![Tablet](glassloom-refreshed.png) |
 
-Keyboard Navigation enabled, physical input, denied activation, VoiceOver speech, multiple displays, presentation timing and optical matching remain open. Only the scanner commands and basic panel were compared with SwiftUI. The other devices and teardown cases are Lightbox regression checks. The recorded grader expects Keyboard Navigation off.
+Keyboard Navigation enabled, physical input, denied activation, VoiceOver speech, multiple displays, presentation timing and optical matching remain open. Only the scanner commands and basic panel were compared with SwiftUI. The other devices, held mouse press and teardown cases are Lightbox regression checks. The recorded grader expects Keyboard Navigation off.
 
 ## Repeat
 

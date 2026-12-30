@@ -435,6 +435,21 @@ impl GlassMenu {
         self
     }
 
+    #[cfg(target_os = "macos")]
+    fn status_items(commands: &GlassCommandMenu, w: &Window, cx: &mut App) -> GlassMenuItems {
+        let owner = w.window_handle();
+        let focus = w.focused(cx).map(|handle| handle.downgrade());
+        commands.items_with(w, cx, move |action, _, cx| {
+            // Never redirect a pending action into another field or another
+            // window after a focus handoff, or after the original owner closes.
+            let _ = owner.update(cx, |_, w, cx| {
+                if w.focused(cx).map(|handle| handle.downgrade()) == focus {
+                    crate::commands::dispatch_if_available(action, w, cx);
+                }
+            });
+        })
+    }
+
     /// Capture command availability on the owner before opening a nonactivating
     /// status window. Each existing callback rechecks availability at dispatch.
     #[cfg(target_os = "macos")]
@@ -445,22 +460,42 @@ impl GlassMenu {
     ) -> Option<(Self, gpui::Size<gpui::Pixels>)> {
         let commands = self.app_menu.take()?;
         commands.commands().next()?;
-        let owner = w.window_handle();
-        let focus = w.focused(cx).map(|handle| handle.downgrade());
-        self.commands = commands.items_with(w, cx, move |action, _, cx| {
-            // Never redirect a pending action into another field or another
-            // window after a focus handoff, or after the original owner closes.
-            let _ = owner.update(cx, |_, w, cx| {
-                if w.focused(cx).map(|handle| handle.downgrade()) == focus {
-                    crate::commands::dispatch_if_available(action, w, cx);
-                }
-            });
-        });
+        self.commands = Self::status_items(&commands, w, cx);
         // The nonactivating window itself fits the visible display. Keeping
         // the in-window margin would push rows away from the system item.
         self.window_margin = 0.;
         let size = panel::status_extent(w, &self.commands.items);
         Some((self, size))
+    }
+
+    /// Titles, ordering and geometry are fixed for a registration. Avoid
+    /// rebuilding handlers or invalidating the popup for unrelated edits.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn refresh_status(
+        &mut self,
+        commands: &GlassCommandMenu,
+        w: &Window,
+        cx: &mut App,
+    ) -> bool {
+        if commands
+            .commands()
+            .zip(&self.commands.items)
+            .all(|(command, row)| command.available(w, cx) == row.enabled())
+        {
+            return false;
+        }
+        self.commands = Self::status_items(commands, w, cx);
+        if let Some((state, _)) = &self.popup {
+            state.update(cx, |s, cx| {
+                s.revalidate_command(&self.commands.items);
+                if !s.tracking.valid(&self.commands.items) {
+                    // Keep the menu open without implicitly choosing a
+                    // replacement command under the user's finger or Return.
+                    s.set(Tracking::opened(false), cx);
+                }
+            });
+        }
+        true
     }
 
     #[cfg(target_os = "macos")]

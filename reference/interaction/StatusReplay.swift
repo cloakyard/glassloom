@@ -74,7 +74,7 @@ private struct Host {
         wait(0.25)
     }
 
-    func click(_ node: AXUIElement?, right: Bool = false, titleBar: Bool = false) throws {
+    func checkedPoint(_ node: AXUIElement?, titleBar: Bool = false) throws -> CGPoint {
         guard let node, !frame(node).isEmpty else { throw Failure("Missing target") }
         let bounds = frame(node)
         let p = CGPoint(x: bounds.midX, y: titleBar ? bounds.minY + 14 : bounds.midY)
@@ -84,6 +84,11 @@ private struct Host {
         guard process.isRunning, let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid,
               role(node) != "AXMenuBarItem" || CFEqual(node, hit)
         else { throw Failure("Pointer target obstructed") }
+        return p
+    }
+
+    func click(_ node: AXUIElement?, right: Bool = false, titleBar: Bool = false) throws {
+        let p = try checkedPoint(node, titleBar: titleBar)
         let types: [CGEventType] = right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
         for type in types {
             let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p,
@@ -115,6 +120,11 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
     }
     guard host.item != nil else { throw Failure("No visible status item for \(kind)") }
     var steps = [[String: Any]]()
+    var release: CGEvent?
+    defer { release?.post(tap: .cghidEventTap) }
+    func photo() -> AXUIElement? {
+        host.windows.flatMap(tree).first { role($0) == "AXMenuItem" && name($0) == "Take Photo" }
+    }
     func record(_ step: String, _ action: String) throws {
         print(kind, step, action)
         fflush(stdout)
@@ -133,12 +143,28 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
                 role($0) == "AXButton" && name($0) == action
             }), AXUIElementSetAttributeValue(button, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success
             else { throw Failure("Cannot move focus in owner") }
-        case "Offline", "Camera":
+        case "Offline", "Camera", "Tablet", "Scanner":
             // Change the source while its status menu retains keyboard input.
             guard let button = host.windows.flatMap(tree).first(where: {
                 role($0) == "AXRadioButton" && name($0) == action
             }), AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
             else { throw Failure("Cannot change the capture source") }
+        case "hold":
+            let p = try host.checkedPoint(photo())
+            let press = CGEvent(mouseEventSource: nil, mouseType: .leftMouseDown,
+                                mouseCursorPosition: p, mouseButton: .left)!
+            press.flags = []
+            press.setIntegerValueField(.mouseEventClickState, value: 1)
+            release = press.copy()
+            release?.type = .leftMouseUp
+            guard release != nil else { throw Failure("Missing mouse release") }
+            press.post(tap: .cghidEventTap)
+        case "release":
+            guard let up = release, try host.checkedPoint(photo()) == up.location
+            else { throw Failure("Pointer target moved") }
+            up.post(tap: .cghidEventTap)
+            release = nil
+        case "photo": try host.click(photo())
         case "sketch": try host.click(host.windows.flatMap(tree).first {
             role($0) == "AXMenuItem" && name($0) == "Add Sketch"
         })
@@ -236,11 +262,27 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         try record("stale-photo", "down")
         try record("offline", "Offline")
         try record("stale-enter", "enter")
+        try record("reconnect", "Camera")
+        try record("reconnect-enter", "enter")
+        try record("reconnect-photo", "down")
+        try record("retain-photo", "Tablet")
+        try record("new-sketch", "down")
+        try record("switch-source", "Scanner")
+        try record("switch-enter", "enter")
+        try record("switch-scan", "down")
+        try record("disconnect", "Offline")
+        try record("offline-leave", "escape")
         try record("offline-menu", "click")
         try record("offline-down", "down")
         try record("offline-enter", "enter")
         try record("offline-cancel", "escape")
         try record("online", "Camera")
+        try record("hold-menu", "click")
+        try record("hold-photo", "hold")
+        try record("hold-offline", "Offline")
+        try record("hold-online", "Camera")
+        try record("release-photo", "release")
+        try record("fresh-photo", "photo")
         try record("handoff-menu", "click")
         try record("handoff-photo", "down")
         try record("handoff", "Inspector")

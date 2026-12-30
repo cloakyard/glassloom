@@ -6,10 +6,22 @@ from pathlib import Path
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/verification/status-mac"
 MENU = ("menu", "skip", "again", "scan", "toggle")
-SCANNER = MENU + ("right-menu", "return-menu", "active-menu")
-TABLET = ("tablet-menu", "tablet-photo", "tablet-sketch", "stale-menu", "stale-photo", "offline")
-OFFLINE = ("offline-menu", "offline-down", "offline-enter")
-CAMERA = ("handoff-menu", "handoff-photo", "handoff", "camera-menu", "camera-photo")
+SCANNER = MENU + (
+    "right-menu", "return-menu", "active-menu", "switch-source", "switch-enter", "switch-scan"
+)
+TABLET = (
+    "tablet-menu", "tablet-photo", "tablet-sketch", "stale-menu", "stale-photo",
+    "retain-photo", "new-sketch",
+)
+OFFLINE = (
+    "offline", "stale-enter", "disconnect", "offline-menu", "offline-down",
+    "offline-enter", "hold-offline",
+)
+CAMERA = (
+    "reconnect", "reconnect-enter", "reconnect-photo", "hold-menu", "hold-photo",
+    "hold-online", "release-photo", "handoff-menu", "handoff-photo", "handoff",
+    "camera-menu", "camera-photo",
+)
 STATUS_MENUS = SCANNER + TABLET + OFFLINE + CAMERA
 INLINE_MENUS = ("inline-menu", "inline-scan")
 SELECTIONS = {
@@ -19,7 +31,11 @@ SELECTIONS = {
     "tablet-photo": "Take Photo",
     "tablet-sketch": "Add Sketch",
     "stale-photo": "Take Photo",
-    "offline": "Take Photo",
+    "reconnect-photo": "Take Photo",
+    "retain-photo": "Take Photo",
+    "new-sketch": "Add Sketch",
+    "switch-scan": "Scan Document",
+    "hold-photo": "Take Photo",
     "handoff-photo": "Take Photo",
     "handoff": "Take Photo",
     "camera-photo": "Take Photo",
@@ -81,11 +97,27 @@ SOURCES = [
     ("stale-photo", "down"),
     ("offline", "Offline"),
     ("stale-enter", "enter"),
+    ("reconnect", "Camera"),
+    ("reconnect-enter", "enter"),
+    ("reconnect-photo", "down"),
+    ("retain-photo", "Tablet"),
+    ("new-sketch", "down"),
+    ("switch-source", "Scanner"),
+    ("switch-enter", "enter"),
+    ("switch-scan", "down"),
+    ("disconnect", "Offline"),
+    ("offline-leave", "escape"),
     ("offline-menu", "click"),
     ("offline-down", "down"),
     ("offline-enter", "enter"),
     ("offline-cancel", "escape"),
     ("online", "Camera"),
+    ("hold-menu", "click"),
+    ("hold-photo", "hold"),
+    ("hold-offline", "Offline"),
+    ("hold-online", "Camera"),
+    ("release-photo", "release"),
+    ("fresh-photo", "photo"),
     ("handoff-menu", "click"),
     ("handoff-photo", "down"),
     ("handoff", "Inspector"),
@@ -210,6 +242,13 @@ def verify(folder):
         "Contour study\tTablet\tStandard\t2",
         "device\tOffline\tStandard\t2",
         "device\tCamera\tStandard\t2",
+        "device\tTablet\tStandard\t2",
+        "device\tScanner\tStandard\t2",
+        "device\tOffline\tStandard\t2",
+        "device\tCamera\tStandard\t2",
+        "device\tOffline\tStandard\t2",
+        "device\tCamera\tStandard\t2",
+        "Delta survey\tCamera\tStandard\t3",
     ]
     assert (folder / "panel-owner.tsv").read_text().splitlines() == [
         "registered\tScanner\tStandard\t0",

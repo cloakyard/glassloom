@@ -127,6 +127,9 @@ impl GlassMenuBarExtra {
     /// Present status menus and panels under the macOS status item without
     /// activating the owning application. Commands still use the focus path
     /// of the owning window. Reuse the toolbar overlay builder for the panel.
+    /// Notify the owning view when its command handlers change. The open
+    /// menu refreshes availability after the owner paints, provided its
+    /// original focus path is still active.
     /// Both presentations fall back to the toolbar if no status window fits.
     pub fn install_with_panel<T: 'static, E: IntoElement + 'static>(
         &self,
@@ -166,6 +169,7 @@ impl GlassMenuBarExtra {
                 }
             };
             let commands = menu.is_some();
+            let origin = w;
             let options = WindowOptions {
                 kind: WindowKind::PopUp,
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
@@ -200,7 +204,7 @@ impl GlassMenuBarExtra {
                         }
                     }
                 };
-                cx.new(|cx| StatusWindow::new(extra.clone(), content, &owner, w, cx))
+                cx.new(|cx| StatusWindow::new(extra.clone(), content, &owner, origin, w, cx))
             }) else {
                 return false;
             };
@@ -244,10 +248,43 @@ impl StatusWindow {
         extra: GlassMenuBarExtra,
         content: Content,
         owner: &gpui::Entity<T>,
+        origin: &mut Window,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let changed = cx.observe(owner, |_, _, cx| cx.notify());
+        let changed = if matches!(content, Content::Panel { .. }) {
+            cx.observe(owner, |_, _, cx| cx.notify())
+        } else {
+            // A notify precedes the owner draw. GPUI exposes the dispatch
+            // tree of the previous paint, so cross one draw boundary before
+            // asking which commands are active. Coalesce notifications for
+            // the same frame and retain neither window between frames.
+            let queued = Rc::new(std::cell::Cell::new(false));
+            let focus = origin.focused(cx).map(|handle| handle.downgrade());
+            cx.observe_in(owner, origin, move |_, _, w, cx| {
+                if queued.replace(true) {
+                    return;
+                }
+                let panel = cx.weak_entity();
+                let queued = queued.clone();
+                let focus = focus.clone();
+                w.on_next_frame(move |w, _| {
+                    queued.set(false);
+                    w.on_next_frame(move |w, cx| {
+                        if w.focused(cx).map(|handle| handle.downgrade()) != focus {
+                            return;
+                        }
+                        let _ = panel.update(cx, |panel, cx| {
+                            if let Content::Menu(menu) = &mut panel.content
+                                && menu.refresh_status(&panel.extra.commands, w, cx)
+                            {
+                                cx.notify();
+                            }
+                        });
+                    });
+                });
+            })
+        };
         let released =
             cx.observe_release_in(owner, w, |panel, _, w, _| panel.extra.close_status(w));
         cx.observe_window_activation(w, |panel, w, cx| {

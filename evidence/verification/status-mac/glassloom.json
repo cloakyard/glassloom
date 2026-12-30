@@ -1830,13 +1830,13 @@
       82
     ],
     "enabled" : [
-      true,
       false,
-      true
+      false,
+      false
     ],
     "focus" : [
-      "AXMenuItem",
-      "Take Photo"
+      "AXMenu",
+      "Capture"
     ],
     "front" : "peer",
     "input" : "Offline",
@@ -1847,7 +1847,7 @@
       82
     ],
     "selected" : [
-      "Take Photo"
+
     ],
     "status" : [
       1088,
@@ -1870,12 +1870,37 @@
       77,
       28
     ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
     "focus" : [
-      "AXButton",
+      "AXMenu",
       "Capture"
     ],
     "front" : "peer",
     "input" : "enter",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
     "status" : [
       1088,
       4.5,
@@ -1883,6 +1908,501 @@
       24
     ],
     "step" : "stale-enter",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "Camera",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "reconnect",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "enter",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "reconnect-enter",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenuItem",
+      "Take Photo"
+    ],
+    "front" : "peer",
+    "input" : "down",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Take Photo"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "reconnect-photo",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      true
+    ],
+    "focus" : [
+      "AXMenuItem",
+      "Take Photo"
+    ],
+    "front" : "peer",
+    "input" : "Tablet",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Take Photo"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "retain-photo",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      true
+    ],
+    "focus" : [
+      "AXMenuItem",
+      "Add Sketch"
+    ],
+    "front" : "peer",
+    "input" : "down",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Add Sketch"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "new-sketch",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "Scanner",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "switch-source",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "enter",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "switch-enter",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      true,
+      false
+    ],
+    "focus" : [
+      "AXMenuItem",
+      "Scan Document"
+    ],
+    "front" : "peer",
+    "input" : "down",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Scan Document"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "switch-scan",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "Offline",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "disconnect",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "escape",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "offline-leave",
     "window" : [
       524,
       331,
@@ -2093,6 +2613,293 @@
       24
     ],
     "step" : "online",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "click",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "hold-menu",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenuItem",
+      "Take Photo"
+    ],
+    "front" : "peer",
+    "input" : "hold",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+      "Take Photo"
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "hold-photo",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      false,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "Offline",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "hold-offline",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "Camera",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "hold-online",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "commands" : [
+      "Take Photo",
+      "Scan Document",
+      "Add Sketch"
+    ],
+    "detached" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "enabled" : [
+      true,
+      false,
+      false
+    ],
+    "focus" : [
+      "AXMenu",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "release",
+    "menu" : [
+      1084,
+      34,
+      129,
+      82
+    ],
+    "selected" : [
+
+    ],
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "release-photo",
+    "window" : [
+      524,
+      331,
+      680,
+      489
+    ]
+  },
+  {
+    "Capture" : [
+      1029,
+      375,
+      77,
+      28
+    ],
+    "focus" : [
+      "AXButton",
+      "Capture"
+    ],
+    "front" : "peer",
+    "input" : "photo",
+    "status" : [
+      1088,
+      4.5,
+      71,
+      24
+    ],
+    "step" : "fresh-photo",
     "window" : [
       524,
       331,

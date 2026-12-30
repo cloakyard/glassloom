@@ -77,6 +77,10 @@ impl GlassCommand {
         &self.title
     }
 
+    pub(crate) fn available(&self, w: &Window, cx: &mut App) -> bool {
+        w.is_action_available(self.action.as_ref(), cx)
+    }
+
     fn hint(&self) -> Option<SharedString> {
         let (key, _) = self.shortcut.as_ref()?;
         let hint = self.hint.get_or_init(|| {
@@ -273,7 +277,7 @@ impl GlassCommandMenu {
         for g in self.groups.iter() {
             items = items.separator();
             for cmd in &g.commands {
-                items = if w.is_action_available(cmd.action.as_ref(), cx) {
+                items = if cmd.available(w, cx) {
                     let action = cmd.action.clone();
                     let dispatch = dispatch.clone();
                     items.item(cmd.title.clone(), move |w, cx| {
