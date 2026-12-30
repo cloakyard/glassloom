@@ -43,13 +43,20 @@ def check_renderer(report, renderer):
     print(renderer, "direct and rejected copies matched at rest, held and settled")
 
 
-def main():
+def check_allocations(folder):
     reports = []
     for file, renderer in (("metal", "Apple M2 Max"), ("swiftshader", "SwiftShader")):
-        report = json.loads((RECORDINGS / f"{file}.json").read_bytes())
+        report = json.loads((folder / f"{file}.json").read_bytes())
         check_renderer(report, renderer)
         reports.append(report["htmlSha256"])
     assert reports[0] == reports[1]
+    return reports[0]
+
+
+def main():
+    check_allocations(RECORDINGS)
+    current = RECORDINGS / "runtime"
+    digest = check_allocations(current)
     check = runpy.run_path(str(READINESS))["check"]
     verify_cold = runpy.run_path(str(ROOT.parent / "reference/Orbit/WebKit/replay.py"))["verify_cold"]
     with TemporaryDirectory() as temp:
@@ -64,13 +71,16 @@ def main():
                 raw = gzip.decompress((archive / f"{name}.json.gz").read_bytes())
                 (folder / f"{name}.json").write_bytes(raw)
             check(folder)
-            cold = RECORDINGS / "cold" / family
-            metadata = json.loads((cold / "device.json").read_bytes())
-            assert metadata == dict(device, coldSingle=True)
-            isolated = folder / "cold"
-            isolated.mkdir()
-            (isolated / "single.json").write_bytes(gzip.decompress((cold / "single.json.gz").read_bytes()))
-            verify_cold(isolated)
+            for study in (RECORDINGS / "cold", current):
+                cold = study / family
+                metadata = json.loads((cold / "device.json").read_bytes())
+                if study == current:
+                    assert metadata.pop("htmlSha256") == digest
+                assert metadata == dict(device, coldSingle=True)
+                isolated = folder / study.name
+                isolated.mkdir()
+                (isolated / "single.json").write_bytes(gzip.decompress((cold / "single.json.gz").read_bytes()))
+                verify_cold(isolated)
 
 
 if __name__ == "__main__":

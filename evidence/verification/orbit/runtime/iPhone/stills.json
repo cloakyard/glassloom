@@ -1,0 +1,16 @@
+{
+  "SingleFrosted": {
+    "size": [
+      1206,
+      2622
+    ],
+    "sha256": "77785016460a77fdff8011d561cda06d9c29ff73bae02cb6e5c9a55740c87340"
+  },
+  "SingleClear": {
+    "size": [
+      1206,
+      2622
+    ],
+    "sha256": "994103d004919e25a7046f2af2362ec53244ab807f0b498f5badd2ef14c0c88e"
+  }
+}

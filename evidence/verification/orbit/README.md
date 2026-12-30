@@ -41,6 +41,21 @@ The [workflow](../../../.github/workflows/orbit.yml) now saves an independent di
 
 The new diagnostic passed locally on the same Mac and Xcode 27.3 with iOS and iPadOS 27.3 using XCTest touch input. The player used `glassloom-6b2c82d0aa282862` with HTML SHA-256 `a8e4870fd020c2ef834b4801412056b36631f6cd717698cba282fb180edadbc3`. The [iPhone 17](cold/iPhone/stills.json) trace had 608 DOM frames and the [iPad A16](cold/iPad/stills.json) trace had 699. Both reported 256 of 256 visible and changed points on first presentation, WebGL 2 through both drags and no graphics errors. The linked records list capture dimensions and SHA-256 hashes. The offline verifier reads the compressed traces alongside them. These local 1× results leave the hosted cause, physical memory pressure and full-resolution rendering open.
 
+## Choosing an iOS 27 runtime
+
+On December 30, 2026, the previous [hosted phone](https://github.com/cloakyard/glassloom/actions/runs/52682745973/job/163041653704) and [tablet](https://github.com/cloakyard/glassloom/actions/runs/52682745973/job/163041653710) jobs both stopped before creating a simulator. The runner listed `iOS-27-2-iPhone19-4` alongside the general 27.2 runtime. Parsing every suffix as a version raised an exception even for the tablet. The [replay](../../../reference/Orbit/WebKit/replay.py) now selects a general iOS 27 runtime by numeric version and a template by device type. The [tests](../../../scripts/test_orbit_replay.py) include the failing identifier, renamed devices, unavailable templates and 27.10 versus 27.9.
+
+The new offline player used `glassloom-b0d7979184ed1a70`. Its HTML and the copy inside the simulator app matched byte for byte. On an M2 Max running macOS 27.3.1, Xcode 27.3 and runtime 27.3 (24C64), the isolated 1× tests passed sequentially with XCTest touch input and recording off. Each test exercised opening the menu in both orientations, dragging the seek thumb and tab lens, toggling Favorite and moving from Frosted to Clear. Both used WebGL 2, recorded no graphics errors and changed all 256 first-presentation samples relative to the artwork.
+
+| Fresh simulator | Display scale | DOM frames | Captured evidence |
+| --- | ---: | ---: | --- |
+| iPhone 17 | 3× | 580 | [Trace](runtime/iPhone/single.json.gz) · [image hashes](runtime/iPhone/stills.json) |
+| iPad A16 | 2× | 707 | [Trace](runtime/iPad/single.json.gz) · [image hashes](runtime/iPad/stills.json) |
+
+The seek thumb grew from 37 CSS px to 58.34 on the phone and 58.28 on the tablet, then settled at 37 on both. The phone tab lens grew from 54 to 74.20 px tall and settled at 54 over Queue. The tablet lens moved from 44 to 55.94 and back to 44. Both traces include live glass between the tab centers. These are DOM measurements. The separate [offline browser suite](../../../site/orbit/test.mjs) passed Chromium WebGL 2 and WebGPU, plus solid controls in Firefox and WebKit.
+
+The [Metal](runtime/metal.json) and [SwiftShader](runtime/swiftshader.json) runs used the same HTML digest as the [phone](runtime/iPhone/device.json) and [tablet](runtime/iPad/device.json). A direct retry requested 5,190,564 texture bytes and five draws. Rejecting the copy requested 9,060,964 bytes and seven draws. The screenshots matched at rest, during the hold and after settling within each renderer. These counts describe allocation requests. The isolated launches leave the complete hosted sequence and physical memory pressure open. Run `python3 scripts/verify-orbit-replay.py` to check both sets of local traces and the texture requests.
+
 ## Repeat the browser comparison
 
 From the repository root, install the [player prerequisites](../../../site/orbit/README.md#run-the-player) and Playwright browsers. Choose a new file name.
