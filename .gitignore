@@ -7,4 +7,5 @@ __pycache__/
 /site/.astro/
 /ports/linux/target/
 /ports/windows/target/
+/ports/windows/postcard-receiver/target/
 /site/.wrangler/
