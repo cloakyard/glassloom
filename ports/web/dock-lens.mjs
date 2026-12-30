@@ -575,6 +575,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
     },
     [fallbackMotion](scale) {
+      if (!scale) return reset();
       layer.present({live:false});
       if (!enabled() || marker.hidden || !fallback(scale)) reset();
     },

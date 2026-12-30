@@ -415,7 +415,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     clearBackdrop();
     // The app can hide its canvas before suspending the surface.
     if (showing || !canvas.hidden) present(false);
-    else resizeCanvas(canvas, 1, 1);
+    else {
+      resizeCanvas(canvas, 1, 1);
+      // A CSS lens can still be raised with a hidden canvas. Revoke its
+      // projection synchronously without re-entering app presentation hooks.
+      for (const layer of layers) layer[fallbackMotion]?.(0);
+    }
   }
 
   // Both backends get one automatic replacement per mounted surface.

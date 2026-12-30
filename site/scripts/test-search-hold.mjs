@@ -89,6 +89,14 @@ async function interrupt(browser,folder,backend,reducedMotion) {
     else if (backend==="WebGL 2") await page.addInitScript(()=>Object.defineProperty(navigator,"gpu",{value:undefined}));
     else await page.addInitScript(disableGlassAPIs);
     await page.route("http://localhost/**",route=>route.fulfill({path:join(folder,new URL(route.request().url()).pathname)}));
+    if (!hardware && reducedMotion!=="reduce") {
+      // Expose only the test page's existing surface for host lifecycle events.
+      const app=await readFile(join(folder,"explore.mjs"),"utf8");
+      await page.route("http://localhost/explore.mjs",route=>route.fulfill({
+        contentType:"text/javascript",
+        body:app.replace("surface = mountSurface(","surface = window.holdSurface = mountSurface(")
+      }));
+    }
     await page.goto("http://localhost/explore.html");
     if (hardware) await page.waitForSelector('#coast[data-renderer="'+backend+'"]');
     await page.getByRole("button",{name:"Search",exact:true}).tap();
@@ -198,6 +206,26 @@ async function interrupt(browser,folder,backend,reducedMotion) {
     }
     assert.deepEqual(log.stages,["selected"]);
     assert.deepEqual(log.commits,["route"]);
+    if (!hardware && !reduce) {
+      const raised=()=>page.waitForFunction(()=>!!document.querySelector(".gl-selection-face").style.scale);
+      const cleared=()=>page.evaluate(()=>{
+        const {scale,translate}=document.querySelector(".gl-selection-face").style;
+        return [scale,translate];
+      });
+      await withTouch(page,async touch=>{
+        await touch.start(...points.route);
+        await touch.move(...points.saved);
+        await raised();
+        await page.evaluate(()=>window.holdSurface.setSuspended(true));
+        assert.deepEqual(await cleared(),["",""],"Sleeping surface kept the tab raised");
+        await page.evaluate(()=>window.holdSurface.setSuspended(false));
+        await raised();
+        await page.evaluate(()=>window.holdSurface.setBackdrop(null));
+        assert.deepEqual(await cleared(),["",""],"Revoked backdrop kept the tab raised");
+        await touch.cancel();
+      });
+      assert.deepEqual(await cleared(),["",""]);
+    }
     assert.deepEqual(await page.pageErrors(),[]);
     if (backend==="WebGPU") await verifyAdapter(page,"hardware");
     return {reducedMotion,cancel:"Search",movingOnRegrip:log.movingOnDown[1],commits:log.commits,focus:final.focus};

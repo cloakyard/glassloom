@@ -50,6 +50,10 @@ The [tablet replay](../../../../../../site/scripts/test-search-tablet.mjs) now l
 
 Chromium also checked 81 × 44 px tab targets and center hits through hold, drag and reversal, normal and reduced motion. The rail, dock and marker had visible overflow. These tests cover geometry in the light portrait fixture. They do not establish displayed frame pacing, physical touch latency or optical equivalence on a solid background.
 
+### Suspending during a drag
+
+A surface without a GPU can still have a raised tab even though its canvas is hidden. The [hold test](../../../../../../site/scripts/test-search-hold.mjs) uses a browser touch on the Route tab, moves to Saved and suspends the surface, then resumes and removes its backdrop. On macOS 27.3.1 in Chromium 161 with both GPU APIs disabled, the earlier `glassloom-19e3a789fdfdde8e` retained a 1.064× horizontal scale and a 0.70 px translation at suspension. On `glassloom-a76b965ed64a379d` both inline properties cleared synchronously, returned on resume and cleared again on backdrop removal and cancellation. The controller keeps its input and tab selection. This check measures cleanup, not device sleep or hardware recovery.
+
 ## Interrupted drag
 
 A second Chromium pass uses browser-routed touch with the normal browser clock. Hold Guide for 300 ms, drag right to Saved, reverse to Route and cancel. The moving face must reach within 16 px of each destination while the Guide selection, Search results and Back focus persist. Re-grip Guide during the return to Search, repeat the drag and lift. Only Route should activate, once, with focus and the final lens on Route.
