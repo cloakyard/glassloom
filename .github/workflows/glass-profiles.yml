@@ -471,6 +471,7 @@ on:
       - 'scripts/check-webkit-help'
       - 'scripts/check-webkit-help-markup'
       - 'scripts/test_webkit_help.py'
+      - 'scripts/test_help_routing.py'
       - 'reference/search-web/HelpRoute*'
       - 'reference/search-web/HelpMarkup*'
       - 'scripts/verify-share-mac.py'
@@ -1333,6 +1334,7 @@ jobs:
           /usr/bin/python3 scripts/verify-help-routing.py
           /usr/bin/python3 scripts/check-webkit-help --check-recorded
           /usr/bin/python3 scripts/test_webkit_help.py
+          /usr/bin/python3 scripts/test_help_routing.py
           /usr/bin/python3 scripts/verify-share-mac.py
           /usr/bin/python3 scripts/verify-share-linux.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
