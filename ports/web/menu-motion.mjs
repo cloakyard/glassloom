@@ -190,20 +190,27 @@ function reveal(panel,box,source) {
   const spread = room>length ? Math.min(.1,(room-length)/(room+length)) : 0;
   phases ??= samples();
   const cornerRadius = t => Math.max(0,radius+(resting-radius)*t).toFixed(2)+"px";
-  const frame = ({carry,pinch,flex,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink},pull=0,stretch=0)=>{
+  // A reversal changes the insets but keeps the same corner at each phase.
+  const rims = [];
+  const frame = (i,pull=0,stretch=0,fold=0)=>{
+    const {carry,pinch,flex,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink} = phases[i];
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     // The returning drop is taller and less pinched than the opening
     // drop. Let the far edge trail the near corner as it rounds off.
     // Limit this stretch to the same elongated triggers as the pinch.
-    edges[(near+2)%4] -= pull*Math.min(travel,pinchWidth)*Math.max(0,tip-round)*(.5+spread+stretch);
-    pinch *= 1-pull*(.2+1.5*spread+(.1+spread)*flex);
-    edges[cross] += pinch*pinchWidth*share;
-    edges[opposite] += pinch*pinchWidth*(1-share);
+    const trail = Math.min(travel,pinchWidth)*Math.max(0,tip-round)*(.5+spread+stretch);
+    edges[(near+2)%4] += pull*(fold*widen*(1-ink)-trail);
+    const insetWidth = pinch*(1-pull*(.2+1.5*spread+(.1+spread)*flex))*pinchWidth;
+    edges[cross] += insetWidth*share;
+    edges[opposite] += insetWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
-    const r = cornerRadius(round);
-    const corners = [r,r,r,r];
-    if (tip!==round) corners[corner] = cornerRadius(tip);
+    if (!rims[i]) {
+      const r = cornerRadius(round);
+      const corners = [r,r,r,r];
+      if (tip!==round) corners[corner] = cornerRadius(tip);
+      rims[i] = corners.join(" ");
+    }
     // As in the Rust reveal, wait for the growing shoulder to clear
     // the type. Use the panel padding and the spare room inside a row,
     // excluding the extra clip space reserved for the shadow.
@@ -211,10 +218,10 @@ function reveal(panel,box,source) {
     const dx = Math.max(edges[1],edges[3])+shoulder;
     const dy = Math.max(edges[0],edges[2])+shoulder;
     const fit = smooth(1-Math.max((dx-5)/8,(dy-5)/14));
-    return {clipPath:"inset("+inset+" round "+corners.join(" ")+")",opacity,filter,
+    return {clipPath:"inset("+inset+" round "+rims[i]+")",opacity,filter,
       "--gl-menu-ink":ink*fit};
   };
-  const frames = phases.map(p=>frame(p));
+  const frames = phases.map((_,i)=>frame(i));
   let last = 0;
   return {frames,release(end) {
     // Leave both samples bracketing the handoff untouched, then build
@@ -223,13 +230,18 @@ function reveal(panel,box,source) {
     if (!pinchWidth || Math.floor(end)<=last) return;
     last = Math.floor(end);
     const recoil = (1-smooth(end*stepMs/period))/8;
+    // A tall menu folds its extra depth in as the labels fade, before
+    // the sides narrow. A slide released before the text appears has
+    // no extra fold. Keep short panels and circular triggers unchanged.
+    const extra = vertical ? box.height-box.width : box.width-box.height;
+    const fold = Math.min(extra,travel,pinchWidth)*smooth(2*extra/travel)*phases[last].ink;
     for (let i=1;i<last;i++) {
       const phase = phases[i];
-      if (!phase.pinch && phase.tip<=phase.round) continue;
+      if (!phase.pinch && phase.tip<=phase.round && !(fold && phase.ink<1)) continue;
       // On a quick reversal let the drop stretch back toward the
       // button as the near edge returns, after the narrowest point.
       const stretch = i===1 ? 0 : phase.flex*(4*spread+6*recoil*(1-phase.carry))-recoil*phase.pinch;
-      frames[i] = frame(phase,smooth((last-i)*stepMs/(period/4)),stretch);
+      frames[i] = frame(i,smooth((last-i)*stepMs/(period/4)),stretch,fold);
     }
   }};
 }
