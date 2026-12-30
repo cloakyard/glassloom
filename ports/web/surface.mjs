@@ -458,7 +458,27 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     pending = null;
     request?.abort();
   }
+  // Linking before the browser presents the initial artwork can stall
+  // the first frames in WebKit. Overlap downloads with that rendering
+  // opportunity, then link in a task after the animation callbacks.
+  function afterFirstFrame(signal) {
+    return new Promise(resolve => {
+      let task;
+      const tick = win.requestAnimationFrame(() => { task = win.setTimeout(done, 0); });
+      function done() {
+        if (signal.aborted) {
+          win.cancelAnimationFrame(tick);
+          if (task !== undefined) win.clearTimeout(task);
+        }
+        signal.removeEventListener("abort", done);
+        resolve();
+      }
+      signal.addEventListener("abort", done, {once:true});
+    });
+  }
+  let earlyPaint = false;
   async function prepare(code, useGeneral) {
+    const waitForFrame = earlyPaint;
     if (initialReason && !globalThis.isSecureContext) return fallback(null,"insecure-context");
     const request = pending = new AbortController();
     const {signal} = request;
@@ -527,6 +547,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           [module] = await Promise.all([
             import("./webgl.mjs").catch(pipelineError),
             import("./glass-glsl.mjs").catch(pipelineError),
+            waitForFrame ? afterFirstFrame(signal) : undefined,
             load().catch(error => { throw {reason:"shader-load", error}; }),
           ]);
         } catch ({reason, error}) {
@@ -1032,7 +1053,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     win.queueMicrotask(() => {
       if (frame !== initial || paused || backdropLost || events.signal.aborted) return;
       win.cancelAnimationFrame(initial);
-      paint();
+      earlyPaint = true;
+      try { paint(); }
+      finally { earlyPaint = false; }
     });
   }
   return {

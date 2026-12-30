@@ -195,6 +195,65 @@ test("packaged WebGL 2 startup",async t=>{
       collapse:[],opaque:["paint"],replace:[],hide:[]});
   });
 
+  await t.test("start downloads before the first frame and link after it",async t=>{
+    const page=await browser.newPage();
+    t.after(()=>page.close());
+    await serve(page);
+    await page.route("**/frame.html",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><body>"}));
+    await page.goto("http://localhost/frame.html");
+    // Cache the imports so only the first rendering opportunity can
+    // hold back linking. Exercise cancellation on either side of it.
+    const traces=await page.evaluate(async version=>{
+      const base="/"+version+"/";
+      const {mountSurface}=await import(base+"surface.mjs");
+      const code=await (await import(base+"shader.mjs")).loadShader();
+      await import(base+"webgl.mjs");
+      const raf=window.requestAnimationFrame,cancel=window.cancelAnimationFrame;
+      const traces=[];
+      for (const stop of ["before","during","never"]) {
+        const art=document.createElement("canvas"),canvas=document.createElement("canvas");
+        document.body.append(art,canvas);
+        art.style.cssText="width:90px;height:40px";
+        const trace=[],held=new Map();
+        traces.push(trace);
+        let id=0;
+        window.requestAnimationFrame=cb=>{held.set(++id,cb);return id;};
+        window.cancelAnimationFrame=key=>held.delete(key);
+        const gl=canvas.getContext("webgl2");
+        const link=gl.linkProgram;
+        gl.linkProgram=function(program) {
+          trace.push("link");
+          return link.call(this,program);
+        };
+        const view=mountSurface({art,canvas,target:art,eager:true,webgpu:false,overlay:true,
+          shader:()=>{trace.push("load");return code;},paintBackdrop:()=>{}});
+        await new Promise(resolve=>setTimeout(resolve,50));
+        if (stop==="before") view.destroy();
+        window.requestAnimationFrame=raf;
+        window.cancelAnimationFrame=cancel;
+        await new Promise(resolve=>raf.call(window,stamp=>{
+          trace.push("frame");
+          for (const cb of held.values()) cb(stamp);
+          if (stop==="during") view.destroy();
+          // A microtask queued inside the rendering callback still
+          // precedes the browser's next update of the display.
+          queueMicrotask(()=>{trace.push("end");resolve();});
+        }));
+        if (stop==="never") {
+          const deadline=performance.now()+3000;
+          while (!trace.includes("link") && performance.now()<deadline)
+            await new Promise(resolve=>setTimeout(resolve,10));
+        } else await new Promise(resolve=>setTimeout(resolve,30));
+        view.destroy();
+        art.remove();
+        canvas.remove();
+      }
+      return traces;
+    },versions[0]);
+    const first=["load","frame","end"];
+    assert.deepEqual(traces,[first,first,[...first,"link"]]);
+  });
+
   for (const {name,kind,cancel=false,withoutKHR=false,parallel=false,unavailable=false} of [
     {name:"Coastline requests both shaders while the WebGL module is in flight",kind:"dock",parallel:true},
     {name:"Coastline skips the WebGL module and shader when a context is unavailable",kind:"dock",unavailable:true},
