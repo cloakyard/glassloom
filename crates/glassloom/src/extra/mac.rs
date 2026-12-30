@@ -131,6 +131,16 @@ struct StatusWindow {
     drag: Option<Task<()>>,
 }
 
+pub(super) fn invalidate_commands(handle: gpui::AnyWindowHandle, cx: &mut App) {
+    if let Some(handle) = handle.downcast::<StatusWindow>() {
+        let _ = handle.update(cx, |panel, _, cx| {
+            if let Content::Menu(menu) = &panel.content {
+                menu.invalidate_commands(cx);
+            }
+        });
+    }
+}
+
 impl GlassMenuBarExtra {
     /// Present status menus and panels under the macOS status item without
     /// activating the owning application. Commands still use the focus path

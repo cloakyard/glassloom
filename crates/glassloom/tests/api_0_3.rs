@@ -4,6 +4,12 @@ use glassloom::{GlassMenu, gpui::IntoElement};
 fn element(_: impl IntoElement) {}
 
 #[test]
+fn status_commands_can_be_invalidated_by_the_provider_without_a_window() {
+    use glassloom::{GlassMenuBarExtra, gpui::App};
+    let _: fn(&GlassMenuBarExtra, &mut App) = GlassMenuBarExtra::invalidate_commands;
+}
+
+#[test]
 fn nested_menu_commands() {
     fn weight(m: glassloom::GlassMenuItems) -> glassloom::GlassMenuItems {
         m.item("Fine", |_, _| {})

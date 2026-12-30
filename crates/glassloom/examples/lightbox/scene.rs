@@ -181,6 +181,7 @@ impl Lightbox {
     }
 
     fn device(&mut self, index: usize, cx: &mut Context<Self>) {
+        self.extra.invalidate_commands(cx);
         self.device = index;
         self.record("device");
         cx.notify();

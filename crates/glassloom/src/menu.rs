@@ -81,6 +81,7 @@ struct State {
     first_enabled: Option<usize>,
     app_menu: Option<GlassCommandMenu>,
     snapshot: Option<GlassMenuItems>,
+    refresh_snapshot: bool,
     return_focus: Option<FocusHandle>,
 }
 
@@ -122,6 +123,7 @@ impl State {
             first_enabled: None,
             app_menu: None,
             snapshot: None,
+            refresh_snapshot: false,
         }
     }
 
@@ -199,6 +201,7 @@ impl State {
             self.reveals.clear();
             self.touch_rows = false;
             self.snapshot = None;
+            self.refresh_snapshot = false;
         }
         if !tracking.open && self.capture.take().is_some() {
             self.return_focus = None;
@@ -567,6 +570,31 @@ impl GlassMenu {
             .is_some_and(|(state, _)| state.read(cx).tracking.open)
     }
 
+    // A source can disconnect and reconnect between two draws. Cancel the
+    // held gesture synchronously even when the next set of rows is identical.
+    pub(crate) fn invalidate_commands(&self, cx: &mut App) {
+        let Some((state, _)) = &self.popup else {
+            return;
+        };
+        state.update(cx, |s, cx| {
+            if !s.tracking.open {
+                return;
+            }
+            if s.tracking.pressed || s.contact.is_some() || s.snapshot.is_some() {
+                s.set(Tracking::opened(false), cx);
+            }
+            // Detached Mac menus already observe their owner and retain
+            // keyboard selection when the highlighted command stays valid.
+            if let Some(snapshot) = &mut s.snapshot {
+                for row in &mut snapshot.items {
+                    row.command = Command::Disabled;
+                }
+                s.refresh_snapshot = true;
+                cx.notify();
+            }
+        });
+    }
+
     pub fn dismiss_popup(&self, w: &mut Window, cx: &mut App) {
         if let Some((state, _)) = &self.popup
             && state.read(cx).tracking.open
@@ -796,7 +824,30 @@ impl RenderOnce for GlassMenu {
             } else if active.focus.is_focused(window) && active.focus.is_rendered(window) {
                 commands = menu.items(window, cx);
             }
-            state.update(cx, |s, _| s.app_menu = Some(menu));
+            let refresh = state.update(cx, |s, _| {
+                s.app_menu = Some(menu);
+                std::mem::take(&mut s.refresh_snapshot)
+            });
+            if refresh {
+                // The dispatch tree still describes the previous paint. Wait
+                // until the new handlers on the owner have been installed.
+                let target = state.downgrade();
+                window.on_next_frame(move |w, cx| {
+                    let Some(target) = target.upgrade() else {
+                        return;
+                    };
+                    target.update(cx, |s, cx| {
+                        if s.tracking.open
+                            && !s.refresh_snapshot
+                            && s.owns_input(w)
+                            && let Some(menu) = &s.app_menu
+                        {
+                            s.snapshot = Some(menu.items(w, cx));
+                            cx.notify();
+                        }
+                    });
+                });
+            }
         } else if state.read(cx).app_menu.is_some() {
             state.update(cx, |s, _| {
                 s.app_menu = None;

@@ -2163,6 +2163,8 @@ Call `extra.install(w, cx)` once, await the task and store the returned `GlassSt
 
 Register handlers for these app-defined actions on the active view only when the source supports them. The menu checks availability before moving focus. A scanner can offer just Scan Document. With no handlers all three commands are disabled. Your application manages device discovery, permissions, cancellation and the imported data. The example uses local sample images.
 
+In Rust, call `extra.invalidate_commands(cx)` before replacing the provider or changing its capabilities. Update the owning view and call `cx.notify()`. This cancels an outstanding press even if the same device returns between frames. An open menu stays open. In-window commands are disabled until the next owner paint installs its handlers. Keep those handlers on the owning view so they remain available when the menu takes focus. A custom panel keeps its own input state.
+
 Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
 
 For a [Mac status menu](../evidence/verification/status-mac/motion/README.md), a user can hold the system item, drag into a command and release it. A lift on the opener leaves the menu open. The detached menu appears immediately. Custom panels and in-window point menus keep their own transitions.

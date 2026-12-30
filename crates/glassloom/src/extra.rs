@@ -255,6 +255,24 @@ impl GlassMenuBarExtra {
         }
         w.refresh();
     }
+    /// Call on the owning view when a command provider changes, including
+    /// disconnect and immediate reconnect. Cancel the old press now and
+    /// refresh the menu after the owner repaints its action handlers.
+    /// A custom panel stays open. Notify the owner as usual after edits.
+    pub fn invalidate_commands(&self, cx: &mut App) {
+        if self.style() != GlassMenuBarStyle::Menu {
+            return;
+        }
+        #[cfg(target_os = "macos")]
+        if let Some(handle) = self.detached.get() {
+            native::invalidate_commands(handle, cx);
+            return;
+        }
+        if let Some(menu) = self.menu.borrow().as_ref() {
+            menu.invalidate_commands(cx);
+        }
+    }
+
     pub fn dismiss(&self, w: &mut Window, cx: &mut App) {
         #[cfg(target_os = "macos")]
         if let Some(handle) = self.detached.take() {
