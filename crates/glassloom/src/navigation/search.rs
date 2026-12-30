@@ -63,7 +63,7 @@ pub struct GlassTabSearchFrame {
     pub tabs_opacity: f32,
     /// Full hit region including the inset around the wide Search button.
     pub field: Bounds<Pixels>,
-    /// Optical outline. The 36-point toolbar button keeps a 44-point hit area.
+    /// Optical outline. Only the compact Back rebound can inset this plate.
     pub field_plate: Bounds<Pixels>,
     pub input_opacity: f32,
     pub back: Bounds<Pixels>,
@@ -217,10 +217,20 @@ impl GlassTabSearch {
         if !was_editing && stage == GlassTabSearchStage::Editing && self.released_at > 0. {
             self.departure.get_or_insert(self.edit);
         }
+        // Evaluate at input time even if no display tick saw the button
+        // detach. Editing the tab in flight still inherits the rail launch.
+        let toolbar = wide
+            && !was_editing
+            && stage == GlassTabSearchStage::Editing
+            && self.fold.target == 1.
+            && self.fold.at(now).0.value >= 1.;
         let (editing, _) = self
             .edit
-            .sample(stage == GlassTabSearchStage::Editing, now, snap);
-        let back = !wide && !was_editing && self.edit.start.is_none();
+            .aim(stage == GlassTabSearchStage::Editing, now, snap, toolbar);
+        let back = stage == GlassTabSearchStage::Tabs
+            && !wide
+            && !was_editing
+            && self.edit.start.is_none();
         let (fold, pull) = self
             .fold
             .aim(stage != GlassTabSearchStage::Tabs, now, snap, back);
@@ -246,7 +256,9 @@ impl GlassTabSearch {
             // Bound overshoot on unusually wide desktop windows.
             let end = ((x + 4.) * (1. - f) + 10. * f).max(4.);
             let left = width - end - span;
-            let inset = 4. * (f.min(1.) - e);
+            // The 36 pt accessibility child sits inside a 44 pt glass rim.
+            // Use the settled rim throughout travel, without the transient lift.
+            let field = rect(left, y, span, 44.);
             let visible = (1. - 2. * e).max(0.);
             return Some(GlassTabSearchFrame {
                 stage,
@@ -258,8 +270,8 @@ impl GlassTabSearch {
                 rail_opacity: visible,
                 tabs: rect(x + 4., y, 243., 44.),
                 tabs_opacity: visible,
-                field: rect(left, y, span, 44.),
-                field_plate: rect(left + inset, y + inset, span - 2. * inset, 44. - 2. * inset),
+                field,
+                field_plate: field,
                 input_opacity: e,
                 back: rect(x + 247., y, 49., 44.),
                 back_opacity: (3. * f).min(1.) * visible,
@@ -360,7 +372,7 @@ struct Axis {
     from: GlassSpringSample,
     pull: GlassSpringSample,
     launch: bool,
-    returning: bool,
+    from_rest: bool,
     back: bool,
 }
 
@@ -372,7 +384,7 @@ impl Default for Axis {
             from: REST,
             pull: REST,
             launch: false,
-            returning: false,
+            from_rest: false,
             back: false,
         }
     }
@@ -381,11 +393,12 @@ impl Default for Axis {
 impl Axis {
     const PERIOD: Duration = Duration::from_millis(400);
 
+    #[cfg(test)]
     fn sample(&mut self, open: bool, now: Instant, snap: bool) -> (f32, f32) {
         self.aim(open, now, snap, false)
     }
 
-    fn aim(&mut self, open: bool, now: Instant, snap: bool, back: bool) -> (f32, f32) {
+    fn aim(&mut self, open: bool, now: Instant, snap: bool, from_button: bool) -> (f32, f32) {
         let target = f64::from(open);
         if snap {
             self.start = None;
@@ -394,9 +407,9 @@ impl Axis {
         }
         let (state, pull) = self.at(now);
         if self.target != target {
-            self.launch = open && self.start.is_none();
-            self.returning = !open && self.start.is_none();
-            self.back = (back && self.returning) || (self.back && state.value < 0.);
+            self.launch = open && !from_button && self.start.is_none();
+            self.from_rest = !self.launch && self.start.is_none();
+            self.back = (!open && from_button && self.from_rest) || (self.back && state.value < 0.);
             self.target = target;
             self.from = state;
             if self.launch {
@@ -420,12 +433,12 @@ impl Axis {
                 time *= u.powi(3) * (4. - 3. * u);
                 scale = u.powi(3) * (16. - 15. * u);
             }
-            // The settled Close passes halfway at about 93 ms. Preserve
-            // the ordinary period on a mid-flight reversal.
+            // Close and the detached iPad field cross halfway near 90 ms.
+            // Preserve the ordinary period on a mid-flight reversal.
             // Without a keyboard, compact Back reaches halfway in 61–63 ms.
-            let (period, bounce) = if self.back && self.returning {
+            let (period, bounce) = if self.back && self.from_rest {
                 (Duration::from_millis(260), 0.18)
-            } else if self.returning {
+            } else if self.from_rest {
                 (Duration::from_millis(360), 0.09)
             } else {
                 (Self::PERIOD, 0.09)
@@ -451,7 +464,7 @@ impl Axis {
             // A re-open dismissed before the rims reach rest inherits
             // the compression. Catch its first crossing even if no
             // intervening display frame saw the turn.
-            let landed = if self.returning {
+            let landed = if self.from_rest {
                 self.back && time >= 0.375
             } else {
                 self.back && self.target == 0. && time >= spring.landing_seconds(self.from, false)
@@ -582,7 +595,8 @@ mod tests {
         assert_eq!(tabs.rail, rect(260., 32., 300., 44.));
         assert_eq!(tabs.field, rect(507., 32., 49., 44.));
         let selected = dock.sample(Selected, pad, t, true).unwrap();
-        assert_eq!(selected.field_plate, rect(770., 36., 36., 36.));
+        assert_eq!(selected.field_plate, rect(766., 32., 44., 44.));
+        assert_eq!(selected.field_plate, selected.field);
         assert_eq!(
             selected.hit_test(point(px(768.), px(54.))),
             Some(Target::Field)
@@ -595,6 +609,31 @@ mod tests {
         assert_eq!(edit.hit_test(tabs.tabs.center()), None);
         assert!(edit.close.is_none());
         assert_eq!(dock.sample(Selected, pad, t, true), Some(selected));
+    }
+
+    #[test]
+    fn detached_tablet_field_expands_from_rest_even_after_a_skipped_frame() {
+        let start = Instant::now();
+        let pad = rect(0., 0., 820., 1180.);
+        let focus = start + Duration::from_millis(1500);
+        for skip in [false, true] {
+            let mut dock = GlassTabSearch::default();
+            dock.sample(Tabs, pad, start, false).unwrap();
+            dock.sample(Selected, pad, start, false).unwrap();
+            if !skip {
+                dock.sample(Selected, pad, focus, false).unwrap();
+            }
+            dock.sample(Editing, pad, focus, false).unwrap();
+            // Same 820 pt presentation samples as the Web replay.
+            for (ms, left) in [(50, 712.63), (90, 650.13), (100, 636.19), (200, 552.67)] {
+                let frame = dock
+                    .sample(Editing, pad, focus + Duration::from_millis(ms), false)
+                    .unwrap();
+                assert_eq!(frame.field_plate, frame.field);
+                assert_eq!(frame.field_plate.size.height, px(44.));
+                assert!((frame.field.left() - px(left)).abs() < px(0.05));
+            }
+        }
     }
 
     #[test]

@@ -11,9 +11,9 @@ import {editorLayer} from "./surface.mjs";
 export function searchTransition(spring) {
   const {duration=400,bounce=.09} = spring ?? {};
   const opening = createSpring({duration,bounce});
-  // A settled Close reaches half travel in about 93 ms on the two
-  // SwiftUI recordings. Explicit timings apply in both directions.
-  const returning = spring?.duration===undefined ? createSpring({duration:360,bounce}) : opening;
+  // Close and the detached iPad field both cross halfway near 90 ms.
+  // Neither needs the impulse that launches Search from the tab rail.
+  const fromRest = spring?.duration===undefined ? createSpring({duration:360,bounce}) : opening;
   // Compact Back has no keyboard to dismiss. Its field reaches the
   // midpoint in 61–63 ms in the iPhone taps. Use the ordinary motion
   // for a reversal, a wide toolbar or a developer-supplied duration.
@@ -57,13 +57,14 @@ export function searchTransition(spring) {
     moving = false;
     return {value:target,velocity:0,pull:0,rate:0,moving};
   }
-  function to(next,time,reduce = false,back = false) {
+  function to(next,time,reduce = false,fromButton = false) {
     const state = sample(time,reduce);
     if (next === target) return state;
     start = time;
     from = state.value;
-    impulse = !!next && !state.moving;
-    wave = next || state.moving ? opening : back ? compactBack : returning;
+    const toolbar = fromButton && spring?.duration===undefined && spring?.bounce===undefined;
+    impulse = !!next && !state.moving && !toolbar;
+    wave = impulse || state.moving ? opening : !next && fromButton ? compactBack : fromRest;
     rebound = (wave===compactBack && wave!==opening && spring?.bounce===undefined) || !!state.recoil;
     speed = impulse ? wave.omega*1.1 : state.velocity;
     // Dismissing a re-open while the cap is still compressed can leave
@@ -326,14 +327,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     semantics(previousStage);
     const now = clock.input(stamp);
     if (next==="editing" && releaseFrom && !departure) departure = edit.departure();
-    const b = edit.to(+(stage==="editing"),now,reduced.matches);
+    // Sample at the input time. There may have been no display frame
+    // between the tab arriving and the user tapping the detached button.
+    const toolbar = wide && stage==="editing" && previousStage==="selected" &&
+      fold.sample(now,reduced.matches).value>=1;
+    const b = edit.to(+(stage==="editing"),now,reduced.matches,toolbar);
     // On a wide bar the destination already has the selection lens.
     // At commit the separate Search cap disappears in one display step.
     // Sliding it back across the bar would paint a second magnifier.
     // Keep the field spring for a reversal, editing or explicit timing.
-    const detached = reason==="tab" && wide && value===1 && focus===0 && !b.moving &&
-      spring?.duration===undefined;
-    const a = fold.to(+(stage!=="tabs"),now,reduced.matches || detached,!wide && !wasEditing && !b.moving);
+    const detached = reason==="tab" && wide && !b.moving && b.value===0 &&
+      spring?.duration===undefined && fold.sample(now,reduced.matches).value===1;
+    const backButton = stage==="tabs" && !wide && !wasEditing && !b.moving;
+    const a = fold.to(+(stage!=="tabs"),now,reduced.matches || detached,backButton);
     if (wasEditing && !wide && shift && !releaseFrom) {
       releaseFrom = Math.max(0,b.value);
       releaseShift = shift;

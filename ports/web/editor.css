@@ -490,7 +490,9 @@
   --edge: calc(var(--outer) + (var(--inset) - var(--outer)) * var(--fold));
   --span: calc(100% - 2 * var(--outer) - var(--rest) - 8px);
   --tuck: calc(min(46px,12%) * var(--gl-search-pull,0));
-  --field-start: calc((100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
+  /* A quick re-open can reach 102% travel. On a broad compact dock,
+     keep the editing field inside the leading edge, as in GlassTabSearch. */
+  --field-start: max(0px, (100% - var(--outer) - var(--rest)) * (1 - var(--fold)) +
     (var(--inset) + 60px) * var(--fold) - (var(--inset) + 52px) * var(--edit) + var(--recoil));
   display: block;
   position: relative;

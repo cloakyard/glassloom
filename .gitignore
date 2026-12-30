@@ -2,6 +2,7 @@
 /target/
 __pycache__/
 /site/node_modules/
+/site/.react-consumer-*/
 /scripts/webgpu/node_modules/
 /site/dist/
 /site/.astro/

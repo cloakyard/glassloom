@@ -140,4 +140,16 @@ if __name__ == "__main__":
         with Image.open(OUT / f"{name}.webp") as image:
             assert image.size == (width * scale, len(stages) * 96 * scale)
             image.load()
+            if name == "pad":
+                # The accessibility frame describes the 36 pt symbol button.
+                # Measure the glass independently, excluding the status area
+                # and centered destinations on this 2x portrait fixture.
+                crops = np.asarray(image.convert("L")).reshape(len(stages), 192, 1640)
+                for stage in ("selected", "focused", "dismissed"):
+                    focused = stage == "focused"
+                    start = 500 if focused else 745
+                    y, x = np.where(crops[list(stages).index(stage), 12:, 2 * start:] > 118)
+                    edges = (start + x.min()/2, 28 + y.min()/2,
+                             start + (x.max()+1)/2, 28 + (y.max()+1)/2)
+                    assert np.allclose(edges, [530 if focused else 766, 32, 810, 76], atol=.5), (stage, edges)
     print("Verified 56 iPhone frames and both tab layouts")

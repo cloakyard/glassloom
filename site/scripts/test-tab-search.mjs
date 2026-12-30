@@ -12,9 +12,11 @@ import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
 const sequence=JSON.parse(await readFile(new URL("../../crates/glassloom/tests/tab-search.json",import.meta.url)));
 assert.equal(sequence.length,10);
+// Reversal checks run on a clean checkout without archived SwiftUI movies or traces.
+const reversalsOnly=process.argv[2]==="--reversals";
 const reference=new URL("../../evidence/interaction/convergence/search-apple/",import.meta.url);
 const edges=["leadingLeft","leadingRight","searchLeft","searchRight"];
-const captures=await Promise.all(["","repeats/1/","repeats/2/"].map(async prefix=>{
+const captures=reversalsOnly ? [] : await Promise.all(["","repeats/1/","repeats/2/"].map(async prefix=>{
   const [header,...rows]=(await readFile(new URL(prefix+"expansion.csv",reference),"utf8")).trim().split(/\r?\n/);
   assert.equal(header,"ms,"+edges.join(","));
   const data=rows.map(row=>row.split(",").map(v=>v===""?null:Number(v))).filter(([ms])=>ms>=0);
@@ -146,7 +148,7 @@ function verify(s,state,width,rtl=false) {
 
 // Advance a mounted control at the native presentation times or on
 // uniform manual clocks for the independent interruption test.
-function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
+function trace({hz=0,timestamps,interrupt,sequence,measure=false,entry="select",commit}) {
   const {root,view}=window.test;
   const request=window.requestAnimationFrame, cancel=window.cancelAnimationFrame;
   const prior=Object.getOwnPropertyDescriptor(performance,"now");
@@ -158,7 +160,8 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
   if (measure) time=100000+hz*10000;
   const start=time;
   function bounds() {
-    const {left,right}=root.querySelector("[data-gl-search-field]").getBoundingClientRect();
+    const {left,right,height}=root.querySelector("[data-gl-search-field]").getBoundingClientRect();
+    if (innerWidth===820 && height!==44) throw Error("Tablet field height changed to "+height);
     return [view.progress,view.editing,left,right];
   }
   function advance(elapsed) {
@@ -175,10 +178,25 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
     window.requestAnimationFrame=fn=>{ scheduled.set(++id,fn); return id; };
     window.cancelAnimationFrame=n=>scheduled.delete(n);
     const priorChanges=window.test.changes.length;
-    view.select();
-    if (interrupt) {
-      // The first close and reopen both fall between the 16.7 and 33.3 ms
-      // frames. A skipped display step must not erase either input sample.
+    view[entry]();
+    if (commit) {
+      const {ms,click,dense}=commit, {dock}=window.test;
+      if (dense) advance(ms);
+      else time=start+ms;
+      const next=dock.value==="trips" ? "map" : "trips";
+      const init={bubbles:true,cancelable:true};
+      const event=click ? new MouseEvent("click",init) :
+        new KeyboardEvent("keydown",{...init,key:next==="map" ? "Home" : "End"});
+      Object.defineProperty(event,"timeStamp",{value:time});
+      document.getElementById(click ? next : dock.value).dispatchEvent(event);
+      if (view.stage!=="tabs" || dock.value!==next) throw Error("Destination commit lost");
+      readings.push(view.progress);
+      advance(ms+16);
+      readings.push(view.progress);
+      advance(ms+1500);
+    } else if (interrupt) {
+      // A skipped display step must not erase either input sample, even
+      // when the first close and reopen fall between the same two frames.
       const stage={close:"tabs",select:"selected",focus:"editing"};
       const active={close:"find",select:"back",focus:"term"};
       for (const [i,{ms,action}] of sequence.entries()) {
@@ -202,9 +220,14 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
         }
         if (scheduled.size!==1) throw Error("Expected one pending transition at "+ms);
         if (before) {
-          if (before.some((n,j)=>Math.abs(n-point[j])>.001)) throw Error("Jump on "+action+" at "+ms);
+          // A same-tick or 1 ms cancellation is already within the rest
+          // threshold. Resetting the layout can round each inset once.
+          const atRest=point[0]===0 && before[0]<.00001;
+          if (before.some((n,j)=>Math.abs(n-point[j])>(atRest && j>=2 ? .034 : .001)))
+            throw Error("Jump on "+action+" at "+ms);
           advance(ms+.01);
-          if (i===0 && (!(velocity>0) || Math.abs((view.progress-before[0])*100-velocity)>.0001))
+          if (i===0 && action==="close" &&
+              ((ms>0 && !(velocity>0)) || Math.abs((view.progress-point[0])*100-velocity)>.0001))
             throw Error("Early close discarded expansion velocity");
         } else if (i>0) {
           // No callback between the first two inputs. Later callbacks
@@ -213,12 +236,13 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
           if (bounds().some((n,j)=>Math.abs(n-point[j])>.001)) throw Error("Predated frame rewound "+action);
         }
         const [fold,edit,left,right]=point;
+        // Gecko can report a mirrored edge at 699.00003 for a 699 px host.
         if (!(fold>=0 && fold<=1.02 && edit>=0 && edit<=Math.min(1,fold) &&
-            left>=0 && right<=innerWidth && right-left>=43)) throw Error("Invalid field at "+ms);
+            left>=-.0001 && right<=innerWidth+.0001 && right-left>=43)) throw Error("Invalid field at "+ms+" ms: "+point);
         const logical=document.dir==="rtl" ? [innerWidth-right,innerWidth-left] : [left,right];
         readings.push([fold,edit,...logical]);
       }
-      if (interrupt!=="instant") advance(2000);
+      if (interrupt!=="instant") advance(sequence.at(-1).ms+2000);
     }
     if (timestamps) {
       const rail=root.querySelector("[data-gl-tab-rail]"), field=root.querySelector("[data-gl-search-field]");
@@ -255,6 +279,46 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false}) {
     else delete performance.now;
     window.requestAnimationFrame=request;
     window.cancelAnimationFrame=cancel;
+  }
+}
+
+// Retarget every millisecond of the launch ramp, including a same-tick
+// cancellation, then sample again past the ramp at 50 ms. A second turn
+// before the next display tick can drive the field into its elastic limit.
+async function earlyReversals(page,width) {
+  for (const dir of ["rtl","ltr"]) {
+    await page.evaluate(dir=>document.documentElement.dir=dir,dir);
+    // Match Rust when the tab has arrived but its final display callback
+    // was skipped. The second tap expands the detached field from rest.
+    if (width===820) for (const interrupt of ["dense","sparse"]) {
+      for (const [ms,left] of [[50,712.63],[90,650.13],[100,636.19],[200,552.67]]) {
+        const sequence=[{ms:1500,action:"focus"},{ms:1500+ms,action:"close"}];
+        const [,point]=await page.evaluate(trace,{interrupt,sequence});
+        assert(Math.abs(point[2]-left)<.05 && Math.abs(point[3]-810)<.05,
+          `Detached tablet field drifted at ${ms} ms in ${dir} ${interrupt}`);
+      }
+      // A destination takes over a settled lens instantly. Retain genuine
+      // in-flight momentum even when no frame preceded the activation.
+      for (const click of [true,false]) for (const ms of [35,1500]) {
+        const commit={click,ms,dense:interrupt==="dense"};
+        const [at,next]=await page.evaluate(trace,{commit});
+        assert(ms===35 ? at>0 && next>at && next<1 : at===0 && next===0,
+          `Unexpected tab return at ${ms} ms in ${dir} ${interrupt}`);
+      }
+    }
+    for (const entry of ["select","focus"]) {
+      for (const ms of [...Array(41).keys(),50]) {
+        const sequence=[{ms,action:"close"},{ms:ms+4.125,action:entry},{ms:ms+100,action:"close"}];
+        const dense=await page.evaluate(trace,{entry,sequence,interrupt:"dense"});
+        const sparse=await page.evaluate(trace,{entry,sequence,interrupt:"sparse"});
+        assert(dense.every((row,i)=>row.every((v,j)=>Math.abs(v-sparse[i][j])<.001)),
+          `Skipped frames changed ${dir} ${entry} at ${ms} ms in ${width} px`);
+        if (width===699 && entry==="focus" && ms===30) {
+          const [fold,edit,leading]=dense.at(-1);
+          assert(fold===1.02 && edit===1 && Math.abs(leading)<.0001,"Lost the bounded elastic peak in "+dir);
+        }
+      }
+    }
   }
 }
 
@@ -463,6 +527,13 @@ async function exercise(page,width) {
   const at120=await page.evaluate(trace,{hz:120});
   assert(at60.every((row,i)=>row.every((v,col)=>Math.abs(v-at120[i][col])<.001)),
     "Different search motion at common 60 and 120 Hz timestamps");
+
+  await earlyReversals(page,width);
+  if (width===402) {
+    await resize(699);
+    await earlyReversals(page,699);
+    await resize(width);
+  }
 
   if (width===820) {
     // The same spring can put the field outside a desktop window
@@ -861,7 +932,9 @@ async function run(engine,dir) {
   const failures=[];
   const report={engine:engine.name(),version:browser.version()};
   try {
-    for (const [width,height,scale] of [[402,874,3],[820,1180,2]]) {
+    const sizes=[[402,874,3],[820,1180,2]];
+    if (reversalsOnly) sizes.push([699,1180,3]);
+    for (const [width,height,scale] of sizes) {
       if (measureOnly && width!==402) continue;
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:scale,
         hasTouch:true,isMobile:engine!==firefox});
@@ -872,6 +945,14 @@ async function run(engine,dir) {
         return route.fulfill({path:join(dir,file)});
       });
       try {
+        if (reversalsOnly) {
+          await page.goto("http://localhost/");
+          await page.evaluate(mount);
+          await earlyReversals(page,width);
+          assert.deepEqual(await page.pageErrors(),[]);
+          console.log(engine.name(),browser.version(),width,"early reversals passed");
+          continue;
+        }
         if (!measureOnly && !routingOnly) {
           report.updates??={};
           report.updates[width]=await measureUpdates(page,width);
@@ -939,8 +1020,8 @@ const updatesOnly=option==="--measure-updates";
 const routingOnly=option==="--measure-routing";
 const measureOnly=option==="--measure-opening";
 const baseline=measureOnly || routingOnly || updatesOnly;
-if (option && ((!baseline && option!=="--trajectory") || !output || (baseline && !supplied)))
-  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening, --measure-routing or --measure-updates baseline.json");
+if (reversalsOnly ? output : option && ((!baseline && option!=="--trajectory") || !output || (baseline && !supplied)))
+  throw new Error("Usage: node site/scripts/test-tab-search.mjs [--reversals | --trajectory report.json] or set GLASSLOOM_WEB_PACKAGE and use --measure-opening, --measure-routing or --measure-updates baseline.json");
 if (baseline) console.log("Recording a package comparison without enforcing the current limits.");
 const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-tab-search-"));
 try {
