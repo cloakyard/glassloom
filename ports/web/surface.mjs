@@ -789,10 +789,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     if (current !== revision) return;
     if (followSample) scheduleGeometry();
-    // Only an unavailable renderer falls back to the moving CSS face.
-    // Keep explicit opaque mode and accessibility settings independent.
+    // A finger may already be holding a tab while the pipeline links.
+    // Carry the projection through the first live frame, but never
+    // override explicit opaque mode or accessibility settings.
     present(visible && !solid && !!renderer, dark, increased, omitted,
-      !solid && failure ? scale : undefined);
+      !solid && (pending || failure) ? scale : undefined);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
     const mode = solid ? "Opaque" : failure ? (initialReason ? "Opaque · WebGL 2 unavailable" : "Opaque · WebGPU unavailable")

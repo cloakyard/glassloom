@@ -266,8 +266,13 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       ? (shift+compensation+((2*(grip.x-box.x)+grip.width)/box.width-1)*outset)/px+"px" : "";
     return {height,plateBox,flex,transit,cut};
   }
+  // The phone's resting selection overlaps neighbouring slots. Keep a
+  // four-point gutter on the outer tabs, even in a tightly fitted dock.
+  function shoulder(box,b,px) {
+    return Math.max(0,Math.min(selectionOutset*px,b.left-box.left-4*px,box.right-b.right-4*px));
+  }
   function fallback(scale) {
-    if (!face.style.transform || picker || reduced.matches || !spaciousDock(bar) ||
+    if (!face.style.transform || picker || reduced.matches ||
         !face.hasAttribute("data-gl-direct")) return false;
     const box = bar.getBoundingClientRect(), grip = marker.getBoundingClientRect();
     if (!box.width || !box.height || !grip.width || !grip.height) return false;
@@ -276,8 +281,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const animation = !pressed && marker.getAnimations()[0];
     const target = animation && animation.id!=="gl-tab-drag-return" && (bar.querySelector("[data-gl-highlight]") ?? bar.querySelector(selectedItem));
     approach(grip.x+grip.width/2,animation,pressed,true,target && target.getBoundingClientRect());
-    geometry = tablet;
-    project(box,scale,grip,dimensions(box,win.getComputedStyle(bar),true),true,true,0);
+    const top = spaciousDock(bar);
+    const metrics = dimensions(box,win.getComputedStyle(bar),top);
+    geometry = top ? tablet : direct;
+    project(box,scale,grip,metrics,true,true,top ? 0 : shoulder(box,grip,metrics.px));
     return true;
   }
   const layer = editorLayer(bar,(box,scale,dark)=>{
@@ -304,10 +311,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const top = touch && spaciousDock(bar);
     const metrics = dimensions(box,style,top);
     const {px,py,trim,gutter,faceInset} = metrics;
-    // The phone's resting selection overlaps neighbouring slots. Keep a
-    // four-point gutter on the outer tabs, even in a tightly fitted dock.
-    const shoulder = b => touch && !top ? Math.max(0,Math.min(selectionOutset*px,
-      b.left-box.left-4*px,box.right-b.right-4*px)) : 0;
+    const padFor = b => touch && !top ? shoulder(box,b,px) : 0;
     if (touch && !wash && !options.finish) material.defaultProfiles = plateProfile ??= touchPlate();
     // In SwiftUI's touch bar the resting selection is lighter than
     // its dark plate and darker than its light plate. As it lifts,
@@ -390,7 +394,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y-(box.height-h)/2);
         if (tab===active && !lifted) {
-          const pad = shoulder(b);
+          const pad = padFor(b);
           // Keep the tablet hit region at 44 px as the ink narrows to
           // 36 px. Use the measured destination for RTL and split panes.
           const insetY = Math.max(slot ? 4*py : trim,gutter(b.height));
@@ -445,7 +449,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // The dark phone loses the bright contact line on the first release
     // frame. The wider glow recedes more slowly with the shrinking lens.
     reflection = dark && geometry===direct && returning ? releaseHighlight : 1;
-    const {height,plateBox,flex,transit,cut} = project(box,scale,grip,metrics,touch,contact,shoulder(grip));
+    const {height,plateBox,flex,transit,cut} = project(box,scale,grip,metrics,touch,contact,padFor(grip));
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
     // fully raised tablet path free of a second layout read.

@@ -6,6 +6,7 @@ import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
+import {withTouch} from "./inspect/contact.mjs";
 import {launch} from "./inspect/adapter.mjs";
 
 // Link and draw real WebGL programs. Hold just the artwork completion
@@ -246,6 +247,66 @@ test("packaged WebGL 2 startup",async t=>{
     assert.equal(requests.filter(path=>path.endsWith("/webgl.mjs")).length,1);
     assert.deepEqual(errors,[]);
   });
+
+  // Hold the actual pointer through the first live paint. A settled
+  // drag isolates the renderer change from movement in the spring.
+  for (const width of [402,820]) for (const reduced of [false,true]) {
+    await t.test("held tab across first WebGL frame, width "+width+(reduced?" reduced":""),async t=>{
+      const page=await browser.newPage({viewport:{width,height:width===402?874:1180},deviceScaleFactor:2,
+        isMobile:true,hasTouch:true,reducedMotion:reduced?"reduce":"no-preference"});
+      t.after(()=>page.close());
+      page.setDefaultTimeout(12000);
+      await page.addInitScript(delayArtwork,false);
+      await serve(page);
+      await page.goto("http://localhost/explore.html");
+      await page.waitForFunction(()=>window.probe.polls>=2);
+      const points=await page.evaluate(()=>{
+        const face=document.querySelector(".gl-selection-face");
+        const dock=face.closest(".gl-destinations");
+        const slot=id=>document.getElementById(id).getBoundingClientRect();
+        const center=r=>[r.x+r.width/2,r.y+r.height/2];
+        window.readGrip=()=>{
+          const r=face.getBoundingClientRect(),button=slot("saved");
+          return {bounds:[...center(r),r.width,r.height],slot:[...center(button),button.width,button.height],
+            target:document.elementFromPoint(...center(button))?.closest("[role=tab]")?.id,
+            active:dock.querySelector("[aria-selected=true]").id,
+            held:dock.hasAttribute("data-gl-pressed"),ink:dock.hasAttribute("data-gl-tab-ink")};
+        };
+        const observer=new MutationObserver(()=>{
+          if (dock.hasAttribute("data-gl-tab-ink")) {
+            window.firstGrip=window.readGrip();
+            observer.disconnect();
+          }
+        });
+        observer.observe(dock,{attributeFilter:["data-gl-tab-ink"]});
+        return [center(slot("route")),center(slot("saved"))];
+      });
+      await withTouch(page,async touch=>{
+        await touch.start(...points[0]);
+        await touch.move(...points[1]);
+        await page.waitForFunction(()=>document.querySelector("#saved[data-gl-highlight]") &&
+          !document.querySelector(".gl-selection").getAnimations().length);
+        await page.waitForTimeout(600);
+        const before=await page.evaluate(()=>{
+          const grip=window.readGrip();
+          window.probe.hold=false;
+          return grip;
+        });
+        await page.waitForFunction(()=>window.firstGrip);
+        const after=await page.evaluate(()=>window.firstGrip);
+        assert.deepEqual(before,{...after,bounds:before.bounds,ink:false});
+        assert(after.ink && after.held && after.active==="guide" && after.target==="saved");
+        assert(after.slot[2]>=44 && after.slot[3]>=44);
+        assert.equal(after.bounds[2]>after.slot[2]+10,!reduced);
+        t.diagnostic(JSON.stringify({before:before.bounds,after:after.bounds,slot:after.slot}));
+        for (const [index,value] of before.bounds.entries())
+          assert(Math.abs(value-after.bounds[index])<.05,"First live frame displaced the held tab");
+        await touch.cancel();
+        await page.waitForFunction(()=>!window.readGrip().held && !document.querySelector(".gl-selection-face").style.scale);
+        assert.equal(await page.evaluate(()=>window.readGrip().active),"guide");
+      });
+    });
+  }
 
   for (const failed of ["module","glsl","shader"]) await t.test("a rejected "+failed+" reports before the other load finishes",async t=>{
     const page=await browser.newPage();
