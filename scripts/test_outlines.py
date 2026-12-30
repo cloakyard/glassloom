@@ -16,6 +16,11 @@ class OutlineTests(unittest.TestCase):
         self.table = copytree(study["ROOT"] / "table/light/gpui", Path(tmp.name) / "gpui")
         self.path = self.table / "outline.jsonl"
         self.frames = {r["step"]: r for r in map(json.loads, self.path.read_text().splitlines())}
+        # Project the frozen capture into the current focus contract in
+        # this temporary fixture only. Selection and pixels stay unchanged.
+        collapsed = self.frames["close-click"]
+        collapsed["focused"] = False
+        next(row for row in collapsed["rows"] if row["name"] == "Albums")["focused"] = True
 
     def reject(self, reason):
         self.path.write_text("".join(json.dumps(r) + "\n" for r in self.frames.values()))
@@ -26,6 +31,16 @@ class OutlineTests(unittest.TestCase):
         cascade = next(r for r in self.frames["numeric"]["rows"] if r["name"] == "Cascade")
         cascade["token"] = -1
         self.reject("replaced during reorder")
+
+    def test_collapse_must_focus_the_visible_parent(self):
+        collapsed = self.frames["close-click"]
+        collapsed["focused"] = True
+        collapsed["rows"][0]["focused"] = False
+        self.reject("close-click.*focus")
+
+    def test_collapse_must_not_select_the_focused_parent(self):
+        self.frames["close-click"]["selected"] = ["Albums"]
+        self.reject("close-click.*logical selection")
 
     def test_a_hidden_column_must_leave_the_cell_tree_too(self):
         self.frames["hidden"]["rows"][0]["cells"].insert(1, "Folder")
@@ -63,6 +78,42 @@ class OutlineTests(unittest.TestCase):
 
 class NavigationTests(unittest.TestCase):
     navigation = runpy.run_path(str(Path(__file__).with_name("verify-outline-navigation.py")))
+
+    def test_collapsed_child_and_offscreen_row_have_different_focus(self):
+        folder = self.navigation["ROOT"] / "table/light/gpui"
+        frames = {f["step"]: f for f in map(json.loads, (folder / "outline.jsonl").read_text().splitlines())}
+        verify = self.navigation["verify_frame"]
+        closed = frames["closed"]
+        closed["focused"] = False
+        closed["rows"][0]["focused"] = True
+        verify(folder, True, closed, 14, 24, False, {})
+        closed["rows"][0]["focused"] = False
+        closed["rows"][1]["focused"] = True
+        with self.assertRaisesRegex(AssertionError, "closed.*focus"):
+            verify(folder, True, closed, 14, 24, False, {})
+        top = frames["top"]
+        verify(folder, True, top, 12, 0, False, {})
+        top["focused"] = False
+        top["rows"][0]["focused"] = True
+        with self.assertRaisesRegex(AssertionError, "top.*focus"):
+            verify(folder, True, top, 12, 0, False, {})
+
+    def test_stale_first_sidebar_frame_fails_even_when_ax_updated(self):
+        folder = self.navigation["ROOT"] / "sidebar/light/gpui"
+        _, local, *_ = map(json.loads, (folder / "outline.jsonl").read_text().splitlines())
+        with TemporaryDirectory() as tmp:
+            copyfile(folder / "initial.png", Path(tmp) / "local.png")
+            with self.assertRaisesRegex(AssertionError, "local.*painted selection"):
+                self.navigation["verify_frame"](Path(tmp), False, local, 3, 0, False, {})
+
+    def test_metal_peer_requires_parent_focus_without_selection(self):
+        study = runpy.run_path(str(Path(__file__).with_name("verify-desktop-table.py")))
+        frames = study["load"](study["ARCHIVE"] / "light/core.json")["states"]
+        collapsed = next(frame for frame in frames if frame["step"] == "close-click")
+        with self.assertRaisesRegex(AssertionError, "close-click.*Albums"):
+            study["check_peer"](collapsed)
+        collapsed["ax"]["rows"][0][3] = True
+        study["check_peer"](collapsed)
 
     def test_revealing_a_retained_offscreen_row_preserves_its_object(self):
         folder = self.navigation["ROOT"] / "table/light/gpui"

@@ -47,14 +47,23 @@ def retained(frames, names, label):
     assert len(set(tokens)) == 1, (label, "replaced during reorder", tokens)
 
 
-def selection(f, selected, active, logical=None):
+def selection(f, selected, active, logical=None, *, cursor=None):
     name = f["step"]
     rows = f["rows"]
     assert [r["name"] for r in rows if r["selected"]] == selected, (name, "visible selection")
     assert f["selected"] == (selected if logical is None else logical), (name, "logical selection")
     focused = [r["name"] for r in rows if r["focused"]]
-    assert focused == (selected if active else []), (name, "focus", focused)
-    assert f["focused"] == (active and not selected), (name, "outline focus")
+    target = selected if cursor is None else cursor
+    assert focused == (target if active else []), (name, "focus", focused)
+    assert f["focused"] == (active and not target), (name, "outline focus")
+
+
+def table_selection(f, selected, active, order, shown, *, original=False):
+    def names(key, ids):
+        return [NAMES[key]] if key in ids else []
+
+    cursor = TABLE["cursor_id"](selected, order, original=original)
+    selection(f, names(selected, shown), active, names(selected, order), cursor=names(cursor, shown))
 
 
 def menu(f, hidden):
@@ -69,7 +78,7 @@ def menu(f, hidden):
     assert f["menu"] == expected, (name, "menu", f["menu"], expected)
 
 
-def table(folder, reference, dark, *, scale=1):
+def table(folder, reference, dark, *, scale=1, original=False):
     result = TABLE["verify"](folder, reference, "mac", dark, scale)
     states = {**result["frames"], **result["edits"]}
     frames = observe(folder, list(states), TABLE_ACTIONS)
@@ -81,9 +90,8 @@ def table(folder, reference, dark, *, scale=1):
         shown = state["visible"]
         assert frame["name"] == "Releases" and frame["count"] == len(order), name
         assert [r["name"] for r in frame["rows"]] == [NAMES[i] for i in shown], (name, "virtual rows")
-        selected = [NAMES[state["selection"]]] if state["selection"] in shown else []
-        logical = [NAMES[state["selection"]]] if state["selection"] in order else []
-        selection(frame, selected, name != "initial" and name not in TABLE["POPUP"], logical)
+        active = name != "initial" and name not in TABLE["POPUP"]
+        table_selection(frame, state["selection"], active, order, shown, original=original)
         hidden = len(state["widths"]) == 2
         menu(frame, hidden)
         headers = ["Title", "Tracks"] if hidden else ["Title", "Genre", "Tracks"]
@@ -148,7 +156,9 @@ def verify(root, reference, *, retina=False):
     results = {}
     for theme in ("light", "dark"):
         results[theme] = dict(
-            table=table(root / "table" / theme / "gpui", reference / theme / "swiftui", theme == "dark", scale=scale),
+            # The checked-in trace predates the visible ancestor cursor.
+            table=table(root / "table" / theme / "gpui", reference / theme / "swiftui", theme == "dark",
+                        scale=scale, original=root.resolve() == ROOT),
             sidebar=sidebar(root / "sidebar" / theme, theme, scale=scale))
     return results
 

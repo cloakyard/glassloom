@@ -268,6 +268,23 @@ fn run<T: Render + 'static>(
                 cx.background_executor()
                     .timer(Duration::from_millis(250))
                     .await;
+                if !matches!(input, Input::Initial) {
+                    // The AX tree can already describe Local while the last
+                    // presented drawable still shows Inbox. GPUI runs frame
+                    // callbacks before presentation. Cross one complete frame
+                    // before sampling both AX and ScreenCaptureKit, once.
+                    let (presented, ready) = futures_channel::oneshot::channel();
+                    handle
+                        .update(cx, |_, w, _| {
+                            w.on_next_frame(move |w, _| {
+                                w.on_next_frame(move |_, _| {
+                                    let _ = presented.send(());
+                                });
+                            });
+                        })
+                        .unwrap();
+                    ready.await.expect("window closed before outline capture");
+                }
                 let capture = handle
                     .update(cx, |_, w, _| {
                         snapshot(w, &dir, name, action, true);

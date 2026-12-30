@@ -25,6 +25,15 @@ SELECTIONS = [0, 1, 1, 14, 15, 1, 1, 2, 2, 2, 2, 2, 2, 2, 14, 14, 8, 9, 10, 11, 
 OPEN = {"expanded", "child", "sibling", "ancestor", "open-click", "choose"}
 
 
+def cursor_id(selected, order, *, original=False):
+    # Only Blue Hour and Echo descend from Albums in the reference library.
+    # Closing Albums moves keyboard focus to the parent, never selection.
+    # Scrolling a row out of the viewport leaves it in the display order.
+    if not original and selected in (14, 15) and selected not in order:
+        return 1
+    return selected
+
+
 def read(folder, steps, file="states.json"):
     states = json.loads((folder / file).read_text())
     assert [s["state"] for s in states] == steps, folder

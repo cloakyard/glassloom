@@ -57,7 +57,7 @@ def table_pixels(folder, name, scale):
     return TABLE["table_rgb"](folder, name, scale)[-264 * scale:]
 
 
-def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1, *, inactive=None):
+def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1, *, inactive=None, original=False):
     name = f["step"]
     slots = layout(table, name)
     ids = [i for i in slots if i]
@@ -111,8 +111,11 @@ def verify_frame(folder, table, f, selected, offset, dark, prior, scale=1, *, in
             assert (marker <= 6).all(), (name, row["name"], "painted identity", marker)
     assert len(shown) == len(f["rows"]), (name, "extra visible row")
     active = name != "initial" and not (table and name == "bottom")
-    logical = [labels[selected]] if selected in ids else []
-    BASE["selection"](f, [labels[selected]] if selected in shown else [], active, logical)
+    if table:
+        BASE["table_selection"](f, selected, active, ids, shown, original=original)
+    else:
+        logical = [labels[selected]] if selected in ids else []
+        BASE["selection"](f, [labels[selected]] if selected in shown else [], active, logical)
     line = image[:, strip*scale]
     band = np.repeat(band, scale)
     start *= scale
@@ -148,7 +151,7 @@ def host_selections(folder, table):
     return result
 
 
-def grade(folder, table, dark, *, retina=False):
+def grade(folder, table, dark, *, retina=False, original=False):
     cases = TABLE_CASES if table else SIDEBAR_CASES
     actions = {k: v[0] for k, v in cases.items() if v[0]}
     frames = BASE["observe"](folder, list(cases), actions)
@@ -171,14 +174,19 @@ def grade(folder, table, dark, *, retina=False):
         assert not env["increaseContrast"]
         assert ("Dark" in env["appearance"]) == dark
         f = frames[name]
-        prior = verify_frame(folder, table, f, selection, offset, dark, prior, scale, inactive=inactive)
+        prior = verify_frame(folder, table, f, selection, offset, dark, prior, scale,
+                             inactive=inactive, original=original)
         total += f["count"]
         visible += len(f["rows"])
     return dict(states=len(cases), actions=len(actions), visible=visible, offscreen=total-visible)
 
 
 def verify(root, *, retina=False):
-    return {theme: {control: grade(root / control / theme / "gpui", control == "table", theme == "dark", retina=retina)
+    # Both checked-in navigation captures predate the visible ancestor cursor.
+    snapshots = TABLE["REPO"] / "evidence/performance/table-snapshots/appkit/navigation"
+    original = root.resolve() in (ROOT, snapshots)
+    return {theme: {control: grade(root / control / theme / "gpui", control == "table", theme == "dark",
+                                  retina=retina, original=original)
                     for control in ("table", "sidebar")} for theme in ("light", "dark")}
 
 

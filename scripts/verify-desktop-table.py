@@ -63,7 +63,7 @@ def load(path):
     return json.loads(path.read_text())
 
 
-def check_peer(frame):
+def check_peer(frame, *, original=False):
     # Compare the host state with the real NSAccessibility peer after paint.
     ax, model = frame["ax"], frame["state"]
     assert ax["role"] == "AXOutline" and ax["label"] == "Releases"
@@ -71,7 +71,7 @@ def check_peer(frame):
     ids = model["ids"]
     assert ax["selected"] == [i for i, row in enumerate(ids) if row in selected]
     visible = {i for i, _, _ in ax["visible"]}
-    focus = model["selection"] if model["focused"] else None
+    focus = CHECKS["cursor_id"](model["selection"], ids, original=original) if model["focused"] else None
     names = CHECKS["NAMES"]
     for i, (row, item) in enumerate(zip(ids, ax["rows"], strict=True)):
         assert item == [names[row], i, row in selected, row == focus and i in visible,
@@ -210,6 +210,8 @@ def check_moves(folder, mode, frames):
 
 def verify(out):
     report = {}
+    # The checked-in Metal replay predates the visible ancestor cursor.
+    original = out.resolve() == ARCHIVE
     for theme in THEMES:
         folder = out / theme
         states = {}
@@ -220,7 +222,7 @@ def verify(out):
             assert not settings["increaseContrast"] and not settings["reducedTransparency"]
             frames = data["states"]
             for frame in frames:
-                check_peer(frame)
+                check_peer(frame, original=original)
             if mode == "core":
                 check_core(folder, frames)
             elif mode == "columns":
