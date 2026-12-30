@@ -4666,6 +4666,8 @@ The strength probe now uses the complete `GlassSlider` control. The measured des
 
 ### Replay the interaction study
 
+For a quick numerical check, use `./scripts/compare-slider-motion --tracking --rows` for direct edits or `./scripts/compare-slider-motion --travel --rows` to include smooth tracking. The [compact archive](../evidence/performance/metal/ordered-grace/README.md#faster-local-grading) keeps all scored pixels and the final still. The raw capture remains available. Keep the left side of the display clear for the fixture.
+
 Run `./scripts/compare-slider-motion` for paired 2× SwiftUI and GPUI recordings in both Mac appearances. Start with standard contrast, motion and transparency. The runner captures only the test windows. Set `PYTHON` to an environment with NumPy and Pillow. To replay the saved checks offline, run `python3 scripts/verify-slider-motion.py evidence/interaction/slider/motion --check-recorded`. Add `--video` with FFmpeg installed to regenerate the quarter-speed clips. The report separates thumb width from center position.
 
 Run `./scripts/compare-linux --slider` and `GLASS_APPEARANCE=dark ./scripts/compare-linux --slider` to compare both drag directions at 1× and 2×. The test records the time before and after each X11 or Wayland screenshot. Those intervals bound the screenshot request and carry no display presentation timestamp.

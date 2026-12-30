@@ -889,3 +889,6 @@ rows=evidence/performance/moving-rows
 "$python" -m unittest scripts.test_ordered_repeats scripts.test_presentation_trace
 "$python" evidence/performance/metal/ordered-grace/summary.py --check-recorded
 "$python" evidence/performance/dock-pressure/compare.py
+"$python" -m unittest scripts.test_review_slider_motion
+"$python" scripts/verify-slider-tracking.py evidence/performance/metal/ordered-grace/slider --check-recorded
+"$python" scripts/verify-slider-travel.py evidence/performance/metal/ordered-grace/travel-rows --check-recorded

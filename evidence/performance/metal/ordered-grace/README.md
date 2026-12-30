@@ -53,3 +53,32 @@ python3 "$d/check.py" target/pause --capture "$before" "$after"
 python3 "$d/check.py" target/rate --hint --capture "$after" "$rate_probe"
 python3 scripts/ordered_repeats.py target/live
 ```
+
+## Mac control motion
+
+The [slider and switch recorder](../../../../reference/interaction/ControlRecording.swift) now moves the window to the visible left edge and checks both focus and visibility before and after the replay. A rejected centered run had 44 callbacks and no thumb movement. The same failure occurred on the original build. AppKit reported a fully covered key window, so GPUI correctly suspended its display link. We excluded those recordings and kept the requirement for exactly 45 edits, including the second press at the rounded position.
+
+Each new series used light and dark appearances, two launch orders and 20 windows. All 32 Glassloom windows delivered 45 edits each and ended at the center with no stale thumb. All 1,040 commanded half-step crossings were visible across the 40 recordings. These times measure the first recorded crossing of each midpoint, including any intentional easing. They cannot establish a general rendering speed advantage over SwiftUI.
+
+| Series | Slider | Median of run medians | Mean travel error vs SwiftUI | Mean width error |
+| --- | --- | ---: | ---: | ---: |
+| [Direct input](slider/results.json) | SwiftUI | 21.25 ms | — | — |
+| Direct input | Standard three drawables | 12.80 ms | 4.744 pt | 0.389 pt |
+| [Travel](travel-rows/results.json) | SwiftUI | 19.20 ms | — | — |
+| Travel | Direct, three drawables | 13.94 ms | 5.037 pt | 0.405 pt |
+| Travel | Smooth, three drawables | 13.79 ms | 3.495 pt | 0.393 pt |
+| Travel | Smooth, two drawables | 23.57 ms | 5.501 pt | 0.375 pt |
+
+Within the travel comparison, smooth tracking with three drawables reduced mean position error by 30.6% and produced 146 intermediate positions in 166 sampled frames. SwiftUI had 150 in 173. The two-drawable result needs more work. These measurements did not change either default. The [switch replay](switch.json) also passed all six interruption cases per appearance for SwiftUI and Glassloom, including Escape, disabling and removal while held. The saved switch file is a summary.
+
+### Faster local grading
+
+Run `scripts/compare-slider-motion --tracking --rows` or `scripts/compare-slider-motion --travel --rows`. Each takes a fresh capture and writes a new `rows/` archive beside the original recordings. It stores the measured RGB line from every frame, the complete event timeline and an independent final still. Omit `--rows` for full-frame review. The following commands work offline with NumPy and Pillow.
+
+```sh
+d=evidence/performance/metal/ordered-grace
+python3 scripts/verify-slider-tracking.py "$d/slider" --check-recorded
+python3 scripts/verify-slider-travel.py "$d/travel-rows" --check-recorded
+```
+
+On this Mac, two row-only grades of the same 20 raw tracking recordings took 0.735 and 0.843 seconds around a 44.876-second full grade. Each process started with fresh outputs. Both row archives occupied 1,020,078 bytes compared with 9,838,018 for full crops and their indices, excluding the original raw files. The JSON reports matched byte for byte. This saves local analysis time only. Capture duration and app performance are unchanged.

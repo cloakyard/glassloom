@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+On Mac, the [Metal scheduler](evidence/performance/metal/ordered-grace/README.md) waits one extra refresh before drawing a speculative copy of a pending input frame. An edit or confirmed skip can still proceed on the previous schedule.
+
+[Web tabs and pickers](evidence/performance/dock-pressure/README.md) share one spring calculation while both axes move together. Throwing the lens or catching it mid-flight still lets the two axes settle independently.
+
 [Desktop tables](evidence/performance/table-columns/README.md) reuse fitted columns while scrolling or changing the selection. [Web tabs and pickers](evidence/performance/dock-pointer/README.md) keep their lettering in place as the mouse lens moves across a destination, avoiding repeated canvas uploads.
 
 The [shared Metal and Direct3D planner](evidence/performance/moving-rows/README.md) can update a moving row of lenses together. Individual controls still update independently.
