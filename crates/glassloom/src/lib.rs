@@ -566,6 +566,17 @@ impl GlassSurface {
         window: &Window,
         cx: &gpui::App,
     ) -> (Self, gpui::Rgba) {
+        self.with_feedback_over_samples(samples, history, 0, window, cx)
+    }
+
+    fn with_feedback_over_samples(
+        self,
+        samples: &[gpui::Rgba],
+        history: &mut GlassMaterialHistory,
+        press_alpha: u8,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
         let (mut surface, fallback) = self.with_adaptive_foreground(window);
         surface.material_dark = None;
         if surface.paired_tones.is_some()
@@ -579,7 +590,7 @@ impl GlassSurface {
             GlassAdaptiveMaterial::enabled(surface.adaptive_material, cx),
             samples,
         );
-        surface.pair_samples(samples, fallback, Lens::Surface, window, cx)
+        surface.pair_with_feedback(samples, fallback, Lens::Surface, press_alpha, window, cx)
     }
 
     fn dark(&self, window: &Window) -> bool {
@@ -599,6 +610,18 @@ impl GlassSurface {
         window: &Window,
         cx: &gpui::App,
     ) -> (Self, gpui::Rgba) {
+        self.pair_with_feedback(samples, fallback, lens, 0, window, cx)
+    }
+
+    fn pair_with_feedback(
+        self,
+        samples: &[gpui::Rgba],
+        fallback: gpui::Rgba,
+        lens: Lens,
+        press_alpha: u8,
+        window: &Window,
+        cx: &gpui::App,
+    ) -> (Self, gpui::Rgba) {
         let dark = self.dark(window);
         let light = calibration::SurfaceLight {
             dark,
@@ -614,7 +637,13 @@ impl GlassSurface {
             control = profile.control_response(self.strength, lens, &light);
             &control
         };
-        let pair = profile.surface_pair_in(samples, self.backing_color(dark), self.strength, light);
+        let pair = profile.surface_pair_with_feedback(
+            samples,
+            self.backing_color(dark),
+            self.strength,
+            light,
+            press_alpha,
+        );
         match pair {
             Some((ink, opacity)) => self.content_backing(opacity).paired_with(ink),
             None => (self, fallback),

@@ -630,15 +630,27 @@ impl GlassCalibration {
         )
     }
 
-    // First try the requested transparency. On a mixed field, a single
-    // foreground may be unreadable at one end of the range. Only then
-    // raise the backing, leaving room for variation in the optical fit.
-    pub(crate) fn surface_pair_in(
+    #[cfg(test)]
+    fn surface_pair_in(
         &self,
         samples: &[Rgba],
         backing: Rgba,
         strength: f32,
         light: SurfaceLight,
+    ) -> Option<(Rgba, f32)> {
+        self.surface_pair_with_feedback(samples, backing, strength, light, 0)
+    }
+
+    // First try the requested transparency. On a mixed field, a single
+    // foreground may be unreadable at one end of the range. Only then
+    // raise the backing, leaving room for variation in the optical fit.
+    pub(crate) fn surface_pair_with_feedback(
+        &self,
+        samples: &[Rgba],
+        backing: Rgba,
+        strength: f32,
+        light: SurfaceLight,
+        press_alpha: u8,
     ) -> Option<(Rgba, f32)> {
         let SurfaceLight {
             dark,
@@ -676,8 +688,19 @@ impl GlassCalibration {
                 ..backing
             };
             let measure = |sample| {
-                byte_luminance(
-                    self.surface_response_bytes(sample, base, strength, dark, active, contrast),
+                let face =
+                    self.surface_response_bytes(sample, base, strength, dark, active, contrast);
+                if press_alpha == 0 {
+                    let y = byte_luminance(face);
+                    return (y, y);
+                }
+                // A shared button overlays its ink while held. Both choices
+                // have their lowest contrast at the endpoint. Round toward
+                // the ink and keep the resulting backing stable throughout.
+                let dim = |v: u8| (u16::from(v) * u16::from(255 - press_alpha) / 255) as u8;
+                (
+                    byte_luminance(face.map(dim)),
+                    byte_luminance(face.map(|v| 255 - dim(255 - v))),
                 )
             };
             let pick = |low: f32, high: f32| {
@@ -692,8 +715,8 @@ impl GlassCalibration {
             };
             // An opaque backing completely replaces the sampled color.
             if !mixed || opacity == 1. {
-                let y = measure(first);
-                return pick(y, y);
+                let (low, high) = measure(first);
+                return pick(low, high);
             }
             // Component bounds must participate even when absent from the
             // original artwork. Try them first. Extra samples can only lower
@@ -702,9 +725,9 @@ impl GlassCalibration {
             let mut low = 1_f32;
             let mut high = 0_f32;
             for sample in ends {
-                let y = measure(sample);
-                low = low.min(y);
-                high = high.max(y);
+                let (a, b) = measure(sample);
+                low = low.min(a);
+                high = high.max(b);
                 let candidate = pick(low, high);
                 if candidate.1 < target {
                     return candidate;
@@ -712,9 +735,9 @@ impl GlassCalibration {
             }
             for &sample in samples {
                 if sample != ends[0] && sample != ends[1] {
-                    let y = measure(sample);
-                    low = low.min(y);
-                    high = high.max(y);
+                    let (a, b) = measure(sample);
+                    low = low.min(a);
+                    high = high.max(b);
                 }
             }
             pick(low, high)
@@ -1463,6 +1486,46 @@ mod tests {
                         assert!(
                             fill.max(text) / fill.min(text) >= 4.5,
                             "host={tone} strength={strength} active={active} contrast={contrast} ink={ink:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn shared_press_keeps_the_question_mark_readable_on_both_endpoints() {
+        let profile = GlassCalibration::default();
+        let alpha = crate::button::SHARED_PRESS;
+        let mut history = crate::GlassMaterialHistory::default();
+        for mode in [Some(false), Some(true), None] {
+            for strength in [0., 0.25, 0.5, 0.75, 1.] {
+                for host in (0..=255).map(|v| rgb(v * 0x010101)).chain([rgb(0xf2f4f5)]) {
+                    let dark = mode.unwrap_or_else(|| history.resolve(true, &[host]).unwrap());
+                    let env = SurfaceLight {
+                        dark,
+                        active: true,
+                        contrast: false,
+                        adaptive: mode.is_none(),
+                    };
+                    let mut base = Rgba {
+                        a: 0.,
+                        ..rgb(if dark { 0x19191c } else { 0xf8f8fa })
+                    };
+                    let (ink, opacity) = profile
+                        .surface_pair_with_feedback(&[host], base, strength, env, alpha)
+                        .unwrap();
+                    if host == rgb(0xf2f4f5) && strength == 0.5 {
+                        assert_eq!((ink, opacity), (rgb(0), 0.));
+                    }
+                    base.a = opacity;
+                    let face = profile.surface_response(host, base, strength, dark, true, false);
+                    for a in [0., f32::from(alpha) / 255.] {
+                        let fill = luminance(face.blend(Rgba { a, ..ink })) + 0.05;
+                        let text = luminance(ink) + 0.05;
+                        assert!(
+                            fill.max(text) / fill.min(text) >= 4.5,
+                            "{mode:?} strength={strength} host={host:?} alpha={a} ink={ink:?}"
                         );
                     }
                 }

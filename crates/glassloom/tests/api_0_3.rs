@@ -285,10 +285,15 @@ fn toolbar_commands_move_as_a_unit_while_the_host_retains_its_state() {
         glassloom::GlassLink::new("guide", "Calendar guide", "https://example.invalid/guide")
             .on_open(|_, _, _| {})
             .into_help()
+            .opaque_backdrop(glassloom::gpui::rgb(0xf2f4f5))
+            .adaptive_material(true)
             .strength(0.65)
             .disabled(false),
     );
-    let help = glassloom::GlassHelpLink::new("help", "Calendar help", |_, _| {}).strength(0.65);
+    let help = glassloom::GlassHelpLink::new("help", "Calendar help", |_, _| {})
+        .strength(0.65)
+        .opaque_backdrop(glassloom::gpui::rgb(0x202020))
+        .adaptive_material(false);
     element(GlassToolbar::new("schedule", title).item(help));
     element(
         GlassToolbar::adaptive("browser", div(), px(120.))

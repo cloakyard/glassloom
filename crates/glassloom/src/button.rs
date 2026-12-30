@@ -568,6 +568,20 @@ impl GlassHelpLink {
         self.opaque = opaque;
         self
     }
+
+    /// Pair the question mark, glass and press feedback over a known opaque
+    /// sRGB background. Supply the current color on every render.
+    pub fn opaque_backdrop(mut self, color: gpui::Rgba) -> Self {
+        self.button = self.button.opaque_backdrop(color);
+        self
+    }
+
+    /// Override [crate::GlassAdaptiveMaterial] when a backdrop is supplied.
+    pub fn adaptive_material(mut self, enabled: bool) -> Self {
+        self.button = self.button.adaptive_material(enabled);
+        self
+    }
+
     pub fn track_focus(mut self, handle: &FocusHandle) -> Self {
         self.button = self.button.track_focus(handle);
         self
@@ -578,6 +592,8 @@ impl GlassHelpLink {
     }
 }
 
+pub(crate) const SHARED_PRESS: u8 = 0x22;
+
 impl RenderOnce for GlassHelpLink {
     fn render(self, w: &mut Window, cx: &mut App) -> impl IntoElement {
         // Keep the face, circular hit test and accessible bounds concentric.
@@ -585,21 +601,42 @@ impl RenderOnce for GlassHelpLink {
             crate::GlassControlPresentation::Desktop => px(24.),
             crate::GlassControlPresentation::Touch => px(44.),
         };
-        let (face, ink) = GlassSurface::at_strength(self.strength, diameter / 2.)
-            .opaque(self.opaque)
-            .with_adaptive_foreground(w);
+        let mut button = self.button;
+        let mut surface =
+            GlassSurface::at_strength(self.strength, diameter / 2.).opaque(self.opaque);
+        surface.adaptive_material = button.adaptive_material;
+        let (face, ink) = if let Some(host) = button.opaque_backdrop {
+            // The parent surface owns the optical decision for local actions,
+            // guide links and Help Book destinations alike.
+            let resolve = |history: &mut crate::GlassMaterialHistory, w: &Window| {
+                surface.with_feedback_over_samples(&[host], history, SHARED_PRESS, w, cx)
+            };
+            if crate::GlassAdaptiveMaterial::enabled(surface.adaptive_material, cx) {
+                w.with_global_id(button.id.clone(), |id, w| {
+                    w.with_element_state(id, |history: Option<crate::GlassMaterialHistory>, w| {
+                        let mut history = history.unwrap_or_default();
+                        (resolve(&mut history, w), history)
+                    })
+                })
+            } else {
+                resolve(&mut Default::default(), w)
+            }
+        } else {
+            surface.with_adaptive_foreground(w)
+        };
+        button.shared_white_ink = Some(ink.r == 1.);
         let glyph = div()
             .text_color(ink)
             .text_size(px(17.))
             .font_weight(gpui::FontWeight::SEMIBOLD)
-            .when(self.button.disabled, |d| d.opacity(0.42))
+            .when(button.disabled, |d| d.opacity(0.42))
             .child("?");
         div()
             .relative()
             .flex_none()
             .size(diameter)
             .child(face)
-            .child(self.button.on_shared_circle(diameter).content(glyph))
+            .child(button.on_shared_circle(diameter).content(glyph))
     }
 }
 
@@ -633,6 +670,7 @@ pub struct GlassButton {
     inline_label: Option<crate::GlassLayoutDirection>,
     size: GlassButtonSize,
     shared_size: Option<gpui::Size<gpui::Pixels>>,
+    shared_white_ink: Option<bool>,
     touch_size: Option<gpui::Size<gpui::Pixels>>,
     content: Option<gpui::AnyElement>,
 }
@@ -756,6 +794,7 @@ impl GlassButton {
             adaptive_material: None,
             strength: None,
             shared_size: None,
+            shared_white_ink: None,
             touch_size: None,
             circular: false,
             tab_stop: true,
@@ -1680,7 +1719,12 @@ impl RenderOnce for GlassButton {
                             hitbox.is_hovered(window) && target.tracks(window.mouse_position());
                         feedback.paint(bounds, hovered, window);
                     } else if pressed {
-                        let shade = rgba(if dark { 0xffffff22 } else { 0x00000022 });
+                        let ink = if self.shared_white_ink.unwrap_or(dark) {
+                            0xffffff00
+                        } else {
+                            0
+                        };
+                        let shade = rgba(ink | u32::from(SHARED_PRESS));
                         window.paint_quad(gpui::fill(bounds, shade).corner_radii(radius));
                     }
                     if focused && !window.last_input_was_touch() {

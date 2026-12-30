@@ -114,6 +114,7 @@ impl Render for Almanac {
                 });
             });
         }
+        let toolbar_background = rgb(0xf2f4f5);
         let help = self.help.clone().strength(strength);
         let (show, close) = (help.clone(), help.clone());
         let opener = self.opener.clone();
@@ -126,6 +127,7 @@ impl Render for Almanac {
             show.present(&opener, &initial, w, cx)
         })
         .strength(strength)
+        .opaque_backdrop(toolbar_background)
         .track_focus(&self.opener);
         let weak = cx.weak_entity();
         let resize = GlassButton::toggle("size", "Desktop", self.desktop, move |small, _, cx| {
@@ -266,7 +268,7 @@ impl Render for Almanac {
         let panel = |picker| div().w(px(308.)).flex().justify_center().child(picker);
         let count = self.sessions.len();
         div().size_full().relative().flex().flex_col().items_center().justify_center()
-            .bg(rgb(0xf2f4f5)).text_size(px(14.)).text_color(rgb(0x22364f))
+            .bg(toolbar_background).text_size(px(14.)).text_color(rgb(0x22364f))
             .on_key_down(GlassButton::handle_tab)
             .child(div().absolute().top(px(52.)).left_0().w_full().h(px(376.)).child(
                 GlassGradient::linear(point(0.,0.),point(1.,0.8),[
