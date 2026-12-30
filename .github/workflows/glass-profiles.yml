@@ -240,6 +240,7 @@ on:
       - 'scripts/verify-status-mac.py'
       - 'scripts/verify-status-web.py'
       - 'site/scripts/test-status-web.mjs'
+      - 'site/scripts/test-panel-editors.mjs'
       - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
       - 'site/scripts/help-press.mjs'
@@ -255,6 +256,10 @@ on:
       - 'evidence/interaction/luminance/metal/**'
       - 'scripts/test_status_mac.py'
       - 'scripts/verify-material-motion.py'
+      - 'scripts/capture-material-metal.py'
+      - 'reference/material-motion-metal.m'
+      - 'reference/material-motion-metal.rs'
+      - 'patches/gpui-0.2.2-window-contrast.patch'
       - 'scripts/test_material_motion.py'
       - 'site/scripts/test-material-motion.mjs'
       - 'scripts/verify-material-contrast.py'
@@ -1346,6 +1351,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-photos.py
           /usr/bin/python3 scripts/verify-material-motion.py
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
+          /usr/bin/python3 scripts/verify-material-motion.py --metal
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py
@@ -1727,6 +1733,8 @@ jobs:
           node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
           /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json"
+          node site/scripts/test-panel-editors.mjs "${modules[0]}" > "$RUNNER_TEMP/status-editors.json"
+          node site/scripts/test-panel-editors.mjs "${modules[0]}" --ownership > "$RUNNER_TEMP/status-ownership.json"
           node evidence/verification/status-web/nested.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-nested.json"
           node site/scripts/test-share-preview.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-preview.jsonl"
           /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
