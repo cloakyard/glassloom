@@ -1,0 +1,71 @@
+{
+  "module": "glassloom-f756fcd0b6ca4471",
+  "platform": "darwin",
+  "release": "27.3.0",
+  "runs": [
+    {
+      "api": "webgpu",
+      "driver": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "backend": "WebGPU",
+      "panel": {
+        "box": [
+          226,
+          69,
+          288,
+          162
+        ],
+        "buttons": [
+          [
+            244,
+            150.5,
+            95.438,
+            24
+          ],
+          [
+            440,
+            150.5,
+            56,
+            24
+          ]
+        ],
+        "focus": "next",
+        "opacity": 1,
+        "arrow": true
+      }
+    },
+    {
+      "api": "webgl",
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+      "backend": "WebGL 2",
+      "panel": {
+        "box": [
+          226,
+          69,
+          288,
+          162
+        ],
+        "buttons": [
+          [
+            244,
+            150.5,
+            95.438,
+            24
+          ],
+          [
+            440,
+            150.5,
+            56,
+            24
+          ]
+        ],
+        "focus": "next",
+        "opacity": 1,
+        "arrow": true
+      }
+    }
+  ]
+}

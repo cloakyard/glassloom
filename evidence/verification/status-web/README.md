@@ -1,8 +1,12 @@
-# Capture when focus moves to another document
+# Capture in the browser
 
-**Partial.** The Web status control now closes the menu or panel when the application loses focus. A second call to `activate()` dismisses the panel. The [public module](../../../ports/web/extra.mjs) and [Lightbox](../../../site/src/lightbox.ts) passed all 24 frame departures in the [new recording](results.json).
+The [press and presentation comparison](motion/README.md) covers the in-page Capture item, its menu and its custom panel. It compares the two presentations with SwiftUI on macOS and the held trigger with SwiftUI menus on iOS and iPadOS. It includes hardware-rendered panel captures, accessible roles, focus and cancellation when a device changes. The Web trigger opens on mouse release. The Mac system status item opens during the press.
 
-## What changed
+## Leaving the application
+
+The Web status control closes the menu or panel when the application loses focus. A second call to `activate()` dismisses the panel. The [public module](../../../ports/web/extra.mjs) and [Lightbox](../../../site/src/lightbox.ts) passed all 24 frame departures in the [new recording](results.json).
+
+### What changed
 
 The [previous package](before.json) kept both presentations open on all six browser profiles. After moving away, a second activation of the panel also left it open. Closing a native dialog during a window blur can itself return focus to the opener. In Firefox that took the keyboard away from the new document. The fix makes the opener inert for that synchronous close only. Normal Escape and selection still restore focus to Capture.
 

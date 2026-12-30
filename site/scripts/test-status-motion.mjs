@@ -231,6 +231,18 @@ async function run(browser,model,reduced) {
       await page.waitForFunction(()=>!statusProbe.extra.expanded);
       await settle();
       row.finished=await state();
+      // A tablet can switch from touch to a pointer and back without a
+      // page reload. The menu and the panel must both forget the old input.
+      if (model==="iPad"){
+        row.pointer=await hold(mouse,320);
+        row.pointerStart=await page.evaluate(()=>statusProbe.opening());
+        row.pointerEnd=await escape();
+        await press(button);
+        await node.waitFor();
+        await settle();
+        row.touchAgain=await page.evaluate(()=>statusProbe.opening());
+        row.touchEnd=await escape();
+      }
     }
     if (touch) {
       if(engine==="chromium") await withTouch(page,async input=>{
