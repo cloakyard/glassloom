@@ -72,7 +72,11 @@ final class SearchRotationTests: XCTestCase {
         }
         result.tap()
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
-        XCTAssertTrue(destination.waitForExistence(timeout: 5))
+        guard destination.waitForExistence(timeout: 5) else {
+            try capture("unresolved")
+            XCTFail("The tapped result did not open after rotation")
+            return
+        }
         XCTAssertTrue(search.isHittable)
         try capture("chosen")
         XCUIDevice.shared.orientation = .portrait
