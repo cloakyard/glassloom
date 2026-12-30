@@ -1,0 +1,13 @@
+{
+  "os": "Ubuntu 26.10",
+  "machine": "aarch64",
+  "kernel": "7.3.0-23-generic",
+  "input": "xdotool",
+  "display": "Xvfb",
+  "scale": 1,
+  "driver": "/usr/share/vulkan/icd.d/lvp_icd.json",
+  "sha256": "00b495b2c3fb40f5fcbeb7c77c666fdc1a0d59e027bd3d08e3eabab72f49943e",
+  "profile": "keys",
+  "states": {},
+  "actions": ["down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "down b false false", "up b bbbbbbbbbbbbb", "down b false false", "up b bbbbbbbbbbbbbb", "down a true false", "up a bbbbbbbbbbbbbb", "down c false false", "up c c", "down a false false", "up a ca", "down a false false", "up a caa", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "down escape false false", "up escape caa", "down escape false false", "up escape caa"]
+}

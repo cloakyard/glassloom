@@ -1,0 +1,25 @@
+{
+  "os": "Ubuntu 26.10",
+  "machine": "aarch64",
+  "kernel": "7.3.0-23-generic",
+  "input": "xdotool",
+  "display": "Xvfb",
+  "scale": 1,
+  "driver": "/usr/share/vulkan/icd.d/lvp_icd.json",
+  "sha256": "34d78adf40bd8dd91782d633f605b6c4ad000f4c265d597af254a2ca61256a48",
+  "profile": "desktop",
+  "states": {
+    "start": {
+      "Calendar help": ["button", 660, 14, 24, 24, false, true]
+    }
+  },
+  "times": {
+    "first-down": [0, 47.758, 241.303],
+    "first": [0, 130.374, 168.343, 218.104, 265.983, 682.742],
+    "first-escape": [0, 41.513, 80.273, 129.548, 167.034, 201.19, 544.336],
+    "second-down": [0, 43.085, 244.882],
+    "second": [0, 58.568, 114.872, 161.137, 206.592, 257.036, 683.361],
+    "second-escape": [0, 48.006, 83.521, 133.083, 173.722, 208.733, 541.588]
+  },
+  "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Escape"]
+}

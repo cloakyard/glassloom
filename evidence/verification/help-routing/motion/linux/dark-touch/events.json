@@ -1,0 +1,80 @@
+{
+  "os": "Ubuntu 26.10",
+  "machine": "aarch64",
+  "kernel": "7.3.0-23-generic",
+  "input": "xdotool",
+  "display": "Xvfb",
+  "scale": 1,
+  "driver": "/usr/share/vulkan/icd.d/lvp_icd.json",
+  "sha256": "34d78adf40bd8dd91782d633f605b6c4ad000f4c265d597af254a2ca61256a48",
+  "profile": "touch",
+  "states": {
+    "start": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true]
+    },
+    "rest": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true]
+    },
+    "held": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true]
+    },
+    "opened": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true],
+      "Calendar help dialog": ["dialog", 374, 61, 306, 222, false, true],
+      "Done": ["button", 392, 237, 270, 28, true, true]
+    },
+    "closed": {
+      "Calendar help": ["button", 640, 4, 44, 44, true, true]
+    },
+    "keyboard": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true],
+      "Calendar help dialog": ["dialog", 374, 61, 306, 222, false, true],
+      "Done": ["button", 392, 237, 270, 28, true, true]
+    },
+    "outside": {
+      "Calendar help": ["button", 640, 4, 44, 44, true, true]
+    },
+    "warm": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true],
+      "Calendar help dialog": ["dialog", 374, 61, 306, 222, false, true],
+      "Done": ["button", 392, 237, 270, 28, true, true]
+    },
+    "done": {
+      "Calendar help": ["button", 640, 4, 44, 44, true, true]
+    },
+    "interrupted": {
+      "Calendar help": ["button", 640, 4, 44, 44, true, true]
+    },
+    "accessible": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true],
+      "Calendar help dialog": ["dialog", 374, 61, 306, 222, false, true],
+      "Done": ["button", 392, 237, 270, 28, true, true]
+    },
+    "resumed": {
+      "Calendar help": ["button", 640, 4, 44, 44, false, true],
+      "Calendar help dialog": ["dialog", 374, 61, 306, 222, false, true],
+      "Done": ["button", 392, 237, 270, 28, true, true]
+    },
+    "finished": {
+      "Calendar help": ["button", 640, 4, 44, 44, true, true]
+    }
+  },
+  "appearance": "(<uint32 1>,)",
+  "times": {
+    "down": [0, 38.388, 236.94],
+    "lift": [0, 129.344, 164.313, 217.056, 262.352, 720.841],
+    "escape": [0, 48.094, 107.444, 160.618, 197.781, 228.702, 542.687],
+    "keyboard": [0, 32.698, 78.816, 130.086, 176.743, 222.3, 544.094],
+    "outside": [0, 4.146, 52.732, 100.684, 142.443, 189.039, 545.244],
+    "warm": [0, 30.295, 68.509, 115.407, 162.048, 214.382, 259.562, 543.744],
+    "done": [0, 32.064, 545.095],
+    "reverse": [0, 22.972, 80.495, 124.777, 187.978, 236.29, 282.3, 324.598, 376.809, 542.244],
+    "accessible": [0, 51.249, 97.118, 149.518, 190.971, 243.257, 540.31],
+    "resume": [0, 43.433, 95.294, 141.687, 187.512, 234.574, 286.548, 332.933, 544.281],
+    "action": [0, 35.586, 542.967]
+  },
+  "heldMs": 599.838,
+  "interruptMs": 85.896,
+  "resumeMs": 54.184,
+  "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Outside", "Calendar help", "Dismiss Action", "Calendar help", "Dismiss Escape", "Calendar help", "Calendar help", "Dismiss Action"]
+}
