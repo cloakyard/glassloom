@@ -1161,7 +1161,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
 .gl-table-grip:is(:focus-visible, [data-keyboard]) { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }
 .gl-table-body { scrollbar-width: none; }
 .gl-table-row { isolation: isolate; }
-.gl-table-row::before {
+.gl-table-row:where([data-stripe], [aria-selected="true"])::before {
   content: "";
   position: absolute;
   inset-block: 0;
@@ -1169,6 +1169,20 @@ button[role=tab] > .gl-badge[data-gl-text] {
   border-radius: 7px;
   background: var(--gl-row-fill, transparent);
   z-index: -1;
+}
+@media (min-resolution: 2dppx) {
+  /* At 2× Chromium rounds the edge differently when scrolling moves
+     to another layer. Join two strips and four 7px corners on the
+     fill alone, leaving text and the scroll viewport on their layers. */
+  .gl-table-row::before {
+    border-radius: 0;
+    --strip: linear-gradient(black 0 0);
+    --corner: radial-gradient(circle at 7px 7px, black 6.75px, transparent 7.25px);
+    mask: var(--strip) center / calc(100% - 14px) 100% no-repeat,
+          var(--strip) center / 100% calc(100% - 14px) no-repeat,
+          var(--corner) left top / calc(100% - 14px) 14px repeat-x,
+          var(--corner) left bottom / calc(100% - 14px) 14px repeat-x;
+  }
 }
 .gl-table-row[data-stripe] { --gl-row-fill: light-dark(#f4f4f4, #282828); }
 .gl-table-row[aria-selected="true"] { color: white; --gl-row-fill: var(--gl-table-accent); }
@@ -1341,7 +1355,10 @@ button[role=tab] > .gl-badge[data-gl-text] {
 }
 .gl-calendar-header button:enabled:hover,
 .gl-calendar-day:enabled:hover:not([aria-pressed="true"]) .gl-calendar-marker { background: light-dark(#0001, #fff2); }
-.gl-calendar-picker button[aria-current="date"] .gl-calendar-marker { box-shadow: inset 0 0 0 1px currentColor; }
+.gl-calendar-picker button[aria-current="date"] .gl-calendar-marker {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
 .gl-calendar-picker button[aria-pressed="true"] .gl-calendar-marker { color: white; background: var(--gl-calendar-accent); font-weight: 600; }
 .gl-calendar-picker button:focus-visible { outline: 2px solid light-dark(#314459, #eee); outline-offset: -1px; }
 @media (any-pointer: coarse) {

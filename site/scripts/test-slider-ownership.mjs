@@ -27,6 +27,7 @@ async function fixture(page,dir) {
       window.study?.slider.destroy();
       form.innerHTML='<div><input type="range" min="0" max="100" step="1" value="50" aria-label="Level"></div>';
       const host=form.firstChild, field=host.firstChild;
+      if (mode==="mixed") field.style.direction=form.dir==="ltr"?"rtl":"ltr";
       const actions=[];
       let first=true;
       function update() {
@@ -135,12 +136,11 @@ async function playback(page) {
 // A player can override its document's direction using CSS alone.
 // The range still owns native key handling and every preview.
 async function mixedDirection(page,dir) {
-  const [start,end]=await page.evaluate(dir=>{
-    const {field,point,slider}=setup("media","same");
-    field.style.direction=dir==="ltr"?"rtl":"ltr";
+  const [start,end]=await page.evaluate(()=>{
+    const {point,slider}=setup("media","mixed");
     slider.setValue(25);
     return [point(.75),point(.25)];
-  },dir);
+  });
   const aligned=()=>page.evaluate(()=>{
     const {field,slider:{rail,thumb}}=study;
     const rtl=getComputedStyle(field).direction==="rtl";
