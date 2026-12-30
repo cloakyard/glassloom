@@ -411,6 +411,7 @@ impl PlanCache {
         // The renderer hands the cache off for every batch. Exchange
         // pointers rather than moving two sets of vector headers. Keep
         // both allocations lazy for individual buttons and thumbs.
+        let head = profiles.next().unwrap();
         let swapped = self.current.as_ref().is_some_and(|group| {
             if group.inputs.len() != len {
                 return true;
@@ -426,7 +427,7 @@ impl PlanCache {
                 return false;
             }
             let [x, y, w, h] = group.inputs[0].0.bounds;
-            let [left, top, width, height] = profiles.clone().next().unwrap().0.bounds;
+            let [left, top, width, height] = head.0.bounds;
             x + w <= left || y + h <= top || left + width <= x || top + height <= y
         });
         if swapped {
@@ -435,27 +436,33 @@ impl PlanCache {
         let group = self.current.get_or_insert_with(Box::<Group>::default);
         let mut refresh = group.viewport != viewport || group.inputs.len() != len;
 
-        // On a slot switch, a moving first lens need not invalidate its
-        // neighbors. Keep it in the normal dirty pass if the second lens
-        // stayed fixed. Two early changes usually mean a moving layout.
+        // A moving row is cheaper to resolve in bulk than to compare and
+        // replace each footprint independently. Check only the remaining
+        // origins and stop at the first stationary lens. A partial update
+        // still compares every input, including depth, shape and optics.
+        // For radial reads preserve subpixel reuse while the leading lens
+        // stays inside its previous rounded write rectangle.
         let mut first = None;
-        if refresh {
-            group.inputs.clear();
-        } else if swapped {
-            let head = profiles.next().unwrap();
-            if head != group.inputs[0] {
-                let second = profiles.next().unwrap();
-                if second == group.inputs[1] {
-                    first = Some(head);
-                } else {
-                    refresh = true;
-                    group.inputs.clear();
-                    group.inputs.extend([head, second]);
-                }
+        if !refresh && head != group.inputs[0] {
+            let [x, y, w, h] = head.0.bounds;
+            let prior = &group.resolved[0];
+            let [left, top, right, bottom] = prior.footprint.write;
+            if (swapped || !prior.radial || x < left || y < top || x + w > right || y + h > bottom)
+                && profiles
+                    .clone()
+                    .zip(&group.inputs[1..])
+                    .all(|(new, old)| new.0.bounds[0..2] != old.0.bounds[0..2])
+            {
+                refresh = true;
+            } else {
+                first = Some(head);
             }
         }
         if refresh {
             group.viewport = viewport;
+            group.inputs.clear();
+            group.inputs.reserve(len);
+            group.inputs.push(head);
             group.inputs.extend(profiles);
             group.resolved.clear();
             group
@@ -463,11 +470,9 @@ impl PlanCache {
                 .extend(group.inputs.iter().map(|&p| resolve(viewport, p)));
         } else {
             let mut inputs = group.inputs.iter_mut().enumerate();
-            let front = first.map(|input| (inputs.next().unwrap(), input));
-            // On a hit after switching, one checked input is known
-            // clean: the first, or the second if we just took the first.
+            let old_head = inputs.next().unwrap();
+            let front = first.map(|input| (old_head, input));
             let dirty = inputs
-                .skip(usize::from(swapped))
                 .zip(profiles)
                 .filter(|((_, old), next)| **old != *next);
             // Resolve a changed head last. The dependency scan below
@@ -1182,6 +1187,59 @@ mod tests {
                         .zip(group)
                         .all(|(prev, next)| *prev == resolve(size, next))
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn whole_row_motion_and_sparse_edits_keep_every_footprint_current() {
+        let size = [1920, 1080];
+        let mut cache = PlanCache::default();
+        for count in [2, 3, COMPACT, COMPACT + 1, WINDOW] {
+            for tagged in [false, true] {
+                let mut row: Vec<_> = (0..count)
+                    .map(|i| {
+                        (
+                            circle(140. + 112. * (i % 8) as f32, 200. + 168. * (i / 8) as f32),
+                            tagged,
+                        )
+                    })
+                    .collect();
+                for step in 0..12 {
+                    // Cover a full translation, a pair of moving handles,
+                    // a changed interior with stable endpoints, and a
+                    // simultaneous change to the final lens's sample depth.
+                    match step % 4 {
+                        0 => {
+                            for item in &mut row {
+                                item.0.bounds[0] += 1.25;
+                            }
+                        }
+                        1 => {
+                            for item in &mut row[..2] {
+                                item.0.bounds[1] += 0.25;
+                            }
+                        }
+                        2 => row[count / 2].0.bounds[0] -= 72.,
+                        _ => {
+                            row[0].0.bounds[0] -= 2.;
+                            row[1].0.bounds[1] += 4.;
+                            row[count - 1].0.frost = if step == 7 { 16. } else { 4. };
+                        }
+                    }
+                    let profiles = row.iter().copied();
+                    let fresh: Vec<_> = plan_tagged(size, profiles.clone()).collect();
+                    assert_eq!(cache.prepare(size, profiles), fresh);
+                    let cached = cache.current.as_ref().unwrap();
+                    assert!(cached.inputs == row);
+                    assert!(
+                        cached
+                            .resolved
+                            .iter()
+                            .copied()
+                            .eq(row.iter().map(|&p| resolve(size, p)))
+                    );
+                }
             }
         }
     }

@@ -23,6 +23,18 @@ fn frames(count: usize, motion: &str) -> Vec<Vec<([f32; 28], bool)>> {
                 .map(|k| {
                     let t = i as f32;
                     let (dx, dy) = match motion {
+                        "untagged" => (t * 0.25, 0.),
+                        "untagged-still" => (0., 0.),
+                        "lead" => (if k == 0 { t * 0.25 } else { 0. }, 0.),
+                        "pair" => (if k < 2 { t * 0.25 } else { 0. }, 0.),
+                        "ends" => (
+                            if k < 2 || k + 1 == count {
+                                t * 0.25
+                            } else {
+                                0.
+                            },
+                            0.,
+                        ),
                         "still" | "alternating" => (0., 0.),
                         "last" => (if k + 1 == count { t * 0.25 } else { 0. }, 0.),
                         "quarter" => (t * 0.25, 0.),
@@ -45,7 +57,10 @@ fn frames(count: usize, motion: &str) -> Vec<Vec<([f32; 28], bool)>> {
                         0.5,
                     ]);
                     p[15] = 1.;
-                    (p, motion != "ordinary")
+                    (
+                        p,
+                        !matches!(motion, "ordinary" | "untagged" | "untagged-still"),
+                    )
                 })
                 .collect()
         })
@@ -113,8 +128,12 @@ runner!(new, after);
 
 fn main() {
     println!("count,motion,round,first,frames,old_ns,new_ns,fresh_ns");
-    for count in [1, 3, 8, 24, 32] {
-        for motion in [
+    let extended = std::env::args().any(|arg| arg == "--extended");
+    for count in [1, 2, 3, 8, 24, 32] {
+        if count == 2 && !extended {
+            continue;
+        }
+        let original = [
             "still",
             "last",
             "quarter",
@@ -124,10 +143,18 @@ fn main() {
             "cross",
             "ordinary",
             "alternating",
-        ] {
+        ];
+        let additional = ["untagged", "untagged-still", "lead", "pair", "ends"];
+        let extra = if extended && count > 1 {
+            additional.as_slice()
+        } else {
+            &[]
+        };
+        for motion in original.into_iter().chain(extra.iter().copied()) {
             if (count == 1 && motion != "quarter")
                 || (motion == "alternating" && count != 32)
                 || (count != 24
+                    && !additional.contains(&motion)
                     && !matches!(
                         motion,
                         "quarter" | "pixel" | "last" | "still" | "alternating"
