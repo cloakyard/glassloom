@@ -287,7 +287,9 @@ jobs:
 
   spring:
     runs-on: xcode-27
-    timeout-minutes: 12
+    # Budget for the toolchain and fixture build, then two sequential cold
+    # boots. Run 171 ended during the second replay under a 12-minute limit.
+    timeout-minutes: 34
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -327,6 +329,7 @@ jobs:
           xcodebuild -quiet build-for-testing -scheme TouchFixture \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/touch-build"
       - name: Compare springs on an iOS 27 simulator
+        timeout-minutes: 12
         env:
           DEVICE: ${{ steps.apple.outputs.iPhone }}
         run: |
@@ -334,6 +337,7 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b
           scripts/check-springs "$DEVICE"
       - name: Compare springs on an iPadOS 27 simulator
+        timeout-minutes: 12
         env:
           DEVICE: ${{ steps.apple.outputs.iPad }}
         run: |
