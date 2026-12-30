@@ -199,7 +199,9 @@ function panelFeedback(dialog,signal) {
     reduced.removeEventListener("change",stop);
     if (leaving) {
       dialog.classList.remove("gl-popover-return");
-      dialog.inert = false;
+      // A host writing dialog.inert = true (including in onClose) owns
+      // the resulting empty attribute. Remove only our temporary value.
+      if (dialog.getAttribute("inert")==="inert") dialog.removeAttribute("inert");
       leaving = false;
     }
   }
@@ -234,18 +236,24 @@ function panelFeedback(dialog,signal) {
       // Never prolong display of another document or an editing session.
       const current = (reason==="escape" || reason==="outside") && dialog.open &&
         enabled() && "inert" in dialog && !dialog.inert &&
-        !dialog.querySelector("iframe,object,embed,input,textarea,[contenteditable]") && read();
+        !dialog.querySelector("iframe,object,embed,input,textarea,[contenteditable]") &&
+        {paint:read(),box:dialog.getBoundingClientRect()};
       stop();
       return current;
     },
-    leave(current) {
-      if (!current || !Number(current.opacity) || !enabled() || dialog.open || dialog.inert) return;
+    leave({paint,box}) {
+      if (!Number(paint.opacity) || !enabled() || dialog.open || dialog.inert) return;
       // The actual modal is already closed. Preserve only its inert paint,
       // without cloning the caller's controls, IDs or event handlers.
       leaving = true;
-      dialog.inert = true;
+      dialog.setAttribute("inert","inert");
       dialog.classList.add("gl-popover-return");
-      fade(current,{opacity:0,scale:current.scale},135);
+      fade(paint,{opacity:0,scale:paint.scale},135);
+      // Leaving the top layer can place a fixed dialog inside a transformed
+      // ancestor. Drop displaced paint before its first frame. Compare after
+      // restoring the touch scale so an interrupted lift keeps its return.
+      const next = dialog.getBoundingClientRect();
+      if (["left","top","width","height"].some(k => Math.abs(box[k]-next[k])>.5)) stop();
     },
   };
 }

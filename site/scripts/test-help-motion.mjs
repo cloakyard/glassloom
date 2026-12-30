@@ -97,6 +97,49 @@ async function install() {
     resting:()=>!face.style.length&&!dialog.inert&&!dialog.getClientRects().length};
 }
 
+// A native modal uses viewport coordinates. An ancestor transform changes
+// the containing block as soon as close() returns it to the page.
+async function hostExit(page) {
+  await page.evaluate(async()=>{
+    const {mountHelpLink}=await import("/index.mjs");
+    const dialog=document.querySelector("#panel"),host=document.createElement("div");
+    dialog.replaceWith(host);
+    host.append(dialog);
+    let mode;
+    const controller=mountHelpLink({opener:document.querySelector("#help"),dialog,
+      done:document.querySelector("#done"),label:"Calendar help",
+      onClose(reason){
+        probe.returning={reason,box:probe.panel().box,...probe.closed()};
+        if (mode!=="transformed") dialog.inert=true;
+        if (mode==="destroyed") controller.destroy();
+      }});
+    probe.session=value=>{
+      mode=value;
+      probe.returning=null;
+      host.style.transform=mode==="transformed"?"translate(70px,38px)":"none";
+      controller.open();
+      return probe.panel().box;
+    };
+  });
+  const result={};
+  for (const mode of ["transformed","locked","destroyed"]) {
+    const before=await page.evaluate(value=>probe.session(value),mode);
+    assert.deepEqual(before.slice(2),[306,222]);
+    await page.keyboard.press("Escape");
+    const exit=await page.evaluate(()=>probe.returning);
+    assert.equal(exit.reason,"escape");
+    assert(!exit.open && !exit.hittable && exit.focus==="help" && exit.expanded==="false");
+    await page.waitForFunction(()=>!document.querySelector("#panel").getClientRects().length);
+    const locked=await page.evaluate(()=>{
+      const dialog=document.querySelector("#panel"),locked=dialog.inert;
+      dialog.inert=false;
+      return locked;
+    });
+    result[mode]={before,exit,locked};
+  }
+  return result;
+}
+
 async function run(browser,touch,reduced) {
   const engine=browser.browserType().name();
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:688,height:484},
@@ -220,6 +263,7 @@ async function run(browser,touch,reduced) {
     const cycle=["open","escape"];
     assert.deepEqual(result.calls,[...cycle,...(result.finger?cycle:[]),...cycle,"open","done",
       ...cycle,"open","outside","open","action",...cycle]);
+    if (!reduced) result.host=await hostExit(page);
     assert.deepEqual(await page.pageErrors(),[]);
     return result;
   } finally {await page.close()}

@@ -90,6 +90,27 @@ def closed(state, fading=False):
     assert 0 < state["opacity"] <= 1 if fading else state["opacity"] == 0, state
 
 
+def grade_hosts(report, *, before=False):
+    assert re.fullmatch(r"glassloom-[0-9a-f]{16}", report["module"])
+    runs = [row for row in report["runs"] if not row.get("reduced")]
+    assert [(r["engine"], r["touch"]) for r in runs] == [
+        (engine, touch) for engine in ("chromium", "firefox", "webkit") for touch in (False, True)
+    ]
+    for row in runs:
+        for mode in ("transformed", "locked", "destroyed"):
+            case = row["host"][mode]
+            original, exit_state = case["before"], case["exit"]
+            assert original[2:] == [306, 222] and exit_state["reason"] == "escape", case
+            displaced = mode == "transformed"
+            closed(exit_state, before or not displaced)
+            if displaced and before:
+                assert exit_state["box"][:2] != original[:2], case
+            else:
+                assert exit_state["box"] == ([0] * 4 if displaced else original), case
+            assert case["locked"] is (not displaced and not before), case
+    return [(r["engine"], r["version"]) for r in runs]
+
+
 def grade(report, *, before=False):
     assert re.fullmatch(r"glassloom-[0-9a-f]{16}", report["module"])
     runs = report["runs"]
@@ -176,6 +197,10 @@ if __name__ == "__main__":
     new = json.loads((ARCHIVE / "results.json").read_text())
     assert old["module"] != new["module"] and grade(old, before=True) == grade(new)
     print("Verified 12 paired Help motion profiles, including 6 with Reduce Motion.")
+    hosts = json.loads((ARCHIVE / "hosts.json").read_text())
+    assert hosts["before"]["module"] == new["module"] != hosts["after"]["module"]
+    assert grade_hosts(hosts["before"], before=True) == grade_hosts(hosts["after"])
+    print("Verified six paired Help host profiles for displaced panels and retained inert state.")
     for row in new["runs"]:
         if row["touch"] or row["reduced"]:
             continue
@@ -185,6 +210,7 @@ if __name__ == "__main__":
     if args.web:
         fresh = json.loads(args.web.read_text())
         grade(fresh)
+        grade_hosts(fresh)
         print(f"Verified 12 Help motion profiles in {fresh['module']}.")
     grade_faces(ARCHIVE, new["module"])
     if args.faces:

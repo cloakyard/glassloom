@@ -37,6 +37,13 @@ The paired replay used headless Playwright on macOS 27.3.1 (26C91) on December 3
 
 Each loading sample records elapsed milliseconds, pressure and face width. Entry and exit pairs record elapsed milliseconds and opacity. Desktop fallback pressure first reached 80% at 96–98 ms. SwiftUI first reached 80% of its measured pixel change at 17 ms. Comparing the live glass press onset needs matched frame captures. Web also differs from SwiftUI in Done timing and interruption behavior. The wider [routing and accessibility study](../README.md) covers guide navigation, disabled links, keyboard traversal and simulator targets. Physical touch, held touch outside Chromium and spoken feedback remain open.
 
+## Returning a dialog to its host
+
+The [host replay](hosts.json) compares `glassloom-7bcbf0443f2b496a` and `glassloom-787111effd5d1257` on the same Mac, browsers and viewports with standard motion. Each case calls the public controller to open Help, then uses the Escape key. The driver records the dialog box before dismissal, the first state seen by `onClose` and whether the host's lock survived. Boxes use CSS pixels in left, top, width, height order.
+
+- A translated parent moved the old fading panel 82 px right and 74 px down on desktop, or 94 px down in the touch viewport. Closing a native modal returns its fixed positioning to the host's coordinate system. The controller now checks the displayed box once at that handoff. If an edge or dimension changes by over half a CSS pixel, the dialog disappears before painting at the wrong location.
+- With an ordinary parent the 135 ms fade stays in place. When `onClose` sets `dialog.inert = true`, both animation completion and immediate controller teardown preserve that lock. All six browser and viewport combinations previously lost it. Focus returns to Help at dismissal in either layout.
+
 ## Repeat
 
 Use Python with Pillow for the [grader](../../../../scripts/verify-help-motion-web.py). Set `WEB` to the extracted glassloom-web directory. The live browser replay uses the site's Playwright installation.
