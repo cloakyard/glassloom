@@ -455,8 +455,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const {height,plateBox,flex,transit,cut} = project(box,scale,grip,metrics,touch,contact,padFor(grip));
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
-    // fully raised tablet path free of a second layout read.
-    const lens = !top || opacity ? face.getBoundingClientRect() : null;
+    // fully raised tablet path free of a second layout read. A mouse
+    // accents a complete slot, so only the shader needs the face bounds.
+    const lens = !mouse && (!top || opacity) ? face.getBoundingClientRect() : null;
     const rect = lens && [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
     const resting = touch ? rect : [grip.x-box.x,grip.y-box.y+cut,grip.width,grip.height-2*cut];
     moving = lift>0;
@@ -515,7 +516,12 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         break;
       }
     }
-    const frame = [geometry===pointer,lift,...rect,...resting,outset].join("/");
+    // At full pressure the resting wash disappears. The mouse lens can
+    // then move and magnify continuously over the same slot texture.
+    // Keep gaps, fractional slot edges and the landing wash in the key.
+    const frame = mouse
+      ? ["mouse",box.width,height,outset,...(region ?? ["gap"]),opacity,...(opacity ? resting : [])].join("/")
+      : ["direct",lift,...rect,...resting,outset].join("/");
     return {...material,...ink(plateBox,scale,key+frame,(ctx,w,h)=>{
       plate(ctx,w,h);
       const width = box.width+2*outset;
