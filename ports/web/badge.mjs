@@ -17,13 +17,16 @@ export function badgeNotice(notice) {
 const badges = new WeakMap();
 let serial = 0;
 
-// Badge ink stays sharp above the glass. Keeping its value out of both tab
-// textures also means an incoming count does not invalidate either texture.
+// The badge and SVG icon have their own paint paths. Neither a badge
+// count nor an icon's title or description belongs in the label texture.
 export function tabTitle(tab) {
-  const node = badges.get(tab);
-  if (!node || node.parentElement !== tab) return tab.textContent;
+  if (!tab.firstElementChild) return tab.textContent;
+  const badge = badges.get(tab);
   let text = "";
-  for (const child of tab.childNodes) if (child !== node && child.nodeType !== 8) text += child.textContent;
+  for (let child = tab.firstChild; child; child = child.nextSibling) {
+    if (child.nodeType===3) text += child.data;
+    else if (child.nodeType===1 && child!==badge && child.localName!=="svg") text += tabTitle(child);
+  }
   return text;
 }
 

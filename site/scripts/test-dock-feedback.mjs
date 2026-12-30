@@ -24,10 +24,10 @@ async function run(page,dir){
   <nav id="dock" dir="${dir}">
     <div data-gl-section="main" role="tablist" aria-label="Library">
       <button id="home" role="tab" aria-controls="p1">Home</button>
-      <button id="mix" role="tab" aria-controls="p2" aria-disabled="false"><svg></svg><span>Mix</span></button>
+      <button id="mix" role="tab" aria-controls="p2" aria-disabled="false"><svg aria-hidden="true"><title>Shuffle</title></svg><span>Mix</span></button>
     </div>
     <div data-gl-section="extra" role="tablist" aria-label="More">
-      <button id="saved" role="tab" aria-controls="p3"><svg></svg><span>Saved</span></button>
+      <button id="saved" role="tab" aria-controls="p3"><svg><desc>Bookmark</desc></svg><span>Saved</span></button>
     </div>
   </nav>
   <div id="p1"></div><div id="p2"></div><div id="p3"></div>`);
