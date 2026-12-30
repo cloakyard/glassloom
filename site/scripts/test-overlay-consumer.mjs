@@ -691,8 +691,11 @@ export async function checkOverlay(page, src, backend) {
       upper = {radius:25,strength:.5};
       pair = keyed = true;
       const separated = await compare();
-      if (!separated || separated >= 390*740/4 || calls !== 2 || (!gl && shaded >= fresh/2))
-        throw Error("Excess work between the toolbar and dock");
+      // Both renderers now skip the gap. Bound both sets of scissors
+      // (glass and mip passes) independently against the full canvas.
+      if (!separated || separated >= 390*740/4 || calls !== 2 ||
+          (!gl && (!(shaded && fresh) || Math.max(shaded, fresh) >= 390*740/5)))
+        throw Error("Excess work between the toolbar and dock "+[separated,calls,shaded,fresh]);
       if (await compare()) throw Error("Reuploaded stationary controls");
       revision++;
       if (await compare() !== separated || calls !== 2) throw Error("Unexpected upload after panning");

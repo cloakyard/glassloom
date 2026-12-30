@@ -1012,11 +1012,15 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       // composition. A small drag then needs no new filter passes.
       // An overlay must stay within the pixels it actually uploaded.
       const bounds = batches[0]?.bounds;
+      // Live frames already contain the full artwork for presentation.
+      // Seed and filter only the two read bands when they are far apart.
+      // Later batches still copy their lower writes in paint order.
+      const liveParts = !retained && bounds ? splitFootprint(batches, bounds) : undefined;
       const footprint = retained?.region ?? (retained?.compose
         ? extendFilter(undefined, bounds, width, height, true) : bounds);
       function filter(changes, first, end, bounds = footprint) {
         let w = Math.max(1, width >> first), h = Math.max(1, height >> first);
-        const parts = changes ? undefined : retained?.parts ?? [bounds];
+        const parts = changes ? undefined : retained?.parts ?? liveParts ?? [bounds];
         for (let n = first; n < end; n++) {
           const level = levels[n];
           const u = Math.max(1, w >> 1), v = Math.max(1, h >> 1);
@@ -1049,7 +1053,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
       // Never carry a live source or assume its pixels survive the next draw.
       let i = 0, ready = 0, liveImages;
       for (const batch of batches) {
-        const {updates, layers, depth, remainingDepth} = batch;
+        const {layers, depth, remainingDepth} = batch;
         const store = retained && batch === batches.at(-1);
         if (retained?.reuse && !store) {
           i += layers.length;
@@ -1078,6 +1082,7 @@ async function initialize(canvas, context, code, adapter, device, onError, signa
           }
         } else {
           const refresh = Math.min(ready, remainingDepth);
+          const updates = liveParts && batch === batches[0] ? liveParts : batch.updates;
           for (const {x, y, width, height} of updates) {
             encoder.copyTextureToTexture({texture: frame, origin: {x, y}},
               {texture: backdrop, origin: {x, y}}, {width, height});

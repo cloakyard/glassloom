@@ -94,7 +94,8 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After Search recovers on wider layouts, glassloom-bbad8a9e43f6646a | 58 | 980,588 |
 | After reusing tab and picker ink during mouse drags, glassloom-54392c512faf6791 | 58 | 981,012 |
 | After sharing tab and picker pressure samples, glassloom-2fb19230da30eeba | 58 | 981,678 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 414,239 |
+| After [skipping gaps on live backgrounds](../live-bands/README.md), glassloom-278be39c825341a8 | 58 | 982,077 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 414,638 |
 
 The default entry now loads 68,842 more bytes of JavaScript than before removal. Direct imports save 567,439 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
