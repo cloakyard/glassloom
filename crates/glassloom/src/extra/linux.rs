@@ -1,8 +1,9 @@
 //! A dedicated bus connection makes the StatusNotifierItem lifetime explicit.
 use async_channel::Sender;
-use gpui::{App, Task, Window};
+use futures_lite::StreamExt;
+use gpui::{App, BackgroundExecutor, Task, Window};
 use std::{io, time::Duration};
-use zbus::{Connection, connection::Builder};
+use zbus::{Proxy, connection::Builder};
 
 const WATCHER: &str = "org.kde.StatusNotifierWatcher";
 const PATH: &str = "/StatusNotifierItem";
@@ -53,27 +54,48 @@ impl Item {
     }
 }
 
-pub(super) type Registration = Connection;
+// The retained task owns the proxy and therefore the item's private connection.
+// Dropping the status item cancels the subscription without a polling timer.
+pub(super) type Registration = Task<()>;
 
-async fn attach(builder: Builder<'_>, item: Item) -> zbus::Result<Connection> {
+async fn announce(watcher: &Proxy<'_>) -> zbus::Result<Option<String>> {
+    let name = watcher
+        .connection()
+        .unique_name()
+        .expect("a message bus assigns a unique name");
+    let reply = watcher
+        .call_method("RegisterStatusNotifierItem", &(name.as_str(),))
+        .await?;
+    Ok(reply.header().sender().map(|sender| sender.to_string()))
+}
+
+async fn attach(
+    builder: Builder<'_>,
+    item: Item,
+    executor: BackgroundExecutor,
+) -> zbus::Result<Registration> {
     let connection = builder
         .method_timeout(Duration::from_secs(5))
         .serve_at(PATH, item)
         .build()
         .await?;
-    let name = connection
-        .unique_name()
-        .expect("a message bus assigns a unique name");
-    connection
-        .call_method(
-            Some(WATCHER),
-            "/StatusNotifierWatcher",
-            Some(WATCHER),
-            "RegisterStatusNotifierItem",
-            &(name.as_str(),),
-        )
-        .await?;
-    Ok(connection)
+    let watcher = Proxy::new(&connection, WATCHER, "/StatusNotifierWatcher", WATCHER).await?;
+    // Subscribe first. A shell can restart while processing registration.
+    // A missing watcher on first install still reports the normal error.
+    let mut changes = watcher.receive_owner_changed().await?;
+    let mut registered = announce(&watcher).await?;
+    Ok(executor.spawn(async move {
+        while let Some(next) = changes.next().await {
+            match next {
+                None => registered = None,
+                Some(name) if registered.as_deref() != Some(name.as_str()) => {
+                    // Address the current owner even if a second restart raced the signal.
+                    registered = announce(&watcher).await.unwrap_or_default();
+                }
+                Some(_) => {}
+            }
+        }
+    }))
 }
 
 pub(super) fn register(
@@ -82,8 +104,9 @@ pub(super) fn register(
     _: &mut Window,
     cx: &mut App,
 ) -> Task<io::Result<Registration>> {
+    let executor = cx.background_executor().clone();
     cx.background_executor().spawn(async move {
-        attach(Builder::session(), Item { title, send })
+        attach(Builder::session(), Item { title, send }, executor)
             .await
             .map_err(io::Error::other)
     })

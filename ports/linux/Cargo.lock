@@ -1652,6 +1652,7 @@ dependencies = [
  "async-channel",
  "bytemuck",
  "env_logger",
+ "futures-lite",
  "gpui",
  "gpui_linux",
  "gpui_wgpu",
