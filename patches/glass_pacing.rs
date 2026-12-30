@@ -82,6 +82,7 @@ pub(crate) struct Pacing {
     // suppress this many speculative ticks while its receipt is pending.
     animation_grace: u8,
     tracking: Tracking,
+    // Counts speculative redraw opportunities, independent of animation ticks.
     defer_repeats: u8,
     idle_grace: u8,
     retrying: bool,
@@ -201,6 +202,11 @@ impl Pacing {
             self.idle_grace -= 1;
             return false;
         }
+        // After 50 ms without input, retain the original two-opportunity
+        // fallback even if an ordered presentation callback never arrives.
+        if idle && self.defer_repeats == 1 {
+            self.defer_repeats = 0;
+        }
         if !self.should_repeat() {
             return false;
         }
@@ -219,11 +225,14 @@ impl Pacing {
         }
         if self.defer_repeats > 0 {
             self.defer_repeats -= 1;
-            // Keep the full guard for an outstanding submission. A
-            // confirmed skip can use the last opportunity for recovery.
-            if self.defer_repeats > 0 || !self.scene.as_ref().is_some_and(Presentation::skipped) {
+            // While a wheel event is queued, an explicit frame callback
+            // can still ask for a copy of the previous scene. Reserve one
+            // more opportunity for its receipt, without delaying the next
+            // input. Known skips can still retry on the second opportunity.
+            if self.defer_repeats == 2 || !self.scene.as_ref().is_some_and(Presentation::skipped) {
                 return false;
             }
+            self.defer_repeats = 0;
         }
         !self
             .current
@@ -241,7 +250,7 @@ impl Pacing {
         let ticks = match self.tracking {
             Tracking::Drawing => 1,
             Tracking::OrderedDraw => {
-                self.defer_repeats = 2;
+                self.defer_repeats = 3;
                 2
             }
             _ => {
@@ -754,8 +763,9 @@ mod tests {
         p.invalidate();
         let input = p.receipt().unwrap();
         initial.presented(1.);
-        assert!(!p.repeat_allowed(false));
-        assert!(!p.repeat_allowed(false));
+        for _ in 0..3 {
+            assert!(!p.repeat_allowed(false));
+        }
         assert!(p.repeat_allowed(false));
         input.presented(2.);
         assert!(!p.repeat_allowed(false));
@@ -843,7 +853,44 @@ mod tests {
             }
         }
         assert!(!p.advanced_tick());
-        assert!(p.should_repeat());
+        assert!(!p.repeat_allowed(false));
+        assert!(p.repeat_allowed(false));
+    }
+
+    #[test]
+    fn ordered_repeat_grace_never_holds_the_next_input_or_idle_recovery() {
+        for (idle, skipped, allow) in [
+            (false, false, false),
+            (false, true, true),
+            (true, false, true),
+            (true, true, true),
+        ] {
+            let mut p = Pacing::default();
+            assert!(p.request_ordered());
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let previous = p.receipt().unwrap();
+            for _ in 0..2 {
+                assert!(p.advanced_tick());
+                assert!(!p.repeat_allowed(false));
+            }
+            // An explicit callback queued another wheel event. Its handler
+            // has yet to run and there is no new dirty scene to draw.
+            assert!(!p.advanced_tick());
+            if skipped {
+                previous.presented(0.);
+            }
+            assert_eq!(p.repeat_allowed(idle), allow);
+            assert!(p.request_ordered());
+            assert!(!p.advanced_tick());
+            p.invalidate();
+            let next = p.receipt().unwrap();
+            previous.presented(1.);
+            assert!(next.pending());
+            next.presented(1.);
+            assert!(!p.advanced_tick());
+            assert!(!p.repeat_allowed(false));
+        }
     }
 
     #[test]
@@ -868,7 +915,8 @@ mod tests {
             }
             assert!(!p.should_repeat());
             if time.is_none() {
-                assert!(!p.should_repeat());
+                assert!(!p.repeat_allowed(false));
+                assert!(!p.repeat_allowed(false));
             }
             assert!(p.should_repeat());
             let retry = p.receipt().unwrap();
