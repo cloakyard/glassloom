@@ -1,0 +1,15 @@
+--- a/crates/glassloom/examples/menu.rs
++++ b/crates/glassloom/examples/menu.rs
+@@ -44,8 +44,11 @@
+         #[cfg(gpui_accesskit)]
+         let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
+         let tree = self.tree.as_deref();
+-        let backdrop = rgb(0x388fa3);
++        let light = std::env::var_os("TEST_LIGHT").is_some();
++        let backdrop = rgb(if light { 0xe7edf2 } else { 0x388fa3 });
+         let menu = GlassMenu::new("layers", "Layers")
++            .layout_direction(glassloom::GlassLayoutDirection::RightToLeft)
++            .adaptive_material(light)
+             .opaque(self.opaque)
+             .opaque_backdrop(backdrop)
+             .item("Depth contours", choose("Depth contours"))
