@@ -468,7 +468,7 @@ impl View {
     pub(super) fn cancel_drag(&self, w: &mut Window, cx: &mut App) {
         self.edit(w, cx, |live| {
             if let Some(grab) = live.interrupt_drag() {
-                live.state.widths = grab.original;
+                *live.state.widths_mut() = grab.original;
             }
         });
         w.refresh();
@@ -495,7 +495,7 @@ impl View {
             self.edit(w, cx, |live| {
                 if let Some(Drag::Column(grab)) = &live.drag {
                     if pos.x == grab.x {
-                        live.state.widths.clone_from(&grab.original);
+                        live.state.widths_mut().clone_from(&grab.original);
                     } else {
                         live.state
                             .resize(&self.data, &grab.slots, grab.index, pos.x - grab.x);

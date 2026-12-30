@@ -484,6 +484,104 @@ fn moved_group_reveals_both_ends_or_keeps_the_cursor_when_too_tall() {
 }
 
 #[test]
+fn fitted_columns_follow_preferences_and_width_independently_of_row_state() {
+    let data = GlassTableData::new(
+        ["a", "b", "c", "d"].map(column),
+        [GlassTableRow::new(1), GlassTableRow::new(2)],
+    );
+    let mut state = GlassTableState::default();
+    let width = px(480.);
+    let original = data.fitted_columns(&state, width);
+    state.select(Some(2));
+    state.set_expanded(1, true);
+    state.sort_by("a", true);
+    assert!(Rc::ptr_eq(
+        &original,
+        &data.clone().fitted_columns(&state, width)
+    ));
+    let saved = state.clone();
+    state.set_width("a", px(144.));
+    let adjusted = data.fitted_columns(&state, width);
+    assert_eq!(adjusted[0].width, px(144.));
+    assert_eq!(adjusted[3].width, px(96.));
+    assert_eq!(original[0].width, px(120.));
+    assert_eq!(saved.width("a"), None);
+    let wider = data.fitted_columns(&state, px(480.5));
+    assert_eq!(wider[3].width, px(96.5));
+    assert_eq!(adjusted[3].width, px(96.));
+
+    // A second view of the same source can hide and reorder independently.
+    let mut other = state.clone();
+    other.set_column_visible("b", false);
+    assert_eq!(data.fitted_columns(&other, width).len(), 3);
+    assert!(data.move_column(&mut other, "d", 1));
+    let reordered = data.fitted_columns(&other, width);
+    assert_eq!(reordered[0].index, 3);
+    assert_eq!(reordered[1].width, px(144.));
+    assert_eq!(*data.fitted_columns(&state, width), *adjusted);
+    assert_eq!(*data.fitted_columns(&other, width), *reordered);
+    other.reset_column_order();
+    other.set_column_visible("b", true);
+    assert_eq!(*data.fitted_columns(&other, width), *adjusted);
+    other.reset_widths();
+    assert_eq!(*data.fitted_columns(&other, width), *original);
+    assert_eq!(saved, other);
+    assert!(Rc::ptr_eq(
+        &data.fitted_columns(&saved, width),
+        &data.fitted_columns(&other, width)
+    ));
+}
+
+#[test]
+fn fitted_columns_keep_schema_order_for_new_keys_in_both_sort_paths() {
+    let replacement = GlassTableData::new(["new", "b", "a", "extra", "c"].map(column), []);
+    for count in [3, 6, 7, 8] {
+        let keys = ["a", "b", "c", "d", "e", "f", "g", "h"];
+        let original = GlassTableData::new(keys[..count].iter().copied().map(column), []);
+        let mut state = GlassTableState::default();
+        original.restore_column_order(&mut state, keys.iter().rev());
+        for key in ["b", "d", "e", "f", "g", "h"] {
+            state.set_column_visible(key, false);
+        }
+        let slots = replacement.fitted_columns(&state, px(490.));
+        let order: Vec<_> = slots.iter().map(|s| (s.index, s.width)).collect();
+        // Fit spare width to the final *declared* column before moving it.
+        assert_eq!(
+            order,
+            [(4, px(130.)), (2, px(120.)), (0, px(120.)), (3, px(120.))]
+        );
+        replacement.reconcile(&mut state);
+        assert_eq!(*slots, *replacement.fitted_columns(&state, px(490.)));
+    }
+}
+
+#[test]
+fn resizing_a_cached_layout_preserves_the_drag_origin_and_cancelled_widths() {
+    let data = GlassTableData::new(["a", "b", "c"].map(column), []);
+    let mut state = GlassTableState::default();
+    state.set_width("b", px(110.));
+    let original = state.widths().clone();
+    let width = px(360.);
+    let initial = data.fitted_columns(&state, width);
+    let saved = state.clone();
+    state.resize(&data, &initial, 0, px(22.));
+    let dragged = data.fitted_columns(&state, width);
+    assert_eq!(dragged[0].width, px(142.));
+    assert_eq!(initial[0].width, px(120.));
+    assert_eq!(saved.widths(), &original);
+    assert_eq!(
+        data.column_width_range(&state, "a", width + px(LEFT + RIGHT))
+            .unwrap()
+            .current,
+        px(142.)
+    );
+    state.widths_mut().clone_from(&original);
+    assert_eq!(state, saved);
+    assert_eq!(*initial, *data.fitted_columns(&state, width));
+    assert_eq!(dragged[0].width, px(142.));
+}
+
+#[test]
 fn column_preferences_survive_hidden_keys_and_schema_changes() {
     let data = GlassTableData::new(
         [column("name"), column("price"), column("qty"), column("id")],

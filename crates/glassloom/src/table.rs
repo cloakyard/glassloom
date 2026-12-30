@@ -180,7 +180,7 @@ impl GlassTable {
     /// Current widths of visible columns in display order, after fitting to this table.
     pub fn column_widths(&self) -> Vec<Pixels> {
         self.data
-            .fit(&self.state, self.width - px(LEFT + RIGHT))
+            .fitted_columns(&self.state, self.width - px(LEFT + RIGHT))
             .iter()
             .map(|s| s.width)
             .collect()
@@ -544,7 +544,7 @@ impl RenderOnce for GlassTable {
         let row_size = crate::GlassControlPresentation::current(cx).resolve_rows(self.row_size);
         let layout = Layout::new(row_size, self.height);
         let body = self.height - px(layout.header + TOP);
-        let mut slots = Rc::new(self.data.fit(&self.state, width));
+        let mut slots = self.data.fitted_columns(&self.state, width);
         let ids = self.data.visible_rows(&self.state);
         let count = ids.len();
         let live = w.use_keyed_state(self.id.clone(), cx, |w, cx| {
@@ -609,7 +609,7 @@ impl RenderOnce for GlassTable {
             // width on the next render belongs to the host and wins.
             let replaced = match &live.drag {
                 Some(Drag::Header(_)) => !self.reorderable || live.state != self.state,
-                Some(Drag::Column(_)) => live.state.widths != self.state.widths,
+                Some(Drag::Column(_)) => live.state.widths() != self.state.widths(),
                 _ => false,
             };
             if replaced {

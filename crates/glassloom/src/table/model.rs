@@ -176,7 +176,7 @@ struct Order {
 
 /// Retain this state in the host across redraws. All choices are keyed by
 /// identity, so sorting or replacing the data does not select a different row.
-#[derive(Default, Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct GlassTableState {
     order: Order,
     // The host, current interaction and before-edit snapshots can all be
@@ -185,13 +185,48 @@ pub struct GlassTableState {
     selection: Arc<BTreeSet<usize>>,
     cursor: Option<usize>,
     anchor: Option<usize>,
-    pub(super) widths: BTreeMap<SharedString, Pixels>,
+    columns: Arc<ColumnPreferences>,
+}
+
+// The table, host and pending edits can share the same preferences. Row
+// changes never affect fitted widths, even when selection or sort changes.
+#[derive(Clone, Debug, Default, PartialEq)]
+struct ColumnPreferences {
+    widths: BTreeMap<SharedString, Pixels>,
     hidden: BTreeSet<SharedString>,
     // Empty follows the declaration. Include hidden keys to retain their slots.
     column_order: Vec<SharedString>,
 }
 
+// Widths are always finite. A shared Arc can compare by identity even
+// when a table has hundreds of saved preferences.
+impl Eq for ColumnPreferences {}
+
+impl Default for GlassTableState {
+    fn default() -> Self {
+        // A new host and its first view both start with empty row sets and
+        // column preferences. Share these until either records an edit.
+        static EMPTY: std::sync::LazyLock<GlassTableState> =
+            std::sync::LazyLock::new(|| GlassTableState {
+                order: Order::default(),
+                selection: Arc::default(),
+                cursor: None,
+                anchor: None,
+                columns: Arc::default(),
+            });
+        EMPTY.clone()
+    }
+}
+
 impl GlassTableState {
+    pub(super) fn widths(&self) -> &BTreeMap<SharedString, Pixels> {
+        &self.columns.widths
+    }
+
+    pub(super) fn widths_mut(&mut self) -> &mut BTreeMap<SharedString, Pixels> {
+        &mut Arc::make_mut(&mut self.columns).widths
+    }
+
     pub fn selection(&self) -> &BTreeSet<usize> {
         &self.selection
     }
@@ -235,32 +270,32 @@ impl GlassTableState {
     pub fn set_column_visible(&mut self, key: impl Into<SharedString>, visible: bool) {
         let key = key.into();
         if visible {
-            self.hidden.remove(&key);
+            Arc::make_mut(&mut self.columns).hidden.remove(&key);
         } else {
-            self.hidden.insert(key);
+            Arc::make_mut(&mut self.columns).hidden.insert(key);
         }
     }
     pub fn column_visible(&self, key: &str) -> bool {
-        !self.hidden.contains(key)
+        !self.columns.hidden.contains(key)
     }
     pub fn set_width(&mut self, key: impl Into<SharedString>, width: Pixels) {
         assert!(
             width > px(0.) && f32::from(width).is_finite(),
             "invalid column width"
         );
-        self.widths.insert(key.into(), width);
+        self.widths_mut().insert(key.into(), width);
     }
     /// Preferred width after a user resize, before fitting to the current window.
     pub fn width(&self, key: &str) -> Option<Pixels> {
-        self.widths.get(key).copied()
+        self.widths().get(key).copied()
     }
     /// Return to schema order without changing visibility or preferred widths.
     pub fn reset_column_order(&mut self) {
-        self.column_order.clear();
+        Arc::make_mut(&mut self.columns).column_order.clear();
     }
 
     pub fn reset_widths(&mut self) {
-        self.widths.clear();
+        self.widths_mut().clear();
     }
 }
 
@@ -350,11 +385,19 @@ impl PositionHint {
 }
 
 #[derive(Clone)]
+struct FittedColumns {
+    preferences: Arc<ColumnPreferences>,
+    width: Pixels,
+    slots: Rc<Vec<Slot>>,
+}
+
+#[derive(Clone)]
 struct Source {
     columns: Rc<Vec<GlassTableColumn>>,
     items: Rc<HashMap<usize, Item>>,
     groups: Groups,
     projection: RefCell<Option<Projection>>,
+    fitted: RefCell<Option<FittedColumns>>,
     cursor_hint: PositionHint,
     anchor_hint: PositionHint,
 }
@@ -430,6 +473,7 @@ impl GlassTableData {
             items: Rc::new(items),
             groups,
             projection: RefCell::new(None),
+            fitted: RefCell::new(None),
             cursor_hint: PositionHint::default(),
             anchor_hint: PositionHint::default(),
         }))
@@ -649,8 +693,8 @@ impl GlassTableData {
     /// Remove stale row identities after replacing a data set. Rows in closed
     /// branches still exist and keep both selection and expansion.
     pub fn reconcile(&self, state: &mut GlassTableState) {
-        if !state.column_order.is_empty() {
-            state.column_order = self.column_order(state);
+        if !state.columns.column_order.is_empty() {
+            Arc::make_mut(&mut state.columns).column_order = self.column_order(state);
         }
         fn retain(ids: &mut Arc<BTreeSet<usize>>, valid: impl Fn(&usize) -> bool) {
             if let Some(ids) = Arc::get_mut(ids) {
@@ -752,7 +796,7 @@ impl GlassTableData {
 
     /// Resolve the full display order for persistence, including hidden keys.
     pub fn column_order(&self, state: &GlassTableState) -> Vec<SharedString> {
-        self.ordered_keys(&state.column_order)
+        self.ordered_keys(&state.columns.column_order)
     }
 
     /// Load saved keys from a previous session. Ignore stale and repeated keys
@@ -762,7 +806,7 @@ impl GlassTableData {
         state: &mut GlassTableState,
         keys: impl IntoIterator<Item = impl AsRef<str>>,
     ) {
-        state.column_order = self.ordered_keys(keys);
+        Arc::make_mut(&mut state.columns).column_order = self.ordered_keys(keys);
     }
 
     fn ordered_keys(&self, keys: impl IntoIterator<Item = impl AsRef<str>>) -> Vec<SharedString> {
@@ -810,7 +854,7 @@ impl GlassTableData {
             order.swap(visible[at], visible[next]);
             at = next;
         }
-        state.column_order = order;
+        Arc::make_mut(&mut state.columns).column_order = order;
         true
     }
 
@@ -819,12 +863,12 @@ impl GlassTableData {
         state: &GlassTableState,
         key: &str,
         table_width: Pixels,
-    ) -> Option<(Vec<Slot>, usize)> {
+    ) -> Option<(Rc<Vec<Slot>>, usize)> {
         let inner = table_width - px(super::LEFT + super::RIGHT);
         if inner <= px(0.) || !f32::from(inner).is_finite() {
             return None;
         }
-        let slots = self.fit(state, inner);
+        let slots = self.fitted_columns(state, inner);
         let at = slots
             .iter()
             .position(|s| self.columns()[s.index].key.as_ref() == key)?;
@@ -916,13 +960,37 @@ impl GlassTableData {
         true
     }
 
+    // Keep one display layout per immutable schema. A drag preview owns its
+    // changed slots separately. Never cache the preview as a committed layout.
+    pub(super) fn fitted_columns(&self, state: &GlassTableState, width: Pixels) -> Rc<Vec<Slot>> {
+        let mut cache = self.0.fitted.borrow_mut();
+        if let Some(old) = &*cache
+            && old.width == width
+            && old.preferences == state.columns
+        {
+            return old.slots.clone();
+        }
+        let slots = Rc::new(self.fit(state, width));
+        *cache = Some(FittedColumns {
+            preferences: state.columns.clone(),
+            width,
+            slots: slots.clone(),
+        });
+        slots
+    }
+
     pub(super) fn fit(&self, state: &GlassTableState, width: Pixels) -> Vec<Slot> {
-        let mut slots: Vec<_> = self
-            .columns()
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| state.column_visible(c.key.as_ref()))
-            .map(|(index, c)| Slot {
+        // Hidden preferences may refer to keys from a previous schema.
+        let mut slots = Vec::with_capacity(
+            self.columns()
+                .len()
+                .saturating_sub(state.columns.hidden.len()),
+        );
+        for (index, c) in self.columns().iter().enumerate() {
+            if !state.column_visible(c.key.as_ref()) {
+                continue;
+            }
+            slots.push(Slot {
                 index,
                 min: c.min,
                 max: c.max,
@@ -930,20 +998,28 @@ impl GlassTableData {
                     .width(c.key.as_ref())
                     .unwrap_or(c.width)
                     .clamp(c.min, c.max),
-            })
-            .collect();
+            });
+        }
         let extra = slots.iter().fold(width, |left, slot| left - slot.width);
         // Fit before permuting. A move alone must not transfer spare width
         // from one key to another, even with no saved width preferences.
         absorb(&mut slots, extra);
-        if !state.column_order.is_empty() {
-            let ranks: HashMap<_, _> = state
-                .column_order
-                .iter()
-                .enumerate()
-                .map(|(i, key)| (key, i))
-                .collect();
+        let order = &state.columns.column_order;
+        // Compact tables need no rank map. With more columns, look up
+        // each visible key once rather than twice per sort comparison.
+        if order.is_empty() {
+            return slots;
+        }
+        if order.len() <= 6 {
             slots.sort_by_key(|slot| {
+                order
+                    .iter()
+                    .position(|k| k == &self.columns()[slot.index].key)
+                    .unwrap_or(usize::MAX)
+            });
+        } else {
+            let ranks: HashMap<_, _> = order.iter().enumerate().map(|(i, key)| (key, i)).collect();
+            slots.sort_by_cached_key(|slot| {
                 ranks
                     .get(&self.columns()[slot.index].key)
                     .copied()
