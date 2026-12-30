@@ -313,7 +313,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   function change(next, stamp, reason) {
     // Leaving a wide editor restores the destinations even when the app
     // disabled Search during the edit. Keep new entry points gated.
-    if (!live() || (next!=="tabs" && reason!=="outside" && unavailable())) return;
+    const transfer = reason==="resize";
+    if (!live() || (next!=="tabs" && reason!=="outside" && !transfer && unavailable())) return;
     if (stage===next) {
       if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
       return;
@@ -344,6 +345,8 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (frame) invalidate();
     if (next==="editing") {
       if (owner!==input) input.focus({preventScroll:true});
+    } else if (transfer) {
+      if (!disabledRegion(back) && !back.matches(":disabled")) back.focus({preventScroll:true});
     } else if (!reason && (root.contains(owner) || owner===doc.body || next==="selected"))
       (next==="tabs" ? open : back).focus({preventScroll:true});
     if (next==="editing" || wasEditing) fit();
@@ -368,6 +371,13 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       if (pull) root.style.setProperty(vars[3],wide ? "0" : String(pull));
       if (recoil) root.style.setProperty(vars[6],wide ? "0px" : recoil+"px");
       if (wasTraveling!==traveling()) root.toggleAttribute("data-gl-search-travel",traveling());
+      // A compact editor can lose its field before widening hides Close.
+      // Restore the row even if the browser has already delivered blur.
+      // Transfer only a disappearing Close, leaving outside focus alone.
+      if (wide && stage==="editing" && owner!==input && !(owner===close && wideClose) && unavailable()) {
+        change("selected",undefined,owner===close ? "resize" : "outside");
+        return;
+      }
       semantics();
       if (owner===close && close.inert && stage==="editing") input.focus({preventScroll:true});
       if (bar.inert && bar.contains(owner) && stage==="selected") back.focus({preventScroll:true});

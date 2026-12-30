@@ -46,6 +46,7 @@ const scenarios=[
 ];
 const failures=[];
 const baseline=process.argv.includes("--baseline");
+const splitOnly=process.argv.includes("--split");
 
 // Interrupt Space before it activates Close. Advance the shared clock
 // 48 ms into the return, then reopen before another frame is displayed.
@@ -120,6 +121,70 @@ async function interruptClose(page,engine,version,reduced,id,attribute) {
   } catch { failures.push(row); }
 }
 
+// An input revoked while the compact editor is open can blur before the
+// split pane grows. The default wide layout also removes Close. Neither
+// event should strand the dock or redirect an outside editor's focus.
+const splitCases=[
+  ["close","term","disabled"],["close","field","hidden"],["close","term","aria-disabled"],
+  ["term","term","disabled"],["term","term","inert"],["term","term","hidden"],
+  ["after","term","disabled"],["term","host","disabled"],
+  // Controls: a usable input, an ARIA lock that kept focus and a visible Close.
+  ["close","term",null],["term","term","aria-disabled"],["close","term","disabled",true],
+];
+
+async function widen(page,engine,version,reduced,settle,[owner,id,attribute,wideClose=false]) {
+  await page.goto("http://localhost/");
+  await page.evaluate(()=>{document.querySelector("main").style.width="402px";});
+  await page.evaluate(mount,{rtl:reduced,wideClose});
+  await page.evaluate(()=>test.view.focus());
+  await page.keyboard.type("Lake");
+  await settle();
+  await page.evaluate(owner=>{
+    test.term.setSelectionRange(1,3);
+    document.getElementById(owner).focus();
+  },owner);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),owner);
+  const hold=owner==="close" && !wideClose;
+  if (hold) await page.keyboard.down("Space");
+  if (attribute) await page.evaluate(([id,key])=>{
+    document.getElementById(id).setAttribute(key,"true");
+  },[id,attribute]);
+  const locked=attribute && !(owner==="term" && attribute==="aria-disabled");
+  if (locked && owner==="term") await page.waitForFunction(()=>document.activeElement!==test.term);
+  assert.equal(await page.evaluate(()=>test.view.stage),"editing");
+  // Change the host width only. Exercise ResizeObserver without relying
+  // on a separate viewport resize event or a second tap to reset Search.
+  await page.evaluate(()=>{document.querySelector("main").style.width="820px";});
+  await page.waitForSelector("main[data-gl-search-wide]");
+  if (hold) await page.keyboard.up("Space");
+  await settle();
+  const state=await page.evaluate(([id,key])=>{
+    const {term,view,bar}=test;
+    const kept=!key || document.getElementById(id).hasAttribute(key);
+    return {stage:view.stage,focused:document.activeElement.id,editing:view.editing,inert:bar.inert,
+      kept,query:term.value,selection:[term.selectionStart,term.selectionEnd]};
+  },[id,attribute]);
+  const recover=locked && !wideClose;
+  if (recover && state.stage==="selected" && !state.inert) {
+    // Remove only a fieldset-wide lock. The restored destinations must
+    // already be usable alongside an individually unavailable input.
+    if (id==="host") await page.evaluate(()=>{document.getElementById("host").disabled=false;});
+    await page.locator("#map").tap();
+    await settle();
+  }
+  const end=await page.evaluate(()=>({changes:test.changes,destinations:test.destinations,query:test.term.value}));
+  const row={engine,version,reduced,owner,id,attribute,wideClose,...state,end};
+  console.log(JSON.stringify(row));
+  if (baseline) return;
+  try {
+    const focus=recover ? {close:"back",term:"",after:"after"}[owner] : wideClose ? "close" : "term";
+    assert.deepEqual(state,{stage:recover?"selected":"editing",focused:focus,editing:recover?0:1,
+      inert:!recover,kept:true,query:"Lake",selection:[1,3]});
+    assert.deepEqual(end,{changes:recover?["editing","selected","tabs"]:["editing"],
+      destinations:recover?["map"]:[],query:"Lake"});
+  } catch { failures.push(row); }
+}
+
 async function replay(engine,dir) {
   const browser=await engine.launch();
   try {
@@ -138,6 +203,9 @@ async function replay(engine,dir) {
     const state=()=>page.evaluate(()=>[test.view.stage,document.activeElement.id,test.bar.inert]);
     for (const reduced of [false,true]) {
       await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference",colorScheme:reduced?"dark":"light"});
+      if (!baseline || splitOnly) for (const scenario of splitCases)
+        await widen(page,engine.name(),browser.version(),reduced,settle,scenario);
+      if (splitOnly) continue;
       for (const [id,attribute] of [["close","disabled"],["close","inert"],["close","hidden"],["host","disabled"],["host","inert"]])
         await interruptClose(page,engine.name(),browser.version(),reduced,id,attribute);
       if (baseline) continue;
