@@ -71,9 +71,9 @@ function fullVelocity(velocity,overpull,from,committed) {
 // Action zero is the outside action on either edge. An opened row can
 // slide shut without arming an action on the opposite edge.
 export function mountSwipeActions(root, {button, leading = [], trailing = [], activate,
-  actionWidth = 88, fullThreshold, onReveal = () => {}, spring} = {}) {
-  const leadingWidth = actionWidth?.leading ?? actionWidth;
-  const trailingWidth = actionWidth?.trailing ?? actionWidth;
+  actionWidth, fullThreshold, onReveal = () => {}, spring} = {}) {
+  let leadingWidth = actionWidth === undefined ? 88 : actionWidth?.leading ?? actionWidth;
+  let trailingWidth = actionWidth === undefined ? 88 : actionWidth?.trailing ?? actionWidth;
   if (!(leadingWidth > 0 && Number.isFinite(leadingWidth) &&
         trailingWidth > 0 && Number.isFinite(trailingWidth) &&
         (fullThreshold === undefined || (fullThreshold > 0 && fullThreshold <= 1)))) {
@@ -93,6 +93,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   let trayLength, slotWidth, trayState, preview, previewRun, primary;
   const isLeading = sign => (sign > 0) !== rtl;
   const actions = sign => isLeading(sign) ? leading : trailing;
+  // Leave room for enlarged action labels and their painted insets. Sample
+  // the root font at pickup, reveal or resize, never in a moving frame.
+  function measureSlots() {
+    if (actionWidth !== undefined) return;
+    const rem = parseFloat(win.getComputedStyle(root.ownerDocument.documentElement).fontSize) || 16;
+    leadingWidth = trailingWidth = Math.max(88, 3.75 * rem);
+  }
   const span = (sign,width = root.clientWidth) => Math.min(width * .8,
     isLeading(sign) ? leading.length * leadingWidth : trailing.length * trailingWidth);
   const threshold = (size,width,touch) =>
@@ -247,6 +254,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     rtl = mirrored();
     const sign = side === "leading" ? (rtl ? -1 : 1) : side === "trailing" ? (rtl ? 1 : -1) : 0;
+    if (sign && !release) measureSlots();
     opened = sign && span(sign) ? sign : 0;
     button.setAttribute("aria-expanded",String(!!opened));
     const to = opened*span(opened);
@@ -452,6 +460,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       focusSource(event.pointerType);
       if (opened && rtl !== mirrored()) close();
       rtl = mirrored();
+      measureSlots();
       const caught = !!flight, committed = flight?.committed;
       const edge = flight?.edge ?? opened;
       if (caught) {
@@ -590,6 +599,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     if (drag && !valid(root.getBoundingClientRect())) cancel();
     if (flight) land();
     if (!drag && opened) {
+      measureSlots();
       if (!available() || !span(opened) || rtl !== mirrored()) close();
       else draw(opened*span(opened));
     }

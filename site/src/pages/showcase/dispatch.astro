@@ -98,9 +98,9 @@ const route = [
   .tools strong { font-size: 22px; margin-right: auto; }
   .letters { display: grid; gap: 12px; padding: 0 28px; }
   .gl-swipe { min-width: 0; background: var(--paper); border-radius: 16px; }
-  .gl-swipe .message { display: flex; position: relative; width: 100%; height: 66px; border: none;
+  .gl-swipe .message { display: flex; position: relative; width: 100%; min-height: max(66px, 2.75rem); border: none;
     border-radius: 16px; padding: 0 16px; background: transparent; text-align: start; }
-  .avatar, .stop > span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: white; }
+  .avatar, .stop > span { flex: none; display: grid; place-items: center; width: max(40px, 2em); aspect-ratio: 1; white-space: nowrap; border-radius: 50%; color: white; }
   .byline { display: grid; flex: 1; min-width: 0; }
   .byline strong { font-size: 16px; }
   .byline span, #subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -109,12 +109,12 @@ const route = [
   .stamp[data-state=later] { background: #734e91; color: white; }
   #instructions { margin: 22px 28px; font-size: 13px; }
   #empty { text-align: center; padding-block: 72px; }
-  [data-gl-panel] { height: 100%; display: flex; flex-direction: column; }
+  [data-gl-panel] { height: 100%; display: flex; flex-direction: column; container-type: inline-size; }
   #grip { flex-shrink: 0; }
   .trip-tools { padding: 0 20px 12px; border-bottom: 1px solid var(--line); }
   #subject { flex: 1; font-size: 17px; }
   .stop { padding: 12px 20px; }
-  .stop > span { width: 30px; height: 30px; background: var(--selected); }
+  .stop > span { width: max(30px, 1.5em); background: var(--selected); }
   .stop p { margin: 2px 0 0; }
   #itinerary { overflow: auto; overscroll-behavior: contain; }
   #reader { min-height: 100%; color: var(--ink); }
@@ -138,4 +138,10 @@ const route = [
     #subject { font-size: 14px; }
   }
   @container (max-width: 325px) { .avatar { display: none; } }
+  @container (max-width: 13rem) {
+    .trip-tools { flex-wrap: wrap; justify-content: space-between; padding-bottom: 6px; }
+    .trip-tools button { padding-block: 4px; line-height: 1.2; }
+    #subject { flex-basis: 100%; }
+    .stop:first-child { padding-top: 4px; }
+  }
 </style>

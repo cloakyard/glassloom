@@ -62,7 +62,7 @@ for (const engine of [chromium,firefox,webkit]) {
           catch(e) { if (e instanceof RangeError) continue; throw e; }
           throw Error("Invalid width accepted");
         }
-        mountSwipeActions(button.parentElement,{...options,actionWidth:{leading:63,trailing:70.375}});
+        window.row=mountSwipeActions(button.parentElement,{...options,actionWidth:{leading:63,trailing:70.375}});
         button.focus();
       },colors);
       const face=page.getByRole("button",{name:"Message"});
@@ -118,6 +118,32 @@ for (const engine of [chromium,firefox,webkit]) {
         console.log(JSON.stringify({module:basename(folder),engine:engine.name(),version:browser.version(),
           dir,colorScheme,side,painted,cancelled,calls:expected.slice(-2)}));
       }
+      // At 200% text, Archive used to wrap onto a clipped second line.
+      // Resize the open row with keyboard focus still on that command.
+      await page.evaluate(async()=>{
+        const button=document.querySelector("button");
+        document.documentElement.style.fontSize="200%";
+        row.reveal("trailing");
+        if (document.querySelector(".gl-swipe-actions").offsetWidth!==141) throw Error("Explicit size changed");
+        row.destroy();
+        const {mountSwipeActions}=await import("/swipe.mjs");
+        const action=label=>({label,color:"red",run:()=>calls.push(label)});
+        window.row=mountSwipeActions(button.parentElement,{button,trailing:[action("Archive"),action("Later")]});
+        row.reveal("trailing");
+      });
+      const archive=page.getByRole("button",{name:"Archive"});
+      await archive.focus();
+      for (const [width,slot] of [[402,120],[268,107]]) {
+        await page.setViewportSize({width,height:150});
+        await page.waitForFunction(n=>document.activeElement.offsetWidth===n,slot);
+        assert(await archive.evaluate(el=>{
+          const label=document.createRange();
+          label.selectNodeContents(el);
+          return el===document.activeElement && label.getClientRects().length===1;
+        }));
+      }
+      await page.keyboard.press("Enter");
+      assert.deepEqual(await page.evaluate(()=>calls),[...expected,"Archive"]);
       await page.close();
     }
   } finally { await browser.close(); }

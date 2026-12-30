@@ -267,7 +267,21 @@ export async function checkDispatch(browser,accelerated) {
       page.on("pageerror",e => errors.push(e.message));
       if (!live) await page.addInitScript(disableGlassAPIs);
       result[colorScheme] = await replay(page,live);
-      if (colorScheme === "dark") result.interruptions = await interruptions(page);
+      if (colorScheme === "dark") {
+        result.interruptions = await interruptions(page);
+        await page.setViewportSize({width:360,height:640});
+        await page.goto(url.href);
+        await page.evaluate(() => document.documentElement.style.fontSize="200%");
+        const first = page.locator(".message").first();
+        await first.waitFor();
+        assert(await page.locator(".avatar").evaluateAll(nodes =>
+          nodes.every(el => el.clientHeight > 0 && el.scrollHeight <= el.clientHeight+1)));
+        await first.click();
+        await restingGrip(page);
+        assert(await page.locator("#subject").evaluate(el => el.scrollWidth <= el.clientWidth+1));
+        assert(await page.locator(".stop strong").first().evaluate(el =>
+          el.getBoundingClientRect().bottom <= el.closest("#itinerary").getBoundingClientRect().bottom+1));
+      }
       console.log(browser.browserType().name(),colorScheme,"Dispatch passed");
     } finally { await page.close(); }
   }
