@@ -4138,6 +4138,8 @@ On December 30, Chromium 161 ran WebGPU and WebGL 2 on an M2 Max at 2× under ma
 
 Each setting covered 640 photographic interiors and 560 changes. Both renderers matched, all 1,400 live steps per setting moved and each return reproduced the earlier interior. All 5,120 protected labels passed 4.5∶1, with a minimum of 4.58∶1. The label check applies only to the protected setting. Light Ultra Thin over coffee had the largest color error in both settings. Continuous motion timing and live system appearance transitions remain open.
 
+**Rejected color adjustment.** On the same Mac, a repeat with `glassloom-9442735563880b46` reproduced the photo errors above. We modeled a wider color sample offline. For each plate, let C be its mean source RGB in bytes and Y its dot product with (0.2126, 0.7152, 0.0722). Adding `(1 − tint) × (2.7 × (C − Y) + 0.25 × (Y − 155))` before rounding and clipping reduced default photo error to 7.67, but worsened 106 of 560 signed changes. On a uniform 16 × 16 × 16 RGB grid, the model predicted 2,208 of 40,960 protected secondary colors below 4.5∶1. The shipping shader retains its previous finish. The [Apple GPU checks](../site/scripts/test-apple-gpu.mjs) now sample both ink roles on that grid in the browser, including zero tint scale and maximum saturation.
+
 From the repository root with site dependencies, Playwright Chromium, NumPy and Pillow installed, use a fresh run directory. Keep the reference window active.
 
 ```sh
