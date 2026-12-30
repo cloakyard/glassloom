@@ -62,6 +62,27 @@ For each editable pixel, choose the integer median of the target samples indepen
 
 The next candidate should account for coverage even where three of four samples lie outside. Check the exterior and the signed changes independently, including on unseen backdrops. These calculations run offline and add no renderer reads or passes. The captures do not establish native 1× SwiftUI output, physical display quality or frame timing.
 
+### Can fractional coverage alone fix the dark rim?
+
+The [endpoint study](coverage.json) reproduced the Windows dark gray tile exactly at rest and within one RGB level across six artwork shifts. Chromium 161.0.8219.4 ran WebGPU on SwiftShader under macOS 27.3.1. Playwright changed the artwork without pointer or keyboard input. The [probe](../../../../scripts/verify-default-coverage.py) used temporary shader copies to capture the uncovered and fully lit values of every partially covered pixel.
+
+Even if each color channel could choose its own value between those endpoints, preserving the total exterior error leaves at least **22,764** absolute error units inside. The circular comparison scores **22,762** across the same 5,148 channels. This two-unit difference only bounds that static frame with those endpoints. It does not predict another GPU or a different reflection model.
+
+| Method | Static inner rim | Static exterior | Inner rim during changes |
+| --- | ---: | ---: | ---: |
+| Current 1× | 5.044 | 5.791 | 11.561 |
+| Render at 2× and average sRGB | 5.566 | 5.211 | 11.462 |
+| Render at 2× and average in linear light | 5.390 | 5.431 | 11.427 |
+
+Both 2× methods lowered the exterior error and worsened the static inner rim. Changes to reflected light and the outer shadow need a separate comparison on the same board and on new artwork. The production shader and the original native acceptance check are unchanged.
+
+To repeat with a fresh extracted Web package, set `GLASSLOOM_WEB_PACKAGE` to its `glassloom-web` directory and use the following commands from the repository root. Use a new output directory each time.
+
+```sh
+python3 scripts/verify-default-coverage.py --capture target/coverage-study
+python3 scripts/verify-default-coverage.py --replay target/coverage-study
+```
+
 ## Repeat
 
 Run the offline check from the repository root with NumPy and Pillow.

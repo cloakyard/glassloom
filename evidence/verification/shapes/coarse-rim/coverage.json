@@ -1,0 +1,81 @@
+{
+  "host": {
+    "system": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "input": "Playwright artwork offsets without pointer or key events"
+  },
+  "chromium": "161.0.8219.4",
+  "package": "glassloom-a7eb818351f0b73d",
+  "source": "3f159e38a5e2b1338655f3a6bb317be113b431f253035baf5bde1cee115ff61c",
+  "maximumWindowsDifference": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "staticCoverage": {
+    "variablePixels": 220,
+    "innerChannels": 5148,
+    "minimumCombined": 54038,
+    "baselineOuter": 31274,
+    "lowerBoundInner": 22764,
+    "circularInner": 22762,
+    "lowerBoundMAE": 4.421911421911422,
+    "circularMAE": 4.4215229215229215
+  },
+  "nativeGridMAE": {
+    "direct": {
+      "interior": {
+        "static": 0.66586,
+        "positions": 4.73841,
+        "changes": 5.88019
+      },
+      "rim": {
+        "static": 5.04429,
+        "positions": 11.535,
+        "changes": 11.56127
+      },
+      "outside": {
+        "static": 5.79148,
+        "positions": 6.52948,
+        "changes": 4.17919
+      }
+    },
+    "resolvedSRGB": {
+      "interior": {
+        "static": 0.66696,
+        "positions": 4.72206,
+        "changes": 5.85771
+      },
+      "rim": {
+        "static": 5.56566,
+        "positions": 11.63648,
+        "changes": 11.4622
+      },
+      "outside": {
+        "static": 5.21148,
+        "positions": 5.89141,
+        "changes": 3.66267
+      }
+    },
+    "resolvedLinear": {
+      "interior": {
+        "static": 0.69437,
+        "positions": 4.78758,
+        "changes": 5.90424
+      },
+      "rim": {
+        "static": 5.39005,
+        "positions": 11.52894,
+        "changes": 11.42685
+      },
+      "outside": {
+        "static": 5.43148,
+        "positions": 6.19504,
+        "changes": 3.90519
+      }
+    }
+  }
+}
