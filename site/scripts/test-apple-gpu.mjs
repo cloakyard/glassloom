@@ -12,6 +12,7 @@ import {installMeter} from "./measure-recovery.mjs";
 import {checkBackdropReuse} from "./check-backdrop-reuse.mjs";
 import {checkOrder} from "./check-surface-order.mjs";
 import {checkSurfaceBudget} from "./check-surface-scale.mjs";
+import {checkMaterialColors} from "./check-material-colors.mjs";
 import {checkStartupLoss,checkWebGLLoss} from "./test-gpu-fallbacks.mjs";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 import {displayFader, gradeFader} from "./web-fader-display.mjs";
@@ -170,6 +171,15 @@ try {
       await page.evaluate(installMeter,backend==="WebGL 2");
     } : undefined);
     if (session) assert.equal(report.memory.length,14);
+    report.materialColors = [];
+    for (const backend of hardware) for (const colorScheme of ["light","dark"]) for (const stress of [false,true]) {
+      const page = await runner("material colors",backend).newPage({
+        viewport:{width:2560,height:512},deviceScaleFactor:1,colorScheme});
+      await page.goto(origin);
+      const minima = await checkMaterialColors(page,src,backend,colorScheme,stress);
+      report.materialColors.push({backend,colorScheme,stress,minima});
+      await page.close();
+    }
   } else if (phase==="display") {
     report.samples = [];
     for (const backend of [...hardware,"Solid"]) {
