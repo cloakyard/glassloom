@@ -88,9 +88,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After interrupted Web command handling, glassloom-f7242e2eebd368ca | 58 | 978,655 |
 | After live Web menu navigation and shortcut contrast, glassloom-84a05e662ce0ac94 | 58 | 979,054 |
 | After interrupted material updates, glassloom-f45bd1de55732ca7 | 58 | 979,277 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 412,441 |
+| After menu diffusion, glassloom-f2e7a9edc014537e | 58 | 979,550 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 412,714 |
 
-The default entry now loads 66,441 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 66,714 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -159,6 +160,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of `glassloom-f2e7a9edc014537e` produced the same 516,861-byte preview ZIP with SHA-256 `b16ab1c578dd3c480485d36e9c99d7e4ce0687267779f998fee63b67a35b496e`. All 86 checksums passed. The 85 runtime and example files matched the tested build. [Menu diffusion](../../verification/menu-native/diffusion/README.md) added 273 bytes to both import paths and 993 bytes to the ZIP. The [standalone consumer](../../web/consumer.json) and the extracted React editor passed Chromium, Firefox and WebKit. The extracted package also passed all 720 slider handoffs and 18 window profiles.
 
 Three builds of `glassloom-f45bd1de55732ca7` produced the same 515,868-byte preview ZIP with SHA-256 `cebfcfbdad72f8cd056895a42ff1f8afeed1cc83ee4b7c9534df9babf2db5d50`. All 86 checksums and all 85 runtime and example files matched. The [material preference fix](../../verification/material-preferences/handoff/README.md) added 223 bytes to both imports and 39 bytes to the ZIP. The extracted preview passed 308 preference changes, 720 slider handoffs, 18 window profiles and the React consumer.
 
