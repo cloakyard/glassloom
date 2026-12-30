@@ -1,0 +1,19 @@
+[
+  {"action": "rest", "ms": 257.934, "buttons": {"Calendar help": [640, 4, 44, 44]}, "focus": "other", "actions": []},
+  {"action": "down", "ms": 386.999},
+  {"action": "held", "ms": 629.022, "buttons": {"Calendar help": [640, 4, 44, 44]}, "focus": "other", "actions": []},
+  {"action": "lift", "ms": 650.564},
+  {"action": "opened", "ms": 1146.827, "buttons": {"Calendar help": [640, 4, 44, 44], "Done": [392, 237, 270, 28]}, "focus": "Done", "actions": ["Calendar help"]},
+  {"action": "escape", "ms": 1166.717},
+  {"action": "closed", "ms": 1616.79, "buttons": {"Calendar help": [640, 4, 44, 44]}, "focus": "Calendar help", "actions": ["Calendar help", "Dismiss Escape"]},
+  {"action": "early", "ms": 1697.055},
+  {"action": "interrupt", "ms": 1793.093},
+  {"action": "interrupted", "ms": 2249.286, "buttons": {"Calendar help": [640, 4, 44, 44]}, "focus": "Calendar help", "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Escape"]},
+  {"action": "again", "ms": 2283.433},
+  {"action": "reopened", "ms": 2756.049, "buttons": {"Calendar help": [640, 4, 44, 44], "Done": [392, 237, 270, 28]}, "focus": "Done", "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Escape", "Calendar help"]},
+  {"action": "leave", "ms": 2792.262},
+  {"action": "resume", "ms": 2852.141},
+  {"action": "resumed", "ms": 3305.876, "buttons": {"Calendar help": [640, 4, 44, 44], "Done": [392, 237, 270, 28]}, "focus": "Done", "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Escape", "Calendar help", "Calendar help"]},
+  {"action": "dismiss", "ms": 3332.502},
+  {"action": "finished", "ms": 3723.823, "buttons": {"Calendar help": [640, 4, 44, 44]}, "focus": "Calendar help", "actions": ["Calendar help", "Dismiss Escape", "Calendar help", "Dismiss Escape", "Calendar help", "Calendar help", "Dismiss Action"]}
+]

@@ -86,14 +86,15 @@ def face_stats(faces, diameter):
                 delta=round(float((held - rest)[y, x].mean()), 2))
 
 
-def model(faces, bounds):
-    """Test whether GPUI rounded quad coverage and white over white explain the loss."""
+def model(faces, bounds, white_ink):
+    """Test whether GPUI rounded quad coverage and the ink overlay explain the loss."""
     x, y, w, h = bounds
     x -= 608
     rest, held, lifted = [a[y:y+h, x:x+w].astype(int) for a in np.split(faces, 3, axis=1)]
     yy, xx = np.indices((h, w))
     coverage = np.clip(w / 2 + .5 - np.hypot(xx + .5 - w / 2, yy + .5 - h / 2), 0, 1)
-    predicted = rest + np.rint((255 - rest) * coverage[:, :, None] * 34 / 255)
+    ink = 255 if white_ink else 0
+    predicted = rest + np.rint((ink - rest) * coverage[:, :, None] * 34 / 255)
     error = abs(predicted - held)
     change = abs(held - rest).max(axis=2)
     return dict(maxError=int(error.max()), meanError=round(float(error.mean()), 4),
@@ -133,7 +134,7 @@ def nested(rows, diameter):
     return len(rows)
 
 
-def inspect(directory, profile, reference):
+def inspect(directory, profile, reference, white_ink):
     reduced = profile == "reduced"
     diameter = 44 if profile == "touch" else 24
     events = read(directory / (profile + ".json"))
@@ -171,9 +172,11 @@ def inspect(directory, profile, reference):
     with Image.open(directory / (profile + "-faces.png")) as f:
         require(np.array_equal(summary, np.asarray(f)), profile, "strip disagrees with frames")
     result = face_stats(summary, diameter)
-    result["model"] = model(summary, events[0]["buttons"][CAL])
-    require(result["delta"] > 0 and all(abs(v - diameter) <= 2 for v in result["extent"]),
+    result["model"] = model(summary, events[0]["buttons"][CAL], white_ink)
+    direction = result["delta"] > 0 if white_ink else result["delta"] < 0
+    require(direction and all(abs(v - diameter) <= 2 for v in result["extent"]),
             profile, "press feedback")
+    require(result["model"]["releaseError"] <= 2, profile, "stale press")
     issues = []
     if abs(result["changed"] / (np.pi * (diameter / 2) ** 2) - 1) >= .12:
         issues.append("press area")
@@ -232,6 +235,9 @@ def grade(directory):
         if profile == "dark":
             dark = ref
         results["mac-" + profile] = {**face_stats(samples[-1], 24), **ref}
+    # The original test used white glyphs in dark apps. The paired toolbar
+    # uses a dark glyph on the known bright background, even in a dark window.
+    before = host["binary"] == read(HERE / "host.json")["binary"]
     for folder in [directory] + ([directory / "first"] if (directory / "first").is_dir() else []):
         require(read(folder / "host.json")["binary"] == host["binary"], "different applications")
         prefix = "" if folder == directory else "first-"
@@ -239,7 +245,7 @@ def grade(directory):
             results[prefix + "nested-" + name] = nested(read(folder / ("nested-" + name + ".json")),
                                                       24 if name == "desktop" else 44)
         for profile in PROFILES:
-            results[prefix + profile] = inspect(folder, profile, dark)
+            results[prefix + profile] = inspect(folder, profile, dark, before)
     return results
 
 
@@ -252,9 +258,15 @@ if __name__ == "__main__":
     if args.compact:
         compact(args.compact, args.directory)
     report = grade(args.directory)
-    if args.directory.resolve() == HERE:
-        require(read(HERE / "report.json") == report, "measurements changed")
+    if args.directory.resolve() in (HERE / "paired", HERE / "cold"):
+        require(read(HERE / "paired/host.json") == read(HERE / "cold/host.json"),
+                "different applications or guest settings")
+    if args.directory.resolve() in (HERE, HERE / "paired", HERE / "cold"):
+        require(read(args.directory / "report.json") == report, "measurements changed")
     issues = {k: v["openChecks"] for k, v in report.items() if isinstance(v, dict) and v.get("openChecks")}
-    print("Windows Help measurements reproduced. Pending visual checks", issues)
+    if issues:
+        print("Windows Help measurements reproduced. Pending visual checks", issues)
+    else:
+        print("Windows Help checks passed")
     if args.strict and issues:
         raise SystemExit(1)

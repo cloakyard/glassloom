@@ -1,0 +1,342 @@
+{
+  "mac-swiftui": {
+    "changed": 466,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        236.0,
+        236.0,
+        236.0
+      ],
+      [
+        213.0,
+        213.0,
+        213.0
+      ],
+      [
+        236.0,
+        236.0,
+        236.0
+      ]
+    ],
+    "contrast": [
+      9.78,
+      8.74,
+      9.78
+    ],
+    "delta": -20.99,
+    "pressedPt": [
+      24,
+      24
+    ],
+    "heldMs": 17,
+    "lift": [
+      13,
+      117
+    ],
+    "escape": [
+      8,
+      75
+    ],
+    "again": [
+      12,
+      108
+    ],
+    "dismiss": [
+      8,
+      75
+    ],
+    "interruptPeak": 0.999
+  },
+  "mac-dark": {
+    "changed": 462,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        54.0,
+        53.0,
+        51.0
+      ],
+      [
+        73.0,
+        72.0,
+        71.0
+      ],
+      [
+        54.0,
+        53.0,
+        51.0
+      ]
+    ],
+    "contrast": [
+      7.86,
+      6.1,
+      7.86
+    ],
+    "delta": 17.73,
+    "pressedPt": [
+      24,
+      24
+    ],
+    "heldMs": 17,
+    "lift": [
+      18,
+      125
+    ],
+    "escape": [
+      9,
+      75
+    ],
+    "again": [
+      18,
+      133
+    ],
+    "dismiss": [
+      8,
+      75
+    ],
+    "interruptPeak": 1.0
+  },
+  "mac-desktop": {
+    "changed": 472,
+    "extent": [
+      25,
+      26
+    ],
+    "interior": [
+      [
+        253.0,
+        254.0,
+        255.0
+      ],
+      [
+        219.0,
+        220.0,
+        221.0
+      ],
+      [
+        253.0,
+        254.0,
+        255.0
+      ]
+    ],
+    "contrast": [
+      19.95,
+      14.76,
+      19.95
+    ],
+    "delta": -29.13,
+    "pressedPt": [
+      25,
+      26
+    ],
+    "heldMs": 36,
+    "lift": [
+      8,
+      117
+    ],
+    "escape": [
+      6,
+      83
+    ],
+    "again": [
+      7,
+      142
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.632,
+    "resumeMinimum": 0.581
+  },
+  "nested-desktop": 20,
+  "nested-touch": 20,
+  "desktop": {
+    "changed": 451,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        146.0,
+        148.0,
+        149.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      9.11,
+      6.89,
+      9.11
+    ],
+    "delta": -22.3,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0145,
+      "predictedArea": 451,
+      "topBottom": [
+        30,
+        30
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 57,
+    "lift": [
+      4,
+      75
+    ],
+    "escape": [
+      2,
+      48
+    ],
+    "again": [
+      5,
+      125
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.528,
+    "resumeMinimum": 0.455,
+    "openChecks": [
+      "escape samples"
+    ]
+  },
+  "touch": {
+    "changed": 1543,
+    "extent": [
+      44,
+      44
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        146.0,
+        148.0,
+        149.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      9.11,
+      6.89,
+      9.11
+    ],
+    "delta": -22.64,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0043,
+      "predictedArea": 1543,
+      "topBottom": [
+        31,
+        30
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 71,
+    "lift": [
+      5,
+      117
+    ],
+    "escape": [
+      4,
+      84
+    ],
+    "again": [
+      4,
+      123
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.563,
+    "resumeMinimum": 0.506,
+    "openChecks": []
+  },
+  "reduced": {
+    "changed": 451,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        146.0,
+        148.0,
+        149.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      9.11,
+      6.89,
+      9.11
+    ],
+    "delta": -22.3,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0145,
+      "predictedArea": 451,
+      "topBottom": [
+        30,
+        30
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 57,
+    "lift": [
+      0,
+      0
+    ],
+    "escape": [
+      0,
+      0
+    ],
+    "again": [
+      0,
+      0
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 1.0,
+    "openChecks": []
+  }
+}
