@@ -1628,7 +1628,7 @@ fn hud(history: &mut GlassMaterialHistory, samples: &[Rgba], window: &Window, cx
 
 The mean luminance selects a dark or light material. History holds the previous choice near the crossover to avoid flicker. Use `.adaptive_material(true)` or `.adaptive_material(false)` before resolving a surface to override the app setting. Standalone glass text buttons and menus accept the same override, take a uniform color through `.opaque_backdrop(color)` and retain history by control ID. Omit the hint if the background is unknown. Solid fallbacks and Reduce Transparency take precedence.
 
-The [Metal comparison](../evidence/interaction/luminance/metal/README.md) shows why both sides of an edge matter. Inspect fine details and the rim, especially if you cannot describe the whole backdrop. Use an opaque treatment when needed. On the Web, [opt in per label](#try-automatic-label-contrast) to sample the rendered glass directly.
+For a label crossing an edge, sample both sides. With global adaptation enabled, [Metal tests](../evidence/interaction/luminance/metal/README.md#global-adaptation-and-local-opt-out) measured at least 5.03∶1 on all 2,700 split fields supplied with both colors. Supplying just the left color put 482 labels below 4.5∶1. Inspect fine details and the rim, especially if you cannot describe the whole backdrop. Use an opaque treatment when needed. On the Web, [opt in per label](#try-automatic-label-contrast) to sample the rendered glass directly.
 
 ## Choose a standard material
 
@@ -2165,7 +2165,7 @@ Register handlers for these app-defined actions on the active view only when the
 
 Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
 
-On macOS, use `extra.install_with_panel(w, cx, Self::panel)` in place of `install` to open a [detached menu or panel below the status item](../evidence/verification/status-mac/README.md) while another app stays active. Pass the same builder to both presentations. Notify the owner when its data changes to refresh the detached panel. Toolbar clicks and shortcuts still use the owning window. While tracking a command, the menu shows its opening state. Selection rechecks the original owner, focus and action availability. If you dismiss on window deactivation, guard the call with `extra.is_presented_in(w, cx)` so a toolbar losing focus leaves its detached status window open.
+On macOS, use `extra.install_with_panel(w, cx, Self::panel)` in place of `install` to open a [detached menu or panel below the status item](../evidence/verification/status-mac/README.md) while another app stays active. Pass the same builder to both presentations. Notify the owner when its data changes to refresh the detached panel. Toolbar clicks and shortcuts still use the owning window. Call `cx.notify()` on the owning view when command availability changes. The open menu refreshes after the owner paints. A disabled selection clears, and a held press stays cancelled even if the command becomes available again before release. Dispatch rechecks the original owner, focus and availability. If you dismiss on window deactivation, guard the call with `extra.is_presented_in(w, cx)` so a toolbar losing focus leaves its detached status window open.
 
 ```rust
 #[cfg(target_os = "macos")]
