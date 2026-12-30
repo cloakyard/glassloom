@@ -31,14 +31,14 @@ def compare(results):
                 assert wide["phaseDelta"][scale][width] < change, (scale, width)
 
 
-def timings(paths, metadata):
+def timings(paths, metadata, candidate="prefiltered"):
     profiles = {(r["name"], r["scale"]): r for r in metadata["observations"]}
-    times = {(s, n): [] for s in (1, 2) for n in ("base", "prefiltered")}
+    times = {(s, n): [] for s in (1, 2) for n in ("base", candidate)}
     for path in paths:
         report = json.loads(path.read_text())
         assert report["version"] == metadata["version"]
         order = [(s, pair, n) for s in (1, 2) for pair in range(8)
-                 for n in (("prefiltered", "base") if pair % 2 else ("base", "prefiltered"))]
+                 for n in ((candidate, "base") if pair % 2 else ("base", candidate))]
         for (scale, pair, name), row in zip(order, report["runs"], strict=True):
             assert (row["scale"], row["pair"], row["name"]) == (scale, pair, name)
             profile = profiles[name, scale]

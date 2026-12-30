@@ -7,6 +7,8 @@ import {createHash} from "node:crypto";
 import {launch, installAdapterProbe, verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
 import {filter, finish} from "./filter.mjs";
 
+const twelve = process.argv.includes("--twelve");
+
 const [root] = process.argv.slice(2);
 const folders = (await readdir(root)).filter(f => /^glassloom-[0-9a-f]{16}$/.test(f));
 assert.equal(folders.length, 1);
@@ -20,7 +22,7 @@ try {
   const report = {version, browser:browser.version(), runs:[]};
   for (const scale of [1, 2]) {
     const pages = {};
-    for (const name of ["base", "prefiltered"]) {
+    for (const name of ["base", twelve ? "twelve" : "prefiltered"]) {
       const shader = name === "base" ? wgsl : filter(wgsl, name);
       const paint = name === "base" ? material : finish(material, name);
       const page = await browser.newPage({deviceScaleFactor:scale});

@@ -9,9 +9,10 @@ import {stripTypeScriptTypes} from "node:module";
 import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
 
 const [folder,dest] = process.argv.slice(2);
-const study = process.argv.includes("--stratified") ? await import("../material-stratified/filter.mjs") : null;
-const names = study ? ["base","stratified","prefiltered"] : ["base","compact","balanced","windowed"];
-const widths = study ? [8,4,5,11,13,7,17] : [8,4,5,11,13];
+const twelve = process.argv.includes("--twelve");
+const study = twelve || process.argv.includes("--stratified") ? await import("../material-stratified/filter.mjs") : null;
+const names = twelve ? ["base","twelve"] : study ? ["base","stratified","prefiltered"] : ["base","compact","balanced","windowed"];
+const widths = twelve ? [8,4,5,7,11,13,17,6,9,15] : study ? [8,4,5,11,13,7,17] : [8,4,5,11,13];
 const modules = (await readdir(folder)).filter(s=>/^glassloom-[0-9a-f]{16}$/.test(s));
 assert.equal(modules.length,1);
 const [version] = modules;
