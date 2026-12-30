@@ -1,0 +1,122 @@
+{
+  "adapter": {
+    "idleUs": 2092900,
+    "elapsedMs": 27472,
+    "handles": {
+      "first": 192,
+      "last": 390,
+      "min": 192,
+      "max": 390,
+      "samples": 100
+    },
+    "gdi": {
+      "first": 9,
+      "last": 9,
+      "min": 9,
+      "max": 9,
+      "samples": 100
+    },
+    "user": {
+      "first": 15,
+      "last": 14,
+      "min": 13,
+      "max": 15,
+      "samples": 100
+    },
+    "workingSetBytes": {
+      "first": 30007296,
+      "last": 30273536,
+      "min": 29868032,
+      "max": 32161792,
+      "samples": 100
+    },
+    "peakWorkingSetBytes": {
+      "first": 57466880,
+      "last": 57466880,
+      "min": 57466880,
+      "max": 57466880,
+      "samples": 100
+    },
+    "privateBytes": {
+      "first": 29179904,
+      "last": 27230208,
+      "min": 26832896,
+      "max": 29200384,
+      "samples": 100
+    },
+    "dxgiLocalBytes": {
+      "first": 0,
+      "last": 0,
+      "min": 0,
+      "max": 0,
+      "samples": 100
+    },
+    "dxgiNonLocalBytes": {
+      "first": 0,
+      "last": 0,
+      "min": 0,
+      "max": 0,
+      "samples": 100
+    }
+  },
+  "warp": {
+    "idleUs": 2098823,
+    "elapsedMs": 28605,
+    "handles": {
+      "first": 182,
+      "last": 182,
+      "min": 182,
+      "max": 182,
+      "samples": 100
+    },
+    "gdi": {
+      "first": 9,
+      "last": 9,
+      "min": 9,
+      "max": 9,
+      "samples": 100
+    },
+    "user": {
+      "first": 12,
+      "last": 11,
+      "min": 11,
+      "max": 12,
+      "samples": 100
+    },
+    "workingSetBytes": {
+      "first": 49573888,
+      "last": 51478528,
+      "min": 40103936,
+      "max": 53518336,
+      "samples": 100
+    },
+    "peakWorkingSetBytes": {
+      "first": 64249856,
+      "last": 69603328,
+      "min": 64249856,
+      "max": 69603328,
+      "samples": 100
+    },
+    "privateBytes": {
+      "first": 30384128,
+      "last": 29249536,
+      "min": 18100224,
+      "max": 31657984,
+      "samples": 100
+    },
+    "dxgiLocalBytes": {
+      "first": 0,
+      "last": 0,
+      "min": 0,
+      "max": 0,
+      "samples": 100
+    },
+    "dxgiNonLocalBytes": {
+      "first": 0,
+      "last": 0,
+      "min": 0,
+      "max": 0,
+      "samples": 100
+    }
+  }
+}

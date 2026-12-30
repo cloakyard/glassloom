@@ -43,6 +43,7 @@ export const sources = [
   { path: "evidence/verification/material-preferences/replacement/README.md", file: "material-preference-replacement", label: "Replacing a Web material during a drag" },
   { path: "evidence/verification/material-preferences/windows/README.md", file: "material-preference-windows", label: "Windows appearance changes and material overrides" },
   { path: "evidence/verification/material-preferences/windows/display/README.md", file: "material-display-windows", label: "Windows contrast themes and overlapped content" },
+  { path: "evidence/windows/arm64/plan/README.md", file: "windows-glass-plan", label: "D3D11 backdrop transfers and window recovery" },
   { path: "evidence/verification/material-motion/windows/README.md", file: "material-motion-windows", label: "Moving text on five Windows materials" },
   { path: "evidence/verification/material-motion/linux/README.md", file: "material-motion-linux", label: "Moving text on five Linux materials" },
   { path: "evidence/verification/material-motion/metal/README.md", file: "material-motion-metal", label: "Moving text on five Metal materials" },

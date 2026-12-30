@@ -372,6 +372,7 @@ done
 "$python" scripts/verify-windows.py evidence/windows/offscreen --check-recorded
 "$python" scripts/verify-windows.py evidence/windows/warp --warp --contrast --check-recorded
 "$python" scripts/verify-windows-snapshots.py
+"$python" evidence/windows/arm64/plan/verify.py
 "$python" scripts/verify-windows-snapshots.py evidence/windows/warp/regions/snapshots.json
 "$python" scripts/verify-windows-snapshots.py evidence/windows/warp/regions/repeat/snapshots.json
 "$python" scripts/verify-preferences.py evidence/macos/preferences --check-recorded

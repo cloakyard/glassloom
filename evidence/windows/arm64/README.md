@@ -1,5 +1,7 @@
 # Windows 11 ARM64 in UTM
 
+The [December 30 D3D11 replay](plan/README.md) compared cached geometry and smaller pixel transfers on both drivers. All 80 offscreen PNGs matched a same-day baseline and all 22 live captures matched the previous run. VirtIO process handles still grew during recovery.
+
 The [December 28 lockfile recheck](probe-refresh/README.md) repeated the offscreen suite on build 26300.10251. Both renderers reproduced every archived PNG. The live windows, controls and recovery studies below retain their original measurements.
 
 We ran the [0.3 D3D11 readback tests](../../../crates/glassloom/tests/d3d11.rs) as native ARM64 code on Windows 11 Pro 26H2 build 26300.9457. UTM 5.0.9 exposed a Red Hat VirtIO GPU 3D controller and Microsoft WARP. The [environment report](environment.json) identifies the compiler, package, shader and adapter. The PowerShell probe ran under AMD64 emulation. The Rust binary reported `aarch64` on both paths.

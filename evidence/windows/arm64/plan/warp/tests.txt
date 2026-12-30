@@ -1,0 +1,59 @@
+running 49 tests
+test adapter_matches_ordered_full_snapshots ... ignored, requires an explicit Direct3D adapter run
+test adapter_reads_prior_paints_and_respects_clip_and_opacity ... ignored, requires an explicit Direct3D adapter run
+test adapter_refreshes_cached_plans ... ignored, requires a Direct3D adapter
+test adapter_refreshes_reused_mips_after_clear_frames ... ignored, requires an explicit Direct3D adapter run
+test adapter_renders_swiftui_contrast_and_focus_fixtures ... ignored, requires an explicit Direct3D adapter run
+test adapter_tracks_moving_button_backdrops ... ignored, requires an explicit Direct3D adapter run
+test compare_plan_costs ... ok
+test glass_bytecode_is_shared_across_passes ... ok
+test glass_region::tests::aligned_radial_reads_cover_every_tap_including_fractional_phases ... ok
+test glass_region::tests::alternating_batches_reuse_a_moving_head_and_check_the_tail ... ok
+test glass_region::tests::alternating_sizes_validate_both_slots_and_evict_the_older_group ... ok
+test glass_region::tests::backward_scan_keeps_early_merge_barriers_and_skips_only_forced_draws ... ok
+test glass_region::tests::cached_passes_follow_geometry_optics_and_paint_order ... ok
+test glass_region::tests::cannot_overtake_a_pending_reflection_or_shadow ... ok
+test glass_region::tests::changing_only_viewport_recomputes_every_sampling_region ... ok
+test glass_region::tests::clear_group_only_relaxes_uniform_base_level_reads ... ok
+test glass_region::tests::clear_group_transfers_cover_the_outermost_bilinear_taps ... ok
+test glass_region::tests::equal_size_rows_preserve_both_slots_and_validate_the_selected_row ... ok
+test glass_region::tests::filtered_dependencies_preserve_every_order_and_merge_barrier ... ok
+test glass_region::tests::filtering_follows_pass_members_even_when_the_planner_skips_a_draw ... ok
+test glass_region::tests::fractional_travel_tracks_pixel_boundaries_in_both_directions ... ok
+test glass_region::tests::frame_study_keeps_neighbors_in_order_and_shares_across_rows ... ok
+test glass_region::tests::full_window_keeps_every_draw_once_and_bounds_the_copy_cost ... ok
+test glass_region::tests::independent_circle_rows_share_only_touching_strips ... ok
+test glass_region::tests::isolated_write_motion_reuses_passes_until_a_dependency_or_transfer_changes ... ok
+test glass_region::tests::mixed_depth_union_and_secondary_rays_keep_their_phase ... ok
+test glass_region::tests::movement_in_two_lenses_and_alternating_groups_preserves_dependencies ... ok
+test glass_region::tests::moving_circle_strips_respect_the_direction_of_the_dependency ... ok
+test glass_region::tests::moving_clear_rows_share_at_the_filter_boundary_but_do_not_cross_it ... ok
+test glass_region::tests::moving_region_covers_all_taps_and_preserves_mip_phase ... ok
+test glass_region::tests::radial_reads_keep_the_coarse_filter_halo_on_odd_axes ... ok
+test glass_region::tests::radial_reads_only_relax_ordinary_regular_circles ... ok
+test glass_region::tests::radial_trim_preserves_other_profiles_and_clips_at_viewport_edges ... ok
+test glass_region::tests::shallow_crops_preserve_every_sampled_mip_even_at_the_far_edge ... ok
+test glass_region::tests::shaped_lenses_keep_the_full_ray_and_do_not_turn_a_corner_into_a_shadow ... ok
+test glass_region::tests::short_rows_preserve_order_and_transfers_across_the_capacity_boundary ... ok
+test glass_region::tests::single_lenses_leave_the_group_intact_and_need_no_heap ... ok
+test glass_region::tests::snapshot_depth_covers_fractional_lod_and_fits_tiny_drawables ... ok
+test glass_region::tests::transfer_covers_every_read_and_stays_inside_the_texture ... ok
+test glass_region::tests::unaligned_read_uses_rounded_mip_pitch_and_keeps_tiny_axes_conservative ... ok
+test glass_region::tests::unaligned_snapshots_share_only_independent_reads ... ok
+test glass_region::tests::uncapped_rays_refresh_beyond_the_short_edge ... ok
+test warp_matches_ordered_full_snapshots ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_reads_prior_paints_and_respects_clip_and_opacity ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_refracts_pull_sheet_edges ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_refreshes_cached_plans ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_refreshes_reused_mips_after_clear_frames ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_renders_swiftui_contrast_and_focus_fixtures ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+test warp_tracks_moving_button_backdrops ... D3D11 WARP device Microsoft Basic Render Driver (1414:008c), feature level 0xa100, aarch64
+ok
+
+test result: ok. 43 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 22.16s
