@@ -87,7 +87,7 @@ export function mountCoast(root,shader) {
   const bar = get(".bar");
   bar.inert = false;
   const dock = mountTabDock(get(".tabs"),{adaptive:{container:root,invalidate},onChange:show});
-  const search = mountTabSearch(bar,dock,{invalidate,
+  const search = mountTabSearch(bar,dock,{invalidate,results,
     paintIcon(ctx,tab,active) {
       ctx.lineWidth=active ? 2.25 : 1.85;
       ctx.stroke(paths.get(tab));

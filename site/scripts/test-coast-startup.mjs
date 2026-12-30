@@ -105,6 +105,23 @@ async function shallowSearch(page,wide) {
     assert(b.height>=44 && b.y>=top && b.y+b.height<=top+110,JSON.stringify({a,b,top}));
     assert(wide ? b.x+b.width<=a.x : b.y+b.height<=a.y,JSON.stringify({a,b,top}));
   }
+  // Dismissing the keyboard at pointerdown moves the result out from
+  // under a stationary finger. Models that keep the viewport fixed
+  // until after click cannot expose this race.
+  await field.evaluate(input=>input.addEventListener("blur",()=>{
+    const keyboard = navigator.virtualKeyboard;
+    keyboard.boundingRect = new DOMRect();
+    keyboard.dispatchEvent(new Event("geometrychange"));
+  },{once:true}));
+  const lake = await first.boundingBox();
+  await page.mouse.move(lake.x+lake.width/2,lake.y+lake.height/2);
+  await page.mouse.down();
+  assert(await field.evaluate(el=>document.activeElement===el && el.value==="Lake"),
+    "Pressing a result dismissed the editor before release");
+  await page.mouse.move(2,2);
+  await page.mouse.up();
+  assert.equal(await page.locator(".bar").getAttribute("data-gl-tab-search"),"editing");
+  assert.deepEqual(await first.boundingBox(),lake,"Cancelled press moved the results");
   await field.fill("");
   const last = page.getByRole("button",{name:"Blue Point",exact:true});
   await last.evaluate(el=>el.scrollIntoView({block:"end"}));

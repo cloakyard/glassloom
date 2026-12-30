@@ -93,7 +93,7 @@ export function searchTransition(spring) {
 // Keep one real input across both presentations. The keyboard can move
 // the whole bar without restarting the spring or changing the selection.
 export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
-  activation="select",layout="automatic",wideClose=false,spring={},...lens} = {}) {
+  activation="select",layout="automatic",wideClose=false,results,spring={},...lens} = {}) {
   const rail = root.querySelector(":scope > [data-gl-tab-rail]");
   const bar = dock.indicator?.parentElement;
   const field = root.querySelector(":scope > [data-gl-search-field]");
@@ -507,9 +507,23 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const tree = node.getRootNode();
     const scope = tree.host ? tree : doc;
     scope.addEventListener("pointerdown",e=>{
-      if (!wide || stage!=="editing" || !e.isPrimary || e.button!==0 || e.composedPath().includes(node)) return;
+      if (stage!=="editing" || !e.isPrimary || e.button!==0 || (!wide && !results)) return;
+      const path = e.composedPath();
+      if (path.includes(node)) return;
+      const editing = root.getRootNode().activeElement===input;
+      // Dismissing the keyboard on press can move a suggestion before
+      // release. Keep focus until the button's native click. A scroll
+      // or a cancelled gesture should leave the query in the editor.
+      if (editing && node===root && results && path.includes(results)) {
+        const choice = path.find(el=>el.matches?.("button:enabled"));
+        if (choice && !disabledRegion(choice)) {
+          e.preventDefault();
+          return;
+        }
+      }
+      if (!wide) return;
       // iPad WebKit keeps the keyboard on a tap on non-focusable art.
-      if (root.getRootNode().activeElement===input) input.blur();
+      if (editing) input.blur();
       if (stage==="editing") change("selected",e.timeStamp,"outside");
     },{signal,capture:true});
     if (tree.host) watchOutside(tree.host);
