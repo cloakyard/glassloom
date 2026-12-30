@@ -137,7 +137,7 @@ async function mountIdleControl({kind,version}) {
     onState({backend}){group.dataset.mode=backend;}});
 }
 
-test("packaged WebGL 2 startup",async t=>{
+test("packaged WebGPU and WebGL 2 startup",async t=>{
   const supplied=process.env.GLASSLOOM_WEB_PACKAGE;
   const scratch=supplied ? null : await mkdtemp(join(tmpdir(),"glassloom-dock-"));
   const folder=supplied ? resolve(supplied) : join(scratch,"web");
@@ -193,6 +193,84 @@ test("packaged WebGL 2 startup",async t=>{
     },versions[0]);
     assert.deepEqual(cases,{default:[],eager:["paint","webgl2"],suspend:[],destroy:[],revoke:[],
       collapse:[],opaque:["paint"],replace:[],hide:[]});
+  });
+
+  await t.test("only an uninterrupted eager WebGPU mount submits before the next frame",async t=>{
+    const page=await browser.newPage();
+    t.after(()=>page.close());
+    await serve(page);
+    await page.route("**/ready.html",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><body>"}));
+    await page.goto("http://localhost/ready.html");
+    const results=await page.evaluate(async version=>{
+      const {mountSurface,loadShader}=await import("/"+version+"/index.mjs");
+      const code=await loadShader();
+      const queued=new Map(),results={};
+      let id=0;
+      // Keep the real device, pipeline and queue. Advance the surface's
+      // frame clock by hand and inject resize or input explicitly.
+      window.ResizeObserver=class {observe(){} unobserve(){} disconnect(){}};
+      window.requestAnimationFrame=fn=>{queued.set(++id,fn);return id;};
+      window.cancelAnimationFrame=key=>queued.delete(key);
+      const tick=()=>{
+        const batch=[...queued.values()];
+        queued.clear();
+        for (const fn of batch) fn(performance.now());
+      };
+      const configure=GPUCanvasContext.prototype.configure,submit=GPUQueue.prototype.submit;
+      const microtask=window.queueMicrotask;
+      const paintBackdrop=el=>el.getContext("2d").fillRect(0,0,el.width,el.height);
+      for (const kind of ["eager","default","invalidate","geometry","replace","suspend","revoke","destroy",
+        "late-input","late-revoke"]) {
+        let draws=0,view;
+        const art=document.createElement("canvas"),canvas=document.createElement("canvas");
+        art.style.cssText="width:80px;height:40px";
+        canvas.hidden=true;
+        document.body.append(art,canvas);
+        GPUQueue.prototype.submit=function(...args){draws++;return submit.apply(this,args);};
+        const configured=Promise.withResolvers();
+        GPUCanvasContext.prototype.configure=function(...args) {
+          configure.apply(this,args);
+          configured.resolve();
+        };
+        view=mountSurface({art,canvas,target:art,webgl:false,eager:kind!=="default",
+          shader:code,paintBackdrop,material:()=>({radius:16}),
+          onState({reason}){if (reason) configured.reject(Error(kind+" failed: "+reason));}});
+        if (kind==="default") tick();
+        // configure() runs just before the setup promise resolves.
+        // Interrupt its owner while the renderer is still outstanding.
+        await configured.promise;
+        if (kind.startsWith("late-")) {
+          window.queueMicrotask=fn=>{
+            window.queueMicrotask=microtask;
+            microtask(()=>kind==="late-input" ? view.invalidate() : view.setBackdrop(null));
+            microtask(fn);
+          };
+        }
+        if (kind==="invalidate") view.invalidate();
+        if (kind==="geometry") view.invalidateLayout();
+        if (kind==="replace") view.setBackdrop({paintBackdrop});
+        if (kind==="suspend") view.setSuspended(true);
+        if (kind==="revoke") view.setBackdrop(null);
+        if (kind==="destroy") view.destroy();
+        await new Promise(resolve=>setTimeout(resolve,0));
+        if (window.queueMicrotask!==microtask) throw Error("First submission was never queued");
+        const sample=()=>[draws,queued.size,!canvas.hidden];
+        const before=sample();
+        tick();
+        const after=sample();
+        tick();
+        results[kind]=[before,after,sample()];
+        view.destroy();
+        art.remove(); canvas.remove();
+      }
+      return results;
+    },versions[0]);
+    const live=[1,0,true],waiting=[0,1,false],stopped=[0,0,false];
+    assert.deepEqual(results.eager,[live,live,live]);
+    for (const kind of ["default","invalidate","geometry","replace","late-input"])
+      assert.deepEqual(results[kind],[waiting,live,live],kind);
+    for (const kind of ["suspend","revoke","destroy","late-revoke"])
+      assert.deepEqual(results[kind],[stopped,stopped,stopped],kind);
   });
 
   await t.test("start downloads before the first frame and link after it",async t=>{

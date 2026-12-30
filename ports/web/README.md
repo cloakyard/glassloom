@@ -652,7 +652,7 @@ The test compares the first restored frame with a full repaint, checks canvas di
 
 ### Reduce shader startup work
 
-By default, `mountSurface` and React’s `useEditorGlass` wait for an animation frame to paint the first backdrop. If you already have a small, ready backdrop, pass `eager: true` at mount. [Coastline](example/explore.mjs) uses this option to start setup in a microtask, after the current code finishes mounting the controls. You can still suspend the surface or revoke the image in the same turn. Changes after the first paint use animation frames as usual.
+By default, `mountSurface` and React’s `useEditorGlass` wait for an animation frame to paint the first backdrop. If you already have a small, ready backdrop, pass `eager: true` at mount. [Coastline](example/explore.mjs) uses this option to start setup in a microtask, after the current code finishes mounting the controls. You can still suspend the surface or revoke the image in the same turn. On WebGPU the initial live glass can also draw as soon as the pipeline is ready. Pending input, a resize or a replacement backdrop keeps its scheduled frame. Later redraws use animation frames as usual.
 
 An eager paint can read layout and run your painter before the browser next updates the screen. Keep the default when the painter is expensive or the layout is changing. The flag does not wait for the driver or guarantee glass on the first visible frame.
 

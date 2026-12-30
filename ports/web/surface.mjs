@@ -478,7 +478,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   }
   let earlyPaint = false;
   async function prepare(code, useGeneral) {
-    const waitForFrame = earlyPaint;
+    const eagerSetup = earlyPaint, owner = revision;
     if (initialReason && !globalThis.isSecureContext) return fallback(null,"insecure-context");
     const request = pending = new AbortController();
     const {signal} = request;
@@ -547,7 +547,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           [module] = await Promise.all([
             import("./webgl.mjs").catch(pipelineError),
             import("./glass-glsl.mjs").catch(pipelineError),
-            waitForFrame ? afterFirstFrame(signal) : undefined,
+            eagerSetup ? afterFirstFrame(signal) : undefined,
             load().catch(error => { throw {reason:"shader-load", error}; }),
           ]);
         } catch ({reason, error}) {
@@ -579,7 +579,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     } finally {
       clearTimer();
       signal.removeEventListener("abort", clearTimer);
-      if (pending === request) { pending = null; schedule(); }
+      if (pending === request) {
+        pending = null;
+        // A ready WebGPU pipeline can submit in this turn. Leave a
+        // pending input, resize or replacement with its scheduled paint.
+        if (eagerSetup && renderer && !webgpuReason && !frame && owner === revision) {
+          win.queueMicrotask(() => {
+            if (!frame && owner === revision) paint();
+          });
+        } else schedule();
+      }
     }
   }
   // Geometry notifications can arrive even when all lenses stay fixed.
@@ -1047,7 +1056,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // A newly interactive page may wait several hundred ms for its first
   // animation callback. Let a small, ready backdrop start in this turn
   // after the caller has mounted the controls and can revoke or suspend.
-  // Consume only the original request. Resume and redraw stay frame-paced.
+  // Resume and subsequent redraws stay frame-paced.
   if (eager && frame) {
     const initial = frame;
     win.queueMicrotask(() => {
