@@ -743,6 +743,25 @@ mod tests {
     }
 
     #[test]
+    fn uncapped_rays_refresh_beyond_the_short_edge() {
+        let mut p = [0.; 28];
+        p[..9].copy_from_slice(&[199.5, 99.55, 60., 12., 12., 1., 45., 0., 0.5]);
+        p[15] = 1.;
+        let capsule = Lens::from(&p);
+        assert!(capsule.inward_padding().is_some());
+        for (radius, depth, spread) in [(13., 0., 0.), (12., -10., 12.)] {
+            p[4] = radius;
+            p[18] = depth;
+            p[16] = spread;
+            let lens = Lens::from(&p);
+            assert!(lens.inward_padding().is_none());
+            let fp = lens.footprint([640, 480]);
+            assert!(fp.blit[1] as f32 <= 99.55 + 12. - 45. - spread);
+            assert!(fp.blit[1] < capsule.footprint([640, 480]).blit[1]);
+        }
+    }
+
+    #[test]
     fn shaped_lenses_keep_the_full_ray_and_do_not_turn_a_corner_into_a_shadow() {
         let mut base = [0.; 28];
         base[..9].copy_from_slice(&[520., 430., 96., 60., 60., 1., 45., 8., 0.5]);

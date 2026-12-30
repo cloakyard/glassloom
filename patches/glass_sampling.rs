@@ -37,10 +37,23 @@ impl From<&[f32; 28]> for Lens {
             // The bottom-left radius occupies the shadow slot for uneven masks.
             shadow: p[19] < 64. && p[27] != 0.,
         }
+        .with_sheet_rays(p[18], p[16])
     }
 }
 
 impl Lens {
+    /// Sheet rays return before the capsule branch. Disable its radius cap
+    /// and include the two outer dispersion offsets in the read envelope.
+    /// These are planning values only, never the shader uniforms.
+    #[inline]
+    pub fn with_sheet_rays(mut self, depth: f32, dispersion: f32) -> Self {
+        if self.single && depth < 0. && !self.inactive {
+            self.radius = 0.;
+            self.bend = self.bend.abs() + 2. * dispersion.max(0.);
+        }
+        self
+    }
+
     /// Encode the shape into the four join channels unused by single
     /// surfaces in both the D3D11 and wgpu uniforms. The optical radius is
     /// constant even where large circular arcs cross a lens axis.
@@ -124,7 +137,9 @@ impl Lens {
             && self.flags == 0
             && self.strength == 0.5
             && self.bend > 0.
-            && self.radius >= 0.5 * w.min(h);
+            // The portable shader compares the supplied radius exactly.
+            // Oversized radii can still enter the uncapped branch.
+            && self.radius == 0.5 * w.min(h);
         inward.then(|| self.edge() + self.frost.max(4. * self.scale))
     }
 }

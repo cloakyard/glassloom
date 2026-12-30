@@ -1,0 +1,14 @@
+--- a/src/platform/windows/directx_renderer.rs
++++ b/src/platform/windows/directx_renderer.rs
+@@ -63,4 +63,5 @@
+ struct DirectXResources {
+     glass: OnceLock<Option<liquid_glass::GlassPass>>,
++    glass_plan: liquid_glass::PlanCache,
+     // Direct3D rendering objects
+     swap_chain: IDXGISwapChain1,
+@@ -760,4 +761,5 @@
+         Ok(ManuallyDrop::new(Self {
+             glass: OnceLock::new(),
++            glass_plan: Default::default(),
+             swap_chain,
+             render_target,

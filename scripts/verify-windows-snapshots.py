@@ -67,7 +67,9 @@ def verify(path):
         full = w * h * count
         assert row["lenses"] == count and row["full_pixels"] == full, key
         assert 0 <= row["max_error"] <= 4 and 0 <= row["mean_error"] < .1, key
-        area = row["copied_pixels"]
+        # Older recordings transferred every texel of the planned texture.
+        area = row.get("texture_pixels", row["copied_pixels"])
+        assert 0 < row["copied_pixels"] <= area, key
         if key in stacks:
             # Every draw depends on previous paint. Odd dimensions prevent
             # cropping on either axis without shifting the mip samples.
@@ -81,7 +83,7 @@ def verify(path):
         assert row["copies"] == ref["passes"] and area == ref["copied_pixels"], key
         assert 0 < area < full / 5, key
         if key in clear:
-            print(f"{key}: {area:,}/{full:,} pixels, maximum D3D11 error {row['max_error']}/255")
+            print(f"{key}: {row['copied_pixels']:,}/{full:,} pixels, maximum D3D11 error {row['max_error']}/255")
             continue
         # D3D11 wall time includes transfer costs. Only report the medians.
         times = []
@@ -89,7 +91,7 @@ def verify(path):
             samples = row[source]
             assert len(samples) == 6 and all(t > 0 for t in samples), (key, source)
             times.append(median(samples) / 1000)
-        print(f'{key}: {row["copies"]} copies, {area:,}/{full:,} pixels, '
+        print(f'{key}: {row["copies"]} copies, {row["copied_pixels"]:,}/{full:,} pixels, '
               f'D3D11 {times[0]:.2f} → {times[1]:.2f} ms')
     print(f"{len(grids)} D3D11 grids and {len(clear)} Clear pairs match Metal. Both paint orders passed.")
 

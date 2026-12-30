@@ -1,0 +1,7 @@
+--- a/src/platform/mac/metal_renderer.rs
++++ b/src/platform/mac/metal_renderer.rs
+@@ -53,3 +53,4 @@
+         shadow: q.glass_group_edge.shadow != 0,
+     }
++    .with_sheet_rays(q.glass_diameters[2], q.glass_diameters[0])
+ }

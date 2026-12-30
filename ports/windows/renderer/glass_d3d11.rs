@@ -17,6 +17,17 @@ pub(super) struct Draw {
     pub opacity: f32,
 }
 
+// Cache geometry only. Every pass still reads the current render target.
+// Windows has no radial proof tag, so use the shared conservative footprint.
+pub(super) fn prepare<'a>(
+    cache: &'a mut glass_region::PlanCache,
+    size: [u32; 2],
+    draws: &[Draw],
+) -> &'a [Pass] {
+    cache.prepare(size, draws.iter().map(|d| (Lens::from(&d.params), false)))
+}
+
+#[cfg(test)]
 pub(super) fn plan(size: [u32; 2], draws: &[Draw]) -> impl Iterator<Item = Pass> {
     glass_region::plan(size, draws.iter().map(|d| Lens::from(&d.params)))
 }
@@ -178,12 +189,15 @@ impl GlassPass {
         let [x, y, w, h] = pass.copy;
         let mut cache = self.snapshots.lock().unwrap();
         let snapshot = self.acquire(&mut cache, [w, h], pass.mip_levels)?;
+        // Keep texture size, mip grid and UV origin stable. Only the union
+        // of guarded shader reads needs new pixels in a reused snapshot.
+        let [left, top, width, height] = pass.blit;
         let source = D3D11_BOX {
-            left: x,
-            top: y,
+            left,
+            top,
             front: 0,
-            right: x + w,
-            bottom: y + h,
+            right: left + width,
+            bottom: top + height,
             back: 1,
         };
         // Allocation can fail. Do all fallible work before unbinding the RTV.
@@ -193,8 +207,8 @@ impl GlassPass {
             context.CopySubresourceRegion(
                 &snapshot.texture,
                 0,
-                0,
-                0,
+                left - x,
+                top - y,
                 0,
                 target.texture,
                 0,

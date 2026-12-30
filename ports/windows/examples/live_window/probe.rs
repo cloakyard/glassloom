@@ -365,6 +365,7 @@ impl Renderer {
                 view: [view],
                 staging: staging.context("readback")?,
                 pass,
+                plan: Default::default(),
                 size: [w, h],
                 viewport: D3D11_VIEWPORT {
                     Width: w as f32,
@@ -393,6 +394,7 @@ struct Frame<'a> {
     staging: ID3D11Texture2D,
     viewport: D3D11_VIEWPORT,
     pass: GlassPass,
+    plan: std::cell::RefCell<glass_region::PlanCache>,
 }
 
 impl Frame<'_> {
@@ -404,7 +406,8 @@ impl Frame<'_> {
         unsafe {
             ctx.UpdateSubresource(&self.texture, 0, None, source.as_ptr().cast(), w * 4, 0);
         }
-        for pass in glass_d3d11::plan(self.size, draws) {
+        let mut plan = self.plan.borrow_mut();
+        for pass in glass_d3d11::prepare(&mut plan, self.size, draws) {
             self.pass.draw(
                 ctx,
                 Target {
@@ -413,7 +416,7 @@ impl Frame<'_> {
                     viewport: &[self.viewport],
                 },
                 draws,
-                &pass,
+                pass,
             )?;
         }
         let mut pixels = vec![0; source.len()];

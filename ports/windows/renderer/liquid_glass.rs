@@ -9,6 +9,7 @@ mod glass_region;
 mod glass_shader;
 pub(super) use glass_d3d11::GlassPass;
 use glass_d3d11::{Draw, Target};
+pub(super) use glass_region::PlanCache;
 
 // A non-Windows build host cannot run D3DCompile. Such builds keep the
 // runtime compiler. Debug builds can also exercise it for paired measurements.
@@ -57,9 +58,14 @@ impl DirectXRenderer {
         // Separate every intervening ordinary paint, even inside one scene batch.
         for run in quads.chunk_by(|a, b| (a.glass_scale > 0.) == (b.glass_scale > 0.)) {
             if run[0].glass_scale > 0. {
-                for window in run.chunks(glass_region::WINDOW) {
-                    self.draw_glass_window(window)?;
-                }
+                // A failed batch may need the ordinary quad renderer, which
+                // borrows all of self. Return the cache even on that error path.
+                let mut plan = std::mem::take(&mut self.resources.glass_plan);
+                let result = run
+                    .chunks(glass_region::WINDOW)
+                    .try_for_each(|window| self.draw_glass_window(window, &mut plan));
+                self.resources.glass_plan = plan;
+                result?;
             } else {
                 self.draw_plain_quads(run)?;
             }
@@ -67,17 +73,17 @@ impl DirectXRenderer {
         Ok(())
     }
 
-    fn draw_glass_window(&mut self, window: &[Quad]) -> Result<()> {
+    fn draw_glass_window(&mut self, window: &[Quad], plan: &mut PlanCache) -> Result<()> {
         let size = [self.resources.width, self.resources.height];
-        let mut visible = smallvec::SmallVec::<[&Quad; 4]>::new();
+        let mut visible = [0u8; glass_region::WINDOW];
         let mut draws = smallvec::SmallVec::<[Draw; 4]>::new();
-        for q in window {
+        for (index, q) in window.iter().enumerate() {
             if let Some(draw) = glass_draw(&self.resources, q) {
-                visible.push(q);
+                visible[draws.len()] = index as u8;
                 draws.push(draw);
             }
         }
-        for batch in glass_d3d11::plan(size, &draws) {
+        for batch in glass_d3d11::prepare(plan, size, &draws) {
             let pass = self.resources.glass.get_or_init(|| {
                 create_pass(&self.devices.device, &self.resources.render_target)
                     .map_err(|err| {
@@ -91,7 +97,7 @@ impl DirectXRenderer {
                     view: &self.resources.render_target_view,
                     viewport: &self.resources.viewport,
                 };
-                match pass.draw(&self.devices.device_context, target, &draws, &batch) {
+                match pass.draw(&self.devices.device_context, target, &draws, batch) {
                     Ok(()) => continue,
                     Err(err) => {
                         log::error!("D3D11 backdrop unavailable, using solid fill: {err:#}")
@@ -100,7 +106,7 @@ impl DirectXRenderer {
             }
             // Only this batch failed. Never repaint already composited lenses.
             for i in batch.indices() {
-                let mut solid = (*visible[i]).clone();
+                let mut solid = window[usize::from(visible[i])].clone();
                 let color = if solid.glass_dark != 0 {
                     0x303034
                 } else {

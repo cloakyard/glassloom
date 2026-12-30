@@ -97,6 +97,7 @@ struct Canvas<'a> {
     staging: ID3D11Texture2D,
     views: [Option<ID3D11RenderTargetView>; 1],
     pass: GlassPass,
+    plan: std::cell::RefCell<glass_region::PlanCache>,
     viewport: [D3D11_VIEWPORT; 1],
     width: u32,
     height: u32,
@@ -161,6 +162,7 @@ impl<'a> Canvas<'a> {
             staging,
             views,
             pass,
+            plan: Default::default(),
             viewport,
             width: w,
             height: h,
@@ -187,8 +189,9 @@ impl<'a> Canvas<'a> {
             params: *params,
             opacity,
         }];
-        for pass in glass_d3d11::plan([self.width, self.height], &draws) {
-            self.draw_pass(&draws, &pass).unwrap();
+        let mut plan = self.plan.borrow_mut();
+        for pass in glass_d3d11::prepare(&mut plan, [self.width, self.height], &draws) {
+            self.draw_pass(&draws, pass).unwrap();
         }
     }
     fn draw_pass(&self, draws: &[Draw], pass: &Pass) -> Result<()> {
@@ -258,9 +261,23 @@ fn check_target(
     h: u32,
 ) -> Result<()> {
     let canvas = Canvas::new(device, context, w, h)?;
+    // Match the production sub-viewport. The shader samples the original
+    // backdrop at every covered pixel, even outside the rounded corners.
+    let bounds = |hw: f32, hh: f32| {
+        let x = (w as f32 * 0.5 - hw).floor();
+        let y = (h as f32 * 0.5 - hh).floor();
+        D3D11_VIEWPORT {
+            TopLeftX: x,
+            TopLeftY: y,
+            Width: w as f32 - 2. * x,
+            Height: h as f32 - 2. * y,
+            ..canvas.viewport[0]
+        }
+    };
+    let face = bounds(68., 34.);
     let left = D3D11_VIEWPORT {
-        Width: (w / 2) as f32,
-        ..canvas.viewport[0]
+        Width: (w / 2) as f32 - face.TopLeftX,
+        ..face
     };
     let input: Vec<u8> = (0..w * h)
         .flat_map(|i| {
@@ -300,7 +317,12 @@ fn check_target(
         .zip(input.chunks_exact(4))
         .enumerate()
     {
-        if i as u32 % w >= w / 2 {
+        let (x, y) = (i as u32 % w, i as u32 / w);
+        if x >= w / 2
+            || x < face.TopLeftX as u32
+            || y < face.TopLeftY as u32
+            || y >= h - face.TopLeftY as u32
+        {
             assert_eq!(pixel, source, "a clipped pixel changed");
         } else if pixel != source {
             changed += 1;
@@ -325,11 +347,11 @@ fn check_target(
         assert!((2 * i32::from(*half) - i32::from(*original) - i32::from(*full)).abs() <= 3);
     }
     canvas.reset(&input);
-    draw(canvas.viewport[0], 1., 1., neutral);
+    draw(face, 1., 1., neutral);
     let alone = canvas.read()?;
     canvas.reset(&input);
     draw(left, 0.5, 1., neutral);
-    draw(canvas.viewport[0], 1., 1., neutral);
+    draw(face, 1., 1., neutral);
     let layered = canvas.read()?;
     assert!(alone != input, "frosted draw had no effect");
     assert!(
@@ -356,7 +378,7 @@ fn check_target(
         params[20] = diffusion;
         params[25..28].copy_from_slice(&[falloff, filtering, shadow]);
         canvas.reset(&input);
-        canvas.draw(canvas.viewport[0], &params, 1.);
+        canvas.draw(bounds(58., 32.), &params, 1.);
         canvas.read()
     };
     let base = pair(0., 0., 0., 0.)?;
@@ -683,13 +705,23 @@ fn compare_draws(
             mip_levels: 5,
         })
         .collect();
-    let batches: Vec<_> = glass_d3d11::plan([w, h], draws).collect();
+    let mut previous: Vec<_> = glass_d3d11::plan([w, h], draws).collect();
+    let mut cache = planned.plan.borrow_mut();
+    let batches = glass_d3d11::prepare(&mut cache, [w, h], draws);
+    assert_eq!(batches, previous.as_slice());
+    for pass in &mut previous {
+        pass.blit = pass.copy;
+    }
     let pixels: u64 = batches
+        .iter()
+        .map(|p| u64::from(p.blit[2]) * u64::from(p.blit[3]))
+        .sum();
+    let texture_pixels: u64 = batches
         .iter()
         .map(|p| u64::from(p.copy[2]) * u64::from(p.copy[3]))
         .sum();
     let full_pixels = u64::from(w) * u64::from(h) * draws.len() as u64;
-    assert!(pixels <= full_pixels);
+    assert!(pixels <= texture_pixels && texture_pixels <= full_pixels);
     let render = |canvas: &Canvas, passes: &[Pass]| -> Result<Vec<u8>> {
         canvas.reset(input);
         for pass in passes {
@@ -698,7 +730,11 @@ fn compare_draws(
         canvas.read()
     };
     let reference = render(control, &full)?;
-    let actual = render(planned, &batches)?;
+    let actual = render(planned, batches)?;
+    assert!(
+        actual == render(control, &previous)?,
+        "{w}x{h}: reduced blit changed pixels"
+    );
     let mut max_error = 0;
     let mut sum = 0_u64;
     let mut visible = 0;
@@ -732,7 +768,7 @@ fn compare_draws(
             let result = if index == 0 {
                 render(control, &full)?
             } else {
-                render(planned, &batches)?
+                render(planned, batches)?
             };
             elapsed[index].push(start.elapsed().as_micros() as u64);
             let expected = if index == 0 { &reference } else { &actual };
@@ -741,7 +777,7 @@ fn compare_draws(
     }
     Ok(serde_json::json!({
         "lenses":draws.len(), "copies":batches.len(), "full_pixels":full_pixels,
-        "copied_pixels":pixels, "max_error":max_error, "mean_error":mean_error,
+        "texture_pixels":texture_pixels,"copied_pixels":pixels, "max_error":max_error, "mean_error":mean_error,
         "full_us":elapsed[0], "planned_us":elapsed[1],
     }))
 }
@@ -899,6 +935,156 @@ fn matches_ordered_full_snapshots(driver: D3D_DRIVER_TYPE) -> Result<()> {
         std::fs::create_dir_all(&root)?;
         std::fs::write(
             root.join("snapshots.json"),
+            serde_json::to_string_pretty(&report)? + "\n",
+        )?;
+    }
+    Ok(())
+}
+
+// Reuse textures across unlike frames. Compare against fully initialized
+// snapshots on a separate canvas so the baseline cannot mask a stale read.
+fn check_changing_frames(driver: D3D_DRIVER_TYPE) -> Result<()> {
+    let (device, context) = renderer(driver)?;
+    for (w, h) in [(640, 480), (641, 479)] {
+        let planned = Canvas::new(&device, &context, w, h)?;
+        let baseline = Canvas::new(&device, &context, w, h)?;
+        let mut cache = planned.plan.borrow_mut();
+        for frame in 0..24u32 {
+            let input: Vec<_> = (0..w * h)
+                .flat_map(|i| {
+                    let x = (i % w + 31 * frame) as u8;
+                    let y = (i / w + 53 * frame) as u8;
+                    [x, y, x ^ y, 255]
+                })
+                .collect();
+            let offset = ((frame / 2) % 4) as f32 * 31.25;
+            let mut draws = [
+                circle(183.5 + offset, 150., 1.5),
+                circle(221., 166., 1.5),
+                circle(w as f32 - 30., h as f32 - 32., 1.5),
+            ];
+            if frame % 2 == 1 {
+                draws[1].viewport.Width *= 0.6;
+                draws[1].opacity = 0.4;
+            }
+            if (frame / 4) % 2 == 1 {
+                draws[2].params[7] = 0.675;
+                draws[2].params[8] = 0.;
+            }
+            if frame >= 16 {
+                let mut thin = circle(199.5, 99.55, 1.);
+                thin.params[2..5].copy_from_slice(&[60., 12., 13.]);
+                thin.params[7] = 0.;
+                if frame >= 20 {
+                    thin.params[4] = 12.;
+                    thin.params[18] = -10.;
+                    thin.params[16] = 12.;
+                }
+                thin.viewport = D3D11_VIEWPORT {
+                    TopLeftX: 139.,
+                    TopLeftY: 87.,
+                    Width: 121.,
+                    Height: 25.,
+                    ..thin.viewport
+                };
+                draws[0] = thin;
+            }
+            let batches = glass_d3d11::prepare(&mut cache, [w, h], &draws);
+            let fresh: Vec<_> = glass_d3d11::plan([w, h], &draws).collect();
+            assert_eq!(batches, fresh.as_slice());
+            planned.reset(&input);
+            for pass in batches {
+                planned.draw_pass(&draws, pass)?;
+            }
+            let actual = planned.read()?;
+            baseline.reset(&input);
+            for mut pass in fresh {
+                pass.blit = pass.copy;
+                baseline.draw_pass(&draws, &pass)?;
+            }
+            let expected = baseline.read()?;
+            assert!(
+                actual != input && actual == expected,
+                "{w}x{h} frame {frame}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn warp_refreshes_cached_plans() -> Result<()> {
+    check_changing_frames(D3D_DRIVER_TYPE_WARP)
+}
+
+#[test]
+#[ignore = "requires a Direct3D adapter"]
+fn adapter_refreshes_cached_plans() -> Result<()> {
+    check_changing_frames(D3D_DRIVER_TYPE_HARDWARE)
+}
+
+#[test]
+fn compare_plan_costs() -> Result<()> {
+    use std::hint::black_box;
+    const ITERATIONS: u32 = 4096;
+    let mut report = std::collections::BTreeMap::new();
+    let size = [1920, 1080];
+    for count in [1, 8, 24] {
+        let base: Vec<_> = (0..count)
+            .map(|i| {
+                circle(
+                    540. + (i % 8) as f32 * 112.,
+                    372. + (i / 8) as f32 * 168.,
+                    2.,
+                )
+            })
+            .collect();
+        for (name, moving) in [("fixed", 0), ("one", 1), ("all", count)] {
+            if name == "all" && count == 1 {
+                continue;
+            }
+            let mut shifted = base.clone();
+            for draw in &mut shifted[..moving] {
+                draw.params[0] += 0.25;
+            }
+            let frames = [base.as_slice(), shifted.as_slice()];
+            let mut cache = glass_region::PlanCache::default();
+            for draws in frames.into_iter().cycle().take(6) {
+                let expected: Vec<_> = glass_d3d11::plan(size, draws).collect();
+                assert_eq!(glass_d3d11::prepare(&mut cache, size, draws), expected);
+            }
+            // Alternate first mover. Consume each pass identically without
+            // collecting the old iterator into a heap-allocated vector.
+            let mut ns = [Vec::new(), Vec::new()];
+            for trial in 0..12 {
+                for mode in [trial % 2, 1 - trial % 2] {
+                    let start = std::time::Instant::now();
+                    for i in 0..ITERATIONS {
+                        let draws = black_box(frames[i as usize % 2]);
+                        if mode == 0 {
+                            for pass in glass_d3d11::plan(size, draws) {
+                                black_box(&pass);
+                            }
+                        } else {
+                            for pass in glass_d3d11::prepare(&mut cache, size, draws) {
+                                black_box(pass);
+                            }
+                        }
+                    }
+                    ns[mode].push(start.elapsed().as_nanos() as u64 / u64::from(ITERATIONS));
+                }
+            }
+            report.insert(
+                format!("{count}-{name}"),
+                serde_json::json!({"iterations":ITERATIONS,"fresh_ns":ns[0],"cached_ns":ns[1]}),
+            );
+        }
+    }
+    if let Some(root) = output(D3D_DRIVER_TYPE_WARP) {
+        let root = std::path::PathBuf::from(root);
+        std::fs::create_dir_all(&root)?;
+        std::fs::write(
+            root.join("plan.json"),
             serde_json::to_string_pretty(&report)? + "\n",
         )?;
     }
