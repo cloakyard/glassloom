@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {traceWebGLCopies} from "./check-backdrop-reuse.mjs";
 
 // Drive resolution queries without resizing CSS boxes or the viewport. Zoom
 // and display transitions often deliver both events, masking a stale canvas.
@@ -80,6 +81,8 @@ export async function checkSurfaceBudget(browser, url, src) {
     try {
       await page.route("**/budget.html", route => route.fulfill({contentType:"text/html", body:"<body></body>"}));
       await page.goto(new URL("budget.html", url).href);
+      if (backend === "WebGL 2" && process.env.GLASSLOOM_TRACE_WEBGL === "1")
+        await page.evaluate(traceWebGLCopies);
       const result = await page.evaluate(async ({src, backend}) => {
         const {mountSurface, loadShader} = await import(src);
         if (backend === "WebGPU") {
@@ -116,13 +119,19 @@ export async function checkSurfaceBudget(browser, url, src) {
             done = null;
           },
         });
+        // The first draw and the final scale restoration have identical
+        // CSS dimensions. Keep the phase and pre-fallback size distinct.
+        let step = 0;
         async function size(w,h) {
+          const phase = `budget step ${++step}, ${w}×${h} CSS px`;
+          const trace = window.webglCopies;
+          if (trace) trace.frame = () => `${phase}, ${canvas.width}×${canvas.height} canvas, ${scale}×`;
           art.style.width = w+"px"; art.style.height = h+"px";
           surface.invalidate();
           return new Promise((resolve,reject) => {
             done = state => {
               try {
-                if (state.reason) throw Error(`${w}×${h} CSS px, ${canvas.width}×${canvas.height} canvas, ${state.reason}: ${state.detail}`);
+                if (state.reason) throw Error(`${phase}, ${canvas.width}×${canvas.height} canvas, ${state.reason}: ${state.detail}`);
                 ctx.drawImage(canvas,canvas.width-1,canvas.height-1,1,1,0,0,1,1);
                 resolve([state.backend, art.width,art.height,canvas.width,canvas.height,
                   scale, ...ctx.getImageData(0,0,1,1).data]);

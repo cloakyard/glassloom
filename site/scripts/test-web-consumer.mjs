@@ -36,7 +36,8 @@ const stress = process.argv.includes("--stress");
 const measureControls = process.argv.includes("--measure-controls");
 const measureStartup = measureControls || process.argv.includes("--measure-startup");
 const webglReuse = process.argv.includes("--webgl-reuse");
-const chromiumOnly = webglReuse || measureRecovery || measureStartup || process.argv.includes("--chromium-only");
+const surfaceBudget = process.argv.includes("--surface-budget");
+const chromiumOnly = webglReuse || surfaceBudget || measureRecovery || measureStartup || process.argv.includes("--chromium-only");
 if (chromiumOnly && process.argv.includes("--write")) throw new Error("Record evidence with all three browsers");
 const builder = fileURLToPath(path("ports/web/build.mjs"));
 const scratch = await mkdtemp(join(tmpdir(), "glassloom-consumer-"));
@@ -126,8 +127,10 @@ try {
     const gpu = engine === chromium;
     const browser = await engine.launch(gpu ? {args: flags} : {});
     try {
-      if (webglReuse) {
-        const checks = await checkBackdropReuse(browser,url,"/demo/"+version+"/index.mjs",12,undefined,["WebGL 2"]);
+      if (webglReuse || surfaceBudget) {
+        const src = "/demo/"+version+"/index.mjs";
+        const checks = surfaceBudget ? await checkSurfaceBudget(browser,url,src)
+          : await checkBackdropReuse(browser,url,src,12,undefined,["WebGL 2"]);
         console.log(JSON.stringify({version,chromium:browser.version(),trace:process.env.GLASSLOOM_TRACE_WEBGL==="1",checks}));
         continue;
       }

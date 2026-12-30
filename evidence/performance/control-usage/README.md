@@ -93,9 +93,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After restoring the held tab lens, glassloom-55c7651390cb05ed | 58 | 979,985 |
 | After Search recovers on wider layouts, glassloom-bbad8a9e43f6646a | 58 | 980,588 |
 | After reusing tab and picker ink during mouse drags, glassloom-54392c512faf6791 | 58 | 981,012 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 413,573 |
+| After sharing tab and picker pressure samples, glassloom-2fb19230da30eeba | 58 | 981,678 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 414,239 |
 
-The default entry now loads 68,176 more bytes of JavaScript than before removal. Direct imports save 567,439 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 68,842 more bytes of JavaScript than before removal. Direct imports save 567,439 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -164,6 +165,14 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of `glassloom-2fb19230da30eeba` produced the same 517,517-byte preview ZIP with SHA-256 `f125b3929e3f280225cb814b362725d0148b1f906d56139ec0d635ee8dee10a3`. [Sharing tab and picker pressure samples](../dock-pressure/README.md) added 666 bytes to the default and form imports and 199 bytes to the ZIP. All 86 checksums and 85 runtime and example files matched. The [standalone consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit on rerun. The extracted package passed the React checks, 18 window profiles, 720 slider handoffs, 24 pointer cases and all 480 pressure replays.
+
+The first Chromium run reported a WebGL 2 invalid operation at 64 × 64 CSS pixels. Both the warmup and the last resize use that size. The original log cannot establish which failed. Both isolated replays passed against the ZIP. To record the precise copy or upload if this recurs, point `GLASSLOOM_WEB_PACKAGE` at the extracted `glassloom-web` folder and run the following from the repository root.
+
+```sh
+GLASSLOOM_TRACE_WEBGL=1 node site/scripts/test-web-consumer.mjs --surface-budget
+```
 
 Three builds of `glassloom-54392c512faf6791` produced the same 517,318-byte preview ZIP with SHA-256 `f7fec65fd506d0c4af1a0de1198f9427aa335dcca99416583ebd8cf390118ee8`. All 86 checksums and 85 runtime and example files matched. [Reusing tab and picker artwork](../dock-pointer/README.md) added 424 bytes to each import path and 159 bytes to the ZIP. The [standalone consumer](../../web/consumer.json) and extracted React editor passed in Chromium, Firefox and WebKit. The extracted modules passed 720 slider handoffs and [18 window profiles](../../verification/window-scenes/README.md).
 
