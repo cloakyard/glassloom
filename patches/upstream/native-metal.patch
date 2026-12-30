@@ -12,7 +12,7 @@ index f9dc289..a796722 100644
          }
          self.invalidator.debug_assert_paint();
 diff --git a/crates/gpui_platform_apple/src/metal_renderer.rs b/crates/gpui_platform_apple/src/metal_renderer.rs
-index 8a33412..a6ed98b 100644
+index 8a33412..7e4f730 100644
 --- a/crates/gpui_platform_apple/src/metal_renderer.rs
 +++ b/crates/gpui_platform_apple/src/metal_renderer.rs
 @@ -1,3 +1,5 @@
@@ -49,7 +49,7 @@ index 8a33412..a6ed98b 100644
              presents_with_transaction: false,
              is_apple_gpu,
              is_unified_memory,
-@@ -718,37 +719,74 @@ impl MetalRenderer {
+@@ -718,37 +719,70 @@ impl MetalRenderer {
          let alpha = if self.opaque { 1. } else { 0. };
          let depth_texture = self.depth_texture_matching(texture)?;
  
@@ -80,7 +80,7 @@ index 8a33412..a6ed98b 100644
 -                GlobalInputIndex::DepthScale as usize,
 -            );
 +        if !scene.backdrops.is_empty() {
-+            native_glass::Glass::prepare(&mut self.glass, &self.device, texture)?;
++            native_glass::Glass::prepare(&mut self.glass, &self.device)?;
          }
 -
 -        self.draw_opaque_quads(scene.quads.len(), instance_bindings, &command_encoder);
@@ -91,7 +91,7 @@ index 8a33412..a6ed98b 100644
 +        // The next pass reloads color but starts with fresh memoryless depth.
 +        let mut scan = scene.batches();
 +        let mut begin =
-+            |renderer: &Self, start: usize, lenses: &[gpui::GlassBackdrop]| -> Result<_> {
++            |renderer: &mut Self, start: usize, lenses: &[gpui::GlassBackdrop]| -> Result<_> {
 +                let mut end = scene.quads.len();
 +                if !scene.backdrops.is_empty() {
 +                    end = start;
@@ -118,20 +118,16 @@ index 8a33412..a6ed98b 100644
 +                        load,
 +                    )
 +                };
-+                let encoder = if let Some((first, rest)) = lenses.split_first() {
-+                    let glass = renderer.glass.as_ref().context("glass snapshot missing")?;
-+                    glass.copy(&command_buffer, texture)?;
-+                    let mut pass = open(MTLLoadAction::Load)?;
-+                    glass.draw(&pass, first);
-+                    for lens in rest {
-+                        pass.endEncoding();
-+                        glass.copy(&command_buffer, texture)?;
-+                        pass = open(MTLLoadAction::Load)?;
-+                        glass.draw(&pass, lens);
-+                    }
-+                    pass
-+                } else {
++                let encoder = if lenses.is_empty() {
 +                    open(MTLLoadAction::Clear)?
++                } else {
++                    renderer
++                        .glass
++                        .as_mut()
++                        .context("glass pipeline missing")?
++                        .paint(&renderer.device, &command_buffer, texture, lenses, || {
++                            open(MTLLoadAction::Load)
++                        })?
 +                };
 +                // SAFETY: Metal copies the two GlobalInputIndex uniforms.
 +                unsafe {
@@ -154,7 +150,7 @@ index 8a33412..a6ed98b 100644
          let mut quad_cursor: u32 = 0;
          let mut path_tile_cursor = 0;
          for batch in scene.batches() {
-@@ -822,7 +860,10 @@ impl MetalRenderer {
+@@ -822,7 +856,10 @@ impl MetalRenderer {
                      self.draw_native_views(range, instance_bindings, &command_encoder)
                  }
                  PrimitiveBatch::SubpixelSprites { .. } => unreachable!(),
@@ -166,7 +162,7 @@ index 8a33412..a6ed98b 100644
              }
          }
  
-@@ -866,14 +907,14 @@ impl MetalRenderer {
+@@ -866,14 +903,14 @@ impl MetalRenderer {
  
      fn draw_opaque_quads(
          &self,
@@ -184,7 +180,7 @@ index 8a33412..a6ed98b 100644
  
          command_encoder.setRenderPipelineState(&self.opaque_quads_pipeline_state);
          command_encoder.setDepthStencilState(Some(&self.depth_write_state));
-@@ -894,7 +935,7 @@ impl MetalRenderer {
+@@ -894,7 +931,7 @@ impl MetalRenderer {
                  MTLPrimitiveType::TriangleStrip,
                  0,
                  4,
@@ -193,7 +189,7 @@ index 8a33412..a6ed98b 100644
                  0,
              );
          }
-@@ -1292,6 +1333,7 @@ fn new_command_encoder_for_texture(
+@@ -1292,6 +1329,7 @@ fn new_command_encoder_for_texture(
      depth_texture: &ProtocolObject<dyn MTLTexture>,
      viewport_size: Size<DevicePixels>,
      clear_color: MTLClearColor,
@@ -201,7 +197,7 @@ index 8a33412..a6ed98b 100644
  ) -> Result<Retained<ProtocolObject<dyn MTLRenderCommandEncoder>>> {
      let render_pass_descriptor = MTLRenderPassDescriptor::new();
      // SAFETY: Index zero is within the render pass's color attachment array.
-@@ -1302,7 +1344,7 @@ fn new_command_encoder_for_texture(
+@@ -1302,7 +1340,7 @@ fn new_command_encoder_for_texture(
      };
      color_attachment.setTexture(Some(texture));
      color_attachment.setStoreAction(MTLStoreAction::Store);
@@ -210,7 +206,7 @@ index 8a33412..a6ed98b 100644
      color_attachment.setClearColor(clear_color);
  
      let depth_attachment = render_pass_descriptor.depthAttachment();
-@@ -1388,6 +1430,12 @@ fn build_pipeline_state(
+@@ -1388,6 +1426,12 @@ fn build_pipeline_state(
      color_attachment.setSourceAlphaBlendFactor(MTLBlendFactor::One);
      color_attachment.setDestinationRGBBlendFactor(MTLBlendFactor::OneMinusSourceAlpha);
      color_attachment.setDestinationAlphaBlendFactor(MTLBlendFactor::OneMinusSourceAlpha);
@@ -223,7 +219,7 @@ index 8a33412..a6ed98b 100644
      descriptor.setDepthAttachmentPixelFormat(MTLPixelFormat::Depth32Float);
  
      device
-@@ -1745,7 +1793,9 @@ impl gpui::PlatformHeadlessRenderer for MetalHeadlessRenderer {
+@@ -1745,7 +1789,9 @@ impl gpui::PlatformHeadlessRenderer for MetalHeadlessRenderer {
  #[cfg(test)]
  mod tests {
      use super::*;

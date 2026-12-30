@@ -81,6 +81,7 @@ def prepare_native_metal(tree):
     subprocess.run(["git", "apply", "--whitespace=error", PORT / "native-metal.patch"],
                    cwd=tree, check=True)
     shutil.copyfile(ROOT / "patches/glass_sampling.rs", apple / "glass_sampling.rs")
+    shutil.copyfile(ROOT / "patches/glass_region.rs", apple / "glass_region.rs")
     shutil.copyfile(PORT / "native_glass.rs", apple / "native_glass.rs")
 
     # Borrow the portable renderer's actual 28-float wire format and paint extent.
@@ -99,7 +100,9 @@ def prepare_native_metal(tree):
     for original, replacement in (
         ("backdrop [[user(fake0)]]", "backdrop [[texture(0)]]"),
         (", metal::sampler filtering [[user(fake0)]]\n", ""),
-        ("material [[user(fake0)]]\n) {", "material [[buffer(0)]]\n) {\n"
+        ("material [[user(fake0)]]\n) {", "material [[buffer(0)]]\n"
+         ", constant metal::float2& tile_origin [[buffer(1)]]\n) {\n"
+         "  position.xy -= tile_origin;\n"
          "  constexpr metal::sampler filtering(metal::filter::linear, "
          "metal::mip_filter::linear, metal::address::clamp_to_edge);"),
     ):
