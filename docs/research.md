@@ -4665,6 +4665,38 @@ On macOS 26.7.3 with Xcode 26.6, [SwiftUI Spring](../reference/interaction/Sprin
 
 These upper bounds round up. [Repeat the comparison](../scripts/check-springs) on each OS. A control can constrain speed at the end of its track, blend out a lift on release or suppress motion for accessibility. Check those behaviors in recordings before drawing conclusions about the visible response.
 
+#### Web picker stretch and label alignment
+
+On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed 48 [SwiftUI drags](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/picker/travel/README.md) from iPhone 17 and iPad A16 simulators on iOS and iPadOS 27.3. The light and dark traces cover both directions at six speeds. The Web lens now starts widening when the finger moves, even after a long hold. Its center still follows the same spring.
+
+| Absolute width error in points at virtual 60 and 120 Hz | Mean | p95 | Peak |
+| --- | ---: | ---: | ---: |
+| First 1,347 samples, before → after | 1.12 → 0.71 | 2.79 → 1.54 | 4.55 → 2.29 |
+| Other 989 samples at 140, 270 and 420 pt/s | 1.19 → 0.69 | 3.34 → 1.79 | 6.38 → 2.79 |
+
+The second set retained 1.34 pt mean center error. The largest difference came on the light iPhone drag from Far to Near at 420 pt/s. At sample 17 the reference repeated 160.58 pt while Web reached 150.05 pt. Both samples count. The trace alone cannot explain the repeat or measure presentation latency.
+
+Across 60 WebGL 2 images with standard and reduced motion, adjusting the light track, font weights and painted baseline reduced mean absolute RGB error from 6.52 to 5.34 per channel on a 0–255 scale. The raised rim still looks lighter. Across 17,280 virtual ticks, quarter-pixel stretch took 1,458 width writes, up from 1,332 before this change and down from 1,548 with eighth-pixel stretch. All three used 5,628 spring exponentials.
+
+To repeat with the [archived inputs](integration.md#recheck-the-archived-comparisons), use a disposable checkout with site dependencies installed. For a baseline, build `534bb07ae` separately. Use the current travel scripts with `--baseline` and the older checkout’s motion work test.
+
+```sh
+python3 scripts/restore-study.py 'evidence/verification/picker/travel/i*.json' \
+  'evidence/verification/picker/travel/validation/i*.json' \
+  evidence/verification/picker-parity/{iPhone,iPad}/ \
+  evidence/interaction/apple-27/{iPhone,iPad}-{motion,results}.json
+mkdir -p target
+out=$(mktemp -d "$PWD/target/picker.XXXXXX")
+export GLASSLOOM_WEB_PACKAGE="$out/web"
+node ports/web/build.mjs "$GLASSLOOM_WEB_PACKAGE"
+node site/scripts/test-picker-travel.mjs "$out"/web/glassloom-*
+node site/scripts/test-picker-travel.mjs "$out"/web/glassloom-* --validation
+node site/scripts/test-picker-parity.mjs "$out/frames"
+python3 scripts/verify-picker-parity.py --web-only --web "$out/frames"
+node site/scripts/test-picker-motion-work.mjs "$out"/web/glassloom-*
+scripts/check-webkit-picker-travel "$out/web" "$out/webkit"
+```
+
 #### Spring travel in the Web dock
 
 The dock now interpolates position and velocity together between spring samples. In Linux Chromium 161.0.8219.4, seeking a 128 CSS px move over one second reduced the worst difference from the analytical curve from 0.066 to 0.014 CSS px at 60 Hz and from 0.077 to 0.016 at 120 Hz, compared with `da1040b8`. From the repo root, pass the extracted Web package folder to `node site/scripts/measure-editor.mjs path/to/glassloom-web --spring` to repeat. Against the 18 recorded SwiftUI toolbar transitions on macOS 27.2.1, mean and worst errors still round to 1.31 and 5.91 pt. More accurate interpolation alone did not close the recorded gap. Seeking an animation does not measure display latency.
