@@ -4,6 +4,7 @@ import argparse
 import base64
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import runpy
 
@@ -13,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE.parent / "evidence/interaction/convergence/search-mobile/compact/delivery"
 check = runpy.run_path(str(HERE / "check-webkit-search"))
 DEVICES = {"phone": ("iPhone-17", 402, 3), "pad": ("iPad-A16", 820, 2)}
+VISITS = ("expansion", "submission")
 
 
 def read(folder, device, *, matched=False):
@@ -59,6 +61,48 @@ def differences(pair):
             for i, state in enumerate(pair[0]["frames"])}
 
 
+def observations(trace):
+    """Use the earliest longest callback interval, measured on the page clock."""
+    programs = check["program_observations"](trace)
+    if not programs:
+        raise ValueError("Expected per-program observations for both visits on both builds")
+    times = trace["callbacks"]
+    start, end = max(zip(times, times[1:]), key=lambda span: span[1]-span[0])
+    return dict(interactiveToArtContext=trace["calls"]["artContext"]["first"]-trace["marks"]["interactive"],
+                maxCallbackGap=dict(start=start, end=end, duration=end-start), programs=programs)
+
+
+def inspect_local(pairs, roots):
+    """Recheck a pair of fresh captures using the default simulator server."""
+    grader = runpy.run_path(str(HERE / "compare-webkit-search-startup.py"))
+    origins = set()
+    for device, pair in pairs.items():
+        model = DEVICES[device][0]
+        reference = json.loads((ARCHIVE.parent / f"{device}.json").read_bytes())["frames"]
+        for index, run in enumerate(pair):
+            folder = roots[index] / model
+            layout = grader["read"](folder, "frames")
+            if (run["submitted"] != "Lake Cove" or run["runtime"] != "27.3"
+                    or any(row.keys() != reference[state].keys() for state, row in run["frames"].items())
+                    or any(not isinstance(rect, list) or len(rect) != 4 or
+                           not all(type(v) in (float, int) and math.isfinite(v) for v in rect)
+                           or min(rect[2:]) <= 0
+                           for row in run["frames"].values() for rect in row.values())):
+                raise ValueError(f"Unexpected runtime, destination or control bounds in {folder}")
+            check["compare_native"](layout)
+            _, responses, visits = grader["timings"](folder, layout)
+            rest, _ = grader["samples"](folder, layout)
+            run["restMatched"] = rest["matched"]
+            run["responses"] = responses
+            for visit, origin in zip(VISITS, visits):
+                if (model, origin) in origins:
+                    raise ValueError(f"Reused simulator navigation in {folder}")
+                origins.add((model, origin))
+                run[visit]["observed"] = observations(run[visit]["trace"])
+            if any(run[key] != pairs["phone"][index][key] for key in ("package", "sha256")):
+                raise ValueError("Expected matching phone and tablet packages on each side")
+
+
 def compare(pair):
     """Keep numeric timing and geometry changes available without opening the viewer."""
     first, second = pair
@@ -72,7 +116,7 @@ def compare(pair):
         changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
         if changed:
             result["changedControls"][state] = changed
-    for visit in ("expansion", "submission"):
+    for visit in VISITS:
         left, right = (run[visit]["intervals"] for run in pair)
         overlap = []
         for run in pair:
@@ -81,6 +125,11 @@ def compare(pair):
             overlap.append(max(0, min(b for _, b in times)-max(a for a, _ in times)))
         result[visit] = {"threeWayOverlapMs": overlap,
                          "changeMs": {k: right[k]-left[k] for k in left if k != "callbacksDuringLink"}}
+        if "observed" in first[visit]:
+            result[visit]["observed"] = dict(before=first[visit]["observed"], after=second[visit]["observed"])
+    if "restMatched" in first:
+        result["restMatched"] = [run["restMatched"] for run in pair]
+        result["responses"] = [run["responses"] for run in pair]
     return result
 
 
@@ -110,10 +159,17 @@ def main():
     base = ARCHIVE.parent / "parallel" if args.matched else ARCHIVE
     roots = [args.before or base / "before", args.after or base / "after"]
     pairs = {d: [read(root, d, matched=args.matched) for root in roots] for d in DEVICES}
+    local = not args.matched and any("programs" in run[v]["trace"]
+                                     for pair in pairs.values() for run in pair for v in VISITS)
     if args.matched:
         try:
             assets = match_profiles(pairs)
         except ValueError as error:
+            parser.error(str(error))
+    elif local:
+        try:
+            inspect_local(pairs, roots)
+        except (KeyError, ValueError, OSError) as error:
             parser.error(str(error))
     summary = {"timing": "after minus before, milliseconds", "pixels": "left, top, right, bottom in crop pixels",
                "devices": {d: compare(pair) for d, pair in pairs.items()}}
@@ -128,6 +184,10 @@ def main():
         summary["assets"] = assets
         note = (f"The server delayed the renderer and WGSL responses by {assets['delayMs']} ms each "
                 f"and GLSL by {assets['glslDelayMs']} ms. All second visits reused all three cached files.")
+    elif local:
+        summary["observations"] = "Page clock in ms since navigation. Program order follows link calls."
+        note = ("The local server uses default caching with no added delays. Callback times are milliseconds "
+                "since navigation. The first successful poll can occur after the program became ready.")
     if args.report:
         if args.output.resolve() == args.report.resolve():
             parser.error("Use separate paths for the HTML viewer and JSON report")
@@ -188,9 +248,11 @@ function paint(){
     select.value=state;
   }
   const times=pair.map(r=>r[launch].intervals.contextToCompile), max=Math.max(...times,1);
-  const delta=times[1]-times[0];
+  const local=pair[0][launch].observed;
+  const delta=local ? pair[1][launch].intervals.interactiveToLive-pair[0][launch].intervals.interactiveToLive : times[1]-times[0];
   const same=JSON.stringify(pair[0].frames[state])===JSON.stringify(pair[1].frames[state]);
-  byId("change").textContent=(delta===0?"Same time":Math.abs(delta)+" ms "+(delta<0?"less":"more")+" before compilation")+
+  byId("change").textContent=(delta===0?"Same time":Math.abs(delta)+" ms "+(delta<0?"less":"more")+
+    (local?" from interactive to live":" before compilation"))+
     " · "+(same?"Matching control bounds":"Control bounds changed");
   const box=pair[1].pixels[state];
   byId("difference").textContent=box ?
@@ -207,7 +269,7 @@ function paint(){
     img.alt=names[state]+" on "+data.model;
     img.src="data:image/webp;base64,"+data.sheet;
     img.style.transform="translateY("+(-100*keys.indexOf(state)/keys.length)+"%)";
-    const {trace,intervals:t}=data[launch], start=trace.calls.webgl2.last;
+    const {trace,intervals:t,observed}=data[launch], start=trace.calls.webgl2.last;
     const timeline=add(card,"section");
     function row(label,value,parent=card){
       const line=add(parent,"div",null,"row");
@@ -233,6 +295,24 @@ function paint(){
     row("Link to status",t.lastLinkToFirstStatus);
     row("Frame validation",t.frameCheck);
     row("Interactive to live",t.interactiveToLive);
+    if(observed){
+      row("Interactive to artwork context",observed.interactiveToArtContext);
+      const gap=observed.maxCallbackGap;
+      row("Longest callback gap ("+gap.start+"–"+gap.end+" ms)",gap.duration);
+      add(card,"p",data.restMatched?"Opening and returned Search pixels matched on the first visit.":
+        "Opening and returned Search differed or used the solid fallback on the first visit.");
+      observed.programs.forEach((program,i)=>{
+        const title=observed.programs.length===2 ? ["Glass","Artwork"][i] : "Program "+(i+1);
+        add(card,"h3",title+" link");
+        if(program.polls){
+          row("Link to first poll",program.linkToFirstPoll);
+          row("First poll to observed ready",program.firstPollToReady);
+          row("Time inside "+program.polls+(program.polls===1?" poll":" polls"),program.pollBusy);
+          row("Observed ready to status check",program.readyToStatus);
+        }else add(card,"p","Shared fence. No per-program polls.");
+        row("Time inside status check",program.statusBusy);
+      });
+    }
     add(card,"h3","Touch");
     row(t.downMinusLive<0?"Press before live":"Press after live",Math.abs(t.downMinusLive));
     row("Lift to selected",t.upToSelected);

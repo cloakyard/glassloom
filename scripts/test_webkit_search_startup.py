@@ -6,6 +6,7 @@ import runpy
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -133,6 +134,42 @@ class SearchStartup(unittest.TestCase):
         write(self.phone, "startup", startup)
         with self.assertRaisesRegex(ValueError, "Raw launch traces"):
             grader["compare"](self.phone)
+
+
+class LocalStartupViewer(unittest.TestCase):
+    def test_program_waits_and_callback_timestamps(self):
+        viewer = runpy.run_path(str(Path(__file__).with_name("view-webkit-startup.py")))
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        launch = traces.parents[1] / "launch"
+        roots = [root / "before", root / "trial"]
+        for folder in roots:
+            shutil.copytree(launch / folder.name, folder)
+        phone = roots[0] / "iPhone-17"
+        profile = read(phone, "startup")
+        profile["comment"] = "</script><script>unexpected()"
+        write(phone, "startup", profile)
+        output, report = root / "view.html", root / "report.json"
+        with patch("sys.argv", ["viewer", str(output), "--report", str(report),
+                                "--before", str(roots[0]), "--after", str(roots[1])]):
+            viewer["main"]()
+        self.assertEqual(output.read_text().count("</script>"), 1)
+        data = read(root, "report")["devices"]["phone"]["expansion"]["observed"]
+        self.assertEqual(data["before"]["maxCallbackGap"], dict(start=693, end=1136, duration=443))
+        self.assertEqual([row["interactiveToArtContext"] for row in data.values()], [309, 2])
+        self.assertEqual([p["firstPollToReady"] for p in data["before"]["programs"]], [1647, 0])
+        pairs = {d: [viewer["read"](p, d) for p in roots] for d in viewer["DEVICES"]}
+        box = pairs["phone"][0]["frames"]["start"]["window"]
+        box[2] = -1
+        with self.assertRaisesRegex(ValueError, "bounds"):
+            viewer["inspect_local"](pairs, roots)
+        box[2] = 402
+        with self.assertRaisesRegex(ValueError, "Reused"):
+            viewer["inspect_local"]({d: [pair[0], pair[0]] for d, pair in pairs.items()}, [roots[0]]*2)
+        write(phone, "assets", dict(read(phone, "assets"), delayMs=500))
+        with self.assertRaisesRegex(ValueError, "asset requests"):
+            viewer["inspect_local"](pairs, roots)
 
 
 if __name__ == "__main__":
