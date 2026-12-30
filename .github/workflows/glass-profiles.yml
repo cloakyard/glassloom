@@ -280,6 +280,10 @@ on:
       - 'evidence/verification/status-linux/**'
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
+      - 'evidence/verification/menu-native/**'
+      - 'evidence/interaction/menu/tree/previews/linux/**'
+      - 'scripts/verify-menu-native-tree.py'
+      - 'scripts/verify-menu-tree.py'
       - 'evidence/performance/menu-copy/**'
       - 'evidence/performance/material-solver/**'
       - 'scripts/check-metal-luminance.py'
@@ -1331,6 +1335,8 @@ jobs:
             evidence/verification/device-import/reconnect
             evidence/verification/status-linux
             evidence/verification/material-footprint
+            evidence/verification/menu-native
+            evidence/interaction/menu/tree/previews/linux
             evidence/performance/menu-copy
             evidence/performance/material-solver
             evidence/interaction/luminance/metal
@@ -1433,6 +1439,10 @@ jobs:
           /usr/bin/python3 scripts/verify-material-motion.py --linux
           /usr/bin/python3 scripts/verify-material-motion.py --windows
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
+          /usr/bin/python3 evidence/verification/menu-native/retina/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/hover/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py

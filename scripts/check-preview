@@ -304,6 +304,8 @@ done
 "$python" evidence/performance/menu-copy/verify.py
 "$python" evidence/verification/menu-native/retina/verify.py
 "$python" evidence/verification/menu-native/hover/verify.py
+"$python" evidence/verification/menu-native/windows/verify.py
+"$python" evidence/verification/menu-native/ubuntu/verify.py
 menus=evidence/interaction/menu/tree/previews
 "$python" scripts/verify-menu-native-tree.py "$menus/macos/before" --reduced --baseline --check-recorded
 "$python" scripts/verify-menu-native-tree.py "$menus/macos/after" --reduced --check-recorded
