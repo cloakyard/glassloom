@@ -4,7 +4,7 @@ use crate::{
     GlassGeometryReader, GlassMaterialSurface, GlassMaterialThickness, GlassSurface,
     focus::{ReturnFocus, focus, snapshot},
     pair_motion::reduced_motion,
-    sheet_motion::Motion,
+    sheet_motion::{Frame, Motion},
     touch::DragSource,
 };
 #[cfg(gpui_accesskit)]
@@ -191,13 +191,43 @@ impl Travel {
     }
 }
 
+// Only a fixed sheet begins in Opening. Remember whether a visible frame was
+// actually requested. The clock alone cannot tell if the host rendered it.
+#[derive(Clone, Copy)]
+struct Transition {
+    motion: Motion,
+    entered: bool,
+}
+
+impl Transition {
+    fn new(fixed: bool, now: Instant) -> Self {
+        Self {
+            motion: if fixed {
+                Motion::Opening(now)
+            } else {
+                Motion::Ready
+            },
+            entered: false,
+        }
+    }
+
+    fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, bool) {
+        let entering = matches!(self.motion, Motion::Opening(_));
+        let (frame, result) = self.motion.sample(now, reduced);
+        if entering && (102. * frame.backdrop).round() > 0. {
+            self.entered = true;
+        }
+        (frame, result.is_some())
+    }
+}
+
 struct Session {
     stops: StopCache,
     backdrop: crate::touch::Backdrop,
     restore: ReturnFocus,
     scope: FocusHandle,
     travel: Cell<Travel>,
-    motion: Cell<Motion>,
+    transition: Cell<Transition>,
     height: Cell<Pixels>,
 }
 
@@ -389,11 +419,7 @@ impl GlassPresentation {
             travel: Cell::new(Travel::Rest),
             // A fixed sheet can travel as a unit. Multi-stop sheets already
             // own a gesture-driven height and must keep their live grip.
-            motion: Cell::new(if self.fixed_sheet() {
-                Motion::Opening(Instant::now())
-            } else {
-                Motion::Ready
-            }),
+            transition: Cell::new(Transition::new(self.fixed_sheet(), Instant::now())),
             height: Cell::new(px(0.)),
         })));
         focus(&scope, w, cx);
@@ -405,25 +431,32 @@ impl GlassPresentation {
     }
 
     pub(crate) fn is_dismissing(&self) -> bool {
-        self.session
-            .borrow()
-            .as_ref()
-            .is_some_and(|active| matches!(active.motion.get(), Motion::Closing(..) | Motion::Done))
+        self.session.borrow().as_ref().is_some_and(|active| {
+            matches!(
+                active.transition.get().motion,
+                Motion::Closing(..) | Motion::Done
+            )
+        })
     }
 
     // User cancellation can reverse an entry. Imperative dismissal and
     // platform handoffs must still return focus synchronously.
     pub(crate) fn cancel(&self, w: &mut Window, cx: &mut App) {
-        if !self.fixed_sheet() || self.reduce || reduced_motion(cx) {
-            self.dismiss(w, cx);
-            return;
-        }
         let Some(active) = self.session.borrow().clone() else {
             return;
         };
-        let mut motion = active.motion.get();
-        if motion.dismiss(crate::SheetAction::Cancel, Instant::now()) {
-            active.motion.set(motion);
+        // Do not keep an invisible modal around to animate a zero-distance
+        // cancellation, even if the first paint was delayed by the host.
+        let mut transition = active.transition.get();
+        if !transition.entered || self.reduce || reduced_motion(cx) {
+            self.dismiss(w, cx);
+            return;
+        }
+        if transition
+            .motion
+            .dismiss(crate::SheetAction::Cancel, Instant::now())
+        {
+            active.transition.set(transition);
             active.travel.set(Travel::Rest);
             focus(&active.scope, w, cx);
             w.refresh();
@@ -517,10 +550,11 @@ impl RenderOnce for Panel {
         let values = active.stops.resolve(&panel.detents, available);
         let now = Instant::now();
         let reduced = panel.reduce || reduced_motion(cx);
-        let mut motion = active.motion.get();
-        let (frame, finished) = motion.sample(now, reduced);
-        active.motion.set(motion);
-        if finished.is_some() {
+        let mut transition = active.transition.get();
+        let (frame, finished) = transition.sample(now, reduced);
+        active.transition.set(transition);
+        let motion = transition.motion;
+        if finished {
             // Rendering holds the host borrow. A queued completion must
             // never dismiss a new presentation installed in the meantime.
             let closing = active.clone();
@@ -814,6 +848,22 @@ mod tests {
     use super::*;
     use GlassPresentationDetent::*;
     use std::time::Duration;
+
+    #[test]
+    fn cancel_only_plays_after_a_visible_fixed_sheet_frame() {
+        let start = Instant::now();
+        let mut fixed = Transition::new(true, start);
+        assert!(!fixed.entered);
+        for ms in [0, 10, 20, 21] {
+            fixed.sample(start + Duration::from_millis(ms), false);
+            assert!(!fixed.entered);
+        }
+        fixed.sample(start + Duration::from_millis(60), false);
+        assert!(fixed.entered);
+        let mut moving = Transition::new(false, start);
+        moving.sample(start + Duration::from_millis(300), false);
+        assert!(!moving.entered);
+    }
 
     #[test]
     fn resize_merges_and_restores_stops_in_height_order() {
