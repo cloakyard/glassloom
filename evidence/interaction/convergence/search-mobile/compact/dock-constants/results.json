@@ -1,0 +1,440 @@
+{
+  "salt": 216610,
+  "stock": {
+    "bytes": 68255,
+    "sha256": "4cb283c2de0a215dd051ba24c23360a8cca6426586a9c7bc9419e6c572563517"
+  },
+  "fixed": {
+    "bytes": 67869,
+    "sha256": "7384035af44b737cf93d5b8a380226cb09e412036b9bfb33d2773f46f666d935"
+  },
+  "pixels": {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "bytes": {
+      "dock": 67869,
+      "general": 103651,
+      "controls": 81584
+    },
+    "cases": 144,
+    "tabBevels": 24,
+    "buttons": 32,
+    "matchedPixels": {
+      "general": 4838400,
+      "controls": 4838400
+    }
+  },
+  "engines": [
+    {
+      "engine": "webkit",
+      "samples": [
+        {
+          "pair": 0,
+          "variant": "stock",
+          "first": [
+            253,
+            424
+          ],
+          "repeat": [
+            27,
+            29
+          ]
+        },
+        {
+          "pair": 0,
+          "variant": "fixed",
+          "first": [
+            262,
+            420
+          ],
+          "repeat": [
+            28,
+            31
+          ]
+        },
+        {
+          "pair": 1,
+          "variant": "fixed",
+          "first": [
+            255,
+            416
+          ],
+          "repeat": [
+            27,
+            30
+          ]
+        },
+        {
+          "pair": 1,
+          "variant": "stock",
+          "first": [
+            262,
+            423
+          ],
+          "repeat": [
+            28,
+            31
+          ]
+        },
+        {
+          "pair": 2,
+          "variant": "stock",
+          "first": [
+            264,
+            429
+          ],
+          "repeat": [
+            28,
+            31
+          ]
+        },
+        {
+          "pair": 2,
+          "variant": "fixed",
+          "first": [
+            252,
+            405
+          ],
+          "repeat": [
+            28,
+            30
+          ]
+        },
+        {
+          "pair": 3,
+          "variant": "fixed",
+          "first": [
+            255,
+            415
+          ],
+          "repeat": [
+            29,
+            31
+          ]
+        },
+        {
+          "pair": 3,
+          "variant": "stock",
+          "first": [
+            270,
+            448
+          ],
+          "repeat": [
+            30,
+            32
+          ]
+        },
+        {
+          "pair": 4,
+          "variant": "stock",
+          "first": [
+            257,
+            432
+          ],
+          "repeat": [
+            31,
+            34
+          ]
+        },
+        {
+          "pair": 4,
+          "variant": "fixed",
+          "first": [
+            256,
+            411
+          ],
+          "repeat": [
+            30,
+            32
+          ]
+        },
+        {
+          "pair": 5,
+          "variant": "fixed",
+          "first": [
+            263,
+            423
+          ],
+          "repeat": [
+            30,
+            33
+          ]
+        },
+        {
+          "pair": 5,
+          "variant": "stock",
+          "first": [
+            269,
+            438
+          ],
+          "repeat": [
+            29,
+            32
+          ]
+        },
+        {
+          "pair": 6,
+          "variant": "stock",
+          "first": [
+            257,
+            428
+          ],
+          "repeat": [
+            31,
+            33
+          ]
+        },
+        {
+          "pair": 6,
+          "variant": "fixed",
+          "first": [
+            271,
+            443
+          ],
+          "repeat": [
+            31,
+            34
+          ]
+        },
+        {
+          "pair": 7,
+          "variant": "fixed",
+          "first": [
+            267,
+            434
+          ],
+          "repeat": [
+            29,
+            31
+          ]
+        },
+        {
+          "pair": 7,
+          "variant": "stock",
+          "first": [
+            260,
+            432
+          ],
+          "repeat": [
+            31,
+            35
+          ]
+        }
+      ],
+      "version": "27.2",
+      "renderer": "Apple GPU",
+      "pixel": [
+        185,
+        185,
+        185,
+        255
+      ]
+    },
+    {
+      "engine": "chromium",
+      "samples": [
+        {
+          "pair": 0,
+          "variant": "stock",
+          "first": [
+            313.7,
+            482.8
+          ],
+          "repeat": [
+            26,
+            28.3
+          ]
+        },
+        {
+          "pair": 0,
+          "variant": "fixed",
+          "first": [
+            311,
+            472.1
+          ],
+          "repeat": [
+            28,
+            30.5
+          ]
+        },
+        {
+          "pair": 1,
+          "variant": "fixed",
+          "first": [
+            316.4,
+            483.3
+          ],
+          "repeat": [
+            31,
+            34.8
+          ]
+        },
+        {
+          "pair": 1,
+          "variant": "stock",
+          "first": [
+            330.1,
+            517.6
+          ],
+          "repeat": [
+            27.3,
+            30
+          ]
+        },
+        {
+          "pair": 2,
+          "variant": "stock",
+          "first": [
+            317.5,
+            490.8
+          ],
+          "repeat": [
+            26.1,
+            28.5
+          ]
+        },
+        {
+          "pair": 2,
+          "variant": "fixed",
+          "first": [
+            326.5,
+            494.5
+          ],
+          "repeat": [
+            28.8,
+            31.2
+          ]
+        },
+        {
+          "pair": 3,
+          "variant": "fixed",
+          "first": [
+            319.8,
+            486.7
+          ],
+          "repeat": [
+            28.6,
+            31.5
+          ]
+        },
+        {
+          "pair": 3,
+          "variant": "stock",
+          "first": [
+            327.1,
+            511.5
+          ],
+          "repeat": [
+            27.7,
+            30.2
+          ]
+        },
+        {
+          "pair": 4,
+          "variant": "stock",
+          "first": [
+            323,
+            499.4
+          ],
+          "repeat": [
+            29,
+            31.4
+          ]
+        },
+        {
+          "pair": 4,
+          "variant": "fixed",
+          "first": [
+            312.9,
+            486.2
+          ],
+          "repeat": [
+            28,
+            30.2
+          ]
+        },
+        {
+          "pair": 5,
+          "variant": "fixed",
+          "first": [
+            329.2,
+            502.3
+          ],
+          "repeat": [
+            31.9,
+            34.5
+          ]
+        },
+        {
+          "pair": 5,
+          "variant": "stock",
+          "first": [
+            338.2,
+            518.6
+          ],
+          "repeat": [
+            28.5,
+            31
+          ]
+        },
+        {
+          "pair": 6,
+          "variant": "stock",
+          "first": [
+            323,
+            511.4
+          ],
+          "repeat": [
+            32,
+            34.7
+          ]
+        },
+        {
+          "pair": 6,
+          "variant": "fixed",
+          "first": [
+            304.7,
+            475
+          ],
+          "repeat": [
+            27.9,
+            30.2
+          ]
+        },
+        {
+          "pair": 7,
+          "variant": "fixed",
+          "first": [
+            313.1,
+            488
+          ],
+          "repeat": [
+            39.4,
+            41.7
+          ]
+        },
+        {
+          "pair": 7,
+          "variant": "stock",
+          "first": [
+            306.7,
+            506
+          ],
+          "repeat": [
+            27.2,
+            29.9
+          ]
+        }
+      ],
+      "version": "161.0.8219.4",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+      "pixel": [
+        185,
+        185,
+        185,
+        255
+      ]
+    }
+  ]
+}
