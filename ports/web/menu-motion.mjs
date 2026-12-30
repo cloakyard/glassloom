@@ -218,6 +218,7 @@ function reveal(panel,box,source) {
 // The touch reference moves a single pill across stationary rows. Only
 // the paint trails the contact. The destination owns the release at once.
 const rowSpring = createSpring({duration:165});
+const menuHoldMs = 200;
 function rowMotion(panel,reduced) {
   const win = panel.ownerDocument.defaultView;
   let flight,frame;
@@ -314,6 +315,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     }
   }
   function clear() {
+    pendingTap = undefined;
     choices?.disconnect();
     choices = undefined;
     if (frame!=null) win.cancelAnimationFrame(frame);
@@ -324,11 +326,13 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     panel.removeAttribute("data-gl-sliding");
     start = bounds = undefined;
   }
-  let rowGuard;
+  let rowGuard, pendingTap;
+  panel.addEventListener("click",()=>{ pendingTap = undefined; },{signal,capture:true});
   const cancel = bindContact(panel,{
     signal,capture:false,
     begin(event,lifetime) {
       const item = row(event.target);
+      if (event.pointerType!=="touch" || item!==pendingTap?.item) pendingTap = undefined;
       if (!item || !panel.contains(item)) return false;
       // A stationary hold can outlive the reveal. A touch beginning on
       // invisible ink never owns a row, even when this short panel fits.
@@ -339,7 +343,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       }
       if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
           !panel.hasAttribute("data-gl-slide") || !fits()) return false;
-      rowGuard = claimTouch(event,lifetime,signal);
+      rowGuard = claimTouch(event,lifetime);
       start = item;
       choices = watchChoices(panel,cancel);
       measurePress();
@@ -350,15 +354,19 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       if (!axis && event.type!=="pointerup") return;
       preview(event);
     },
-    end({axis}) {
+    end({axis,touch},event) {
       const item = active;
       const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() && matchesPress();
-      const tap = !axis && !!valid && item===start;
+      // WebKit can omit both clicks for two quick taps. Wait through the
+      // second lift so a delayed first click, a scroll or cancellation
+      // still wins. Only an unclaimed pair on the same row acts as a slide.
+      const elapsed = event.timeStamp - pendingTap?.time;
+      const repeat = touch && pendingTap?.item===item && elapsed>=0 && elapsed<menuHoldMs;
+      const tap = !axis && !!valid && item===start && !repeat;
       if (tap) rowGuard?.abort();
       clear();
-      // Keep taps on the browser's native click path. A slide owns just
-      // the release row and consumes any later compatibility click.
-      if (axis && valid) item.click();
+      if (tap && touch) pendingTap = {item,time:event.timeStamp};
+      if ((axis || repeat) && valid) item.click();
       return tap;
     },
     cancel:clear,
@@ -391,6 +399,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     };
   }
   function interrupt(keep) {
+    pendingTap = undefined;
     settleLift(keep);
     if (opening?.opener!==keep) opening = undefined;
     if (!owner && !start) return;
@@ -500,19 +509,18 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         opener.setAttribute("data-gl-menu-pressed","");
         // On both 27.3 devices the trigger is almost fully raised
         // at 120 ms. Ease symmetrically over the first 3/4 of the hold.
-        const hold = 200;
         if (!reduced.matches && opener.animate) {
           peak = 1+Math.min(.13,17/Math.max(1,anchor.width,anchor.height));
           pressure = opener.animate([
             {scale:String(anchor.width ? Math.max(1,width/anchor.width) : 1),easing:"cubic-bezier(.5,0,.5,1)"},
             {scale:String(peak),offset:.75},
             {scale:String(peak)},
-          ],{duration:hold,fill:"forwards",composite:"add"});
+          ],{duration:menuHoldMs,fill:"forwards",composite:"add"});
           reduced.addEventListener("change",settle,{signal:lifetime});
         }
         // A status panel borrows the button's lift but opens on click.
         // Keep its tap alive even past the command menu's hold deadline.
-        if (menuPress) timer = win.setTimeout(show,hold);
+        if (menuPress) timer = win.setTimeout(show,menuHoldMs);
         lifetime.addEventListener("abort",()=>{
           win.clearTimeout(timer);
           // Both release and capture loss end the contact before their

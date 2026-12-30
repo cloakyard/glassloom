@@ -46,6 +46,49 @@ async function setup(mode) {
       return {open:window.test.open(),commands,focus:focus===button?"trigger":focus===panel?"panel":focus?.id||focus?.textContent};
     },
     button:()=>center(button),row:()=>center(panel.children[1]),
+    repeatRow(earlyClick) {
+      const [first,next]=panel.children;
+      const before=commands.length;
+      const tap=(row,id,{cancel=false,last=false}={})=>{
+        const [clientX,clientY]=center(row);
+        const pointer=(type,ms)=>{
+          const event=new PointerEvent(type,{pointerType:"touch",pointerId:id,isPrimary:true,
+            clientX,clientY,buttons:type==="pointerdown"?1:0,bubbles:true,composed:true,cancelable:true});
+          Object.defineProperty(event,"timeStamp",{value:id*100+ms});
+          (row.isConnected?row:button).dispatchEvent(event);
+        };
+        const touch=type=>{
+          const event=new Event(type,{bubbles:true,composed:true,cancelable:true});
+          Object.defineProperty(event,"changedTouches",{value:[{identifier:id}]});
+          return row.dispatchEvent(event);
+        };
+        const click=()=>row.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+        pointer("pointerdown",0);
+        touch("touchstart");
+        if (!window.test.open()) throw Error("Repeat committed before lift");
+        // WebKit may deliver the first click between the second down and up.
+        if (last && earlyClick) {
+          click();
+          if (window.test.open()) throw Error("Delayed native click was lost");
+        }
+        pointer(cancel?"pointercancel":"pointerup",60);
+        const native=touch(cancel?"touchcancel":"touchend");
+        if (last) {
+          if (window.test.open()) throw Error("Second same-row lift lost its command");
+          if (native) throw Error("Repeat left a compatibility click for the exposed opener");
+          click();
+        } else if (!native || !window.test.open()) throw Error("Unrelated tap lost native activation");
+      };
+      tap(first,1);
+      tap(next,2);
+      tap(next,3,{cancel:true});
+      tap(next,4);
+      tap(next,6); // Two releases 200 ms apart are separate taps.
+      panel.dispatchEvent(new KeyboardEvent("keydown",{key:"Home",bubbles:true,composed:true}));
+      tap(next,7);
+      tap(next,8,{last:true});
+      if (window.test.open() || commands.slice(before).join()!=="Lake") throw Error("Expected one row action");
+    },
     coverSlide(pointerType) {
       const [start,end]=panel.children;
       const send=(type,row,buttons)=>{
@@ -132,6 +175,11 @@ async function run(engine,viewport) {
         assert((await read()).open);
         await page.evaluate(()=>window.test.sibling());
         assert.equal((await read()).open,false);
+      }
+      for (const earlyClick of [false,true]) {
+        await tap();
+        await page.evaluate(()=>window.test.settled());
+        await page.evaluate(early=>window.test.repeatRow(early),earlyClick);
       }
       assert.deepEqual(await page.pageErrors(),[]);
     }

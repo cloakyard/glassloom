@@ -903,6 +903,8 @@ Hold a toolbar or command button to see it brighten and lift. After 200 ms the m
 
 Only visible commands accept a slide. A native tap that starts while a row is transparent cannot activate it later, even if the browser delays the click. Long menus keep native scrolling. The highlight follows your finger while the labels stay still. Lifting chooses the row under your finger even if the highlight is catching up. Changing the list or disabling a command during a slide cancels the gesture. Set `--gl-menu-press` for the button wash and `--gl-menu-highlight` for the row fill. Reduce Motion skips the lift, reveal, glide and return.
 
+Single taps use the browser’s click. On a menu that fits without scrolling, WebKit can omit the click when you tap the same row twice quickly. If both releases land on that row less than 200 ms apart and no click has arrived, the second release activates the command once. Switching rows, cancelling the press or navigating with the keyboard clears the pending tap.
+
 Dismissal releases the commands and restores focus immediately. The visible outline narrows and widens into the button. A quick slide can reverse the opening while it is still expanding. Tap the same button again to catch the surface mid-return when the button and panel bounds are unchanged. Reduce Motion skips both animations.
 
 Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Reduced transparency disables backdrop filtering. Increased contrast and forced colours use the system canvas.

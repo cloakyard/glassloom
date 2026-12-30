@@ -92,8 +92,11 @@
     for (const type of ["pointerdown","pointerup","pointercancel","touchstart","touchend","touchcancel",
                         "mousedown","mouseup","click","focusin","focusout"]) {
       root.addEventListener(type,e=>{
-        if (!e.isTrusted) return;
         const target=e.target.closest("button")?.textContent || e.target.localName;
+        if (!e.isTrusted) {
+          if (type==="click") sample.events.push(["invoke",Math.round(e.timeStamp),target]);
+          return;
+        }
         const event=[type,Math.round(e.timeStamp),target];
         sample.events.push(event);
         // Abort guards can prevent compatibility clicks later in dispatch.

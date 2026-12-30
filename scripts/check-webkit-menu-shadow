@@ -57,8 +57,8 @@ def contact_groups(sample, count=6):
 
 
 def live_clicks(report):
-    # WebKit can dispatch a row click between the second down and up,
-    # or suppress it entirely. Require one command per delivered click.
+    # Count native clicks separately from the menu's release actions.
+    # A delayed first click must still preempt a second activation.
     counts = {}
     for name in ("Document", "Closed"):
         sample = report["events"][name]
@@ -66,13 +66,17 @@ def live_clicks(report):
         clicks = [[e[2] for e in group if e[0] == "click"] for group in groups]
         if clicks[:2] != [[name, "Lake", name]] * 2 or clicks[-1]:
             raise ValueError(f"Unexpected reopen or hold in {name}")
-        pairs = clicks[2:5]
-        for group, targets in zip(groups[2:5], pairs):
+        if any(e[0] == "invoke" for group in groups[:2] for e in group):
+            raise ValueError(f"Single tap bypassed the browser in {name}")
+        native = 0
+        for group, targets in zip(groups[2:5], clicks[2:5]):
             down = [e[2] for e in group if e[0] == "pointerdown"]
-            if down != [name, "Coast", "Coast"] or targets not in ([name], [name, "Coast"]):
-                raise ValueError(f"Unexpected double-tap target in {name}")
-        counts[name] = pairs.count([name, "Coast"])
-        expected = ["Lake", "Lake"] + ["Coast"] * counts[name] + ["Lake"]
+            invoked = [e[2] for e in group if e[0] == "invoke"]
+            if down != [name, "Coast", "Coast"] or targets + invoked != [name, "Coast"] or group[-1][2]:
+                raise ValueError(f"Expected one selection in {name}, got {down=}, {targets=}, {invoked=}")
+            native += not invoked
+        counts[name] = dict(native=native, recovered=3-native)
+        expected = ["Lake", "Lake"] + ["Coast"] * 3 + ["Lake"]
         if sample["commands"] != expected or sample["changes"] != ["open", "close"] * 8:
             raise ValueError(f"Menu actions disagree with delivered clicks in {name}")
     return counts
