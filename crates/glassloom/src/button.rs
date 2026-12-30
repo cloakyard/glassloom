@@ -71,17 +71,10 @@ fn same_app_handoff(window: &Window) -> bool {
     }
 }
 
-// A small inactive button is a little brighter than an inactive panel.
-// Leave the separate system contrast treatment unchanged.
 pub(crate) fn standard_contrast(_window: &Window) -> bool {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-    unsafe {
-        unsafe extern "C" {
-            fn gpg_button_increased_contrast() -> bool;
-        }
-        return !gpg_button_increased_contrast();
-    }
-    #[cfg(gpui_accesskit)]
+    // Keep control colors and the renderer on the same per-window snapshot.
+    // GPUI refreshes it on macOS display notifications, even without a theme change.
+    #[cfg(any(target_os = "macos", gpui_accesskit))]
     return !_window.increased_contrast();
     #[cfg(not(any(target_os = "macos", gpui_accesskit)))]
     true

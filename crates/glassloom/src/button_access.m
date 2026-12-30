@@ -83,10 +83,6 @@ void gpg_macos_control_version(uint32_t *major, uint32_t *minor) {
     *minor = (uint32_t)version.minorVersion;
 }
 
-bool gpg_button_increased_contrast(void) {
-    return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldIncreaseContrast;
-}
-
 bool gpg_button_app_active(void) {
     return NSApp.isActive;
 }

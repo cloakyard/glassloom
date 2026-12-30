@@ -1,0 +1,14 @@
+--- a/src/window.rs
++++ b/src/window.rs
+@@ -1933,4 +1933,11 @@
++    /// The same contrast preference passed to the glass renderer. Updated
++    /// alongside transparency, before refreshing the window and observers.
++    #[inline]
++    pub fn increased_contrast(&self) -> bool {
++        self.increased_contrast
++    }
++
+     /// True when macOS asks the application to avoid translucent backgrounds.
+     pub fn reduced_transparency(&self) -> bool {
+         self.reduced_transparency
+     }
