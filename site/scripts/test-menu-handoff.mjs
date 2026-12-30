@@ -196,7 +196,6 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
     const marker = lead ? compare(lead) : peak;
     const [pinch] = narrowest(Array.from({length:Math.ceil(duration)},(_,t)=>[t,...bounds(t)]));
     // Compare silhouettes at maximum contraction separately from timing.
-    // Keep the original marker and peak comparisons as the pass criteria.
     const aligned = timed && compare(pinch-nativePinch);
     // Remaining clip travel one virtual frame before rest. Sampling the
     // actual endpoint would just measure the hard-coded trigger bounds.
@@ -217,7 +216,7 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
     seek(panel,0);
     menu.close();
     return {duration,pinch,count:samples.length,...peak,lead,marker,
-      ...(timed && {aligned,landing,atPinch:[before[0]-nativeWidth,before[1]-nativeHeight]})};
+      atPinch:[before[0]-nativeWidth,before[1]-nativeHeight],...(timed && {aligned,landing})};
   }
   function press(pointerType) {
     const send = (phase,dy=0) => button.dispatchEvent(new PointerEvent("pointer"+phase,
@@ -468,6 +467,8 @@ for (const engine of [chromium,firefox,webkit]) {
         assert(Math.abs(result.drop[1]-device.drop[1])<10);
         assert(result.drop.every((size,i)=>Math.abs(size-result.mirrored[i])<.1));
         checkPath(result.return,limit.quick,"Fast return");
+        assert(Math.abs(result.return.atPinch[1])<(width===402 ? 1 : 4.25),
+          "Fast return missed the native height at maximum contraction");
         checkPath({...result.return,...result.return.marker},limit.marker,"Fast return from blue marker");
         checkPath(result.settled,limit.upward,"Settled return");
         for (const path of [result.return,result.settled]) for (const frame of path.landing??[])
