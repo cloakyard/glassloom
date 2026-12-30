@@ -17,6 +17,14 @@ bundle.files.set("player.html",Buffer.from(bundle.files.get("player.html").toStr
 bundle.files.set("player.mjs",Buffer.from(`
 import {editorLayer,loadShader,mountGlassButton,mountMediaSlider,mountPicker,mountSurface,mountSwitch,mountTabDock,tabDockLayers}
   from "./${bundle.version}/index.mjs";
+// Deliver a preference change between two ticks of the virtual display.
+const preference = new EventTarget(), media = window.matchMedia.bind(window);
+preference.matches = false;
+window.matchMedia = query=>query==="(prefers-reduced-motion: reduce)" ? preference : media(query);
+window.reduceMotion = value=>{
+  preference.matches = value;
+  preference.dispatchEvent(new Event("change"));
+};
 const section = document.querySelector("section");
 section.insertAdjacentHTML("beforeend",'<div class="gl-segmented" role="radiogroup">'+
   '<button role="radio">Track</button><button role="radio">Album</button></div>');
@@ -260,6 +268,14 @@ test("direct contact updates the visible glass in the same frame",async t=>{
           const held=tick();
           const drag=[];
           if (canDrag) {
+            // A held cap can return to solid while motion is disabled.
+            // Its first visible lift after resuming needs a matching draw.
+            window.reduceMotion(true);
+            tick(500);
+            window.reduceMotion(false);
+            if (tick()!==1) throw Error("Missed first lift after Reduce Motion "+name);
+            tick(1500);
+            if (tick()!==0) throw Error("Unsettled lift after Reduce Motion "+name);
             for (let i=0;i<5;i++) {
               contact("move",24+3*i);
               drag.push(tick());

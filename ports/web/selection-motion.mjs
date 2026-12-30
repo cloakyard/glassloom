@@ -137,8 +137,12 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     const now = win.performance.now();
     if (instant()) return snap(now);
     pressure.reset();
-    if (grip!=null) pressure.press(now);
-    schedule(now);
+    // When motion resumes under a held finger, prime the surface just
+    // like a new grip. The first lift must land in this frame's paint.
+    if (grip!=null) {
+      pressure.press(now);
+      schedule(now,true);
+    }
   },{signal});
   signal.addEventListener("abort",()=>clock.cancel(frame),{once:true});
   return {

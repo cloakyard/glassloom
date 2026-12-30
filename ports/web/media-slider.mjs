@@ -115,6 +115,9 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     const now = win.performance.now();
     spring.press(now);
     draw(now);
+    // Resuming a held press starts at zero lift. Queue the surface
+    // behind the first moving sample, before it hides the solid cap.
+    if (frame) invalidate();
   }
   reduced.addEventListener("change",reset,{signal});
   native.addEventListener("change",reset,{signal});
