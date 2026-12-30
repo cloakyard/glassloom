@@ -65,7 +65,7 @@ fn odd_halo(extent: u32, block: u32) -> f32 {
 
 impl Lens {
     #[inline(always)]
-    fn footprint(self, viewport: [u32; 2]) -> Footprint {
+    fn footprint(self, viewport: [u32; 2], uniform_group: bool) -> Footprint {
         let [x, y, w, h] = self.bounds;
         let inward = self.inward_padding();
         let edge = self.edge();
@@ -83,6 +83,18 @@ impl Lens {
             let (left, width) = axis(viewport[0], x, w, pad, block);
             let (top, height) = axis(viewport[1], y, h, pad, block);
             [left, top, width, height]
+        };
+        // At Regular, glass_fragment caps the bend even at joins. Uniform
+        // diameters leave no positive edge correction. Bound the displaced
+        // filter and the separate outward reflection, in either direction.
+        // Keep the original texture and dependencies for identical mip UVs.
+        let pad = if uniform_group && self.strength == 0.5 {
+            let limit = (1.07 * self.radius / (45. * self.scale)).min(1.);
+            let filtered = self.bend * limit + (1.5 * self.frost).max(4. * self.scale);
+            let reflected = self.bend.min(0.70 * self.radius);
+            pad.min(edge + filtered.max(reflected))
+        } else {
+            pad
         };
         let mut blit = copy;
         let [left, top, width, height] = copy;
@@ -163,21 +175,7 @@ pub fn circular_profile(
 // across a join. At the saddle the gradient can turn in any direction,
 // so bound the displacement on both axes without assuming inward travel.
 fn clear_group_read(lens: Lens, footprint: &mut Footprint) -> bool {
-    if lens.single
-        || lens.standard
-        || lens.inactive
-        || lens.contrast
-        || lens.shadow
-        || lens.flags > 1
-        || lens.strength != 0.
-        || footprint.mip_levels != 1
-        || !(lens.radius > 0.
-            && lens.radius.is_finite()
-            && lens.bend >= 0.
-            && lens.bend.is_finite()
-            && lens.frost >= 0.
-            && lens.scale >= 0.5)
-    {
+    if lens.strength != 0. || footprint.mip_levels != 1 {
         return false;
     }
     let limit = (1.30 * lens.radius / (45. * lens.scale)).min(1.);
@@ -345,13 +343,27 @@ struct Resolved {
 // moving-lens loop so the intermediate geometry need not cross calls.
 #[inline(always)]
 fn resolve(viewport: [u32; 2], (lens, circular): (Lens, bool)) -> Resolved {
-    let mut footprint = lens.footprint(viewport);
-    let radial = circular
-        && if lens.single {
-            radial_read(lens, viewport, &mut footprint)
-        } else {
-            clear_group_read(lens, &mut footprint)
-        };
+    let uniform_group = circular
+        && !lens.single
+        && !lens.standard
+        && !lens.inactive
+        && !lens.contrast
+        && !lens.shadow
+        && lens.flags <= 1
+        && lens.radius > 0.
+        && lens.radius.is_finite()
+        && lens.bend >= 0.
+        && lens.bend.is_finite()
+        && lens.frost >= 0.
+        && lens.frost.is_finite()
+        && lens.scale >= 0.5
+        && lens.scale.is_finite();
+    let mut footprint = lens.footprint(viewport, uniform_group);
+    let radial = if lens.single {
+        circular && radial_read(lens, viewport, &mut footprint)
+    } else {
+        uniform_group && clear_group_read(lens, &mut footprint)
+    };
     Resolved { footprint, radial }
 }
 
@@ -779,9 +791,9 @@ mod tests {
             p[16] = spread;
             let lens = Lens::from(&p);
             assert!(lens.inward_padding().is_none());
-            let fp = lens.footprint([640, 480]);
+            let fp = lens.footprint([640, 480], false);
             assert!(fp.blit[1] as f32 <= 99.55 + 12. - 45. - spread);
-            assert!(fp.blit[1] < capsule.footprint([640, 480]).blit[1]);
+            assert!(fp.blit[1] < capsule.footprint([640, 480], false).blit[1]);
         }
     }
 
@@ -822,6 +834,60 @@ mod tests {
     }
 
     #[test]
+    fn regular_groups_trim_only_the_transfer() {
+        let lens = Lens {
+            single: false,
+            bounds: [520.25, 324.5, 880., 96.],
+            ..circle(0., 0.)
+        };
+        for view in [[1920, 1080], [1918, 1078], [3840, 2160]] {
+            let column = Lens {
+                flags: 1,
+                bounds: [520.25, 100.5, 96., 880.],
+                ..lens
+            };
+            for row in [lens, column] {
+                let mut original = resolve(view, (row, false)).footprint;
+                let trimmed = resolve(view, (row, true));
+                assert!(!trimmed.radial && area(trimmed.footprint.blit) < area(original.blit));
+                original.blit = trimmed.footprint.blit;
+                assert!(original == trimmed.footprint);
+                for i in 0..2 {
+                    // 3 px edge allowance, 51.36 px bend and 24 px outer tap.
+                    let start = row.bounds[i];
+                    let end = start + row.bounds[i + 2];
+                    assert!(original.blit[i] as f32 <= start - 78.36);
+                    assert!((original.blit[i] + original.blit[i + 2]) as f32 >= end + 78.36);
+                }
+            }
+            for alternate in [
+                Lens {
+                    strength: 0.49,
+                    ..lens
+                },
+                Lens {
+                    shadow: true,
+                    ..lens
+                },
+                Lens {
+                    contrast: true,
+                    ..lens
+                },
+                Lens {
+                    inactive: true,
+                    ..lens
+                },
+                Lens { flags: 2, ..lens },
+                Lens { bend: -1., ..lens },
+            ] {
+                assert!(
+                    resolve(view, (alternate, true)).footprint == alternate.footprint(view, false)
+                );
+            }
+        }
+    }
+
+    #[test]
     fn clear_group_only_relaxes_uniform_base_level_reads() {
         let mut lens = Lens {
             single: false,
@@ -835,7 +901,9 @@ mod tests {
         let plan = |a, allowed| resolve(view, (a, allowed));
         assert!(!plan(lens, false).radial);
         assert!(plan(lens, true).radial);
-        assert!(area(radial_blit(&plan(lens, true).footprint)) < area(lens.footprint(view).blit));
+        assert!(
+            area(radial_blit(&plan(lens, true).footprint)) < area(lens.footprint(view, false).blit)
+        );
         for alternate in [
             Lens {
                 strength: 0.01,
@@ -1420,7 +1488,7 @@ mod tests {
                         frost,
                         ..circle(700., y)
                     };
-                    let [_, top, _, size] = lens.footprint([1920, height]).copy;
+                    let [_, top, _, size] = lens.footprint([1920, height], false).copy;
                     if height % block == 0 {
                         assert!(size < height);
                         assert_eq!(top % block, 0);
@@ -1678,7 +1746,7 @@ mod tests {
             ..circle(390., 243.)
         };
         let viewport = [1440, 810];
-        let mut bounds = lens.footprint(viewport);
+        let mut bounds = lens.footprint(viewport, false);
         assert!(radial_read(lens, viewport, &mut bounds));
         // 810 becomes 50 at LOD 4. Retain at least the original 48 px
         // filter allowance beyond the furthest tap center.
@@ -1701,7 +1769,7 @@ mod tests {
             let left = circle(0., 0.);
             let right = circle(viewport[0] as f32 - 96., viewport[1] as f32 - 96.);
             for lens in [left, right] {
-                let input = lens.footprint(viewport);
+                let input = lens.footprint(viewport, false);
                 let pass = plan_tagged(viewport, [(lens, true)].into_iter())
                     .next()
                     .unwrap();
@@ -1715,7 +1783,7 @@ mod tests {
                 assert_eq!(regular.blit, input.blit);
             }
             // A mixed pass must still include every non-radial read.
-            let raw = right.footprint(viewport);
+            let raw = right.footprint(viewport, false);
             for pass in plan_tagged(viewport, [(left, true), (right, false)].into_iter()) {
                 if pass.mask & 2 != 0 {
                     assert_eq!(union(pass.blit, raw.blit), pass.blit);
@@ -1757,7 +1825,7 @@ mod tests {
                         bend: radius,
                         ..circle(x, x)
                     };
-                    let mut input = lens.footprint(viewport);
+                    let mut input = lens.footprint(viewport, false);
                     assert!(radial_read(lens, viewport, &mut input));
                     let [lo, _, hi, _] = input.read;
                     let blit = radial_blit(&input);
@@ -1821,7 +1889,7 @@ mod tests {
                             flags,
                             ..circle(x, x)
                         };
-                        let f = lens.footprint([extent; 2]);
+                        let f = lens.footprint([extent; 2], false);
                         assert_eq!(union(f.copy, f.blit), f.copy);
                         let [left, top, width, height] = f.blit;
                         assert_eq!((left, width), (top, height));
@@ -1944,7 +2012,7 @@ mod tests {
             drawn |= pass.mask;
             let mut cost = 0;
             for i in pass.indices() {
-                let copy = inputs[i].footprint(viewport).copy;
+                let copy = inputs[i].footprint(viewport, false).copy;
                 assert_eq!(union(pass.copy, copy), pass.copy);
                 cost += area(copy);
             }

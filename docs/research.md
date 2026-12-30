@@ -271,6 +271,20 @@ In [32 paired launches](https://github.com/cloakyard/glassloom/blob/5e0c9739a941
 
 #### Copying only the pixels a lens can read
 
+On macOS 27.3.1 (26C91), an M2 Max [offscreen replay](integration.md#measure-metal-backdrop-transfers) checked uniform Regular circles. The planner bounds both refraction and the outward reflection without changing texture coordinates, mip levels or paint order. Mixed diameters, shadows, contrast, inactive states and intermediate strengths retain their original bounds.
+
+At 2×, three rows of eight circles at 1920 × 1080 copied 1,165,824 pixels instead of 1,492,992 in the same three passes. The [group comparison](../scripts/metal_clear_groups.py) records this as `regular-1080p` in `clear-groups.json`. All 323 group cases matched a fresh sequential render, including runs with a saturated color left in the previous texture. The wider replay passed 41 margin checks, 156 circle cases and 192 paired draws.
+
+A second comparison alternated conservative and planned copies of the rocket photograph. We held the rows still or moved their centers horizontally by up to 144 pixels on a 48-frame sine wave. All 600 pairs matched pixel for pixel. The smaller transfer won 339 pairs. GPU command buffer timings varied across repeats.
+
+| 24 circles | Pairs | Fewer copied pixels | GPU p95 before | GPU p95 after |
+| --- | ---: | ---: | ---: | ---: |
+| 1080p fixed | 240 | 21.9% | 1.195 ms | 1.380 ms |
+| 1080p moving | 240 | 20.2% | 1.219 ms | 1.176 ms |
+| 4K moving | 120 | 25.9% | 1.051 ms | 0.947 ms |
+
+These results establish reduced transfer volume. The fixed case regressed at p95, and none of these offscreen timings measure input to display.
+
 In the earlier study of unaligned axes on the same M2 Max, the biggest saving came one window point below 4K. For 24 independent controls, the [Metal renderer](../patches/gpui-0.2.2-metal-blit.patch) now copies **1.14 million pixels per draw**, down from 66.26 million. Median offscreen GPU time fell from **4.10 to 2.04 ms**. At exactly 4K the crops already fit and transfer sizes stayed unchanged in that study.
 
 The texture keeps its original size and origin. The [planner](../patches/glass_region.rs) bounds the transfer on each unaligned axis using the displacement of the glass, the blur filter and the rounded texel spacing at the deepest level. It takes the union for every lens in the same pass. Narrow axes with fewer than 16 texels at that level and transposed button probes retain their previous coverage. Texture allocations, mip generation, pass order, glass shaders and presentation policy are unchanged. D3D11 still copies the full planned texture.

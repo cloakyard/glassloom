@@ -1,4 +1,4 @@
-"""Compare the bounded Clear group reads with the conservative Metal planner."""
+"""Compare Clear and Regular group transfers with the conservative Metal planner."""
 import json
 from pathlib import Path
 
@@ -47,6 +47,14 @@ def verify_clear_groups(metal, output, *, timing=False):
             row["gpu_ms"] = times
 
     with Image.open(image) as photo:
+        art = photo.convert("RGBA").resize((1920, 1080))
+        rows = [lens_parameters(1920, 540 + i*168, .5, dark=False, scale=2,
+                                group=(8, 8, 32), group_radius=24) for i in (-1, 0, 1)]
+        check("regular-1080p", art, rows, timed=True)
+        row = results["regular-1080p"]
+        assert row["conservative_max"] == 0 and row["pixels"] < row["before_pixels"]
+        assert row["before_passes"] == row["passes"] == 3
+
         for x, y in [(127, 64), (128, 64), (128, 76), (136, 80), (144, 88), (180, 108)]:
             width, height = 16*x, 12*y
             art = photo.convert("RGBA").resize((width, height))
@@ -97,14 +105,21 @@ def verify_clear_groups(metal, output, *, timing=False):
                     key = f"{scale}-{int(vertical)}-{count}-{gap}-{gain}"
                     check(key, art, layers)
                     check(key + "-reverse", art, layers[::-1])
-            # Preserve existing reads for mixed sizes, higher mips,
-            # inactive or contrast profiles and non-Clear strengths.
+            # Regular narrows the transfer only. Diffusion and edge filtering
+            # exercise the reflected ray and the displaced detail taps.
+            key = f"regular-{scale}-{int(vertical)}"
+            check(key, art, [lens(420.5, 244.25, .5, group=(3, 8, 32), group_edge=(1., 1.),
+                                  group_diffusion=1., group_refraction_scale=2.)])
+            row = results[key]
+            assert row["conservative_max"] == 0 and row["pixels"] < row["before_pixels"]
+            # Preserve existing reads for mixed sizes, intermediate strengths,
+            # shadows and inactive or contrast profiles.
             others = [lens(422+i*14, 304, group=(2, 8, 32), **kwargs)
-                      for i, kwargs in enumerate((dict(strength=.01), dict(strength=.5), dict(strength=1.),
+                      for i, kwargs in enumerate((dict(strength=.01), dict(strength=.51), dict(strength=1.),
                                                   dict(contrast=True), dict(inactive=True), dict(group_shadow=1.)))]
             others.append(lens(455, 308, group=(3, (10, 6), 32), diameters=(36, 60, 44)))
             check(f"protected-{scale}-{int(vertical)}", art, others, same=True)
             check(f"mixed-{scale}-{int(vertical)}", art,
                   [lens(255, 339, group=(2, 8, 32)), *others, lens(547, 272, group=(2, 8, 32))])
     (output / "clear-groups.json").write_text(json.dumps(results, indent=2) + "\n")
-    print("Clear groups:", len(results), "ordered Metal comparisons passed", flush=True)
+    print("Clear and Regular groups:", len(results), "ordered Metal comparisons passed", flush=True)
