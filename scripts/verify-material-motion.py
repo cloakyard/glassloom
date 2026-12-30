@@ -1,4 +1,4 @@
-"""Read synchronized text, blank glass and embedded frame counters on Web, Metal and Linux."""
+"""Read synchronized text, blank glass and frame counters on Web, Metal, Linux and Windows."""
 
 import argparse
 import hashlib
@@ -33,13 +33,31 @@ PER_SCENE = 8
 TOTAL = 2 * len(SCENES) * PER_SCENE
 
 
-def pack(source, folder, *, metal=False, linux=False):
+def native_target(metal, linux, windows):
+    if metal:
+        return "metal", "Metal"
+    if linux:
+        return "linux", "Vulkan"
+    if windows:
+        return "windows", "D3D11"
+    return None, None
+
+
+def frame_id(shot, reflected):
+    code = shot[4, 4:128:8]
+    assert np.array_equal(code, reflected[4, 4:128:8]), "Frame counters disagree"
+    assert (code == code[:, :1]).all() and np.isin(code, (0, 255)).all()
+    return sum(1 << b for b, channel in enumerate(code[:, 0]) if channel)
+
+
+def pack(source, folder, *, metal=False, linux=False, windows=False):
     """Keep every fully covered RGB sample and a small border on each side."""
-    native = metal or linux
+    stem, backend = native_target(metal, linux, windows)
+    native = backend is not None
     if native:
         if metal and folder.resolve() == (ROOT / "metal").resolve() and not (source / "comparison.json").is_file():
             raise ValueError("Use --compare when updating the archive, or choose a new --folder")
-        stem, backend, channels = ("metal", "Metal", 4) if metal else ("linux", "Vulkan", 3)
+        channels = 4 if metal else 3
         frames = np.memmap(source / ("frames.rgba" if metal else "frames.rgb"), dtype=np.uint8,
                            mode="r").reshape(TOTAL + 2, 320, 1600, channels)
         if metal:
@@ -48,7 +66,9 @@ def pack(source, folder, *, metal=False, linux=False):
         record = {"sha256": hashlib.sha256(frames).hexdigest(),
                   "runs": [dict(backend=backend, stem=stem, thicknesses=THICKNESSES,
                                 count=len(draws), draws=draws)]}
-        if linux:
+        if linux or windows:
+            for i in (0, 1):
+                assert frame_id(frames[i], frames[i, 160:]) == 65535 - i, "Wrong mask frame"
             record["host"] = json.loads((source / "host.json").read_text())
         folder.mkdir(parents=True, exist_ok=True)
         for index, name in [(6, "coffee"), (77, "split")]:
@@ -72,8 +92,8 @@ def pack(source, folder, *, metal=False, linux=False):
 
     def crop(image):
         panels = image[:160].reshape(160, 5, 320, 3).transpose(1, 0, 2, 3)
-        # DejaVu Sans Bold on Linux extends beyond the 128 px Mac crop.
-        return panels[:, 40:120, 80:240] if linux else panels[:, 40:120, 96:224]
+        # Allow for native font widths on the desktop guests.
+        return panels[:, 40:120, 80:240] if linux or windows else panels[:, 40:120, 96:224]
 
     for run in record["runs"]:
         stem = run["stem"]
@@ -90,12 +110,7 @@ def pack(source, folder, *, metal=False, linux=False):
             # Web reflects one glass texture. Native draws a second identical
             # row without text at the same orientation, in the same scene.
             reflected = shot[160:] if native else shot[::-1]
-            code = shot[4, 4:128:8]
-            assert np.array_equal(code, reflected[4, 4:128:8])
-            assert (code == code[:, :1]).all() and np.isin(code, (0, 255)).all()
-            run["ids"].append(
-                sum(1 << b for b, channel in enumerate(code[:, 0]) if channel)
-            )
+            run["ids"].append(frame_id(shot, reflected))
             ink, under = crop(shot), crop(reflected)
             assert np.array_equal(ink[empty], under[empty]), (stem, i, "registration")
             for cells in (ink, under):
@@ -129,20 +144,31 @@ def grade_reader(report, digest):
     return {key: median(values) for key, values in samples.items()}
 
 
-def grade(folder, *, apple=False, metal=False, linux=False):
+def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
     record = json.loads((folder / "capture.json").read_text())
+    stem, backend = native_target(metal, linux, windows)
     if metal and (folder == ROOT / "metal" or (folder / "comparison.json").exists()):
         report = json.loads((folder / "comparison.json").read_text())
         print("Median foreground ns", grade_reader(report, record["sha256"]))
-    if linux:
+    if linux or windows:
         host = record["host"]
-        assert host["driver"] in ("lvp_icd.json", f"lvp_icd.{host['architecture']}.json")
-        assert host["os"] and host["mesa"] and re.fullmatch(r"[0-9a-f]{64}", host["binary"])
+        assert re.fullmatch(r"[0-9a-f]{64}", host["binary"])
         assert re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
-    backends = ["Metal"] if metal else ["Vulkan"] if linux else ["WebGPU", "WebGL 2"]
+        if windows:
+            drivers = {
+                "Microsoft Basic Render Driver": "D3D11 / WARP",
+                "Red Hat VirtIO GPU 3D controller": "D3D11 / Red Hat VirtIO GPU 3D controller",
+            }
+            assert host["os"].split()[:2] == ["Windows", "11"] and host["architecture"] == "ARM64"
+            assert host["adapter"] in drivers and drivers[host["adapter"]] == host["driver"]
+            assert host["renderScale"] == 2 and host["dpi"] == 96
+        else:
+            assert host["driver"] in ("lvp_icd.json", f"lvp_icd.{host['architecture']}.json")
+            assert host["os"] and host["mesa"]
+    backends = [backend] if backend else ["WebGPU", "WebGL 2"]
     count = len(backends)
     assert [r["backend"] for r in record["runs"]] == backends
-    width = 160 if linux else 128
+    width = 160 if linux or windows else 128
     with Image.open(folder / "masks.png") as im:
         assert im.size == (width, count * 160) and im.mode == "RGB"
         masks = np.asarray(im).reshape(count, 2, 80, width, 3)
@@ -154,7 +180,8 @@ def grade(folder, *, apple=False, metal=False, linux=False):
         record["runs"], masks, samples, strict=True
     ):
         assert run["thicknesses"] == THICKNESSES
-        if metal or linux:
+        if backend:
+            assert run["stem"] == stem
             assert len(run["draws"]) == TOTAL
             assert run["ids"] == list(range(1, TOTAL + 1))
         if metal:
@@ -168,13 +195,14 @@ def grade(folder, *, apple=False, metal=False, linux=False):
                 assert renderer["isFallbackAdapter"] is False
             else:
                 assert "ANGLE Metal Renderer: Apple M" in renderer
-        elif not linux:
+        elif not backend:
             assert "SwiftShader" in run["adapter"]
         assert len(run["ids"]) == run["count"] == TOTAL
         core = (positive == 255).all(axis=2) & (reverse == 0).all(axis=2)
         assert not core[39:41].any() and not core[:, [0, -1]].any()
         split, size = int(core[:40].sum()), int(core.sum())
-        assert min(split, size - split) > 100 and frames.shape[-2] == size + 160
+        assert min(split, size - split) > 100, (run["stem"], "fully covered pixels", split, size - split)
+        assert frames.shape[-2] == size + 160
         trace = {frame["n"]: frame for frame in run["draws"]}
         assert list(trace) == list(range(1, len(run["draws"]) + 1))
         states = []
@@ -183,7 +211,7 @@ def grade(folder, *, apple=False, metal=False, linux=False):
             if metal:
                 assert draw["reads"] == 0, (stamp, "unexpected AppKit contrast reads")
                 assert draw["lenses"] == (0 if draw["high"] or draw["solid"] else 10), (stamp, draw)
-            elif not linux:
+            elif not backend:
                 expected = (
                     "Opaque" if draw["solid"] else run["backend"] + " · Shared glass shader"
                 )
@@ -253,6 +281,8 @@ def grade(folder, *, apple=False, metal=False, linux=False):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run the grader with Python assertions enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
     parser.add_argument("--folder", type=Path)
@@ -260,13 +290,15 @@ if __name__ == "__main__":
     backend.add_argument("--apple-gpu", action="store_true")
     backend.add_argument("--metal", action="store_true")
     backend.add_argument("--linux", action="store_true")
+    backend.add_argument("--windows", action="store_true")
     args = parser.parse_args()
+    native = dict(metal=args.metal, linux=args.linux, windows=args.windows)
     if args.folder is None:
-        subfolder = "metal" if args.metal else "linux" if args.linux else "apple" if args.apple_gpu else ""
-        args.folder = ROOT / subfolder
+        subfolder, _ = native_target(**native)
+        args.folder = ROOT / (subfolder or ("apple" if args.apple_gpu else ""))
     if args.pack:
-        pack(args.pack, args.folder, metal=args.metal, linux=args.linux)
-    report = grade(args.folder, apple=args.apple_gpu, metal=args.metal, linux=args.linux)
+        pack(args.pack, args.folder, **native)
+    report = grade(args.folder, apple=args.apple_gpu, **native)
     path = args.folder / "results.json"
     if args.pack:
         path.write_text(json.dumps(report, indent=2) + "\n")

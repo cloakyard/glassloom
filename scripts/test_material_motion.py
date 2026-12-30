@@ -109,6 +109,85 @@ class LinuxMotion(unittest.TestCase):
                     STUDY["grade"](folder, linux=True)
 
 
+class WindowsMotion(unittest.TestCase):
+    def setUp(self):
+        # A synthetic two-line chart tests the grading contract independently
+        # of the fonts and adapter installed in the Windows guest.
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.folder = Path(scratch.name)
+        mask = np.zeros((80, 160, 3), dtype=np.uint8)
+        mask[10:20, 74:86] = mask[50:60, 74:86] = 255
+        Image.fromarray(np.concatenate((mask, 255 - mask))).save(self.folder / "masks.png")
+        draws = json.loads((ROOT / "linux/capture.json").read_text())["runs"][0]["draws"]
+        self.host = dict(os="Windows 11 test", architecture="ARM64", dpi=96, renderScale=2,
+                         adapter="Microsoft Basic Render Driver", driver="D3D11 / WARP", binary="a" * 64)
+        self.run = dict(stem="windows", backend="D3D11", thicknesses=STUDY["THICKNESSES"],
+                        draws=draws, count=len(draws), ids=[d["n"] for d in draws])
+        self.samples = np.empty((len(draws), 2, 5, 400, 3), dtype=np.uint8)
+        for i, draw in enumerate(draws):
+            cells = self.samples[i]
+            cells[:] = 220 if draw["high"] or draw["solid"] else 220 + i % 8
+            cells[0, :, :120] = 16
+            cells[0, :, 120:240] = 48
+            if draw["dark"]:
+                cells[:] = 255 - cells
+
+    def grade(self):
+        record = dict(host=self.host, runs=[self.run], sha256="b" * 64)
+        (self.folder / "capture.json").write_text(json.dumps(record))
+        Image.fromarray(self.samples.reshape(-1, 400, 3)).save(self.folder / "samples.png")
+        return STUDY["grade"](self.folder, windows=True)
+
+    def test_identified_windows_adapters(self):
+        report = self.grade()
+        self.assertEqual(report["live-primary"]["labels"], 400)
+        self.host.update(adapter="Red Hat VirtIO GPU 3D controller",
+                         driver="D3D11 / Red Hat VirtIO GPU 3D controller")
+        self.assertEqual(self.grade(), report)
+
+    def test_rejects_wrong_capture_metadata(self):
+        for field, value in (("os", "Windows 10"), ("architecture", "AMD64"), ("dpi", 192),
+                             ("renderScale", 1), ("binary", "unknown"), ("adapter", "unknown"),
+                             ("driver", "D3D11 / Red Hat VirtIO GPU 3D controller")):
+            original = self.host[field]
+            self.host[field] = value
+            with self.subTest(field=field), self.assertRaises(AssertionError):
+                self.grade()
+            self.host[field] = original
+
+    def test_rejects_skipped_frame_and_single_faint_pixel(self):
+        self.run["ids"][-1] += 1
+        with self.assertRaises(AssertionError):
+            self.grade()
+        self.run["ids"][-1] -= 1
+        self.samples[0, 0, 4, 120] = 160
+        with self.assertRaisesRegex(AssertionError, "secondary"):
+            self.grade()
+
+    def test_both_roles_need_over_one_hundred_fully_covered_pixels(self):
+        path = self.folder / "masks.png"
+        with Image.open(path) as image:
+            masks = np.array(image).reshape(2, 80, 160, 3)
+        masks[0, 50:60, 74:76] = 254
+        Image.fromarray(np.concatenate(masks)).save(path)
+        with self.assertRaisesRegex(AssertionError, "fully covered pixels.*120, 100"):
+            self.grade()
+
+    def test_both_rows_must_show_the_same_binary_counter(self):
+        shot = np.zeros((320, 128, 3), dtype=np.uint8)
+        shot[4::160, 4:128:8] = 255
+        self.assertEqual(STUDY["frame_id"](shot, shot[160:]), 65535)
+        shot[4, 4] = 0
+        with self.assertRaises(AssertionError):
+            STUDY["frame_id"](shot, shot[160:])
+        shot[164, 4] = 0
+        self.assertEqual(STUDY["frame_id"](shot, shot[160:]), 65534)
+        shot[4::160, 4] = 127
+        with self.assertRaises(AssertionError):
+            STUDY["frame_id"](shot, shot[160:])
+
+
 class MetalMotion(unittest.TestCase):
     def test_stale_settings_queries_and_lenses(self):
         with tempfile.TemporaryDirectory() as tmp:
