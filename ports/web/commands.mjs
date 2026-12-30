@@ -268,8 +268,9 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     popup.style.top = Math.max(6,top + popup.offsetHeight <= innerHeight ? top :
       Math.min(box.top-popup.offsetHeight-5,innerHeight-popup.offsetHeight-6)) + "px";
   }
-  function open(i, touch = false) {
+  function open(i, touch = false, step = 0) {
     if (toggling) {
+      if (step) return; // No stable starting menu during beforetoggle.
       // Revoke the old selection now. Only the last requested replacement
       // survives and it must still be current when the native toggle ends.
       dismiss(false);
@@ -279,12 +280,25 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       });
       return;
     }
-    const menu = menus[i], button = buttons[i];
     const previous = trigger, before = dismissals, start = presentation;
+    let menu, button;
     const available = () => popup.isConnected && bar.contains(button) && !disabled(button) &&
       !button.closest("[hidden]") && button.getClientRects().length &&
       getComputedStyle(button).visibility==="visible" && (!menu.active || menu.active());
-    if (!available() || !currentVisit(start,before,previous)) return;
+    // Walk past unavailable openers without dismissing the current menu.
+    // An active() callback can replace the presentation during the walk.
+    for (let left=buttons.length;;) {
+      if (step) {
+        if (--left<=0) return;
+        i = (i+step+buttons.length)%buttons.length;
+      }
+      menu = menus[i];
+      button = buttons[i];
+      const ready = available();
+      if (!currentVisit(start,before,previous)) return;
+      if (ready) break;
+      if (!step) return;
+    }
     if (trigger === button) return close();
     if (trigger) {
       close(true,button);
@@ -368,9 +382,9 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     listen(button,"click",event => open(index,touched(event)));
     motion.attach(button,() => open(index,true),close);
     listen(button,"keydown",e => {
-      if (e.key === "ArrowDown" && !e.defaultPrevented && !composing(e)) {
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !e.defaultPrevented && !composing(e)) {
         e.preventDefault();
-        if (open(index)) choice()?.focus();
+        if (open(index)) choice(null,e.key==="ArrowUp")?.focus();
       }
     });
     buttons.push(button);
@@ -392,7 +406,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       case "ArrowLeft": case "ArrowRight": {
         const step = event.key === "ArrowLeft" ? -1 : 1;
         const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;
-        open((buttons.indexOf(trigger) + dir + buttons.length) % buttons.length); break;
+        open(buttons.indexOf(trigger),false,dir); break;
       }
       case "Home": case "End": next = choice(null,event.key==="End"); break;
       case "ArrowDown": case "ArrowUp":

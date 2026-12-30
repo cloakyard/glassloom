@@ -23,8 +23,9 @@ async function mount({style,shadow,mode,when,touch}) {
   bar.style.cssText="display:flex;justify-content:space-between;margin-top:40px";
   const actions=[];
   let active=true,name="Lake",restores=0;
+  const labels=when==="skip"?["Edit","View","Help"]:["Edit","View"];
   const menu=mountCommands(root,{bar,context:()=>({element:editor,name}),
-    menus:["Edit","View"].map(label=>({label,active:()=>label==="Edit" || active,
+    menus:labels.map(label=>({label,active:()=>label!=="View" || active,
       groups:[{id:label,items:[{id:label,label,run:target=>actions.push(label+"/"+target.name)}]}]}))});
   const [edit,view]=menu.triggers,panel=root.querySelector('[role="menu"]');
   for (const button of menu.triggers) button.style.cssText="height:48px;width:96px";
@@ -54,7 +55,7 @@ async function mount({style,shadow,mode,when,touch}) {
     arm() {
       if (!panel.matches(":popover-open") || edit.ariaExpanded!=="true" ||
           panel.hasAttribute("data-touch")!==touch) throw Error("Edit did not open as expected");
-      if (when==="before") mutate();
+      if (when!=="restore") mutate();
       editor.addEventListener("focus",()=>{
         restores++;
         name="River";
@@ -90,12 +91,32 @@ for (const engine of [chromium,firefox,webkit]) {
     });
     await page.goto("http://localhost/");
     const key=key=>page.keyboard.press(key);
+    // Up enters at the last enabled row. A horizontal arrow cannot
+    // toggle the only opener or discard the keyboard selection.
+    await page.evaluate(async()=>{
+      const {mountCommands}=await import("/commands.mjs");
+      const bar=document.body.appendChild(document.createElement("nav"));
+      const items=["First","Last","Disabled"].map(label=>({id:label,label,enabled:()=>label!=="Disabled",
+        run:()=>window.chosen=label}));
+      window.single=mountCommands(document.body,{bar,menus:[{label:"Edit",groups:[{id:"edit",items}]}]});
+      single.triggers[0].focus();
+    });
+    await key("ArrowUp");
+    await key("ArrowLeft");
+    await key("ArrowRight");
+    await key("Enter");
+    const one=await page.evaluate(()=>{
+      const restored=document.activeElement===single.triggers[0];
+      single.destroy();
+      return {chosen:window.chosen,restored};
+    });
+    if (one.chosen!=="Last" || !one.restored) failures.push({engine:engine.name(),one});
     const tap=async index=>page.touchscreen.tap(...await page.evaluate(i=>test.center(i),index));
     for (const shadow of [false,true]) for (const input of ["keyboard","touch"]) {
       const touch=input==="touch";
       await page.emulateMedia({reducedMotion:touch?"reduce":"no-preference",colorScheme:touch?"dark":"light"});
       // A target that is already hidden can only be addressed by keyboard.
-      for (const when of touch ? ["restore"] : ["before","restore"]) {
+      for (const when of touch ? ["restore"] : ["before","restore","skip"]) {
         const states={};
         for (const mode of when==="restore" ? [...modes,"rebind"] : modes) {
           await page.evaluate(mount,{style,shadow,mode,when,touch});
@@ -105,13 +126,18 @@ for (const engine of [chromium,firefox,webkit]) {
           if (touch) await tap(1);
           else await key(shadow?"ArrowLeft":"ArrowRight");
           const state=await page.evaluate(()=>test.state());
+          if (when==="skip" && state.open==="Help") {
+            await key(shadow?"ArrowRight":"ArrowLeft");
+            assert.equal(await page.evaluate(()=>test.state().open),"Edit");
+            await key(shadow?"ArrowLeft":"ArrowRight");
+          }
           // Probe whether a stale View menu can actually run a command.
           await key("ArrowDown");
           await key("Enter");
           const got=states[mode]={...state,...await page.evaluate(()=>test.finish())};
-          const open=when==="before"?"Edit":mode==="rebind"?"View":null;
-          const expected={open,expanded:open?[open]:[],focus:open==="View"?"panel":open?"Edit":"editor",
-            restores:when==="before"?0:1,done:true,actions:open==="View"?["View/River"]:open?["Edit/Lake"]:[]};
+          const open=when==="before"?"Edit":when==="skip"?"Help":mode==="rebind"?"View":null;
+          const expected={open,expanded:open?[open]:[],focus:open==="Edit"?"Edit":open?"panel":"editor",
+            restores:when==="before"?0:1,done:true,actions:open?[open+(when==="before"?"/Lake":"/River")]:[]};
           try { assert.deepEqual(got,expected); }
           catch { failures.push({engine:engine.name(),shadow,input,when,mode,got,expected}); }
         }

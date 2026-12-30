@@ -295,6 +295,7 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- In Web menu bars, Left and Right skip unavailable menus and keep the current menu open if it is the only choice. Up opens the menu at its last enabled command.
 - Web sliders keep an off-center grip when a parent scales the track. Tall Web menus now fold back toward their trigger as the labels fade.
 - Layers sharing a Web element keep their own foreground and glass appearance in sync when adaptive material is enabled.
 - Standard materials skip unnecessary blur samples at full tint or zero blur. [Metal and Web measurements](docs/research.md#standard-material-sampling-cost) cover both settings.
