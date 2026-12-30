@@ -77,7 +77,7 @@ const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
 // almost stationary tail of the reveal contributes little, so releasing
 // a few frames earlier barely changes when the waist reaches the button.
 const returnPeriod = .95*period;
-const returnTime = ms => -returnPeriod*Math.expm1(-Math.pow(4*ms/returnPeriod,1.175));
+const returnTime = ms => -returnPeriod*Math.expm1(-Math.pow(4*ms/returnPeriod,1.165));
 let settledEasing;
 function triggerReturn(win,end) {
   const duration = phases[end]?.returnMs ?? returnTime(end*stepMs);
@@ -129,7 +129,10 @@ function samples() {
     // The first drop is taller than it is wide. Draw in the shoulder
     // nearest the trigger before the body spreads across the commands.
     const pinch = smooth(ms/40)*Math.max(0,1-progress(40,160));
-    return {carry,pinch,returnMs:returnTime(ms),lead:progress(...LEAD),widen:progress(...ACROSS),unfurl:progress(...NEAR),
+    // The sides move fastest halfway through contraction. Keep the
+    // last interval into the button free of additional stretch.
+    const flex = i<=1 ? 0 : 4*pinch*(1-pinch);
+    return {carry,pinch,flex,returnMs:returnTime(ms),lead:progress(...LEAD),widen:progress(...ACROSS),unfurl:progress(...NEAR),
       round,tip:round+1.16*smooth(ms/48)*(1-progress(65,190)),
       ink:ramp(INK),
       // Clip clearance for the Web shadow grows once the panel has unfolded.
@@ -187,14 +190,14 @@ function reveal(panel,box,source) {
   const spread = room>length ? Math.min(.1,(room-length)/(room+length)) : 0;
   phases ??= samples();
   const cornerRadius = t => Math.max(0,radius+(resting-radius)*t).toFixed(2)+"px";
-  const frame = ({carry,pinch,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink},pull=0,stretch=0)=>{
+  const frame = ({carry,pinch,flex,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink},pull=0,stretch=0)=>{
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
     // The returning drop is taller and less pinched than the opening
     // drop. Let the far edge trail the near corner as it rounds off.
     // Limit this stretch to the same elongated triggers as the pinch.
     edges[(near+2)%4] -= pull*Math.min(travel,pinchWidth)*Math.max(0,tip-round)*(.5+spread+stretch);
-    pinch *= 1-pull*(.2+1.5*spread);
+    pinch *= 1-pull*(.2+1.5*spread+(.1+spread)*flex);
     edges[cross] += pinch*pinchWidth*share;
     edges[opposite] += pinch*pinchWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
@@ -223,10 +226,9 @@ function reveal(panel,box,source) {
     for (let i=1;i<last;i++) {
       const phase = phases[i];
       if (!phase.pinch && phase.tip<=phase.round) continue;
-      // A quick reversal stretches most while the sides move and
-      // compresses at the waist. Preserve the last interval into rest.
-      const moving = 4*phase.pinch*(1-phase.pinch);
-      const stretch = i===1 ? 0 : 2*spread*moving+recoil*(moving-phase.pinch);
+      // On a quick reversal let the drop stretch back toward the
+      // button as the near edge returns, after the narrowest point.
+      const stretch = i===1 ? 0 : phase.flex*(4*spread+6*recoil*(1-phase.carry))-recoil*phase.pinch;
       frames[i] = frame(phase,smooth((last-i)*stepMs/(period/4)),stretch);
     }
   }};
