@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,indirectLinkClick,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
+import {bindActivation,bindContact,claimTouch,indirectLinkClick,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
 import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -147,13 +147,16 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       event?.pointerType || "keyboard");
   }
 
-  // Keep the native hit area, implicit capture, click and form submission.
-  // The shared contact guard filters only a release whose owner was revoked.
+  // A stale touch click can swallow a newer mouse or pen click before
+  // the browser dispatches it. Consume only that finger's touchend on
+  // takeover. Ordinary taps keep native focus, click and form submission.
+  let tapGuard;
   const release = bindContact(button,{
     signal,capture:false,nativeClick:true,escapeOwner,
-    begin(event) {
+    begin(event,lifetime) {
       if (disabled()) return false;
       if (tracking) finish();
+      tapGuard = claimTouch(event,lifetime,signal);
       liftFace(event);
     },
     move({touch},event) {
@@ -167,8 +170,14 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       pressure(across && event.clientY>=b.top-vertical && event.clientY<b.bottom+vertical,
         true,touch ? event.timeStamp : undefined);
     },
-    end({touch},event) { finish(false,touch ? event.timeStamp : undefined); },
-    cancel(stamp) { finish(true,stamp); },
+    end({touch},event) {
+      tapGuard?.abort();
+      finish(false,touch ? event.timeStamp : undefined);
+    },
+    cancel(stamp,cause) {
+      if (cause?.pointerType!=="mouse" && cause?.pointerType!=="pen") tapGuard?.abort();
+      finish(true,stamp);
+    },
   });
   if (link) bindLinkPress(button,signal,release);
   button.addEventListener("keydown",preventReturnRepeat,{signal});

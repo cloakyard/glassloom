@@ -27,7 +27,7 @@ def stage(package, dest):
     return dict(module=module, button=hashlib.sha256((dest/"button.mjs").read_bytes()).hexdigest())
 
 
-def check(report, model, *, archived=False):
+def check(report, model, *, archived=False, regression=False):
     if report["model"] != model or report["runtime"] != RUNTIME:
         raise ValueError("Mismatched simulator")
     packages = report["packages"]
@@ -82,20 +82,25 @@ def check(report, model, *, archived=False):
         hold = trials[1]
         if not 540 <= hold["sampleTime"] < hold["events"][1][4] or hold["events"][1][4] < 850:
             raise ValueError(f"Missing stable hold for {name}")
-        expected = rest if name == plain else [*full, name.startswith("Previous")]
+        expected = rest if name == plain else [*full, not regression and name.startswith("Previous")]
         if hold["held"] != expected:
             raise ValueError(f"Unexpected held pressure, face or pending frame for {name}")
-    print(model, "20 gestures matched WebKit activation, pending frames on hold 2 → 0", flush=True)
+    print(model, "20 gestures matched WebKit activation, pending frames on hold",
+          "0 → 0" if regression else "2 → 0", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", nargs=3, type=Path, metavar=("PREVIOUS", "CURRENT", "OUT"))
     parser.add_argument("--check-recorded", action="store_true")
+    parser.add_argument("--regression", action="store_true",
+                        help="require both captured builds to stop scheduling during a hold")
     args = parser.parse_args()
     if args.check_recorded == bool(args.capture):
         parser.error("Choose either --check-recorded or --capture")
     if args.check_recorded:
+        if args.regression:
+            parser.error("--regression requires --capture")
         for model in MODELS:
             report = json.loads((SAVED / (model + ".json")).read_text())
             check(report, model, archived=True)
@@ -116,7 +121,7 @@ def main():
                 records, _ = capture(model, source, out, traces, name="Button")
                 report = dict(model=model, runtime=RUNTIME, packages=packages, records=records)
                 (out/(model+".json")).write_text(json.dumps(report,indent=2)+"\n")
-                check(report, model)
+                check(report, model, regression=args.regression)
 
 
 if __name__ == "__main__":

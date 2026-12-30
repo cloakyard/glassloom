@@ -198,6 +198,23 @@ async function trustedPen(page,[x,y]) {
       if(!baseline) assert.deepEqual(row,{moves:1,actions:chord===1?["native","submit"]:[]});
       results[chord]=row;
     }
+    // Lift the revoked finger on either side of the winning release.
+    // Its compatibility click must neither submit nor steal that release.
+    for(const pointerType of ["mouse","pen"]) for(const fingerFirst of [true,false]) {
+      const send=down=>client.send("Input.dispatchMouseEvent",{x,y,pointerType,
+        type:down?"mousePressed":"mouseReleased",button:"left",buttons:+down,clickCount:1});
+      await withTouch(page,async({start,lift})=>{
+        await start(x,y);
+        await send(true);
+        if(fingerFirst) await lift();
+        if(!baseline) assert.deepEqual(await page.evaluate(()=>fixture.events),[]);
+        await send(false);
+        if(!fingerFirst) await lift();
+      });
+      const actions=await page.evaluate(()=>fixture.events.splice(0));
+      if(!baseline) assert.deepEqual(actions,["native","submit"],pointerType+" takeover, finger first "+fingerFirst);
+      results[pointerType+(fingerFirst?"Last":"First")]=actions;
+    }
   } finally {await client.detach()}
   return results;
 }
