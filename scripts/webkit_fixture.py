@@ -86,7 +86,7 @@ def capture(model, source, out, traces, *, name, condition=None, inspect_device=
             sim("delete", device)
 
 
-def run_fixture(description, name, directory, archived_module, verify):
+def run_fixture(description, name, directory, archived_module, verify, *, check_log=None):
     """Replay a single HTML page with its companion XCTest or grade saved data."""
     saved = SOURCE.parents[1] / directory
     page = name.replace(" ", "")
@@ -116,7 +116,9 @@ def run_fixture(description, name, directory, archived_module, verify):
         shutil.copyfile(SOURCE / (page + ".html"), pages / "explore.html")
         with host(source, page + "Tests.swift") as traces:
             for model in MODELS:
-                records, _ = capture(model, source, out, traces, name=name)
+                records, log = capture(model, source, out, traces, name=name)
+                if check_log is not None:
+                    check_log(model, log.read_text().splitlines())
                 report = dict(model=model, runtime=RUNTIME, module=module, records=records)
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2)+"\n")
                 verify(report, model)

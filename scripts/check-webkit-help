@@ -1,7 +1,19 @@
 #!/usr/bin/env python3
 """Verify packaged HelpLink navigation and local dialog return in a WKWebView."""
 
+import re
+
 from webkit_fixture import MODELS, RUNTIME, run_fixture
+
+
+def check_frames(model, lines):
+    # A CSS button can still expose just its glyph to accessibility.
+    frames = [line for line in lines if line.startswith("Help AX ")]
+    if len(frames) != 2 or frames[0] != "Help AX Calendar guide (24.0, 140.0, 44.0, 44.0) 42":
+        raise ValueError(f"{model} expected one full-size guide and one button: {frames}")
+    # WebKit reports Other (1) for aria-haspopup=dialog. Also accept Button (9).
+    if not re.fullmatch(r"Help AX Calendar help \(92\.0, 140\.0, 44\.0, 44\.0\) [19]", frames[1]):
+        raise ValueError(f"{model} wrong help button role or frame: {frames[1]}")
 
 
 def verify(report, model):
@@ -44,4 +56,4 @@ def verify(report, model):
 
 if __name__ == "__main__":
     run_fixture(__doc__, "Help Route", "evidence/verification/help-web/touch",
-                "glassloom-a629ee335e17194d", verify)
+                "glassloom-f7635d37512fe8e2", verify, check_log=check_frames)

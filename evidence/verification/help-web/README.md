@@ -32,7 +32,7 @@ For a live surface, supply each controller with an `invalidate` callback that sc
 
 ## Browser and input coverage
 
-On December 30, 2026, Playwright ran `glassloom-4409b512ab08713d` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](desktop-size.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 24 × 24 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 12 and 22 px.
+On December 30, 2026, Playwright ran `glassloom-f7635d37512fe8e2` on macOS 27.3.1 (26C91), M2 Max. The [two matching runs](results.json) used separate browser contexts for a light 688 × 484 desktop and a dark 390 × 844 touch viewport with reduced motion. Both Help controls measured 24 × 24 CSS px on desktop and 44 × 44 on touch. The glass layer radii were 12 and 22 px.
 
 | Engine | Desktop inputs | Touch viewport inputs | Surface |
 | --- | --- | --- | --- |
@@ -45,6 +45,8 @@ On December 30, 2026, Playwright ran `glassloom-4409b512ab08713d` on macOS 27.3.
 - All three engines exposed the expected link name and disabled state in Playwright's ARIA snapshot. The decorative question mark is absent from the accessible content in both states. Chromium's accessibility tree additionally reported the link role, name, disabled state and focus before removal, during removal and after reactivation. The dialog button never submitted its containing form. Destroying both controllers restored the original content and accessible name.
 - The [SwiftUI comparison](../help-routing/README.md) uses a 24 pt Mac help button. The previous desktop Web control measured 28 px. These checks do not measure spoken output, physical taps, native Help Book routing or the visual accuracy of a moving glass rim.
 
+The [earlier desktop size check](desktop-size.json) and [earlier dialog run](local.json) used different module revisions. The current measurements use one build for all four input environments. The [size check](../../../site/scripts/help-geometry.mjs) requires the exact layout diameter and checks the visible box independently within 0.0001 CSS px. This covers the Linux Firefox [rounding observation](https://github.com/cloakyard/glassloom/actions/runs/52638514927/job/162894161455) of 27.99999237060547 for the previous 28 px target. A visible change of 0.001 px still fails.
+
 ## Almanac
 
 The [Web showcase](../../../site/src/pages/showcase/almanac.astro) now registers the Help layer on the calendar’s GPU surface. Previously the toolbar background covered the canvas and Help displayed the solid fallback. Calendar help shares the strength and opacity settings. The toolbar’s neutral background is drawn into the backdrop.
@@ -53,7 +55,7 @@ On the same Mac, Playwright visited the built showcase at 1100 × 840 in light m
 
 ## iPhone and iPad help navigation
 
-On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and the earlier Web module `glassloom-a629ee335e17194d` used for the paired [browser](results.json) and [dialog](local.json) measurements. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
+On December 30, 2026, the [iPhone 17](touch/iPhone-17.json) and [iPad A16](touch/iPad-A16.json) runs used disposable iOS and iPadOS 27.3 simulators in portrait on the same Mac with Xcode 27.3 and the same Web module `glassloom-f7635d37512fe8e2` used for the paired [browser](results.json) and [dialog](../help-routing/web.json) measurements. The [XCTest](../../../reference/search-web/HelpRouteTests.swift) located the named link and button through native accessibility queries. WebKit reported trusted primary touch events on the [packaged WebGL 2 page](../../../reference/search-web/HelpRoute.html) over loopback. Both Help controls had 44 × 44 CSS px targets.
 
 Each run checked nine taps. Navigation used the browser’s normal fragment and scroll handling.
 
@@ -65,7 +67,7 @@ Each run checked nine taps. Navigation used the browser’s normal fragment and 
 
 The earlier `glassloom-ff831a8b05f34aab` build exposed a 10 × 22 pt accessibility frame for Calendar guide. A tap near the edge still worked. The plain link produced the same small frame. Hiding just the decorative question mark span from accessibility with `aria-hidden="true"` expanded the plain link’s frame to 44 × 44 pt. Repeating the nine taps with the correction in Glassloom confirmed the full frame on both devices. The link kept its name and Link (42) type. XCTest now checks the exposed width and height independently of the CSS size.
 
-The [grader](../../../scripts/check-webkit-help) checks renderer, geometry, focus, visibility and action counts. The trace samples settled states after lift. It does not measure display cadence, physical touch or spoken announcements.
+The [grader](../../../scripts/check-webkit-help) checks renderer, geometry, focus, visibility and action counts. Live runs also read both native accessibility frames directly from the XCTest log, independently of the Web page’s CSS measurements. The trace samples settled states after lift. It does not measure display cadence, physical touch or spoken announcements.
 
 ## Repeat
 

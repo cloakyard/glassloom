@@ -1,5 +1,6 @@
 // Replay the package with real browser input and the public Calendar help label.
 import assert from "node:assert/strict";
+import {helpSize} from "./help-geometry.mjs";
 import {readdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {chromium,webkit,firefox} from "playwright";
@@ -35,8 +36,7 @@ for (const engine of [chromium,webkit,firefox]) {
       const opener=page.getByRole("button",{name:"Calendar help",exact:true});
       const dialog=page.getByRole("dialog",{name:"Calendar help",exact:true});
       const done=page.getByRole("button",{name:"Done",exact:true});
-      const {width,height}=await opener.boundingBox();
-      assert.deepEqual([width,height],touch?[44,44]:[24,24]);
+      const {width,height}=await helpSize(opener,touch?44:24);
       assert.equal(await opener.getAttribute("aria-controls"),"popup");
       assert.equal(await opener.getAttribute("aria-haspopup"),"dialog");
       const steps=[];

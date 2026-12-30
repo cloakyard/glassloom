@@ -1,20 +1,20 @@
 {
   "platform": "darwin 27.3.0",
-  "version": "glassloom-a629ee335e17194d",
+  "version": "glassloom-f7635d37512fe8e2",
   "runs": [
     {
       "engine": "chromium",
       "build": "161.0.8219.4",
       "touch": false,
-      "width": 28,
+      "width": 24,
       "backend": "WebGPU",
       "faces": [
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         },
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         }
       ],
@@ -102,15 +102,15 @@
       "engine": "webkit",
       "build": "27.2",
       "touch": false,
-      "width": 28,
+      "width": 24,
       "backend": "Opaque",
       "faces": [
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         },
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         }
       ],
@@ -160,15 +160,15 @@
       "engine": "firefox",
       "build": "162.0.1",
       "touch": false,
-      "width": 28,
+      "width": 24,
       "backend": "Opaque",
       "faces": [
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         },
         {
-          "radius": 14,
+          "radius": 12,
           "role": "button"
         }
       ],

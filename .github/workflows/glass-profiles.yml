@@ -241,6 +241,7 @@ on:
       - 'scripts/verify-status-web.py'
       - 'site/scripts/test-status-web.mjs'
       - 'site/scripts/test-help-web.mjs'
+      - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
