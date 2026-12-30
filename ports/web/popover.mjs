@@ -87,14 +87,13 @@ function trackEditors(dialog,dismiss,deactivate,signal) {
     child?.abort();
     child = null;
     if (!dialog.open || signal.aborted) return;
-    function visit(parent,owner) {
+    function visit(parent) {
       for (const element of parent.querySelectorAll("iframe")) {
         const {signal} = child ??= new AbortController();
         element.addEventListener("load",watch,{signal});
         const frame = element.contentDocument;
         const nested = frame?.defaultView;
         if (!nested) continue;
-        const host = owner ?? element;
         nested.addEventListener("blur",blur,{signal});
         const composing = trackComposition(frame,signal);
         nested.addEventListener("keydown",event => {
@@ -102,12 +101,20 @@ function trackEditors(dialog,dismiss,deactivate,signal) {
               !dialogNavigation(event) || composing(event) || !frame.hasFocus()) return;
           // A Help panel may own its own editor inside another panel.
           // Never let an outer listener dismiss the wrong dialog.
-          if (host.closest("dialog[open]") !== dialog || frame.querySelector(":modal,:popover-open") ||
-              (event.target.type === "search" && event.target.value)) return;
+          if (event.target.type === "search" && event.target.value) return;
+          // The innermost frame can be inside another document's modal.
+          // Check every intervening document before claiming its Escape.
+          for (let current = frame; current !== doc;) {
+            if (current.querySelector(":modal,:popover-open")) return;
+            const host = current.defaultView?.frameElement;
+            if (!host || (host.ownerDocument === doc &&
+                host.closest("dialog[open],:popover-open") !== dialog)) return;
+            current = host.ownerDocument;
+          }
           event.preventDefault();
           dismiss("escape");
         },{signal});
-        visit(frame,host);
+        visit(frame);
       }
     }
     visit(dialog);
@@ -146,6 +153,11 @@ function trackEditors(dialog,dismiss,deactivate,signal) {
       if (active?.localName === "iframe" && dialog.contains(active)) watch();
     },0);
   }
+  // A Help panel can mount its first editor after onShow. Its load
+  // precedes the deferred blur check, even for an immediate focus.
+  dialog.addEventListener("load",event => {
+    if (!child && event.target.localName === "iframe") watch();
+  },{capture:true,signal});
   win.addEventListener("blur",blur,{signal});
   signal.addEventListener("abort",() => {
     win.clearTimeout(check);
@@ -233,7 +245,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (tracking) return;
     tracking = new AbortController();
     const {signal} = tracking;
-    if (onDeactivate || dialog.querySelector("iframe")) trackEditors(dialog,dismiss,onDeactivate,signal);
+    trackEditors(dialog,dismiss,onDeactivate,signal);
     const size = new win.ResizeObserver(schedule);
     size.observe(dialog);
     size.observe(opener);

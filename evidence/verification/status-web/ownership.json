@@ -1,0 +1,119 @@
+{
+  "module": "glassloom-c6b4c8e9c84a6de4",
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": false,
+      "width": 500,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": true,
+      "width": 390,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": false,
+      "width": 500,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": true,
+      "width": 390,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "width": 500,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "width": 390,
+      "departures": [],
+      "wrapper": [
+        true,
+        false,
+        "launch",
+        "escape"
+      ],
+      "late": [
+        true,
+        false,
+        "more",
+        "escape"
+      ]
+    }
+  ]
+}

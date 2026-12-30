@@ -7,6 +7,7 @@ import {chromium,firefox,webkit} from "playwright";
 import {waitForPresentation} from "./presentation-ready.mjs";
 
 const folder=resolve(process.argv[2]), files=new Set(await readdir(folder));
+const ownership=process.argv.includes("--ownership");
 const baseline=process.argv.includes("--before");
 const home="http://127.0.0.1:7011", external="http://127.0.0.1:7012/edit";
 const report={module:basename(folder),runs:[]};
@@ -23,6 +24,9 @@ async function run(browser,touch) {
       <button id="more">Help</button><dialog id="guide"><button id="back">Back</button>
       <iframe title="Guide" src="/edit"></iframe></dialog></dialog></main>`,
     wrapper:`<style>body{margin:0}</style><iframe src="${external}" width="220" height="66" style="border:0"></iframe>`,
+    local:`<style>body{margin:0}dialog{padding:0;margin:0;border:0}iframe{width:220px;height:44px;border:0}</style>
+      <button id="launch">Help</button><dialog id="details"><button id="done">Done</button>
+      <iframe title="Detail" src="/edit"></iframe></dialog>`,
     edit:'<input aria-label="Caption" style="height:44px;width:180px">',
   };
   const result={engine:browser.browserType().name(),version:browser.version(),touch,width,departures:[]};
@@ -58,6 +62,45 @@ async function run(browser,touch) {
       node.addEventListener("load",()=>resolve(),{once:true});
       node.src=src;
     }),src);
+    if (ownership) {
+      await navigate("/local");
+      const inner=frame.contentFrame();
+      await inner.locator("#launch").evaluate(async opener=>{
+        const {mountHelpLink}=await import("/index.mjs");
+        window.reasons=[];
+        window.help=mountHelpLink({opener,label:"Details",dialog:document.querySelector("#details"),
+          done:document.querySelector("#done"),onClose:reason=>reasons.push(reason)});
+      });
+      await open();
+      await press(inner.locator("#launch"));
+      const field=inner.frameLocator("iframe").getByRole("textbox");
+      await field.focus();
+      await page.keyboard.press("Escape");
+      result.wrapper=await app.evaluate(()=>{
+        const frame=document.querySelector("iframe").contentDocument;
+        return [extra.expanded,frame.querySelector("dialog").open,frame.activeElement.id,...frame.defaultView.reasons];
+      });
+      if (!baseline) assert.deepEqual(result.wrapper,[true,false,"launch","escape"]);
+      await app.evaluate(()=>{
+        document.querySelector("iframe").contentWindow.help.destroy();
+        if (extra.expanded) extra.activate();
+        document.querySelector("#guide iframe").remove();
+      });
+      await open();
+      await press(app.locator("#more"));
+      await waitForPresentation(app.locator("#guide"));
+      await app.locator("#guide").evaluate(dialog=>{
+        dialog.insertAdjacentHTML("beforeend",'<iframe title="Late" src="/edit"></iframe>');
+      });
+      await app.frameLocator("iframe[title=Late]").getByRole("textbox").focus();
+      await page.keyboard.press("Escape");
+      result.late=await app.evaluate(()=>[extra.expanded,document.getElementById("guide").open,
+        document.activeElement.id,...reasons]);
+      if (!baseline) assert.deepEqual(result.late,[true,false,"more","escape"]);
+      await app.evaluate(()=>{help.destroy();extra.destroy()});
+      assert.deepEqual(await page.pageErrors(),[]);
+      return result;
+    }
     for (const mode of ["direct","wrapper","navigate"]) {
       if (mode!=="direct") await navigate(mode==="wrapper"?"/wrapper":"/edit");
       await open();

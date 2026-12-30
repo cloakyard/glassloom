@@ -56,6 +56,12 @@ The app could observe focus entering a foreign editor, but received no blur when
 
 The comparison used `glassloom-46b566800928947a` and `glassloom-04a158583b9b7b9e`, with only the panel changes applied to the first module. The mouse profile used a 500 px app inside its own origin. The emulated touch profile used a 390 px app inside the other origin. Both used keyboard input and the three browser versions below. Escape from a cross-origin editor and real touch or assistive feedback remain unverified.
 
+### Escape across documents and after late mounting
+
+When Help lives inside a same-origin frame and contains its own editor frame, Escape must return to the **Help** button inside that frame. A different case adds the first editor to an already open Help dialog. Both cases should keep Capture open. In the [previous run](ownership-before.json), the outer panel closed in four of six framed cases. All six late-mounted editors left Help open.
+
+The controller now checks intermediate documents for an open modal or popover before handling Escape. It also listens for the first frame to load during an opening. In [three identical runs](ownership.json), all 12 cases closed only Help, reported one Escape and returned focus to the correct button. The earlier 18 cross-origin departures and six nested checks retained their recorded results. Only `popover.mjs` differed between `glassloom-6caddd6c92106bc0` and `glassloom-c6b4c8e9c84a6de4`. Tests used the same browser profiles described above, mouse or emulated touch to open Help, programmatic field focus and browser-routed Escape. They do not cover Escape from a foreign document.
+
 ## Test conditions
 
 On December 30, 2026, Playwright ran headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1 (26C91). For the package and Lightbox comparisons, each browser used a 700 px wide light frame with mouse input and reduced motion, then a 390 px wide dark frame with emulated touch and ordinary motion. The nested replay used a 410 × 380 px app frame and a 220 × 72 px child frame with reduced motion. Both tests used keyboard input. The previous ZIP contained `glassloom-67ec106dc39ec3c7`. The nested replay compared `glassloom-c5c70e730525be9a` with `glassloom-a629ee335e17194d`. A synthetic persisted pagehide separately exercised cleanup in the package.
@@ -92,4 +98,10 @@ For the cross-origin and nested Help checks, point the runner at the single modu
 
 ```sh
 node site/scripts/test-panel-editors.mjs "$WEB"/glassloom-* > target/status-editors.json
+```
+
+For the two additional Escape paths, use the following command. Append `--before` with the previous module from `8a5dc3ab6`. The order of listeners can change how often the previous module dismisses Capture.
+
+```sh
+node site/scripts/test-panel-editors.mjs "$WEB"/glassloom-* --ownership > target/status-ownership.json
 ```
