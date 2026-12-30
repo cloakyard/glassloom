@@ -39,7 +39,7 @@ SIGNALS = {
 }
 # A qualified call or a method on a receiver whose type could be inferred.
 BUILDERS = set("divider spacer bottom_accessory scopes suggestions visibility_toggle "
-               "launch_scene review relative concentric".split())
+               "launch_scene review relative".split())
 PROXIES = set("InspectorCommands ToolbarCommands ToolbarItem toolbar ToolbarOverflowMenu OutlineGroup DisclosureGroup "
               "LazyHGrid LazyVGrid LazyHStack LazyVStack contextMenu ForEach".split())
 LEXEMES = re.compile(r"""//[^\n]*|/\*.*?\*/|'(?:\\.|[^'\\])'|r(#+)".*?"\1""" r'|"(?:\\.|[^"\\])*"', re.S)
@@ -49,6 +49,8 @@ TOKEN = re.compile(r'\bGlass\w+(?:::\w+)?|\.\w+(?=\s*\()')
 DEFINITION = re.compile(r'\b(?:struct|enum|type|trait)\s+(Glass\w+)\b')
 BUTTON_CALLBACK = re.compile(r'\bGlassButton::new\s*\([^,();{}]*,[^,();{}]*,\s*(?:move\s*)?\|[^|]*\|')
 CALL_TOKEN = re.compile(r'[()]|\.\s*show_settings\s*(?=\()')
+MODULE = re.compile(r'^\s*#\[path\s*=\s*"([^"]+\.rs)"\]\s*mod\s+\w+;', re.M)
+INCLUDE = re.compile(r'^\s*include!\(\s*"([^"]+\.rs)"\s*\)', re.M)
 
 
 def opens_settings(text):
@@ -84,9 +86,25 @@ def collect(files, name=None, owners=None):
                 owners[symbol].add(name)
         # Host actions distinguish these recipes from any command group or open document.
         refs.update(re.findall(r"\b(?:TakePhoto|NewDraft)\b", text))
-        refs.update(TOKEN.findall(text))
+        # GlassContainerShape::relative takes a color. GPUI's no-argument
+        # layout modifier can appear alongside unrelated container geometry.
+        refs.update(TOKEN.findall(re.sub(r"\.relative\s*\(\s*\)", " ", text)))
     refs.update({s.split("::")[0] for s in refs if "::" in s})
     return refs
+
+
+def example_sources(main):
+    """Follow shared Rust scenes from each consumer, including nested imports."""
+    pending, files = [main], set()
+    while pending:
+        path = pending.pop()
+        if path in files or not path.is_relative_to(main.parent):
+            continue
+        files.add(path)
+        text = path.read_text()
+        for rel in MODULE.findall(text) + INCLUDE.findall(text):
+            pending.append((path.parent / rel).resolve())
+    return files
 
 
 def consumers():
@@ -102,7 +120,7 @@ def consumers():
             groups["starters"][slug] = collect([main, *files])
         else:
             group = "apps" if name in APPS else "studies"
-            groups[group][name] = collect([main, *(base / name).rglob("*.rs")])
+            groups[group][name] = collect(example_sources(main))
     if groups["apps"].keys() != APPS or groups["starters"].keys() != starters.keys():
         raise ValueError("Review starter and app classifications")
     for test in sorted((CRATE / "tests").glob("*.rs")):
