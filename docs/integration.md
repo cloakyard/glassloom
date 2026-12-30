@@ -2174,6 +2174,8 @@ let registration = extra.install_with_panel(w, cx, Self::panel);
 let registration = extra.install(w, cx);
 ```
 
+On Web, an embedded editor on another origin receives Escape inside its own document. If you control the outer page, app and editor, connect them with the [optional frame example](../evidence/verification/status-web/bridge/README.md). Register each exact origin, let the editor consume its own shortcuts first and make its caption inert while hidden. Keep a visible close control for independent frames and for input before the connection opens.
+
 Use `GlassToolbar::default_item` to add a Sidebar, Inspector or Customize action from `GlassDefaultToolbarItem`. Move it with `.place_default(Sidebar, GlassToolbarPlacement::Trailing)`, hide it with `.remove_default(Sidebar)` or provide your own element with `.replace_default(Sidebar, button)`. Keep the layout and action handlers on the host. These roles belong to the Glassloom toolbar.
 
 Try the [Lightbox example](../crates/glassloom/examples/lightbox/scene.rs) or [compare desktop controls](research.md#desktop-controls-in-lightbox).
@@ -2208,9 +2210,11 @@ The 64 pt preview prefers a fitted icon, then a cropped image, then a text or UR
 
 Opening the sheet captures the item, destination and completion handler together. An active review or pending handoff blocks another presentation on the same link. Use `.on_finish()` to handle `Cancelled`, `Copied`, `HandedOff`, `Unavailable` or `Failed`. Escape, Cancel and a click outside the sheet dismiss the review. Use `.destination(label, callback)` to supply an app chooser returning a GPUI task.
 
+The fixed-height review slides up from the bottom. Escape, Cancel and backdrop dismissal reverse the current movement. The review stays active until focus returns. Calling `dismiss()` directly, copying or handing off to a service closes it immediately. The [window replay](../evidence/verification/postcard-preview/motion/README.md) shows an interrupted opening. Reduce Motion skips the travel. Draggable sheets with multiple heights keep their existing gesture behavior.
+
 On macOS the [system picker](../evidence/verification/share-mac/README.md) attaches to the visible Share button when the review closes. A request without a mounted opener uses the window center. Selecting a service reports `HandedOff` even if the user later discards the draft. Escape reports `Cancelled`.
 
-[Windows](../evidence/verification/share-windows/README.md) waits for the system share to complete or be cancelled. The tested Windows 11 ARM64 flyout stayed open on injected Escape. Wait for completion or cancellation before restoring focus. Copy link inside the flyout leaves it open. Closing it after copying still reports `Cancelled` for the share. Use the review's own Copy action for an explicit `Copied` result. If Windows lacks the completion or cancellation interface, `HandedOff` only confirms that the shell requested the data. A missing data request after 30 seconds or a missing terminal event after five minutes reports `Failed`. A link that Windows would rewrite is offered as the original reviewed text.
+[Windows](../evidence/verification/share-windows/README.md) waits for the system share to complete or be cancelled. The tested Windows 11 ARM64 flyout stayed open on both injected and virtual keyboard Escape. Use its Close button to cancel. A [local receiver](../evidence/verification/share-windows/README.md#local-delivery-and-return-to-share) got both the original text and the typed WebLink for a URL. Wait for completion or cancellation before restoring focus. Copy link inside the flyout leaves it open. Closing it after copying still reports `Cancelled` for the share. Use the review's own Copy action for an explicit `Copied` result. If Windows lacks the completion or cancellation interface, `HandedOff` only confirms that the shell requested the data. A missing data request after 30 seconds or a missing terminal event after five minutes reports `Failed`. A link that Windows would rewrite is offered as the original reviewed text.
 
 Linux asks the OpenURI portal to choose a handler for a recipient-free email draft. On X11 the chooser belongs to the window that requested it. Wayland requests currently omit the parent. [Ubuntu tests](../evidence/verification/share-linux/README.md) cover local drafts, cancellation and portal refusal. Installed handlers and portal support vary. A handoff can still be cancelled in the receiving app. Never use it as a delivery receipt.
 
@@ -3342,6 +3346,16 @@ let guide = GlassLink::new("calendar-guide", "Calendar help", "https://example.o
 ```
 
 The desktop Help button is 24 pt across. The global touch presentation increases it to 44 pt. Use `GlassHelpLink::new` for a local action such as opening a popover. Text links and URL-based Help buttons cancel a held press if you replace or disable the destination, even if you restore it before release. Updating the label alone keeps the press active when the hit area stays in place.
+
+On macOS, open an [indexed Help Book topic](../evidence/verification/help-routing/book/README.md) from a bundled app. Set `CFBundleHelpBookFolder` and `CFBundleHelpBookName` in the app's Info.plist, then pass the literal anchor name without a leading `#`.
+
+```rust
+#[cfg(target_os = "macos")]
+let help = glassloom::GlassHelpLink::anchor("arrival", "Arrival help", "arrival", None)
+    .expect("valid Help Book anchor");
+```
+
+`None` uses the app's default book. To name a registered book, pass `Some("org.example.travel.help".into())`. The constructor rejects empty or blank names and embedded NUL characters. Check that the book actually contains the topic when packaging the app. AppKit resolves it on activation without reporting whether navigation succeeded.
 
 On Windows, a link exposes its title as the UI Automation name and its destination as a read-only value. To try the three label styles, run `cargo run --locked -p glassloom --example button_sizes -- --links`. In the Windows example, Tab to Field notes and press Space. Press 2 to disable it, then click the background and press 7 to give the same link its replacement URL. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
 

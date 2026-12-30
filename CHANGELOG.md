@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Fixed-height desktop sheets now slide in and reverse when cancelled during opening. Reduce Motion skips travel. [Postcard on Windows](evidence/verification/share-windows/README.md) now has a repeatable local receiver test for successful shares and focus return.
+
+On macOS, [Help buttons](docs/integration.md#add-links-and-labels) can open named topics in an indexed Help Book. The [Web frame example](evidence/verification/status-web/bridge/README.md) lets cooperating frames dismiss a panel after the editor handles its own Escape shortcuts. The offline tab viewer fits wider fonts at 320 px.
+
 With Reduce Motion on, pressing a tab while Search is selected now shows a stationary preview under your finger. Dragging moves it between destinations and cancelling restores Search. The [same interaction](site/scripts/test-search-reduced.mjs) works in both reading directions.
 
 WebGL 2 surfaces mounted with [`eager: true`](ports/web/README.md#reduce-shader-startup-work) can draw as soon as the shader is ready. Input, resizing and backdrop changes still take priority.
