@@ -193,6 +193,17 @@ async function run(engine) {
       assert.deepEqual([done.stage,done.focused,done.destinations,done.query],["tabs","map",["map"],"Lake"]);
       const tabAX = await focusedAX();
       if (client) assert.deepEqual(tabAX,["tab","Map",true]);
+      // The next arrow can arrive while Escape is still folding Search.
+      await page.evaluate(()=>test.view.focus());
+      await page.locator("#outside").focus();
+      await settle();
+      await focus("#map");
+      assert.equal((await read()).focused,"map");
+      await key("Escape");
+      await key(reduced?"ArrowLeft":"ArrowRight");
+      const escaped = await read();
+      assert.deepEqual([escaped.stage,escaped.focused,escaped.destinations,escaped.query],
+        ["tabs","trips",["map","trips"],"Lake"]);
       assert.deepEqual(await page.pageErrors(),[]);
       console.log(JSON.stringify({...result,tabAX,returned:done.focused,destinations:done.destinations}));
     }
