@@ -8,6 +8,25 @@ struct ReplayError: LocalizedError {
 
 @available(macOS 26, *)
 struct ControlRecording {
+    // A key window can still be hidden under a floating panel. GPUI then
+    // suspends its display link while ScreenCaptureKit repeats the last frame.
+    @MainActor static func prepareWindow(_ window: NSWindow, control: String) async throws {
+        if let area = window.screen?.visibleFrame {
+            window.setFrameOrigin(NSPoint(x: area.minX, y: area.midY - window.frame.height / 2))
+        }
+        try await Task.sleep(for: .milliseconds(900))
+        try checkWindow(window, control: control, phase: "before")
+    }
+
+    @MainActor static func checkWindow(_ window: NSWindow, control: String, phase: String) throws {
+        guard window.isKeyWindow else {
+            throw ReplayError(message: "\(control) window lacks focus \(phase) capture")
+        }
+        guard window.occlusionState.contains(.visible) else {
+            throw ReplayError(message: "\(control) window is fully occluded \(phase) capture")
+        }
+    }
+
     let windowID: Int
     let height: CGFloat
     let filter: SCContentFilter

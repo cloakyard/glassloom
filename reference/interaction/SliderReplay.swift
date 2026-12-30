@@ -123,8 +123,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
                                   metalLayer: CAMetalLayer? = nil, command: @escaping SliderCommand) {
     Task { @MainActor in
         do {
-            try await Task.sleep(for: .milliseconds(900))
-            guard window.isKeyWindow else { throw ReplayError(message: "Slider window must be key") }
+            try await ControlRecording.prepareWindow(window, control: "Slider")
             if let client = ProcessInfo.processInfo.environment["GLASS_SLIDER_FOCUS_CLIENT"] {
                 let recording = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                 try await checkFocus(recording, client: client, directory: directory, command: command)
@@ -147,7 +146,7 @@ private func recordSlider(windowID: Int, scale: CGFloat, directory: URL, stepped
                                        directory: directory, stepped: stepped,
                                        drawableLimit: metalLayer?.maximumDrawableCount, command: command)
             }
-            guard window.isKeyWindow else { throw ReplayError(message: "Slider window lost focus") }
+            try ControlRecording.checkWindow(window, control: "Slider", phase: "after")
             _ = command(9)
             NSApp.terminate(nil)
         } catch {
