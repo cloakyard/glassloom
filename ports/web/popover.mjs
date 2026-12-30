@@ -185,12 +185,82 @@ function trackEditors(dialog,dismiss,deactivate,signal) {
   watch();
 }
 
-export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose, onDeactivate}) {
+// Match the resting opacity curve in crates/glassloom/src/popover/motion.rs.
+// On reversal read the painted value before stopping the previous effect.
+function panelFeedback(dialog,signal) {
+  const win = dialog.ownerDocument.defaultView;
+  const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  let effect, leaving;
+  function stop() {
+    if (!effect) return;
+    effect.onfinish = effect.oncancel = null;
+    effect.cancel();
+    effect = undefined;
+    reduced.removeEventListener("change",stop);
+    if (leaving) {
+      dialog.classList.remove("gl-popover-return");
+      dialog.inert = false;
+      leaving = false;
+    }
+  }
+  signal.addEventListener("abort",stop,{once:true});
+  // A host can call showModal() directly before a return has finished.
+  dialog.addEventListener("beforetoggle",event => {
+    if (leaving && event.newState==="open") stop();
+  },{signal});
+  const enabled = () => !signal.aborted && !reduced.matches && dialog.animate && dialog.isConnected;
+  function read() {
+    const style = win.getComputedStyle(dialog);
+    return {opacity:style.opacity,scale:style.scale};
+  }
+  function fade(from,to,duration) {
+    // Linear time, cubic smoothstep. Hold a finished exit at zero until
+    // the finish callback removes its temporary paint.
+    effect = dialog.animate([from,to],{duration,easing:"cubic-bezier(.333333,0,.666667,1)",
+      fill:leaving ? "forwards" : "none"});
+    effect.onfinish = effect.oncancel = stop;
+    reduced.addEventListener("change",stop);
+  }
+  return {
+    resume() {
+      const current = leaving && read();
+      stop();
+      return current;
+    },
+    enter(current) {
+      if (enabled()) fade(current || {opacity:0},{},195);
+    },
+    closing(reason) {
+      // Never prolong display of another document or an editing session.
+      const current = (reason==="escape" || reason==="outside") && dialog.open &&
+        enabled() && "inert" in dialog && !dialog.inert &&
+        !dialog.querySelector("iframe,object,embed,input,textarea,[contenteditable]") && read();
+      stop();
+      return current;
+    },
+    leave(current) {
+      if (!current || !Number(current.opacity) || !enabled() || dialog.open || dialog.inert) return;
+      // The actual modal is already closed. Preserve only its inert paint,
+      // without cloning the caller's controls, IDs or event handlers.
+      leaving = true;
+      dialog.inert = true;
+      dialog.classList.add("gl-popover-return");
+      fade(current,{opacity:0,scale:current.scale},135);
+    },
+  };
+}
+
+export function mountPopover(options) {
+  return bindPopover(options);
+}
+
+function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
+  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose, onDeactivate}, feedback = false) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
   let frame = 0, active = false, closing = false, reopen, source, returnFocus, tracking, motion, paintedSide;
+  const transition = feedback && !spring ? panelFeedback(dialog,events.signal) : null;
   const movement = new Map();
   function unwatch() {
     for (const observer of movement.values()) observer.disconnect();
@@ -200,6 +270,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (!active) return;
     active = false;
     resetBackdrop();
+    const exiting = transition?.closing(reason);
     motion?.stop();
     win.cancelAnimationFrame(frame);
     frame = 0;
@@ -217,6 +288,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     closing = true;
     try {
       if (dialog.open) dialog.close(reason);
+      if (exiting) transition.leave(exiting);
       const target = reason === "anchorHidden" || !commandAvailable(opener) || !opener.getClientRects().length
         ? fallbackFocus : opener;
       restore(previous && commandAvailable(previous) && previous.getClientRects().length ? previous : target);
@@ -357,6 +429,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     source = event?.returnFocus ?? editing();
     if (!source) opener.focus({preventScroll: true});
     if (active || events.signal.aborted || !commandAvailable(opener)) return;
+    const current = transition?.resume();
     dialog.toggleAttribute("data-gl-touch",touched(event));
     onOpen?.();
     if (events.signal.aborted) return;
@@ -370,10 +443,10 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
     position();
-    if (active && dialog.hasAttribute("data-gl-touch") && dialog.classList.contains("gl-anchored")) {
+    if (active && !current && dialog.hasAttribute("data-gl-touch") && dialog.classList.contains("gl-anchored")) {
       motion ??= presentationMotion(dialog,events.signal,spring);
       motion.enter();
-    }
+    } else if (active && event?.isTrusted) transition?.enter(current);
     if (active) onShow?.(menuAnchor(opener),opener);
     if (active) initial?.focus({preventScroll: true});
   }
@@ -558,7 +631,8 @@ export function mountHelpLink({opener, dialog, label, done, invalidate, ...place
   face.textContent = "?";
   opener.replaceChildren(face);
   const button = mountGlassButton(opener,{invalidate,navigation:true});
-  const popup = link ? null : mountPopover({opener, dialog, initial: done, ...placement});
+  // Opt into the shared return without changing menus, pickers or custom springs.
+  const popup = link ? null : bindPopover({opener, dialog, initial: done, ...placement},true);
   function finish(event) {
     if (!event.defaultPrevented && commandAvailable(done)) popup.dismiss("done");
   }

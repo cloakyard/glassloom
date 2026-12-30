@@ -187,6 +187,7 @@
   box-shadow: 0 6px 16px #0002;
 }
 .gl-popover::backdrop { background: transparent; }
+.gl-popover.gl-popover-return:not([open]) { display: block; pointer-events: none; }
 /* Draw the arrow behind the panel in its own top-layer backdrop. The arrow
    stays fixed while the content scrolls. Only the paint is masked so the
    complete backdrop still consumes outside taps. */

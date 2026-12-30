@@ -1,0 +1,112 @@
+{
+  "module": "glassloom-7bcbf0443f2b496a",
+  "chromium": "161.0.8219.4",
+  "runs": [
+    {
+      "backend": "WebGPU",
+      "driver": {
+        "vendor": "apple",
+        "architecture": "metal-3",
+        "isFallbackAdapter": false
+      },
+      "states": {
+        "rest": {
+          "open": false,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": false,
+          "file": "webgpu-rest.png"
+        },
+        "held": {
+          "open": false,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": true,
+          "file": "webgpu-held.png"
+        },
+        "open": {
+          "open": true,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": false,
+          "file": "webgpu-open.png"
+        }
+      },
+      "opening": {
+        "opacity": 0.0777532,
+        "open": true,
+        "focus": "Done",
+        "inert": false,
+        "animations": [
+          195
+        ]
+      },
+      "closing": {
+        "opacity": 1,
+        "open": false,
+        "focus": "help",
+        "inert": true,
+        "animations": [
+          135
+        ]
+      }
+    },
+    {
+      "backend": "WebGL 2",
+      "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+      "states": {
+        "rest": {
+          "open": false,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": false,
+          "file": "webgl-rest.png"
+        },
+        "held": {
+          "open": false,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": true,
+          "file": "webgl-held.png"
+        },
+        "open": {
+          "open": true,
+          "live": true,
+          "width": 24,
+          "height": 24,
+          "radius": 12,
+          "pressed": false,
+          "file": "webgl-open.png"
+        }
+      },
+      "opening": {
+        "opacity": 0.163681,
+        "open": true,
+        "focus": "Done",
+        "inert": false,
+        "animations": [
+          195
+        ]
+      },
+      "closing": {
+        "opacity": 1,
+        "open": false,
+        "focus": "help",
+        "inert": true,
+        "animations": [
+          135
+        ]
+      }
+    }
+  ]
+}
