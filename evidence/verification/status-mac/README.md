@@ -4,6 +4,8 @@
 
 The [Mac adapter](../../../crates/glassloom/src/extra/mac.rs) uses the same [GlassMenu](../../../crates/glassloom/src/menu.rs), command definitions, panel builder and popover material as the toolbar. The status window fits the measured command list, including disabled rows, key hints and group separators. It omits the toolbar popup's window inset. The owning view supplies data and receives edits. An activation observer should check `extra.is_presented_in(w, cx)` before dismissing on focus loss so its own toolbar cannot dismiss a newly opened status window.
 
+The [press, drag and motion comparison](motion/README.md) checks the first visible frame, the 119 × 24 pt selection, cancellation, release and both Escape fades against SwiftUI.
+
 ## Command ownership
 
 A detached menu reads the owning window's focused command path before taking keyboard input. When the owning view calls `cx.notify()`, the registered menu checks its commands again after the owner has drawn the new action handlers. The adapter combines notifications for the same frame. It leaves the popup alone if availability is unchanged. If a highlighted command disappears, its selection clears without choosing another command or restarting the reveal. Dispatch rechecks the original window, focus and action availability. A lost owner, changed focus or unavailable action cancels the request. [The action log](actions.tsv) records three successful imports and all device changes.
@@ -57,7 +59,7 @@ These separate window captures show the [SwiftUI reference](swiftui-panel.png), 
 | --- | --- | --- |
 | ![Reference](swiftui-panel.png) | ![Scanner](glassloom-panel.png) | ![Tablet](glassloom-refreshed.png) |
 
-Keyboard Navigation enabled, physical input, denied activation, VoiceOver speech, multiple displays, presentation timing and optical matching remain open. Only the scanner commands and basic panel were compared with SwiftUI. The other devices, held mouse press and teardown cases are Lightbox regression checks. The recorded grader expects Keyboard Navigation off.
+Keyboard Navigation enabled, physical input, denied activation, VoiceOver speech, multiple displays, physical presentation latency and optical matching remain open. Only the scanner commands and basic panel were compared with SwiftUI. The other devices, command replacement during a held press and teardown cases are Lightbox regression checks. The recorded grader expects Keyboard Navigation off.
 
 ## Repeat
 
@@ -67,7 +69,7 @@ Use the [prepared environment](../../../docs/integration.md) and a logged-in Mac
 cargo build --locked -p glassloom --example lightbox
 out=$(mktemp -d)
 swiftc -parse-as-library reference/interaction/StatusReference.swift -o "$out/reference"
-swiftc reference/interaction/StatusReplay.swift -o "$out/replay"
+swiftc -parse-as-library reference/interaction/StatusHost.swift reference/interaction/StatusReplay.swift -o "$out/replay"
 "$out/replay" "$out/reference" "${CARGO_TARGET_DIR:-target}/debug/examples/lightbox" "$out/result"
 python3 scripts/verify-status-mac.py "$out/result"
 ```

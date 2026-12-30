@@ -1,0 +1,79 @@
+{
+  "events": [
+    {
+      "action": "rest",
+      "commands": [],
+      "ms": 407.41,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "down",
+      "ms": 410.96
+    },
+    {
+      "action": "held",
+      "commands": [],
+      "ms": 740.311,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "up",
+      "ms": 740.314
+    },
+    {
+      "action": "open",
+      "commands": [],
+      "ms": 1297.245,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "escape",
+      "ms": 1297.252
+    },
+    {
+      "action": "closed",
+      "commands": [],
+      "ms": 1847.181,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "again",
+      "ms": 1851.064
+    },
+    {
+      "action": "release",
+      "ms": 1903.274
+    },
+    {
+      "action": "reopened",
+      "commands": [],
+      "ms": 2364.997,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "dismiss",
+      "ms": 2365.0
+    },
+    {
+      "action": "finished",
+      "commands": [],
+      "ms": 2913.043,
+      "selected": [],
+      "visible": false
+    }
+  ],
+  "increaseContrast": false,
+  "item": [
+    71,
+    24
+  ],
+  "kind": "glass-panel",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "scale": 2
+}

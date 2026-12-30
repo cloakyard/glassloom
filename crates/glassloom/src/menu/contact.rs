@@ -229,6 +229,68 @@ fn finish(
     }
 }
 
+// Reuse the measured row bounds and normal command dispatch. The
+// status bar can own the entire gesture, including release outside
+// the menu. A plain click on the opener leaves the popup open.
+#[cfg(target_os = "macos")]
+impl GlassMenu {
+    pub(crate) fn track_status_drag(
+        &self,
+        at: Point<Pixels>,
+        end: bool,
+        w: &mut Window,
+        cx: &mut App,
+    ) -> bool {
+        let Some((state, _)) = &self.popup else {
+            return false;
+        };
+        let s = state.read(cx);
+        if !s.tracking.open || !s.tracking.pressed {
+            return false;
+        }
+        let cancel = |s: &mut State, cx: &mut gpui::Context<State>| {
+            s.release_mouse();
+            if s.tracking.active.take().is_some() {
+                cx.notify();
+            }
+        };
+        if !s.owns_input(w) {
+            state.update(cx, cancel);
+            return false;
+        }
+        let items = &self.commands.items;
+        let row = s
+            .panel_at(at)
+            .and_then(|depth| s.row_at(depth, at, items, None));
+        let index = row.as_ref().map(|row| row.index);
+        if end {
+            let selected = s
+                .mouse
+                .as_ref()
+                .is_some_and(|press| Some(&press.row) == row.as_ref())
+                && s.tracking.active == index;
+            if let Some(i) = index
+                && selected
+                && let Command::Invoke(action) = &items[i].command
+            {
+                activate(state, action, w, cx);
+            } else {
+                state.update(cx, cancel);
+            }
+            return false;
+        }
+        if s.tracking.active != index {
+            state.update(cx, |s, cx| {
+                let mut next = s.tracking.clone();
+                next.point(0, index, false);
+                s.set(next, cx);
+                s.mouse = row.map(|row| MousePress { depth: 0, row });
+            });
+        }
+        true
+    }
+}
+
 pub(super) fn listen(state: Entity<State>, items: Rc<Vec<Item>>, w: &mut Window) {
     // Capture spans all panels, the gaps between them and the area
     // outside. A move without the button or a replacement press ends the

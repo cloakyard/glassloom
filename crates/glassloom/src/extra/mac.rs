@@ -13,6 +13,7 @@ use std::{ffi::c_void, io, ptr::NonNull, rc::Rc};
 pub(super) struct Anchor {
     x: f64,
     y: f64,
+    held: bool,
 }
 
 pub(super) type Intercept = Box<dyn Fn(Anchor, &mut Window, &mut App) -> bool>;
@@ -25,6 +26,12 @@ unsafe extern "C" {
         press: extern "C" fn(*const c_void, Anchor),
     ) -> *mut c_void;
     fn glass_status_position(view: *mut c_void, anchor: Anchor, menu: bool) -> bool;
+    fn glass_status_track(
+        view: *mut c_void,
+        context: *const c_void,
+        send: extern "C" fn(*const c_void, f64, f64, bool),
+    ) -> *mut c_void;
+    fn glass_status_untrack(drag: *mut c_void);
     fn glass_status_remove(item: *mut c_void);
 }
 
@@ -121,6 +128,7 @@ struct StatusWindow {
     _owner: [gpui::Subscription; 2],
     extra: GlassMenuBarExtra,
     content: Content,
+    drag: Option<Task<()>>,
 }
 
 impl GlassMenuBarExtra {
@@ -204,7 +212,9 @@ impl GlassMenuBarExtra {
                         }
                     }
                 };
-                cx.new(|cx| StatusWindow::new(extra.clone(), content, &owner, origin, w, cx))
+                cx.new(|cx| {
+                    StatusWindow::new(extra.clone(), content, &owner, origin, w, cx, anchor)
+                })
             }) else {
                 return false;
             };
@@ -251,6 +261,7 @@ impl StatusWindow {
         origin: &mut Window,
         w: &mut Window,
         cx: &mut Context<Self>,
+        anchor: Anchor,
     ) -> Self {
         let changed = if matches!(content, Content::Panel { .. }) {
             cx.observe(owner, |_, _, cx| cx.notify())
@@ -287,14 +298,17 @@ impl StatusWindow {
         };
         let released =
             cx.observe_release_in(owner, w, |panel, _, w, _| panel.extra.close_status(w));
-        cx.observe_window_activation(w, |panel, w, cx| {
+        cx.observe_window_activation(w, move |panel, w, cx| {
             if !w.is_window_active() {
                 panel.extra.close_status(w);
             } else if let Content::Menu(menu) = &mut panel.content {
                 // The shared popup releases focus on an inactive window.
                 // Wait for AppKit to make the nonactivating panel key.
                 let extra = panel.extra.clone();
-                menu.open_status(w, cx, move |w| extra.close_status(w));
+                if anchor.held && panel.drag.is_none() {
+                    panel.drag = Self::follow_status_drag(w, cx);
+                }
+                menu.open_status(panel.drag.is_some(), w, cx, move |w| extra.close_status(w));
                 cx.notify();
             }
         })
@@ -303,7 +317,67 @@ impl StatusWindow {
             _owner: [changed, released],
             content,
             extra,
+            drag: None,
         }
+    }
+
+    fn follow_status_drag(w: &mut Window, cx: &mut Context<Self>) -> Option<Task<()>> {
+        type Sample = (gpui::Point<gpui::Pixels>, bool);
+        extern "C" fn sample(context: *const c_void, x: f64, y: f64, end: bool) {
+            // Main-thread callbacks stop before the stable sender is dropped.
+            let sender = unsafe { &*context.cast::<Sender<Sample>>() };
+            let at = gpui::point(gpui::px(x as f32), gpui::px(y as f32));
+            let _ = sender.force_send((at, end));
+        }
+        struct Monitor {
+            handle: NonNull<c_void>,
+            _send: Box<Sender<Sample>>,
+        }
+        impl Drop for Monitor {
+            fn drop(&mut self) {
+                unsafe { glass_status_untrack(self.handle.as_ptr()) }
+            }
+        }
+
+        let RawWindowHandle::AppKit(host) = raw_window_handle::HasWindowHandle::window_handle(w)
+            .ok()?
+            .as_raw()
+        else {
+            return None;
+        };
+        // Bound the queue even if command availability takes a frame to refresh.
+        let (send, receive) = async_channel::bounded::<Sample>(2);
+        let send = Box::new(send);
+        let handle = unsafe {
+            glass_status_track(
+                host.ns_view.as_ptr(),
+                std::ptr::from_ref(&*send).cast(),
+                sample,
+            )
+        };
+        let monitor = Monitor {
+            handle: NonNull::new(handle)?,
+            _send: send,
+        };
+        let panel = cx.weak_entity();
+        Some(w.spawn(cx, async move |cx| {
+            let _monitor = monitor;
+            while let Ok((at, end)) = receive.recv().await {
+                let live = cx.update(|w, cx| {
+                    panel
+                        .update(cx, |panel, cx| {
+                            let Content::Menu(menu) = &panel.content else {
+                                return false;
+                            };
+                            menu.track_status_drag(at, end, w, cx)
+                        })
+                        .unwrap_or(false)
+                });
+                if end || !matches!(live, Ok(true)) {
+                    break;
+                }
+            }
+        }))
     }
 }
 

@@ -464,6 +464,9 @@ impl GlassMenu {
         // The nonactivating window itself fits the visible display. Keeping
         // the in-window margin would push rows away from the system item.
         self.window_margin = 0.;
+        // A system status item is a desktop trigger. Its point is only
+        // for placement. SwiftUI shows all commands on the first frame.
+        self.surface = self.surface.reveal_duration(Duration::ZERO);
         let size = panel::status_extent(w, &self.commands.items);
         Some((self, size))
     }
@@ -501,6 +504,7 @@ impl GlassMenu {
     #[cfg(target_os = "macos")]
     pub(crate) fn open_status(
         &mut self,
+        pressed: bool,
         w: &mut Window,
         cx: &mut App,
         close: impl Fn(&mut Window) + 'static,
@@ -508,7 +512,7 @@ impl GlassMenu {
         if self.popup.is_some() {
             return;
         }
-        self.present_at(Default::default(), w, cx);
+        self.present_at(Default::default(), pressed, w, cx);
         if let Some((state, _)) = &self.popup {
             w.observe(state, cx, move |state, w, cx| {
                 if !state.read(cx).tracking.open {
@@ -527,11 +531,17 @@ impl GlassMenu {
         w: &mut Window,
         cx: &mut App,
     ) -> Self {
-        self.present_at(position, w, cx);
+        self.present_at(position, false, w, cx);
         self
     }
 
-    fn present_at(&mut self, position: gpui::Point<gpui::Pixels>, w: &mut Window, cx: &mut App) {
+    fn present_at(
+        &mut self,
+        position: gpui::Point<gpui::Pixels>,
+        pressed: bool,
+        w: &mut Window,
+        cx: &mut App,
+    ) {
         let restore = w.focused(cx);
         let state = cx.new(|cx| State::new(cx.focus_handle(), restore, w, cx));
         w.observe(&state, cx, |_, w, _| w.refresh()).detach();
@@ -544,7 +554,7 @@ impl GlassMenu {
             !self.commands.items.is_empty()
         };
         if !self.disabled && has_items {
-            open(&state, false, w, cx);
+            open(&state, pressed, w, cx);
         }
         self.popup = Some((state, position));
     }

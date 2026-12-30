@@ -1,117 +1,6 @@
 import AppKit
 import ApplicationServices
 
-private struct Failure: Error {
-    let reason: String
-    init(_ reason: String) { self.reason = reason }
-}
-
-private func wait(_ seconds: Double) {
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
-}
-
-private func attr(_ node: AXUIElement, _ key: String) -> CFTypeRef? {
-    var result: CFTypeRef?
-    AXUIElementCopyAttributeValue(node, key as CFString, &result)
-    return result
-}
-
-private func role(_ node: AXUIElement) -> String { attr(node, "AXRole") as? String ?? "" }
-
-private func name(_ node: AXUIElement) -> String {
-    [kAXTitleAttribute, kAXDescriptionAttribute].compactMap { attr(node, $0) as? String }
-        .first { !$0.isEmpty } ?? ""
-}
-
-private func frame(_ node: AXUIElement) -> CGRect {
-    guard let p = attr(node, "AXPosition"), let s = attr(node, "AXSize") else { return .zero }
-    var point = CGPoint.zero, size = CGSize.zero
-    guard AXValueGetValue(p as! AXValue, .cgPoint, &point), AXValueGetValue(s as! AXValue, .cgSize, &size)
-    else { return .zero }
-    return CGRect(origin: point, size: size)
-}
-
-private func rect(_ node: AXUIElement) -> [Double] {
-    let f = frame(node)
-    return [f.minX, f.minY, f.width, f.height]
-}
-
-private func tree(_ node: AXUIElement) -> [AXUIElement] {
-    [node] + (attr(node, "AXChildren") as? [AXUIElement] ?? []).flatMap(tree)
-}
-
-// Always resolve the destination relative to one of our own processes. A
-// hidden item on a notched display or another window under the point must
-// abort the run before any input can reach an unrelated application.
-private struct Host {
-    let process: Process
-    var pid: pid_t { process.processIdentifier }
-    var app: AXUIElement { AXUIElementCreateApplication(pid) }
-    var front: Bool { NSWorkspace.shared.frontmostApplication?.processIdentifier == pid }
-    var windows: [AXUIElement] { attr(app, "AXWindows") as? [AXUIElement] ?? [] }
-    var extras: [AXUIElement] {
-        guard let menu = attr(app, "AXExtrasMenuBar") else { return [] }
-        return tree(menu as! AXUIElement)
-    }
-    var item: AXUIElement? { extras.first { role($0) == "AXMenuBarItem" && name($0) == "Capture" } }
-
-    init(_ path: String, _ args: [String], _ out: URL, _ kind: String) throws {
-        process = Process()
-        process.executableURL = URL(fileURLWithPath: path)
-        process.arguments = args
-        process.environment = ProcessInfo.processInfo.environment.merging([
-            "GLASS_LIGHTBOX_REPORT": out.appendingPathComponent(kind == "panel-owner" ? "panel-owner.tsv" : "actions.tsv").path
-        ]) { _, new in new }
-        let log = out.appendingPathComponent("\(kind).log")
-        FileManager.default.createFile(atPath: log.path, contents: nil)
-        process.standardOutput = try FileHandle(forWritingTo: log)
-        try process.run()
-    }
-
-    func stop() {
-        if process.isRunning { process.terminate() }
-        process.waitUntilExit()
-        wait(0.25)
-    }
-
-    func checkedPoint(_ node: AXUIElement?, titleBar: Bool = false) throws -> CGPoint {
-        guard let node, !frame(node).isEmpty else { throw Failure("Missing target") }
-        let bounds = frame(node)
-        let p = CGPoint(x: bounds.midX, y: titleBar ? bounds.minY + 14 : bounds.midY)
-        var hit: AXUIElement?
-        var owner: pid_t = -1
-        AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
-        guard process.isRunning, let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid,
-              role(node) != "AXMenuBarItem" || CFEqual(node, hit)
-        else { throw Failure("Pointer target obstructed") }
-        return p
-    }
-
-    func click(_ node: AXUIElement?, right: Bool = false, titleBar: Bool = false) throws {
-        let p = try checkedPoint(node, titleBar: titleBar)
-        let types: [CGEventType] = right ? [.rightMouseDown, .rightMouseUp] : [.leftMouseDown, .leftMouseUp]
-        for type in types {
-            let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: p,
-                            mouseButton: right ? .right : .left)!
-            e.flags = []
-            e.setIntegerValueField(.mouseEventClickState, value: 1)
-            e.post(tap: .cghidEventTap)
-            wait(0.05)
-        }
-    }
-
-    func key(_ code: CGKeyCode, direct: Bool) throws {
-        guard process.isRunning, direct || front else { throw Failure("Inactive keyboard destination") }
-        for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)!
-            e.flags = []
-            if direct { e.postToPid(pid) }
-            else { e.post(tap: .cghidEventTap) }
-            wait(0.04)
-        }
-    }
-}
-
 private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) throws {
     let native = kind != "glassloom"
     for _ in 0..<80 {
@@ -119,6 +8,13 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         if host.item != nil && (!host.windows.isEmpty || native) { break }
     }
     guard host.item != nil else { throw Failure("No visible status item for \(kind)") }
+    if !native, let window = host.windows.first(where: { name($0) == "Lightbox" }) {
+        // Keep the test window's title bar clear of centered system dialogs.
+        var point = CGPoint(x: 100, y: 110)
+        if let position = AXValueCreate(.cgPoint, &point) {
+            AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, position)
+        }
+    }
     var steps = [[String: Any]]()
     var release: CGEvent?
     defer { release?.post(tap: .cghidEventTap) }
@@ -131,8 +27,13 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         switch action {
         case "click": try host.click(host.item)
         case "right": try host.click(host.item, right: true)
-        case "owner": try host.click(host.windows.first { name($0) == "Lightbox" }, titleBar: true)
-        case "peer": try peer.click(peer.windows.first { name($0) == "Reference" })
+        case "owner":
+            guard let window = host.windows.first(where: { name($0) == "Lightbox" })
+            else { throw Failure("Missing Lightbox window") }
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
+            wait(0.25)
+            try host.click(window, titleBar: true)
+        case "peer": try peer.activatePeer()
         case "escape": try host.key(53, direct: native || !host.front)
         case "down": try host.key(125, direct: native || !host.front)
         case "enter": try host.key(36, direct: native || !host.front)
@@ -337,9 +238,10 @@ private func run() throws {
         if panel.item != nil && panel.front && !panel.windows.isEmpty { break }
     }
     wait(0.40)
+    try panel.bringForward()
     try panel.key(9, direct: false)
     wait(0.40)
-    try peer.click(peer.windows.first { name($0) == "Reference" })
+    try peer.activatePeer()
     wait(0.40)
     try panel.click(panel.item)
     wait(0.40)
@@ -348,5 +250,9 @@ private func run() throws {
     try closeOwner(panel, peer, out, "panel")
 }
 
-do { try run() }
-catch { print(error); exit(1) }
+@main private enum StatusReplay {
+    static func main() {
+        do { try run() }
+        catch { print(error); exit(1) }
+    }
+}

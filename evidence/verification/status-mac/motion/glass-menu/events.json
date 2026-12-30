@@ -1,0 +1,226 @@
+{
+  "events": [
+    {
+      "action": "rest",
+      "commands": [],
+      "ms": 407.775,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "down",
+      "ms": 409.985
+    },
+    {
+      "action": "held",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 739.235,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "up",
+      "ms": 739.241
+    },
+    {
+      "action": "open",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 1299.769,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "next",
+      "ms": 1299.774
+    },
+    {
+      "action": "skip",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 1744.243,
+      "selected": [
+        "Scan Document"
+      ],
+      "visible": true
+    },
+    {
+      "action": "escape",
+      "ms": 1744.245
+    },
+    {
+      "action": "closed",
+      "commands": [],
+      "ms": 2295.184,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "again",
+      "ms": 2299.885
+    },
+    {
+      "action": "release",
+      "ms": 2352.851
+    },
+    {
+      "action": "reopened",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 2812.923,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "dismiss",
+      "ms": 2812.926
+    },
+    {
+      "action": "finished",
+      "commands": [],
+      "ms": 3356.429,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "press",
+      "ms": 3357.849
+    },
+    {
+      "action": "dragged",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 3995.707,
+      "selected": [
+        "Scan Document"
+      ],
+      "visible": true
+    },
+    {
+      "action": "drop",
+      "ms": 3998.961
+    },
+    {
+      "action": "dropped",
+      "commands": [],
+      "ms": 4478.832,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "miss-armed",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 5063.91,
+      "selected": [
+        "Scan Document"
+      ],
+      "visible": true
+    },
+    {
+      "action": "miss-released",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 5424.388,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "miss-closed",
+      "commands": [],
+      "ms": 5919.99,
+      "selected": [],
+      "visible": false
+    },
+    {
+      "action": "replace-armed",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 6503.548,
+      "selected": [
+        "Scan Document"
+      ],
+      "visible": true
+    },
+    {
+      "action": "Offline",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 6871.205,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "Scanner",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 7237.802,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "replace-released",
+      "commands": [
+        "Take Photo",
+        "Scan Document",
+        "Add Sketch"
+      ],
+      "ms": 7604.598,
+      "selected": [],
+      "visible": true
+    },
+    {
+      "action": "replace-closed",
+      "commands": [],
+      "ms": 8098.834,
+      "selected": [],
+      "visible": false
+    }
+  ],
+  "increaseContrast": false,
+  "item": [
+    71,
+    24
+  ],
+  "kind": "glass-menu",
+  "reduceMotion": false,
+  "reduceTransparency": false,
+  "scale": 2,
+  "actions": [
+    "registered\tScanner\tStandard\t0",
+    "Field record\tScanner\tStandard\t1",
+    "device\tOffline\tStandard\t1",
+    "device\tScanner\tStandard\t1"
+  ]
+}
