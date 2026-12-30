@@ -2,6 +2,12 @@
 
 **Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](../help-routing/web.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
 
+## Circular targets in tall form rows
+
+The [previous Linux CI run](https://github.com/cloakyard/glassloom/actions/runs/52659664661) found a 24 × 25 CSS px Help target beside an input. A taller sibling reproduced the stretch at 24 × 62 px on the M2 Max. Centering the Help item in the row now keeps its face and clickable area circular without changing the size of the other controls.
+
+On December 30, 2026, the [tall-row replay](flex-row.json) used `glassloom-9ef6369ef6f7635e` on macOS 27.3.1 with Chromium, Firefox and WebKit. The [test](../../../site/scripts/test-help-web.mjs) places a guide link and local Help button next to a field at least 56 px high. It measures the layout and visible bounds of each target and its inner glass face. All six desktop and emulated touch profiles kept both targets at 24 × 24 or 44 × 44 CSS px, with lens radii of 12 or 22 px. All 15 navigations passed. Input included Return, pointer clicks, modified clicks or middle clicks and emulated taps. Physical mobile input and a fresh Linux CI run remain open.
+
 ## Choose a destination
 
 Use a real anchor for a guide and a button for local instructions. Keep the URL, target and rel on the anchor so the browser owns navigation. Use a descriptive name that makes sense when read without the surrounding toolbar.

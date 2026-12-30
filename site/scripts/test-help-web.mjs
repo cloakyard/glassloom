@@ -30,7 +30,7 @@ const app="http://127.0.0.1", guide="http://127.0.0.1:"+server.address().port;
 const destination=guide+"/calendar?term=winter#arrival";
 const report={platform:platform()+" "+release(),version,runs:[]};
 const html=`<!doctype html><html><head><link rel="stylesheet" href="/layout.css">
-<style>:root{color-scheme:light dark} body{margin:32px;font:14px system-ui} form{display:flex;gap:8px} canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}</style></head>
+<style>:root{color-scheme:light dark} body{margin:32px;font:14px system-ui} form{display:flex;gap:8px} #before{min-height:56px} canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}</style></head>
 <body><canvas></canvas><canvas hidden></canvas><form><input id="before" size="5" aria-label="Filter">
 <a id="guide" target="_blank" rel="noopener" href="${destination}" tabindex="0" aria-label="Help" aria-labelledby="old"><strong>Guide</strong></a>
 <button id="local">Local</button><input id="after" size="5" aria-label="Notes"></form>
@@ -98,7 +98,12 @@ for (const engine of [chromium,webkit,firefox]) {
       const active=()=>page.evaluate(()=>document.activeElement.id);
       const act=locator=>touch?locator.tap():locator.click();
       const width=touch?44:24;
-      for (const item of [anchor,button]) await helpSize(item,width);
+      // A taller neighbor must not stretch the hit area or the glass face.
+      assert.ok((await before.boundingBox()).height >= 56);
+      for (const item of [anchor,button]) {
+        await helpSize(item,width);
+        await helpSize(item.locator(":scope > span"),width);
+      }
       const faces=await page.evaluate(()=>window.faces());
       assert.deepEqual(faces,Array(2).fill({radius:width/2,role:"button"}));
       assert.equal(await anchor.getAttribute("aria-haspopup"),null);

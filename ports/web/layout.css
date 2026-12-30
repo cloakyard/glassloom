@@ -1539,7 +1539,9 @@ button[role=tab] > .gl-badge[data-gl-text] {
   :is(button,a).gl-button > span { border: 1px solid ButtonText; }
 }
 
+/* A taller form row must not stretch the circular target or its lens. */
 :is(button,a).gl-button.gl-help-link {
+  place-self: center; flex: none;
   display: inline-flex; text-decoration: none; font: 600 17px/1 system-ui, sans-serif;
 }
 .gl-button.gl-help-link > span {
