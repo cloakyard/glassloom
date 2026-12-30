@@ -13,6 +13,7 @@ import {launch} from "./inspect/adapter.mjs";
 // signal, or the common startup fence when the extension is unavailable.
 function delayArtwork(withoutKHR) {
   Object.defineProperty(navigator,"gpu",{value:undefined});
+  window.glassSources=[];
   const proto=WebGL2RenderingContext.prototype;
   const {shaderSource,compileShader,deleteShader,attachShader,linkProgram,getExtension,getProgramParameter,getUniformLocation,
     fenceSync,clientWaitSync,deleteSync,deleteProgram,useProgram,drawArrays}=proto;
@@ -32,6 +33,7 @@ function delayArtwork(withoutKHR) {
     return deleteShader.call(this,shader);
   };
   proto.shaderSource=function(shader,code) {
+    if (code.includes("GlassParameters")) window.glassSources.push(code);
     if (code.includes("gl_VertexID")) vertices.add(shader);
     if (/\bsampler2D\s+artwork\b/.test(code)) artwork.add(shader);
     if (/\bsampler2D\s+source\b/.test(code) && /\bivec2\s+origin\b/.test(code)) backdrop.add(shader);
@@ -422,6 +424,13 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
       return window.probe;
     });
     assert.equal(final.links,expected);
+    if (dock) {
+      const dockOnly=await page.evaluate(async version=>{
+        const {glassFragment}=await import("/"+version+"/glass-glsl.mjs");
+        return window.glassSources.length===1 && window.glassSources[0]===glassFragment("dock");
+      },versions[0]);
+      assert.ok(dockOnly,"Coastline must submit only the dock shader, including without parallel compilation");
+    }
     assert.equal(final.vertices,1,"the passes share one vertex stage");
     assert.equal(final.fragments,expected);
     assert.equal(final.freed,expected+1,"release all shader handles even on cancellation");

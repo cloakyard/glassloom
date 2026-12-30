@@ -520,7 +520,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (useGeneral) {
         next = {renderer:await useGeneral(signal), compatibility};
       } else if (!webgpuReason) {
-        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; }, overlay, preferStandalone);
+        const variant = preferStandalone === "dock" ? "controls" : preferStandalone;
+        next = await openGlassRenderer(canvas, load, fallback, signal, () => { webgpuBound = true; }, overlay, variant);
         if (signal.aborted) return next.renderer?.destroy();
         if (next.reason === "pipeline") preferStandalone = false;
         if (webgl && !webgpuBound && ["missing-api", "no-adapter", "device-request", "canvas"].includes(next.reason)) {
@@ -624,6 +625,15 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     stopFrames({keepSetup:!!paint});
     if (!paint) report("Opaque", null, "", null);
     else schedule();
+  }
+  function needsGeneral(lens) {
+    if (!lens.active || lens.group || lens.radii || lens.ellipse) return true;
+    if (preferStandalone === "dock") {
+      // Only the WebGL dock trims these finishes. WebGPU shares the controls pipeline.
+      return webglBound && (lens.standard !== undefined || lens.role === "pull-sheet" ||
+        lens.continuous || (lens.controlBevel !== undefined && lens.controlBevel !== "tab"));
+    }
+    return preferStandalone !== "controls" && lens.role === "button";
   }
   function paint() {
     frame = 0;
@@ -789,8 +799,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         // Material callbacks can change roles between frames. Switch
         // before drawing any part of a mixed stack, and stay general
         // through future restores. The controls remain usable meanwhile.
-        if (renderer.useGeneral && stack.some(lens => !lens.active || lens.group || lens.radii || lens.ellipse ||
-            (preferStandalone !== "controls" && lens.role === "button"))) {
+        if (renderer.useGeneral && stack.some(needsGeneral)) {
           preferStandalone = false;
           const upgrade = renderer.useGeneral;
           renderer = null;
