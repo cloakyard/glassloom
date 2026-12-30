@@ -27,10 +27,10 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   const profiles = controlProfile("picker",options.profiles);
   const enabled = () => state.lift>0 && !state.signal.aborted;
   const reset = () => group.removeAttribute("data-gl-picker-ink");
-  let bounds, rendered;
+  let bounds, rendered, groupStyle;
   function measure(box) {
-    const style = win.getComputedStyle(group);
-    const rtl = style.direction==="rtl";
+    groupStyle ??= win.getComputedStyle(group);
+    const rtl = groupStyle.direction==="rtl";
     const step = box.width/choices.length;
     const index = rtl ? choices.length-1-state.index : state.index;
     // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
@@ -50,13 +50,17 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   }};
   if (dom) return [lens];
   const ink = artwork(doc);
-  let fits;
+  // Computed declarations stay live. Keep one per fixed element, but
+  // read the current values for the texture key on every sample.
+  let fits, trackStyle, labelStyles;
   return [
     {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
       const {rtl,step,index} = measure(box);
-      const wash = win.getComputedStyle(group,"::before").backgroundColor;
-      const labels = choices.map(el=>{
-        const css = win.getComputedStyle(el);
+      trackStyle ??= win.getComputedStyle(group,"::before");
+      labelStyles ??= choices.map(el=>win.getComputedStyle(el));
+      const wash = trackStyle.backgroundColor;
+      const labels = choices.map((el,i)=>{
+        const css = labelStyles[i];
         return [el.textContent.trim(),labelFont(css),css.color,disabledRadio(el),
           parseFloat(css.paddingLeft)+parseFloat(css.paddingRight),
           el.childElementCount>0 || css.textTransform!=="none"];

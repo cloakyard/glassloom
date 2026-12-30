@@ -17,6 +17,41 @@ async function bundle(dir) {
 const current=await bundle(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
 const previous=process.argv[3] && await bundle(process.argv[3]);
 
+// A warm text strip should see live CSS changes without requesting
+// new computed declarations on every frame.
+function inkWork() {
+  const group=document.body.appendChild(document.createElement("div"));
+  group.className="gl-segmented";
+  group.style.cssText="width:300px;color:black;color-scheme:light";
+  group.innerHTML=["Day","Week","Month"].map(text=>'<button role="radio">'+text+'</button>').join("");
+  const picker=controls.mountPicker(group,()=>{});
+  picker.update(0);
+  const [ink,lens]=picker.layers, box=group.getBoundingClientRect();
+  const read=()=>ink.material(box,2,false).foregroundKey;
+  const computed=window.getComputedStyle;
+  let calls=0;
+  window.getComputedStyle=(...args)=>{calls++;return computed(...args)};
+  try {
+    for(let i=0;i<120;i++) if(read()!==1) throw Error("Unchanged artwork repainted");
+    const warm=calls, x=lens.paintBounds().x;
+    group.style.colorScheme="dark";
+    if(read()!==2) throw Error("Stale track");
+    group.firstElementChild.style.fontSize="15px";
+    if(read()!==3) throw Error("Stale type");
+    group.dir="rtl";
+    if(read()!==4 || lens.paintBounds().x-x!==200) throw Error("Stale direction");
+    group.remove();
+    group.firstElementChild.style.color="red";
+    document.body.appendChild(group);
+    if(read()!==5) throw Error("Stale ink after reattachment");
+    return {warm,total:calls};
+  } finally {
+    window.getComputedStyle=computed;
+    picker.destroy();
+    group.remove();
+  }
+}
+
 function probe({rtl,cancel,hz,reduce}) {
   const group=document.body.appendChild(document.createElement("div"));
   group.className="gl-segmented";
@@ -129,6 +164,11 @@ for(const engine of [chromium,webkit,firefox]) {
         return page;
       }
       const page=await open(current), baseline=previous && await open(previous);
+      if(!reduce) {
+        const requests=await page.evaluate(inkWork);
+        assert(requests.total<=5,"Expected at most one live style per label, group and track");
+        console.error(engine.name(),"computed style requests",{before:baseline && await baseline.evaluate(inkWork),after:requests});
+      }
       for(const hz of [60,120]) for(const rtl of [false,true]) for(const cancel of [false,true]) {
         const args={hz,rtl,cancel,reduce};
         const {path,work:after}=await page.evaluate(probe,args);
