@@ -78,10 +78,10 @@ impl GlassTextStyle {
     /// Apply it to the root container with `font_family`. Leave custom fonts
     /// alone. On macOS and Windows, let the platform resolve the system font.
     ///
-    /// On Linux, asking for an unavailable system family can drop a requested
-    /// weight. Resolve that name before requesting variants. When the fallback
-    /// is DejaVu Sans, prefer an installed Nimbus Sans for closer SwiftUI text
-    /// advances. Recompute after installing new fonts, never on every frame.
+    /// Linux preserves the requested system weight across fallback and uses
+    /// the weight axis of variable fonts. This optional override substitutes
+    /// an installed Nimbus Sans for DejaVu Sans for closer SwiftUI advances.
+    /// Recompute after installing new fonts, never on every frame.
     pub fn system_family(_cx: &gpui::App) -> Option<gpui::SharedString> {
         #[cfg(gpui_accesskit)]
         return Self::linux_family(_cx, false);

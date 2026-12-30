@@ -1,0 +1,20 @@
+#!/bin/bash
+# A private X11 display keeps the two rows pixel-aligned and free of occluders.
+set -euo pipefail
+umask 077
+[ "$#" = 2 ] || { echo "usage: scripts/capture-material-linux material_motion unused-directory" >&2; exit 2; }
+root=$(cd "$(dirname "$0")/.." && pwd)
+bin=$(realpath "$1")
+test -x "$bin"
+mkdir "$2"
+out=$(realpath "$2")
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET XAUTHORITY AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS
+unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE ZED_HEADLESS
+export HOME="$work" XDG_RUNTIME_DIR="$work" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
+export XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" XDG_SESSION_TYPE=x11
+export GPUI_X11_SCALE_FACTOR=2 GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8 LP_NUM_THREADS=3
+xvfb-run -a -s "-screen 0 1600x320x24 -nolisten tcp" dbus-run-session -- \
+    "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/material_motion.py" \
+    "$bin" "$root/reference/groups" "$out" 2>&1 | tee "$out/session.log"

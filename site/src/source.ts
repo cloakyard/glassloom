@@ -21,6 +21,7 @@ export const sources = [
   { path: "evidence/verification/device-import/README.md", file: "device-import", label: "Simulated camera imports in Chromium" },
   { path: "evidence/verification/help-routing/README.md", file: "help-routing", label: "Help and guide routing on Mac, Linux, Windows and Web" },
   { path: "evidence/verification/help-web/README.md", file: "help-web", label: "Browser help links and popovers" },
+  { path: "evidence/verification/material-motion/linux/README.md", file: "material-motion-linux", label: "Moving text on five Linux materials" },
   { path: "evidence/verification/material-motion/metal/README.md", file: "material-motion-metal", label: "Moving text on five Metal materials" },
   { path: "evidence/verification/material-motion/README.md", file: "material-motion", label: "Moving text on five Web materials" },
   { path: "evidence/interaction/luminance/metal/README.md", file: "metal-luminance", label: "Metal label contrast with global adaptation and local overrides" },

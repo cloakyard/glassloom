@@ -27,6 +27,9 @@ def build_probes(out, compare):
         # Only the client's contrast reader differs. Both builds use the
         # same renderer and its production window notification observer.
         originals = {}
+        shared = source.parent / "material/motion.rs"
+        shared.parent.mkdir(exist_ok=True)
+        shutil.copyfile(ROOT / "crates/glassloom/examples/material/motion.rs", shared)
         source.write_bytes((ROOT / "reference/material-motion-metal.rs").read_bytes())
         try:
             obj = out / "preferences.o"
@@ -60,6 +63,7 @@ def build_probes(out, compare):
                 shutil.copy2(build / "debug/examples/material_motion", out / variant)
         finally:
             source.unlink(missing_ok=True)
+            shared.unlink(missing_ok=True)
             for path, content in originals.items():
                 path.write_bytes(content)
 

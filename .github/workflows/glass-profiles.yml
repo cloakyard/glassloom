@@ -263,6 +263,10 @@ on:
       - 'scripts/capture-material-metal.py'
       - 'reference/material-motion-metal.m'
       - 'reference/material-motion-metal.rs'
+      - 'crates/glassloom/examples/material/motion.rs'
+      - 'ports/linux/examples/material_motion.rs'
+      - 'ports/linux/material_motion.py'
+      - 'scripts/capture-material-linux'
       - 'patches/gpui-0.2.2-window-contrast.patch'
       - 'scripts/test_material_motion.py'
       - 'site/scripts/test-material-motion.mjs'
@@ -966,6 +970,7 @@ jobs:
           sparse-checkout: |
             crates/glassloom
             evidence/linux/calibration
+            reference/groups
             patches
             ports/linux
             ports/web
@@ -1017,7 +1022,9 @@ jobs:
       - name: Check fractional line advances in Linux GPUI
         run: |
           cargo test --locked --manifest-path ports/linux/Cargo.toml --test system_weight
-          cargo build --locked --manifest-path ports/linux/Cargo.toml --example typography
+          cargo build --locked --manifest-path ports/linux/Cargo.toml --example typography --example material_motion
+          timeout 180s scripts/capture-material-linux ports/linux/target/debug/examples/material_motion "$RUNNER_TEMP/moving-text"
+          /usr/bin/python3 scripts/verify-material-motion.py --linux --pack "$RUNNER_TEMP/moving-text" --folder "$RUNNER_TEMP/moving-graded"
           export XDG_RUNTIME_DIR=$(mktemp -d)
           timeout 60s xvfb-run -a dbus-run-session -- scripts/ubuntu-software-vulkan bash -ec '
             ports/linux/target/debug/examples/typography > "$RUNNER_TEMP/layout.csv"
@@ -1357,6 +1364,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-motion.py
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
           /usr/bin/python3 scripts/verify-material-motion.py --metal
+          /usr/bin/python3 scripts/verify-material-motion.py --linux
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py

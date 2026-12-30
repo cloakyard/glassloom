@@ -1,5 +1,6 @@
 """Reject stale screenshots, stale preferences, disappearing ink and frozen live plates."""
 
+import csv
 import json
 import runpy
 import tempfile
@@ -73,6 +74,39 @@ class MaterialMotion(unittest.TestCase):
             frames[1 : STUDY["PER_SCENE"], :, 3] = frames[0, :, 3]
 
         self.damage_samples(freeze)
+
+
+class LinuxMotion(unittest.TestCase):
+    def test_ubuntu_preserves_medium_and_semibold(self):
+        folder = ROOT / "linux"
+        host = json.loads((folder / "capture.json").read_text())["host"]
+        self.assertEqual(host["architecture"], "aarch64")
+        self.assertTrue(host["os"].startswith("Ubuntu "))
+        for name, expected in (("regular-masks.png", [159, 86]), ("masks.png", [460, 168])):
+            with Image.open(folder / name) as image:
+                positive, reverse = np.asarray(image).reshape(2, 80, 160, 3)
+            core = (positive == 255).all(axis=2) & (reverse == 0).all(axis=2)
+            self.assertEqual(core.reshape(2, -1).sum(axis=1).tolist(), expected)
+        with (folder / "glyphs.csv").open(newline="") as stream:
+            widths = {(r["scale"], r["weight"]): float(r["width"])
+                      for r in csv.DictReader(stream) if r["script"] == "latin"}
+        for scale in ("1", "1.25", "2"):
+            self.assertGreater(widths[scale, "emphasized"], widths[scale, "regular"])
+
+    def test_ubuntu_rejects_repeated_ids_and_unidentified_driver(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("masks.png", "samples.png"):
+                (folder / name).write_bytes((ROOT / "linux" / name).read_bytes())
+            for field in ("driver", "frame"):
+                record = json.loads((ROOT / "linux/capture.json").read_text())
+                if field == "driver":
+                    record["host"]["driver"] = "other.json"
+                else:
+                    record["runs"][0]["ids"][1] = 1
+                (folder / "capture.json").write_text(json.dumps(record))
+                with self.subTest(field=field), self.assertRaises(AssertionError):
+                    STUDY["grade"](folder, linux=True)
 
 
 class MetalMotion(unittest.TestCase):
