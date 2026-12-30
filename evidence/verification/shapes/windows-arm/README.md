@@ -20,6 +20,14 @@ Three compact 76 × 72 pt lenses used gray, plum to amber and teal to cream boun
 
 For each appearance, the continuous rim must improve on the adjacent circular control against the **same SwiftUI reference**. The [grader](../../../../scripts/verify-default-windows.py) keeps the full 2 pt gate and splits it into two bands for diagnosis. In dark appearance the outer 836 native samples are 4.557 RGB levels too dark on average and the inner 880 are 1.048 levels too bright. Every continuous rim RGB sample matched both the [earlier Windows Server](../windows/shapes-dark/curves.png) and [1× X11](../../../interaction/shapes/linux/dark/x11-1/curves.png) captures in both appearances. Investigate shared edge coverage before adjusting platform-specific rendering. The virtual graphics result does not establish physical GPU performance or screen reader speech.
 
+## Starting with dark apps
+
+On December 30, 2026, we repeated the mouse and keyboard replay on Windows 11 ARM64 build 26300 in UTM at 96 DPI, starting with dark app appearance. The [recorder](../../../../ports/windows/default_shape.py) selected Light and Dark separately. The [appearance helper](../../../../ports/windows/appearance.py) restored and checked the original app setting after each pass.
+
+All 80 PNGs matched the archived images byte for byte, including the clipped views and reversals. UI Automation observations agreed apart from window handles. The two result reports differed only in the intervals between scripted key presses. The immediate burst ranged from 0.157 to 0.590 ms and the delayed burst from 81.049 to 82.071 ms. All 96 settled comparisons passed again. The dark gray rim still measured 5.044 against the 4.422 circular comparison.
+
+The [Windows touch replay](../scroll/windows/README.md) separately checks scrolling under Clear, Regular and Frosted shapes, including continued travel after release and another contact during motion. The key intervals above do not measure that motion.
+
 ## Recheck
 
 From the repository root with Python, NumPy and Pillow installed, verify the archived frames and negative controls.
@@ -29,7 +37,7 @@ python3 scripts/verify-default-windows.py --check-recorded
 python3 -m unittest scripts.test_default_windows scripts.test_default_motion scripts.test_shapes
 ```
 
-Add `--require-targets` to the grader to fail on the known dark rim difference. To capture fresh results use a signed-in Windows test desktop in light appearance at 100% scaling with Pillow, the desktop build prerequisites and local PowerShell scripts available. The recorder temporarily changes the app appearance and restores it on exit. Keep the window unobstructed.
+Add `--require-targets` to the grader to fail on the known dark rim difference. To capture fresh results, sign in to a Windows test desktop at 100% scaling with Pillow, the desktop build prerequisites and local PowerShell scripts available. Start with either Light or Dark app appearance. Run Python with assertions enabled and keep the window unobstructed.
 
 ```powershell
 cargo build --locked -p glassloom --features windows-glass --example shapes
