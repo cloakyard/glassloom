@@ -31,7 +31,7 @@ def motion(folder, source, name, scale, width):
     return float(changes.mean())
 
 
-def verify(folder, source=None, *, variants=VARIANTS, widths=WIDTHS):
+def verify(folder, source=None, *, variants=VARIANTS, widths=WIDTHS, check_bounds=None):
     if source:
         folder.mkdir(exist_ok=True, parents=True)
         (folder / "capture.json").write_bytes((source / "capture.json").read_bytes())
@@ -48,8 +48,11 @@ def verify(folder, source=None, *, variants=VARIANTS, widths=WIDTHS):
         assert (name, scale) not in bounds
         bounds[name, scale] = run["bounds"]
     assert len(set(shaders.values())) == len(variants)
-    for scale in SCALES:
-        assert all(bounds[name, scale] == bounds["base", scale] for name in variants)
+    if check_bounds:
+        check_bounds(runs)
+    else:
+        for scale in SCALES:
+            assert all(bounds[name, scale] == bounds["base", scale] for name in variants)
 
     native = study["references"]()
     before = study["before"](native)

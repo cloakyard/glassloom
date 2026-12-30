@@ -1,5 +1,5 @@
 // Run this experiment against a built materials page and an extracted Web ZIP.
-// Change only the experiment page and shader in the browser. Leave the read planner intact.
+// Intercept the experimental page and modules in the browser. Only --deep changes the mip planner.
 import assert from "node:assert/strict";
 import {readFile,readdir,mkdir,writeFile} from "node:fs/promises";
 import {join} from "node:path";
@@ -9,10 +9,12 @@ import {stripTypeScriptTypes} from "node:module";
 import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
 
 const [folder,dest] = process.argv.slice(2);
-const mode = ["eight", "twelve", "stratified"].find(key => process.argv.includes("--" + key));
-const study = mode ? await import("../material-stratified/filter.mjs") : null;
+const mode = ["deep", "eight", "twelve", "stratified"].find(key => process.argv.includes("--" + key));
+const study = mode === "deep" ? await import("../material-deep/filter.mjs")
+  : mode ? await import("../material-stratified/filter.mjs") : null;
 const sweeps = [8,4,5,7,11,13,17,6,9,15];
 const [names, widths] = {
+  deep: [["base","deep"], [...sweeps,3,10,12,19,14,18,16,20,21,23,22,24,25,26]],
   eight: [["base","eight"], [...sweeps,3,10,12,19,14,18]],
   twelve: [["base","twelve"], sweeps],
   stratified: [["base","stratified","prefiltered"], [8,4,5,11,13,7,17]],
@@ -79,7 +81,9 @@ for (const adapter of ["hardware"]) {
   try {
     const session = await browser.newBrowserCDPSession();
     const {gpu} = await session.send("SystemInfo.getInfo");
-    for (const name of names) {
+    async function capture(name) {
+      const original = mode === "deep" && await readFile(join(folder, version, "glass.mjs"), "utf8");
+      const planner = name === "deep" ? study.planner(original) : original;
       const shader = study && name !== "base" ? study.filter(wgsl, name) : variant(name);
       const paint = study && await readFile(join(folder, version, "material.mjs"), "utf8");
       const finish = study && name !== "base" ? study.finish(paint, name) : paint;
@@ -92,8 +96,8 @@ for (const adapter of ["hardware"]) {
         ${code}
         canvas.id="glass";
         window.change=([width,frame])=>{ stripeWidth=width; phase=frame; surface.invalidate(); };
-        window.readBounds=()=>prepareLayers({x: 432,y: 260,width: 160,height: 80,radius: 16,scale:devicePixelRatio,
-          standard:{thickness:"regular"}},1024*devicePixelRatio,600*devicePixelRatio).batches[0].layers[0].read;
+        window.readBounds=(thickness="regular")=>prepareLayers({x: 432,y: 260,width: 160,height: 80,radius: 16,scale:devicePixelRatio,
+          standard:{thickness}},1024*devicePixelRatio,600*devicePixelRatio).batches[0].layers[0].read;
       `);
       const dir=join(dest,adapter,name);
       await mkdir(dir,{recursive:true});
@@ -107,6 +111,9 @@ for (const adapter of ["hardware"]) {
           if(path.startsWith("/_astro/materials.")) return route.fulfill({body:module,contentType:"text/javascript"});
           if (study && path === "/"+version+"/material.mjs") {
             return route.fulfill({body:finish, contentType:"text/javascript"});
+          }
+          if (planner && path === "/"+version+"/glass.mjs") {
+            return route.fulfill({body:planner, contentType:"text/javascript"});
           }
           if(path.startsWith("/"+version+"/")) return route.fulfill({path:join(folder,path)});
           return route.fulfill({path:join("site/dist",path.endsWith("/")?path+"index.html":path)});
@@ -139,11 +146,17 @@ for (const adapter of ["hardware"]) {
           await page.screenshot({clip:{x:512,y:0,width:128,height:480},path:join(dir,(width===8?"phase":"phase"+width)+"-"+scale+"-"+i+".png")});
         }
         assert.deepEqual(await page.pageErrors(),[]);
-        report.observations.push({name,adapter,scale,bounds,shader:hash(shader),...(study ? {finish:hash(finish)} : {}),device,gpu:gpu.devices[0].deviceString,browser:browser.version()});
+        const reads = planner ? {
+          planner: hash(planner),
+          footprints: await page.evaluate(()=>["ultraThin","thin","regular","thick","ultraThick"].map(window.readBounds))
+        } : {};
+        report.observations.push({name,adapter,scale,bounds,...reads,shader:hash(shader),...(study ? {finish:hash(finish)} : {}),device,gpu:gpu.devices[0].deviceString,browser:browser.version()});
         console.log(adapter,name,scale,bounds);
         await page.close();
       }
     }
+    if (mode === "deep") await Promise.all(names.map(capture));
+    else for (const name of names) await capture(name);
   } finally {await browser.close()}
 }
 await writeFile(join(dest,"capture.json"),JSON.stringify(report,null,2)+"\n");

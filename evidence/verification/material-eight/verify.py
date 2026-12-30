@@ -25,7 +25,7 @@ def changes(folder, name, scale, width):
     return differences.mean(axis=(0, 2, 3, 4))
 
 
-def assess(folder, results):
+def assess(folder, results, *, decimals=5):
     for name, values in results.items():
         by_plate = {}
         for scale, motion in values["phaseDelta"].items():
@@ -33,7 +33,7 @@ def assess(folder, results):
             for width, delta in motion.items():
                 differences = changes(folder, name, int(scale), int(width))
                 assert abs(differences.mean() - delta) <= .0000051
-                by_plate[scale][width] = differences.round(5).tolist()
+                by_plate[scale][width] = differences.round(decimals).tolist()
         values["byThickness"] = by_plate
 
 

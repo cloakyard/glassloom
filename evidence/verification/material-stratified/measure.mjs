@@ -5,9 +5,10 @@ import {readFile, readdir} from "node:fs/promises";
 import {join} from "node:path";
 import {createHash} from "node:crypto";
 import {launch, installAdapterProbe, verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
-import {filter, finish} from "./filter.mjs";
+const deep = process.argv.includes("--deep");
+const {filter, finish, planner} = await import(deep ? "../material-deep/filter.mjs" : "./filter.mjs");
 
-const candidate = process.argv.includes("--eight") ? "eight"
+const candidate = deep ? "deep" : process.argv.includes("--eight") ? "eight"
   : process.argv.includes("--twelve") ? "twelve" : "prefiltered";
 
 const [root] = process.argv.slice(2);
@@ -16,6 +17,7 @@ assert.equal(folders.length, 1);
 const [version] = folders;
 const dir = join(root, version);
 const wgsl = await readFile(join(dir, (await readdir(dir)).find(f => f.endsWith(".wgsl"))), "utf8");
+const original = deep && await readFile(join(dir, "glass.mjs"), "utf8");
 const material = await readFile(join(dir, "material.mjs"), "utf8");
 const hash = text => createHash("sha256").update(text).digest("hex");
 const browser = await launch("hardware");
@@ -24,6 +26,7 @@ try {
   for (const scale of [1, 2]) {
     const pages = {};
     for (const name of ["base", candidate]) {
+      const glass = name === "deep" ? planner(original) : original;
       const shader = name === "base" ? wgsl : filter(wgsl, name);
       const paint = name === "base" ? material : finish(material, name);
       const page = await browser.newPage({deviceScaleFactor:scale});
@@ -31,6 +34,7 @@ try {
       await page.route("**/*", route => {
         const path = new URL(route.request().url()).pathname;
         if (path === "/") return route.fulfill({body:'<canvas id="glass"></canvas>',contentType:"text/html"});
+        if (glass && path === "/glass.mjs") return route.fulfill({body:glass,contentType:"text/javascript"});
         if (path === "/material.mjs") return route.fulfill({body:paint,contentType:"text/javascript"});
         if (!/^\/[\w.-]+\.mjs$/.test(path)) return route.abort();
         return route.fulfill({path:join(dir,path)});
@@ -100,7 +104,7 @@ try {
         };
       },{shader,scale});
       const device = await verifyAdapter(page,"hardware");
-      pages[name] = {page,device,shader:hash(shader),finish:hash(paint)};
+      pages[name] = {page,device,shader:hash(shader),finish:hash(paint),...(glass ? {planner:hash(glass)} : {})};
     }
     for(let pair=0; pair<8; pair++) {
       const order = Object.keys(pages);
