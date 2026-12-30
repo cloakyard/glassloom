@@ -1,0 +1,54 @@
+[
+  {
+    "step": "dark-contrast-return",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-contrast-shift",
+    "image": "dark-contrast-shift.png"
+  },
+  {
+    "step": "dark-contrast",
+    "image": "dark-contrast-return.png"
+  },
+  {
+    "step": "dark-normal",
+    "image": "dark-normal.png"
+  },
+  {
+    "step": "dark-restored",
+    "image": "dark-normal.png"
+  },
+  {
+    "step": "dark-shift",
+    "image": "dark-shift.png"
+  },
+  {
+    "step": "light-contrast-return",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-contrast-shift",
+    "image": "light-contrast-shift.png"
+  },
+  {
+    "step": "light-contrast",
+    "image": "light-contrast-return.png"
+  },
+  {
+    "step": "light-normal",
+    "image": "light-normal.png"
+  },
+  {
+    "step": "light-reset",
+    "image": "light-normal.png"
+  },
+  {
+    "step": "light-restored",
+    "image": "light-normal.png"
+  },
+  {
+    "step": "light-shift",
+    "image": "light-shift.png"
+  }
+]

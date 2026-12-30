@@ -1,0 +1,56 @@
+{
+  "version": "glassloom-b0d7979184ed1a70",
+  "browser": "firefox",
+  "build": "162.0.1",
+  "backend": "WebGL 2",
+  "scale": 1,
+  "states": [
+    "light-normal",
+    "light-shift",
+    "light-contrast-shift",
+    "light-contrast",
+    "dark-contrast",
+    "dark-contrast-shift",
+    "dark-shift",
+    "dark-normal",
+    "light-restored",
+    "dark-restored",
+    "dark-contrast-return",
+    "light-contrast-return",
+    "light-reset"
+  ],
+  "events": [
+    [
+      "contrast: more",
+      true
+    ],
+    [
+      "color-scheme: dark",
+      true
+    ],
+    [
+      "contrast: more",
+      false
+    ],
+    [
+      "color-scheme: dark",
+      false
+    ],
+    [
+      "color-scheme: dark",
+      true
+    ],
+    [
+      "contrast: more",
+      true
+    ],
+    [
+      "color-scheme: dark",
+      false
+    ],
+    [
+      "contrast: more",
+      false
+    ]
+  ]
+}
