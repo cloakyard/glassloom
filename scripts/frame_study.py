@@ -27,12 +27,14 @@ def environment(trace):
             "appearance", "screen_width", "screen_height", "max_hz", "reduce_transparency", "increase_contrast")}
 
 
-def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
+def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False, holds=False,
                  link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False, pressure=None,
                  window_stream=False, display_stream=False, photo=None):
     env = os.environ.copy()
     # Extra scheduler observations must not change the cost of an ordinary study.
     env.pop("GLASS_FRAME_SCHEDULE", None)
+    if holds and (not wheel or restart_ms is not None or layer not in ("0", "ordered") or pacing != "standard"):
+        raise ValueError("Five holds require standard or ordered wheel input without a restart")
     if display_start and (not schedule or wheel or link or pacing != "standard"):
         raise ValueError("Display start requires a standard animation scheduling trace")
     if schedule and wheel and (layer != "ordered" or not restart_ms or link or pacing != "standard"
@@ -62,7 +64,7 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
         env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
     subprocess.run([binary, "--frame-study", path.resolve(), str(width), str(count), mode, str(hz)],
                    env={**env, "GLASS_FRAME_PACING": pacing, "GLASS_FRAME_DRAWABLES": str(limit),
-                        "GLASS_FRAME_WHEEL": "1" if wheel else "0",
+                        "GLASS_FRAME_WHEEL": "holds" if holds else "1" if wheel else "0",
                         "GLASS_FRAME_LINK": str(link), "GLASS_FRAME_LAYER": layer},
                    check=True, timeout=30)
     trace = json.loads(path.read_text())
@@ -82,6 +84,7 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
         raise ValueError("Unexpected pressure instrumentation")
     trace["case"] = dict(width=width, count=count, mode=mode, hz=hz)
     path.write_text(json.dumps(trace, separators=(",", ":"))+"\n")
+    return trace
 
 
 def capture(root, binary, pacing="standard"):

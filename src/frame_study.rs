@@ -55,6 +55,7 @@ enum Wheel {
 struct Study {
     frame: u32,
     wheel: Wheel,
+    holds: bool,
     layer_request: bool,
     hz: u32,
     deadline: Option<Instant>,
@@ -125,6 +126,16 @@ impl Study {
             halfway.send(()).unwrap();
         } else if self.frame == LAST {
             self.end.take().unwrap().send(()).unwrap();
+        } else if self.holds && self.frame.is_multiple_of(24) {
+            let pause = [125, 250, 500, 750, 1500][self.frame as usize / 24 - 1];
+            let timer = cx.background_executor().timer(Duration::from_millis(pause));
+            self.deadline = None;
+            cx.spawn_in(w, async move |view, cx| {
+                timer.await;
+                cx.update(|w, cx| view.update(cx, |v, cx| v.advance(w, cx)).unwrap())
+                    .unwrap();
+            })
+            .detach();
         } else {
             self.schedule(w, cx);
         }
@@ -284,7 +295,12 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         _ => panic!("GLASS_FRAME_PACING must be standard or confirmed"),
     };
     let renderer = mode == "renderer";
-    let wheel = std::env::var("GLASS_FRAME_WHEEL").as_deref() == Ok("1");
+    let (wheel, holds) = match std::env::var("GLASS_FRAME_WHEEL").as_deref() {
+        Err(std::env::VarError::NotPresent) | Ok("0") => (false, false),
+        Ok("1") => (true, false),
+        Ok("holds") => (true, true),
+        _ => panic!("GLASS_FRAME_WHEEL must be 0, 1 or holds"),
+    };
     let layer_request = match std::env::var("GLASS_FRAME_LAYER").as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
         Ok("ordered") => {
@@ -333,6 +349,10 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         unsafe { probe_frame_restart(ms) };
         Duration::from_millis(ms.into())
     });
+    if holds {
+        assert!(pause.is_none() && pacing == GlassFramePacing::Standard);
+        assert!(gpui::GLASS_REUSE_LINK.get().is_none());
+    }
     let stream_mode = std::env::var("GLASS_FRAME_WINDOW");
     let stream = match stream_mode.as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
@@ -412,6 +432,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 |_, cx| {
                     cx.new(|_| Study {
                         frame: 0,
+                        holds,
                         wheel: if wheel { Wheel::Ready } else { Wheel::Off },
                         layer_request,
                         hz,

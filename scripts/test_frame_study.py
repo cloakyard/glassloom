@@ -39,6 +39,20 @@ class Frames(unittest.TestCase):
         self.assertEqual((r["submissions"], r["presented"], r["idle_submissions"]), (121, 120, 1))
         self.assertEqual(r["delivered_hz"], 60)
 
+    @patch.dict("os.environ", GLASS_FRAME_WHEEL="holds")
+    @patch("frame_study.subprocess.run")
+    def test_five_holds_require_an_explicit_wheel_study(self, run):
+        path = Mock()
+        path.read_text.return_value = "{}"
+        args = path, "probe", 1920, 24, "independent", 120
+        for options, value in [({}, "0"), (dict(wheel=True), "1"), (dict(wheel=True, holds=True), "holds"),
+                               (dict(wheel=True, holds=True, layer="ordered"), "holds")]:
+            capture_case(*args, **options)
+            self.assertEqual(run.call_args.kwargs["env"]["GLASS_FRAME_WHEEL"], value)
+        for options in ({}, dict(wheel=True, layer="queued"), dict(wheel=True, restart_ms=100)):
+            with self.assertRaisesRegex(ValueError, "Five holds"):
+                capture_case(*args, holds=True, **options)
+
     @patch.dict("os.environ", GLASS_FRAME_SCHEDULE="display")
     @patch("frame_study.subprocess.run")
     def test_ordered_restart_scheduling_is_opt_in(self, run):

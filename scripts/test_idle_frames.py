@@ -37,10 +37,10 @@ def resumes(trace):
 
 class IdleFrames(unittest.TestCase):
     def test_ordered_resumes_require_all_wakes_without_layer_callbacks(self):
-        with patch("idle_frames.capture_case") as capture:
-            capture_run("trace", "probe", 1920, "independent", 120, ordered=True)
+        with patch("idle_frames.capture_case", return_value=trial()) as capture:
+            capture_run("trace", "probe", 1920, "independent", 120, holds=True, ordered=True)
             capture.assert_called_once_with("trace", "probe", 1920, 24, "independent", 120,
-                                            wheel=True, layer="ordered")
+                                            wheel=True, holds=True, layer="ordered")
         trace = paused()
         with self.assertRaisesRegex(AssertionError, "ordered input"):
             measure(trace, 1920, "independent", 120, resumes=True, ordered=True)
@@ -114,10 +114,10 @@ class IdleFrames(unittest.TestCase):
         self.assertEqual({c[2:] for c in cases},
                          {(w, m, hz, b) for w, m in ((1920, "independent"), (3840, "shared"))
                           for hz in (60, 120) for b in ("before", "after")})
-        with patch("idle_frames.capture_case") as capture:
+        with patch("idle_frames.capture_case", return_value=trial()) as capture:
             for name, _, width, mode, hz, build in cases:
                 capture_run(name, build, width, mode, hz)
-                capture.assert_called_with(name, build, width, 24, mode, hz, wheel=True, layer="0")
+                capture.assert_called_with(name, build, width, 24, mode, hz, wheel=True, holds=False, layer="0")
                 row = measure(trial(width, mode, hz), width, mode, hz)
                 self.assertTrue(row["delivery_complete"])
                 self.assertFalse(row["within_budget"])
@@ -187,6 +187,13 @@ class IdleFrames(unittest.TestCase):
         self.assertEqual(row["warmup_skipped_updates"], [1])
         self.assertEqual(row["all_missing_callbacks"], 1)
         self.assertIsNone(row["first_visible_step"])
+
+    def test_capture_stops_at_the_first_inconsistent_window(self):
+        trace = trial()
+        trace["drawables"][-1].update(copies=14, copied_pixels=4580352)
+        with patch("idle_frames.capture_case", return_value=trace), self.assertRaisesRegex(
+                AssertionError, "14, 4580352"):
+            capture_run("trace", "probe", 1920, "independent", 60)
 
     def test_probe_clock_and_workload_checks(self):
         for mutate in (lambda t: t.update(layer={}), lambda t: t.update(metal_link={}),

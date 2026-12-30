@@ -5689,6 +5689,17 @@ python3 scripts/buffering.py evidence/performance/buffering --check-recorded
 
 The replay uses the same Mac display setup as the frame study. It opens 48 fixture windows in sequence using standard pacing. New traces split update-to-encoding time into drawable acquisition and the remaining work before GPU submission. The grader subtracts the wait per delivered frame before computing percentiles. Compare both the p95 update-to-screen time and the rate of distinct presented updates.
 
+### Compare wheel input after pauses
+
+Build two release probes with `--features presentation-trace` and the same backdrop planner. Set `BEFORE_PROBE` and `AFTER_PROBE` to their executable paths. Leave the test windows active on a 2× Mac. Use a fresh directory for each comparison.
+
+```sh
+python3 scripts/idle_frames.py target/pauses --resumes --capture "$BEFORE_PROBE" "$AFTER_PROBE"
+python3 scripts/idle_frames.py target/pauses --resumes --check-recorded
+```
+
+The probe pauses after each 24 changes for 125, 250, 500, 750 and 1,500 ms. Check the first visible step after each pause, repeat draws, GPU time and the final idle interval. Replace `--resumes` with `--ordered-resumes` in both commands to test the ordered wheel hint. Omit the flag in both commands for continuous input. The grader rejects a change in backdrop workload inside a window or between builds.
+
 ### Inspect Metal startup and input latency
 
 Run `./scripts/prepare` and rebuild to pick up the current Metal scheduler. Standard pacing keeps GPUI’s refresh boost during active input. At startup and after 50 ms without input, Metal can stop continuous redraws once a repeat reaches the display. A single additional refresh 850 ms after the first idle attempt keeps the display ready for the next gesture when the original one-second window is still active. Moving the pointer over unchanged content preserves that confirmation. A change of hover state, a new animation frame, a resize or a replacement layer invalidates it. Continue calling `cx.notify()` when the content changes. A skipped drawable or a missing timestamp leaves retries available during GPUI’s usual one-second window.

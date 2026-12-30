@@ -14,8 +14,17 @@ def sequence():
     return paired_cases([(w, mode, hz) for w, mode in WINDOWS for hz in (120, 60)])
 
 
-def capture_run(path, binary, width, mode, hz, *, ordered=False):
-    capture_case(path, binary, width, 24, mode, hz, wheel=True, layer="ordered" if ordered else "0")
+def capture_run(path, binary, width, mode, hz, *, holds=False, ordered=False):
+    trace = capture_case(path, binary, width, 24, mode, hz, wheel=True, holds=holds,
+                         layer="ordered" if ordered else "0")
+    # Stop before opening the remaining windows if a stationary scene changed cost.
+    workload(trace)
+
+
+def workload(trace):
+    work = {(r["lenses"], r["copies"], r["copied_pixels"]) for r in trace["drawables"]}
+    assert len(work) == 1, f"Expected one backdrop workload (lenses, copies, pixels), got {sorted(work)}"
+    return work.pop()
 
 
 def resume_summary(trace, queued, starts, first, submitted, missing, *, pauses=PAUSES):
@@ -75,13 +84,13 @@ def measure(trace, width, mode, hz, *, resumes=False, ordered=False):
         assert timestamp(t) and t <= starts[i] and (i == 1 or starts[i-1] < t), "Invalid wheel timing"
     assert trace["end"] - starts[144] >= 2490, "Incomplete post-input idle window"
 
-    first, work, submitted = {}, set(), set()
+    lenses, copies, pixels = workload(trace)
+    first, submitted = {}, set()
     warmup, repeats, endpoint = {}, [], []
     last = total_gpu = 0
     for row in trace["drawables"]:
         assert row.get("transaction") is False, "Unexpected transaction presentation"
         assert not {"link_tick", "link_target", "link_deadline", "policy"}.intersection(row), "Unexpected probe"
-        work.add((row["lenses"], row["copies"], row["copied_pixels"]))
         i = int(-row["x"] / trace["scale"])
         assert last <= row["encoded"] and (i == 144 or row["encoded"] < starts[i+1]), "Reordered submission"
         last = row["encoded"]
@@ -97,8 +106,6 @@ def measure(trace, width, mode, hz, *, resumes=False, ordered=False):
         if row.get("presented") and (i not in first or row["presented"] < first[i]["presented"]):
             first[i] = row
 
-    assert len(work) == 1, "Missing or inconsistent backdrop workload"
-    lenses, copies, pixels = work.pop()
     measured = range(25, 145)
     queued = dict(wheels)
     missing = sorted(set(measured) - first.keys())
@@ -162,8 +169,9 @@ def verify(root, *, resumes=False, ordered=False):
 
 def main():
     report = run_study(__doc__, sequence, capture_run, verify, experiments=[
-        ("--resumes", capture_run, partial(verify, resumes=True), "five planned idle gaps with standard input"),
-        ("--ordered-resumes", partial(capture_run, ordered=True), partial(verify, resumes=True, ordered=True),
+        ("--resumes", partial(capture_run, holds=True), partial(verify, resumes=True),
+         "five planned idle gaps with standard input"),
+        ("--ordered-resumes", partial(capture_run, holds=True, ordered=True), partial(verify, resumes=True, ordered=True),
          "five planned idle gaps with the ordered input hint")
     ])
     for hz in (120, 60):
