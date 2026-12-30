@@ -11,14 +11,29 @@ const backing = "data-gl-contrast-backing";
 function ink(data, sample, bgra, packed) {
   const linear = linearSRGB();
   let low = 1, high = 0, total = 0, count = 0;
-  // WebGL packs rows contiguously and upside down. Order is irrelevant
-  // for extrema. WebGPU rows include padding that must never be sampled.
-  const stride = packed ? sample.width*4 : sample.stride;
-  const rows = sample.height ?? sample.length;
-  const bytes = sample.width ? sample.width*4 : 4;
-  for (let row = 0; row < rows; row++) {
-    const start = sample.width ? sample.offset + row*stride : sample[row];
-    for (let i = start; i < start+bytes; i+=4) {
+  if (sample.width) {
+    // WebGL packs rows contiguously and upside down. Order is irrelevant
+    // for extrema. WebGPU rows include padding that must never be sampled.
+    const red = bgra ? 16 : 0, blue = bgra ? 0 : 16;
+    const bytes = sample.width*4;
+    const stride = packed ? bytes : sample.stride;
+    for (let row = 0; row < sample.height; row++) {
+      const start = sample.offset + row*stride;
+      for (let i = start; i < start+bytes; i+=4) {
+        // Explicit little-endian reads put alpha in the high byte for
+        // both formats, including on hosts with a different byte order.
+        const pixel = data.getUint32(i, true);
+        if (pixel >>> 24 !== 255) continue;
+        const y = .2126 * linear[pixel >>> red & 255] + .7152 * linear[pixel >>> 8 & 255] +
+          .0722 * linear[pixel >>> blue & 255];
+        low = Math.min(low, y);
+        high = Math.max(high, y);
+        total += y;
+        count++;
+      }
+    }
+  } else {
+    for (const i of sample) {
       if (data[i+3] !== 255) continue;
       const y = .2126 * linear[data[i + (bgra ? 2 : 0)]] + .7152 * linear[data[i+1]] +
         .0722 * linear[data[i + (bgra ? 0 : 2)]];
@@ -316,6 +331,9 @@ export function trackForeground(schedule, frameQueued) {
         }
         if (request.dirty) schedule();
         if (request.obsolete) return;
+        // Share a view of the transfer across all full text boxes.
+        // Five-point hints alone don't need a new view.
+        let pixels;
         const queued = tones && frameQueued?.();
         const choices = points && !request.dirty && entries === history?.entries ? [] : undefined;
         for (let i = 0; i < sampled.length; i++) {
@@ -327,8 +345,9 @@ export function trackForeground(schedule, frameQueued) {
           // too, including a fully transparent result. Each label still
           // applies its own ink history and restores its own host style.
           const sample = indices[i];
+          if (sample.width) pixels ??= new DataView(data.buffer, data.byteOffset, data.byteLength);
           const choice = sample.shared && Object.hasOwn(sample,"choice")
-            ? sample.choice : ink(data, sample, bgra, packed);
+            ? sample.choice : ink(sample.width ? pixels : data, sample, bgra, packed);
           if (sample.shared) sample.choice = choice;
           // Removing or inverting an opaque backing between motion
           // frames can flash the label twice. Only a protected preview

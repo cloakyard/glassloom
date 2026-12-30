@@ -287,3 +287,32 @@ test("a host color edit revokes provisional protection and is restored at teardo
   assert.deepEqual(choice(),["orange",null]);
   assert.equal(el.style.priority,"");
 });
+
+test("mixed point and box reads preserve channel order, byte offsets, alpha and row padding",()=>{
+  const {draw,clear} = setup();
+  const hint = label(), box = label();
+  hint.classList.contains = ()=>false;
+  box.getBoundingClientRect = ()=>({left:3,top:3,width:67,height:3});
+  for (const [packed,bgra] of [[true,false],[false,false],[false,true]]) {
+    for (const redBox of [true,false]) {
+      const request = draw(undefined,{labels:[hint,box]});
+      assert.equal(request.copies.length,6);
+      const bytes = new Uint8Array(request.size+9).fill(255).subarray(5,5+request.size);
+      const color = red=>red!==bgra ? [255,0,0,255] : [0,0,255,255];
+      for (const point of request.copies.slice(0,5)) bytes.set(color(!redBox),point.offset);
+      const {offset,width,height,stride} = request.copies.at(-1);
+      assert.deepEqual([offset,width,height,stride],[20,67,3,512]);
+      // Only the very last pixel is opaque. The white padding and the
+      // almost-opaque black pixels must never affect the decision.
+      for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+        bytes.set(y===height-1 && x===width-1 ? color(redBox) : [0,0,0,254],
+          offset+y*(packed?4*width:stride)+4*x);
+      }
+      request.finish(bytes,bgra,packed);
+      assert.equal(hint.style.color,redBox?"white":"black");
+      assert.equal(box.style.color,redBox?"black":"white");
+      assert.equal(box.getAttribute(backing),null);
+    }
+  }
+  clear();
+});

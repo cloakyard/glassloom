@@ -12,8 +12,8 @@ const {prepareLayers} = await import(new URL("glass.mjs",src));
 const baseline = process.argv.includes("--baseline");
 const report = {baseline};
 
-// Both samplers inspect alpha once per visited pixel. Leave all bytes
-// untouched, including WebGPU padding and transparent pixels.
+// Count one alpha check per pixel in the material grid and old byte
+// scanner. New foreground reads fetch alpha and RGB together.
 function observed(bytes, count) {
   return new Proxy(bytes,{get(target,key) {
     if (Number(key)%4===3) count();
@@ -141,7 +141,16 @@ for (const packed of [true,false]) {
       if (phase===1 || (phase===2 && x%2)) bytes.fill(255,start,start+3);
       if (phase!==3) bytes[start+3]=255;
     }
-    request.finish(observed(bytes,()=>cells++),!packed,packed);
+    const read = DataView.prototype.getUint32;
+    try {
+      DataView.prototype.getUint32 = function(offset,little) {
+        if (this.buffer === bytes.buffer) cells++;
+        return read.call(this,offset,little);
+      };
+      request.finish(observed(bytes,()=>cells++),!packed,packed);
+    } finally {
+      DataView.prototype.getUint32 = read;
+    }
     calls++;
     for (const [j,el] of labels.entries()) {
       assert.equal(el.style.color,["white","black","black",original[j][0]][phase]);
