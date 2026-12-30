@@ -674,6 +674,23 @@ impl GlassCalibration {
             ends[1].b = ends[1].b.max(c.b);
         }
         let mixed = ends[0] != ends[1];
+        // Repeated samples affect the mean that selects the material,
+        // but not the worst-case contrast. In a two-color field keep
+        // both real colors, even if neither is a component bound.
+        let pair;
+        let samples = if mixed
+            && samples.len() > 2
+            && backing.a != 1.
+            && let Some(i) = samples.iter().position(|c| *c != first)
+            && samples[i + 1..]
+                .iter()
+                .all(|c| *c == first || *c == samples[i])
+        {
+            pair = [first, samples[i]];
+            &pair[..]
+        } else {
+            samples
+        };
         // A backing ends at the outline, so the optical footprint near
         // its edge includes some unbacked content. Reserve a margin when
         // inferring a variable field. Ordinary uniform colors stay exact.
@@ -682,14 +699,14 @@ impl GlassCalibration {
         } else {
             4.5
         };
+        let response = self.response_curve(strength, dark, active, contrast);
         let evaluate = |opacity, paired| {
             let base = Rgba {
                 a: opacity,
                 ..backing
             };
             let measure = |sample| {
-                let face =
-                    self.surface_response_bytes(sample, base, strength, dark, active, contrast);
+                let face = response(sample, base);
                 if press_alpha == 0 {
                     let y = byte_luminance(face);
                     return (y, y);
@@ -745,6 +762,16 @@ impl GlassCalibration {
         let (ink, ratio) = evaluate(backing.a, adaptive);
         if ratio >= target {
             return Some((ink, backing.a));
+        }
+        // The search interval already collapsed. Retain the paired ink
+        // down to the same 4.5 threshold as the full-backing trial below.
+        if backing.a == 1. {
+            let ink = if adaptive && ratio < 4.5 {
+                evaluate(1., false).0
+            } else {
+                ink
+            };
+            return Some((ink, 1.));
         }
         // Keep full backing as the fallback if a custom profile cannot
         // reach the extra margin. Six divisions resolve opacity to 1/64.
@@ -845,27 +872,22 @@ impl GlassCalibration {
         active: bool,
         contrast: bool,
     ) -> Rgba {
-        let [r, g, b] = self
-            .surface_response_bytes(host, backing, strength, dark, active, contrast)
-            .map(|v| f32::from(v) / 255.);
+        let response = self.response_curve(strength, dark, active, contrast);
+        let [r, g, b] = response(host, backing).map(|v| f32::from(v) / 255.);
         Rgba { r, g, b, a: 1. }
     }
 
-    // The solver consumes byte levels directly, without reconstructing
-    // a normalized color and quantizing it again for each opacity trial.
-    fn surface_response_bytes(
+    // Gain, offset and the material mix stay fixed for every sample
+    // and backing trial in one decision. The solver consumes bytes directly.
+    fn response_curve(
         &self,
-        host: Rgba,
-        backing: Rgba,
         strength: f32,
         dark: bool,
         active: bool,
         contrast: bool,
-    ) -> [u8; 3] {
-        let Rgba { r, g, b, .. } = quantize(host.blend(backing));
-        let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    ) -> impl Fn(Rgba, Rgba) -> [u8; 3] {
+        let t = strength * 2. - 1.;
         let blend = |clear: f32, regular: f32, frosted: f32| {
-            let t = strength * 2. - 1.;
             if t < 0. {
                 regular + (regular - clear) * t
             } else {
@@ -873,13 +895,6 @@ impl GlassCalibration {
             }
         };
         let unit = |v: f32| v.clamp(0., 1.);
-        let chroma = r.max(g).max(b) - r.min(g).min(b);
-        let t = unit((chroma - 0.025) / (0.18 - 0.025));
-        let neutral = if contrast {
-            0.
-        } else {
-            1. - t * t * (3. - 2. * t)
-        };
         let (gain, offset) = if contrast {
             let (clear, regular, frosted) = match (active, dark) {
                 (true, false) => ((0.41967, -7.288), (0.38221, 152.344), (0.18936, 195.239)),
@@ -894,41 +909,65 @@ impl GlassCalibration {
         } else {
             (1., 0.)
         };
-        let face = [r, g, b].map(|v| {
-            let clear = if active {
-                let color = unit(1.04 * v - 0.15 * w + 0.16);
-                color + neutral * (unit(0.955 * v + 0.126) - color)
-            } else if dark {
-                0.935 * v - 0.259 * w + 0.110
-            } else {
-                0.888 * v - 0.246 * w + 0.292
-            };
-            let regular = match (active, dark) {
-                (_, true) if contrast => {
-                    let curve = 0.358 + (0.379 - 0.145 * w) * w;
-                    if active {
-                        curve + 1.245 * (v - w)
-                    } else {
-                        curve - 0.025 + 1.224 * (v - w)
-                    }
-                }
-                (true, true) => 1.099 * v + 0.124 - (0.130 + 0.417 * w) * w,
-                (true, false) => 1.03 * v - 0.43 * w + 0.421,
-                (false, true) => 1.087 * v + 0.090 - (0.099 + 0.421 * w) * w,
-                (false, false) => 1.138 * v + 0.405 - (0.580 + 0.046 * w) * w,
-            };
-            let frosted = match (active, dark) {
-                (true, true) => 0.799 * v + 0.161 - (0.385 + 0.165 * w) * w,
-                (true, false) => 0.691 * v + 0.704 - 0.442 * w,
-                (false, true) => 0.790 * v + 0.146 - (0.376 + 0.160 * w) * w,
-                (false, false) => 0.718 * v + 0.678 - (0.475 + 0.022 * w) * w,
-            };
-            unit(blend(unit(clear), unit(regular), unit(frosted)) * gain + offset)
-        });
-        let gray = 0.2126 * face[0] + 0.7152 * face[1] + 0.0722 * face[2];
         let saturation = if contrast { 1. } else { self.value(Saturation) };
         let brightness = self.value(Brightness) / 255.;
-        face.map(|v| (unit(gray + (v - gray) * saturation + brightness) * 255.).round() as u8)
+        move |host: Rgba, backing| {
+            let Rgba { r, g, b, .. } = quantize(host.blend(backing));
+            let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            // Only an active Clear contribution needs the neutral correction.
+            let neutral = if contrast || !active || t >= 0. {
+                0.
+            } else {
+                let chroma = r.max(g).max(b) - r.min(g).min(b);
+                let t = unit((chroma - 0.025) / (0.18 - 0.025));
+                1. - t * t * (3. - 2. * t)
+            };
+            let face = [r, g, b].map(|v| {
+                let clear = || {
+                    if active {
+                        let color = unit(1.04 * v - 0.15 * w + 0.16);
+                        color + neutral * (unit(0.955 * v + 0.126) - color)
+                    } else if dark {
+                        0.935 * v - 0.259 * w + 0.110
+                    } else {
+                        0.888 * v - 0.246 * w + 0.292
+                    }
+                };
+                let regular = match (active, dark) {
+                    (_, true) if contrast => {
+                        let curve = 0.358 + (0.379 - 0.145 * w) * w;
+                        if active {
+                            curve + 1.245 * (v - w)
+                        } else {
+                            curve - 0.025 + 1.224 * (v - w)
+                        }
+                    }
+                    (true, true) => 1.099 * v + 0.124 - (0.130 + 0.417 * w) * w,
+                    (true, false) => 1.03 * v - 0.43 * w + 0.421,
+                    (false, true) => 1.087 * v + 0.090 - (0.099 + 0.421 * w) * w,
+                    (false, false) => 1.138 * v + 0.405 - (0.580 + 0.046 * w) * w,
+                };
+                let frosted = || match (active, dark) {
+                    (true, true) => 0.799 * v + 0.161 - (0.385 + 0.165 * w) * w,
+                    (true, false) => 0.691 * v + 0.704 - 0.442 * w,
+                    (false, true) => 0.790 * v + 0.146 - (0.376 + 0.160 * w) * w,
+                    (false, false) => 0.718 * v + 0.678 - (0.475 + 0.022 * w) * w,
+                };
+                let regular = unit(regular);
+                // Match the interpolation order above, evaluating only
+                // the endpoint on the requested side of Regular.
+                let channel = if t < 0. {
+                    regular + (regular - unit(clear())) * t
+                } else if t == 0. {
+                    regular
+                } else {
+                    regular + (unit(frosted()) - regular) * t
+                };
+                unit(channel * gain + offset)
+            });
+            let gray = 0.2126 * face[0] + 0.7152 * face[1] + 0.0722 * face[2];
+            face.map(|v| (unit(gray + (v - gray) * saturation + brightness) * 255.).round() as u8)
+        }
     }
 
     pub(crate) fn button_strength(&self, dark: bool) -> f32 {
@@ -1416,6 +1455,37 @@ mod tests {
                         luminance(color).to_bits()
                     );
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn repeated_colors_do_not_hide_a_late_third_color_or_invalid_pixel() {
+        let profile = GlassCalibration::default();
+        let [a, b, c] = [rgb(0x0c14ed), rgb(0x66c8bd), rgb(0xf1edc5)];
+        let light = SurfaceLight {
+            dark: false,
+            active: true,
+            contrast: false,
+            adaptive: true,
+        };
+        for alpha in [0, crate::button::SHARED_PRESS] {
+            for opacity in [0., 0.35, 1.] {
+                let solve = |samples: &[Rgba]| {
+                    profile.surface_pair_with_feedback(
+                        samples,
+                        Rgba {
+                            a: opacity,
+                            ..rgb(0xf8f8fa)
+                        },
+                        0.5,
+                        light,
+                        alpha,
+                    )
+                };
+                assert_eq!(solve(&[a, a, a, c, c, a]), solve(&[a, c]));
+                assert_eq!(solve(&[a, c, a, c, a, b]), solve(&[a, c, b]));
+                assert_eq!(solve(&[a, c, a, c, a, Rgba { a: 0.5, ..b }]), None);
             }
         }
     }
