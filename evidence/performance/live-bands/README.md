@@ -32,6 +32,12 @@ Each [run](run-1.json) alternated which build went first across four blocks. Eve
 
 At 4K the median improved by 7.9% and p95 by 12.1%. Both fell in all three runs. Phone-sized results varied, with a p95 increase of 0.050 ms at 1.5×. These desktop viewport measurements do not establish a speedup on a phone. The Metal presentation budget remains a separate check.
 
+## Packaged controls on iPhone and iPad
+
+The previous and current builds passed the same eight scaled tab and picker drags in WKWebView. On the [iPhone 17 simulator](iPhone-17.json) at 125% control scale the largest measured edge error rounded to 0.009 pt. On the [iPad A16 simulator](iPad-A16.json) at 200% it rounded to 0.312 pt. The selected lens expanded during contact, tracked the middle option, committed once and returned to its resting bounds. Both simulators ran 27.3 and used XCTest input and the WebGL 2 fallback. This is a separate interaction check from the hardware WebGPU measurement above.
+
+Three builds produced the same 517,635-byte preview ZIP. All 86 checksums and 85 extracted runtime files matched. The [browser consumer](../../web/consumer.json) passed in Chromium, Firefox and WebKit. The extracted package also reproduced every [diagonal stripe and photo sample](../../verification/material-oblique/README.md) across all three rendering variants.
+
 ## Reproduce
 
 Use the site's Playwright installation. The WebKit check needs a WebGPU-capable browser. The timing script takes the output roots of two separate `node ports/web/build.mjs` builds, each containing one versioned module directory. The measured modules were `glassloom-2fb19230da30eeba` and `glassloom-278be39c825341a8`.
@@ -40,5 +46,6 @@ Use the site's Playwright installation. The WebKit check needs a WebGPU-capable 
 node site/scripts/test-live-split.mjs
 node site/scripts/test-live-split.mjs --webkit
 node evidence/performance/live-bands/measure.mjs "$before" "$after" "$output"
+python3 scripts/check-webkit-dock-scale --regression "$before" "$after" "$new_directory"
 python3 evidence/performance/live-bands/verify.py
 ```

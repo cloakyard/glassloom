@@ -1,7 +1,9 @@
 """Check each alternating run, summarize all samples and keep slower results."""
 import json
 from pathlib import Path
+import runpy
 import statistics
+import sys
 
 HERE = Path(__file__).resolve().parent
 SCENES = [(390, 740, 1), (390, 740, 1.5), (390, 740, 2), (1024, 768, 2), (1920, 1080, 2)]
@@ -19,6 +21,13 @@ def run():
         for key in ("before", "after", "adapter", "chromium"):
             assert trial[key] == data[0][key]
         assert [(s["width"], s["height"], s["scale"]) for s in trial["series"]] == SCENES
+    scripts = HERE.parents[2] / "scripts"
+    sys.path.insert(0, str(scripts))
+    dock = runpy.run_path(str(scripts / "check-webkit-dock-scale"))
+    for model in dock["MODELS"]:
+        report = json.loads((HERE / f"{model}.json").read_text())
+        assert report["packages"] == {"previous": data[0]["before"], "current": data[0]["after"]}
+        dock["verify"](report, model, regression=True)
     for scene, runs in zip(SCENES, zip(*(d["series"] for d in data), strict=True), strict=True):
         combined = {"before": [], "after": []}
         for item in runs:
