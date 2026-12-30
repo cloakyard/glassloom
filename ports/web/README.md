@@ -660,14 +660,19 @@ On the eager WebGL path, shader downloads start immediately. Linking waits for a
 
 WebGL 2 compiles a single vertex shader per renderer. The glass, backdrop copy and foreground artwork programs share it, even when a control first needs its artwork during a press. Each fragment shader is still linked and checked separately.
 
-Choose the initial shader in `mountSurface` based on the materials you actually use. Leave the default for joined groups and inactive appearances. Set `preferStandalone: true` for active individual panels or lenses, as in Volume and Field Notes. The React editor hook enables it. For active surfaces that also need button finishes, use `preferStandalone: "controls"` as in Coastline.
+Choose the initial shader in `mountSurface` based on the first visible layers.
 
-| Compiler input | Default | `true` | `"controls"` |
-| --- | ---: | ---: | ---: |
-| WebGPU (WGSL) | 66,630 bytes | 43,048 bytes | 53,677 bytes |
-| WebGL 2 (GLSL fragment) | 98,366 bytes | 65,491 bytes | 79,961 bytes |
+- Keep the default for grouped or inactive surfaces, ellipses and per-corner radii.
+- Use `preferStandalone: true` for active individual panels or lenses, as in Volume and Field Notes. The React editor hook enables it.
+- Use `preferStandalone: "controls"` for active controls that need button finishes alongside other materials.
+- Use `preferStandalone: "dock"` for a tab bar with circular corners, buttons and a raised tab, as in [Coastline](example/explore.mjs). WebGPU uses the controls shader. WebGL 2 omits standard materials, continuous corners, pull sheets and track or selection bevels.
 
-These are [source sizes sent to the driver](../../evidence/web/consumer.json). The variants derive from the same shader. If a later frame needs a group, an inactive appearance or a button finish missing from the selected path, the controls temporarily use their solid fills while the full shader compiles on the same device or WebGL context. This switch needs no extra download. The full path stays active across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
+| Compiler input | Default | `true` | `"controls"` | `"dock"` |
+| --- | ---: | ---: | ---: | ---: |
+| WebGPU (WGSL) | 71,191 bytes | 43,503 bytes | 55,088 bytes | 55,088 bytes |
+| WebGL 2 (GLSL fragment) | 103,651 bytes | 65,903 bytes | 81,584 bytes | 68,255 bytes |
+
+The [consumer](../../evidence/web/consumer.json) and [dock comparison](../../evidence/interaction/convergence/search-mobile/compact/dock/pixels.json) measure source sent to the driver. All variants derive from the same shader. If a later frame needs an unsupported finish or outline, the controls temporarily use their solid fills while the full shader compiles on the same device or WebGL context. This switch needs no extra download. The full path stays active across page restores. A failed switch follows the [normal recovery policy](#renderer-selection-and-recovery).
 
 From the repository root run `node site/scripts/test-web-consumer.mjs --measure-controls` to time the button path, or use `--measure-startup` for active panels. Each backend alternates eight pairs on fresh devices or contexts with the shader sources already loaded. Times include first canvas readback and exclude network delivery and physical presentation. The [software measurements and Apple simulator runs](../../evidence/interaction/convergence/search-mobile/compact/controls/README.md) show why each target needs timing. The [optics check](../../site/scripts/capture-web-glass.mjs) compares compact and full shaders pixel for pixel within each backend.
 
