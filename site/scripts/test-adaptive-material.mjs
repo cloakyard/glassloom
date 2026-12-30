@@ -8,6 +8,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import sharp from "sharp";
+import {checkMaterialPreferences} from "./check-material-preferences.mjs";
 import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
 
 const apple = process.argv.includes("--apple-gpu");
@@ -184,7 +185,7 @@ async function replay(folder, backend, engine = chromium) {
   const browser = backend==="Opaque" ? await engine.launch() :
     apple ? await launch("hardware") : await engine.launch({args});
   try {
-    const page = await browser.newPage({viewport:{width:440,height:150},colorScheme:"light"});
+    const page = await browser.newPage({viewport:{width:440,height:150},colorScheme:"light",contrast:"no-preference"});
     const errors = [];
     page.on("pageerror",error => errors.push(error.message));
     const files = new Set(await readdir(folder));
@@ -207,6 +208,9 @@ async function replay(folder, backend, engine = chromium) {
     assert.deepEqual(errors,[]);
     console.log(engine.name(),browser.version(),backend,changes,"material handoff checks passed");
     if (renderer) console.log(renderer);
+    const delivered = await checkMaterialPreferences(page,backend);
+    assert.deepEqual(errors,[]);
+    console.log(engine.name(),backend,delivered,"browser preference changes passed");
     if (backend==="Opaque") return;
     await page.reload();
     // Count real CPU canvas reads, without replacing any sampled bytes.

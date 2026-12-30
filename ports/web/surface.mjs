@@ -319,13 +319,24 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   const reduced = win.matchMedia("(prefers-reduced-transparency: reduce), (forced-colors: active)");
   const contrast = win.matchMedia("(prefers-contrast: more)");
   const dark = win.matchMedia("(prefers-color-scheme: dark)");
+  // Remember which preferences belong to the browser without retaining
+  // any application data. Commit them only when a frame is presented.
+  let nextFollowsScheme, followsScheme;
+  let requestedContrast = !!increaseContrast;
+  let nextRequestedContrast;
   const isDark = () => {
     const value = appearance?.();
-    return value == null ? dark.matches : value === "dark";
+    nextFollowsScheme = value == null;
+    return nextFollowsScheme ? dark.matches : value === "dark";
   };
-  // An app may request extra contrast, but cannot lower the system preference.
-  const isIncreased = () => contrast.matches ||
-    !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
+  // Don't enter the app when the system already requires high contrast.
+  // Keep the stronger palette if a callback has never been read.
+  const isIncreased = () => {
+    const high = contrast.matches;
+    nextRequestedContrast = high ? requestedContrast :
+      !!(typeof increaseContrast === "function" ? increaseContrast() : increaseContrast);
+    return high || nextRequestedContrast;
+  };
   validateMaterial(adaptiveMaterial);
   validateResolution(pixelRatio, maxBackdropPixels);
   validateTimeout(startupTimeoutMs);
@@ -346,10 +357,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // Revocation can run inside either appearance callback. Fall back using
   // the last presented pair without re-entering application code to read it.
   let shownDark, shownContrast;
-  function present(live, dark = shownDark, increased = shownContrast, omitted) {
+  function present(live, dark, increased, omitted) {
     const current = revision;
-    shownDark = dark;
-    shownContrast = increased;
+    if (dark === undefined) {
+      dark = shownDark;
+      increased = shownContrast;
+    } else {
+      followsScheme = nextFollowsScheme;
+      requestedContrast = nextRequestedContrast;
+      shownDark = dark;
+      shownContrast = increased;
+    }
     if (!live) {
       foreground?.clear();
       clearMaterial();
@@ -368,6 +386,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       // A layer can synchronously revoke the artwork or suspend the view.
       if (current !== revision) return;
     }
+  }
+
+  // A mounted control can stay visible without a drawable backdrop. Update
+  // only built-in material colors, never the painter, profile or app hooks.
+  function refreshSolid() {
+    const scheme = followsScheme ? dark.matches : shownDark;
+    const high = contrast.matches || requestedContrast;
+    if (scheme === shownDark && high === shownContrast) return;
+    shownDark = scheme;
+    shownContrast = high;
+    for (const layer of layers) layer[coverMaterial]?.(scheme, high);
   }
 
   function clearBackdrop() {
@@ -572,6 +601,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (!w || !h) {
       cancelSetup();
       releaseCanvases();
+      refreshSolid();
       return;
     }
     // Constrain only backing pixels. Keep CSS layout, input targets and
@@ -855,7 +885,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     failure = restoringWebGL ? null : "webgl-recovery-limit";
     schedule();
   }, options);
-  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", schedule, options);
+  function preferenceChanged() {
+    if (paintBackdrop && !paused && !backdropLost) schedule();
+    else refreshSolid();
+  }
+  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", preferenceChanged, options);
   const unsubscribe = profiles?.subscribe(schedule);
   if (typeof active === "function") {
     win.addEventListener("focus", schedule, options);
