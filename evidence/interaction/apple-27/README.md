@@ -56,6 +56,10 @@ The [0.3 slider return fixture](slider-returns-0.3/README.md) adds 28 contacts a
 
 ## Shared motion
 
+Run [`scripts/check-apple-springs`](../../../scripts/check-apple-springs) from a Mac checkout with Xcode 27, XcodeGen, Rust, Node and one available iOS 27 simulator of each family. Shut down UTM guests first. The command builds the touch fixture and XCTest bundle in a temporary directory, then compares the spring solvers on macOS, iPhone and iPad in turn. It selects idle simulators and shuts down only the ones it boots. The command prints the report directory under `target/`. A failed comparison exits with a nonzero status.
+
+The December 30 local [build](springs/versions.txt) passed on [macOS](springs/macOS.txt), [iPhone 17](springs/iPhone.txt) and [iPad A16](springs/iPad.txt). The input here consists of scripted position and velocity samples. The separate [WKWebView drags](../../performance/live-bands/README.md#packaged-controls-on-iphone-and-ipad) used XCTest gestures on the simulator.
+
 The [spring comparison](../../../scripts/check-springs) checked 2,480 samples each against SwiftUI on the iPhone and iPad simulators and macOS, including high bounce, initial velocity and a nonzero impulse at the target. The Rust maximum error stayed below 0.00000034 pt and 0.0000102 pt/s. Web stayed below 2.14 × 10⁻¹⁴ pt and 4.55 × 10⁻¹³ pt/s.
 
 - Carry visible height and speed through a second grip. The [desktop lift](../../../crates/glassloom/src/spring.rs) rescales time when the incoming speed exceeds the monotone cubic limit. The switch, slider and toolbar use this helper.

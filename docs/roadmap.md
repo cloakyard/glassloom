@@ -737,6 +737,8 @@ Use the [behavior coverage table](research.md#liquid-glass-behavior-coverage) to
 
 ## Platform evidence
 
+A local Mac verification counts for the checks it exercises. Record the build, OS, input and results. A hosted Mac rerun is optional when the same comparison passes locally. Run [`scripts/check-apple-springs`](../scripts/check-apple-springs) for [Mac and simulator spring evidence](../evidence/interaction/apple-27/README.md#shared-motion). Keep physical touch and display timing separate.
+
 The [cross-platform capsule audit](research.md#cross-platform-capsule-audit) compares one SwiftUI reference across five rendering paths. The largest light-mode difference is at the turns of the Regular rim. Check those highlights in motion on physical GPUs before claiming a match.
 
 | Platform | Verified | Next measurement |

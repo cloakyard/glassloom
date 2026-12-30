@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Run the Mac and simulator spring comparisons locally, keeping only reports."""
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+SELECT = runpy.run_path(str(ROOT / "scripts/ci-xcode.py"))["select_device"]
+
+
+def output(*args):
+    return subprocess.check_output(args, cwd=ROOT, text=True).strip()
+
+
+def check_guests():
+    utm = shutil.which("utmctl") or "/Applications/UTM.app/Contents/MacOS/utmctl"
+    if Path(utm).is_file():
+        for row in output(utm, "list").splitlines()[1:]:
+            fields = row.split(maxsplit=2)
+            if fields and fields[1] != "stopped":
+                raise SystemExit("Stop UTM guests before running the Apple comparison.")
+
+
+def check():
+    check_guests()
+    (ROOT / "target").mkdir(exist_ok=True)
+    folder = Path(tempfile.mkdtemp(prefix="apple-springs.", dir=ROOT / "target"))
+    print("Spring reports", folder, flush=True)
+    info = [output("xcodebuild", "-version"), output("sw_vers"), output("rustc", "-V"),
+            output("node", "-v"), output("git", "rev-parse", "HEAD")]
+    (folder / "versions.txt").write_text("\n".join(info) + "\n")
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        for name in ("Controls.swift", "TouchApp.swift", "TouchTests.swift", "project.yml"):
+            shutil.copyfile(ROOT / "reference/interaction" / name, Path(tmp) / name)
+        subprocess.run(["xcodegen", "generate"], cwd=tmp, check=True)
+        subprocess.run(["xcodebuild", "-quiet", "build-for-testing", "-scheme", "TouchFixture",
+                        "-jobs", "2", "-destination", "generic/platform=iOS Simulator",
+                        "-derivedDataPath", "build"], cwd=tmp, check=True)
+
+    def compare(name, *args):
+        print("Comparing", name, flush=True)
+        with (folder / (name + ".txt")).open("w") as log:
+            subprocess.run(["scripts/check-springs", *args], cwd=ROOT, stdout=log, check=True, timeout=720)
+
+    compare("macOS")
+    for family in ("iPhone", "iPad"):
+        check_guests()
+        devices = json.loads(output("xcrun", "simctl", "list", "devices", "available", "--json"))["devices"]
+        device = SELECT(devices, family)
+        # Only claim a shutdown device. A failed boot must never shut down
+        # a simulator another process started between selection and boot.
+        subprocess.run(["xcrun", "simctl", "boot", device], check=True)
+        try:
+            subprocess.run(["xcrun", "simctl", "bootstatus", device], check=True, timeout=180,
+                           stdout=subprocess.DEVNULL)
+            compare(family, device)
+        finally:
+            subprocess.run(["xcrun", "simctl", "shutdown", device], check=True)
+    print("All three spring comparisons passed.", flush=True)
+
+
+if __name__ == "__main__":
+    check()
