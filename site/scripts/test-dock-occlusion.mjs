@@ -140,15 +140,15 @@ async function takeover(page) {
   try {
     for (const width of [390,820]) {
       await page.setViewportSize({width,height:844});
-      for (const kind of ["tab","radio"]) for (const shadow of [false,true])
+      for (const kind of ["tab","radio"]) for (const shadow of [false,true]) for (const dir of ["ltr","rtl"])
         for (const pointerType of ["mouse","pen"]) for (const fingerFirst of [true,false]) {
-        const [finger,pointer]=await page.evaluate(({kind,shadow})=>{
-          const t=window.test=window.mount({kind,shadow,dir:shadow?"rtl":"ltr"});
+        const [finger,pointer]=await page.evaluate(({kind,shadow,dir})=>{
+          const t=window.test=window.mount({kind,shadow,dir});
           return [t.b,t.c].map(node=>{
             const r=node.getBoundingClientRect();
             return {x:r.left+r.width/2,y:r.top+r.height/2};
           });
-        },{kind,shadow});
+        },{kind,shadow,dir});
         const touch=down=>client.send("Input.dispatchTouchEvent",
           {type:down?"touchStart":"touchEnd",touchPoints:down?[finger]:[]});
         const press=down=>client.send("Input.dispatchMouseEvent",{...pointer,pointerType,
@@ -227,7 +227,7 @@ for (const type of [chromium,firefox,webkit]) {
         assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
         assert.deepEqual(mouse,{lifts:6,wrong:0});
         if (touch) assert.deepEqual(touch,{lifts:6,wrong:0});
-        if (mixed) assert.deepEqual(mixed,{lifts:32,wrong:0});
+        if (mixed) assert.deepEqual(mixed,{lifts:64,wrong:0});
         assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
       }
     }
