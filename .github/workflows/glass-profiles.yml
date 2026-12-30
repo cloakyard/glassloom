@@ -248,6 +248,7 @@ on:
       - 'evidence/verification/material-stratified/**'
       - 'evidence/verification/material-twelve/**'
       - 'evidence/verification/material-eight/**'
+      - 'evidence/verification/material-deep/**'
       - 'evidence/verification/material-split/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
@@ -1341,6 +1342,7 @@ jobs:
             evidence/verification/material-stratified
             evidence/verification/material-twelve
             evidence/verification/material-eight
+            evidence/verification/material-deep
             evidence/verification/material-split
             evidence/verification/material-finish
             evidence/verification/material-text
@@ -1451,6 +1453,7 @@ jobs:
           /usr/bin/python3 evidence/verification/material-stratified/verify.py
           /usr/bin/python3 evidence/verification/material-twelve/verify.py
           /usr/bin/python3 evidence/verification/material-eight/verify.py
+          /usr/bin/python3 evidence/verification/material-deep/verify.py
           /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced

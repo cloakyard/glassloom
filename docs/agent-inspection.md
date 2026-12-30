@@ -217,7 +217,7 @@ python3 scripts/inspect-macos.py run native/strength --scenario touch-retry --ca
 python3 scripts/inspect-macos.py watch native/views --scenario lost-button --capture failure --jsonl
 ```
 
-**Sixteen scenes cover 451 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Fourteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
+**Sixteen scenes cover 455 scenarios.** The first scenario listed for each scene is its default for `run` and `watch`. Fourteen [fixtures](../reference/inspection/scenes.rs) mount Glassloom controls in a 360 × 200 pt host. Glass Studio opens the actual example at 980 × 640 pt. Place Library opens a 680 × 400 pt window and a 440 × 218 pt Settings panel. The [scroll fixture](../reference/inspection/scroll.rs) adds a moving button and a fixed glass panel.
 
 | Scene | Scenarios | What to inspect |
 | --- | --- | --- |
@@ -229,6 +229,7 @@ python3 scripts/inspect-macos.py watch native/views --scenario lost-button --cap
 | `native/menu` | `mouse-row-disabled`, `touch-row-disabled`, `mouse-row-replace`, `touch-row-replace`, `mouse-row-restore`, `touch-row-restore`, `mouse-incidental-tap`, `mouse-incidental-outside` | Change an open command while held or tap with a second device. |
 | `native/menu` | `touch-trigger-escape`, `touch-trigger-key`, `touch-deactivate`, `touch-trigger-relocate`, `touch-opening-escape`, `mouse-opening-escape`, `mouse-reverse-branch`, `touch-reverse-branch` | Interrupt the trigger, move it or close the panel during reveal. |
 | `native/menu` | `mouse-replace-branch`, `touch-replace-branch`, `mouse-restore-branch`, `touch-restore-branch` | [Replace the parent of Notes](../evidence/verification/menu-native/ownership/README.md) during a press. Check that `late-up` leaves both panels open and dispatches no command. |
+| `native/menu` | `touch-incidental-tap`, `touch-incidental-outside`, `touch-incidental-same`, `touch-incidental-cancel` | [Hold Notes through a mouse click](../evidence/verification/menu-native/touch-owner/README.md). Check the highlighted row, release order and cancellation. |
 | `native/menu` | `mouse-row-reenable`, `touch-row-reenable`, `mouse-row-navigate`, `touch-row-navigate`, `mouse-row-cross` | Restore a disabled command, drag to another row or transfer control to the keyboard. |
 | `native/split` | `mouse-resize`, `touch-resize`, `touch-vertical-resize`, `mouse-rtl-resize`, `mouse-drag-transfer`, `mouse-drag-transfer-burst`, `touch-drag-transfer`, `touch-drag-transfer-burst`, `mouse-drag-rtl-transfer-burst`, `touch-drag-vertical-transfer-burst`, `touch-transfer`, `touch-transfer-burst`, `touch-claim-transfer-burst`, `mouse-hold-away`, `mouse-hold-tap`, `touch-drag-escape`, `touch-drag-key`, `touch-cancel`, `mouse-lost-release`, `touch-jitter`, `touch-jitter-escape` | Compare the painted pane size with the saved preference through drag, focus transfer, mixed input and release. |
 | `native/scroll` | `wheel-return`, `touch-scroll`, `touch-cancel`, `touch-hold-scroll` | In the [wheel replay](../evidence/macos/inspection/tree/README.md#check-what-a-glass-panel-blocks), fixed glass blocks the covered button and passes scrolling. Wheel reversal restores the image. A pan cancels the button press and a fresh tap works at its new position. |
@@ -430,7 +431,7 @@ python3 scripts/compare-slider-scrubbing.py --check --traces evidence/macos/insp
 
 ### Run a native suite
 
-Use a scene name to run all its scenarios. Omit the name to run all 451. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
+Use a scene name to run all its scenarios. Omit the name to run all 455. The first command saves every slider checkpoint. The second saves frames only for failed assertions.
 
 ```sh
 python3 scripts/inspect-macos.py suite native/strength --jobs 3 --capture frames
@@ -441,7 +442,7 @@ The runner builds once and pins the verified executable for the suite. Each scen
 
 Read the top-level `phase` and `status` first. Require `suite` and `passed`. The report counts successful scenarios in `passed` and individual checks in `checked`. Each entry in `results` has its own scene, scenario and status, in catalog order. Inspect its checkpoints, failures, artifacts or diagnostics just as for a single replay. If display or accessibility settings differ, or the viewport changes within a host, the suite fails with `reason` set to `settings-changed`. Restore consistent settings and rerun the suite.
 
-The [full Mac replay](../evidence/verification/menu-native/ownership/README.md#full-mac-replay) passed all 451 scenarios and 33,056 checks across 3,484 checkpoints on an M2 Max at 2×. The [expanded menu suite](../evidence/verification/menu-native/ownership/README.md) passed all 38 scenarios and 2,816 checks on macOS 27.3.1 in Light appearance using simulated input. The four new scenarios were run separately from the earlier full catalog.
+The [full Mac replay](../evidence/verification/menu-native/touch-owner/README.md#full-mac-replay) passed all 455 scenarios and 33,346 checks across 3,522 checkpoints on an M2 Max at 2×. The [menu suite](../evidence/verification/menu-native/touch-owner/README.md) passed all 42 scenarios and 3,106 checks on macOS 27.3.1 in Light appearance using simulated input.
 
 The earlier macOS 27.3.1 run passed all 447 scenarios and 32,668 checks on an M2 Max at 2× in Dark appearance. Across 3,432 checkpoints, the [31 stepper scenarios](../evidence/verification/stepper-relocation/README.md) accounted for 2,230 checks. The [102 switch, toggle button and checkbox scenarios](../evidence/verification/queued-toggles/README.md) covered 5,428 checks. The [72 picker scenarios](../evidence/verification/picker-native/README.md#catching-a-moving-capsule) covered 5,050 checks, including [queued changes](../evidence/verification/picker-queued/README.md). The [22 context menu scenarios](../evidence/macos/inspection/context-interruptions/README.md) covered 1,710 checks. The [34 menu scenarios](../evidence/verification/menu-native/README.md) covered 2,428 checks. The [21 split view scenarios](../evidence/macos/inspection/split-focus/README.md) accounted for 1,191 checks. The [two tab layouts](../evidence/verification/tab-edges/README.md) accounted for 3,793 checks and [sliders](../evidence/macos/inspection/slider-focus/README.md) for 3,391. Input and activation were simulated. The number of checks can vary with display and accessibility settings.
 
