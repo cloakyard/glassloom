@@ -15,6 +15,7 @@ fn day(month: u8, day: u8) -> GlassDate {
 
 pub struct Almanac {
     study: bool,
+    covered_help: bool,
     spring: bool,
     desktop: bool,
     arrival: GlassDate,
@@ -38,6 +39,8 @@ impl Almanac {
         w.focus(&title);
         Self {
             study: study(),
+            covered_help: std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+                && std::env::args_os().any(|arg| arg == "--covered-help"),
             spring: false,
             desktop: false,
             arrival: day(1, 31),
@@ -119,9 +122,23 @@ impl Render for Almanac {
         } else {
             GlassCalendarSize::Large
         };
+        // Regression fixture: a sibling covers the leading half of Help
+        // before the popover's own backdrop enters the hit stack.
+        let trigger = help.anchor(button).when(self.covered_help, |anchor| {
+            anchor.child(
+                div()
+                    .absolute()
+                    .left_0()
+                    .top_0()
+                    .size_full()
+                    .w(glassloom::gpui::relative(0.5))
+                    .bg(rgb(0x22364f))
+                    .occlude(),
+            )
+        });
         let bar = GlassToolbar::new("toolbar", menu)
             .item(resize)
-            .item(help.anchor(button));
+            .item(trigger);
         let range = GlassDateRange::new(if self.limited {
             day(month, 5)..=day(month, 24)
         } else {

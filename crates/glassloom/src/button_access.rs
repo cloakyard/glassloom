@@ -56,13 +56,12 @@ enum FocusTarget {
     Command(super::menu::CommandFocus),
 }
 
-// A native popover leaves the opener accessible. Publish one normal hitbox
-// between the in-window backdrop and the panel so subsequent occlusion
-// still wins. Looking it up on a missed AX hit keeps the paint path unchanged.
+// Keep the exact backdrop ID and clipped anchor for a presented opener.
+// Resolve it only on a missed AX hit, never in the normal button paint path.
 pub(crate) struct PopoverOpener {
     window: gpui::WindowId,
     focus: gpui::WeakFocusHandle,
-    pub(crate) hitbox: Cell<Option<gpui::HitboxId>>,
+    pub(crate) backdrop: Cell<Option<(gpui::HitboxId, Bounds<Pixels>)>>,
 }
 
 #[derive(Clone, Default)]
@@ -76,7 +75,12 @@ impl Openers {
             .unwrap_or_else(|| cx.default_global::<Self>().clone())
     }
 
-    fn marker(&self, window: gpui::WindowId, focus: &FocusHandle) -> Option<gpui::HitboxId> {
+    fn backdrop(
+        &self,
+        window: gpui::WindowId,
+        focus: &FocusHandle,
+        at: gpui::Point<Pixels>,
+    ) -> Option<gpui::HitboxId> {
         self.0
             .try_borrow()
             .ok()?
@@ -84,8 +88,9 @@ impl Openers {
             .rev()
             .filter_map(Weak::upgrade)
             .find(|opener| opener.window == window && opener.focus == *focus)?
-            .hitbox
+            .backdrop
             .get()
+            .and_then(|(id, anchor)| anchor.contains(&at).then_some(id))
     }
 }
 
@@ -94,7 +99,7 @@ impl PopoverOpener {
         let opener = Rc::new(Self {
             window: w.window_handle().window_id(),
             focus: focus.downgrade(),
-            hitbox: Cell::new(None),
+            backdrop: Cell::new(None),
         });
         let openers = Openers::current(cx);
         let mut slots = openers.0.borrow_mut();
@@ -128,8 +133,8 @@ extern "C" fn hit(context: *mut c_void, x: f64, y: f64) -> bool {
     };
     action
         .openers
-        .marker(action.window.window_handle().window_id(), focus)
-        .is_some_and(|marker| action.window.accessibility_hit(marker, at))
+        .backdrop(action.window.window_handle().window_id(), focus, at)
+        .is_some_and(|backdrop| action.window.accessibility_hit_through(id, at, backdrop))
 }
 
 extern "C" fn perform(context: *mut c_void, focus_only: bool) {

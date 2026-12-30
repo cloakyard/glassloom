@@ -166,7 +166,7 @@ impl GlassPopover {
         };
         session.backdrop.retire();
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        session.opener.hitbox.set(None);
+        session.opener.backdrop.set(None);
         self.anchor.take();
         w.refresh();
         session.restore.restore(w, cx);
@@ -227,6 +227,13 @@ impl GlassPopover {
                     w.refresh();
                     return None;
                 };
+                // On AppKit insert the backdrop explicitly so AX can cross
+                // exactly this hitbox, leaving other occluding layers intact.
+                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                session.opener.backdrop.set(Some((
+                    w.insert_hitbox(bounds, gpui::HitboxBehavior::BlockMouse).id,
+                    anchor,
+                )));
                 let mut layer = popover
                     .layer(id, anchor, bounds, session, content, w)
                     .into_any_element();
@@ -260,8 +267,6 @@ impl GlassPopover {
         w: &Window,
     ) -> impl IntoElement + use<> {
         let scope = session.scope;
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let opener = session.opener;
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
         let (surface, ink) = GlassSurface::at_strength(self.strength, px(18.))
@@ -324,7 +329,9 @@ impl GlassPopover {
                 div()
                     .absolute()
                     .inset_0()
-                    .occlude()
+                    .when(!cfg!(all(target_os = "macos", not(gpui_accesskit))), |d| {
+                        d.occlude()
+                    })
                     .child(session.backdrop.taps(true, move |w, cx| {
                         tap.close(GlassPopoverDismissal::Outside, w, cx)
                     }))
@@ -333,12 +340,7 @@ impl GlassPopover {
             )
             .child(
                 canvas(
-                    move |_, _w, _| {
-                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                        opener.hitbox.set(Some(
-                            _w.insert_hitbox(anchor, gpui::HitboxBehavior::Normal).id,
-                        ));
-                    },
+                    |_, _, _| (),
                     move |_, _, w, _| {
                         if let Some([a, b, c]) = placement.arrow {
                             let mut path = PathBuilder::fill();

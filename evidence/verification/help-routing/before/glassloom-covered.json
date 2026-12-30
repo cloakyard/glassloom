@@ -1,0 +1,90 @@
+[
+  {
+    "activations" : 0,
+    "Calendar help" : [
+      1180,
+      363.5,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXMenuButton",
+      "Winter studio"
+    ],
+    "leading" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "siblingHit" : [
+      "AXCheckBox",
+      "Desktop"
+    ],
+    "step" : "start",
+    "trailing" : [
+      "AXButton",
+      "Calendar help"
+    ]
+  },
+  {
+    "activations" : 1,
+    "Calendar help" : [
+      1180,
+      363.5,
+      24,
+      24
+    ],
+    "Done" : [
+      912,
+      576.5,
+      270,
+      28
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXButton",
+      "Done"
+    ],
+    "leading" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "siblingHit" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "step" : "press",
+    "trailing" : [
+      "AXButton",
+      "Calendar help"
+    ]
+  },
+  {
+    "activations" : 1,
+    "Calendar help" : [
+      1180,
+      363.5,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "leading" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "siblingHit" : [
+      "AXCheckBox",
+      "Desktop"
+    ],
+    "step" : "press-done",
+    "trailing" : [
+      "AXButton",
+      "Calendar help"
+    ]
+  }
+]

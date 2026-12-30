@@ -38,6 +38,7 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: path)
     if host == "glassloom-touch" { process.arguments = ["--touch"] }
+    if host == "glassloom-covered" { process.arguments = ["--covered-help"] }
     process.environment = ProcessInfo.processInfo.environment.merging(["GLASS_TRACE_FIXTURE": "1"]) { _, value in value }
     let log = out.appendingPathComponent(host + ".log")
     FileManager.default.createFile(atPath: log.path, contents: nil)
@@ -108,7 +109,10 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
             let f = try frame(button)
             guard attr(button, "AXEnabled") as? Bool == true, row[name(button)] == nil
             else { throw Failure.missing(name(button)) }
-            if name(button) == "Calendar help" {
+            if name(button) == "Calendar help", host == "glassloom-covered" {
+                row["leading"] = try probe(CGPoint(x: f.minX + 3, y: f.midY))
+                row["trailing"] = try probe(CGPoint(x: f.maxX - 3, y: f.midY))
+            } else if name(button) == "Calendar help" {
                 row["helpCenter"] = try probe(CGPoint(x: f.midX, y: f.midY))
                 // Probe the four cardinal edges without sending clicks outside the control.
                 for inset: CGFloat in [1, -1] {
@@ -135,9 +139,14 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         print(host, row)
         return row
     }
-    let rows = try [step("start"), step("press"), step("press"), step("press", "Done"),
+    let rows: [[String: Any]]
+    if host == "glassloom-covered" {
+        rows = try [step("start"), step("press"), step("press", "Done")]
+    } else {
+        rows = try [step("start"), step("press"), step("press"), step("press", "Done"),
                     step("click"), step("escape"), step("click", leading: true),
                     step("click", "Done"), step("click"), step("click")]
+    }
     try JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
         .write(to: out.appendingPathComponent(host + ".json"))
 }
@@ -150,6 +159,7 @@ private func run() throws {
     try replay(args[1], "swiftui", out)
     try replay(args[2], "glassloom", out)
     try replay(args[2], "glassloom-touch", out)
+    try replay(args[2], "glassloom-covered", out)
 }
 
 do { try run() }

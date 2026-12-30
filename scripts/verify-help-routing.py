@@ -48,11 +48,24 @@ def grade_mac(host, width, rows):
         assert row["helpCenter"] == ["AXButton", LABEL], row
 
 
+def grade_covered(rows):
+    assert [row["step"] for row in rows] == ["start", "press", "press-done"]
+    assert [row["activations"] for row in rows] == [0, 1, 1]
+    for i, row in enumerate(rows):
+        assert row[LABEL] == rows[0][LABEL] and row[LABEL][2:] == [24, 24]
+        assert ("Done" in row) == (i == 1), row
+        assert row["leading"] == ["AXWindow", "Almanac"], row
+        assert row["trailing"] == ["AXButton", LABEL], row
+        if i:
+            assert row["focus"] == ["AXButton", "Done" if i == 1 else LABEL], row
+
+
 def grade(folder, web):
     for host, width in (("swiftui", 24), ("glassloom", 24), ("glassloom-touch", 44)):
         assert (folder / f"{host}.log").read_text().splitlines() == [LABEL] * 5
         grade_mac(host, width, json.loads((folder / f"{host}.json").read_text()))
 
+    grade_covered(json.loads((folder / "glassloom-covered.json").read_text()))
     runs = json.loads(web.read_text())["runs"]
     assert [(r["engine"], r["touch"]) for r in runs] == [
         (engine, touch)
@@ -68,7 +81,7 @@ def grade(folder, web):
             ["Space", "pointer"],
         ]
         assert run["calls"] == ["open", "done", "open", "escape", "open", "done"]
-    print("Verified 12 local help cycles across three Mac layouts and 18 on Web.")
+    print("Verified 12 local help cycles, a half-covered Mac opener and 18 Web cycles.")
 
 
 if __name__ == "__main__":

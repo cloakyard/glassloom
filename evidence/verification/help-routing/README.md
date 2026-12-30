@@ -21,9 +21,13 @@ At each of ten checkpoints, the driver probed the center and points 1 pt inside 
 
 The [SwiftUI](swiftui.log), [Glassloom Desktop](glassloom.log) and [Glassloom Touch](glassloom-touch.log) action traces agree. The three opening clicks and both AXPress requests each fired once. The final dismissal click fired no action. SwiftUI reported the window as focused throughout. Glassloom explicitly moves focus to Done and restores it to Help for keyboard operation.
 
-Previously the [button peer](../../../crates/glassloom/src/button_access.rs) checked only the face’s original GPUI hitbox. The [popover](../../../crates/glassloom/src/popover.rs) blocked that hitbox when open. Each popover now places a hitbox over the clipped anchor between the backdrop and the panel. After an ordinary accessibility miss, only the button with the matching window and opener focus handle can consult it. A covering panel or later overlay still takes precedence in GPUI hit order. The backdrop retains ordinary mouse input. The original [AppKit bridge](../../../patches/gpui-0.2.2-mac-accessibility-hit.patch) remains responsible for routing accessibility queries.
+## A partly covered opener
 
-This replay covers a single popover and a visible sibling. It does not exercise a second overlay above the opener, live anchor scrolling or opening the panel in two windows at once.
+A separate [Almanac fixture](../../../crates/glassloom/examples/almanac/scene.rs) painted an opaque sibling over the leading half of Help, below the popover backdrop. Before opening, while open and after pressing Done, the driver probed both halves 3 pt from the button edges. The [previous result](before/glassloom-covered.json) exposed the covered half while open. In the [corrected result](glassloom-covered.json), the covered half returned the window at all three checkpoints. The visible half always returned Calendar help. AXPress opened the panel once and Done restored focus. Both full replays produced identical results.
+
+The [popover](../../../crates/glassloom/src/popover.rs) records the ID of its own blocking hitbox and the clipped anchor bounds. If ordinary accessibility hit testing misses, the [button peer](../../../crates/glassloom/src/button_access.rs) checks the window, opener focus handle and anchor point. The [AppKit renderer check](../../../patches/gpui-0.2.2-mac-popover-hit.patch) then walks the painted hitboxes front to back. It must cross exactly that backdrop and reach the original button. Another blocking layer above or below the backdrop stops the search. Pointer input still dismisses the popover.
+
+This replay covers a single popover, a partly occluded anchor and a visible sibling. It does not exercise a second overlay above the popover, live anchor scrolling or opening the panel in two windows at once.
 
 ## Web
 

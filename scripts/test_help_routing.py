@@ -9,6 +9,13 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-help-routing.py")))
 
 
 class OpenHelp(unittest.TestCase):
+    def test_never_reveal_a_covered_half(self):
+        current = study["ARCHIVE"] / "glassloom-covered.json"
+        study["grade_covered"](json.loads(current.read_text()))
+        # Earlier builds exposed the blocked half only while the panel was open.
+        with self.assertRaises(AssertionError):
+            study["grade_covered"](json.loads((current.parent / "before" / current.name).read_text()))
+
     def test_reject_incorrect_routing(self):
         for host, width in (("glassloom", 24), ("glassloom-touch", 44)):
             raw = (study["ARCHIVE"] / f"{host}.json").read_text()
