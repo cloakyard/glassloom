@@ -87,6 +87,7 @@ pub(crate) struct Pacing {
     idle_grace: u8,
     retrying: bool,
     clear_attempts: u8,
+    active_repeat: bool,
 }
 
 impl Pacing {
@@ -117,13 +118,18 @@ impl Pacing {
         self.current.is_some()
     }
 
-    pub(crate) fn invalidate(&mut self) {
+    fn reset_repeats(&mut self) {
         self.animation_grace = 0;
+        self.active_repeat = false;
         self.scene = None;
         self.idle_refresh = None;
         self.idle_grace = 0;
         self.retrying = false;
         self.defer_repeats = 0;
+    }
+
+    pub(crate) fn invalidate(&mut self) {
+        self.reset_repeats();
         // A dirty redraw supersedes any receipt from the previous scene.
         if matches!(self.tracking, Tracking::Submitted { .. }) {
             self.tracking = Tracking::Idle;
@@ -158,7 +164,8 @@ impl Pacing {
     }
 
     fn begin_idle(&mut self, now: Instant) {
-        self.scene = Some(Presentation::default());
+        self.active_repeat = false;
+        self.scene.get_or_insert_with(Presentation::default);
         self.idle_refresh = Some(now + Duration::from_millis(850));
     }
 
@@ -178,7 +185,11 @@ impl Pacing {
 
     fn repeat_at(&mut self, idle: bool, now: impl Fn() -> Instant) -> bool {
         self.animation_grace = 0;
-        if idle
+        // Input can keep the same pixels for seconds. Reserve the late
+        // refresh from the first quiet tick, keeping any proof of display.
+        if idle && self.active_repeat {
+            self.begin_idle(now());
+        } else if idle
             && matches!(self.tracking, Tracking::Idle)
             && let Some(due) = self.idle_refresh
             && now() >= due
@@ -210,8 +221,17 @@ impl Pacing {
         if !self.should_repeat() {
             return false;
         }
-        if idle && !self.enabled() && self.scene.is_none() {
-            self.begin_idle(now());
+        if !self.enabled() && self.scene.is_none() {
+            // A 60 Hz producer on a 120 Hz display can repeat once per change.
+            // Only track a second unchanged draw. Keep drawing during input
+            // until Metal confirms this exact scene, and retain the late boost.
+            if idle {
+                self.begin_idle(now());
+            } else if self.active_repeat {
+                self.scene = Some(Presentation::default());
+            } else {
+                self.active_repeat = true;
+            }
         }
         true
     }
@@ -256,7 +276,7 @@ impl Pacing {
             _ => {
                 // An acquisition failure has no drawable to wait for.
                 if let Some(scene) = &self.scene
-                    && self.idle_refresh.is_some()
+                    && (self.active_repeat || self.idle_refresh.is_some())
                 {
                     self.retrying = scene.begin_retry();
                     // A retry shares the receipt but restores the standard grace.
@@ -304,12 +324,8 @@ impl Pacing {
         {
             return false;
         }
-        self.scene = None;
-        self.idle_refresh = None;
-        self.idle_grace = 0;
-        self.retrying = false;
-        self.defer_repeats = 0;
         let wake = !matches!(self.tracking, Tracking::Ordered);
+        self.reset_repeats();
         self.tracking = Tracking::Requested;
         wake
     }
@@ -345,12 +361,7 @@ impl Pacing {
     }
 
     pub(crate) fn cancel_tracking(&mut self) {
-        self.animation_grace = 0;
-        self.scene = None;
-        self.idle_refresh = None;
-        self.idle_grace = 0;
-        self.retrying = false;
-        self.defer_repeats = 0;
+        self.reset_repeats();
         self.tracking = Tracking::Idle;
     }
 }
@@ -603,6 +614,41 @@ mod tests {
         initial.presented(0.);
         assert!(!idle(&mut p));
         assert!(initial.confirmed());
+    }
+
+    #[test]
+    fn active_repeats_wait_for_confirmation_and_keep_the_late_refresh() {
+        let mut p = Pacing::default();
+        let t = Instant::now();
+        assert!(p.repeat_at(false, || panic!("no clock on the first repeat")));
+        assert!(p.receipt().is_none());
+        assert!(p.repeat_at(false, || panic!("still receiving input")));
+        let first = p.receipt().unwrap();
+        assert!(p.repeat_at(false, || t));
+        let later = p.receipt().unwrap();
+        first.presented(1.);
+        later.presented(0.);
+        let quiet = t + Duration::from_secs(3);
+        assert!(!p.repeat_at(false, || quiet - Duration::from_millis(10)));
+        assert!(!p.repeat_at(true, || quiet));
+        assert!(!p.repeat_at(true, || quiet + Duration::from_millis(849)));
+        assert!(p.repeat_at(true, || quiet + Duration::from_millis(850)));
+        assert!(!p.repeat_at(true, || quiet + Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn skipped_active_repeats_retry_and_late_success_cannot_retire_a_change() {
+        let mut p = Pacing::default();
+        for _ in 0..2 {
+            assert!(p.repeat_allowed(false));
+            assert!(p.receipt().is_none());
+            assert!(p.repeat_allowed(false));
+            p.receipt().unwrap().presented(0.);
+            assert!(p.repeat_allowed(false));
+            let retry = p.receipt().unwrap();
+            p.invalidate();
+            retry.presented(1.);
+        }
     }
 
     #[test]

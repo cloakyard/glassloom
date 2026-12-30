@@ -356,9 +356,22 @@ At 60 Hz, 28 of the 32 long intervals with ordinary presentation after a pause i
 
 ### Returning to an idle window
 
-A mouse move without a visual change used to clear the startup confirmation. After an animation finished, GPUI could continue encoding the final scene on every display tick. Standard Metal pacing now keeps the confirmation across unchanged input. After 50 ms of inactivity it requests a receipt for an idle repeat. A dirty draw invalidates the old receipt, even if the previous callback arrives later.
+Standard pacing can now confirm an unchanged scene on its second repeat during active input. The first repeat stays untracked so a 60 Hz producer on a 120 Hz display pays no extra callback per change. A dirty draw invalidates any prior receipt. The last refresh stays anchored to the first quiet tick even if the pointer moved over identical pixels for several seconds.
 
-[Stopping at that point](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/idle/early/README.md) lost the first position after a 1.5 s pause in eight of eight windows. A single extra draw 850 ms after the idle attempt, within the existing one-second interval, restored [all 40 returns](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/idle/README.md#resuming-after-a-pause) in the next comparison. Median time to a visible change after 1.5 seconds measured 29.05 ms, compared with 33.17 ms before the change. Longer waits and other displays remain untested in this comparison.
+The [five-pause comparison](integration.md#compare-wheel-input-after-pauses) on macOS 27.3.1 (26C91), M2 Max, 2× Aqua, used synthetic AppKit wheel events. We compared the scheduler in `4476b313a` with earlier confirmation, keeping the same transfer planner. Both build orders ran at 60 and 120 Hz with 24 independent controls at 1080p and three shared rows at 4K. Each arm delivered all 960 measured updates and the first position after all 40 pauses. Neither submitted work during the final idle second.
+
+| Across eight windows per build | Previous scheduler | Earlier confirmation |
+| --- | ---: | ---: |
+| Repeat draws during five pauses per window | 253 | 202 |
+| GPU time on those draws | 243.98 ms | 193.48 ms |
+| Copies encoded after the final scene appeared | 33 | 24 |
+| Total GPU time after warm-up | 1,604.43 ms | 1,536.78 ms |
+| Median window p95 from handler to presentation at 60 Hz | 38.65 ms | 38.55 ms |
+| Same measurement at 120 Hz | 38.08 ms | 38.37 ms |
+
+The hold totals include the first pause after warm-up step 24. Total GPU time starts at step 25. Every window missed the one-refresh latency target. In the revised build the median window p95 from GPU completion to presentation alone was 27.74 ms at 60 Hz and 28.41 ms at 120 Hz. Median first movement after 1.5 s at 60 Hz took 33.18 ms, up from 29.04 ms. At 120 Hz it took 32.20 ms, down from 32.96 ms. These clocks use Metal callbacks. A filtered display stream can show earlier movement.
+
+[An earlier trial without a late refresh](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/idle/early/README.md) lost the first position after a 1.5 s pause in eight of eight windows. A single extra draw 850 ms after the idle attempt, within the existing one-second interval, restored [all 40 returns](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/idle/README.md#resuming-after-a-pause) in the next comparison. Median time to a visible change after 1.5 seconds measured 29.05 ms, compared with 33.17 ms before the change. Longer waits and other displays remain untested in this comparison.
 
 The [continuous runs](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/idle/README.md#after-the-last-change) recorded 37.0% less total GPU time, including the pause after the last event. Most of the difference was work on a scene already visible. At 120 Hz, median window p95 from enqueue to presentation fell from 41.26 to 37.42 ms. The independent 1080p trials accounted for that improvement. The shared 4K results remained close to 37.4 ms. Neither reached one refresh.
 
