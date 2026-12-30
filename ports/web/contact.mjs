@@ -250,18 +250,33 @@ export function disabledRegion(element) {
   return false;
 }
 
-// A shadow root can return its own button even if an outer sheet
-// covers the host. Confirm each boundary on release. This also works
-// for closed roots without exposing any internals to the application.
-export function choiceAt(group,x,y,release=true) {
-  let tree = group.getRootNode();
-  const button = tree.elementFromPoint(x,y)?.closest("button");
-  if (release && button) while (tree.host) {
+// A shadow root can return its own controls even if an outer sheet
+// covers the host. Confirm each boundary, including closed roots.
+function exposedRoot(tree,x,y) {
+  while (tree.host) {
     const host = tree.host;
     tree = host.getRootNode();
-    if (tree.elementFromPoint(x,y)!==host) return;
+    if (tree.elementFromPoint(x,y)!==host) return false;
   }
-  return button;
+  return true;
+}
+
+export function exposedAt(element,x,y) {
+  if (!element.isConnected) return false;
+  const tree = element.getRootNode();
+  return element.contains(tree.elementFromPoint(x,y)) && exposedRoot(tree,x,y);
+}
+
+// Direct manipulation can continue beyond the track. Only reject a
+// captured lift inside its original bounds that another surface now owns.
+export function coveredRelease(element,{clientX:x,clientY:y},box) {
+  return x>=box.left && x<box.right && y>=box.top && y<box.bottom && !exposedAt(element,x,y);
+}
+
+export function choiceAt(group,x,y,release=true) {
+  const tree = group.getRootNode();
+  const button = tree.elementFromPoint(x,y)?.closest("button");
+  if (button && (!release || exposedRoot(tree,x,y))) return button;
 }
 
 // A frozen document may resume with the same focus, geometry and pointer

@@ -1,4 +1,4 @@
-import {bindContact, changedAttribute, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
+import {bindContact, changedAttribute, coveredRelease, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
 import {createSpring,dragSpeed,motionFrame} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
@@ -477,7 +477,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const options = {signal:AbortSignal.any([signal,guard.signal]),capture:true};
     const original = field.value, binding = owner;
     let value = original, last = original, stopped = false;
-    const check = watchGesture(field,options.signal,()=>{
+    function interrupt() {
       if (stopped) return;
       stopped = true;
       if (owner===binding && field.type==="range" && field.value===last && last!==original) {
@@ -485,7 +485,14 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         value = field.value;
         notify("input");
       }
-    });
+    }
+    const check = watchGesture(field,options.signal,interrupt);
+    // The native thumb can commit before mouseup. Check the captured
+    // lift before its default action, leaving ordinary drags native.
+    win.addEventListener("pointerup",e=>{
+      if (e.pointerType==="mouse" && e.button===0 && coveredRelease(field,e,field.getBoundingClientRect()))
+        interrupt();
+    },options);
     function sample() {
       // The host can replace the binding while the button is still down.
       value = field.value;
@@ -583,7 +590,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       onSample?.(event.timeStamp,track.span);
     },
     move({axis},event,history) {
-      if (!ownsTrack()) return cancel();
+      if (!ownsTrack() || (event.type==="pointerup" && coveredRelease(field,event,track.box))) return cancel();
       // A tap can deliver its first preview on release. Process it while
       // the contact still observes interruptions, just like a drag.
       if (finger && !axis && (event.type !== "pointerup" || track.grip)) return;

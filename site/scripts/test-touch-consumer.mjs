@@ -45,6 +45,23 @@ async function checkRangeOwnership(page,src) {
     await page.touchscreen.tap(...await point(1,.9));
     assert.deepEqual(await read(),[10,34,[]]);
     await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
+    // Capture survives a new sheet even when neither range moves.
+    // Both the native mouse thumb and the media grip must roll back.
+    for (const i of [0,1]) {
+      await page.mouse.move(...await point(i,.48));
+      await page.mouse.down();
+      await page.mouse.move(...await point(i,.82));
+      const [a,b] = await read();
+      assert((i ? b : a)>70);
+      await panel.evaluate(p=>{
+        p.host.appendChild(document.createElement("div")).style.cssText = "position:absolute;inset:0;z-index:2";
+      });
+      await page.mouse.up();
+      await panel.evaluate(p=>p.host.lastElementChild.remove());
+      const [plain,media,edits] = await read();
+      assert.deepEqual([plain,media],[10,34]);
+      assert(!edits.some(([type])=>type==="change"));
+    }
     for (const replace of [false,true]) {
       await page.mouse.move(...await point(0,.48));
       await page.mouse.down();
@@ -106,6 +123,15 @@ export async function checkSwitchAndPicker(page,src) {
     const width = el=>Math.round(el.getBoundingClientRect().width);
     expect(width(toggle.rail)===63 && width(toggle.thumb)===37 && field.offsetHeight>=44,"Switch bounds");
     const grip = () => toggle.thumb.getBoundingClientRect().left-toggle.rail.getBoundingClientRect().left;
+    for (const end of [.3,.7]) {
+      send(field,"down",.3);
+      send(field,"move",end);
+      const sheet = form.appendChild(document.createElement("div"));
+      sheet.style.cssText = "position:absolute;inset:0;z-index:2";
+      send(field,"up",end);
+      sheet.remove();
+      expect(!field.checked && !changes.length,"Covered switch committed a captured lift");
+    }
     // Same box, opposite logical axis. A late lift must not activate
     // the control beneath the old finger position after mirroring.
     for (const [control,start,end] of [[field,.3,.7],[group,1/6,1/6]]) {

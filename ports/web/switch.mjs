@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,claimTouch,controlFocus,heldVertical,paintThumbLift,sameBox,watchFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,claimTouch,controlFocus,coveredRelease,heldVertical,paintThumbLift,sameBox,watchFormReset} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {createSpring} from "./spring.mjs";
 import {artwork,capsule,controlProfile} from "./dock-lens.mjs";
@@ -137,7 +137,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const {dx,axis,x} = contact;
       const yieldPan = axis==="y" && (!contact.scroll?.y || contact.afterHold===false ||
         (e.type==="pointerup" && !heldVertical(contact)));
-      if (yieldPan) return cancel(e.timeStamp);
+      if (yieldPan || (e.type==="pointerup" && coveredRelease(field,e,drag.box))) return cancel(e.timeStamp);
       if (motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
           (win.getComputedStyle(field).direction==="rtl")!==(drag.direction<0) ||
           !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
