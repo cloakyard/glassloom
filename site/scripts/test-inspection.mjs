@@ -150,6 +150,12 @@ test("virtual contacts preserve the binding and spring at 60 and 120 Hz",async t
         const config = {...options,scene,scenario,hz,reducedMotion,renderer:"opaque",capture:"never"};
         const host = await openScene(browser,config,bundle,bundle.id);
         try {
+          // A slow browser paint must never advance a virtual control.
+          // Make an escaped surface callback deterministic at the faster rate.
+          if (hz===120 && !reducedMotion) await host.page.evaluate(() => {
+            const request = window.requestAnimationFrame.bind(window);
+            window.requestAnimationFrame = fn => request(time => fn(time+5000));
+          });
           const {failures,observations} = await inspectScene(host,config,async () => {});
           assert.deepEqual(failures,[]);
           return observations.checkpoints;

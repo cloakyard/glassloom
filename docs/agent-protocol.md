@@ -273,7 +273,7 @@ An intentional return after cancellation or a spring settling after overshoot ca
 
 ### Compare motion across backgrounds
 
-For repeatable slider, switch and button tests use a motion matrix. The player has a controlled input clock and records both the visible face and the geometry requested by the glass layer.
+For repeatable slider, switch and button tests use a motion matrix. The player advances input, control springs and their surface together on each virtual tick. It records both the visible face and the geometry requested by the glass layer. A slow browser paint can delay a screenshot without advancing the gesture.
 
 ```sh
 node site/scripts/inspect.mjs matrix player/position --scenario stretch-return \

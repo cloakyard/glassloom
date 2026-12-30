@@ -1,4 +1,4 @@
-// Only the synthetic input and the controls' frame queue use this clock.
+// Synthetic input, control steps and their surface share a virtual clock.
 // Renderer initialization, presentation and screenshots stay on real time.
 function playerScene(id,name,role,module,scenarios) {
   return {id,name,role,path:"/player.html",virtual:true,scenarios,
@@ -46,6 +46,9 @@ function installClock({id,hz}) {
       frames.delete(key);
       callback?.(stamp());
     }
+    // A surface can sample the next control step itself. Register its
+    // callback on this same queue, even when we batch several ticks.
+    player.flush();
     // A regular replay batches ticks between checkpoints. A matrix
     // delivers each tick separately and samples the face after flush.
     if (!deliver) speed(face.getBoundingClientRect());
@@ -82,17 +85,19 @@ function installClock({id,hz}) {
       window.cancelAnimationFrame = n => frames.delete(n);
       while (next*1000/hz <= ms) tick(next++*1000/hz,deliver);
       now = ms;
-      if (type && !event(type,dx)) return {blocked:true};
+      if (type) {
+        if (!event(type,dx)) return {blocked:true};
+        player.flush();
+      }
     } finally {
       window.requestAnimationFrame = request;
       window.cancelAnimationFrame = cancel;
       if (original) Object.defineProperty(performance,"now",original);
       else delete performance.now;
     }
-    player.flush();
     if (deliver) {
       // A pointer change and the next control step can share a real paint.
-      // Wait behind the surface's own frame callback, on the real clock.
+      // Measure the real callback interval independently of the replay.
       if (type) return {blocked:false};
       await new Promise(resolve=>requestAnimationFrame(resolve));
       return read(true);

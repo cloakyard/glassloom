@@ -10,8 +10,8 @@ const hardware=process.argv.includes("--hardware");
 const adapter=hardware ? "hardware" : "software";
 const root = fileURLToPath(new URL("../../",import.meta.url));
 const bundle = await build(await sources(root));
-// Reuse the player layout with direct surface invalidation. The inspector's
-// normal flush between checkpoints deliberately decouples these two clocks.
+// Invalidate directly, including during a control callback. The inspector
+// batches its surface requests at the end of each input and virtual tick.
 bundle.files.set("player.html",Buffer.from(bundle.files.get("player.html").toString()
   .replace("<style>",`<link rel="stylesheet" href="./${bundle.version}/editor.css"><style>`)));
 bundle.files.set("player.mjs",Buffer.from(`
