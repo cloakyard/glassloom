@@ -2,7 +2,7 @@
 
 All **5,120 protected labels** passed 4.5∶1 in 512 Web screenshots across software and hardware runs. The lowest contrast on live glass was **4.63∶1** for secondary text. All five materials kept responding to the artwork after restoring full transparency and standard contrast.
 
-The [packaged Web module](../../performance/control-usage/README.md#web) was `glassloom-67ec106dc39ec3c7`. On December 30, 2026, Playwright drove Chromium 161.0.8219.4 on macOS 27.3.1 (26C91) at 2×. Both WebGPU and WebGL 2 ran on SwiftShader and again on the physical Apple M2 Max. The [hardware record](apple/capture.json) identifies the non-fallback Apple device configured on the WebGPU canvas and the ANGLE Metal renderer on the WebGL 2 canvas. Chromium emulated the color scheme, contrast and transparency media features through the DevTools protocol. No physical touch input or macOS preference changes were involved.
+The [packaged Web module](../../performance/control-usage/README.md#web) was `glassloom-fc25c195e95b2a86`. On December 30, 2026, Playwright drove Chromium 161.0.8219.4 on macOS 27.3.1 (26C91) at 2×. Both WebGPU and WebGL 2 ran on SwiftShader and again on the physical Apple M2 Max. The [hardware record](apple/capture.json) identifies the non-fallback Apple device configured on the WebGPU canvas and the ANGLE Metal renderer on the WebGL 2 canvas. Chromium emulated the color scheme, contrast and transparency media features through the DevTools protocol. No physical touch input or macOS preference changes were involved.
 
 The [Metal](metal/README.md), [Ubuntu ARM64](linux/README.md) and [Windows ARM64](windows/README.md) replays each checked the same five materials across 128 frames. All 3,840 native labels cleared 4.5∶1. With the two Web runs, that gives **8,960 passing labels**. These counts measure contrast during a sequence of frames. Display timing and live system preference changes need separate tests.
 
@@ -24,7 +24,7 @@ The counts below are per run. The [M2 Max results](apple/results.json) and [soft
 | Reduced transparency | 32 | 320 | 7.354∶1 | 4.582∶1 |
 | Both preferences | 32 | 320 | 13.890∶1 | 7.932∶1 |
 
-Between the first and last captures the M2 Max reported 391 WebGPU and 386 WebGL 2 callbacks. SwiftShader reported 915 and 1,188 respectively. Every callback used the requested live or opaque path across 26 preference changes per run. Each eight-screenshot group reached at least four distinct crop positions. The [verifier](../../../scripts/verify-material-motion.py) rejects a frozen live plate, variation in a solid or increased-contrast plate, duplicate screenshots, lost text hierarchy and any fully covered pixel below 4.5∶1.
+Between the first and last captures the M2 Max reported 608 WebGPU and 840 WebGL 2 callbacks. SwiftShader reported 931 and 1,150 respectively. Both captures ran alongside other validation jobs. These totals describe the sampled interval and cannot be compared as frame rates. Every callback used the requested live or opaque path across 26 preference changes per run. Each eight-screenshot group reached at least four distinct crop positions. The [verifier](../../../scripts/verify-material-motion.py) rejects a frozen live plate, variation in a solid or increased-contrast plate, duplicate screenshots, lost text hierarchy and any fully covered pixel below 4.5∶1.
 
 ## Sampling the boundary
 
