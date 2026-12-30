@@ -139,7 +139,7 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
   delete performance.now;
   delete timeline.currentTime;
   if(work) Math.exp=exp;
-  return {events,active,path,raised,exponentials,tracking,landed};
+  return {events,active,path,rest,raised,exponentials,tracking,landed};
 }
 
 function difference(before,after) {
@@ -173,6 +173,15 @@ for(const engine of [chromium,webkit,firefox]) {
       }
       for(const picker of [false,true]) for(const mirror of [false,true]) {
         await page.emulateMedia({colorScheme:mirror?"dark":"light"});
+        if(!baseline && width===820) {
+          // On a quick two-slot tap the outer edge arrives first.
+          // The opposite shoulder is still opening at 500 ms (120 Hz).
+          await page.emulateMedia({reducedMotion:"no-preference"});
+          const {path,rest}=await run({picker,mirror,slot:81,hold:70});
+          const [x,w]=path[60], offset=(x-rest[0])*(mirror?-1:1);
+          assert(rest[1]-w>3 && Math.abs(offset+(w-rest[1])/2)<.5,"Late outer edge");
+          assert(path.slice(68).every(([x])=>Math.abs(x-rest[0])<.1),"Late lateral drift");
+        }
         for(const [time,variant] of [
           [170],[198],[227],[256],[284],[227,{selected:true}],[227,{cancel:true}],
           [227,{spring:{releaseDuration:120}}],[259.5,{spring:{duration:400}}],[227,{reduce:true}]

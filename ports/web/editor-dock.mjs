@@ -330,10 +330,11 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const rise = ease(time/curve.delay);
     const settled = ease(.5+(time-half)/curve.delay);
     rimWidth = span*wave*rise*(opening+(1-opening)*settled);
-    // The spreading plate already offsets an outer tab. Hand that
-    // displacement back to the rim as the plate contracts.
+    // Recenter over four fifths of the returning half-cycle. The
+    // shoulders finish relaxing around an already stationary label.
     const carry = 1-.5*Math.max(0,wave)*plateLift;
-    rimShift = reach*ease(elapsed/transfer)*(1-ease((3*recovery-1)/2))*carry;
+    const recenter = ease((time/half-1.5)/.8);
+    rimShift = reach*ease(elapsed/transfer)*(1-recenter)*carry;
   }
   function ease(t) {
     t = Math.max(0,Math.min(1,t));
