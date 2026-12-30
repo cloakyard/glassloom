@@ -1,0 +1,484 @@
+{
+  "all": {
+    "steps": 288,
+    "windows": 222,
+    "projected": 68,
+    "only_projection": 0,
+    "energy": 20461617184,
+    "seen": 11259498144,
+    "represented": 9886890008,
+    "split": 164586192,
+    "floor": {
+      "body": 23351816,
+      "inner": 2513703008,
+      "crossing": 4384069942,
+      "outer": 3649407962,
+      "far": 4194448
+    },
+    "excess": {
+      "body": 43539640,
+      "inner": 1425352896,
+      "crossing": 634252598,
+      "outer": 644830682,
+      "far": 3539536
+    }
+  },
+  "missed": {
+    "steps": 66,
+    "windows": 0,
+    "projected": 0,
+    "only_projection": 0,
+    "energy": 3098417440,
+    "seen": 1371889216,
+    "represented": 1267490424,
+    "split": 7777208,
+    "floor": {
+      "body": 5537714,
+      "inner": 302544204,
+      "crossing": 720549468,
+      "outer": 801360124,
+      "far": 935506
+    },
+    "excess": {
+      "body": 11962018,
+      "inner": 193914252,
+      "crossing": 94795308,
+      "outer": 135780188,
+      "far": 630594
+    }
+  },
+  "groups": {
+    "light-gray-x": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 1227124192,
+      "seen": 636619104,
+      "represented": 583513880,
+      "split": 954024,
+      "floor": {
+        "body": 1110288,
+        "inner": 150017776,
+        "crossing": 261147490,
+        "outer": 231209118,
+        "far": 125640
+      },
+      "excess": {
+        "body": 1844272,
+        "inner": 38009616,
+        "crossing": 19047234,
+        "outer": 28716046,
+        "far": 84936
+      }
+    },
+    "light-plum-amber-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 1395851200,
+      "seen": 760575168,
+      "represented": 676059744,
+      "split": 11892784,
+      "floor": {
+        "body": 895168,
+        "inner": 192905576,
+        "crossing": 298928944,
+        "outer": 226834576,
+        "far": 227192
+      },
+      "excess": {
+        "body": 1294768,
+        "inner": 93981960,
+        "crossing": 30872128,
+        "outer": 39267568,
+        "far": 161528
+      }
+    },
+    "light-teal-cream-xy": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 16,
+      "only_projection": 0,
+      "energy": 2027753568,
+      "seen": 1251080320,
+      "represented": 1037204296,
+      "split": 12485712,
+      "floor": {
+        "body": 1910856,
+        "inner": 229870460,
+        "crossing": 441918802,
+        "outer": 316578906,
+        "far": 270248
+      },
+      "excess": {
+        "body": 2760488,
+        "inner": 128641244,
+        "crossing": 69897746,
+        "outer": 59782538,
+        "far": 302760
+      }
+    },
+    "light-gray-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 16,
+      "only_projection": 0,
+      "energy": 1580628896,
+      "seen": 860078720,
+      "represented": 819230296,
+      "split": 5052064,
+      "floor": {
+        "body": 778172,
+        "inner": 232732834,
+        "crossing": 311581800,
+        "outer": 216168322,
+        "far": 137472
+      },
+      "excess": {
+        "body": 1099644,
+        "inner": 52107202,
+        "crossing": 12966568,
+        "outer": 20635762,
+        "far": 99072
+      }
+    },
+    "light-plum-amber-xy": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 10,
+      "only_projection": 0,
+      "energy": 2268735296,
+      "seen": 1279463968,
+      "represented": 1149510816,
+      "split": 12304208,
+      "floor": {
+        "body": 1466852,
+        "inner": 251085060,
+        "crossing": 507308156,
+        "outer": 359118180,
+        "far": 246232
+      },
+      "excess": {
+        "body": 2464468,
+        "inner": 101372564,
+        "crossing": 57427164,
+        "outer": 56492228,
+        "far": 255320
+      }
+    },
+    "light-teal-cream-x": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 1059308480,
+      "seen": 585532672,
+      "represented": 470303664,
+      "split": 1580736,
+      "floor": {
+        "body": 1462590,
+        "inner": 119753724,
+        "crossing": 239664010,
+        "outer": 227909388,
+        "far": 215104
+      },
+      "excess": {
+        "body": 2529806,
+        "inner": 79461996,
+        "crossing": 40097258,
+        "outer": 53856332,
+        "far": 141312
+      }
+    },
+    "light-gray-xy": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 16,
+      "only_projection": 0,
+      "energy": 2407180768,
+      "seen": 1379673472,
+      "represented": 1300659448,
+      "split": 5897872,
+      "floor": {
+        "body": 1381362,
+        "inner": 282001842,
+        "crossing": 493900822,
+        "outer": 329066750,
+        "far": 170544
+      },
+      "excess": {
+        "body": 1873186,
+        "inner": 62088914,
+        "crossing": 30772806,
+        "outer": 29755022,
+        "far": 206640
+      }
+    },
+    "light-plum-amber-x": {
+      "steps": 16,
+      "windows": 0,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 1306316992,
+      "seen": 641570592,
+      "represented": 577551680,
+      "split": 872784,
+      "floor": {
+        "body": 1125064,
+        "inner": 147740200,
+        "crossing": 302611270,
+        "outer": 277077522,
+        "far": 211256
+      },
+      "excess": {
+        "body": 1955224,
+        "inner": 54942744,
+        "crossing": 25652662,
+        "outer": 45198434,
+        "far": 141624
+      }
+    },
+    "light-teal-cream-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 1341373760,
+      "seen": 790859360,
+      "represented": 667311408,
+      "split": 12074616,
+      "floor": {
+        "body": 1095920,
+        "inner": 188327552,
+        "crossing": 280180846,
+        "outer": 204217666,
+        "far": 240368
+      },
+      "excess": {
+        "body": 1512320,
+        "inner": 107498672,
+        "crossing": 26318942,
+        "outer": 37394226,
+        "far": 169136
+      }
+    },
+    "dark-gray-x": {
+      "steps": 16,
+      "windows": 0,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 469477440,
+      "seen": 179993344,
+      "represented": 178071552,
+      "split": 1735920,
+      "floor": {
+        "body": 1278146,
+        "inner": 42761852,
+        "crossing": 110485134,
+        "outer": 136722236,
+        "far": 158520
+      },
+      "excess": {
+        "body": 3084386,
+        "inner": 22046524,
+        "crossing": 23138606,
+        "outer": 29379260,
+        "far": 106104
+      }
+    },
+    "dark-plum-amber-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 537109088,
+      "seen": 306204320,
+      "represented": 251090232,
+      "split": 11605816,
+      "floor": {
+        "body": 1060942,
+        "inner": 104308968,
+        "crossing": 105185936,
+        "outer": 75158594,
+        "far": 304416
+      },
+      "excess": {
+        "body": 1867774,
+        "inner": 109204248,
+        "crossing": 30609824,
+        "outer": 24783522,
+        "far": 204960
+      }
+    },
+    "dark-teal-cream-xy": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 969242400,
+      "seen": 561859040,
+      "represented": 457533480,
+      "split": 28052584,
+      "floor": {
+        "body": 2068774,
+        "inner": 91660026,
+        "crossing": 196978238,
+        "outer": 220668026,
+        "far": 333856
+      },
+      "excess": {
+        "body": 4177734,
+        "inner": 136090906,
+        "crossing": 64772574,
+        "outer": 37531402,
+        "far": 375840
+      }
+    },
+    "dark-gray-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 451890240,
+      "seen": 276067744,
+      "represented": 220405616,
+      "split": 7650480,
+      "floor": {
+        "body": 681272,
+        "inner": 82401430,
+        "crossing": 85418680,
+        "outer": 62809650,
+        "far": 173592
+      },
+      "excess": {
+        "body": 1433368,
+        "inner": 35051366,
+        "crossing": 21276104,
+        "outer": 25510738,
+        "far": 120984
+      }
+    },
+    "dark-plum-amber-xy": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 921919136,
+      "seen": 484693824,
+      "represented": 418331944,
+      "split": 13438832,
+      "floor": {
+        "body": 1534422,
+        "inner": 124144796,
+        "crossing": 208035306,
+        "outer": 169539108,
+        "far": 333560
+      },
+      "excess": {
+        "body": 3884150,
+        "inner": 118397484,
+        "crossing": 54133146,
+        "outer": 36065844,
+        "far": 351032
+      }
+    },
+    "dark-teal-cream-x": {
+      "steps": 16,
+      "windows": 0,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 651041216,
+      "seen": 267951392,
+      "represented": 252407664,
+      "split": 2142496,
+      "floor": {
+        "body": 1721718,
+        "inner": 40433810,
+        "crossing": 144494978,
+        "outer": 211717478,
+        "far": 265568
+      },
+      "excess": {
+        "body": 3403174,
+        "inner": 50718322,
+        "crossing": 18994898,
+        "outer": 28181094,
+        "far": 175840
+      }
+    },
+    "dark-gray-xy": {
+      "steps": 16,
+      "windows": 14,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 786392672,
+      "seen": 423407072,
+      "represented": 368079432,
+      "split": 10199240,
+      "floor": {
+        "body": 1484622,
+        "inner": 97551478,
+        "crossing": 169380798,
+        "outer": 149680174,
+        "far": 216168
+      },
+      "excess": {
+        "body": 3362974,
+        "inner": 44258486,
+        "crossing": 43504686,
+        "outer": 34827422,
+        "far": 264552
+      }
+    },
+    "dark-plum-amber-x": {
+      "steps": 16,
+      "windows": 0,
+      "projected": 0,
+      "only_projection": 0,
+      "energy": 569372608,
+      "seen": 231737536,
+      "represented": 213028592,
+      "split": 1597408,
+      "floor": {
+        "body": 1219630,
+        "inner": 58769812,
+        "crossing": 139135370,
+        "outer": 156945532,
+        "far": 273672
+      },
+      "excess": {
+        "body": 3101966,
+        "inner": 61170660,
+        "crossing": 22124010,
+        "outer": 29231756,
+        "far": 174344
+      }
+    },
+    "dark-teal-cream-y": {
+      "steps": 16,
+      "windows": 16,
+      "projected": 10,
+      "only_projection": 0,
+      "energy": 490899232,
+      "seen": 342130496,
+      "represented": 246596264,
+      "split": 25048616,
+      "floor": {
+        "body": 1076018,
+        "inner": 77235812,
+        "crossing": 87713362,
+        "outer": 77986736,
+        "far": 291040
+      },
+      "excess": {
+        "body": 1889938,
+        "inner": 130309988,
+        "crossing": 42646242,
+        "outer": 28221488,
+        "far": 203552
+      }
+    }
+  }
+}

@@ -155,6 +155,7 @@ export const sources = [
   { path: "evidence/verification/shapes/scroll/windows/README.md", file: "shape-scroll-windows", label: "Touch scrolling and recontact under default glass on Windows" },
   { path: "evidence/verification/shapes/fractional/README.md", file: "shape-fractional", label: "Quarter-point lens movement on Windows and Mac" },
   { path: "evidence/verification/shapes/sweeps/README.md", file: "shape-sweeps", label: "Lens direction and visible Windows frames" },
+  { path: "evidence/verification/shapes/sweeps/resolution/README.md", file: "shape-resolution", label: "How much motion survives at 1×" },
   { path: "evidence/verification/shapes/coarse-rim/incident-light/fractional/README.md", file: "rim-fractional", label: "Reflection and shadow during fractional movement" },
   { path: "evidence/verification/grid/web/README.md", file: "grid-web", label: "Grid measurements and reflow on Web" },
   { path: "evidence/verification/unavailable/README.md", file: "empty-recovery", label: "Localized empty results and returning focus" },

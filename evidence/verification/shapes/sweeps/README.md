@@ -24,6 +24,8 @@ The two comparisons below use the same images. The second averages the four sRGB
 
 At ¼ pt SwiftUI moved on only half the commands. Glassloom had 17 distinct positions where SwiftUI had nine. Every nonzero reference change was better predicted by Glassloom than by a stationary lens. That weaker comparison can pass even when the change is too small. The [full results](results.json) include gain, relative error and the original stationary phases. These measurements do not resolve the [dark rim discrepancy](../coarse-rim/README.md).
 
+The [resolution analysis](resolution/README.md) separates squared error caused by the 1× grid from the difference that remains on that grid. Across the 66 half-point misses the grid accounts for 80.73% of total error. Of the remaining error, 97.12% falls within the two rim bands or where the moving edge crosses a sample.
+
 ## Reading the Windows desktop while the lens moves
 
 On December 30, 2026 the Windows 11 ARM64 guest ran in UTM at 96 DPI on Red Hat VirtIO GPU with Neptune. All 198 settled poses matched a second full-client read after at least 80 ms and a compositor flush. In each of six appearance and direction configurations the [driver](../../../../ports/windows/shape_fractional.py) then sent C key events from a separate thread at 30, 60, 60 and 30 Hz. The reader sampled the visible client continuously with BitBlt, without a compositor wait during a sweep. The foreground check ran before each command.
