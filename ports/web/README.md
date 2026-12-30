@@ -353,7 +353,7 @@ photos.clear() // If photos is a createAsyncImage controller.
 
 `photos.clear()` cancels an outstanding load and forgets the image, key and error. A late completion cannot replace the next photo. Use `photos.cancel()` only when the previous image should stay visible. If your app owns an `ImageBitmap`, close it after revoking the surface.
 
-If a callback revokes artwork, return from it immediately. Glassloom stops the remaining layers, profile lookups and label reads for that frame. It clears any pixels a synchronous backdrop painter writes before returning. The solid fallback keeps the last displayed appearance and contrast without calling `appearance` or `increaseContrast` again during teardown. Cancel app-side decodes separately and check the document identity before binding their results.
+If a callback revokes artwork, return from it immediately. Glassloom stops the remaining layers, profile lookups and label reads for that frame. It clears any pixels a synchronous backdrop painter writes before returning. The solid fallback keeps your last displayed overrides without calling `appearance` or `increaseContrast` again. Browser-controlled colors follow the current appearance and contrast, even when a preference listener revokes artwork before the next frame. Cancel app-side decodes separately and check the document identity before binding their results.
 
 After authorizing a new viewport-sized preview, pass `surface.setBackdrop({paintBackdrop, backdropKey})`. The first frame repaints even when the key matches the old file. For PDF, résumé and private fields, use a procedural background or leave the source revoked. Never give the renderer the document, export pixels or a private foreground layer.
 
@@ -1365,6 +1365,8 @@ const surface = mountSurface({art, canvas, shader, paintBackdrop, layers: [layer
 Protection targets 4.5∶1 for the two supplied ink roles inside the material. It can lighten or darken the live face and adjusts secondary ink on light solid fallbacks. Keep labels clear of partially covered corners. For direct GPU draws, pass `standard: {thickness: "ultraThin", protectText: true}` and provide your own matching text and fallback. The profile callback controls optical tuning only.
 
 Reduce Transparency, forced colors and GPU loss select the opaque treatment. Increased contrast selects a separate solid palette with five distinct tones and two levels of ink. It takes precedence over Reduce Transparency. The preference applies to standard materials independently of Liquid Glass strength. The [reference chart](../../evidence/verification/material-contrast/) compares live patches, stripe blur and increased contrast with SwiftUI on macOS 27.3.1. The [reduced-transparency reference](../../evidence/interaction/material/swiftui/) covers the other solid palette. These checks use controlled backgrounds and browser preference emulation. Live vibrancy can still differ on real artwork.
+
+If you stop drawing inside a media change listener, `materialLayer` updates the visible solid face and both ink colors before `surface.setSuspended(true)` or `surface.setBackdrop(null)` returns. The [interrupted paint replay](../../evidence/verification/material-preferences/handoff/README.md) checks automatic appearance, explicit app overrides and focus through suspension, artwork revocation and backdrop context loss.
 
 ## Anchor a panel and edit a color
 
