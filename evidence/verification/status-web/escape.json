@@ -1,5 +1,5 @@
 {
-  "module": "glassloom-a7eb818351f0b73d",
+  "module": "glassloom-fc25c195e95b2a86",
   "platform": "darwin",
   "release": "27.3.0",
   "input": "Browser keyboard with mouse or emulated touch. Brief departure uses programmatic focus in one task.",
@@ -184,10 +184,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",
@@ -373,10 +373,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",
@@ -562,10 +562,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",
@@ -751,10 +751,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",
@@ -940,10 +940,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",
@@ -1129,10 +1129,10 @@
         "back": true
       },
       "returned": {
-        "expanded": true,
-        "open": true,
+        "expanded": false,
+        "open": false,
         "guide": false,
-        "focus": "next",
+        "focus": "opener",
         "cancels": 1
       },
       "outside": "ab",

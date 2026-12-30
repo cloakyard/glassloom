@@ -52,7 +52,7 @@ The [browser replay](../../../site/scripts/test-panel-editors.mjs) used two loop
 | Outside field retained both characters | 18 of 18 | 18 of 18 |
 | Unhandled Escape closed only Help and restored its launcher | 0 of 6 | 6 of 6 |
 
-The app could observe focus entering a foreign editor, but received no blur when it left. [The shared popover controller](../../../ports/web/popover.mjs) checks the app’s focus every 100 ms while a status panel delegates focus to an opaque frame. It cannot read that editor’s text or keyboard events. A busy browser can delay dismissal, and a brief departure between checks may go undetected. All six profiles recorded zero app focus reads in three 250 ms windows, while idle before editing, after returning to a panel control and after teardown. Each window followed a 150 ms settling interval. The same-origin editor instead passes an unhandled Escape to its nearest open dialog. The next Escape closed Capture and restored its trigger on all six profiles.
+In the first test, the app could observe focus entering a foreign editor but received no blur when it left. [The shared popover controller](../../../ports/web/popover.mjs) checks the app’s focus every 100 ms while a status panel delegates focus to an opaque frame. It cannot read that editor’s text or keyboard events. A busy browser can delay that check. The controller also observes focus in accessible parent documents to catch brief departures. All six profiles recorded zero app focus reads in three 250 ms windows, while idle before editing, after returning to a panel control and after teardown. Each window followed a 150 ms settling interval. The same-origin editor instead passes an unhandled Escape to its nearest open dialog. The next Escape closed Capture and restored its trigger on all six profiles.
 
 The comparison used `glassloom-46b566800928947a` and `glassloom-04a158583b9b7b9e`, with only the panel changes applied to the first module. The mouse profile used a 500 px app inside its own origin. The emulated touch profile used a 390 px app inside the other origin. Both used keyboard input and the three browser versions below. Escape from a cross-origin editor and real touch or assistive feedback remain unverified.
 
@@ -64,9 +64,21 @@ The controller now checks intermediate documents for an open modal or popover be
 
 ### Escape from an embedded editor
 
-In the [24-case replay](escape.json) on `glassloom-a7eb818351f0b73d`, the editor handled the first Escape. The next Escape closed the intended dialog in all 12 same-origin cases. In 12 cross-origin cases that key stayed in the editor. Shift+Tab moved focus back into the host, where Escape worked. All 12 nested Help closures returned focus to Help and left Capture open. All 24 sessions ended at the Capture opener without firing another command.
+In the [24-case replay](escape.json) on `glassloom-fc25c195e95b2a86`, the editor handled the first Escape. The next Escape closed the intended dialog in all 12 same-origin cases. In 12 cross-origin cases that key stayed in the editor. Shift+Tab moved focus back into the host, where Escape worked. All 12 nested Help closures returned focus to Help and left Capture open. All 24 sessions ended at the Capture opener without firing another command.
 
-The six cross-origin Capture cases also moved focus away and back programmatically in one browser task. The panel stayed open in all six. A sustained departure to a peer input then closed the panel without losing either typed character. Transient departures between focus checks and direct Escape inside an independent cross-origin document remain limitations. Keep a keyboard path back to the host and an accessible close control.
+#### When focus leaves and returns immediately
+
+In the [earlier run](escape-before.json), all six brief exits left Capture open. The test moved focus to a field in a same-origin parent document and back into the panel within one browser task. A 100 ms check could miss the entire trip.
+
+The controller now listens for focus in accessible parent documents while the panel contains an editor. It waits for the focus transfer to finish before dismissing. If a control inside the closing panel regained focus, the launcher receives focus. If focus stayed outside, the panel closes without redirecting it. Closing the panel also invalidates pending callbacks.
+
+| Check on macOS 27.3.1 | Passed |
+| --- | ---: |
+| Brief departure closed Capture and restored the launcher | 6 of 6 |
+| Sustained departure kept both characters in the outside field | 6 of 6 |
+| Closing and immediately reopening ignored the previous dismissal | 6 of 6 |
+
+The test covers reachable ancestors. A different-origin parent can hide a brief exit, and an independent cross-origin editor owns its keyboard events. Keep a keyboard path back to the host and an accessible close control.
 
 The [test](../../../site/scripts/test-panel-escape.mjs) used Playwright keyboard input with a mouse or emulated touch on macOS in the three engines below. Run it with the extracted package.
 
