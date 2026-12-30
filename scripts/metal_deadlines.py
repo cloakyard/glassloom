@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 import math
+import sys
 from pathlib import Path
 
 import frame_study
@@ -18,6 +19,14 @@ def regrade(root, study):
     elif study == "fixed-depth":
         report = ordered_depth.verify(root, fixed=True)
         names = [case[0] for case in ordered_depth.fixed_sequence()]
+    elif study == "travel":
+        # The moving-lens fixture verifies the per-position copy schedule
+        # and its matches against independently rendered reference grids.
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from evidence.performance.metal.travel import check as travel
+
+        report = travel.verify(root, same_plan=True)
+        names = [case[0] for case in travel.sequence()]
     else:
         report = frame_study.verify(root, fresh=True)
         names = ["-".join(map(str, case)) + ".json" for case in frame_study.cases()]
@@ -124,7 +133,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     if not __debug__:
         parser.error("Run without -O to verify the traces")
-    parser.add_argument("study", choices=("matrix", "receipts", "fixed-depth"))
+    parser.add_argument("study", choices=("matrix", "receipts", "fixed-depth", "travel"))
     parser.add_argument("root", type=Path)
     parser.add_argument("--windows", action="store_true", help="include p95 stage times for each window")
     parser.add_argument("--check-recorded", type=Path, metavar="REPORT")

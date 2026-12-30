@@ -879,3 +879,10 @@ PY
 "$python" scripts/verify-preferences-availability.py
 "$python" scripts/verify-web-glass.py
 "$python" scripts/verify-web-motion.py
+"$python" evidence/performance/table-columns/run.py --recorded
+rows=evidence/performance/moving-rows
+"$python" "$rows/measure.py"
+"$python" scripts/transfer_report.py "$rows/reference" --check-recorded
+"$python" scripts/transfer_report.py "$rows/offscreen" --check-recorded
+"$python" scripts/metal_deadlines.py travel "$rows/live" --windows --check-recorded "$rows/deadlines.json"
+"$python" scripts/metal_deadlines.py travel "$rows/confirm" --windows --check-recorded "$rows/confirm-deadlines.json"

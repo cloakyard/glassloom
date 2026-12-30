@@ -1,0 +1,118 @@
+{
+  "light": {
+    "stripes": {
+      "60": {
+        "positions": 383,
+        "adjacent": 381,
+        "face": 3.742,
+        "face_change": 2.061,
+        "side": 3.002,
+        "side_change": 1.334,
+        "rim": 7.801,
+        "rim_change": 3.651
+      },
+      "120": {
+        "positions": 342,
+        "adjacent": 301,
+        "face": 3.761,
+        "face_change": 2.018,
+        "side": 2.984,
+        "side_change": 1.333,
+        "rim": 7.801,
+        "rim_change": 3.669
+      }
+    },
+    "camera": {
+      "wheel": {
+        "positions": 96,
+        "adjacent": 95,
+        "face": 4.048,
+        "face_change": 1.957,
+        "side": 4.184,
+        "side_change": 0.711,
+        "rim": 8.301,
+        "rim_change": 2.051
+      },
+      "drag": {
+        "positions": 95,
+        "adjacent": 93,
+        "face": 4.05,
+        "face_change": 1.962,
+        "side": 4.185,
+        "side_change": 0.7,
+        "rim": 8.311,
+        "rim_change": 2.046
+      }
+    },
+    "brick": {
+      "brick": {
+        "positions": 96,
+        "adjacent": 95,
+        "face": 3.517,
+        "face_change": 1.364,
+        "side": 2.802,
+        "side_change": 0.697,
+        "rim": 5.8,
+        "rim_change": 1.272
+      }
+    }
+  },
+  "dark": {
+    "stripes": {
+      "60": {
+        "positions": 381,
+        "adjacent": 377,
+        "face": 3.235,
+        "face_change": 1.844,
+        "side": 3.387,
+        "side_change": 1.267,
+        "rim": 8.664,
+        "rim_change": 3.707
+      },
+      "120": {
+        "positions": 342,
+        "adjacent": 301,
+        "face": 3.226,
+        "face_change": 1.797,
+        "side": 3.406,
+        "side_change": 1.283,
+        "rim": 8.667,
+        "rim_change": 3.74
+      }
+    },
+    "camera": {
+      "wheel": {
+        "positions": 95,
+        "adjacent": 93,
+        "face": 4.695,
+        "face_change": 1.679,
+        "side": 5.25,
+        "side_change": 0.779,
+        "rim": 10.02,
+        "rim_change": 2.11
+      },
+      "drag": {
+        "positions": 96,
+        "adjacent": 95,
+        "face": 4.701,
+        "face_change": 1.675,
+        "side": 5.261,
+        "side_change": 0.776,
+        "rim": 10.031,
+        "rim_change": 2.113
+      }
+    },
+    "brick": {
+      "brick": {
+        "positions": 95,
+        "adjacent": 93,
+        "face": 3.108,
+        "face_change": 1.172,
+        "side": 3.081,
+        "side_change": 0.802,
+        "rim": 4.863,
+        "rim_change": 1.419
+      }
+    }
+  }
+}

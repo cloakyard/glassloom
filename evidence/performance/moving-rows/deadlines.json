@@ -1,0 +1,623 @@
+{
+  "conditions": {
+    "appearance": "NSAppearanceNameAqua",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "gpu": "Apple M2 Max",
+    "increase_contrast": false,
+    "max_hz": 120,
+    "os": "Version 27.3.1 (Build 26C91)",
+    "reduce_transparency": false,
+    "scale": 2,
+    "screen_height": 2234,
+    "screen_width": 3456
+  },
+  "groups": {
+    "after-120Hz-3": {
+      "counts": {
+        "after_gpu_only": 354,
+        "both": 126,
+        "combined": 0,
+        "drawable_wait_over": 14,
+        "excluding_execution_over": 480,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 6,
+        "over_budget": 480,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 480,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 4
+      },
+      "repeated_steps": {
+        "144": 6
+      }
+    },
+    "after-60Hz-3": {
+      "counts": {
+        "after_gpu_only": 460,
+        "both": 0,
+        "combined": 20,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 480,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 5,
+        "over_budget": 480,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 480,
+        "warmup_missing": 0,
+        "warmup_repeats": 4,
+        "windows": 4
+      },
+      "repeated_steps": {
+        "1": 4,
+        "144": 4,
+        "40": 1
+      }
+    },
+    "before-120Hz-3": {
+      "counts": {
+        "after_gpu_only": 335,
+        "both": 145,
+        "combined": 0,
+        "drawable_wait_over": 4,
+        "excluding_execution_over": 480,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 7,
+        "over_budget": 480,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 480,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 4
+      },
+      "repeated_steps": {
+        "144": 7
+      }
+    },
+    "before-60Hz-3": {
+      "counts": {
+        "after_gpu_only": 462,
+        "both": 0,
+        "combined": 18,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 480,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 4,
+        "over_budget": 480,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 480,
+        "warmup_missing": 0,
+        "warmup_repeats": 5,
+        "windows": 4
+      },
+      "repeated_steps": {
+        "1": 4,
+        "144": 4,
+        "23": 1
+      }
+    }
+  },
+  "study": "travel",
+  "windows": {
+    "forward-1920-independent-120-after.json": {
+      "counts": {
+        "after_gpu_only": 72,
+        "both": 48,
+        "combined": 0,
+        "drawable_wait_over": 2,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 30.571,
+        "drawable_wait": 7.242,
+        "encode_to_gpu": 0.517,
+        "execution": 0.485,
+        "other_to_encode": 1.605,
+        "step": 72,
+        "total": 40.421
+      },
+      "repeated_steps": [
+        144
+      ]
+    },
+    "forward-1920-independent-120-before.json": {
+      "counts": {
+        "after_gpu_only": 64,
+        "both": 56,
+        "combined": 0,
+        "drawable_wait_over": 3,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 3,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 28.641,
+        "drawable_wait": 9.93,
+        "encode_to_gpu": 0.521,
+        "execution": 1.84,
+        "other_to_encode": 3.265,
+        "step": 89,
+        "total": 44.197
+      },
+      "repeated_steps": [
+        144,
+        144,
+        144
+      ]
+    },
+    "forward-1920-independent-60-after.json": {
+      "counts": {
+        "after_gpu_only": 106,
+        "both": 0,
+        "combined": 14,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 25.189,
+        "drawable_wait": 0.1,
+        "encode_to_gpu": 0.784,
+        "execution": 0.491,
+        "other_to_encode": 2.438,
+        "step": 132,
+        "total": 29.002
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    },
+    "forward-1920-independent-60-before.json": {
+      "counts": {
+        "after_gpu_only": 114,
+        "both": 0,
+        "combined": 6,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 25.731,
+        "drawable_wait": 0.085,
+        "encode_to_gpu": 0.784,
+        "execution": 0.322,
+        "other_to_encode": 2.083,
+        "step": 136,
+        "total": 29.004
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    },
+    "forward-3840-independent-120-after.json": {
+      "counts": {
+        "after_gpu_only": 66,
+        "both": 54,
+        "combined": 0,
+        "drawable_wait_over": 10,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 39.201,
+        "drawable_wait": 2.652,
+        "encode_to_gpu": 0.561,
+        "execution": 0.763,
+        "other_to_encode": 0.934,
+        "step": 119,
+        "total": 44.11
+      },
+      "repeated_steps": [
+        144
+      ]
+    },
+    "forward-3840-independent-120-before.json": {
+      "counts": {
+        "after_gpu_only": 120,
+        "both": 0,
+        "combined": 0,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 25.798,
+        "drawable_wait": 0.065,
+        "encode_to_gpu": 0.249,
+        "execution": 0.751,
+        "other_to_encode": 2.08,
+        "step": 51,
+        "total": 28.943
+      },
+      "repeated_steps": [
+        144
+      ]
+    },
+    "forward-3840-independent-60-after.json": {
+      "counts": {
+        "after_gpu_only": 120,
+        "both": 0,
+        "combined": 0,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 24.604,
+        "drawable_wait": 0.064,
+        "encode_to_gpu": 0.613,
+        "execution": 0.814,
+        "other_to_encode": 2.548,
+        "step": 111,
+        "total": 28.642
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    },
+    "forward-3840-independent-60-before.json": {
+      "counts": {
+        "after_gpu_only": 116,
+        "both": 0,
+        "combined": 4,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 23.842,
+        "drawable_wait": 0.155,
+        "encode_to_gpu": 0.444,
+        "execution": 0.859,
+        "other_to_encode": 3.432,
+        "step": 40,
+        "total": 28.732
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    },
+    "reverse-1920-independent-120-after.json": {
+      "counts": {
+        "after_gpu_only": 103,
+        "both": 17,
+        "combined": 0,
+        "drawable_wait_over": 1,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 2,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 30.883,
+        "drawable_wait": 6.803,
+        "encode_to_gpu": 0.683,
+        "execution": 0.538,
+        "other_to_encode": 1.041,
+        "step": 142,
+        "total": 39.948
+      },
+      "repeated_steps": [
+        144,
+        144
+      ]
+    },
+    "reverse-1920-independent-120-before.json": {
+      "counts": {
+        "after_gpu_only": 42,
+        "both": 78,
+        "combined": 0,
+        "drawable_wait_over": 1,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 2,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 31.127,
+        "drawable_wait": 7.325,
+        "encode_to_gpu": 0.372,
+        "execution": 0.524,
+        "other_to_encode": 1.235,
+        "step": 119,
+        "total": 40.583
+      },
+      "repeated_steps": [
+        144,
+        144
+      ]
+    },
+    "reverse-1920-independent-60-after.json": {
+      "counts": {
+        "after_gpu_only": 116,
+        "both": 0,
+        "combined": 4,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 2,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 23.578,
+        "drawable_wait": 0.161,
+        "encode_to_gpu": 0.932,
+        "execution": 0.912,
+        "other_to_encode": 3.33,
+        "step": 60,
+        "total": 28.914
+      },
+      "repeated_steps": [
+        1,
+        40,
+        144
+      ]
+    },
+    "reverse-1920-independent-60-before.json": {
+      "counts": {
+        "after_gpu_only": 118,
+        "both": 0,
+        "combined": 2,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 2,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 23.453,
+        "drawable_wait": 0.176,
+        "encode_to_gpu": 0.836,
+        "execution": 0.51,
+        "other_to_encode": 3.581,
+        "step": 88,
+        "total": 28.556
+      },
+      "repeated_steps": [
+        1,
+        23,
+        144
+      ]
+    },
+    "reverse-3840-independent-120-after.json": {
+      "counts": {
+        "after_gpu_only": 113,
+        "both": 7,
+        "combined": 0,
+        "drawable_wait_over": 1,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 2,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 27.17,
+        "drawable_wait": 4.233,
+        "encode_to_gpu": 0.719,
+        "execution": 2.498,
+        "other_to_encode": 2.527,
+        "step": 75,
+        "total": 37.148
+      },
+      "repeated_steps": [
+        144,
+        144
+      ]
+    },
+    "reverse-3840-independent-120-before.json": {
+      "counts": {
+        "after_gpu_only": 109,
+        "both": 11,
+        "combined": 0,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 0,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 29.552,
+        "drawable_wait": 1.101,
+        "encode_to_gpu": 1.054,
+        "execution": 1.15,
+        "other_to_encode": 4.056,
+        "step": 67,
+        "total": 36.913
+      },
+      "repeated_steps": [
+        144
+      ]
+    },
+    "reverse-3840-independent-60-after.json": {
+      "counts": {
+        "after_gpu_only": 118,
+        "both": 0,
+        "combined": 2,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 22.005,
+        "drawable_wait": 0.174,
+        "encode_to_gpu": 0.442,
+        "execution": 1.784,
+        "other_to_encode": 4.489,
+        "step": 90,
+        "total": 28.894
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    },
+    "reverse-3840-independent-60-before.json": {
+      "counts": {
+        "after_gpu_only": 114,
+        "both": 0,
+        "combined": 6,
+        "drawable_wait_over": 0,
+        "excluding_execution_over": 120,
+        "execution_over": 0,
+        "idle": 0,
+        "measured_repeats": 1,
+        "over_budget": 120,
+        "replacements": 0,
+        "through_gpu_only": 0,
+        "updates": 120,
+        "warmup_missing": 0,
+        "warmup_repeats": 1,
+        "windows": 1
+      },
+      "p95_frame": {
+        "after_gpu": 23.802,
+        "drawable_wait": 0.129,
+        "encode_to_gpu": 0.733,
+        "execution": 0.833,
+        "other_to_encode": 3.242,
+        "step": 47,
+        "total": 28.738
+      },
+      "repeated_steps": [
+        1,
+        144
+      ]
+    }
+  }
+}
