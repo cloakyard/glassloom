@@ -59,6 +59,27 @@ export async function checkCalendarConsumer(page, src) {
   await move("ArrowUp", "2024-03-10");
   await move("ArrowRight", "2024-03-09");
   assert.equal(await page.evaluate(() => trip.picker.value), "2000-02-29");
+  // An availability refresh between press and lift must not choose a
+  // formerly excluded date or turn a page. A new click should work.
+  await page.evaluate(() => trip.picker.update({min:"2024-03-01"}));
+  const cursor = () => page.evaluate(() => trip.picker.cursor);
+  for (const [selector, patch, expected] of [
+    ['[data-date="2024-03-17"] .gl-calendar-marker', {excluded:[]}, "2024-03-17"],
+    [".gl-calendar-back", {min:"2024-01-01"}, "2024-02-17"],
+  ]) {
+    const target = page.locator(selector);
+    assert(await target.evaluate(node => node.closest("button").matches(":disabled")));
+    const before = await cursor();
+    const {x,y,width,height} = await target.boundingBox();
+    await page.mouse.move(x+width/2,y+height/2);
+    await page.mouse.down();
+    await page.evaluate(change => trip.picker.update(change),patch);
+    await page.mouse.up();
+    assert.equal(await cursor(),before,selector);
+    await target.click();
+    assert.equal(await cursor(),expected,selector);
+  }
+  assert.deepEqual(await page.evaluate(() => trip.changes), ["2024-03-31","2024-03-17"]);
   await page.evaluate(() => {
     const {host, api, picker, changes} = trip;
     picker.destroy();

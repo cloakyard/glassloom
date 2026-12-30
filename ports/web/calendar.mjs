@@ -273,9 +273,13 @@ function mountCalendar(host, options, multiple) {
     if (button?.dataset.target && button.matches(":enabled") && !disabledRegion(button))
       navigate(button.dataset.target, button !== today);
   }, {signal});
-  element.addEventListener("pointerdown", event => {
-    if (event.target.closest("button:disabled")) event.preventDefault();
-  }, {signal});
+  function unavailable(button) {
+    return button && (button.matches(":disabled") || disabledRegion(button));
+  }
+  // A range update can enable a month button before the native click.
+  bindContact(header, {signal, begin(event) {
+    return unavailable(event.target.closest("button")) ? "disabled" : false;
+  }});
   grid.addEventListener("click", event => {
     const day = event.target.closest("button:enabled");
     if (day?.dataset.date && !disabledRegion(day)) choose(day.dataset.date);
@@ -310,11 +314,12 @@ function mountCalendar(host, options, multiple) {
   const cancelSwipe = bindContact(grid, {
     signal, capture:false, coalesced:true,
     begin(event,lifetime) {
-      if (event.pointerType !== "touch" || blocked()) return false;
+      const day = event.target.closest("button");
+      const disabled = unavailable(day);
+      if (event.pointerType !== "touch" || blocked()) return disabled ? "disabled" : false;
       // A compatibility mousedown must not steal focus back after a
       // cancelled tap. Native panning and pinch zoom use touch-action.
       event.preventDefault();
-      const day = event.target.closest("button");
       const box = grid.getBoundingClientRect(), dir = gridDirection();
       const moved = () => !sameBox(box,grid.getBoundingClientRect()) || gridDirection()!==dir;
       const layout = () => { if (moved()) cancelSwipe(); };
@@ -346,7 +351,8 @@ function mountCalendar(host, options, multiple) {
         const dy = Math.abs(point.clientY-y);
         return dy>=6 && dy>=Math.abs(point.clientX-x);
       };
-      press = {day,pan,valid:()=>!changed(edits.takeRecords()) && !moved()};
+      // A swipe can start on an excluded date. A tap there cannot select it.
+      press = {day:disabled ? null : day,pan,valid:()=>!changed(edits.takeRecords()) && !moved()};
     },
     move({axis},event,history) {
       // A turn into vertical scrolling wins even if a later sample in
