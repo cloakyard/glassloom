@@ -46,6 +46,21 @@ The tablet opened at RGB 186, 219, 237 and returned at 132, 169, 198. The pixel 
 
 The [iPad](pad/rotation.json) and an [iPhone repeat](phone/rotation.json) matched all 66 [prior rotation rectangles](../rotation/README.md) and opened Lake Cove after the landscape tap. On the first phone run, the keyboard closed but XCTest did not find the destination in five seconds. Its [last four measurements](phone/before-missed-tap.json) include a fractional field position at the time of the tap. The captured image also showed a displaced glass layer. The test now retains an extra screen and bounds on a failed destination check. The single failure does not establish why the tap missed.
 
+## Keeping glass under the field when the keyboard moves
+
+The [earlier iPhone capture](viewport/phone-before.webp) shows an empty glass capsule above the search text. A visual viewport change can move a field without changing its width or height. The window and the document can both stay still. In that case a size observer alone misses the move. The [shared surface](../../../../../../ports/web/surface.mjs) now combines these notifications with the next geometry check. A redundant signal can reuse the frame when the backdrop has a stable key.
+
+A separate Chromium WebGL 2 replay on the M2 Max isolated this behavior. The page was 874 × 402 at 2× with reduced motion. With Lake in the field, the test moved the top of a 110 CSS px viewport from 0 to 95. The field moved from y = 33 to y = 128. Each crop covers x = 500 to 850 and y = 0 to 197. The last column compares each pair of crops pixel by pixel.
+
+| Build | After the pan | After a redundant window resize | Changed RGB pixels |
+| --- | --- | --- | ---: |
+| `glassloom-b29906564600f0ba` | [Detached](viewport/before.png) | [Realigned](viewport/before-resize.png) | 91,520 |
+| `glassloom-9053855589437a01` | [Aligned](viewport/after.png) | [Unchanged](viewport/after-resize.png) | 0 |
+
+On the earlier build, WebGL draw counts stayed at 6 through the pan, then rose to 7 on the window resize. The revised build reached 7 on the pan and stayed at 7 on resize. The [regression test](../../../../../../site/scripts/test-dock-startup.mjs) checks the rim through scroll, resize and a virtual keyboard overlay. It also taps Lake Cove. The [offline check](../../../../../../scripts/test_webkit_search.py) compares the archived RGB pixels.
+
+Xcode repeated the six rotation states with this build. Both the [iPhone](viewport/phone-rotation.json) and [iPad](viewport/pad-rotation.json) matched the earlier 66 rectangles and opened the destination. The [new iPhone capture](viewport/phone-after.webp) shows one field. The controlled WebGL replay isolates the drawing issue. A passing simulator rerun cannot rule out an intermittent missed tap.
+
 ## Repeat
 
 Set `GLASSLOOM_WEB_PACKAGE` to the extracted Web package. Use a new output folder for each capture and run one simulator at a time.

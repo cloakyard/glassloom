@@ -915,6 +915,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   }
   followDisplay();
   win.addEventListener("resize", scheduleGeometry, options);
+  // A keyboard can pan or resize just the visual viewport. The host may
+  // move a lens without resizing it or scrolling the document. Coalesce
+  // these signals with layout changes and reuse unchanged GPU output.
+  win.visualViewport?.addEventListener("resize", scheduleGeometry, options);
+  win.visualViewport?.addEventListener("scroll", scheduleGeometry, options);
+  win.navigator.virtualKeyboard?.addEventListener("geometrychange", scheduleGeometry, options);
   // Element scroll events do not bubble. Capture inside the registered
   // viewport so nested panes can move lenses without moving the viewport.
   const scrollOptions = {passive:true,capture:true};

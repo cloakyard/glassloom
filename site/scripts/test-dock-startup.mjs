@@ -248,6 +248,107 @@ test("packaged WebGL 2 startup",async t=>{
     assert.deepEqual(errors,[]);
   });
 
+  // ResizeObserver cannot see a field change position without changing
+  // size. Compare each frame with the one after a window resize would
+  // have realigned a stale GPU layer. The keyboard only moves the viewport.
+  await t.test("glass follows the field through keyboard pan, resize and overlay",async t=>{
+    const page=await browser.newPage({viewport:{width:874,height:402},deviceScaleFactor:2,
+      isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+    t.after(()=>page.close());
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,"gpu",{value:undefined});
+      Object.defineProperty(navigator,"virtualKeyboard",{value:new EventTarget()});
+      window.draws=0;
+      const gl=WebGL2RenderingContext.prototype,draw=gl.drawArrays;
+      gl.drawArrays=function(...args) {
+        window.draws++;
+        return draw.apply(this,args);
+      };
+    });
+    await serve(page);
+    await page.goto("http://localhost/explore.html");
+    await page.waitForSelector('#coast[data-renderer="WebGL 2"]');
+    await page.getByRole("button",{name:"Search",exact:true}).tap();
+    const field=page.getByRole("searchbox",{name:"Find places"});
+    await field.tap();
+    await field.fill("Lake");
+    const next=async(type,top=0)=>page.evaluate(async({type,top})=>{
+      const view=visualViewport,keys=navigator.virtualKeyboard;
+      if (type==="window") window.dispatchEvent(new Event("resize"));
+      else if (type==="geometrychange") {
+        keys.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
+        keys.dispatchEvent(new Event(type));
+      } else {
+        for (const [name,value] of Object.entries({height:110,offsetTop:top,pageTop:top}))
+          Object.defineProperty(view,name,{configurable:true,value});
+        view.dispatchEvent(new Event(type));
+      }
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      return {y:document.querySelector("#coast-query").getBoundingClientRect().top,draws:window.draws};
+    },{type,top});
+    // Exclude the caret and the text. The strip includes the left glass
+    // rim and its previous position, even after a 95px pan.
+    const crop=()=>page.screenshot({clip:{x:512,y:0,width:48,height:190}});
+    await next("resize");
+    const initial=await next("window");
+    assert.equal(initial.y,33);
+    assert(initial.draws>0);
+    let previous=initial;
+    for (const [type,top,y] of [["scroll",95,128],["resize",0,33],["geometrychange",86,21]]) {
+      const moved=await next(type,top);
+      assert.equal(moved.y,y);
+      assert(moved.draws>previous.draws,type+" left the glass behind");
+      const before=await crop();
+      const aligned=await next("window");
+      assert(before.equals(await crop()),type+" moved the glass only after a window resize");
+      assert.deepEqual(aligned,moved,"unchanged geometry should reuse the frame");
+      previous=aligned;
+    }
+    await page.getByRole("button",{name:"Lake Cove",exact:true}).tap();
+    await page.getByRole("heading",{name:"Lake Cove"}).waitFor();
+  });
+
+  // DOM bounds cannot reveal the baseline chosen by the ink program.
+  // Read the middle tab in screenshots of the two real presentation paths.
+  for (const colorScheme of ["light","dark"]) await t.test("tablet label through first paint, "+colorScheme,async t=>{
+    const page=await browser.newPage({viewport:{width:820,height:1180},deviceScaleFactor:2,
+      isMobile:true,hasTouch:true,colorScheme});
+    t.after(()=>page.close());
+    await page.addInitScript(delayArtwork,false);
+    await serve(page);
+    await page.goto("http://localhost/explore.html");
+    await page.waitForFunction(()=>window.probe.polls>=2);
+    async function baseline() {
+      const png=await page.locator("#route").screenshot();
+      return page.evaluate(async base64=>{
+        const image=new Image();
+        image.src="data:image/png;base64,"+base64;
+        await image.decode();
+        const canvas=document.createElement("canvas");
+        const w=canvas.width=image.width,h=canvas.height=image.height;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(image,0,0);
+        const data=ctx.getImageData(0,0,w,h).data;
+        const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+        let count=0,sum=0;
+        // Avoid the rim and shadow. The unselected Route label has no
+        // badge or symbol in the tablet rail.
+        for (let y=Math.floor(.2*h);y<.8*h;y++) for (let x=0;x<w;x++) {
+          const k=(y*w+x)*4, luma=(data[k]+2*data[k+1]+data[k+2])/4;
+          if (dark ? luma>160 : luma<75) { count++; sum+=y+.5; }
+        }
+        if (count<100) throw Error("Missing Route lettering");
+        return sum/count/devicePixelRatio;
+      },png.toString("base64"));
+    }
+    const before=await baseline();
+    await page.evaluate(()=>{window.probe.hold=false;});
+    await page.waitForSelector('#coast[data-renderer="WebGL 2"] [data-gl-tab-ink]');
+    const after=await baseline();
+    t.diagnostic(JSON.stringify({before,after,shift:after-before}));
+    assert(Math.abs(after-before)<.75,"Tablet label moved as the ink program became live");
+  });
+
   // Hold the actual pointer through the first live paint. A settled
   // drag isolates the renderer change from movement in the spring.
   for (const width of [402,820]) for (const reduced of [false,true]) {
@@ -284,9 +385,19 @@ test("packaged WebGL 2 startup",async t=>{
       await withTouch(page,async touch=>{
         await touch.start(...points[0]);
         await touch.move(...points[1]);
-        await page.waitForFunction(()=>document.querySelector("#saved[data-gl-highlight]") &&
-          !document.querySelector(".gl-selection").getAnimations().length);
-        await page.waitForTimeout(600);
+        // A timer can fire while the browser is still on the first
+        // drag sample. Require arrival and four stable animation frames
+        // before opening the gate. Do not assume a particular lift size.
+        await page.waitForFunction(()=>{
+          const {bounds,slot}=window.readGrip();
+          const last=window.lastGrip;
+          window.lastGrip=bounds;
+          const stable=document.querySelector("#saved[data-gl-highlight]") &&
+            Math.abs(bounds[0]-slot[0])<8 && !document.querySelector(".gl-selection").getAnimations().length &&
+            last && bounds.every((v,i)=>Math.abs(v-last[i])<.001);
+          window.stableGrips=stable ? (window.stableGrips ?? 0)+1 : 0;
+          return window.stableGrips>=4;
+        });
         const before=await page.evaluate(()=>{
           const grip=window.readGrip();
           window.probe.hold=false;

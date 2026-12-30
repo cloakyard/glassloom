@@ -33,6 +33,22 @@ class SearchRotation(unittest.TestCase):
                 for key in ("model", "runtime", "package", "sha256", "submitted"):
                     self.assertEqual(rotation[key], portrait[key])
 
+    def test_glass_follows_keyboard_without_a_window_resize(self):
+        folder = archive / "handoff" / "viewport"
+        for state, count in (("before", 91520), ("after", 0)):
+            with self.subTest(state=state), Image.open(folder / f"{state}.png") as pan, \
+                    Image.open(folder / f"{state}-resize.png") as aligned:
+                self.assertEqual(pan.size, (700, 394))
+                self.assertEqual(pan.size, aligned.size)
+                diff = ImageChops.difference(pan.convert("RGB"), aligned.convert("RGB"))
+                r, g, b = diff.split()
+                equal = ImageChops.lighter(r, ImageChops.lighter(g, b)).histogram()[0]
+                self.assertEqual(pan.width * pan.height - equal, count)
+        for name in ("phone", "pad"):
+            rotation = json.loads((folder / f"{name}-rotation.json").read_bytes())
+            check["check_rotation"](rotation)
+            self.assertEqual(rotation["frames"], self.report(name)["frames"])
+
     def test_portrait_controls_use_the_same_build_and_return_to_glass(self):
         for name in ("phone", "pad"):
             with self.subTest(name=name):

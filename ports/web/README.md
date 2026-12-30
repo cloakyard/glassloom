@@ -468,7 +468,9 @@ The host checks the key on each scheduled draw using `Object.is`. Call `invalida
 
 For a fixed toolbar over a scrollable editor, pass the scrolling element as `scrollSource`. The surface listens for scrolling on that element and in nested panes. It watches both content and border sizes, so padding can move an inner lens or enlarge the outer glass without a manual update. Notifications in the same frame share a geometry check. If the keyed artwork, clips and all glass layers still match, both renderers can keep the displayed frame. A moving label that needs new samples still triggers a draw. Include the scroll offset in your key if scrolling changes the artwork.
 
-Call `surface.invalidateLayout()` after a CSS transform, pane resize or keyboard pan that can move glass without a scroll event. The React hook exposes the same method. Both remeasure the layers and can reuse the displayed frame under the same conditions as scrolling. Field Notes and the React starter use this for layout changes.
+The surface also watches visual viewport scroll and resize events and virtual keyboard geometry changes. A keyboard can move a field without resizing the field or the window. These listeners stay active even with `scrollSource: null`. For a stationary backdrop, supply a stable key so a redundant keyboard notification can reuse the displayed frame. Without a key, each scheduled draw asks for the backdrop again.
+
+Call `surface.invalidateLayout()` after a CSS transform, pane resize or manual keyboard adjustment that moves glass without a browser geometry event. The React hook exposes the same method. Both remeasure the layers and can reuse the displayed frame under the same conditions as scrolling. Field Notes and the React starter use this for layout changes.
 
 Use `surface.invalidate()` when you need a fresh frame, for example before a capture. It takes priority over a scroll or layout update in the same frame. The [overlay replay](../../site/scripts/test-overlay-consumer.mjs) checks this with two overlapping lenses and compares changes against a full repaint.
 
