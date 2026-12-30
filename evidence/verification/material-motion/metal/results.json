@@ -1,0 +1,42 @@
+{
+  "live-primary": {
+    "labels": 400,
+    "pixels": 276400,
+    "minimum": 4.9083
+  },
+  "live-secondary": {
+    "labels": 400,
+    "pixels": 96400,
+    "minimum": 4.6715
+  },
+  "high-primary": {
+    "labels": 80,
+    "pixels": 55280,
+    "minimum": 13.8896
+  },
+  "high-secondary": {
+    "labels": 80,
+    "pixels": 19280,
+    "minimum": 7.9321
+  },
+  "solid-primary": {
+    "labels": 80,
+    "pixels": 55280,
+    "minimum": 7.3539
+  },
+  "solid-secondary": {
+    "labels": 80,
+    "pixels": 19280,
+    "minimum": 4.5823
+  },
+  "both-primary": {
+    "labels": 80,
+    "pixels": 55280,
+    "minimum": 13.8896
+  },
+  "both-secondary": {
+    "labels": 80,
+    "pixels": 19280,
+    "minimum": 7.9321
+  }
+}

@@ -75,5 +75,31 @@ class MaterialMotion(unittest.TestCase):
         self.damage_samples(freeze)
 
 
+class MetalMotion(unittest.TestCase):
+    def test_stale_settings_queries_and_lenses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for image in ("masks.png", "samples.png"):
+                (folder / image).write_bytes((ROOT / "metal" / image).read_bytes())
+            for field, value in (("high", False), ("reads", 1), ("lenses", 10)):
+                record = json.loads((ROOT / "metal/capture.json").read_text())
+                record["runs"][0]["draws"][2 * STUDY["PER_SCENE"]][field] = value
+                (folder / "capture.json").write_text(json.dumps(record))
+                with self.subTest(field=field), self.assertRaises(AssertionError):
+                    STUDY["grade"](folder, metal=True)
+
+    def test_paired_trials(self):
+        path = ROOT / "metal/comparison.json"
+        grade = STUDY["grade_reader"]
+        for key, value in (("reads", 1), ("variant", "baseline"), ("ns", [1.] * 15),
+                           ("ns", [1.] * 15 + [float("nan")])):
+            report = json.loads(path.read_text())
+            report["trials"][1][key] = value
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                grade(report, report["sha256"])
+        with self.assertRaises(AssertionError):
+            grade(json.loads(path.read_text()), "0" * 64)
+
+
 if __name__ == "__main__":
     unittest.main()

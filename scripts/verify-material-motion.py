@@ -1,11 +1,14 @@
-"""Read synchronized DOM ink, reflected glass and embedded moving frame counters."""
+"""Read synchronized text, blank glass and embedded frame counters on Web and Metal."""
 
 import argparse
+import hashlib
 import json
 import math
+import re
 import runpy
 from collections import defaultdict
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 from PIL import Image
@@ -30,12 +33,33 @@ PER_SCENE = 8
 TOTAL = 2 * len(SCENES) * PER_SCENE
 
 
-def pack(source, folder):
+def pack(source, folder, *, metal=False):
     """Keep every fully covered RGB sample and a small border on each side."""
-    record = json.loads((source / "capture.json").read_text())
+    if metal:
+        if folder.resolve() == (ROOT / "metal").resolve() and not (source / "comparison.json").is_file():
+            raise ValueError("Use --compare when updating the archive, or choose a new --folder")
+        frames = np.memmap(source / "frames.rgba", dtype=np.uint8, mode="r").reshape(TOTAL + 2, 320, 1600, 4)
+        assert (frames[..., 3] == 255).all(), "Transparent Metal sample"
+        draws = json.loads((source / "draws.json").read_text())
+        record = {"sha256": hashlib.sha256(frames).hexdigest(),
+                  "runs": [dict(backend="Metal", stem="metal", thicknesses=THICKNESSES,
+                                count=len(draws), draws=draws)]}
+        folder.mkdir(parents=True, exist_ok=True)
+        for index, name in [(6, "coffee"), (77, "split")]:
+            Image.fromarray(frames[index]).save(folder / f"{name}.png")
+        if (source / "comparison.json").exists():
+            comparison = json.loads((source / "comparison.json").read_text())
+            grade_reader(comparison, record["sha256"])
+            (folder / "comparison.json").write_text(json.dumps(comparison, indent=2) + "\n")
+    else:
+        record = json.loads((source / "capture.json").read_text())
     masks, atlas = [], []
 
     def read(name):
+        if metal:
+            key = name.removeprefix("metal-")
+            index = {"mask": 0, "reverse": 1}[key] if key in ("mask", "reverse") else int(key) + 2
+            return frames[index, :, :, :3]
         with Image.open(source / f"{name}.png") as image:
             assert image.size == (1600, 320)
             return np.asarray(image.convert("RGB"))
@@ -56,7 +80,9 @@ def pack(source, folder):
         run["ids"] = []
         for i in range(run["count"]):
             shot = read(f"{stem}-{i}")
-            reflected = shot[::-1]
+            # Web reflects one glass texture. Native draws a second identical
+            # row without text at the same orientation, in the same scene.
+            reflected = shot[160:] if metal else shot[::-1]
             code = shot[4, 4:128:8]
             assert np.array_equal(code, reflected[4, 4:128:8])
             assert (code == code[:, :1]).all() and np.isin(code, (0, 255)).all()
@@ -80,21 +106,46 @@ def pack(source, folder):
     )
 
 
-def grade(folder, *, apple=False):
+def grade_reader(report, digest):
+    """Check paired launches and per-frame work independently of elapsed time."""
+    assert re.fullmatch("[a-f0-9]{40}", report["base"])
+    assert re.fullmatch("[a-f0-9]{64}", digest) and report["sha256"] == digest
+    order = ["baseline", "current", "current", "baseline"] * 2
+    assert [trial["variant"] for trial in report["trials"]] == order
+    samples = defaultdict(list)
+    for trial in report["trials"]:
+        variant = trial["variant"]
+        assert trial["reads"] == (15 if variant == "baseline" else 0)
+        times = trial["ns"]
+        assert len(times) == 16 and all(math.isfinite(t) and t > 0 for t in times)
+        samples[variant].extend(times)
+    return {key: median(values) for key, values in samples.items()}
+
+
+def grade(folder, *, apple=False, metal=False):
     record = json.loads((folder / "capture.json").read_text())
-    assert [r["backend"] for r in record["runs"]] == ["WebGPU", "WebGL 2"]
+    if metal and (folder == ROOT / "metal" or (folder / "comparison.json").exists()):
+        report = json.loads((folder / "comparison.json").read_text())
+        print("Median foreground ns", grade_reader(report, record["sha256"]))
+    backends = ["Metal"] if metal else ["WebGPU", "WebGL 2"]
+    count = len(backends)
+    assert [r["backend"] for r in record["runs"]] == backends
     with Image.open(folder / "masks.png") as im:
-        assert im.size == (128, 320) and im.mode == "RGB"
-        masks = np.asarray(im).reshape(2, 2, 80, 128, 3)
+        assert im.size == (128, count * 160) and im.mode == "RGB"
+        masks = np.asarray(im).reshape(count, 2, 80, 128, 3)
     with Image.open(folder / "samples.png") as im:
-        assert im.mode == "RGB" and im.height == TOTAL * 20
-        samples = np.asarray(im).reshape(2, TOTAL, 2, 5, im.width, 3)
+        assert im.mode == "RGB" and im.height == TOTAL * count * 10
+        samples = np.asarray(im).reshape(count, TOTAL, 2, 5, im.width, 3)
     rows = defaultdict(list)
     for run, (positive, reverse), frames in zip(
         record["runs"], masks, samples, strict=True
     ):
         assert run["thicknesses"] == THICKNESSES
-        if apple:
+        if metal:
+            assert len(run["draws"]) == TOTAL
+            assert {frame["device"] for frame in run["draws"]} == {run["draws"][0]["device"]}
+            assert run["draws"][0]["device"]
+        elif apple:
             assert "ANGLE Metal Renderer: Apple M" in run["adapter"]
             renderer = run["renderer"]
             if run["backend"] == "WebGPU":
@@ -114,10 +165,14 @@ def grade(folder, *, apple=False):
         states = []
         for stamp in range(run["ids"][0], run["ids"][-1] + 1):
             draw = trace[stamp]
-            expected = (
-                "Opaque" if draw["solid"] else run["backend"] + " · Shared glass shader"
-            )
-            assert draw["mode"] == expected, (stamp, draw)
+            if metal:
+                assert draw["reads"] == 0, (stamp, "unexpected AppKit contrast reads")
+                assert draw["lenses"] == (0 if draw["high"] or draw["solid"] else 10), (stamp, draw)
+            else:
+                expected = (
+                    "Opaque" if draw["solid"] else run["backend"] + " · Shared glass shader"
+                )
+                assert draw["mode"] == expected, (stamp, draw)
             state = (draw["dark"], draw["high"], draw["solid"])
             if not states or states[-1] != state:
                 states.append(state)
@@ -186,13 +241,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
     parser.add_argument("--folder", type=Path)
-    parser.add_argument("--apple-gpu", action="store_true")
+    backend = parser.add_mutually_exclusive_group()
+    backend.add_argument("--apple-gpu", action="store_true")
+    backend.add_argument("--metal", action="store_true")
     args = parser.parse_args()
     if args.folder is None:
-        args.folder = ROOT / "apple" if args.apple_gpu else ROOT
+        args.folder = ROOT / "metal" if args.metal else ROOT / "apple" if args.apple_gpu else ROOT
     if args.pack:
-        pack(args.pack, args.folder)
-    report = grade(args.folder, apple=args.apple_gpu)
+        pack(args.pack, args.folder, metal=args.metal)
+    report = grade(args.folder, apple=args.apple_gpu, metal=args.metal)
     path = args.folder / "results.json"
     if args.pack:
         path.write_text(json.dumps(report, indent=2) + "\n")
