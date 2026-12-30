@@ -938,7 +938,7 @@ impl GlassSurface {
                 strength: self.strength,
                 brightness: optics.brightness,
                 center_offset: geometry.offset,
-                spacing: self.join_spacing(),
+                spacing: self.join_spacing(optics.menu_diffusion),
                 members: self.members,
                 vertical: self.axis == Axis::Vertical,
                 // The renderer scales both forms from logical to device pixels.

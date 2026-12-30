@@ -42,6 +42,20 @@ const tuned = GlassProfiles.parse(v2 + [
   "material.tint.scale=.5", "material.blur.scale=1.2", "light.material.brightness=-12",
 ].join("\n"));
 const box = {x: 15, y: 24, width: 126, height: 42, radius: 21, scale: 1.25};
+for (const scale of [.75, 1, 1.25, 2, 3]) {
+  const menu = {...box, role:"menu", scale};
+  for (const [strength, expected] of [[.5, 1], [.75, .5], [1, 0]]) {
+    assert.equal(lensParameters({...menu, strength})[14], expected * scale);
+  }
+  assert.equal(lensParameters({...menu, continuous:true})[14], -scale);
+  assert.equal(lensParameters({...menu, active:false})[14], 0);
+  assert.equal(lensParameters({...box, scale})[14], 0);
+  for (const factor of [0, .25, .5, 2]) {
+    const profiles = new GlassProfiles();
+    profiles.set("menu.frost.scale", factor);
+    assert.equal(lensParameters({...menu, profiles})[14], Math.min(1, factor) * scale);
+  }
+}
 const sheet = {...box, role:"pull-sheet", width:402, height:874, scale:2};
 assert.deepEqual([...lensParameters(sheet).slice(16,19)],[40,0,-50]);
 assert.equal(prepareLayers(sheet,1024,2000).depth,0);
@@ -236,6 +250,8 @@ if (process.argv.includes("--native")) {
       close(values[7], row.frost * box.scale);
       close(values[16], (row.frost || row.sheetDepth) && row.bend ? row.dispersion * box.scale : 0);
       close(values[18], -row.sheetDepth * box.scale);
+      if (role === "menu") close(values[14], row.menuDiffusion * box.scale);
+      else assert.equal(row.menuDiffusion, 0);
       close(values[12], row.brightness);
       assert.equal(values[10], Number(!active));
       assert.equal(values[19], row.button ? 2 : 0);

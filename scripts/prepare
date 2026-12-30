@@ -119,6 +119,7 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-windows-path-tiles.patch" \
         "$PWD/patches/gpui-0.2.2-metal-clear-group-reads.patch" \
         "$PWD/patches/gpui-0.2.2-glass-mask.patch" \
+        "$PWD/patches/gpui-0.2.2-glass-menu-diffusion.patch" \
         "$PWD/patches/gpui-0.2.2-windows-path-curves.patch" \
         "$PWD/patches/gpui-0.2.2-mac-accessibility-hit.patch" \
         "$PWD/patches/gpui-0.2.2-mac-popover-hit.patch" \

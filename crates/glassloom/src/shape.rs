@@ -312,13 +312,16 @@ impl GlassSurface {
         self
     }
 
-    pub(super) fn join_spacing(self) -> Pixels {
-        // Spacing is unused for a single lens. Reserve its negative range for
-        // continuous corners without changing the GPUI scene or GPU buffer ABI.
-        if self.continuous && self.members == 1 {
+    pub(super) fn join_spacing(self, menu_diffusion: f32) -> Pixels {
+        // One lens has no join. Reserve negative spacing for continuous
+        // corners and 0…1 pt for the active menu's detail blend. Never
+        // interpret a collapsed group's original spacing as menu diffusion.
+        if self.members != 1 {
+            self.spacing
+        } else if self.continuous {
             px(-1.)
         } else {
-            self.spacing
+            px(menu_diffusion)
         }
     }
 }
@@ -623,18 +626,26 @@ mod tests {
     #[test]
     fn continuous_corners_are_scoped_to_single_surfaces() {
         let surface = GlassSurface::default_shape(GlassMaterial::Regular);
-        assert!(surface.join_spacing() < px(0.));
-        assert_eq!(surface.continuous_corners(false).join_spacing(), px(0.));
+        assert!(surface.join_spacing(0.) < px(0.));
+        assert_eq!(surface.continuous_corners(false).join_spacing(0.5), px(0.5));
         assert_eq!(
-            surface.horizontal_pair(px(4.), px(12.)).join_spacing(),
+            surface
+                .continuous_corners(false)
+                .horizontal_group(1, px(8.), px(32.))
+                .join_spacing(0.),
+            px(0.)
+        );
+        assert_eq!(surface.continuous_corners(false).join_spacing(0.), px(0.));
+        assert_eq!(
+            surface.horizontal_pair(px(4.), px(12.)).join_spacing(0.),
             px(12.)
         );
         assert_eq!(
-            surface.vertical_group(3, px(2.), px(-5.)).join_spacing(),
+            surface.vertical_group(3, px(2.), px(-5.)).join_spacing(0.),
             px(0.)
         );
         assert_eq!(
-            GlassSurface::new(GlassMaterial::Regular, px(32.)).join_spacing(),
+            GlassSurface::new(GlassMaterial::Regular, px(32.)).join_spacing(0.),
             px(0.)
         );
         for (x, y) in [(64., 64.), (64., 88.), (128., 64.), (1., 40.), (101., 33.)] {

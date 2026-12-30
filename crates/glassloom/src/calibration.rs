@@ -461,6 +461,7 @@ pub(crate) struct Optics {
     pub bend: f32,
     pub dispersion: f32,
     pub sheet_depth: f32,
+    pub menu_diffusion: f32,
     pub brightness: f32,
     pub button_rim: bool,
     pub finish: gpui::GlassFinish,
@@ -1261,9 +1262,19 @@ impl GlassCalibration {
             Lens::Menu { .. } => self.value(key),
             _ => 1.,
         };
+        let frost = frost * group_scale(FrostScale, GroupFrostScale) * menu_scale(MenuFrostScale);
+        // Active menus diffuse the sharp ray into the existing footprint.
+        // Respect a reduced blur and retain the shared Clear and Frosted
+        // endpoints. The actual detail tap only contributes above Clear.
+        let menu_diffusion = if matches!(lens, Lens::Menu { .. }) && env.active {
+            (frost / 8.).min(1.) * (2. - 2. * strength).min(1.)
+        } else {
+            0.
+        };
         let mut optics = Optics {
             sheet_depth,
-            frost: frost * group_scale(FrostScale, GroupFrostScale) * menu_scale(MenuFrostScale),
+            menu_diffusion,
+            frost,
             bend: bend * menu_scale(MenuRefractionScale),
             dispersion: match lens {
                 _ if !env.active || bend == 0. => 0.,
@@ -2404,6 +2415,34 @@ mod tests {
                     assert_eq!(edited.bend, base.bend);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn menu_detail_tracks_the_active_frost_footprint_and_strength() {
+        let mut profile = GlassCalibration::default();
+        for env in [ACTIVE, DARK] {
+            for lens in [
+                Lens::Surface,
+                Lens::Group,
+                BUTTON,
+                Lens::Slider { lift: 1. },
+                Lens::Switch { lift: 1. },
+                Lens::PullSheet { width: 160. },
+            ] {
+                assert_eq!(profile.resolve(0.5, lens, env).menu_diffusion, 0.);
+            }
+            for (strength, expected) in [(0.5, 1.), (0.75, 0.5), (1., 0.)] {
+                assert_eq!(
+                    profile.resolve(strength, MENU, env).menu_diffusion,
+                    expected
+                );
+            }
+        }
+        assert_eq!(profile.resolve(0.5, MENU, INACTIVE).menu_diffusion, 0.);
+        for (scale, expected) in [(0., 0.), (0.5, 0.5), (2., 1.)] {
+            profile.set(MenuFrostScale, scale).unwrap();
+            assert_eq!(profile.resolve(0.5, MENU, ACTIVE).menu_diffusion, expected);
         }
     }
 

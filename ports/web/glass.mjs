@@ -113,7 +113,11 @@ export function lensParameters(lens) {
   values[11] = Number(contrast);
   values[12] = brightness;
   values[13] = group ? span * scale / 2 : 0;
-  values[14] = group ? spacing * scale : continuous ? -scale : 0;
+  // A single menu has no join. Use the same positive spacing as the
+  // Rust resolver, preserving the negative continuous-corner marker.
+  const menuDiffusion = lens.role === "menu" && active
+    ? Math.min(1, frost / 8) * Math.min(1, 2 - 2 * s) : 0;
+  values[14] = group ? spacing * scale : continuous ? -scale : menuDiffusion * scale;
   // A lone circular tab has no join. Use its free spacing slot for the
   // fraction of the lip backed by the plate. Ease the fold in as each
   // edge clears the one-point rim and crosses the four-point halo.

@@ -81,7 +81,7 @@ fn main() {
                                 "role": role, "active": active, "refracts": refracts, "dark": dark,
                                 "strength": strength, "bend": params.bend, "frost": params.frost,
                                 "dispersion": params.dispersion,
-                                "sheetDepth": params.sheet_depth,
+                                "sheetDepth": params.sheet_depth, "menuDiffusion": params.menu_diffusion,
                                 "brightness": params.brightness, "button": params.button_rim,
                                 "finish": [finish.rim_width, finish.highlight, finish.halo, finish.saturation],
                                 "edge": [edge.diffusion, edge.falloff, edge.filtering, edge.shadow],

@@ -12,7 +12,7 @@ struct Material {
     increased_contrast: f32,
     brightness: f32,
     center_offset: f32,
-    spacing: f32, // single circular tab: fraction of lip supported by plate
+    spacing: f32, // single: negative for continuous, positive for menu detail or tab support
     members: f32,
     diameters: vec3f, // single: (dispersion, 1 - opacity, 1 - 1/zoom or negative sheet depth)
     layout_flags: f32, // vertical 1, button 2, bevel 4 switch / 8 selection / 12 slider / 16 tab
@@ -799,7 +799,16 @@ override ordinary_surface: bool = false;
         // @button-only
         if button && material.dark < 0.5 { detail_lod = log2(max(material.scale, 1.0)); }
         // @end-general
-        let detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
+        // One menu has no join. Its positive spacing carries the share
+        // of the broad footprint used in place of a separate detail read.
+        // Keep the ordinary path for tab support and increased contrast.
+        let menu_diffusion = select(0.0, saturate(material.spacing / material.scale),
+            material.members == 1.0 && (flags & 30u) == 0u && material.inactive < 0.5 && material.increased_contrast < 0.5);
+        var detail = color;
+        if menu_diffusion < 1.0 {
+            detail = textureSampleLevel(backdrop, filtering, sample_at / uv_scale, detail_lod).rgb;
+            if menu_diffusion > 0.0 { detail = mix(detail, color, menu_diffusion); }
+        }
         var regular: vec3f;
         var frosted: vec3f;
         if material.dark > 0.5 {
