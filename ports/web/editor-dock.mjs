@@ -1319,6 +1319,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         drag.direct = true;
         highlight(tab);
       }
+      // Chromium can drop the native mouse click when a pen lifts
+      // between press and release, even if it was on another control.
+      if (e.pointerType==="mouse") win.addEventListener("pointerup",up=>{
+        if (up.pointerType==="pen" && up.isPrimary && up.button===0) drag.penLift = true;
+      },{signal:lifetime,capture:true});
       // Raise the selected tab immediately under a mouse too. An ordinary
       // mouse click on another tab still belongs to the browser.
       if (drag.direct || current) {
@@ -1410,7 +1415,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // A browser can omit the compatibility click on a tap immediately
       // after a drag. Own direct taps at release and consume any later click.
       const direct = drag?.direct;
-      const tap = direct && !axis;
+      const tap = (direct || drag?.penLift) && !axis;
       if (!tap && !axis) return release();
       // A synchronous relayout can beat both observers on the last sample.
       const target = tap ? drag.start : drag?.target;

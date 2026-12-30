@@ -15,10 +15,11 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:
 const style=(await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")))).join("\n");
 
 function install(style) {
-  window.mount=({kind,shadow,dir,focused=true})=>{
+  window.mount=({kind,shadow,dir,focused=true,append=false})=>{
     const picker=kind!=="tab";
     const host=document.createElement("div");
-    document.body.replaceChildren(host);
+    if (append) document.body.append(host);
+    else document.body.replaceChildren(host);
     const scope=shadow ? host.attachShadow({mode:"closed"}) : document;
     const item=picker ? 'role="radio"' : 'role="tab"';
     const make=id=>'<button '+item+' id="'+id+'" aria-controls="p'+id+'"><span>'+id+'</span></button>';
@@ -132,8 +133,8 @@ async function routed(page,input) {
   } finally { await session?.detach(); }
 }
 
-// Chromium can discard the trackpad click if the previous finger's
-// compatibility click fires between the mouse press and release.
+// Chromium can discard the trackpad click if the previous finger or
+// pen lifts between the mouse press and release.
 async function takeover(page) {
   const client=await page.context().newCDPSession(page);
   const result={lifts:0,wrong:0};
@@ -141,27 +142,34 @@ async function takeover(page) {
     for (const width of [390,820]) {
       await page.setViewportSize({width,height:844});
       for (const kind of ["tab","radio"]) for (const shadow of [false,true]) for (const dir of ["ltr","rtl"])
-        for (const pointerType of ["mouse","pen"]) for (const fingerFirst of [true,false]) {
-        const [finger,pointer]=await page.evaluate(({kind,shadow,dir})=>{
+        for (const [source,target] of [["touch","mouse"],["touch","pen"],["pen","mouse"],["other","mouse"]])
+        for (const first of [true,false]) {
+        const [origin,pointer]=await page.evaluate(({kind,shadow,dir,source})=>{
           const t=window.test=window.mount({kind,shadow,dir});
-          return [t.b,t.c].map(node=>{
+          window.other=source==="other" && window.mount({kind:kind==="tab"?"radio":"tab",
+            shadow:true,dir,focused:false,append:true});
+          window.clicks=0;
+          t.c.addEventListener("click",()=>window.clicks++);
+          return [(other || t).b,t.c].map(node=>{
             const r=node.getBoundingClientRect();
             return {x:r.left+r.width/2,y:r.top+r.height/2};
           });
-        },{kind,shadow,dir});
-        const touch=down=>client.send("Input.dispatchTouchEvent",
-          {type:down?"touchStart":"touchEnd",touchPoints:down?[finger]:[]});
-        const press=down=>client.send("Input.dispatchMouseEvent",{...pointer,pointerType,
+        },{kind,shadow,dir,source});
+        const press=(point,pointerType,down)=>client.send("Input.dispatchMouseEvent",{...point,pointerType,
           type:down?"mousePressed":"mouseReleased",button:"left",buttons:+down,clickCount:1});
-        await touch(true);
-        await press(true);
-        if (fingerFirst) await touch(false);
+        const original=down=>source==="touch" ? client.send("Input.dispatchTouchEvent",
+          {type:down?"touchStart":"touchEnd",touchPoints:down?[origin]:[]}) : press(origin,"pen",down);
+        await original(true);
+        await press(pointer,target,true);
+        if (first) await original(false);
         assert.equal(await page.evaluate(()=>test.value()==="a" && !test.changes.length),true);
-        await press(false);
-        if (!fingerFirst) await touch(false);
+        await press(pointer,target,false);
+        if (!first) await original(false);
         result.lifts++;
         if (!await page.evaluate(()=>{
-          const ok=test.value()==="c" && test.changes.length===1 && test.clean() && test.scope.activeElement===test.c;
+          const ok=clicks===1 && test.value()==="c" && test.changes.length===1 && test.clean() &&
+            test.scope.activeElement===test.c && (!other || (other.clean() && !other.changes.length));
+          if (other) other.control.destroy();
           test.control.destroy();
           return ok;
         })) result.wrong++;
@@ -227,7 +235,7 @@ for (const type of [chromium,firefox,webkit]) {
         assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
         assert.deepEqual(mouse,{lifts:6,wrong:0});
         if (touch) assert.deepEqual(touch,{lifts:6,wrong:0});
-        if (mixed) assert.deepEqual(mixed,{lifts:64,wrong:0});
+        if (mixed) assert.deepEqual(mixed,{lifts:128,wrong:0});
         assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
       }
     }
