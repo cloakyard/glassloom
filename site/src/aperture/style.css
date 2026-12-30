@@ -99,6 +99,8 @@ footer>* {pointer-events:auto}
   font-size:17px;
 }
 :is(#scenes,#materials,#forms) button {white-space:nowrap;letter-spacing:-.02em}
+/* The rainbow spans a wider arc than the square symbol grid. */
+#scenes svg {overflow:visible}
 /* Keep the same silhouette and accent contrast when the image changes
    behind just one group. The dock paints these colors into its ink texture. */
 :is(#film,#finish,#shapes)[data-gl-tone=light] {
@@ -234,7 +236,7 @@ h2 {font-size:1.25rem;line-height:1.25;margin:0;font-weight:600}
 /* The icon and the title share one slot in compact bars. Allow text
    growth within that slot and keep all three choices on screen. */
 @media (max-width:759px) and (min-height:501px), (max-width:519px) and (max-height:500px) {
-  #scenes [role=tab] {font-size:clamp(11px,.6875rem,12px)}
+  #scenes [role=tab] {font-size:clamp(11px,.6875rem,12px);gap:2.5px}
 }
 @media (min-width:380px) and (max-width:759px) and (min-height:501px) {
   :root {--selection:54px}

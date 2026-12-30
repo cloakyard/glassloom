@@ -193,6 +193,29 @@ def sweep_samples(ms, scores, frames):
     return samples
 
 
+def plate_error(strips, pad):
+    """Compare median RGB away from the moving lens on the seven held frames."""
+    colors = []
+    for web, strip in enumerate(strips):
+        frames = strip.reshape(len(SAMPLES), 88, -1, 3)
+        y = (46 if web else 32) if pad else 48
+        samples = []
+        for t, frame in zip(SAMPLES, frames, strict=True):
+            if not 180 <= t <= 1060:
+                continue
+            # Sample the opposite end after the outward crossing. On iPad,
+            # use narrow bands above and below the full-width lettering.
+            if pad:
+                x = slice(292, 335) if t < 570 else slice(58, 103)
+                area = np.vstack((frame[y-14:y-10, x], frame[y+10:y+14, x]))
+            else:
+                x = slice(255, 285) if t < 570 else slice(115, 142)
+                area = frame[y-14:y+1, x]
+            samples.append(np.median(area, axis=(0, 1)))
+        colors.append(np.array(samples))
+    return round(float(np.abs(colors[0]-colors[1]).mean()), 2)
+
+
 def check(folder, pad, raw=None):
     name = "ipad" if pad else "iphone"
     path = folder / (name+".json")
@@ -238,6 +261,7 @@ def check(folder, pad, raw=None):
         path.write_text(timing["render"](data))
     if hashlib.sha256(strip.read_bytes()).hexdigest() != data["stripSha256"]:
         raise ValueError("Scene strip changed")
+    print(name, "held plate mean absolute RGB difference / 255", plate_error(strips, pad))
     return data["html"]
 
 

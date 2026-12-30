@@ -150,6 +150,8 @@ On a tablet the selection measures 36 CSS px inside a 44 px plate. The entire 44
 
 For an iPhone or iPad simulator, run `python3 scripts/capture-aperture-pair MODEL target/Aperture.html target/turns/MODEL` with each of `iPhone-17` and `iPad-A16` in place of `MODEL`. Then run `python3 scripts/check-aperture-pair.py --capture target/turns --output target/turns/review`. Compare the visible changes during each sweep and the intervals bracketing the incoming tint. A recording can miss a transition between frames.
 
+The comparison also samples the glass away from the moving selection at seven points from 180 to 1,060 ms. It reports the mean absolute difference between the median SwiftUI and Web colors on a 0–255 scale. Check the paired images for the rim, symbols and lettering separately. Run `node site/scripts/test-aperture.mjs` to check the contrast of scene and material labels over all three photographs at rest and during a scene hold.
+
 To measure WebGL work separately, use fresh output folders under `target/work` and add `--compare-work previous.html` to each capture command. Use a full-frame photo build for the baseline. Run `python3 scripts/check-aperture-work.py --capture target/work --output target/work/review`. It alternates the build order and compares draw calls, texture copies, framebuffer blits and transferred area. Delete the temporary run directories after reviewing the results.
 
 1. Select **Blue hour**. Press near the edge of the circle and drag across the river. Reverse direction, then release and pick it up again during the spring return. Check that the point under your finger stays put at pickup.

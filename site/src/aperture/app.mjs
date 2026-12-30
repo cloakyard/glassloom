@@ -16,9 +16,9 @@ import prism from "../../../crates/glassloom/examples/aperture/prism.jpg?url";
 
 // One path per destination, shared by the DOM fallback and the refracting tab lens.
 const scenes = [
-  ["Whitewater", coast, "M2 6q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 12q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 18q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0"],
-  ["Blue hour", river, "M10 2A10 10 0 1 0 22 14A9.7 9.7 0 0 1 10 2ZM17 0Q17.5 4 21 4.5Q17.5 5 17 9Q16.5 5 13 4.5Q16.5 4 17 0ZM21 7L21.7 9L24 9.7L21.7 10.4L21 12.5L20.3 10.4L18 9.7L20.3 9Z", 0],
-  ["Spectrum", prism, [11,8.75,6.5,4.25,2].map(r => `M${12-r} 17a${r} ${r} 0 0 1 ${2*r} 0`).join(""), 1.25],
+  ["Whitewater", coast, [6,12,18].map(y => `M1 ${y}q2.75 3 5.5 0t5.5 0t5.5 0t5.5 0`).join(""), 1.3],
+  ["Blue hour", river, "M9 2A10 10 0 1 0 22 15A10 10 0 0 1 9 2ZM16 0Q16.5 4 20 4.5Q16.5 5 16 9Q15.5 5 12 4.5Q15.5 4 16 0ZM21 7L21.7 9L24 9.7L21.7 10.4L21 12.5L20.3 10.4L18 9.7L20.3 9Z", 0],
+  ["Spectrum", prism, [15.25,12,8.75,5.5,2.25].map(r => `M${12-r} 20a${r} ${r} 0 0 1 ${2*r} 0`).join(""), 1.35],
 ];
 
 const materials = ["Clear", "Regular", "Frosted"];
@@ -74,7 +74,7 @@ root.innerHTML = `
   <footer>
     <div id="film">
       <div id="scenes" data-gl-section="scenes" role="tablist" aria-label="Scene">
-        ${scenes.map(([name,,path,width=1.8],i) => `<button id="scene-${i+1}" role="tab" aria-controls="view-${i+1}">
+        ${scenes.map(([name,,path,width],i) => `<button id="scene-${i+1}" role="tab" aria-controls="view-${i+1}">
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="${width?"none":"currentColor"}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="${width}" d="${path}"/></svg>
           <span>${name}</span>
         </button>`).join("")}
