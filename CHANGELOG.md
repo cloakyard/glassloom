@@ -6,7 +6,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-Fixed-height desktop sheets now slide in and reverse when cancelled during opening. Reduce Motion skips travel. [Postcard on Windows](evidence/verification/share-windows/README.md) now has a repeatable local receiver test for successful shares and focus return.
+[Desktop sheets](evidence/verification/dispatch-replay/motion/README.md) slide in and can reverse while opening. Catch the moving handle to change heights or press Escape to cancel a drag. [Mac popovers](evidence/verification/help-routing/motion/README.md) and [Web Help](evidence/verification/help-web/motion/README.md) can reopen during dismissal. These transitions respect Reduce Motion.
+
+[Postcard on Windows](evidence/verification/share-windows/README.md) now has a repeatable local receiver test for successful shares and focus return.
 
 On macOS, [Help buttons](docs/integration.md#add-links-and-labels) can open named topics in an indexed Help Book. The [Web frame example](evidence/verification/status-web/bridge/README.md) lets cooperating frames dismiss a panel after the editor handles its own Escape shortcuts. The offline tab viewer fits wider fonts at 320 px.
 

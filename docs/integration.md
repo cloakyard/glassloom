@@ -2210,7 +2210,7 @@ The 64 pt preview prefers a fitted icon, then a cropped image, then a text or UR
 
 Opening the sheet captures the item, destination and completion handler together. An active review or pending handoff blocks another presentation on the same link. Use `.on_finish()` to handle `Cancelled`, `Copied`, `HandedOff`, `Unavailable` or `Failed`. Escape, Cancel and a click outside the sheet dismiss the review. Use `.destination(label, callback)` to supply an app chooser returning a GPUI task.
 
-The fixed-height review slides up from the bottom. Escape, Cancel and backdrop dismissal reverse the current movement. The review stays active until focus returns. Calling `dismiss()` directly, copying or handing off to a service closes it immediately. The [window replay](../evidence/verification/postcard-preview/motion/README.md) shows an interrupted opening. Reduce Motion skips the travel. Draggable sheets with multiple heights keep their existing gesture behavior.
+The fixed-height review slides up from the bottom. Escape, Cancel and backdrop dismissal reverse the current movement. The review stays active until focus returns. Calling `dismiss()` directly, copying or handing off to a service closes it immediately. The [window replay](../evidence/verification/postcard-preview/motion/README.md) shows an interrupted opening. Reduce Motion skips the travel.
 
 On macOS the [system picker](../evidence/verification/share-mac/README.md) attaches to the visible Share button when the review closes. A request without a mounted opener uses the window center. Selecting a service reports `HandedOff` even if the user later discards the draft. Escape reports `Cancelled`.
 
@@ -2221,6 +2221,8 @@ Linux asks the OpenURI portal to choose a handler for a recipient-free email dra
 Try the [Postcard example](../crates/glassloom/examples/postcard/scene.rs) or [compare the recorded reviews](research.md#sharing-in-postcard).
 
 ## Swipe rows and present details
+
+A sheet slides in at the selected height. [Grab its handle](../evidence/verification/dispatch-replay/motion/README.md) during entry or while changing heights to take over where the handle is drawn. A stationary release resumes the selected stop. Drag and release to select the nearest stop. Press Escape once to cancel a drag and again to close. Reduce Motion skips the automatic travel. Calling `dismiss()` closes immediately.
 
 Give each item a stable ID and a retained focus handle. Put passive content in a bounded row. Keep the model and the presentation in the host, so a change in row order or glass strength preserves the open sheet.
 
@@ -3127,7 +3129,7 @@ fn editor(tint: &GlassColorPicker, strength: f32) -> impl IntoElement {
 
 Use `.on_change` for live previews and `.on_commit` for persistence. Done commits once. Cancel, Escape, a click outside or a disappearing anchor revert the preview. An outside click closes the panel without activating the button underneath. `set_color(color, window)` replaces the model value and updates the rollback point without calling either callback. `.supports_opacity(false)` hides the alpha control and preserves the existing opacity.
 
-For custom content, keep a `GlassPopover::new(size(px(264.), px(216.)))` and two focus handles. Wrap the trigger in `.anchor(trigger)`, call `.present(&opener, &initial, window, cx)` from its action and mount `.overlay("details", || content)` after the page. Give the initial control the matching focus handle. Tab and Shift+Tab cycle within the popover. Call `.dismiss(window, cx)` to close it. Leading and trailing follow `.layout_direction(...)`. The panel can flip to another side or scroll its content when the window is too small.
+For custom content, keep a `GlassPopover::new(size(px(264.), px(216.)))` and two focus handles. Wrap the trigger in `.anchor(trigger)`, call `.present(&opener, &initial, window, cx)` from its action and mount `.overlay("details", || content)` after the page. Give the initial control the matching focus handle. Tab and Shift+Tab cycle within the popover. An outside press or Escape reverses the [opening animation](../evidence/verification/help-routing/motion/README.md). Present the same popover during that exit to resume it. Use `.reduce_motion(true)` to skip the animation or `.dismiss(window, cx)` for immediate closure. Leading and trailing follow `.layout_direction(...)`. The panel can flip to another side or scroll its content when the window is too small.
 
 Run the [Tint studio example](../crates/glassloom/examples/palette/scene.rs) with `cargo run --locked -p glassloom --example palette`. Open Details and press **M** to move it, **T** to place it above, **R** or **L** to place it beside the button and **B** to return. Adjust Glass strength, close the panel and open Tint. The picker, buttons and sliders share that strength. Press **A** with the picker closed to toggle opacity editing. [Compare positions and colors](research.md#anchored-popovers-and-live-color).
 

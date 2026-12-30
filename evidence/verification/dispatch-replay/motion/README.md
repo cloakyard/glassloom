@@ -2,6 +2,8 @@
 
 The [Dispatch inbox](../../../../crates/glassloom/examples/dispatch/scene.rs) opens a sheet with three heights. It used to appear at its first stop immediately. A press can now catch the moving handle before that stop or during a change of height. The grip stays under the pointer even if the backdrop is still dimming.
 
+On [Windows 11 ARM](windows/README.md), two drags kept their original pointer offset. A stationary release resumed expansion to the upper stop. The [Ubuntu ARM replay](linux/README.md) caught the handle both during opening and on the way to the upper stop under software Vulkan.
+
 ## What the Mac replay measured
 
 The replay used [macOS 27.3.1](host.txt), Apple M2 Max Metal and a 704 × 512 pt window at 2×. The numbers below are the center of the grip in points from the top of the window. Each [light](light/grips.png) and [dark](dark/grips.png) strip preserves 13 successive crops of the middle 104 pt. The [light trace](light/states.json) and [dark trace](dark/states.json) include the selected height, the actual press position and the accessibility frame for Read full.

@@ -2,6 +2,8 @@
 
 On December 30, 2026 the [SwiftUI reference](../../../../reference/interaction/HelpReference.swift) and [Almanac](../../../../crates/glassloom/examples/almanac/scene.rs) ran on an M2 Max with macOS 27.3.1 (26C91), Xcode 27.3 (27C47) and a 2× display. The [driver](../../../../reference/interaction/HelpMotion.swift) recorded only the fixture application with ScreenCaptureKit. This includes the separate SwiftUI popover window. It used Quartz mouse and Escape events plus AXPress. The 44 pt layout also used a mouse.
 
+The [Windows ARM comparison](windows/README.md) samples a single client column through opening, dismissal and an interrupted reveal.
+
 ## Observations
 
 Each appearance strip shows the button under the pointer, during a held press and after release. SwiftUI's resting face was darker than Glassloom's over the two different toolbar backgrounds. All four current layouts darkened the face while held and opened only on release. The measured changed region stayed within 2 pt of each accessible diameter.

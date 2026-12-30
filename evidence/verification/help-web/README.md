@@ -1,6 +1,6 @@
 # Web HelpLink destinations
 
-**Partial.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](../help-routing/web.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. Screen reader speech and SwiftUI appearance and motion comparisons remain open.
+**Verified on Web.** All 15 browser navigations opened the requested guide and returned focus to the named link. The [local dialog replay](../help-routing/web.json) also passed all 18 sequences with the same build. Both simulator runs passed all nine touch steps and exposed 44 × 44 pt accessibility frames for both controls. The [SwiftUI comparison](motion/README.md) covers the held button on WebGPU and WebGL 2 and the dialog transition in three browsers. Differences remain in fill, shadow and dismissal. Screen reader speech and physical touch remain open.
 
 ## Circular targets in tall form rows
 
