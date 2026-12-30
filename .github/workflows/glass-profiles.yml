@@ -276,6 +276,7 @@ on:
       - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
       - 'evidence/verification/device-import/commands/**'
+      - 'evidence/verification/device-import/reconnect/camera.json'
       - 'evidence/verification/status-linux/**'
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
@@ -1326,6 +1327,7 @@ jobs:
             evidence/verification/status-mac
             evidence/verification/status-web
             evidence/verification/device-import/commands
+            evidence/verification/device-import/reconnect
             evidence/verification/status-linux
             evidence/verification/material-footprint
             evidence/performance/material-solver
