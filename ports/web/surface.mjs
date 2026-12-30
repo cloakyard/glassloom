@@ -368,12 +368,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // app overrides. Revocation can run inside either appearance callback.
   let shownDark, shownContrast;
   function syncSolidPreferences() {
-    const scheme = followsScheme ? dark.matches : shownDark;
-    const high = contrast.matches || requestedContrast;
-    if (scheme === shownDark && high === shownContrast) return false;
-    shownDark = scheme;
-    shownContrast = high;
-    return true;
+    if (followsScheme) shownDark = dark.matches;
+    shownContrast = contrast.matches || requestedContrast;
   }
   function present(live, dark, increased, omitted, fallbackScale) {
     const current = revision;
@@ -410,9 +406,17 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
 
   // A mounted control can stay visible without a drawable backdrop. Update
   // only built-in material colors, never the painter, profile or app hooks.
+  let solidLayers;
   function refreshSolid() {
-    if (!syncSolidPreferences()) return;
-    for (const layer of layers) layer[coverMaterial]?.(shownDark, shownContrast);
+    syncSolidPreferences();
+    // Text protection can change without a preference event. While stopped,
+    // only the last material on each element owns its solid colors.
+    if (!solidLayers) {
+      const top = new Map();
+      for (const layer of layers) if (layer[coverMaterial]) top.set(layer.target, layer);
+      solidLayers = [...top.values()];
+    }
+    for (const layer of solidLayers) layer[coverMaterial](shownDark, shownContrast);
   }
 
   function clearBackdrop() {
@@ -954,11 +958,11 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     failure = restoringWebGL ? null : "webgl-recovery-limit";
     schedule();
   }, options);
-  function preferenceChanged() {
-    if (paintBackdrop && !paused && !backdropLost) schedule();
-    else refreshSolid();
+  function invalidate() {
+    schedule();
+    if (!frame && !events.signal.aborted) refreshSolid();
   }
-  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", preferenceChanged, options);
+  for (const pref of [dark, contrast, reduced]) pref.addEventListener("change", invalidate, options);
   const unsubscribe = profiles?.subscribe(schedule);
   if (typeof active === "function") {
     win.addEventListener("focus", schedule, options);
@@ -1034,6 +1038,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (stack !== layers) {
       const old = layers;
       layers = stack;
+      solidLayers = undefined;
       observeLayers(stack);
       foreground?.clear();
       // Don't leave a stale lens over a detached tool. The next paint
@@ -1098,7 +1103,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     });
   }
   return {
-    invalidate: schedule,
+    invalidate,
     invalidateLayout: scheduleGeometry,
     retry,
     setBackdrop,

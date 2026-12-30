@@ -75,12 +75,36 @@ async function mount(backend) {
       pinned = mode==="pinned";
       surface.invalidate();
       await draw();
+      // Cancel a pending ink change, then restore protection while stopped.
+      // Neither change gets a browser preference event to refresh the ink.
+      for (const layer of layers) layer.protectText = false;
+      surface.invalidate();
       if (mode==="collapse") {
         art.style.width = "0px";
         surface.invalidateLayout();
         await next();
         before = calls;
       } else stop(mode);
+      const unprotected = colors();
+      for (const layer of layers) layer.protectText = true;
+      surface.invalidate();
+      if (mode==="suspend") {
+        // Two layers can share a panel during a handoff. Repaint only the
+        // top plate, and leave its styles alone on a second invalidation.
+        const top = materialLayer(panel,"thick");
+        surface.setLayout({layers:[...layers,top]});
+        top.protectText = true;
+        surface.invalidate();
+        if (colors()[2][2]!==colors()[3][2]) throw Error("Stale top plate");
+        const observer = new MutationObserver(()=>{});
+        observer.observe(panel,{attributes:true,attributeFilter:["style"]});
+        surface.invalidate();
+        const writes = observer.takeRecords().length;
+        observer.disconnect();
+        if (writes) throw Error("Repainted unchanged plates");
+        surface.setLayout({layers});
+      }
+      return {unprotected, restored:await this.sample()};
     },
     prepareDrag() {
       incoming = plates();
@@ -157,13 +181,13 @@ async function mount(backend) {
 
 // The solid palette follows the SwiftUI reference, with protected
 // secondary ink on the five normal light plates.
-function expectedColors(dark, high) {
+function expectedColors(dark, high, protect = true) {
   const rgb = n => `rgb(${n}, ${n}, ${n})`;
   const palette = high
     ? dark ? [[0,255,178],[10,255,181],[20,255,184],[30,255,187],[40,255,190]]
            : [[210,0,51],[220,0,54],[230,0,56],[240,0,58],[250,0,61]]
     : dark ? [[32,232,156],[38,233,162],[44,233,168],[50,234,174],[56,235,180]]
-           : [[222,67,95],[228,69,101],[234,71,104],[240,72,108],[246,74,112]];
+           : [[222,67,95],[228,69,101],[234,71,protect?104:107],[240,72,protect?108:113],[246,74,protect?112:119]];
   return palette.map(row=>row.map(rgb));
 }
 
@@ -184,7 +208,11 @@ export async function checkMaterialPreferences(page,backend) {
     return colors;
   }
   for (const mode of ["revoke","suspend","loss","pinned","collapse"]) {
-    await page.evaluate(mode=>preference.stop(mode),mode);
+    const pin = mode==="pinned";
+    const {unprotected, restored} = await page.evaluate(mode=>preference.stop(mode),mode);
+    assert.deepEqual(unprotected,expectedColors(pin,pin,false),backend+" "+mode+" interrupted protection");
+    assert.deepEqual(restored.colors,expectedColors(pin,pin),backend+" "+mode+" restored protection");
+    assert.equal(restored.callbacks,0);
     for (const [dark,more] of cycle) await switchTo(mode,mode==="pinned",dark,more);
     await page.evaluate(mode=>preference.resume(mode),mode);
   }
