@@ -64,10 +64,12 @@ FIRST = "https://example.invalid/notes"
 SECOND = "https://example.invalid/second?view=map#top"
 
 
-def grade_guide(host, report, trace, *, atspi=False):
+def grade_guide(host, report, trace, *, atspi=False, uia=False):
     link = host == "guide-link"
     assert report["name"] == "Field notes"
     roles = ("link", "button") if atspi else ("AXLink", "AXButton")
+    if uia:
+        roles = ("ControlType.Hyperlink", "ControlType.Button")
     assert report["role"] == roles[0 if link else 1]
     if not link:
         assert report["size"] == ([44, 44] if host == "guide-touch" else [24, 24])
@@ -104,6 +106,40 @@ def grade_guide(host, report, trace, *, atspi=False):
     for row, (step, opens, samples, url) in zip(report["steps"], steps):
         assert row == dict(step=step, enabled=step != "disabled", opens=opens,
                            samples=samples, url=url if link else ""), (host, row)
+
+
+def grade_calendar(rows, diameter):
+    expected = [
+        ("start", False, 0), ("press", True, 1), ("press-again", True, 2), ("done", False, 2),
+        ("click", True, 3), ("escape", False, 3), ("leading-click", True, 4),
+        ("click-done", False, 4), ("open", True, 5), ("dismiss", False, 5),
+        ("reopen", True, 6), ("reinvoke", True, 7), ("escape-repeated", False, 7),
+        ("retry", True, 8), ("space-done", False, 8),
+    ]
+    for row, (step, opened, count) in zip(rows, expected):
+        focus = "other" if step == "start" else "done" if opened else "help"
+        assert row == dict(step=step, opened=opened, focus=focus, activations=count,
+                           role="ControlType.Button", size=[diameter, diameter]), row
+    assert len(rows) == len(expected)
+
+
+def grade_windows(folder):
+    def load(name):
+        return json.loads((folder / f"{name}.json").read_bytes())
+
+    def trace(name):
+        return (folder / f"{name}.log").read_text().splitlines()
+
+    guides = ["guide-link", "guide-desktop", "guide-touch"]
+    host = load("host")
+    assert host["profiles"] == guides + ["calendar-desktop", "calendar-touch"]
+    assert host["dpi"] == 96 and int(host["build"].split(".")[0]) >= 22000
+    for name in guides:
+        grade_guide(name, load(name), trace(name), uia=True)
+    for name, width in (("calendar-desktop", 24), ("calendar-touch", 44)):
+        grade_calendar(load(name), width)
+        assert trace(name) == [LABEL] * 8
+    print("Verified 54 routing steps and 30 calendar states via Windows UI Automation.")
 
 
 def grade_contacts(folder):
@@ -163,7 +199,9 @@ if __name__ == "__main__":
     parser.add_argument("--guides", type=Path, default=ARCHIVE)
     parser.add_argument("--contacts", type=Path, default=ARCHIVE)
     parser.add_argument("--linux", type=Path, default=ARCHIVE / "linux")
+    parser.add_argument("--windows", type=Path, default=ARCHIVE / "windows")
     args = parser.parse_args()
+    grade_windows(args.windows)
     grade_contacts(args.contacts)
     grade_guides(args.guides)
     grade_guides(args.linux, atspi=True)

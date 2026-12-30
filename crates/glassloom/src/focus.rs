@@ -65,6 +65,10 @@ impl ReturnFocus {
         }
     }
 
+    pub(crate) fn focused_opener(&self, handle: &FocusHandle, w: &Window) -> bool {
+        self.opener == *handle && handle.is_focused(w)
+    }
+
     pub(crate) fn restore(self, w: &mut Window, cx: &mut App) {
         focus(&self.opener, w, cx);
         w.defer(cx, move |w, cx| self.check_opener(w, cx));

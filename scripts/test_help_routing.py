@@ -37,6 +37,23 @@ class OpenHelp(unittest.TestCase):
             with self.subTest(host=host), self.assertRaises(AssertionError):
                 check(linux / "before")
 
+    def test_second_invoke_cannot_strand_focus_on_the_windows_opener(self):
+        folder = study["ARCHIVE"] / "windows"
+        for profile, width in (("desktop", 24), ("touch", 44)):
+            name = f"calendar-{profile}.json"
+            before = json.loads((folder / "before" / name).read_bytes())
+            rows = json.loads((folder / name).read_bytes())
+            study["grade_calendar"](rows, width)
+            # Keep the same length and require the re-invocation to be
+            # rejected for its focus alone, not the extra retry steps.
+            assert before[2]["focus"] == "help"
+            for step in ("press-again", "reinvoke", "escape-repeated", "space-done"):
+                broken = [dict(r) for r in rows]
+                row = next(r for r in broken if r["step"] == step)
+                row["focus"] = "help" if row["opened"] else "done"
+                with self.subTest(profile=profile, step=step), self.assertRaises(AssertionError):
+                    study["grade_calendar"](broken, width)
+
     def test_never_reveal_a_covered_half(self):
         current = study["ARCHIVE"] / "glassloom-covered.json"
         study["grade_covered"](json.loads(current.read_text()))

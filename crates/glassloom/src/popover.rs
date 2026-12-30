@@ -133,7 +133,8 @@ impl GlassPopover {
     }
 
     /// Give a control inside the panel initial focus. Repeated requests leave
-    /// the original focus target and the current edit alone.
+    /// an edit inside the panel alone. If the platform has focused the
+    /// opener again, move back into the existing panel for keyboard input.
     pub fn present(
         &self,
         opener: &FocusHandle,
@@ -141,7 +142,17 @@ impl GlassPopover {
         w: &mut Window,
         cx: &mut App,
     ) {
-        if self.is_presented() {
+        // UI Automation can focus the trigger just before invoking it.
+        // Without a focused descendant, Escape and Tab miss the open panel.
+        // Only recover through the original trigger and a live child. Drop
+        // the session borrow before focus callbacks can dismiss the panel.
+        let recover = self.session.borrow().as_ref().map(|session| {
+            session.restore.focused_opener(opener, w) && session.scope.contains(initial, w)
+        });
+        if let Some(recover) = recover {
+            if recover {
+                focus(initial, w, cx);
+            }
             return;
         }
         self.anchor.take();

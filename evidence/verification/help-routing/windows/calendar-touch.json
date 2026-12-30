@@ -1,0 +1,167 @@
+[
+  {
+    "step": "start",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "other",
+    "opened": false,
+    "activations": 0
+  },
+  {
+    "step": "press",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 1
+  },
+  {
+    "step": "press-again",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 2
+  },
+  {
+    "step": "done",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 2
+  },
+  {
+    "step": "click",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 3
+  },
+  {
+    "step": "escape",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 3
+  },
+  {
+    "step": "leading-click",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 4
+  },
+  {
+    "step": "click-done",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 4
+  },
+  {
+    "step": "open",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 5
+  },
+  {
+    "step": "dismiss",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 5
+  },
+  {
+    "step": "reopen",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 6
+  },
+  {
+    "step": "reinvoke",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 7
+  },
+  {
+    "step": "escape-repeated",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 7
+  },
+  {
+    "step": "retry",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "done",
+    "opened": true,
+    "activations": 8
+  },
+  {
+    "step": "space-done",
+    "size": [
+      44,
+      44
+    ],
+    "role": "ControlType.Button",
+    "focus": "help",
+    "opened": false,
+    "activations": 8
+  }
+]

@@ -1,4 +1,4 @@
-# Help and guide routing on Mac, Linux and Web
+# Help and guide routing on Mac, Linux, Windows and Web
 
 **Partial.** The [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) now expose the same 24 × 24 pt desktop button. Glassloom previously measured 28 × 28 pt. Setting `GlassControlPresentation::Touch` reserves a 44 × 44 pt button in the same toolbar. The profile sets the face diameter, circular hit region and accessible bounds together.
 
@@ -43,15 +43,16 @@ The first Mac test opened the replacement URL when a pointer pressed the origina
 | --- | --- | --- | --- |
 | macOS 27.3.1, Quartz pointer, key events and AXPress | [AXLink](guide-link.json) | [24 pt](guide-desktop.json) | [44 pt](guide-touch.json) |
 | Ubuntu 26.10 ARM64 in UTM, Xvfb, Openbox, Mesa software Vulkan, X11 pointer, keyboard and AT-SPI click | [Link](linux/guide-link.json) | [24 px](linux/guide-desktop.json) | [44 px](linux/guide-touch.json) |
+| Windows 11 ARM64 in UTM, pointer, keyboard and UI Automation Invoke | [Hyperlink](windows/guide-link.json) | [24 px](windows/guide-desktop.json) | [44 px](windows/guide-touch.json) |
 
 Each layout uses one control ID and records 18 steps after the initial inspection. All URLs are intercepted locally. The checks compare the full destination, including the query and fragment, after each activation.
 
 - Replacing a pressed URL, replacing it and restoring it, or disabling and re-enabling the same URL cancels the release. A fresh click and a repaint with the same enabled URL each open once.
 - An accessibility action while the pointer is down opens once. Releasing the pointer adds nothing. An independent accessibility request still opens after another destination change.
-- Holding Space opens once. Changing the destination while Space is down adds nothing. A fresh Space press after key-up opens the replacement. The Mac driver posts repeat events. X11 generates them during an approximately one-second hold.
+- Holding Space opens once. Changing the destination while Space is down adds nothing. A fresh Space press after key-up opens the replacement. The Mac and Windows drivers post repeat events. X11 generates them during an approximately one-second hold.
 - The [AppKit direct contact fixture](contacts.json) exercises a tap, cancellation, AXPress during contact, lift and a fresh tap on a [text link](link-tap.log), [desktop button](desktop-tap.log) and [touch layout](touch-tap.log). Each produced exactly three callbacks, at the first lift, AXPress and final lift.
 
-These checks establish the observed routing behavior. They do not compare SwiftUI URL dispatch or repeat policy. Windows guide routing, Wayland for this sequence, nested panels, Help Book anchors, physical touch and spoken announcements remain open.
+These checks establish the observed routing behavior. They do not compare SwiftUI URL dispatch or repeat policy. Wayland for this sequence, nested panels, Help Book anchors, physical touch and spoken announcements remain open.
 
 ### Replay guide input
 
@@ -83,6 +84,20 @@ out=$(mktemp -d)
 cargo build --locked --manifest-path ports/linux/Cargo.toml --example button_sizes
 scripts/check-guides-linux "${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/button_sizes" "$out/linux"
 python3 scripts/verify-help-routing.py --linux "$out/linux"
+```
+
+## Repeated activation on Windows
+
+Two [Windows 11 ARM64 runs](windows/host.json) on December 30, 2026 produced identical JSON and application traces. The guest ran build 26300.10251 at 96 DPI in UTM 5 on an M2 Max running macOS 27.3.1. Alongside the 54 guide steps, the [Windows driver](../../../ports/windows/help-routing.ps1) checked 15 Calendar states each in the [desktop](windows/calendar-desktop.json) and [touch](windows/calendar-touch.json) layouts.
+
+In the earlier [desktop](windows/before/calendar-desktop.json) and [touch](windows/before/calendar-touch.json) traces a second Invoke gave Calendar help focus while Done was still visible. Escape could miss the panel. The [shared popover](../../../crates/glassloom/src/popover.rs) now restores focus to its initial control when the original opener has regained focus and that control still belongs to the panel. It leaves an ongoing edit inside the panel alone. Both repeated Invokes now keep Done focused. Escape returns focus to Help, Space reopens the panel and Space on Done dismisses it. Each layout logs eight opener actions. Clicking an already open trigger dismisses without a ninth action.
+
+Run on an isolated, unlocked Windows desktop at 96 DPI. Both examples intercept their URLs locally. These traces cover synthetic pointer and keyboard input and UI Automation. Physical touch, Narrator, external guide dispatch and visual fidelity still need separate checks.
+
+```powershell
+cargo build --locked -p glassloom --features windows-glass --example button_sizes --example almanac
+.\ports\windows\help-routing.ps1 -Examples .\target\debug\examples -OutputDirectory .\target\help-win
+python scripts/verify-help-routing.py --windows target/help-win
 ```
 
 ## Repeat

@@ -1,0 +1,11 @@
+{
+  "build": "26300.10251",
+  "dpi": 96,
+  "profiles": [
+    "guide-link",
+    "guide-desktop",
+    "guide-touch",
+    "calendar-desktop",
+    "calendar-touch"
+  ]
+}
