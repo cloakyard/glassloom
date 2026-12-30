@@ -10,6 +10,8 @@ All five material thicknesses followed the Windows app theme in the same window.
 | Opaque, protected text | [Solid](solid-light.png) | [Solid](solid-dark.png) |
 | Opaque, protected text and increased contrast | [Both](solid-contrast-light.png) | [Both](solid-contrast-dark.png) |
 
+The [Windows display replay](display/README.md) tests a system contrast theme and disabled overlapped content separately. All 41 appearance captures above also matched on that build.
+
 ## Repeat the test
 
 Use an unlocked Windows 11 ARM64 test desktop at 96 DPI with Python and Pillow. Leave the foreground free. Build the [material example](../../../../crates/glassloom/examples/material.rs) and run the driver from the repository root.
