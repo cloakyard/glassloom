@@ -158,14 +158,37 @@ def grade_contacts(folder):
     print("Verified direct taps, cancellation, AXPress during contact and fresh taps in all three layouts.")
 
 
-def grade_guides(folder, *, atspi=False):
+def grade_guides(folder, *, backend=None):
     hosts = ["guide-link", "guide-desktop", "guide-touch"]
-    if not atspi:
+    if not backend:
         hosts.append("guide-swiftui")
+    reports = {}
     for host in hosts:
-        grade_guide(host, json.loads((folder / f"{host}.json").read_text()),
-                    (folder / f"{host}.log").read_text().splitlines(), atspi=atspi)
-    print("Verified 54 guide and link routing steps via", "AT-SPI" if atspi else "Mac AX")
+        report = json.loads((folder / f"{host}.json").read_text())
+        grade_guide(host, report, (folder / f"{host}.log").read_text().splitlines(), atspi=bool(backend))
+        if backend:
+            assert report["backend"] == backend, (host, backend)
+            assert report["focused"] == ["space", "repeat", "replaced-repeat", "fresh-space"], host
+            if backend == "wayland":
+                view = report["wayland"]
+                assert view["shell"] == "xdg_shell", view
+                assert (view["client"]["width"], view["client"]["height"]) == (360, 340), view
+            reports[host] = report
+    if not backend:
+        print("Verified 54 guide and link routing steps via Mac AX.")
+    return reports
+
+
+def grade_linux(x11, wayland):
+    # Both sets of event logs must independently match the precise sequence
+    # of URLs above, even if the two backends regress in the same way.
+    first = grade_guides(x11, backend="x11")
+    second = grade_guides(wayland, backend="wayland")
+    digest = first["guide-link"]["binary"]
+    assert len(digest) == 64 and all(c in "0123456789abcdef" for c in digest)
+    for host, report in first.items():
+        assert report["binary"] == second[host]["binary"] == digest, (host, "mixed builds")
+        assert report["size"] == second[host]["size"], (host, "different hit frames")
 
 
 def grade(folder, web):
@@ -193,16 +216,23 @@ def grade(folder, web):
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Enable Python assertions to verify Help routing")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mac", type=Path, default=ARCHIVE)
     parser.add_argument("--web", type=Path, default=ARCHIVE / "web.json")
     parser.add_argument("--guides", type=Path, default=ARCHIVE)
     parser.add_argument("--contacts", type=Path, default=ARCHIVE)
-    parser.add_argument("--linux", type=Path, default=ARCHIVE / "linux")
+    parser.add_argument("--linux", type=Path, help="X11 guide replay")
+    parser.add_argument("--wayland", type=Path,
+                        help="Wayland guide replay from the same Linux build")
     parser.add_argument("--windows", type=Path, default=ARCHIVE / "windows")
     args = parser.parse_args()
+    if bool(args.linux) != bool(args.wayland):
+        parser.error("Supply both --linux and --wayland from the same build")
     grade_windows(args.windows)
     grade_contacts(args.contacts)
     grade_guides(args.guides)
-    grade_guides(args.linux, atspi=True)
+    grade_linux(args.linux or ARCHIVE / "linux", args.wayland or ARCHIVE / "linux/wayland")
+    print("Verified 54 guide steps and keyboard focus per display via X11 and native Wayland AT-SPI.")
     grade(args.mac, args.web)

@@ -1,5 +1,5 @@
 //! Keep a single evdev keyboard and its full US map on the headless Sway seat.
-//! Only the gestures in the library, sidebar and toolbar speech fixtures are supported.
+//! Limit input to the test gestures used in the headless fixtures.
 use rustix::fs::{MemfdFlags, memfd_create};
 use std::{
     fs::File,
@@ -74,14 +74,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     for line in io::stdin().lines() {
         // Linux input-event-codes.h values, before the XKB offset.
-        let (code, ctrl) = match line?.as_str() {
+        let line = line?;
+        let (code, ctrl) = match line.as_str() {
+            "1" => (2, false),
+            "7" => (8, false),
+            "8" => (9, false),
             "l" => (38, false),
             "ctrl+Prior" => (104, true),
             "ctrl+Next" => (109, true),
             "p" => (25, false),
             "Escape" => (1, false),
             "Tab" => (15, false),
-            "space" => (57, false),
+            "space" | "space-down" | "space-up" => (57, false),
             "F1" => (59, false),
             "Return" => (28, false),
             "Down" => (108, false),
@@ -100,8 +104,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             device.key(ms, 29, KeyState::Pressed as u32);
             device.modifiers(control, 0, 0, 0);
         }
-        device.key(ms, code, KeyState::Pressed as u32);
-        device.key(ms, code, KeyState::Released as u32);
+        // Keep Space down across a route change, on the same device and keymap.
+        if line != "space-up" {
+            device.key(ms, code, KeyState::Pressed as u32);
+        }
+        if line != "space-down" {
+            device.key(ms, code, KeyState::Released as u32);
+        }
         if ctrl {
             device.key(ms, 29, KeyState::Released as u32);
             device.modifiers(0, 0, 0, 0);

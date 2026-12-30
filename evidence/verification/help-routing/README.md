@@ -43,6 +43,7 @@ The first Mac test opened the replacement URL when a pointer pressed the origina
 | --- | --- | --- | --- |
 | macOS 27.3.1, Quartz pointer, key events and AXPress | [AXLink](guide-link.json) | [24 pt](guide-desktop.json) | [44 pt](guide-touch.json) |
 | Ubuntu 26.10 ARM64 in UTM, Xvfb, Openbox, Mesa software Vulkan, X11 pointer, keyboard and AT-SPI click | [Link](linux/guide-link.json) | [24 px](linux/guide-desktop.json) | [44 px](linux/guide-touch.json) |
+| Ubuntu 26.10 ARM64 in UTM, headless Sway 1.12, Mesa software Vulkan, native Wayland virtual pointer, keyboard and AT-SPI click | [Link](linux/wayland/guide-link.json) | [24 px](linux/wayland/guide-desktop.json) | [44 px](linux/wayland/guide-touch.json) |
 | Windows 11 ARM64 in UTM, pointer, keyboard and UI Automation Invoke | [Hyperlink](windows/guide-link.json) | [24 px](windows/guide-desktop.json) | [44 px](windows/guide-touch.json) |
 
 Each layout uses one control ID and records 18 steps after the initial inspection. All URLs are intercepted locally. The checks compare the full destination, including the query and fragment, after each activation.
@@ -52,7 +53,9 @@ Each layout uses one control ID and records 18 steps after the initial inspectio
 - Holding Space opens once. Changing the destination while Space is down adds nothing. A fresh Space press after key-up opens the replacement. The Mac and Windows drivers post repeat events. X11 generates them during an approximately one-second hold.
 - The [AppKit direct contact fixture](contacts.json) exercises a tap, cancellation, AXPress during contact, lift and a fresh tap on a [text link](link-tap.log), [desktop button](desktop-tap.log) and [touch layout](touch-tap.log). Each produced exactly three callbacks, at the first lift, AXPress and final lift.
 
-These checks establish the observed routing behavior. They do not compare SwiftUI URL dispatch or repeat policy. Wayland for this sequence, nested panels, Help Book anchors, physical touch and spoken announcements remain open.
+On December 30, 2026, the same Linux ARM64 binary passed all 54 transitions on each of two private displays at 1×. Xwayland was disabled. Sway reported a focused 360 × 340 px `xdg_shell` client. Both displays exposed the same AT-SPI frames of 65 × 16 px for the link, 24 × 24 px for desktop Help and 44 × 44 px for touch-sized Help. The text link reported each destination, while the two Help buttons kept the URL private. In all six runs Field notes remained focused at the first Space, through the hold and replacement, and at the next independent press. Each trace contains six opens and eight sample events.
+
+The [verifier](../../../scripts/verify-help-routing.py) checks both event logs, the binary digest, native Wayland shell, AT-SPI focus and accessible frames. The comparison covers local routing with synthetic input. It does not establish SwiftUI URL dispatch or repeat policy, visual parity, physical touch, spoken feedback, native nested panels or Help Book behavior.
 
 ### Replay guide input
 
@@ -77,13 +80,16 @@ done
 python3 scripts/verify-help-routing.py --guides "$out/guides" --contacts "$out"
 ```
 
-On Ubuntu, install the [Linux build dependencies](../../../docs/integration.md) and provide Xvfb, xauth, Openbox, xdotool, the AT-SPI registry and Python bindings, D-Bus session tools and Mesa lavapipe. The [driver](../../../ports/linux/guide_input.py) runs on a private display and session bus.
+On Ubuntu, install the [Linux build dependencies](../../../docs/integration.md) and provide Xvfb, xauth, Openbox, xdotool, Sway with swaymsg, the AT-SPI registry and Python bindings, D-Bus session tools and Mesa lavapipe. Run as a regular user. The [driver](../../../ports/linux/guide_input.py) opens a private display and session bus for each replay. The Wayland session uses one [virtual keyboard](../../../ports/linux/examples/fixture_keyboard.rs) for the full hold and key-up.
 
 ```sh
 out=$(mktemp -d)
-cargo build --locked --manifest-path ports/linux/Cargo.toml --example button_sizes
-scripts/check-guides-linux "${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/button_sizes" "$out/linux"
-python3 scripts/verify-help-routing.py --linux "$out/linux"
+cargo build --locked --manifest-path ports/linux/Cargo.toml --example button_sizes \
+    --example fixture_pointer --example fixture_keyboard
+bin="${CARGO_TARGET_DIR:-ports/linux/target}/debug/examples/button_sizes"
+scripts/check-guides-linux "$bin" "$out/x11"
+scripts/check-guides-linux --wayland "$bin" "$out/wayland"
+python3 scripts/verify-help-routing.py --linux "$out/x11" --wayland "$out/wayland"
 ```
 
 ## Repeated activation on Windows

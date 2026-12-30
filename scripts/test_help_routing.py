@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import runpy
+from tempfile import TemporaryDirectory
 import unittest
 
 study = runpy.run_path(str(Path(__file__).with_name("verify-help-routing.py")))
@@ -36,6 +37,41 @@ class OpenHelp(unittest.TestCase):
             check(linux)
             with self.subTest(host=host), self.assertRaises(AssertionError):
                 check(linux / "before")
+
+    def test_linux_requires_one_build_and_native_focus_through_the_hold(self):
+        linux = study["ARCHIVE"] / "linux"
+        source = linux / "wayland"
+        with TemporaryDirectory() as temp:
+            run = Path(temp)
+            for path in source.glob("guide-*"):
+                (run / path.name).write_bytes(path.read_bytes())
+
+            def check():
+                study["grade_linux"](linux, run)
+
+            check()
+            report = run / "guide-link.json"
+            original = report.read_text()
+            for fault in ("xwayland", "lost focus", "mixed builds", "extra activation", "wrong display",
+                          "mismatched size", "wrong client"):
+                data = json.loads(original)
+                if fault == "xwayland":
+                    data["wayland"]["shell"] = "xwayland"
+                elif fault == "lost focus":
+                    data["focused"].remove("replaced-repeat")
+                elif fault == "mixed builds":
+                    data["binary"] = "0" * 64
+                elif fault == "extra activation":
+                    next(row for row in data["steps"] if row["step"] == "repeat")["opens"] += 1
+                elif fault == "wrong display":
+                    data["backend"] = "x11"
+                elif fault == "mismatched size":
+                    data["size"][0] += 1
+                else:
+                    data["wayland"]["client"]["height"] += 1
+                report.write_text(json.dumps(data))
+                with self.subTest(fault=fault), self.assertRaises(AssertionError):
+                    check()
 
     def test_second_invoke_cannot_strand_focus_on_the_windows_opener(self):
         folder = study["ARCHIVE"] / "windows"

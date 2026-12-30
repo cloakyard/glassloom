@@ -1,19 +1,78 @@
-"""Exercise route changes only inside scripts/check-guides-linux's isolated X11 session."""
-from contextlib import ExitStack
+"""Exercise route changes only inside scripts/check-guides-linux's private X11 or Wayland session."""
+from contextlib import ExitStack, contextmanager
+import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import time
 
 import grid_panel as panel
+from pointer_fixture import fixture_pointer
 from atspi_fixture import Atspi, descendants, eventually, example_application
 
 
-def replay(executable, out, host, args):
+WAYLAND = os.environ.get("XDG_SESSION_TYPE") == "wayland"
+TITLE = "Glass button sizes"
+
+
+def start_sway(session, out, executable):
+    assert os.environ["WLR_BACKENDS"] == "headless" and "DISPLAY" not in os.environ
+    home = Path(os.environ["XDG_RUNTIME_DIR"])
+    config = home / "sway.conf"
+    config.write_text("""output * resolution 1024x720 scale 1
+xwayland disable
+seat seat0 fallback true
+default_border none
+for_window [title="^Glass button sizes$"] floating enable, border none, resize set width 360 px height 340 px
+""")
+    session.enter_context(panel.running(out / "wm.log", "sway", "--unsupported-gpu", "-c", config))
+
+    def socket(pattern):
+        return eventually(lambda: next((p for p in home.glob(pattern) if p.is_socket()), None),
+                          f"No {pattern} socket")
+
+    os.environ["SWAYSOCK"] = str(socket("sway-ipc.*.sock"))
+    os.environ["WAYLAND_DISPLAY"] = socket("wayland-*").name
+    keyboard = session.enter_context(subprocess.Popen(
+        [Path(executable).with_name("fixture_keyboard")], stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, text=True))
+    assert keyboard.stdout.readline().strip() == "ready"
+    return keyboard
+
+
+def focused_view(pid):
+    def find(node):
+        if node.get("pid") == pid and node["focused"] and node["name"] == TITLE:
+            assert node["shell"] == "xdg_shell", node["shell"]
+            return node["rect"]
+        for child in node["nodes"] + node["floating_nodes"]:
+            if match := find(child):
+                return match
+
+    return find(json.loads(panel.command("swaymsg", "-rt", "get_tree")))
+
+
+@contextmanager
+def window(executable, out, host, *flags):
+    if WAYLAND:
+        with panel.running(out / (host + ".log"), executable, *flags) as proc:
+            rect = eventually(lambda: focused_view(proc.pid), "No focused guide window")
+            print(host, "xdg_shell", rect)
+            assert (rect["width"], rect["height"]) == (360, 340), rect
+            yield proc.pid, rect
+    else:
+        with panel.window(executable, out, host, *flags, title=TITLE, width=360, height=340) as target:
+            yield target
+
+
+def replay(executable, out, host, args, keyboard):
     log = out / f"{host}.log"
-    with panel.window(executable, out, host, "--links", *args,
-                      title="Glass button sizes", width=360, height=340) as (pid, wid):
+    backend = os.environ["XDG_SESSION_TYPE"]
+    with ExitStack() as stack:
+        pid, wid = stack.enter_context(window(executable, out, host, "--links", *args))
+        pointer = stack.enter_context(fixture_pointer(backend, 1, json.dumps(wid) if WAYLAND else wid))
         app = example_application(pid)
         app.set_cache_mask(Atspi.Cache.NONE)
 
@@ -24,10 +83,22 @@ def replay(executable, out, host, args):
         role = target.get_role_name()
         box = target.get_component_iface().get_extents(Atspi.CoordType.WINDOW)
         steps = []
+        focused = []
 
-        def send(*events):
-            assert panel.command("xdotool", "getwindowfocus") == wid
-            subprocess.run(["xdotool", *events], timeout=5, check=True)
+        def check_focus():
+            if WAYLAND:
+                assert focused_view(pid) == wid
+            else:
+                assert panel.command("xdotool", "getwindowfocus") == wid
+
+        def key(code):
+            check_focus()
+            if WAYLAND:
+                print(code, file=keyboard.stdin, flush=True)
+                assert keyboard.stdout.readline().strip() == "ok"
+            else:
+                action = {"space-down": "keydown", "space-up": "keyup"}.get(code, "key")
+                panel.command("xdotool", action, code.split("-")[0])
             time.sleep(.24)
 
         def actions(node):
@@ -41,7 +112,9 @@ def replay(executable, out, host, args):
             steps.append(dict(step=step, enabled="click" in actions(node), url=node.get_description() or "",
                               opens=sum(x.startswith("link opened ") for x in lines),
                               samples=sum(x.startswith("link sample ") for x in lines)))
-            print(host, steps[-1])
+            if node.get_state_set().contains(Atspi.StateType.FOCUSED):
+                focused.append(step)
+            print(host, steps[-1], "focused", step in focused)
 
         def invoke():
             node = field()
@@ -49,20 +122,22 @@ def replay(executable, out, host, args):
             time.sleep(.24)
 
         def click(step, *changes, ax=False):
-            send("mousedown", "1")
+            check_focus()
+            pointer("press", delay=.24)
             try:
                 for code, checkpoint in changes:
-                    send("key", code)
+                    key(code)
                     record(checkpoint)
                 if ax:
                     invoke()
                     record("press-during-hold")
             finally:
-                send("mouseup", "1")
+                pointer("release", delay=.24)
             record(step)
 
         print("Client bounds", box.x, box.y, box.width, box.height)
-        send("mousemove", "--window", wid, str(box.x + box.width // 2), str(box.y + box.height // 2))
+        check_focus()
+        pointer("move", box.x + box.width // 2, box.y + box.height // 2, delay=.24)
         record("start")
         click("changed-release", ("7", "second"))
         click("second-click")
@@ -70,31 +145,40 @@ def replay(executable, out, host, args):
         click("enabled-release", ("8", "disabled"), ("7", "enabled"))
         click("repaint-release", ("7", "repaint"))
         click("press-release", ax=True)
-        send("key", "1")
+        key("1")
         invoke()
         record("first-press")
-        send("key", "Tab")
-        send("keydown", "space")
+        key("Tab")
+        key("space-down")
         try:
             record("space")
             time.sleep(.8)
             record("repeat")
-            send("key", "7")
+            key("7")
             record("replaced-repeat")
         finally:
-            send("keyup", "space")
-        send("key", "space")
+            key("space-up")
+        key("space")
         record("fresh-space")
-        report = dict(name=target.get_name(), role=role, size=[box.width, box.height], steps=steps)
+        report = dict(name=target.get_name(), role=role, size=[box.width, box.height], steps=steps,
+                      backend=backend, binary=digest, focused=focused)
+        if WAYLAND:
+            report["wayland"] = dict(shell="xdg_shell", client=wid)
         (out / f"{host}.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":
     with ExitStack() as session:
         out = Path(sys.argv[2])
-        session.enter_context(panel.running(out / "wm.log", "openbox", "--sm-disable"))
+        with open(sys.argv[1], "rb") as binary:
+            digest = hashlib.file_digest(binary, "sha256").hexdigest()
+        keyboard = None
+        if WAYLAND:
+            keyboard = start_sway(session, out, sys.argv[1])
+        else:
+            session.enter_context(panel.running(out / "wm.log", "openbox", "--sm-disable"))
         panel.accessibility(session, out)
         Atspi.set_timeout(12000, 12000)
         time.sleep(.5)
         for kind, flags in (("link", []), ("desktop", ["--guide"]), ("touch", ["--guide", "--touch"])):
-            replay(sys.argv[1], Path(sys.argv[2]), "guide-" + kind, flags)
+            replay(sys.argv[1], out, "guide-" + kind, flags, keyboard)

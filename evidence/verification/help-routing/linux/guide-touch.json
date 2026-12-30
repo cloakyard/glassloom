@@ -139,5 +139,13 @@
       "opens": 6,
       "samples": 8
     }
+  ],
+  "backend": "x11",
+  "binary": "6388a0ab52314bdbecfda14d51c1b91462738daf536d2d614d092bc6c28f83f9",
+  "focused": [
+    "space",
+    "repeat",
+    "replaced-repeat",
+    "fresh-space"
   ]
 }

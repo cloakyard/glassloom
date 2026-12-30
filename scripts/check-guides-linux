@@ -1,8 +1,10 @@
 #!/bin/bash
-# A private X server keeps synthetic pointer input away from the login session.
+# Keep synthetic pointer and keyboard input off the login session.
 set -euo pipefail
 umask 077
-[ "$#" = 2 ] || { echo "usage: scripts/check-guides-linux button_sizes unused-directory" >&2; exit 2; }
+backend=x11
+if [[ ${1:-} == --wayland ]]; then backend=wayland; shift; fi
+[ "$#" = 2 ] || { echo "usage: scripts/check-guides-linux [--wayland] button_sizes unused-directory" >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 bin=$(realpath "$1")
 test -x "$bin"
@@ -10,11 +12,20 @@ mkdir "$2"
 out=$(realpath "$2")
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET XAUTHORITY AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS
-unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE ZED_HEADLESS
+unset DISPLAY SWAYSOCK WAYLAND_DISPLAY WAYLAND_SOCKET XAUTHORITY AT_SPI_BUS_ADDRESS DBUS_SESSION_BUS_ADDRESS
+unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE ZED_HEADLESS PYTHONOPTIMIZE
 export HOME="$work" XDG_RUNTIME_DIR="$work" XDG_CONFIG_HOME="$work/config" XDG_DATA_HOME="$work/data"
-export XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" XDG_SESSION_TYPE=x11
+export XDG_CACHE_HOME="$work/cache" XDG_STATE_HOME="$work/state" XDG_SESSION_TYPE="$backend"
 export GPUI_X11_SCALE_FACTOR=1 GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8 LP_NUM_THREADS=3
-xvfb-run -a -s "-screen 0 1024x768x24 -nolisten tcp" dbus-run-session -- \
+display=()
+if [[ $backend == wayland ]]; then
+    export GLASS_FIXTURE_POINTER="$(dirname "$bin")/fixture_pointer"
+    test -x "$GLASS_FIXTURE_POINTER"
+    test -x "$(dirname "$bin")/fixture_keyboard"
+    export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 WLR_HEADLESS_OUTPUTS=1
+else
+    display=(xvfb-run -a -s "-screen 0 1024x768x24 -nolisten tcp")
+fi
+"${display[@]}" dbus-run-session -- \
     "$root/scripts/ubuntu-software-vulkan" /usr/bin/python3 -Bu "$root/ports/linux/guide_input.py" \
     "$bin" "$out" 2>&1 | tee "$out/session.log"
