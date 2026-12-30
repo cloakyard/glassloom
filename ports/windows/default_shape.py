@@ -1,6 +1,5 @@
 """Record the Windows shape study with forward, reversed and delayed backdrop inputs."""
 import argparse
-from contextlib import nullcontext
 import json
 from pathlib import Path
 from time import perf_counter
@@ -51,7 +50,7 @@ def reverse(executable, folder, theme):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run the capture with Python assertions enabled.")
-    from appearance import dark_apps
+    from appearance import app_appearance
     from drawing import replay
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -59,7 +58,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     for theme in ("light", "dark"):
-        with dark_apps() if theme == "dark" else nullcontext():
+        with app_appearance(dark=theme == "dark"):
             folder = args.output / f"shapes-{theme}"
             replay("shapes", args.executable, folder, theme)
             replay("shapes", args.executable, folder / "clipped", theme, clipped=True)

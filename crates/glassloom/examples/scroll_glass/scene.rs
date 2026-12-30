@@ -18,6 +18,36 @@ pub struct ScrollScene {
 }
 
 impl ScrollScene {
+    // Keep this study separate from the short two-axis scroll fixture.
+    // Every 352 pt viewport has a unique exposed color column, so readback
+    // can recover the scroll offset independently of the GPU lens pixels.
+    #[allow(dead_code)] // The native comparison probe also includes this module.
+    pub fn default_shapes(&self) -> Div {
+        let mut column = div().flex().flex_col().flex_none();
+        for color in COLORS {
+            column = column.child(div().flex_none().w(px(520.)).h(px(96.)).bg(rgb(color)));
+        }
+        let page = GlassScrollView::vertical("shape-scroll", &self.vertical, px(352.))
+            .content(px(520.), column);
+        let mut board = div().relative().w(px(520.)).h(px(352.)).child(page);
+        for (left, material) in [
+            (62., GlassMaterial::Clear),
+            (222., GlassMaterial::Regular),
+            (382., GlassMaterial::Frosted),
+        ] {
+            board = board.child(
+                div()
+                    .absolute()
+                    .left(px(left))
+                    .top(px(136.))
+                    .w(px(76.))
+                    .h(px(72.))
+                    .child(GlassSurface::default_shape(material)),
+            );
+        }
+        board
+    }
+
     pub fn nested(&self, horizontal_page: bool) -> Div {
         fn bands(lengths: &[u16], vertical: bool, cross: f32) -> Div {
             let stack = div().flex().flex_none();

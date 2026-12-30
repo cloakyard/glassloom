@@ -100,8 +100,10 @@ class Finger:
             self.send(slot, UP | (CANCELLED if cancel else 0), self.active[slot], delay=delay)
 
     @contextmanager
-    def stationary(self):
+    def stationary(self, *, interval=.12):
         """Hold live contacts in place during a blocking UIA or DWM read."""
+        if not 0 < interval <= .12:
+            raise ValueError("Expected an update interval in (0, 120] ms")
         if not self.active:
             yield
             return
@@ -111,7 +113,7 @@ class Finger:
             # Win32 expires an injected contact if its frames stop arriving.
             # Reuse the last screen points and recheck foreground ownership.
             slot, position = next(iter(self.active.items()))
-            while not stop.wait(.12):
+            while not stop.wait(interval):
                 self.send(slot, UPDATE | IN_RANGE | IN_CONTACT, position, delay=0)
 
         # Only the worker injects during this scope. Join it before the

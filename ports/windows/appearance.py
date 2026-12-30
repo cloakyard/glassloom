@@ -6,8 +6,13 @@ import os
 import winreg
 
 
-@contextmanager
 def dark_apps():
+    return app_appearance(dark=True)
+
+
+@contextmanager
+def app_appearance(*, dark):
+    """Scope both passes even if the desktop was already in dark appearance."""
     path = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
     name = "AppsUseLightTheme"
     def notify():
@@ -21,7 +26,7 @@ def dark_apps():
         except FileNotFoundError:
             previous = None
         try:
-            winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, 0)
+            winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, int(not dark))
             notify()
             yield
         finally:
