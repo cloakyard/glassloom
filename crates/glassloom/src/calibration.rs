@@ -113,22 +113,41 @@ fn linear_srgb(channel: f32) -> f32 {
     }
 }
 
-fn relative_luminance(color: Rgba, decode: impl Fn(f32) -> f32) -> f32 {
-    let [r, g, b] = [color.r, color.g, color.b].map(decode);
+fn relative_luminance([r, g, b]: [f32; 3]) -> f32 {
     0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 pub(crate) fn luminance(color: Rgba) -> f32 {
-    relative_luminance(color, linear_srgb)
+    relative_luminance([color.r, color.g, color.b].map(linear_srgb))
 }
 
-// surface_response already rounds the face to 8-bit sRGB. Decode those
-// exact levels once. Raw host samples and adaptive thresholds stay at f32.
-fn quantized_luminance(color: Rgba) -> f32 {
-    static LINEAR: std::sync::LazyLock<[f32; 256]> =
-        std::sync::LazyLock::new(|| std::array::from_fn(|i| linear_srgb(i as f32 / 255.)));
+// Reuse the same exact sRGB levels for the rendered face and host pixels.
+// Raw samples may also come from a floating-point gradient. Never round
+// those to a nearby byte before comparing with a material threshold.
+static LINEAR: std::sync::LazyLock<[f32; 256]> =
+    std::sync::LazyLock::new(|| std::array::from_fn(|i| linear_srgb(i as f32 / 255.)));
+
+fn byte_luminance(bytes: [u8; 3]) -> f32 {
     let table = &*LINEAR;
-    relative_luminance(color, |v| table[usize::from((v * 255.) as u8)])
+    relative_luminance(bytes.map(|v| table[usize::from(v)]))
+}
+
+// For normalized f32 components the only values whose product with
+// 255 is integral are the exact byte levels. The two adjacent floats at
+// every level bracket the integer strictly (tested below).
+pub(crate) fn byte_sample(color: Rgba) -> bool {
+    [color.r, color.g, color.b].into_iter().all(|v| {
+        let scaled = v * 255.;
+        scaled.trunc() == scaled
+    })
+}
+
+pub(crate) fn sample_luminance(color: Rgba) -> f32 {
+    if byte_sample(color) {
+        byte_luminance([color.r, color.g, color.b].map(|v| (v * 255.) as u8))
+    } else {
+        luminance(color)
+    }
 }
 
 pub(crate) fn contrasting_ink(fill: Rgba, alpha: f32) -> Rgba {
@@ -657,8 +676,8 @@ impl GlassCalibration {
                 ..backing
             };
             let measure = |sample| {
-                quantized_luminance(
-                    self.surface_response(sample, base, strength, dark, active, contrast),
+                byte_luminance(
+                    self.surface_response_bytes(sample, base, strength, dark, active, contrast),
                 )
             };
             let pick = |low: f32, high: f32| {
@@ -793,6 +812,7 @@ impl GlassCalibration {
     // Interior response of shaders/glass.wgsl on a flat patch. Both detail
     // and blur sample the same sRGB value. Omit refraction and the outer rim.
     // Apply the optical fit in encoded space, then choose ink in linear light.
+    #[cfg(any(test, all(target_os = "linux", gpui_accesskit)))]
     fn surface_response(
         &self,
         host: Rgba,
@@ -802,6 +822,23 @@ impl GlassCalibration {
         active: bool,
         contrast: bool,
     ) -> Rgba {
+        let [r, g, b] = self
+            .surface_response_bytes(host, backing, strength, dark, active, contrast)
+            .map(|v| f32::from(v) / 255.);
+        Rgba { r, g, b, a: 1. }
+    }
+
+    // The solver consumes byte levels directly, without reconstructing
+    // a normalized color and quantizing it again for each opacity trial.
+    fn surface_response_bytes(
+        &self,
+        host: Rgba,
+        backing: Rgba,
+        strength: f32,
+        dark: bool,
+        active: bool,
+        contrast: bool,
+    ) -> [u8; 3] {
         let Rgba { r, g, b, .. } = quantize(host.blend(backing));
         let w = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         let blend = |clear: f32, regular: f32, frosted: f32| {
@@ -868,8 +905,7 @@ impl GlassCalibration {
         let gray = 0.2126 * face[0] + 0.7152 * face[1] + 0.0722 * face[2];
         let saturation = if contrast { 1. } else { self.value(Saturation) };
         let brightness = self.value(Brightness) / 255.;
-        let [r, g, b] = face.map(|v| unit(gray + (v - gray) * saturation + brightness));
-        quantize(Rgba { r, g, b, a: 1. })
+        face.map(|v| (unit(gray + (v - gray) * saturation + brightness) * 255.).round() as u8)
     }
 
     pub(crate) fn button_strength(&self, dark: bool) -> f32 {
@@ -1330,9 +1366,33 @@ mod tests {
             for multiplier in [1, 0x100, 0x10000, 0x10101] {
                 let color = rgb(value * multiplier);
                 assert_eq!(
-                    quantized_luminance(color).to_bits(),
+                    byte_luminance([color.r, color.g, color.b].map(|v| (v * 255.) as u8)).to_bits(),
                     luminance(color).to_bits()
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn only_byte_levels_use_the_table_even_one_float_from_an_endpoint() {
+        for byte in 0..=255 {
+            let level = byte as f32 / 255.;
+            for v in [level.next_down(), level, level.next_up()] {
+                if !(0. ..=1.).contains(&v) {
+                    continue;
+                }
+                let base = rgb(0x594b65);
+                for color in [
+                    Rgba { r: v, ..base },
+                    Rgba { g: v, ..base },
+                    Rgba { b: v, ..base },
+                ] {
+                    assert_eq!(byte_sample(color), v == level);
+                    assert_eq!(
+                        sample_luminance(color).to_bits(),
+                        luminance(color).to_bits()
+                    );
+                }
             }
         }
     }

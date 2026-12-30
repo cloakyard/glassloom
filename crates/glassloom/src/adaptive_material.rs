@@ -1,6 +1,6 @@
 //! Resolve each control's appearance from app-owned, opaque sRGB samples.
 
-use crate::calibration::{luminance, solid_host};
+use crate::calibration::{byte_sample, luminance, sample_luminance, solid_host};
 use gpui::{App, Rgba};
 
 // Linear relative luminance. Each surface holds its last tone between the
@@ -61,12 +61,28 @@ impl GlassMaterialHistory {
 
     pub(crate) fn resolve(&mut self, enabled: bool, samples: &[Rgba]) -> Option<bool> {
         self.dark = if enabled && !samples.is_empty() {
-            samples
-                .iter()
-                .try_fold(0_f64, |sum, &sample| {
-                    Some(sum + f64::from(luminance(solid_host(Some(sample))?)))
+            let count = samples.len() as f64;
+            // Two consecutive off-grid samples usually come from a gradient.
+            // Stay on the continuous path for that row. Either path is exact
+            // even if the remaining channels mix byte and fractional values.
+            let total = if matches!(samples, [a, b, ..] if !byte_sample(*a) && !byte_sample(*b)) {
+                samples.iter().try_fold(0_f64, |sum, &c| {
+                    Some(sum + f64::from(luminance(solid_host(Some(c))?)))
                 })
-                .map(|total| self.choose((total / samples.len() as f64) as f32))
+            } else {
+                // A partial sum can already select light even when every
+                // remaining pixel is black. Always validate the tail.
+                let light = f64::from(LIGHT_LIMIT) * count;
+                samples.iter().try_fold(0_f64, |sum, &c| {
+                    let color = solid_host(Some(c))?;
+                    Some(if sum >= light {
+                        sum
+                    } else {
+                        sum + f64::from(sample_luminance(color))
+                    })
+                })
+            };
+            total.map(|sum| self.choose((sum / count) as f32))
         } else {
             None
         };
@@ -121,6 +137,44 @@ mod tests {
             assert!(history.choose(threshold.next_down()));
             assert!(!history.choose(threshold));
             assert!(!history.choose(threshold.next_up()));
+        }
+    }
+
+    #[test]
+    fn near_threshold_gradients_use_the_continuous_mean_in_either_order() {
+        for (dark, limit) in [
+            (None, INITIAL_LIMIT),
+            (Some(false), DARK_LIMIT),
+            (Some(true), LIGHT_LIMIT),
+        ] {
+            // Bracket a true tone change inside a single byte interval.
+            let fixed = rgb(0x595959);
+            let variable = (64. * limit - luminance(fixed)) / 63.;
+            let middle = 1.055 * variable.powf(1. / 2.4) - 0.055;
+            let mut seen = [false; 2];
+            for delta in [-0.00005, 0.00005] {
+                let v = middle + delta;
+                let sample = Rgba {
+                    r: v,
+                    g: v,
+                    b: v,
+                    a: 1.,
+                };
+                let mut row = [sample; 64];
+                row[0] = fixed;
+                for _ in 0..2 {
+                    let mut history = GlassMaterialHistory { dark };
+                    let sum = row
+                        .iter()
+                        .map(|&color| f64::from(luminance(color)))
+                        .sum::<f64>();
+                    let expected = history.choose((sum / row.len() as f64) as f32);
+                    seen[usize::from(expected)] = true;
+                    assert_eq!(history.resolve(true, &row), Some(expected));
+                    row.reverse();
+                }
+            }
+            assert_eq!(seen, [true; 2]);
         }
     }
 

@@ -38,3 +38,26 @@ python3 "$study/run.py"
 python3 "$study/run.py" --capture target/material-solver.csv
 cargo test --locked --offline -p glassloom --lib --tests
 ```
+
+## Reusing sRGB levels for adaptive material
+
+The next pass compares `5b7701d72` with the [revised history](../../../crates/glassloom/src/adaptive_material.rs) and foreground solver. Both use the same 1 KiB table. Glassloom now recognizes exact 8-bit samples from the app, passes the optical model’s final byte values straight to the table and retains the continuous transfer function for fractional inputs. Once even a black remainder would select light, the history can skip further color conversions. It still validates every sample, so a transparent pixel at the end clears that decision.
+
+| Median CPU time per call, ns | Run 1 before → after | Run 2 before → after |
+| --- | ---: | ---: |
+| Choose material over a 64-pixel photo crop | 843.6 → 250.1 | 826.2 → 244.7 |
+| Choose material over mixed byte and fractional colors | 835.2 → 410.4 | 837.4 → 409.8 |
+| Choose material over fractional colors | 822.9 → 824.3 | 822.9 → 832.8 |
+| Solve ink and backing over a photo crop | 6,547.0 → 6,039.3 | 6,472.5 → 6,015.8 |
+| Choose material and solve ink and backing together | 6,606.9 → 5,667.1 | 6,600.4 → 5,810.2 |
+
+The combined work took **12–14% less CPU time** in the two [history](history.csv) [runs](history-repeat.csv). Each alternated order for 16 rounds on the same Mac and toolchain as above. Both versions saw all 24 photo crops with one strength per crop in the combined test. The two separate [solver](history.solver.csv) [runs](history-repeat.solver.csv) used the broader strength and tone matrix above. Their medians cannot be added to the history timings. The pure fractional path took 0.2–1.2% longer. Checking for a table match on every channel of these gradients had cost about 17% in the first experiment. The revised history takes the continuous path when both initial colors contain a fractional channel.
+
+Each run matched 65,536 successive history decisions and 311,440 solver results, including invalid or partially transparent samples. The Rust tests also bracket each switching threshold and every byte level with adjacent floats. [Offscreen Metal](../../interaction/luminance/metal/README.md) checks the resulting label pixels separately. These CPU timings exclude GPU work, drawing and presentation.
+
+Use [history.py](history.py) to check both saved runs or capture a new pair with [history.rs](history.rs). The capture command also writes a sibling `.solver.csv` file.
+
+```sh
+python3 evidence/performance/material-solver/history.py
+python3 evidence/performance/material-solver/history.py --capture target/history.csv
+```

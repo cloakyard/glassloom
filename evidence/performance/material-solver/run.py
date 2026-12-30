@@ -53,30 +53,33 @@ def methods(s):
     return helpers + "impl GlassCalibration {\n" + solver + response + "}\n"
 
 
-def implementation():
-    current = (ROOT / FILE).read_text()
-    previous = subprocess.check_output(["git", "show", f"{BASE}:{FILE}"], cwd=ROOT, text=True)
-    assert calibration(previous) == calibration(current)
+def rgba():
     color = (ROOT / ".deps/gpui/src/color.rs").read_text()
-    rgba = (part(color, "pub fn rgb(", "/// Convert an RGBA")
+    return (part(color, "pub fn rgb(", "/// Convert an RGBA")
             + part(color, "#[derive(PartialEq, Clone, Copy, Default)]", "impl fmt::Debug")
             + part(color, "impl Rgba {", "impl From<Rgba> for u32"))
+
+
+def implementation(base=BASE):
+    current = (ROOT / FILE).read_text()
+    previous = subprocess.check_output(["git", "show", f"{base}:{FILE}"], cwd=ROOT, text=True)
+    assert calibration(previous) == calibration(current)
     old = (methods(previous)
            .replace("surface_pair_in", "baseline")
            .replace("surface_luminance", "baseline_luminance")
            .replace("surface_response", "baseline_response"))
-    return (rgba + calibration(current) + methods(current)
+    return (rgba() + calibration(current) + methods(current)
             + "mod old { use super::*;\n" + old + "}\n")
 
 
-def capture(dest):
+def capture(dest, base=BASE):
     if dest.exists():
         raise SystemExit(f"Choose an unused path. {dest} already exists.")
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         (folder / "photo.rgb").write_bytes(photo_samples())
         (folder / "compare.rs").write_text((HERE / "compare.rs").read_text())
-        (folder / "impl.rs").write_text(implementation())
+        (folder / "impl.rs").write_text(implementation(base))
         exe = folder / "bench"
         subprocess.run(["rustc", "-O", "--edition=2024", folder / "compare.rs", "-o", exe],
                        cwd=ROOT, check=True)
