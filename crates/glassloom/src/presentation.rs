@@ -4,6 +4,7 @@ use crate::{
     GlassGeometryReader, GlassMaterialSurface, GlassMaterialThickness, GlassSurface,
     focus::{ReturnFocus, focus, snapshot},
     pair_motion::reduced_motion,
+    sheet_motion::Motion,
     touch::DragSource,
 };
 #[cfg(gpui_accesskit)]
@@ -196,6 +197,7 @@ struct Session {
     restore: ReturnFocus,
     scope: FocusHandle,
     travel: Cell<Travel>,
+    motion: Cell<Motion>,
     height: Cell<Pixels>,
 }
 
@@ -385,10 +387,47 @@ impl GlassPresentation {
             restore: ReturnFocus::capture(opener, w),
             scope: scope.clone(),
             travel: Cell::new(Travel::Rest),
+            // A fixed sheet can travel as a unit. Multi-stop sheets already
+            // own a gesture-driven height and must keep their live grip.
+            motion: Cell::new(if self.fixed_sheet() {
+                Motion::Opening(Instant::now())
+            } else {
+                Motion::Ready
+            }),
             height: Cell::new(px(0.)),
         })));
         focus(&scope, w, cx);
         w.refresh();
+    }
+
+    fn fixed_sheet(&self) -> bool {
+        !self.full_screen && self.detents.len() == 1
+    }
+
+    pub(crate) fn is_dismissing(&self) -> bool {
+        self.session
+            .borrow()
+            .as_ref()
+            .is_some_and(|active| matches!(active.motion.get(), Motion::Closing(..) | Motion::Done))
+    }
+
+    // User cancellation can reverse an entry. Imperative dismissal and
+    // platform handoffs must still return focus synchronously.
+    pub(crate) fn cancel(&self, w: &mut Window, cx: &mut App) {
+        if !self.fixed_sheet() || self.reduce || reduced_motion(cx) {
+            self.dismiss(w, cx);
+            return;
+        }
+        let Some(active) = self.session.borrow().clone() else {
+            return;
+        };
+        let mut motion = active.motion.get();
+        if motion.dismiss(crate::SheetAction::Cancel, Instant::now()) {
+            active.motion.set(motion);
+            active.travel.set(Travel::Rest);
+            focus(&active.scope, w, cx);
+            w.refresh();
+        }
     }
 
     /// Close once, returning focus before the callback so the host can
@@ -476,12 +515,31 @@ impl RenderOnce for Panel {
         let selected = panel.selected();
         let target = selected.resolve(available).unwrap_or(px(0.));
         let values = active.stops.resolve(&panel.detents, available);
-        let (height, moving) = active.travel.get().sample(
-            target,
-            &values,
-            Instant::now(),
-            panel.reduce || reduced_motion(cx),
-        );
+        let now = Instant::now();
+        let reduced = panel.reduce || reduced_motion(cx);
+        let mut motion = active.motion.get();
+        let (frame, finished) = motion.sample(now, reduced);
+        active.motion.set(motion);
+        if finished.is_some() {
+            // Rendering holds the host borrow. A queued completion must
+            // never dismiss a new presentation installed in the meantime.
+            let closing = active.clone();
+            let owner = panel.clone();
+            w.defer(cx, move |w, cx| {
+                let current = owner
+                    .session
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|s| Rc::ptr_eq(s, &closing));
+                if current {
+                    owner.dismiss(w, cx);
+                }
+            });
+        } else if matches!(motion, Motion::Opening(_) | Motion::Closing(..)) {
+            w.request_animation_frame();
+        }
+        let closing = matches!(motion, Motion::Closing(..) | Motion::Done);
+        let (height, moving) = active.travel.get().sample(target, &values, now, reduced);
         if moving {
             w.request_animation_frame();
         } else if matches!(active.travel.get(), Travel::Settle { .. }) {
@@ -514,7 +572,7 @@ impl RenderOnce for Panel {
         let mut face = div()
             .id("panel")
             .absolute()
-            .bottom_0()
+            .bottom(-height * frame.rise)
             .w_full()
             .h(height)
             .occlude()
@@ -647,19 +705,20 @@ impl RenderOnce for Panel {
             .size_full()
             .occlude()
             .track_focus(&scope)
+            .when(panel.fixed_sheet(), |el| el.overflow_hidden())
             .child(
                 div()
                     .absolute()
                     .inset_0()
-                    .bg(rgba(0x18243566))
+                    .bg(rgba(0x18243500 | (102. * frame.backdrop).round() as u32))
                     .child(
-                        backdrop.taps(!full && panel.interactive, move |w, cx| tap.dismiss(w, cx)),
+                        backdrop.taps(!full && panel.interactive, move |w, cx| tap.cancel(w, cx)),
                     )
                     .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();
                         if !w.is_touch_tap() && !full && outside.interactive {
-                            outside.dismiss(w, cx);
+                            outside.cancel(w, cx);
                         }
                     }),
             );
@@ -682,9 +741,15 @@ impl RenderOnce for Panel {
             ))
         };
         // Paint the dialog before its body so a nested modal wins.
-        let root = root.child(face);
+        let root = root.child(face).when(closing, |root| {
+            root.child(div().absolute().inset_0().occlude())
+        });
         let _ = &panel.label;
         root.on_key_down(move |event: &KeyDownEvent, w, cx| {
+            if closing {
+                cx.stop_propagation();
+                return;
+            }
             let key = &event.keystroke;
             let mut mods = key.modifiers;
             if key.key == "tab" {
@@ -705,7 +770,7 @@ impl RenderOnce for Panel {
                             s.travel.set(Travel::Rest);
                             w.refresh();
                         } else if panel.interactive {
-                            panel.dismiss(w, cx);
+                            panel.cancel(w, cx);
                         }
                     }
                 }

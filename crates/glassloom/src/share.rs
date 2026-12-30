@@ -311,11 +311,12 @@ impl GlassShareLink {
     }
 
     fn choose(&self, request: &Rc<Review>, copy: bool, w: &mut Window, cx: &mut App) {
-        if !self
-            .review
-            .borrow()
-            .as_ref()
-            .is_some_and(|r| Rc::ptr_eq(r, request))
+        if self.sheet.is_dismissing()
+            || !self
+                .review
+                .borrow()
+                .as_ref()
+                .is_some_and(|r| Rc::ptr_eq(r, request))
         {
             return;
         }
@@ -367,7 +368,7 @@ impl GlassShareLink {
                         .items_center()
                         .gap(px(12.))
                         .child(GlassButton::new("cancel", "Cancel", move |w, cx| {
-                            cancel.dismiss(w, cx)
+                            cancel.sheet.cancel(w, cx)
                         }))
                         .child(div().flex_1())
                         .child(GlassButton::new("copy", "Copy", move |w, cx| {
