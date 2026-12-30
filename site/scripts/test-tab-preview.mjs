@@ -30,6 +30,22 @@ for (const engine of [chromium,firefox,webkit]) {
         }
       }
     }
+    // Native selects size themselves from the longest option, including
+    // unselected ones. Exercise wider metrics even on compact system fonts.
+    await page.setViewportSize({width:320,height:900});
+    await page.selectOption("#step","selected");
+    const bounds=await page.evaluate(()=>{
+      const nav=document.querySelector("nav"),step=document.querySelector("#step");
+      function measure() {
+        return {available:nav.clientWidth,needed:nav.scrollWidth,page:document.documentElement.scrollWidth};
+      }
+      const normal=measure();
+      step.style.font="24px monospace";
+      return [normal,measure()];
+    });
+    for (const sizes of bounds) {
+      assert(sizes.needed<=sizes.available && sizes.page<=320,engine.name()+" gesture picker "+JSON.stringify(sizes));
+    }
     assert.deepEqual(await page.pageErrors(),[]);
     assert.deepEqual(requests,[]);
     console.log(engine.name(),browser.version(),"verified 36 comparisons at 320 and 1120 px offline");
