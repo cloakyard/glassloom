@@ -1,0 +1,79 @@
+{
+  "windows": "10.0.26300",
+  "binary": "35559ad036c826c5889edf3bde780ae5a8faa0d91fbe77a7b65379ddbc5223aa",
+  "arch": "ARM64",
+  "light": {
+    "reads": 266,
+    "uniqueFrames": 118,
+    "forward": {
+      "first": 72,
+      "end": 260,
+      "distinctOffsets": 61,
+      "lensPairs": 19,
+      "firstStableReadMs": 1760.708
+    },
+    "reverse": {
+      "first": 199,
+      "end": 42,
+      "distinctOffsets": 57,
+      "lensPairs": 10,
+      "firstStableReadMs": 1767.117
+    },
+    "catch": {
+      "first": 122,
+      "end": 190,
+      "distinctOffsets": 7,
+      "lensPairs": 1,
+      "beforeCatch": 175,
+      "firstHeld": 183,
+      "firstStableReadMs": 39.843,
+      "steadyHeldReads": 11
+    },
+    "cancel": {
+      "end": 250,
+      "unchangedReads": 22
+    },
+    "minChangeRGB": [
+      2.756,
+      2.204,
+      0.947
+    ]
+  },
+  "dark": {
+    "reads": 267,
+    "uniqueFrames": 121,
+    "forward": {
+      "first": 75,
+      "end": 260,
+      "distinctOffsets": 60,
+      "lensPairs": 20,
+      "firstStableReadMs": 1760.274
+    },
+    "reverse": {
+      "first": 199,
+      "end": 42,
+      "distinctOffsets": 58,
+      "lensPairs": 10,
+      "firstStableReadMs": 1769.367
+    },
+    "catch": {
+      "first": 121,
+      "end": 185,
+      "distinctOffsets": 7,
+      "lensPairs": 1,
+      "beforeCatch": 175,
+      "firstHeld": 183,
+      "firstStableReadMs": 39.41,
+      "steadyHeldReads": 11
+    },
+    "cancel": {
+      "end": 245,
+      "unchangedReads": 24
+    },
+    "minChangeRGB": [
+      2.756,
+      2.241,
+      0.909
+    ]
+  }
+}
