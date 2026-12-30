@@ -651,13 +651,20 @@ impl SwitchInput {
         now: Instant,
     ) -> Option<bool> {
         let gesture = self.gesture;
-        // Mouse-up and touch-end can carry the last crossing. Consume its
-        // drag impulse (or reversal braking) on the release clock without
-        // promoting a click or rail hold into a drag.
-        if matches!(gesture, Gesture::Drag(side) | Gesture::TouchDrag(side) if side != right) {
+        let current = checked.latest();
+        // SwiftUI on Mac discards an uncommitted preview when the pointer
+        // returns home only on mouse-up. The raised lens still lowers in
+        // place. Even a separate move at the same timestamp keeps its spring.
+        if matches!(gesture, Gesture::Drag(side) if side != right)
+            && right == current
+            && self.motion == GlassSwitchMotion::Glass
+        {
+            self.thumb.position = Transition::at(current as u8 as f32, now);
+        } else if matches!(gesture, Gesture::Drag(side) | Gesture::TouchDrag(side) if side != right)
+        {
             self.thumb.drag_at(right, now, self.motion);
         }
-        self.track(Gesture::Idle, checked.latest(), now);
+        self.track(Gesture::Idle, current, now);
         gesture.request_release(checked, right)
     }
 
@@ -1496,7 +1503,7 @@ mod tests {
     }
 
     #[test]
-    fn a_crossing_on_lift_matches_a_final_move_before_release() {
+    fn a_crossing_on_lift_uses_the_drag_spring_except_for_a_mouse_preview_return() {
         let start = Instant::now();
         let at = |ms| start + Duration::from_millis(ms);
         let motion = GlassSwitchMotion::Glass;
@@ -1509,9 +1516,18 @@ mod tests {
                         let mut checked = crate::touch::Selection::new(initial);
                         input.track(Gesture::Press(Default::default()), initial, start);
                         input.track(drag(last), initial, at(220));
-                        let mut direct = input.thumb;
                         let final_side = !last;
-                        direct.drag_at(final_side, up, motion);
+                        let mut direct = if final_side == initial && input.gesture.mouse_tracking()
+                        {
+                            // The same lowering lens as a hold without any travel.
+                            let mut held = GlassSwitchThumb::new(initial, start);
+                            held.press_at(initial, start, motion);
+                            held
+                        } else {
+                            let mut moved = input.thumb;
+                            moved.drag_at(final_side, up, motion);
+                            moved
+                        };
                         direct.release_at(final_side, up, motion);
                         assert_eq!(
                             input.finish(&mut checked, final_side, up),
@@ -1522,6 +1538,31 @@ mod tests {
                             assert_eq!(input.sample(final_side, motion, now), direct.sample(now));
                         }
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_separate_mouse_return_keeps_the_spring_even_without_a_frame_before_lift() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let motion = GlassSwitchMotion::Glass;
+        for initial in [false, true] {
+            for gap in [0, 8, 16, 40, 100] {
+                let mut input = SwitchInput::new(initial, start, motion);
+                let mut checked = crate::touch::Selection::new(initial);
+                input.track(Gesture::Press(Default::default()), initial, start);
+                input.track(Gesture::Drag(!initial), initial, at(330));
+                input.track(Gesture::Drag(initial), initial, at(700));
+                let mut direct = input.thumb;
+                let up = at(700 + gap);
+                direct.release_at(initial, up, motion);
+                assert_eq!(input.finish(&mut checked, initial, up), None);
+                assert_eq!(checked.latest(), initial);
+                for dt in [0, 16, 40, 90, 205, 480, 720] {
+                    let now = up + Duration::from_millis(dt);
+                    assert_eq!(input.sample(initial, motion, now), direct.sample(now));
                 }
             }
         }
