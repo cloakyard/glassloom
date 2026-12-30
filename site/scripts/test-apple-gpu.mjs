@@ -61,11 +61,13 @@ async function memory(session) {
   return {gpuProcessRssBytes:bytes.GPU,rendererRssBytes:bytes.renderer};
 }
 
-const [folder,name,phase,output,mode,extra] = process.argv.slice(2);
+const [folder,name,phase,output,mode,option,...extra] = process.argv.slice(2);
 const engine = {chromium,chrome:chromium,webkit}[name];
 const local = mode==="--build";
-assert(folder && engine && (["validation","timing"].includes(phase) || (phase==="display" && process.env.GLASSLOOM_DISPLAY)) && output && (!mode || local) && !extra,
-  "Usage: node site/scripts/test-apple-gpu.mjs glassloom-web chromium|chrome|webkit validation|timing|display result.json [--build]");
+const headless = option==="--headless";
+assert(folder && engine && (["validation","timing"].includes(phase) || (phase==="display" && process.env.GLASSLOOM_DISPLAY)) &&
+  output && (!mode || local) && (option===undefined || (headless && local && phase==="validation")) && !extra.length,
+  "Usage: node site/scripts/test-apple-gpu.mjs glassloom-web chromium|chrome|webkit validation|timing|display result.json [--build [--headless (validation only)]]");
 const modules = (await readdir(folder)).filter(name => /^glassloom-[0-9a-f]{16}$/.test(name));
 assert.equal(modules.length,1);
 const [version] = modules;
@@ -95,12 +97,12 @@ const server = createServer((req,res) => {
 });
 
 const host = command => execFileSync(command[0],command.slice(1),{encoding:"utf8"}).trim();
-const report = {version,...(local ? {input:"local-build"} : {}),checksumListSha256:sha(checksums),engine:name,phase,
+const report = {version,...(local ? {input:"local-build",headless} : {}),checksumListSha256:sha(checksums),engine:name,phase,
   macOS:host(["sw_vers","-productVersion"]),build:host(["sw_vers","-buildVersion"]),
   processor:host(["sysctl","-n","machdep.cpu.brand_string"]),observed:[]};
 assert.match(report.processor,/^Apple M\d/);
-const browser = await engine.launch({headless:false,...(name==="chrome" ? {channel:"chrome"} : {}),
-  args:engine===chromium && phase==="validation" ? ["--enable-precise-memory-info"] : []});
+const browser = await engine.launch({headless,...(name==="chrome" ? {channel:"chrome"} : {}),
+  args:engine===chromium && phase==="validation" ? ["--enable-precise-memory-info",...(headless ? ["--enable-gpu"] : [])] : []});
 try {
   server.listen(0,"127.0.0.1");
   await once(server,"listening");
