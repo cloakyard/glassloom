@@ -289,13 +289,12 @@ bool probe_frame_finish(void *host, const char *path) {
             if (samples && wheels.count > 72) {
                 // Retain only the stable hold and the first few changes. The
                 // capture covers this process's own photo test window alone.
-                NSMutableArray *around = [NSMutableArray array];
                 double restart = [wheels[72][1] doubleValue];
-                for (NSArray *row in window_samples(epoch)) {
-                    double dt = [row[0] doubleValue] - restart;
-                    if (dt >= -225 && dt <= 180) [around addObject:row];
+                input[@"window_samples"] = photo_samples(samples, probeStream, epoch, restart-225, restart+180);
+                if (displaySamples) {
+                    input[@"display_samples"] = photo_samples(displaySamples, displayStream, epoch, restart-225, restart+180);
                 }
-                input[@"window_samples"] = around;
+                input[@"photo"] = NSProcessInfo.processInfo.environment[@"GLASS_FRAME_PHOTO"] ?: @"coffee";
             }
             if (restartMs) input[@"restart_ms"] = @(restartMs);
             if (links.created || links.requests) {

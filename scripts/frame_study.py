@@ -8,6 +8,9 @@ import statistics
 import subprocess
 
 
+PHOTOS = ("coffee", "brick", "astronaut", "chelsea")
+
+
 def cases():
     for width in (1920, 3840):
         for count in (1, 8, 24):
@@ -26,7 +29,7 @@ def environment(trace):
 
 def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, wheel=False,
                  link=0, layer="0", limit=3, restart_ms=None, schedule=False, display_start=False, pressure=None,
-                 window_stream=False):
+                 window_stream=False, display_stream=False, photo=None):
     env = os.environ.copy()
     # Extra scheduler observations must not change the cost of an ordinary study.
     env.pop("GLASS_FRAME_SCHEDULE", None)
@@ -40,10 +43,17 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     elif schedule:
         env["GLASS_FRAME_SCHEDULE"] = "display" if display_start else "1"
     env.pop("GLASS_FRAME_WINDOW", None)
+    env.pop("GLASS_FRAME_PHOTO", None)
+    if (display_stream or photo is not None) and not window_stream:
+        raise ValueError("A paired comparison or photo choice requires a window trace")
+    if photo is not None:
+        if photo not in PHOTOS:
+            raise ValueError("Choose a built-in study photograph")
+        env["GLASS_FRAME_PHOTO"] = photo
     if window_stream:
         if not restart_ms or not wheel or layer != "ordered" or mode not in ("travel", "travel-shared"):
             raise ValueError("Window sampling requires an ordered moving wheel restart")
-        env["GLASS_FRAME_WINDOW"] = "1"
+        env["GLASS_FRAME_WINDOW"] = "paired" if display_stream else "1"
     env.pop("GLASS_FRAME_RESTART_MS", None)
     if restart_ms is not None:
         env["GLASS_FRAME_RESTART_MS"] = str(restart_ms)
@@ -57,6 +67,10 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
         raise InterruptedError(f"Unrelated wheel input or focus loss in {path.name}")
     if ("window_samples" in trace) != window_stream or (window_stream and not trace["window_samples"]):
         raise ValueError("Missing or unexpected window samples")
+    if ("display_samples" in trace) != display_stream or (display_stream and not trace["display_samples"]):
+        raise ValueError("Missing or unexpected filtered display samples")
+    if photo is not None and trace.get("photo") != photo:
+        raise ValueError("Probe did not render the requested photo")
     if trace.get("display_start", False) is not display_start:
         raise ValueError("Probe did not record the requested animation start")
     if ("pressure" in trace) != (pressure is not None):

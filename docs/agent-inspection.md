@@ -738,7 +738,15 @@ python3 scripts/presentation_trace.py "$out/window.json" --step 73 \
   --capture-window "${CARGO_TARGET_DIR:-target}/release/glassloom-probe" --hz 120
 ```
 
-A capture stream can change timing. Compare unsampled runs separately. Neither source measures physical scanout.
+To compare the window and display streams on the same input, use `--capture-paired` on a Mac with existing screen recording access. It captures the probe window and a filtered display strip that includes only that window. It stops if either stream is unavailable. Both capture modes accept `--photo coffee`, `brick`, `astronaut` or `chelsea`.
+
+```sh
+python3 scripts/presentation_trace.py "$out/paired.json" --step 73 \
+  --capture-paired "${CARGO_TARGET_DIR:-target}/release/glassloom-probe" --photo brick --hz 120
+python3 scripts/presentation_trace.py evidence/performance/metal/paired-photo/live/reverse-chelsea-120.json --step 73
+```
+
+In the [Chelsea trace](../evidence/performance/metal/paired-photo/README.md), `window_restart.sample_step` is 73 and `display_restart.sample_step` is 74. The Metal timestamps first resume at 76. A display buffer can arrive before its scheduled presentation. Compare `sample_ms` and `arrival_ms` separately. A stream can miss an intermediate position or change timing. Compare unsampled runs separately. None of these observations establishes physical scanout.
 
 ### Find repeated Metal draws
 

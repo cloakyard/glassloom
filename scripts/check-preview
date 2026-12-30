@@ -779,6 +779,9 @@ companion=evidence/performance/metal/companion
 wake=evidence/performance/metal/wake
 "$python" "$wake/check.py" "$wake/live" --check-recorded
 "$python" "$wake/test_wake.py"
+photos=evidence/performance/metal/paired-photo
+"$python" "$photos/check.py" "$photos/live" --interrupted-at reverse-brick-120.json
+"$python" "$photos/test_photos.py"
 "$python" scripts/presentation_trace.py "$timing/smoke.json" --step 73 >/dev/null
 "$python" -m unittest scripts.test_presentation_trace
 "$python" evidence/performance/metal/dispatch/check.py

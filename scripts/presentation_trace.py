@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 if __package__:
-    from .frame_study import check_pacing, grade, p95, timestamp
+    from .frame_study import PHOTOS, check_pacing, grade, p95, timestamp
 else:
-    from frame_study import check_pacing, grade, p95, timestamp
+    from frame_study import PHOTOS, check_pacing, grade, p95, timestamp
 
 
 CALLBACK_CLOCKS = ("acquired", "scheduled_callback", "completed_callback", "presented_callback")
@@ -221,17 +221,35 @@ def repeat_work(trace):
     return counts, waiting, events
 
 
-def window_restart(trace, frames):
+def window_restart(trace, frames, *, source="window_samples"):
     """Read the moving test photograph independently of drawable timestamps."""
     from base64 import b64decode
     from math import isfinite
 
     assert trace.get("restart_ms") and trace["scale"] == 2
+    display = source == "display_samples"
+    assert source in ("window_samples", "display_samples")
+    if display:
+        from statistics import correlation
+
+        assert trace[source] and trace["window_samples"], "Both capture streams are required"
+        assert trace[source] != trace["window_samples"], "Duplicated window capture"
+        # The display and window can differ in rasterization and color space.
+        # Reject unrelated backgrounds without requiring identical pixels.
+        held_rows = [b64decode(trace[k][0][2], validate=True)
+                     for k in ("window_samples", "display_samples")]
+        assert all(len(r) == 704 for r in held_rows), "Unexpected photograph width"
+        assert correlation(*held_rows) >= .8, "Mismatched photograph strips"
     start = frames[72]["enqueued"]
     times, rows = [], []
-    for pts, arrival, data in trace["window_samples"]:
+    for pts, arrival, data in trace[source]:
         assert all(isfinite(t) for t in (pts, arrival)) and start-225 <= pts <= start+180
-        assert pts <= arrival and (not times or times[-1][0] < pts), "Window sample order"
+        assert 0 <= arrival <= trace["end"], "Capture callback outside the trace"
+        # A display stream may deliver a buffer before its scheduled presentation.
+        # Keep both clocks ordered and confirm the change follows the input on both.
+        assert (display or pts <= arrival) and (
+            not times or (times[-1][0] < pts and times[-1][1] <= arrival)
+        ), "Window sample order"
         row = b64decode(data, validate=True)
         assert len(row) == 704, "Unexpected photograph width"
         times.append((pts, arrival))
@@ -268,7 +286,7 @@ def window_restart(trace, frames):
         raise ValueError("No displacement observed after restart")
     pts, arrival = times[first]
     step = 72 + shift // 2
-    assert frames[step-1]["handled"] <= pts, "Window changed before the matching input"
+    assert frames[step-1]["handled"] <= min(pts, arrival), "Window changed before the matching input"
     presented = next(f for f in frames[72:] if "queue_to_screen_ms" in f)
     return dict(held=len(held), changed_stationary=stationary, offset_px=shift,
                 error=error, second_error=runner_up, squared_error=squared, second_squared_error=second[1],
@@ -285,7 +303,13 @@ def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
     measured = frames[24:]
     detail = {}
     if "window_samples" in trace:
+        photo = trace.get("photo", "coffee")
+        assert photo in PHOTOS, "Unknown photograph"
+        detail["photo"] = photo
         detail["window_restart"] = window_restart(trace, frames)
+    if "display_samples" in trace:
+        assert "window_samples" in trace, "Display sampling requires the matching window"
+        detail["display_restart"] = window_restart(trace, frames, source="display_samples")
     if repeats:
         counts, waiting, events = repeat_work(trace)
         detail["repeat_work"] = dict(counts=counts, prior_pending_at_enqueue=waiting, events=events)
@@ -315,9 +339,13 @@ def report(trace, step=None, all_steps=False, dispatch=False, *, repeats=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)
-    parser.add_argument("--capture-window", type=Path, metavar="PROBE",
+    capture = parser.add_mutually_exclusive_group()
+    capture.add_argument("--capture-window", type=Path, metavar="PROBE",
                         help="Create a new ordered 1080p Mac restart trace with window samples")
-    parser.add_argument("--hz", choices=(60, 120), type=int, help="Input rate for --capture-window (default 120)")
+    capture.add_argument("--capture-paired", type=Path, metavar="PROBE",
+                         help="Also sample the same photo strip on the display, filtered to the probe window")
+    parser.add_argument("--photo", choices=PHOTOS, help="Capture a built-in test photo (default coffee)")
+    parser.add_argument("--hz", choices=(60, 120), type=int, help="Input rate during capture (default 120)")
     choose = parser.add_mutually_exclusive_group()
     choose.add_argument("--step", type=int, help="Inspect position 1–144, including all attempts")
     choose.add_argument("--all", action="store_true", help="Include every step and submission")
@@ -328,9 +356,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not __debug__ or (args.step is not None and not 1 <= args.step <= 144):
         parser.error("Use assertions and a position from 1 to 144")
-    if args.hz and not args.capture_window:
-        parser.error("--hz applies only to --capture-window")
-    if args.capture_window:
+    probe = args.capture_window or args.capture_paired
+    if (args.hz or args.photo) and not probe:
+        parser.error("--hz and --photo apply only to a new capture")
+    if probe:
         from tempfile import TemporaryDirectory
         if __package__:
             from .frame_study import capture_case
@@ -341,8 +370,9 @@ if __name__ == "__main__":
             parser.error("Choose an unused trace path")
         with TemporaryDirectory() as temp:
             out = Path(temp) / "trace.json"
-            capture_case(out, args.capture_window.resolve(strict=True), 1920, 24, "travel-shared",
-                         args.hz or 120, wheel=True, layer="ordered", restart_ms=3000, window_stream=True)
+            capture_case(out, probe.resolve(strict=True), 1920, 24, "travel-shared",
+                         args.hz or 120, wheel=True, layer="ordered", restart_ms=3000,
+                         window_stream=True, display_stream=bool(args.capture_paired), photo=args.photo)
             with args.trace.open("x") as dest:
                 dest.write(out.read_text())
     trace = json.loads(args.trace.read_text())

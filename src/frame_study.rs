@@ -23,6 +23,7 @@ unsafe extern "C" {
     fn probe_frame_acquire(layer: *mut c_void) -> *mut c_void;
     fn probe_frame_restart(milliseconds: u32);
     fn start_window_stream(host: *mut c_void);
+    fn start_display_strip(host: *mut c_void) -> bool;
     fn probe_frame_wheel_queued(frame: u32);
     fn probe_frame_start(frame: u32, active: bool);
     fn probe_frame_display_start();
@@ -332,13 +333,24 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         unsafe { probe_frame_restart(ms) };
         Duration::from_millis(ms.into())
     });
-    let stream = match std::env::var("GLASS_FRAME_WINDOW").as_deref() {
+    let stream_mode = std::env::var("GLASS_FRAME_WINDOW");
+    let stream = match stream_mode.as_deref() {
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
-        Ok("1") => {
+        Ok("1" | "paired") => {
             assert!(pause.is_some(), "The window observer requires a restart");
             true
         }
-        _ => panic!("GLASS_FRAME_WINDOW must be 0 or 1"),
+        _ => panic!("GLASS_FRAME_WINDOW must be 0, 1 or paired"),
+    };
+    let paired = stream_mode.as_deref() == Ok("paired");
+    let photo = match std::env::var("GLASS_FRAME_PHOTO") {
+        Err(std::env::VarError::NotPresent) => "coffee".to_owned(),
+        Ok(name)
+            if stream && matches!(name.as_str(), "coffee" | "brick" | "astronaut" | "chelsea") =>
+        {
+            name
+        }
+        _ => panic!("Use a built-in test photograph with a window trace"),
     };
     let opaque = mode == "opaque";
     let (display_start, pressure) = match std::env::var("GLASS_FRAME_SCHEDULE").as_deref() {
@@ -375,7 +387,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         let (end, done) = oneshot::channel();
         let image = gpui::Image::from_bytes(
             gpui::ImageFormat::Png,
-            std::fs::read("reference/groups/coffee.png").unwrap(),
+            std::fs::read(format!("reference/groups/{photo}.png")).unwrap(),
         )
         .to_image_data(cx.svg_renderer())
         .unwrap();
@@ -423,6 +435,12 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                     assert!(policy.apply(w), "Metal buffering change was rejected");
                 }
                 w.resize(bounds.size);
+                if paired && !unsafe { start_display_strip(crate::mac::host(w)) } {
+                    eprintln!(
+                        "A paired trace needs existing display capture access and a 2x display"
+                    );
+                    std::process::exit(2);
+                }
                 if stream {
                     unsafe { start_window_stream(crate::mac::host(w)) };
                 }

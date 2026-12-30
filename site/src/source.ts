@@ -255,6 +255,7 @@ export const sources = [
   { path: "evidence/performance/metal/window-restart/README.md", file: "window-restart", label: "The first position after a pause" },
   { path: "evidence/performance/metal/companion/README.md", file: "metal-companion", label: "Restarting beside another animation" },
   { path: "evidence/performance/metal/wake/README.md", file: "metal-wake", label: "What the window showed after three seconds of rest" },
+  { path: "evidence/performance/metal/paired-photo/README.md", file: "metal-paired-photo", label: "Comparing window and display movement after a pause" },
   { path: "evidence/verification/queued-toggles/README.md", file: "queued-toggles", label: "Rapid switch and toggle input" },
   { path: "evidence/interaction/convergence/menu/shadow/README.md", file: "menu-shadow", label: "Command menus in shadow roots" },
   { path: "evidence/performance/macos-inspection/offline-timeline.md", file: "native-timeline", label: "Inspect a complete Mac interaction" },

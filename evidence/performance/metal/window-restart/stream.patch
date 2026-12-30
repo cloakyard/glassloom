@@ -10,7 +10,7 @@
 @@ -230,4 +232,5 @@
              NSMutableDictionary *input = [trace mutableCopy];
              input[@"wheel_queued"] = wheels;
-+            if (samples) input[@"window_samples"] = window_samples(epoch);
++            if (samples) input[@"window_samples"] = photo_samples(samples, probeStream, epoch, -INFINITY, INFINITY);
              input[@"decision"] = decision;
              input[@"final_limit"] = @(((CAMetalLayer *)view.layer).maximumDrawableCount);
 --- a/src/frame_study.rs

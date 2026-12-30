@@ -64,6 +64,7 @@ on:
       - 'evidence/performance/metal/queue-timing/**'
       - 'evidence/performance/metal/companion/**'
       - 'evidence/performance/metal/wake/**'
+      - 'evidence/performance/metal/paired-photo/**'
       - 'evidence/performance/metal/plan/motion/live/**'
       - 'evidence/performance/metal/animation-pressure/**'
       - 'evidence/performance/metal/startup-schedule/**'
@@ -144,6 +145,7 @@ jobs:
             evidence/performance/metal/queue-timing
             evidence/performance/metal/companion
             evidence/performance/metal/wake
+            evidence/performance/metal/paired-photo
             evidence/performance/metal/ordered-grace
             evidence/performance/metal/travel/offscreen
             evidence/performance/metal/radial/offscreen
@@ -191,7 +193,9 @@ jobs:
           python3 evidence/performance/metal/companion/check.py evidence/performance/metal/companion/live
           python3 evidence/performance/metal/companion/test_companion.py
           python3 evidence/performance/metal/wake/check.py evidence/performance/metal/wake/live --check-recorded
+          python3 evidence/performance/metal/paired-photo/check.py evidence/performance/metal/paired-photo/live --interrupted-at reverse-brick-120.json
           python3 evidence/performance/metal/wake/test_wake.py
+          python3 evidence/performance/metal/paired-photo/test_photos.py
           python3 evidence/performance/metal/ordered-grace/summary.py --check-recorded
           python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
