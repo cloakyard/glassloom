@@ -1029,6 +1029,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (showing) canvas.hidden = true;
       // A destroy hook can itself change the stack or revoke the artwork.
       const retained = new Set(stack);
+      // A media listener can replace layers before the scheduled paint.
+      // Retiring plates may stay visible after they stop receiving frames.
+      syncSolidPreferences();
       // Cover removed plates before a destroy hook can reuse their elements.
       // Present the incoming stack last so same-target replacements win.
       for (const layer of old) {

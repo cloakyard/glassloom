@@ -1,6 +1,8 @@
 // Browser media events must still reach a mounted solid material when the
 // surface no longer has permission or a rendering opportunity to draw.
 import assert from "node:assert/strict";
+import sharp from "sharp";
+import {withTouch} from "./inspect/contact.mjs";
 
 async function mount(backend) {
   const {materialLayer,mountSurface,loadShader,thicknesses} = await import("/index.mjs");
@@ -22,7 +24,7 @@ async function mount(backend) {
       ctx.fillRect(0,0,el.width,el.height);
     },
   };
-  const layers = thicknesses.map((name,index) => {
+  const plates = () => thicknesses.map((name,index) => {
     const panel = document.createElement("div");
     panel.style.left = (2+index*72)+"px";
     panel.style.width = "68px";
@@ -34,7 +36,11 @@ async function mount(backend) {
     layer.protectText = true;
     return layer;
   });
+  const layers = plates();
+  let incoming, pointer, contact;
+  const ends = [];
   const panel = layers[2].target;
+  const held = () => pointer !== undefined && panel.hasPointerCapture(pointer) && document.activeElement===panel;
   panel.focus();
   const surface = mountSurface({
     art,canvas,...source,shader:loadShader,layers,adaptiveMaterial:true,
@@ -53,7 +59,7 @@ async function mount(backend) {
     } while (count===frames || live && state.backend!==backend);
     if (canvas.hidden===live || live && layers.some(layer=>!layer.target.dataset.glTone)) throw Error("Lost active plate");
   }
-  const colors = () => layers.map(({target}) => {
+  const colors = (stack=layers) => stack.map(({target}) => {
     const css = getComputedStyle(target);
     return [css.backgroundColor,css.color,getComputedStyle(target.lastChild).color];
   });
@@ -76,15 +82,50 @@ async function mount(backend) {
         before = calls;
       } else stop(mode);
     },
+    prepareDrag() {
+      incoming = plates();
+      for (const [row,stack] of [layers,incoming].entries()) {
+        for (const {target} of stack) {
+          target.style.top = (2+row*48)+"px";
+          target.style.height = "44px";
+        }
+      }
+      panel.style.touchAction = "none";
+      panel.style.userSelect = "none";
+      panel.addEventListener("pointerdown", event => {
+        contact = event.pointerType;
+        pointer = event.pointerId;
+        panel.setPointerCapture(pointer);
+      });
+      for (const type of ["pointerup","pointercancel"]) panel.addEventListener(type, event => {
+        if (event.pointerId===pointer) ends.push([contact,type]);
+      });
+    },
+    get ends() { return ends; },
+    async replaced() {
+      await next();
+      await next();
+      return {retiring:colors(),held:held(),hidden:canvas.hidden,
+        tones:incoming.filter(({target})=>target.dataset.glTone).length};
+    },
+    async restore() {
+      surface.setLayout({layers});
+      await draw();
+    },
     async arm({mode, query, pin}) {
       pinned = pin;
       surface.invalidate();
       await draw();
       this.stopped = null;
-      // The app stops its surface in the same turn as a preference change.
+      // The app interrupts the scheduled paint during a preference change.
       // Its listener was registered after the surface, before the next paint.
       matchMedia(query).addEventListener("change", () => {
         const start = calls;
+        if (mode==="replace") {
+          surface.setLayout({layers:incoming});
+          this.stopped = {retiring:colors(),incoming:colors(incoming),calls:calls-start,held:held(),hidden:canvas.hidden};
+          return;
+        }
         stop(mode);
         this.stopped = {colors:colors(), calls:calls-start};
       }, {once:true});
@@ -162,11 +203,57 @@ export async function checkMaterialPreferences(page,backend) {
       }
     }
   }
+  // Hold the original panel even after the pointer moves onto the incoming
+  // row. A retiring element stays in the DOM for its exit transition.
+  await page.evaluate(()=>preference.prepareDrag());
+  const box = await page.locator("main > div").nth(2).boundingBox();
+  const clip = await page.locator("main").boundingBox();
+  let replacements = 0;
+  async function replace() {
+    for (const pin of [false,true]) {
+      for (const [dark,more,query] of cycle) {
+        await page.evaluate(config=>preference.arm(config),{mode:"replace",query,pin});
+        await page.emulateMedia({colorScheme:dark?"dark":"light",contrast:more?"more":"no-preference"});
+        await page.waitForFunction(()=>!!preference.stopped,null,{timeout:5000});
+        const expected = expectedColors(pin || dark,pin || more);
+        const first = await page.evaluate(()=>preference.stopped);
+        const settled = await page.evaluate(()=>preference.replaced());
+        assert.deepEqual(first,{retiring:expected,incoming:expected,calls:0,held:true,hidden:true},backend+" replacement");
+        const solid = backend==="Opaque";
+        assert.deepEqual(settled,{retiring:expected,held:true,hidden:solid,tones:solid?0:5},backend+" retirement");
+        // Check visible pixels too. The retiring row is still mounted but
+        // receives no more frames. Sample the empty left margin of each plate.
+        const image = await sharp(await page.screenshot({clip,scale:"css"})).removeAlpha().raw().toBuffer();
+        for (const [index,[face]] of expected.entries()) {
+          const offset = (24*clip.width+7+index*72)*3;
+          assert.equal("rgb("+image.subarray(offset,offset+3).join(", ")+")",face,backend+" visible face "+index);
+        }
+        await page.evaluate(()=>preference.restore());
+        replacements++;
+      }
+    }
+  }
+  await page.mouse.move(box.x+20,box.y+18);
+  await page.mouse.down();
+  await page.mouse.move(box.x+24,box.y+66);
+  await replace();
+  await page.mouse.up();
+  const ends = [["mouse","pointerup"]];
+  if (page.context().browser().browserType().name()==="chromium") {
+    await withTouch(page,async touch => {
+      await touch.start(box.x+20,box.y+18);
+      await touch.move(box.x+24,box.y+66);
+      await replace();
+      await touch.cancel();
+    });
+    ends.push(["touch","pointercancel"]);
+  }
+  assert.deepEqual(await page.evaluate(()=>preference.ends),ends);
   const retired = await page.evaluate(()=>preference.destroy());
   await page.emulateMedia({colorScheme:"dark",contrast:"more"});
   const detached = await page.evaluate(()=>preference.sample());
   assert.equal(detached.callbacks,0);
   assert.deepEqual(detached.colors,retired);
   await page.emulateMedia({colorScheme:"light",contrast:"no-preference"});
-  return {changes,interrupted};
+  return {changes,interrupted,replacements};
 }

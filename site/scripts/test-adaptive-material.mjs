@@ -208,9 +208,10 @@ async function replay(folder, backend, engine = chromium) {
     assert.deepEqual(errors,[]);
     console.log(engine.name(),browser.version(),backend,changes,"material handoff checks passed");
     if (renderer) console.log(renderer);
-    const {changes:delivered,interrupted} = await checkMaterialPreferences(page,backend);
+    const {changes:delivered,interrupted,replacements} = await checkMaterialPreferences(page,backend);
     assert.deepEqual(errors,[]);
     console.log(engine.name(),backend,delivered,"browser preference changes passed including",interrupted,"interrupted paints on five plates");
+    console.log(engine.name(),backend,replacements,"material replacements passed during pointer capture");
     if (backend==="Opaque") return;
     await page.reload();
     // Count real CPU canvas reads, without replacing any sampled bytes.
