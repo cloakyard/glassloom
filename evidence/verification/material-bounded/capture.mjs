@@ -11,7 +11,10 @@ import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/in
 const [folder,dest] = process.argv.slice(2);
 const mode = ["deep", "eight", "twelve", "stratified"].find(key => process.argv.includes("--" + key));
 const referencePhases = process.argv.includes("--reference-phases");
-if (referencePhases) assert.equal(mode, "deep");
+const factorial = process.argv.includes("--factorial");
+if (referencePhases || factorial) assert.equal(mode, "deep");
+assert(!(referencePhases && factorial));
+if (factorial) await mkdir(dest);
 const study = mode === "deep" ? await import("../material-deep/filter.mjs")
   : mode ? await import("../material-stratified/filter.mjs") : null;
 const sweeps = [8,4,5,7,11,13,17,6,9,15];
@@ -85,11 +88,16 @@ for (const adapter of ["hardware"]) {
     const {gpu} = await session.send("SystemInfo.getInfo");
     async function capture(name) {
       const original = mode === "deep" && await readFile(join(folder, version, "glass.mjs"), "utf8");
-      const planner = name === "deep" ? study.planner(original) : original;
-      const shader = study && name !== "base" ? study.filter(wgsl, name) : variant(name);
+      // In the factorial run only the browser receives the crossed combinations.
+      // The mip planner must always travel with its matching sampling shader.
+      const filter = factorial ? (name === "sampling" || name === "deep" ? "deep" : "base") : name;
+      const palette = factorial ? (name === "finish" || name === "deep" ? "deep" : "base") : name;
+      const planner = filter === "deep" ? study.planner(original) : original;
+      const shader = study && filter !== "base" ? study.filter(wgsl, filter) : variant(filter);
       const paint = study && await readFile(join(folder, version, "material.mjs"), "utf8");
-      const finish = study && name !== "base" ? study.finish(paint, name) : paint;
-      assert.equal(shader===wgsl,name==="base");
+      const finish = study && palette !== "base" ? study.finish(paint, palette) : paint;
+      assert.equal(shader===wgsl,filter==="base");
+      if (factorial) assert.equal(finish===paint,palette==="base");
       const module=stripTypeScriptTypes(`
         import {mountTouchSlider, materialLayer, mountSurface, thicknesses} from "/${version}/index.mjs";
         import {prepareLayers} from "/${version}/glass.mjs";
@@ -143,9 +151,9 @@ for (const adapter of ["hardware"]) {
         }
         await page.locator("#swap").uncheck();
         // Repeat the standard sweep in both appearances for the moving SwiftUI chart.
-        for (const theme of referencePhases ? ["light","dark"] : ["dark"]) {
+        for (const theme of referencePhases || factorial ? ["light","dark"] : ["dark"]) {
           await page.emulateMedia({colorScheme:theme});
-          for (const width of referencePhases ? [8] : widths) for (let i=0;i<=2*width;i++) {
+          for (const width of referencePhases || theme === "light" ? [8] : widths) for (let i=0;i<=2*width;i++) {
             await page.evaluate(args=>window.change(args),[width,i%(2*width)]);
             await settle();
             const prefix = theme === "light" ? "light-phase" : width === 8 ? "phase" : "phase"+width;
@@ -162,7 +170,8 @@ for (const adapter of ["hardware"]) {
         await page.close();
       }
     }
-    if (mode === "deep") await Promise.all(names.map(capture));
+    if (factorial) await Promise.all(["base", "sampling", "finish", "deep"].map(capture));
+    else if (mode === "deep") await Promise.all(names.map(capture));
     else for (const name of names) await capture(name);
   } finally {await browser.close()}
 }

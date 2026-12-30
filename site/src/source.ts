@@ -75,6 +75,7 @@ export const sources = [
   { path: "evidence/verification/material-split/README.md", file: "material-split", label: "Standard material blur and sampling cost" },
   { path: "evidence/verification/material-bounded/README.md", file: "material-bounded", label: "Motion across five stripe widths" },
   { path: "evidence/verification/material-phases/README.md", file: "material-phases", label: "Where moving stripes differ from SwiftUI" },
+  { path: "evidence/verification/material-factorial/README.md", file: "material-factorial", label: "Separating blur and finish on moving materials" },
   { path: "evidence/verification/material-stratified/README.md", file: "material-stratified", label: "Wider blur and moving stripes with 16 samples" },
   { path: "evidence/verification/material-bars/README.md", file: "material-bars", label: "Individual stripes and transition edges" },
   { path: "evidence/verification/material-oblique/README.md", file: "material-oblique", label: "Moving stripes and photographs on WebGPU and WebGL 2" },

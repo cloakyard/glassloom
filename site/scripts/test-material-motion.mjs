@@ -1,7 +1,8 @@
 // One moving painter, one GPU texture. Mirror the texture below the labels so
 // the text and the unpainted pixel beneath it come from the same compositor frame.
 import assert from "node:assert/strict";
-import {mkdir,readdir,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import {mkdir,readdir,readFile,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
@@ -10,14 +11,18 @@ const apple=process.argv.includes("--apple-gpu");
 const mode=apple?"hardware":"software";
 
 const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
-const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu");
+const option=process.argv.find(arg=>arg.startsWith("--factorial="));
+const trial=option?.slice("--factorial=".length);
+if (option) assert(apple && ["base","sampling","finish","deep"].includes(trial));
+const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu" && !arg.startsWith("--factorial="));
 assert(paths.length<=1, "Pass an output directory and optionally --apple-gpu");
 const output=resolve(paths[0] || (apple?"target/material-motion-apple":"target/material-motion"));
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(versions.length,1);
 const root=join(folder,versions[0]);
 const files=new Set(await readdir(root));
-const photos=["coffee","camera","rocket","chelsea"];
+const middle=trial?"brick":"camera";
+const photos=["coffee",middle,"rocket","chelsea"];
 const html=`<!doctype html><link rel="stylesheet" href="/layout.css"><style>
 body {margin:0;background:black;font:600 15px/20px system-ui}
 #art,canvas,main {position:absolute;inset:0;width:800px;height:80px}
@@ -34,7 +39,7 @@ section::after {content:"";position:absolute;inset:0;transform:translateY(80px);
 .reverse span {color:black!important}
 </style><body><div id="art"><canvas></canvas><canvas id="glass" hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
 
-async function mount({backend,photos}) {
+async function mount({backend,photos,shader}) {
   const {mountSurface,materialLayer,loadShader,thicknesses}=await import("/index.mjs");
   const [art,canvas]=document.querySelectorAll("canvas");
   const mirror=document.querySelector("#pair").getContext("2d");
@@ -57,15 +62,17 @@ async function mount({backend,photos}) {
   const high=matchMedia("(prefers-contrast: more)");
   const solid=matchMedia("(prefers-reduced-transparency: reduce)");
   const draws=[];
-  let n=0,scene=photos[0],frame,state;
+  let n=0,scene=photos[0],frame,state,position;
   function paintBackdrop(el) {
     const ctx=el.getContext("2d");
     ctx.setTransform(2,0,0,2,0,0);
     const img=images[scene];
-    const phase=(1-Math.cos(++n*Math.PI/45))/2;
+    n++;
+    const t=position ?? n;
+    const phase=(1-Math.cos(t*Math.PI/45))/2;
     // At hardware speed eight captures can fit inside a single extreme of
     // the pan. Keep the split inside the 64 px label crop throughout.
-    const x=img?Math.round((img.width-160)*phase):Math.round(80+30*Math.sin(n*2*Math.PI/41));
+    const x=img?Math.round((img.width-160)*phase):Math.round(80+30*Math.sin(t*2*Math.PI/41));
     for (let i=0;i<5;i++) {
       if (img) {
         ctx.drawImage(img,x,Math.floor(img.height/2)-40,160,80,i*160,0,160,80);
@@ -83,7 +90,7 @@ async function mount({backend,photos}) {
     }
     frame={n,scene,x,dark:dark.matches,high:high.matches,solid:solid.matches};
   }
-  const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:loadShader,
+  const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:shader ?? loadShader,
     pixelRatio:2,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
     onState:s=>{
       state=s;
@@ -99,20 +106,48 @@ async function mount({backend,photos}) {
   }
   window.play=()=>{
     document.body.className="";
+    if (shader) return;
     function tick() {
       surface.invalidate();
       requestAnimationFrame(tick);
     }
     tick();
   };
+  // Replay the same eight positions on all four variants. The short brick
+  // reversal exposed a loss of detail during the first free-running test.
+  window.sample=async index=>{
+    position=scene==="brick" ? 75+3*index : 2+6*index;
+    surface.invalidate();
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  };
   window.choose=photo=>{scene=photo};
   window.historyOfDraws=()=>draws;
   return thicknesses;
 }
 
-await mkdir(output,{recursive:true});
+if (trial) assert.equal(paths.length,1,"Choose a new output folder for each trial");
+await mkdir(output,{recursive:!trial});
 const report={package:versions[0],runs:[]};
-for (const backend of ["WebGPU","WebGL 2"]) {
+// A browser-only WebGPU study. The extracted package and its shader remain intact.
+const substitutions=new Map();
+let shader;
+if (trial) {
+  const experiment=await import("../../evidence/verification/material-deep/filter.mjs");
+  const text=file=>readFile(join(root,file),"utf8");
+  const sampling=trial==="sampling" || trial==="deep";
+  const finish=trial==="finish" || trial==="deep";
+  const planner=await text("glass.mjs"), palette=await text("material.mjs");
+  const code=await text([...files].find(name=>name.endsWith(".wgsl")));
+  shader=sampling ? experiment.filter(code,"deep") : code;
+  substitutions.set("glass.mjs",sampling?experiment.planner(planner):planner);
+  substitutions.set("material.mjs",finish?experiment.finish(palette,"deep"):palette);
+  const hash=value=>createHash("sha256").update(value).digest("hex");
+  report.trial={name:trial,shader:hash(shader),planner:hash(substitutions.get("glass.mjs")),
+    finish:hash(substitutions.get("material.mjs")),photos:{}};
+  for(const photo of photos)
+    report.trial.photos[photo]=hash(await readFile(new URL("../../reference/groups/"+photo+".png",import.meta.url)));
+}
+for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
   const browser=await launch(mode);
   try {
     report.browser=browser.version();
@@ -129,11 +164,12 @@ for (const backend of ["WebGPU","WebGL 2"]) {
       if (photos.some(name=>name+".png"===file))
         return route.fulfill({path:fileURLToPath(new URL("../../reference/groups/"+file,import.meta.url)),contentType:"image/png"});
       if (!files.has(file)) return route.abort();
+      if (substitutions.has(file)) return route.fulfill({body:substitutions.get(file),contentType:"text/javascript"});
       const contentType=file.endsWith(".mjs")?"text/javascript":file.endsWith(".css")?"text/css":"text/plain";
       return route.fulfill({path:join(root,file),contentType});
     });
     await page.goto("http://127.0.0.1/");
-    const thicknesses=await page.evaluate(mount,{backend,photos});
+    const thicknesses=await page.evaluate(mount,{backend,photos,shader});
     let renderer;
     if (apple) {
       if (backend==="WebGPU") {
@@ -157,7 +193,7 @@ for (const backend of ["WebGPU","WebGL 2"]) {
     let count=0;
     for (const theme of ["light","dark"]) {
       for (const [scene,setting] of [
-        ["coffee","live"],["split","live"],["camera","high"],["camera","live"],
+        ["coffee","live"],["split","live"],[middle,"high"],[middle,"live"],
         ["rocket","solid"],["rocket","live"],["chelsea","both"],["chelsea","live"],
       ]) {
         await page.evaluate(value=>window.choose(value),scene);
@@ -166,7 +202,10 @@ for (const backend of ["WebGPU","WebGL 2"]) {
           {name:"prefers-contrast",value:["high","both"].includes(setting)?"more":"no-preference"},
           {name:"prefers-reduced-transparency",value:["solid","both"].includes(setting)?"reduce":"no-preference"},
         ]});
-        for (let i=0;i<8;i++) await capture(count++);
+        for (let i=0;i<8;i++) {
+          if (trial) await page.evaluate(index=>window.sample(index),i);
+          await capture(count++);
+        }
       }
     }
     const draws=await page.evaluate(()=>window.historyOfDraws());

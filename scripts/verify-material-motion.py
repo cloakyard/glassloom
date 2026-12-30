@@ -28,7 +28,7 @@ SCENES = [
     ("chelsea", "both"),
     ("chelsea", "live"),
 ]
-TRAVEL = {"coffee": 440, "camera": 352, "rocket": 480, "chelsea": 291}
+TRAVEL = {"coffee": 440, "camera": 352, "brick": 352, "rocket": 480, "chelsea": 291}
 PER_SCENE = 8
 TOTAL = 2 * len(SCENES) * PER_SCENE
 
@@ -144,7 +144,7 @@ def grade_reader(report, digest):
     return {key: median(values) for key, values in samples.items()}
 
 
-def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
+def grade(folder, *, apple=False, metal=False, linux=False, windows=False, factorial=False):
     record = json.loads((folder / "capture.json").read_text())
     stem, backend = native_target(metal, linux, windows)
     if metal and (folder == ROOT / "metal" or (folder / "comparison.json").exists()):
@@ -166,6 +166,10 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
             assert host["driver"] in ("lvp_icd.json", f"lvp_icd.{host['architecture']}.json")
             assert host["os"] and host["mesa"]
     backends = [backend] if backend else ["WebGPU", "WebGL 2"]
+    if factorial:
+        assert apple and not backend and "trial" in record
+        backends = ["WebGPU"]
+        changes = {}
     count = len(backends)
     assert [r["backend"] for r in record["runs"]] == backends
     width = 160 if linux or windows else 128
@@ -227,6 +231,8 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
             previous = stamp
             frame = trace[stamp]
             scene, setting = SCENES[i // PER_SCENE % len(SCENES)]
+            if factorial and scene == "camera":
+                scene = "brick"
             high, solid = setting in ("high", "both"), setting in ("solid", "both")
             dark = i >= TOTAL // 2
             assert (frame["scene"], frame["dark"], frame["high"], frame["solid"]) == (
@@ -235,10 +241,14 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
                 high,
                 solid,
             ), (i, frame)
+            t = stamp
+            if factorial:
+                step = i % PER_SCENE
+                t = 75 + 3 * step if scene == "brick" else 2 + 6 * step
             x = (
-                80 + 30 * math.sin(stamp * 2 * math.pi / 41)
+                80 + 30 * math.sin(t * 2 * math.pi / 41)
                 if scene == "split"
-                else (1 - math.cos(stamp * math.pi / 45)) * TRAVEL[scene] / 2
+                else (1 - math.cos(t * math.pi / 45)) * TRAVEL[scene] / 2
             )
             assert abs(frame["x"] - x) <= 0.50001
             assert np.array_equal(ink[:, size:], under[:, size:])
@@ -263,14 +273,21 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
             if i % PER_SCENE == PER_SCENE - 1:
                 first = i + 1 - PER_SCENE
                 assert len({trace[n]["x"] for n in run["ids"][first : i + 1]}) >= 4
-                for layer in frames[first : i + 1, 1].transpose(1, 0, 2, 3):
+                layers = frames[first : i + 1, 1].transpose(1, 0, 2, 3)
+                if factorial and setting == "live":
+                    # The experiment records lost detail as a failure per trial.
+                    # Keep the normal release check strict for all renderers.
+                    theme = "dark" if dark else "light"
+                    changes[f"{theme}-{scene}"] = np.ptp(layers, axis=1).max((1, 2)).tolist()
+                    continue
+                for layer in layers:
                     changed = (layer != layer[0]).any()
                     assert changed == (setting == "live"), (
                         i,
                         setting,
                         "frozen or leaking material",
                     )
-    return {
+    scores = {
         f"{setting}-{role}": {
             "labels": len(values) * 5,
             "pixels": sum(n for _, n in values),
@@ -278,6 +295,7 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False):
         }
         for (setting, role), values in rows.items()
     }
+    return (scores, changes) if factorial else scores
 
 
 if __name__ == "__main__":

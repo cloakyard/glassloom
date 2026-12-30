@@ -20,7 +20,9 @@ python=${PYTHON:-python3}
 "$python" scripts/test_material_contrast.py
 "$python" evidence/verification/material-bounded/verify.py
 "$python" scripts/test_material_phases.py
+"$python" scripts/test_material_factorial.py
 "$python" evidence/verification/material-phases/verify.py
+"$python" evidence/verification/material-factorial/verify.py
 "$python" evidence/verification/material-stratified/verify.py
 "$python" evidence/verification/material-twelve/verify.py
 "$python" evidence/verification/material-eight/verify.py
