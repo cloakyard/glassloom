@@ -2,6 +2,7 @@ import {bindContact,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trac
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
+import {controlScale} from "./editor-space.mjs";
 import {usesArtwork} from "./surface.mjs";
 
 // SwiftUI's raised picker widens over the first part of a drag. Applying
@@ -31,13 +32,14 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   function measure(box) {
     groupStyle ??= win.getComputedStyle(group);
     const rtl = groupStyle.direction==="rtl";
+    const {sx,sy} = controlScale(box,groupStyle);
     const step = box.width/choices.length;
     const index = rtl ? choices.length-1-state.index : state.index;
     // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
     // side. A percentage would overinflate a wide two-way picker.
-    const width = step-4+24*state.lift+state.stretch, height = box.height-16+16*state.lift;
+    const width = (step/sx-4+24*state.lift+state.stretch)*sx, height = (box.height/sy-16+16*state.lift)*sy;
     bounds = {x:box.x+(index+.5)*step-width/2,y:box.y+(box.height-height)/2,width,height};
-    return {rtl,step,index};
+    return {rtl,step:step/sx,index,sx,sy};
   }
   // Keep icons and thumbnails in the DOM. A text-only rasterization
   // would hide them during pickup and do unnecessary canvas work.
@@ -55,7 +57,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   let fits, trackStyle, labelStyles;
   return [
     {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
-      const {rtl,step,index} = measure(box);
+      const {rtl,step,index,sx,sy} = measure(box);
       trackStyle ??= win.getComputedStyle(group,"::before");
       labelStyles ??= choices.map(el=>win.getComputedStyle(el));
       const wash = trackStyle.backgroundColor;
@@ -68,8 +70,12 @@ function pickerLayers(group,choices,state,options,needsFrame) {
       // Return the resting fill underneath the glyphs as the lens lands.
       // At full lift movement changes only the lens, never this texture.
       const opacity = Math.max(0,1-2*state.lift);
-      const key = [rtl,wash,labels,opacity,opacity && index,dark];
+      const key = [rtl,wash,labels,opacity,opacity && index,dark,sx,sy];
       const strip = ink(box,scale,JSON.stringify(key),(ctx,w,h)=>{
+        // Paint the rail and type in the same local units as the CSS face.
+        ctx.scale(sx,sy);
+        w /= sx;
+        h /= sy;
         // Canvas fillText(maxWidth) condenses wrapped labels into one line.
         // Leave complex or wrapping labels in the DOM for the entire strip
         // and keep the moving lens. Cache the decision with its artwork.
@@ -272,13 +278,14 @@ export function mountPicker(group, onChange, optics = {}) {
         if (e.pointerType==="mouse") group.removeAttribute("data-gl-focus");
         else group.dataset.glFocus = "direct";
       }
+      const style = win.getComputedStyle(group);
       drag = {origin, over: origin, touch: e.pointerType === "touch",
         pointing:segmented && origin!==selected && scroll?.y,
         choices:watchChoices(group,cancelContact),
-        box:group.getBoundingClientRect(), direction:win.getComputedStyle(group).direction==="rtl" ? -1 : 1};
+        box:group.getBoundingClientRect(), direction:style.direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
       if (motion && origin===selected) {
-        step = drag.box.width/choices.length;
+        step = drag.box.width/choices.length/controlScale(drag.box,style).sx;
         drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
         // SwiftUI keeps the selected face in place for a touch that starts
         // in Reduce Motion. Only the label under the finger dims until lift.

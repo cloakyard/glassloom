@@ -14,14 +14,20 @@ except ModuleNotFoundError:
 ARCHIVE = SOURCE.parents[1] / "evidence/verification/picker/travel/webkit"
 
 
-def verify(report, model):
+def verify(report, model, *, scaled=False):
     assert report["model"] == model and report["runtime"] == RUNTIME
     assert report["package"].startswith("glassloom-")
     data = report["records"]
     assert data["backend"] == "WebGL 2"
     assert data["viewport"] == ([402, 874, 3] if model == MODELS[0] else [820, 1180, 2])
-    assert len(data["drags"]) == 6
+    scales = [1]*6 + ([.5, 1.25] if scaled else [])
+    assert len(data["drags"]) == len(scales)
     for i, row in enumerate(data["drags"]):
+        if scaled:
+            assert row["scale"] == scales[i]
+            if row["scale"] != 1:
+                assert row["lenses"] > 3 and row["drift"] < .1, (model, i, row["drift"])
+                print(model, row["scale"], "scale,", row["lenses"], "lenses, max drift", row["drift"])
         start, end = (2, 0) if i%2 else (0, 2)
         origin, destination = 42+84*start, 42+84*end
         assert row["trusted"] and row["pointer"] == "touch" and not row["cancelled"]
@@ -83,7 +89,7 @@ def main():
                 report = dict(model=model, runtime=RUNTIME, package=package, records=records)
                 (out/(model+".json")).write_text(json.dumps(report, separators=(",", ":"))+"\n")
     for model in models:
-        verify(json.loads((out/(model+".json")).read_text()), model)
+        verify(json.loads((out/(model+".json")).read_text()), model, scaled=True)
 
 
 if __name__ == "__main__":

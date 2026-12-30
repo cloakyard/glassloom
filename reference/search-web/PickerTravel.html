@@ -31,6 +31,18 @@ const picker=mountPicker(group,option=>{
 },{invalidate:()=>surface?.invalidate()});
 picker.update(0);
 const lens=picker.layers.at(-1);
+// Compare the submitted lens with its CSS face in the same paint.
+const bounds=lens.paintBounds;
+lens.paintBounds=box=>{
+  const b=bounds(box);
+  if(current && !current.end && current.scale!==1) {
+    const face=getComputedStyle(group,"::after"), w=parseFloat(face.width), s=current.scale;
+    current.lenses++;
+    current.drift=Math.max(current.drift,Math.abs(b.width-(w-4)*s),Math.abs(b.height-parseFloat(face.height)*s),
+      Math.abs(b.x+b.width/2-box.left-(parseFloat(face.left)+w/2)*s));
+  }
+  return b;
+};
 function read() {
   const face=getComputedStyle(group,"::after");
   const width=parseFloat(face.width);
@@ -47,9 +59,10 @@ function sample() {
 }
 for(const event of ["pointerdown","pointermove","pointercancel","pointerup"]) {
   group.addEventListener(event,e=>{
-    const x=e.clientX-group.getBoundingClientRect().left;
+    const box=group.getBoundingClientRect(), scale=box.width/252;
+    const x=(e.clientX-box.left)/scale;
     if(event==="pointerdown") {
-      current={changes:[],moves:0,start:x,pointer:e.pointerType,trusted:e.isTrusted,frames:[]};
+      current={changes:[],moves:0,start:x,pointer:e.pointerType,trusted:e.isTrusted,frames:[],scale,lenses:0,drift:0};
       records.drags.push(current);
       current.rest=read();
       requestAnimationFrame(sample);
@@ -65,6 +78,8 @@ for(const event of ["pointerdown","pointermove","pointercancel","pointerup"]) {
         setTimeout(async()=>{
           current.settled=read();
           const index=records.drags.length;
+          if(index===6 || index===7)
+            group.parentElement.style.transform="translate(-50%,-50%) scale("+(index===6 ? .5 : 1.25)+")";
           const result=await fetch("/trace",{method:"POST",body:JSON.stringify({index,records})});
           if(result.ok) status.textContent="Settled "+index;
         },800);

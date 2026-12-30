@@ -19,7 +19,7 @@ const previous=process.argv[3] && await bundle(process.argv[3]);
 
 // A warm text strip should see live CSS changes without requesting
 // new computed declarations on every frame.
-function inkWork() {
+function inkWork(scaled=false) {
   const group=document.body.appendChild(document.createElement("div"));
   group.className="gl-segmented";
   group.style.cssText="width:300px;color:black;color-scheme:light";
@@ -44,6 +44,20 @@ function inkWork() {
     group.firstElementChild.style.color="red";
     document.body.appendChild(group);
     if(read()!==5) throw Error("Stale ink after reattachment");
+    if(scaled) {
+      // Equal device-pixel sizes must preserve the type and the rail.
+      const raster=scale=>{
+        const bounds=group.getBoundingClientRect();
+        ink.material(bounds,1/scale,false); // Force fresh artwork.
+        return ink.material(bounds,2/scale,false).foreground.toDataURL();
+      };
+      const original=raster(1);
+      for(const scale of [.5,2]) {
+        group.style.transform="scale("+scale+")";
+        if(raster(scale)!==original) throw Error("Scaled artwork changed at "+scale);
+      }
+      group.style.transform="";
+    }
     return {warm,total:calls};
   } finally {
     window.getComputedStyle=computed;
@@ -52,12 +66,13 @@ function inkWork() {
   }
 }
 
-function probe({rtl,cancel,hz,reduce}) {
+function probe({rtl,cancel,hz,reduce,scale=1}) {
   const group=document.body.appendChild(document.createElement("div"));
   group.className="gl-segmented";
   group.setAttribute("role","radiogroup");
   group.dir=rtl?"rtl":"ltr";
   group.style.width="300px";
+  if(scale!==1) group.style.cssText+="transform-origin:top left;transform:scale("+scale+")";
   group.innerHTML=["Day","Week","Month"].map(text=>'<button role="radio">'+text+'</button>').join("");
   const buttons=[...group.children], frames=new Map(), path=[], edits=[];
   let now=1000,id=0,wakes=0;
@@ -88,7 +103,7 @@ function probe({rtl,cancel,hz,reduce}) {
   function send(type,step) {
     const event=new PointerEvent("pointer"+type,{pointerId:7,pointerType:"touch",isPrimary:true,button:0,
       buttons:type==="up" || type==="cancel"?0:1,bubbles:true,cancelable:true,
-      clientX:box.x+50+(rtl?200-step:step),clientY:box.y+22});
+      clientX:box.x+(50+(rtl?200-step:step))*scale,clientY:box.y+22*scale});
     Object.defineProperty(event,"timeStamp",{value:now});
     buttons[0].dispatchEvent(event);
   }
@@ -104,8 +119,9 @@ function probe({rtl,cancel,hz,reduce}) {
     if(active) {
       lens.material(box);
       const b=lens.paintBounds();
-      const center=box.left+parseFloat(face.left)+parseFloat(face.width)/2;
-      if(Math.abs(center-b.x-b.width/2)>.08 || Math.abs(parseFloat(face.width)-4-b.width)>.08)
+      const center=box.left+(parseFloat(face.left)+parseFloat(face.width)/2)*scale;
+      if(Math.abs(center-b.x-b.width/2)>.08 || Math.abs((parseFloat(face.width)-4)*scale-b.width)>.08 ||
+          Math.abs(parseFloat(face.height)*scale-b.height)>.08)
         throw Error("The face and the lens lost alignment");
     }
     path.push([index(),lift(),face.left,face.width,face.height,face.backgroundColor,
@@ -165,7 +181,7 @@ for(const engine of [chromium,webkit,firefox]) {
       }
       const page=await open(current), baseline=previous && await open(previous);
       if(!reduce) {
-        const requests=await page.evaluate(inkWork);
+        const requests=await page.evaluate(inkWork,true);
         assert(requests.total<=5,"Expected at most one live style per label, group and track");
         console.error(engine.name(),"computed style requests",{before:baseline && await baseline.evaluate(inkWork),after:requests});
       }
@@ -189,6 +205,12 @@ for(const engine of [chromium,webkit,firefox]) {
         const trace=createHash("sha256").update(JSON.stringify(path)).digest("hex");
         console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,
           frames:path.length,before:prior?.work,after,trace}));
+      }
+      if(!reduce) {
+        await page.setViewportSize({width:820,height:844});
+        for(const scale of [.5,2]) for(const rtl of [false,true])
+          for(const hz of [60,120]) for(const cancel of [false,true])
+            await page.evaluate(probe,{hz,rtl,scale,cancel});
       }
       for(const p of [page,baseline].filter(Boolean)) {
         assert.deepEqual(await p.pageErrors(),[]);

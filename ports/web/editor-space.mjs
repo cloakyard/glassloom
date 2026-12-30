@@ -21,10 +21,14 @@ export function spaciousDock(bar) {
 // than the integer offsetWidth, which can shift the rim on a split pane.
 // A positive scale on any ancestor affects both hit boxes and artwork.
 export function dockScale(box,style) {
+  return style.boxSizing==="border-box" ? controlScale(box,style) : {sx:1,sy:1};
+}
+
+// A segmented picker has no padding or border under either box model.
+export function controlScale(box,style) {
   function axis(visible,local) {
     return local>0 && visible>0 && Math.abs(visible-local)>.001 ? visible/local : 1;
   }
-  if (style.boxSizing!=="border-box") return {sx:1,sy:1};
   return {sx:axis(box.width,parseFloat(style.width)),sy:axis(box.height,parseFloat(style.height))};
 }
 

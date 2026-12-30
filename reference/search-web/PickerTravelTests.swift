@@ -13,15 +13,20 @@ final class PickerTravelTests: XCTestCase {
         }
         XCTAssertTrue(state("Glass ready").waitForExistence(timeout: 30))
         let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let near = center.withOffset(CGVector(dx: -84, dy: 0))
-        let far = center.withOffset(CGVector(dx: 84, dy: 0))
         var count = 0
-        for speed: XCUIGestureVelocity in [140, 270, 420] {
-            for (start, end) in [(near, far), (far, near)] {
-                start.press(forDuration: 0.65, thenDragTo: end, withVelocity: speed, thenHoldForDuration: 0.5)
-                count += 1
-                XCTAssertTrue(state("Settled \(count)").waitForExistence(timeout: 6))
-            }
+        func drag(_ offset: CGFloat, _ speed: XCUIGestureVelocity) {
+            let start = center.withOffset(CGVector(dx: offset, dy: 0))
+            let end = center.withOffset(CGVector(dx: -offset, dy: 0))
+            start.press(forDuration: 0.65, thenDragTo: end, withVelocity: speed, thenHoldForDuration: 0.5)
+            count += 1
+            XCTAssertTrue(state("Settled \(count)").waitForExistence(timeout: 6))
         }
+        for speed: XCUIGestureVelocity in [140, 270, 420] {
+            drag(-84, speed)
+            drag(84, speed)
+        }
+        // Same two endpoints under a scaled ancestor, at about 270 local pt/s.
+        drag(-42, 135)
+        drag(105, 338)
     }
 }

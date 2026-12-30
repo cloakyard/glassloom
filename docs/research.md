@@ -4712,6 +4712,10 @@ Across 60 WebGL 2 images with standard and reduced motion, adjusting the light t
 
 The three-label picker now reuses live computed styles. Across 120 material samples, each browser made 5 style requests, down from 600. Changing typography, appearance and direction and reattaching the picker kept the total at 5. Geometry and events matched over 17,280 virtual ticks. To compare builds, run `node site/scripts/test-picker-motion-work.mjs <current-module> <module-built-from-26a25faf8>`. These counts measure calls to `getComputedStyle`. They do not measure presentation speed.
 
+Under a scaled parent, the picker applied local lift and stretch distances directly to screen pixels. It now uses the same fractional scale calculation as the tab dock. On macOS 27.3.1 (26C91), compare the two package directories with `node site/scripts/test-picker-motion-work.mjs <current-module> <module-from-4a54d1ab1>`. Chromium 161, Firefox 162 and WebKit 27.2 passed all 48 half- and double-scale touch replays at virtual 60 and 120 Hz, including both text directions, reversals and cancellation. The raised face stayed within 0.08 CSS px of the lens. All 17,280 unscaled ticks matched the prior build.
+
+On iOS and iPadOS 27.3, the WebGL 2 fixture below passed eight XCTest drags per simulator. In the four scaled drags (½× and 1¼×), the maximum difference in center or size across 229 measured lens frames was 0.037 CSS px on iPhone 17 and 0.034 on iPad A16, rounded up. Each drag committed exactly once and the settled picker stopped requesting frames. This measures submitted geometry. Physical touch, display timing and the lighter raised rim still need comparison.
+
 To repeat with the [archived inputs](integration.md#recheck-the-archived-comparisons), use a disposable checkout with site dependencies installed. For a baseline, build `534bb07ae` separately. Use the current travel scripts with `--baseline` and the older checkout’s motion work test.
 
 ```sh
