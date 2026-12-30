@@ -123,6 +123,11 @@ on:
       - 'site/scripts/device-replay.mjs'
       - 'site/scripts/build-device-replay.mjs'
       - 'site/scripts/test-device-replay.mjs'
+      - 'site/scripts/test-device-commands.mjs'
+      - 'site/scripts/test-device-import.mjs'
+      - 'site/scripts/measure-command-dispatch.mjs'
+      - 'ports/windows/status-motion.ps1'
+      - 'ports/windows/status-reconnect.ps1'
       - 'site/public/brand/glassloom-108.png'
       - 'evidence/web/hardware/display/**'
       - 'evidence/verification/hardware/**'
@@ -240,6 +245,7 @@ on:
       - 'crates/glassloom/examples/studio/**'
       - 'evidence/verification/material-contrast/**'
       - 'evidence/verification/material-bounded/**'
+      - 'evidence/verification/material-stratified/**'
       - 'evidence/verification/material-split/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
@@ -268,6 +274,8 @@ on:
       - 'site/scripts/help-press.mjs'
       - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
+      - 'evidence/verification/device-import/commands/**'
+      - 'evidence/verification/status-linux/**'
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
       - 'evidence/performance/material-solver/**'
@@ -1308,6 +1316,7 @@ jobs:
             evidence/verification/document-scenes
             evidence/verification/material-contrast
             evidence/verification/material-bounded
+            evidence/verification/material-stratified
             evidence/verification/material-split
             evidence/verification/material-finish
             evidence/verification/material-text
@@ -1315,6 +1324,8 @@ jobs:
             evidence/verification/material-motion
             evidence/verification/status-mac
             evidence/verification/status-web
+            evidence/verification/device-import/commands
+            evidence/verification/status-linux
             evidence/verification/material-footprint
             evidence/performance/material-solver
             evidence/interaction/luminance/metal
@@ -1406,6 +1417,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
           /usr/bin/python3 evidence/verification/material-bounded/verify.py
+          /usr/bin/python3 evidence/verification/material-stratified/verify.py
           /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced
@@ -1423,6 +1435,9 @@ jobs:
           /usr/bin/python3 scripts/verify-status-mac.py
           /usr/bin/python3 scripts/verify-status-motion.py
           /usr/bin/python3 evidence/verification/status-web/motion/verify.py
+          /usr/bin/python3 evidence/verification/device-import/commands/verify.py
+          /usr/bin/python3 evidence/verification/status-windows/motion/verify.py
+          /usr/bin/python3 evidence/verification/status-linux/verify.py
           /usr/bin/python3 scripts/verify-status-web.py
           /usr/bin/python3 scripts/test_status_mac.py
           /usr/bin/python3 -m unittest scripts.test_share_preview
@@ -1836,6 +1851,8 @@ jobs:
           node site/scripts/test-help-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/help-motion.json"
           /usr/bin/python3 scripts/verify-help-motion-web.py --web "$RUNNER_TEMP/help-motion.json"
           node site/scripts/test-status-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-motion.json"
+          node site/scripts/test-device-commands.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/device-commands.json"
+          /usr/bin/python3 evidence/verification/device-import/commands/verify.py --web "$RUNNER_TEMP/device-commands.json"
           /usr/bin/python3 evidence/verification/status-web/motion/verify.py --web "$RUNNER_TEMP/status-motion.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
           node site/scripts/test-panel-frames.mjs "${modules[0]}" > "$RUNNER_TEMP/status-bridge.json"

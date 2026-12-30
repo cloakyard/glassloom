@@ -19,6 +19,7 @@ python=${PYTHON:-python3}
 "$python" -m unittest scripts.test_document_scenes scripts.test_notebook_layout
 "$python" scripts/test_material_contrast.py
 "$python" evidence/verification/material-bounded/verify.py
+"$python" evidence/verification/material-stratified/verify.py
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
@@ -39,6 +40,9 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-status-mac.py
 "$python" scripts/verify-status-motion.py
 "$python" evidence/verification/status-web/motion/verify.py
+"$python" evidence/verification/device-import/commands/verify.py
+"$python" evidence/verification/status-windows/motion/verify.py
+"$python" evidence/verification/status-linux/verify.py
 "$python" scripts/verify-status-windows.py
 "$python" scripts/verify-status-web.py
 "$python" scripts/test_status_mac.py
