@@ -84,9 +84,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After the mouse drag fix, glassloom-bb3c45027b4ebce3 | 58 | 972,625 |
 | After interruptible Help transitions, glassloom-7bcbf0443f2b496a | 58 | 975,626 |
 | After guarding transformed dialog exits, glassloom-787111effd5d1257 | 58 | 976,252 |
+| After status input and command invalidation fixes, glassloom-f756fcd0b6ca4471 | 58 | 976,812 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 412,218 |
 
-The default entry now loads 63,416 more bytes of JavaScript than before removal. Direct imports save 564,034 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 63,976 more bytes of JavaScript than before removal. Direct imports save 564,594 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -155,6 +156,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+The [status menu replay](../../verification/status-web/motion/README.md) covers held touch, mode changes and disconnected command providers. The fixes added 560 bytes to the default entry and 195 bytes to the compressed package. Three builds of `glassloom-f756fcd0b6ca4471` produced identical 515,014-byte ZIPs with SHA-256 `6bef35eb91d4146bbe6d64d13e7a929480b4479e25a3d2e24f013b0f50b303e8`. All 86 manifest checks passed. The 85 runtime and example files matched the extracted copies byte for byte.
 
 The [Help exit checks](../../verification/help-web/motion/README.md) added 626 bytes to the default entry and no new imports. Three builds of `glassloom-787111effd5d1257` produced identical 514,819-byte ZIPs with SHA-256 `7a865b3f43fa2cce497e0131aecd1f185f4a3669dcac6955798b2982b41c676f`. The standalone [consumer](../../web/consumer.json), 86 checksums, 85 file comparisons, extracted React editor, 720 slider handoffs and 18 window profiles passed. The matching runtime passed 396 modal handoffs, 24 sheet interruptions and 12 nested frame cases.
 
