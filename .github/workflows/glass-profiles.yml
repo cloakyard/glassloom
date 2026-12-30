@@ -247,6 +247,7 @@ on:
       - 'evidence/verification/material-bounded/**'
       - 'evidence/verification/material-stratified/**'
       - 'evidence/verification/material-twelve/**'
+      - 'evidence/verification/material-eight/**'
       - 'evidence/verification/material-split/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
@@ -307,6 +308,8 @@ on:
       - 'ports/linux/material_motion.py'
       - 'scripts/capture-material-linux'
       - 'patches/gpui-0.2.2-window-contrast.patch'
+      - 'patches/gpui-0.2.2-windows-display-preferences.patch'
+      - 'ports/windows/material_display.py'
       - 'scripts/test_material_motion.py'
       - 'site/scripts/test-material-motion.mjs'
       - 'scripts/verify-material-contrast.py'
@@ -1337,6 +1340,7 @@ jobs:
             evidence/verification/material-bounded
             evidence/verification/material-stratified
             evidence/verification/material-twelve
+            evidence/verification/material-eight
             evidence/verification/material-split
             evidence/verification/material-finish
             evidence/verification/material-text
@@ -1446,6 +1450,7 @@ jobs:
           /usr/bin/python3 evidence/verification/material-bounded/verify.py
           /usr/bin/python3 evidence/verification/material-stratified/verify.py
           /usr/bin/python3 evidence/verification/material-twelve/verify.py
+          /usr/bin/python3 evidence/verification/material-eight/verify.py
           /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced
@@ -1467,6 +1472,7 @@ jobs:
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/replacement/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/windows/verify.py
+          /usr/bin/python3 evidence/verification/material-preferences/windows/display/verify.py
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py

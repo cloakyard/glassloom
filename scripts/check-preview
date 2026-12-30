@@ -21,6 +21,7 @@ python=${PYTHON:-python3}
 "$python" evidence/verification/material-bounded/verify.py
 "$python" evidence/verification/material-stratified/verify.py
 "$python" evidence/verification/material-twelve/verify.py
+"$python" evidence/verification/material-eight/verify.py
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
@@ -36,6 +37,7 @@ python=${PYTHON:-python3}
 "$python" evidence/verification/material-preferences/handoff/verify.py
 "$python" evidence/verification/material-preferences/replacement/verify.py
 "$python" evidence/verification/material-preferences/windows/verify.py
+"$python" evidence/verification/material-preferences/windows/display/verify.py
 "$python" evidence/verification/material-footprint/verify.py > /dev/null
 "$python" evidence/performance/material-solver/run.py
 "$python" evidence/performance/material-solver/history.py
