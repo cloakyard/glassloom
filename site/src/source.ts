@@ -263,6 +263,7 @@ export const sources = [
   { path: "evidence/verification/picker-native/README.md", file: "native-picker-updates", label: "Updating a picker during a drag on Mac" },
   { path: "evidence/verification/adaptive-motion/README.md", file: "adaptive-label-motion", label: "Adaptive button labels over moving artwork" },
   { path: "evidence/interaction/convergence/search-web/dismissal/README.md", file: "tablet-search-dismissal", label: "Tapping during Search dismissal on iPad" },
+  { path: "evidence/verification/menu-native/retina/README.md", file: "menu-native-retina", label: "Translucent parent rows in Mac menus" },
   { path: "evidence/verification/menu-native/README.md", file: "menu-native-commands", label: "Mac menu commands under a held pointer" },
   { path: "evidence/verification/menu-web/README.md", file: "menu-web-commands", label: "Web menu presses and keyboard focus" },
   { path: "evidence/verification/group/README.md", file: "group-verification", label: "Restoring grouped controls on desktop" },

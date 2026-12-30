@@ -148,6 +148,17 @@ fn child_position(
     (point(x, top - px(5.)), width, use_left)
 }
 
+// A parent remains visible as a tint over the glass after its child
+// takes focus. The opaque accessibility palette keeps its solid fills.
+fn parent_fill(opaque: bool, white_ink: bool) -> gpui::Rgba {
+    rgba(match (opaque, white_ink) {
+        (true, true) => 0x4b4b4bff,
+        (true, false) => 0xd7d7d7ff,
+        (false, true) => 0xffffff1c,
+        (false, false) => 0x0000001a,
+    })
+}
+
 impl Panels {
     pub(super) fn render(
         self,
@@ -454,7 +465,7 @@ impl Panels {
                     .filter(|_| panel_width >= hint_width + px(60.))
                     .cloned();
                 let trailing = if branch {
-                    px(24.)
+                    px(28.)
                 } else if hint.is_some() {
                     hint_width + px(8.)
                 } else {
@@ -484,7 +495,7 @@ impl Panels {
                         let background = if highlighted {
                             accent
                         } else {
-                            rgba(if dark { 0x4b4b4bff } else { 0xd7d7d7ff }).into()
+                            parent_fill(opaque, white_ink).into()
                         };
                         el.bg(background).when(!expanded, |el| {
                             let on_leave = state.clone();
@@ -547,9 +558,9 @@ impl Panels {
                             .absolute()
                             .map(|el| {
                                 if rtl {
-                                    el.left(px(8.))
+                                    el.left(px(14.))
                                 } else {
-                                    el.right(px(8.))
+                                    el.right(px(14.))
                                 }
                             })
                             .top_0()
@@ -755,6 +766,17 @@ impl Panels {
 mod tests {
     use super::*;
     use gpui::size;
+
+    #[test]
+    fn parent_highlight_tracks_the_ink_without_hiding_the_live_backdrop() {
+        for white in [false, true] {
+            let fill = parent_fill(false, white);
+            assert!((0.09..0.12).contains(&fill.a));
+            let channel = if white { 1. } else { 0. };
+            assert_eq!([fill.r, fill.g, fill.b], [channel; 3]);
+            assert_eq!(parent_fill(true, white).a, 1.);
+        }
+    }
 
     #[test]
     fn grouped_window_and_popup_heights_include_only_visible_separators() {
