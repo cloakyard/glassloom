@@ -19,6 +19,8 @@ python=${PYTHON:-python3}
 "$python" -m unittest scripts.test_document_scenes scripts.test_notebook_layout
 "$python" scripts/test_material_contrast.py
 "$python" evidence/verification/material-bounded/verify.py
+"$python" scripts/test_material_phases.py
+"$python" evidence/verification/material-phases/verify.py
 "$python" evidence/verification/material-stratified/verify.py
 "$python" evidence/verification/material-twelve/verify.py
 "$python" evidence/verification/material-eight/verify.py

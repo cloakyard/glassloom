@@ -10,6 +10,8 @@ import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/in
 
 const [folder,dest] = process.argv.slice(2);
 const mode = ["deep", "eight", "twelve", "stratified"].find(key => process.argv.includes("--" + key));
+const referencePhases = process.argv.includes("--reference-phases");
+if (referencePhases) assert.equal(mode, "deep");
 const study = mode === "deep" ? await import("../material-deep/filter.mjs")
   : mode ? await import("../material-stratified/filter.mjs") : null;
 const sweeps = [8,4,5,7,11,13,17,6,9,15];
@@ -140,10 +142,15 @@ for (const adapter of ["hardware"]) {
           }
         }
         await page.locator("#swap").uncheck();
-        for (const width of widths) for (let i=0;i<=2*width;i++) {
-          await page.evaluate(args=>window.change(args),[width,i%(2*width)]);
-          await settle();
-          await page.screenshot({clip:{x:512,y:0,width:128,height:480},path:join(dir,(width===8?"phase":"phase"+width)+"-"+scale+"-"+i+".png")});
+        // Repeat the standard sweep in both appearances for the moving SwiftUI chart.
+        for (const theme of referencePhases ? ["light","dark"] : ["dark"]) {
+          await page.emulateMedia({colorScheme:theme});
+          for (const width of referencePhases ? [8] : widths) for (let i=0;i<=2*width;i++) {
+            await page.evaluate(args=>window.change(args),[width,i%(2*width)]);
+            await settle();
+            const prefix = theme === "light" ? "light-phase" : width === 8 ? "phase" : "phase"+width;
+            await page.screenshot({clip:{x:512,y:0,width:128,height:480},path:join(dir,prefix+"-"+scale+"-"+i+".png")});
+          }
         }
         assert.deepEqual(await page.pageErrors(),[]);
         const reads = planner ? {

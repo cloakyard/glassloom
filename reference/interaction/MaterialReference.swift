@@ -4,6 +4,8 @@ import SwiftUI
 private struct ThicknessChart: View {
     let shifted: Bool
     let bare: Bool
+    var barWidth = 8
+    var phase = 0
     @Environment(\.colorSchemeContrast) private var contrast
     var report: (ColorSchemeContrast) -> Void = { _ in }
     private let materials: [Material] = [.ultraThin, .thin, .regular, .thick, .ultraThick]
@@ -21,9 +23,15 @@ private struct ThicknessChart: View {
                 pigment(shifted ? 0x183650 : 0xf3ebe0).frame(width: 128)
                 pigment(shifted ? 0xe85142 : 0x038566).frame(width: 112)
                 pigment(shifted ? 0x038566 : 0xe85142).frame(width: 112)
-                ForEach(0..<16, id: \.self) { i in
-                    pigment((i % 2 == 0) == shifted ? 0xffffff : 0x101010).frame(width: 8)
-                }
+                // Keep the four solid patches fixed as the stripes move underneath the plates.
+                HStack(spacing: 0) {
+                    ForEach(0..<((127 / barWidth) + 3), id: \.self) { i in
+                        pigment((i % 2 == 0) == shifted ? 0xffffff : 0x101010)
+                            .frame(width: CGFloat(barWidth))
+                    }
+                }.fixedSize(horizontal: true, vertical: false)
+                    .offset(x: -CGFloat(phase))
+                    .frame(width: 128, alignment: .leading).clipped()
             }
             if !bare {
                 VStack(spacing: 16) {
@@ -54,6 +62,20 @@ private final class StudyWindow: NSWindow {
 }
 
 @main private enum MaterialReference {
+    // The hardware WebGPU study uses all widths in dark appearance. Repeat
+    // the standard 8 pt pattern in both directions under each appearance.
+    static func phases(dark: Bool) -> [(String, Int, Int)] {
+        var steps: [(String, Int, Int)] = []
+        let widths = [8] + (dark ? (3...26).filter { $0 != 8 } : [])
+        for width in widths {
+            for i in 0...(2 * width) { steps.append(("forward", width, i)) }
+            if width == 8 {
+                for i in (0...16).reversed() { steps.append(("reverse", width, i)) }
+            }
+        }
+        return steps
+    }
+
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
@@ -74,22 +96,29 @@ private final class StudyWindow: NSWindow {
                 // The replay can inject increased contrast into this SwiftUI
                 // environment independently of the machine's accessibility preferences.
                 let contrasts = CommandLine.arguments.contains("--contrast") ? [false, true] : [false]
+                let moving = CommandLine.arguments.contains("--phases")
+                guard !moving || contrasts.count == 1 else { throw ReplayError(message: "Separate capture modes") }
                 var effective: ColorSchemeContrast?
                 for increased in contrasts {
                     for dark in [false, true] {
                         let theme = dark ? "dark" : "light"
                         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                        for state in ["bare", "normal", "shift", "restored"] {
-                            let content = ThicknessChart(shifted: state == "shift", bare: state == "bare") {
+                        let steps = moving ? phases(dark: dark) : ["bare", "normal", "shift", "restored"].map { ($0, 8, 0) }
+                        for (state, width, phase) in steps {
+                            let content = ThicknessChart(shifted: state == "shift", bare: state == "bare",
+                                                         barWidth: width, phase: phase) {
                                 effective = $0
                             }
                             view.rootView = increased
                                 ? AnyView(content.environment(\._colorSchemeContrast, .increased))
                                 : AnyView(content)
-                            try await Task.sleep(for: .milliseconds(600))
-                            guard window.isKeyWindow && app.isActive else { throw ReplayError(message: "Inactive chart") }
-                            let name = theme + (increased ? "-contrast-" : "-") + state + ".png"
+                            try await Task.sleep(for: .milliseconds(moving && phase != 0 ? 120 : 600))
+                            try ControlRecording.checkWindow(window, control: theme, phase: "before")
+                            guard app.isActive else { throw ReplayError(message: "Inactive chart") }
+                            let suffix = moving ? "-\(width)-\(phase)" : ""
+                            let name = theme + (increased ? "-contrast-" : "-") + state + suffix + ".png"
                             try await recorder.capture(to: out.appendingPathComponent(name))
+                            try ControlRecording.checkWindow(window, control: theme, phase: "after")
                             details[name] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,
                                 "scale": window.backingScaleFactor, "appearance": window.effectiveAppearance.name.rawValue,
                                 "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
