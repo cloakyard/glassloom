@@ -3,6 +3,7 @@ import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 import {trackMaterial, watchMaterial} from "./luminance.mjs";
 export {setAdaptiveMaterial} from "./luminance.mjs";
+import {motionFrame} from "./spring.mjs";
 import {trackForeground} from "./foreground.mjs";
 
 // Mark layers that supply canvas artwork. Keep this internal hint through
@@ -611,7 +612,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   function scheduleGeometry() {
     if (paintBackdrop && !frame && !paused && !backdropLost) {
       geometryOnly = true;
-      frame = win.requestAnimationFrame(paint);
+      const motion = motionFrame(win);
+      const pending = frame = win.requestAnimationFrame(time => {
+        motion.sample(time);
+        // A step can revoke the backdrop or replace the whole surface.
+        if (frame===pending) paint();
+      });
     }
   }
   function schedule() {

@@ -119,6 +119,41 @@ export function dragSpeed(speed,distance,elapsed,windowMs,continuous = false) {
   return (1-lost)*speed+distance*1000/interval*weight;
 }
 
+// A video or scroll can queue a paint before the first contact. Share
+// one set of control steps across this window's surfaces. Whichever
+// callback runs first samples the set, leaving new work for the next
+// frame. Each surface keeps its own place behind any GPU readback.
+const batches = new WeakMap();
+export function motionFrame(win) {
+  const pending = batches.get(win);
+  if (pending) return pending;
+  let steps, tick;
+  function sample(time) {
+    if (batches.get(win)!==batch) return;
+    batches.delete(win);
+    if (tick===undefined) return;
+    win.cancelAnimationFrame(tick);
+    for (const step of steps) {
+      steps.delete(step);
+      // A host callback may destroy another control or throw. Like
+      // separate animation callbacks, the remaining steps still run.
+      try { step(time); } catch (error) { win.reportError(error); }
+    }
+  }
+  const batch = {sample,request(step) {
+    (steps ??= new Set()).add(step);
+    if (tick===undefined) tick = win.requestAnimationFrame(sample);
+    return () => {
+      if (steps.delete(step) && !steps.size && batches.get(win)===batch) {
+        win.cancelAnimationFrame(tick);
+        tick = undefined;
+      }
+    };
+  }};
+  batches.set(win,batch);
+  return batch;
+}
+
 // Deliveries can trail the finger by an entire press. Age the optical
 // response from input time, without rewinding past a displayed frame or
 // advancing beyond this document's clock on a foreign timestamp.
@@ -127,6 +162,8 @@ export function motionClock(win) {
   const frame = time => last = Math.max(last,time);
   return {
     frame,
+    request(step) { return motionFrame(win).request(step); },
+    cancel(ticket) { if (ticket) ticket(); },
     // A discarded gesture has no position or velocity left to inherit.
     // A fresh press can already be waiting in that same event queue.
     reset() { last = 0; },

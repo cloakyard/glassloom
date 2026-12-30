@@ -37,7 +37,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
   const residualSpeed = now => Math.max(-520,Math.min(520,speed))*Math.exp(-Math.max(0,now-last)/65);
   function schedule(prime = true) {
     if (frame || signal.aborted) return;
-    frame = win.requestAnimationFrame(draw);
+    frame = clock.request(draw);
     if (prime && !reduced.matches && !native.matches) invalidate();
   }
   function draw(now) {
@@ -99,7 +99,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     if (redraw) invalidate();
   }
   function reset() {
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     spring.reset();
     speed = pull = 0;
     blend = undefined;
@@ -197,7 +197,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       schedule();
     },
     reset() { held = false; reset(); },
-    stop() { win.cancelAnimationFrame(frame); },
+    stop() { clock.cancel(frame); },
   };
 }
 

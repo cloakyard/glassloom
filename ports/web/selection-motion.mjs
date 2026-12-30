@@ -22,7 +22,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     if (signal.aborted) return;
     if (!frame) {
       sampledAt = Math.max(sampledAt,now);
-      frame = win.requestAnimationFrame(draw);
+      frame = clock.request(draw);
     } else if (opticalMotion) return;
     // A grip can catch a CSS-only animation. Keep the queued control
     // callback and put its surface behind it before the next frame.
@@ -121,10 +121,10 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     displayed = position;
     opticalMotion = !!sample.lift || sample.moving;
     const pending = paint(position,sample.lift,moving || grip != null,velocity);
-    if (!signal.aborted && (moving || sample.moving || pending)) frame = win.requestAnimationFrame(draw);
+    if (!signal.aborted && (moving || sample.moving || pending)) frame = clock.request(draw);
   }
   function snap(now) {
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     pressure.reset();
     grip = limit(grip);
     draw(now);
@@ -138,7 +138,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     if (grip!=null) pressure.press(now);
     schedule(now);
   },{signal});
-  signal.addEventListener("abort",()=>win.cancelAnimationFrame(frame),{once:true});
+  signal.addEventListener("abort",()=>clock.cancel(frame),{once:true});
   return {
     needsFrame:()=>!!frame && !signal.aborted && opticalMotion,
     get contrast() { return contrast.matches; },
@@ -165,7 +165,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
     settle(from,next) {
       if (from<0 || next<0) {
         // An empty picker has no segment to travel to or from.
-        win.cancelAnimationFrame(frame);
+        clock.cancel(frame);
         frame = velocity = 0;
         pressure.reset();
         opticalMotion = false;

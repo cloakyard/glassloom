@@ -145,7 +145,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // launches Search. Keep the transition between the button step and
   // its surface paint, including when a held cap starts to settle.
   function queue() {
-    if (!frame && live()) frame = win.requestAnimationFrame(advance);
+    if (!frame && live()) frame = clock.request(advance);
   }
   const feedback = {navigation:true,invalidate(){ queue(); invalidate(); }};
   const trigger = mountGlassButton(open,feedback);
@@ -585,7 +585,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   },{signal});
   reduced.addEventListener("change",()=>{
     if (!reduced.matches) return;
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     advance(win.performance.now());
   },{signal});
   return {layers,select:()=>select(),focus:()=>change("editing"),close:()=>change("tabs"),
@@ -595,7 +595,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       events.abort();
       size.disconnect();
       win.cancelAnimationFrame(resizing);
-      win.cancelAnimationFrame(frame);
+      clock.cancel(frame);
       for (const [el,inert] of original) el.inert = inert;
       if (expanded===null) open.removeAttribute("aria-expanded");
       else open.setAttribute("aria-expanded",expanded);

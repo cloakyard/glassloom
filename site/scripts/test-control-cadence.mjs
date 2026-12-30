@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {fileURLToPath} from "node:url";
+import {motionClock,motionFrame} from "../../ports/web/spring.mjs";
 import {launch,openScene} from "./inspect/browser.mjs";
 import {verifyAdapter} from "./inspect/adapter.mjs";
 import {build,sources} from "./inspect/package.mjs";
@@ -11,18 +12,27 @@ const root = fileURLToPath(new URL("../../",import.meta.url));
 const bundle = await build(await sources(root));
 // Reuse the player layout with direct surface invalidation. The inspector's
 // normal flush between checkpoints deliberately decouples these two clocks.
+bundle.files.set("player.html",Buffer.from(bundle.files.get("player.html").toString()
+  .replace("<style>",`<link rel="stylesheet" href="./${bundle.version}/editor.css"><style>`)));
 bundle.files.set("player.mjs",Buffer.from(`
-import {editorLayer,loadShader,mountGlassButton,mountMediaSlider,mountPicker,mountSurface,mountSwitch}
+import {editorLayer,loadShader,mountGlassButton,mountMediaSlider,mountPicker,mountSurface,mountSwitch,mountTabDock,tabDockLayers}
   from "./${bundle.version}/index.mjs";
 const section = document.querySelector("section");
 section.insertAdjacentHTML("beforeend",'<div class="gl-segmented" role="radiogroup">'+
   '<button role="radio">Track</button><button role="radio">Album</button></div>');
 const group = section.lastElementChild;
 section.insertAdjacentHTML("beforeend",'<button type="button" id="navigation"><span>Back</span></button>');
-const options = {invalidate:()=>surface.invalidate()};
+let surface;
+const options = {invalidate:()=>surface?.invalidate()};
 const picker = mountPicker(group,i=>picker.update(i),options);
 picker.update(0);
-const surface = mountSurface({
+section.insertAdjacentHTML("beforeend",'<nav><div data-gl-section="views" role="tablist" aria-label="Browse">'+
+  '<button id="songs" role="tab" aria-controls="list">Songs</button>'+
+  '<button id="albums" role="tab" aria-controls="library">Albums</button>'+
+  '</div></nav><div id="list"></div><div id="library"></div>');
+const dock = mountTabDock(section.querySelector("nav"),{selection:"songs",adaptive:options});
+window.invalidateBackdrop = options.invalidate;
+surface = mountSurface({
   // Only scheduling is measured. Keep software shader work small
   // without changing hit targets, CSS geometry or the live draw path.
   pixelRatio:${hardware ? "devicePixelRatio" : ".25"},
@@ -31,7 +41,8 @@ const surface = mountSurface({
     ...mountMediaSlider(document.querySelector("#position"),{...options,width:37,height:24}).layers,
     ...mountSwitch(document.querySelector("#repeat"),options).layers,
     mountGlassButton(document.querySelector("#play"),options).layer,...picker.layers,
-    mountGlassButton(document.querySelector("#navigation"),{...options,navigation:true}).layer],
+    mountGlassButton(document.querySelector("#navigation"),{...options,navigation:true}).layer,
+    ...tabDockLayers(dock)],
   paintBackdrop(canvas) {
     const ctx=canvas.getContext("2d");
     ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -51,6 +62,36 @@ async function device(page,renderer) {
   assert(result && !/swiftshader|llvmpipe|lavapipe|warp|software/i.test(result),"Unconfirmed WebGL hardware");
   return result;
 }
+
+test("two surfaces share one sample through cancellation and re-grip",()=>{
+  const frames=new Set(), events=[];
+  const win={
+    requestAnimationFrame(fn) { frames.add(fn); return fn; },
+    cancelAnimationFrame(fn) { frames.delete(fn); },
+    reportError(error) { events.push(error.message); }
+  };
+  const a=motionClock(win), b=motionClock(win);
+  const first=motionFrame(win);
+  a.cancel(a.request(()=>events.push("discarded")));
+  assert.equal(frames.size,0);
+  a.request(time=>{
+    events.push(time);
+    b.cancel(old);
+    b.request(next=>events.push(next));
+  });
+  const old=b.request(()=>events.push("revoked"));
+  b.request(()=>{ throw Error("host"); });
+  a.request(()=>events.push("survived"));
+  const second=motionFrame(win);
+  assert.equal(frames.size,1);
+  first.sample(8);
+  second.sample(8);
+  assert.deepEqual(events,[8,"host","survived"]);
+  assert.equal(frames.size,1);
+  for (const run of [...frames]) run(16);
+  assert.deepEqual(events,[8,"host","survived",16]);
+  assert.equal(frames.size,0);
+});
 
 test("direct contact updates the visible glass in the same frame",async t=>{
   const browser=await launch(adapter);
@@ -107,7 +148,8 @@ test("direct contact updates the visible glass in the same frame",async t=>{
         for (const [name,selector,face] of [
           ["button","#play","#play span"],["navigation","#navigation","#navigation span"],
           ["slider","#position",".gl-media-thumb"],
-          ["switch","#repeat",".gl-switch-thumb"],["picker","[role=radio]","[role=radio]"]
+          ["switch","#repeat",".gl-switch-thumb"],["picker","[role=radio]","[role=radio]"],
+          ["dock","#songs","nav .gl-selection-face"]
         ]) {
           const input=document.querySelector(selector);
           const target=document.querySelector(face);
@@ -123,6 +165,28 @@ test("direct contact updates the visible glass in the same frame",async t=>{
             Object.defineProperty(event,"timeStamp",{value:now});
             receiver.dispatchEvent(event);
           }
+          // A moving backdrop may already have booked the first paint.
+          // Start from rest so a returning lens can't mask the ordering.
+          window.invalidateBackdrop();
+          contact("down");
+          const queued=Array.from({length:5},()=>tick());
+          if (name==="dock") {
+            // Check both the lift and the grip after a 300 ms hold.
+            tick(300-queued.length*1000/hz);
+            const origin=target.parentElement.style.transform;
+            const drag=Array.from({length:5},(_,i)=>{
+              contact("move",8+i*400/hz);
+              return tick();
+            });
+            if (origin===target.parentElement.style.transform) throw Error("No dock travel");
+            contact("cancel");
+            trace.dock={queued,drag};
+            continue;
+          }
+          contact("cancel");
+          tick(1500);
+          tick();
+          if (frames.size || snapshot()!==initial) throw Error("Stale queued pickup "+name);
           // Interrupt native activation while the queued frame is only
           // advancing CSS. The first optical submission must already
           // contain the current lift and follow the control thereafter.
@@ -188,13 +252,14 @@ test("direct contact updates the visible glass in the same frame",async t=>{
           // paint during the press and then cancel a second contact.
           const caught=target.getBoundingClientRect();
           const center=caught.x+caught.width/2-(box.x+box.width/2);
+          window.invalidateBackdrop();
           contact("down",center);
           const interrupted=[tick(),tick(1000*2/hz),tick()];
           contact("cancel",center);
           interrupted.push(tick(),tick(1000*3/hz));
           if (["stale","missed"].includes(tick(1500))) throw Error("Stale settling frame "+name);
           const idle=tick();
-          trace[name]={press,held,drag,release,interrupted,idle,pending:frames.size,handoff};
+          trace[name]={queued,press,held,drag,release,interrupted,idle,pending:frames.size,handoff};
         }
         return trace;
       },{renderer,hz});
@@ -203,10 +268,13 @@ test("direct contact updates the visible glass in the same frame",async t=>{
         t.diagnostic(JSON.stringify({renderer,gpu,width,height,scale,appearance,hz}));
       }
       assert.equal(host.errors,0);
+      const {dock,...controls}=result;
+      assert.deepEqual(dock,{queued:Array(5).fill(1),drag:Array(5).fill(1)},"Queued dock "+backend+" "+hz+" Hz");
       t.diagnostic(JSON.stringify({renderer,hz,button:result.button.handoff,navigation:result.navigation.handoff,switch:result.switch.handoff,picker:result.picker.handoff}));
       const handoffs={button:6,navigation:6,slider:0,switch:3,picker:3};
-      for (const [control,trace] of Object.entries(result))
+      for (const [control,trace] of Object.entries(controls))
         assert.deepEqual(trace,{
+          queued:Array(5).fill(1),
           handoff:Array(handoffs[control]).fill(1),
           press:Array(8).fill(1),held:0,drag:control==="button" || control==="navigation" ? [] : [1,1,1,1,1,0],
           release:Array(6).fill(1),

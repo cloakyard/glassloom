@@ -81,7 +81,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     }
     scale = nextScale;
     pressed = nextPressed;
-    if (p.moving || shape.moving || tail?.moving) frame = win.requestAnimationFrame(paint);
+    if (p.moving || shape.moving || tail?.moving) frame = clock.request(paint);
     // Pressure tint is CSS. Only a changed optical face or shader state
     // needs another pass through the surface.
     if (redraw) invalidate();
@@ -100,7 +100,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
         geometry.release(now,cancelled,undefined,direct && factor>1);
     }
     if (frame==null) {
-      frame = win.requestAnimationFrame(paint);
+      frame = clock.request(paint);
       if (layer.needsFrame()) invalidate();
     }
   }
@@ -195,7 +195,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     liftFace();
   },{signal});
   reduced.addEventListener("change",() => {
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     pointer.reset();
     finger.reset();
     fading = undefined;
@@ -211,7 +211,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     if (signal.aborted) return;
     events.abort();
     finish();
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     button.classList.remove("gl-button");
     face.style.removeProperty("--gl-pressure");
     face.style.removeProperty("--gl-scale");

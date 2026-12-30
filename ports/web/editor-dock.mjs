@@ -457,7 +457,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     invalidate?.();
   }
   function schedule() {
-    if (!frame) frame = win.requestAnimationFrame(draw);
+    if (!frame) frame = clock.request(draw);
   }
   return {
     shoulderLoad,
@@ -647,7 +647,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       schedule();
     },
     reset() {
-      win.cancelAnimationFrame(frame);
+      clock.cancel(frame);
       clock.reset();
       response.reset();
       normal.reset();
