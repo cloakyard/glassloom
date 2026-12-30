@@ -157,6 +157,20 @@ async function run(engine) {
       await settle();
       assert.equal((await read()).stage,"selected");
       assert.equal(await page.evaluate(()=>document.activeElement.id),"outside");
+      // A window or script can blur the field before another element
+      // takes focus. Keep the query active until a new owner is known.
+      await page.evaluate(()=>{ test.view.focus(); test.term.blur(); });
+      await settle();
+      assert.equal((await read()).stage,"editing");
+      await focus("#term");
+      assert.equal((await read()).focused,"term");
+      await page.evaluate(()=>test.term.blur());
+      await page.locator("#outside").focus();
+      await settle();
+      const moved = await read();
+      assert.deepEqual([moved.stage,moved.hidden,moved.changes.slice(-2),moved.query],
+        ["selected",false,["editing","selected"],"Lake"]);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"outside");
       await focus("#trips");
       await key(reduced?"ArrowRight":"ArrowLeft");
       const done = await read();

@@ -322,6 +322,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     }
     const owner = root.getRootNode().activeElement;
     const previousStage = stage, wasEditing = stage==="editing";
+    if (wasEditing) doc.removeEventListener("focusin",resumeFocus,true);
     stage = next;
     slot?.cancel(stamp);
     semantics(previousStage);
@@ -512,10 +513,18 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     exit = event;
     win.setTimeout(()=>{ if (exit===event) exit = undefined; },0);
   }
+  // A plain blur can precede the next keyboard owner by several frames.
+  // Read focus inside the dock's own tree, even in a closed shadow root.
+  function resumeFocus(e) {
+    if (wide && stage==="editing" && !root.contains(root.getRootNode().activeElement))
+      change("selected",e.timeStamp,"outside");
+  }
   // A keyboard user can tab directly out of the editor. Reveal the
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
-    if (!wide || stage!=="editing") return;
+    if (stage!=="editing") return;
+    if (!e.relatedTarget) doc.addEventListener("focusin",resumeFocus,{signal,capture:true,once:true});
+    if (!wide) return;
     const leaving = exit && !exit.defaultPrevented;
     exit = undefined;
     // A null target can mean the window lost focus or a host revoked

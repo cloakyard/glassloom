@@ -162,7 +162,7 @@ Destroy each controller before removing its nodes. The application owns undo, fi
 
 ### Expand a search tab
 
-Open [Coastline](http://127.0.0.1:4321/explore.html) in the standalone app. Drag the lens across the tabs, tap Search, then tap the field and type **lake**. Pick the result or dismiss with Escape. On a tablet, tap the background to keep Search selected while releasing the keyboard.
+Open [Coastline](http://127.0.0.1:4321/explore.html) in the standalone app. Drag the lens across the tabs, tap Search, then tap the field and type **lake**. Pick the result or dismiss with Escape. On a tablet, tap the background to keep Search selected while releasing the keyboard. If the field blurs without a new focus target, the editor keeps the query and waits. Moving focus to another control outside the dock restores the tabs. Returning focus to the field continues the edit.
 
 - Copy the [markup](example/explore.html) and follow the [mount and cleanup example](../../docs/integration.md#expand-search-from-the-tab-bar). Import `mountTabSearch` from the packaged `index.mjs` and load `layout.css` before `editor.css`. Only the Places menu needs `commands.css`.
 - Pass a mounted adaptive dock to `mountTabSearch(bar, dock, options)`. Keep the dock directly inside `[data-gl-tab-rail]`. Use the full app as the adaptive container so height checks see the available space. Send `search.layers` to the surface once. These already include the tab lens.
