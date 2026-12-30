@@ -307,6 +307,7 @@ done
 "$python" evidence/verification/menu-native/hover/verify.py
 "$python" evidence/verification/menu-native/visibility/verify.py
 "$python" evidence/verification/menu-native/palette/verify.py
+"$python" evidence/verification/menu-native/textures/verify.py
 "$python" evidence/verification/menu-native/windows/verify.py
 "$python" evidence/verification/menu-native/ubuntu/verify.py
 menus=evidence/interaction/menu/tree/previews

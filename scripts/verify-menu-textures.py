@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure paired menu captures over identical textures at 2× or on the 1× reduced host."""
 import argparse
+import io
 import json
 from pathlib import Path
 
@@ -38,6 +39,18 @@ def source(scene, theme, scale):
     return crop if scale == 2 else crop.reshape(180, 2, 240, 2, 3).mean(axis=(1, 3))
 
 
+def bare_host(card, profile):
+    # Compare the bare host against the sRGB source, without converting
+    # the measured glass, the edge pixels or the exact dismissal check.
+    if not profile:
+        return card
+    from PIL import ImageCms
+    source_profile = ImageCms.ImageCmsProfile(io.BytesIO(profile))
+    color = ImageCms.profileToProfile(Image.fromarray(card.astype(np.uint8)),
+                                      source_profile, ImageCms.createProfile("sRGB"))
+    return np.asarray(color, dtype=np.int16)
+
+
 def read(folder, theme, reduced):
     receipt = json.loads((folder/"events.json").read_text())
     scale = 1 if reduced else 2
@@ -48,19 +61,31 @@ def read(folder, theme, reduced):
     require([e["name"] for e in receipt["events"]] == ORDER, f"{folder} event order")
     require({p.stem for p in folder.glob("*.png")} == set(ORDER), f"{folder} frames")
     cards = {}
+    profiles = set()
+    sizes = set()
     for event in receipt["events"]:
         name = event["name"]
         require(event["actions"] == event["selection"] == 0 and event["focused"] == (not reduced),
                 f"{folder}/{name} unexpected interaction")
-        frame = rgb(folder/f"{name}.png")
-        require(frame.shape == (340*scale, 640*scale, 3), f"{folder}/{name} dimensions")
-        cards[name] = frame[103*scale:283*scale, 52*scale:292*scale].copy()
+        with Image.open(folder/f"{name}.png") as image:
+            # A 2× GPUI content window can include two bottom scanlines.
+            # Preserve the same origin and crop, as in the keyboard replay.
+            heights = (340,) if reduced else (680, 682)
+            require(image.width == 640*scale and image.height in heights,
+                    f"{folder}/{name} dimensions")
+            sizes.add(image.size)
+            profiles.add(image.info.get("icc_profile"))
+            box = (52*scale, 103*scale, 292*scale, 283*scale)
+            cards[name] = np.array(image.crop(box).convert("RGB"), dtype=np.int16)
+    require(len(sizes) == 1, f"{folder} changed window size")
+    require(len(profiles) == 1, f"{folder} changed display profile")
+    profile = profiles.pop()
     require(np.ptp(cards["rest"][10*scale:], axis=(0, 1)).max() <= 1, f"{folder} initial host")
     panels, hosts = {}, {}
     for scene in SCENES:
         closed, opened, dismissed = (cards[f"{state}-{scene}"] for state in STATES)
         expected = source(scene, theme, scale)
-        error = mae(closed, expected)
+        error = mae(closed if reduced else bare_host(closed, profile), expected)
         require(error <= (8 if reduced else 2), f"{folder}/{scene} wrong background {error}")
         require(np.array_equal(closed, dismissed), f"{folder}/{scene} stale dismissal")
         region = np.s_[2*scale:167*scale, 41*scale:198*scale]
@@ -91,6 +116,10 @@ def compare(root, theme, reduced):
     native, a, hosts_a = read(root/theme/"swiftui", theme, reduced)
     platform, b, hosts_b = read(root/theme/"gpui", theme, reduced)
     require(native == platform, f"{theme} different operating systems")
+    if not reduced:
+        with Image.open(root/theme/"swiftui/rest.png") as left, Image.open(root/theme/"gpui/rest.png") as right:
+            require(left.info.get("icc_profile") == right.info.get("icc_profile"),
+                    f"{theme} different display profiles")
     scale = 1 if reduced else 2
     scores = {scene: metrics(a[scene], b[scene], scale) for scene in SCENES[:-1]}
     shifts = {name: metrics(p["stripes"], p["shift"], scale)["face"]

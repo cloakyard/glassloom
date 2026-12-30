@@ -283,6 +283,7 @@ on:
       - 'evidence/verification/menu-native/**'
       - 'evidence/interaction/menu/tree/previews/linux/**'
       - 'scripts/verify-menu-native-tree.py'
+      - 'scripts/verify-menu-textures.py'
       - 'scripts/verify-menu-tree.py'
       - 'evidence/performance/menu-copy/**'
       - 'evidence/performance/material-solver/**'
@@ -1446,6 +1447,7 @@ jobs:
           /usr/bin/python3 evidence/verification/menu-native/hover/verify.py
           /usr/bin/python3 evidence/verification/menu-native/visibility/verify.py
           /usr/bin/python3 evidence/verification/menu-native/palette/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/textures/verify.py
           /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py

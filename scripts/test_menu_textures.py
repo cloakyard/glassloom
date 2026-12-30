@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT/"evidence/interaction/menu/textures"
@@ -49,6 +50,28 @@ class MenuTextures(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, reason):
                         TOOLS["read"](folder, "light", True)
                     shutil.copyfile(src/f"{target}.png", folder/f"{target}.png")
+
+    def test_live_host_color_check_keeps_unconverted_menu_pixels(self):
+        from PIL import ImageCms
+        card = TOOLS["source"]("coffee", "light", 2)
+        original = card.copy()
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        checked = TOOLS["bare_host"](card, profile)
+        np.testing.assert_array_equal(checked, original)
+        self.assertEqual(checked.dtype, np.int16)
+        np.testing.assert_array_equal(card, original)
+        self.assertIs(TOOLS["bare_host"](card, None), card)
+
+    def test_mixed_display_profiles_are_rejected_before_scoring(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)/"gpui"
+            shutil.copytree(MAC/"before/light/gpui", folder)
+            frame = folder/"open-coffee.png"
+            with Image.open(frame) as image:
+                changed = image.copy()
+            changed.save(frame, icc_profile=b"changed profile")
+            with self.assertRaisesRegex(ValueError, "changed display profile"):
+                TOOLS["read"](folder, "light", True)
 
     def test_must_not_grade_reduced_captures_as_live_refraction(self):
         with self.assertRaisesRegex(ValueError, "unexpected scale"):
