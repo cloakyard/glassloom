@@ -83,5 +83,13 @@ Use the repository's Playwright dependencies and set `WEB` to the extracted `gla
 
 ```sh
 node site/scripts/test-panel-frames.mjs "$WEB"/glassloom-* > target/panel-frames.json
+python3 scripts/verify-status-web.py --bridge target/panel-frames.json
+```
+
+With no arguments the verifier checks both saved recordings. Pass `--package target/status-zip.json` alongside `--bridge` to check that the [status replay](../README.md#repeat) used the same package and browser versions. The verifier requires the bridge to close Capture without hidden edits in every run. It allows the ordinary focus check to catch a slow trip in a fresh run.
+
+To inspect the original WebKit behavior separately, run the following command. A future browser may prevent the hidden edits on its own.
+
+```sh
 node site/scripts/test-panel-frames.mjs "$WEB"/glassloom-* --unguarded-webkit > target/unguarded-webkit.json
 ```

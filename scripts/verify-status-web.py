@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence/verification"
@@ -89,6 +91,54 @@ def verify_ownership(path, *, before=False):
     return len(profiles) * 2
 
 
+def verify_bridge(path, *, saved=False, guarded=True, compare_with=None):
+    """Check the host/app/editor replay, including its negative controls."""
+    report = json.loads(path.read_text())
+    assert re.fullmatch("glassloom-[0-9a-f]{16}", report["module"])
+    assert report["suspendCaption"] is guarded
+    assert report["platform"] and report["release"] and report["input"]
+    engines = ("chromium", "firefox", "webkit") if guarded else ("webkit",)
+    runs = report["runs"]
+    assert [(r["engine"], r["touch"], r["nested"]) for r in runs] == [
+        (engine, touch, nested)
+        for engine in engines for touch in (False, True) for nested in (False, True)
+    ], f"{path} must include every input and editor placement exactly once"
+    if compare_with:
+        other = json.loads(compare_with.read_text())
+        assert report["module"] == other["module"], "Compared replays used different builds"
+        assert {(r["engine"], r["version"]) for r in runs} == {
+            (r["engine"], r["version"]) for r in other["runs"] if r["engine"] in engines
+        }, "Compared replays used different browsers"
+    consumed = dict(trusted=True, consumed=True, offered=False)
+    declined = dict(trusted=True, consumed=False, offered=False)
+    for r in runs:
+        assert r["version"] and r["width"] == (390 if r["touch"] else 500)
+        assert r["disabledEscape"] == r["wrongOrigin"] == dict(keys=[consumed, declined], focus="iframe"), r
+        assert r["enabledEscape"] == dict(
+            keys=[consumed, dict(declined, offered=True)], focus="help" if r["nested"] else "opener"
+        ), r
+        assert r["staleIgnored"] is r["unrelatedIgnored"] is True, r
+        assert r["sustainedOpen"] is False and r["outside"] == "ab" and r["actions"] == 0, r
+
+        # The ordinary 100 ms check can catch a slow trip in CI. Only the
+        # historical comparison requires all unassisted trips to be missed.
+        raw, enabled = r["disabledBrief"], r["enabledBrief"]
+        if saved:
+            assert raw["open"] is True, r
+            assert enabled["returned"] is (not guarded), r
+        assert enabled["open"] is False and enabled["hiddenEdit"] is (not guarded), r
+        for trip in (raw, enabled):
+            assert isinstance(trip["open"], bool) and isinstance(trip["returned"], bool), r
+            if trip["returned"]:
+                assert math.isfinite(trip["ms"]) and trip["ms"] > 0, r
+                retained = trip["open"] or (trip is enabled and not guarded)
+                assert trip["focus"] == ("iframe" if retained else "opener"), r
+            else:
+                assert not trip["open"] and trip["ms"] is None and trip["focus"] == "outside", r
+        assert enabled["outside"] == ("" if enabled["returned"] else "q"), r
+    return len(runs)
+
+
 def verify(path, *, before=False, package_only=False):
     menu = native("menu")
     panel = native("panel")
@@ -127,6 +177,7 @@ def verify(path, *, before=False, package_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, help="Also check an extracted ZIP replay")
+    parser.add_argument("--bridge", type=Path, help="Also check a fresh test-panel-frames.mjs replay")
     args = parser.parse_args()
     before = verify(SAVED / "before.json", before=True)
     after = verify(SAVED / "results.json")
@@ -140,7 +191,14 @@ if __name__ == "__main__":
     ownership = verify_ownership(SAVED / "ownership.json")
     assert verify_ownership(SAVED / "ownership-before.json", before=True) == ownership
     print(f"Verified {ownership} nested and late-mounted editor Escape checks.")
+    bridge = SAVED / "bridge/results.json"
+    paired = verify_bridge(bridge, saved=True)
+    unguarded = verify_bridge(SAVED / "bridge/webkit-before.json", saved=True, guarded=False, compare_with=bridge)
+    print(f"Verified {paired} paired frame bridge runs and {unguarded} unguarded WebKit edits.")
     if args.package:
         count = verify(args.package, package_only=True)
         verify_panels(args.package)
         print(f"Verified {count} ZIP runs against the Mac actions and {edges} edge placements.")
+    if args.bridge:
+        count = verify_bridge(args.bridge, compare_with=args.package)
+        print(f"Verified {count} fresh frame bridge runs with no hidden edits or unintended actions.")

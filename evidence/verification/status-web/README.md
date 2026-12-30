@@ -54,7 +54,7 @@ The [browser replay](../../../site/scripts/test-panel-editors.mjs) used two loop
 
 In the first test, the app could observe focus entering a foreign editor but received no blur when it left. [The shared popover controller](../../../ports/web/popover.mjs) checks the app’s focus every 100 ms while a status panel delegates focus to an opaque frame. It cannot read that editor’s text or keyboard events. A busy browser can delay that check. The controller also observes focus in accessible parent documents to catch brief departures. All six profiles recorded zero app focus reads in three 250 ms windows, while idle before editing, after returning to a panel control and after teardown. Each window followed a 150 ms settling interval. The same-origin editor instead passes an unhandled Escape to its nearest open dialog. The next Escape closed Capture and restored its trigger on all six profiles.
 
-The comparison used `glassloom-46b566800928947a` and `glassloom-04a158583b9b7b9e`, with only the panel changes applied to the first module. The mouse profile used a 500 px app inside its own origin. The emulated touch profile used a 390 px app inside the other origin. Both used keyboard input and the three browser versions below. Escape from a cross-origin editor and real touch or assistive feedback remain unverified.
+The comparison used `glassloom-46b566800928947a` and `glassloom-04a158583b9b7b9e`, with only the panel changes applied to the first module. The mouse profile used a 500 px app inside its own origin. The emulated touch profile used a 390 px app inside the other origin. Both used keyboard input and the three browser versions below. This run did not cover Escape from a cross-origin editor, real touch or assistive feedback.
 
 ### Escape across documents and after late mounting
 
@@ -79,6 +79,8 @@ The controller now listens for focus in accessible parent documents while the pa
 | Closing and immediately reopening ignored the previous dismissal | 6 of 6 |
 
 The test covers reachable ancestors. A different-origin parent can hide a brief exit, and an independent cross-origin editor owns its keyboard events. Keep a keyboard path back to the host and an accessible close control.
+
+The [three-origin replay](parent/README.md) measures this gap. If you control all three pages, the [optional frame bridge](bridge/README.md) lets the editor decline Escape and the outer page report a focus departure. In all 12 paired cases the editor kept its first Escape and the next one closed the intended dialog. This requires integration on each page.
 
 The [test](../../../site/scripts/test-panel-escape.mjs) used Playwright keyboard input with a mouse or emulated touch on macOS in the three engines below. Run it with the extracted package.
 
