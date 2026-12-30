@@ -175,6 +175,8 @@ def main():
                "devices": {d: compare(pair) for d, pair in pairs.items()}}
     for device, pair in pairs.items():
         pair[1]["pixels"] = summary["devices"][device]["pixelBounds"]
+        if local and any("snapshots" in run for run in pair):
+            summary["devices"][device]["screenshotWindows"] = [run.get("snapshots") for run in pair]
     # Local profiles can contain arbitrary strings. Keep the JSON inert.
     payload = json.dumps(pairs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     note = ("The simulator server delayed each WebGL module and shader source response by 800 ms. "
@@ -295,6 +297,13 @@ function paint(){
     row("Link to status",t.lastLinkToFirstStatus);
     row("Frame validation",t.frameCheck);
     row("Interactive to live",t.interactiveToLive);
+    if(launch==="expansion" && data.snapshots?.[state]){
+      const [a,b]=data.snapshots[state].relativeToLiveMs;
+      const interval=b<0 ? (-b)+" to "+(-a)+" ms before" :
+        a>0 ? a+" to "+b+" ms after" : "across";
+      add(card,"p",names[state]+" screenshot requested "+interval+" the page’s live mark. "+
+        "The display may present the frame later.","snapshot");
+    }
     if(observed){
       row("Interactive to artwork context",observed.interactiveToArtContext);
       const gap=observed.maxCallbackGap;

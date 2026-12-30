@@ -367,6 +367,36 @@ def verify_visits(launches):
         raise ValueError("Expected expansion then a separate submission navigation")
 
 
+def snapshot_windows(captures, frames, launches):
+    """Bracket XCTest screenshot calls against the expansion navigation's page clock.
+
+    Clock precision and compositor queues prevent inferring display timestamps.
+    A solid pixel sample remains a miss even if the page reported live earlier.
+    """
+    trace = launches["expansion"]["trace"]
+    origin, marks = trace["origin"], trace["marks"]
+    next_origin = launches["submission"]["trace"]["origin"]
+    if not isinstance(captures, dict) or set(captures) != set(frames):
+        raise ValueError("Expected one screenshot interval for each Search state")
+    previous = origin
+    result = {}
+    for name in frames:
+        span = captures[name]
+        if (not isinstance(span, list) or len(span) != 2 or
+                not all(type(t) is int for t in span) or
+                not previous <= span[0] <= span[1] < next_origin):
+            raise ValueError(f"Invalid or out-of-order screenshot interval for {name}")
+        # XCTest takes the start picture before issuing the Search tap.
+        # Round outward to cover the resolution of both clocks.
+        tap = origin + marks["pointerdown"]
+        if ((name == "start" and span[1] > tap + 1)
+                or (name != "start" and span[0] < tap - 1)):
+            raise ValueError(f"Search screenshot on the wrong side of the first tap for {name}")
+        result[name] = dict(unixMs=span, relativeToLiveMs=[t - origin - marks["live"] for t in span])
+        previous = span[1]
+    return result
+
+
 def startup_report(out, report):
     launches = {}
     for path in out.glob("*.trace"):
@@ -379,8 +409,16 @@ def startup_report(out, report):
         raise ValueError("Missing launch trace for expansion or submission")
     verify_visits(launches)
     metadata = {key: report[key] for key in ("model", "runtime", "package", "sha256", "submitted")}
-    return dict(**metadata, units="page times in ms since navigation, durations in ms, origin in Unix ms",
-                expansion=launches["expansion"], submission=launches["submission"])
+    result = dict(**metadata, units="page times in ms since navigation, durations in ms, origin in Unix ms",
+                  expansion=launches["expansion"], submission=launches["submission"])
+    log = out / "run.log"
+    if log.exists():
+        rows = [line.removeprefix("Search snapshots ") for line in log.read_text().splitlines()
+                if line.startswith("Search snapshots ")]
+        if rows:
+            row, = rows
+            result["snapshots"] = snapshot_windows(json.loads(row), report["frames"], launches)
+    return result
 
 
 ROTATION_STEPS = ["portrait", "left", "upright", "right", "chosen", "returned"]
@@ -516,6 +554,10 @@ def replay(package, kind, source, port, out, video, profile=False, rotate=False)
         compare_native(report)
         if profile:
             startup = startup_report(out, report)
+            if "snapshots" not in startup:
+                raise ValueError("Missing XCTest screenshot intervals")
+            print("Opening screenshot relative to the page live mark (ms)",
+                  startup["snapshots"]["start"]["relativeToLiveMs"])
             if any(not {"frameCheck", "sourceOverlap"} <= startup[name]["intervals"].keys()
                    for name in ("expansion", "submission")):
                 raise ValueError("Missing WebGL resource timings or separate setup and first-frame checks")

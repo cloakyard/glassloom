@@ -38,6 +38,38 @@ class SearchStartup(unittest.TestCase):
                                          responses=dict(module=[200], glsl=[200, 304], shader=[200, 200])))
         self.phone, self.pad = self.root / "phone", self.root / "pad"
 
+    def test_xctest_snapshot_windows_preserve_the_pixel_result(self):
+        startup = read(self.phone, "startup")
+        frames = read(self.phone, "frames")
+        trace = startup["expansion"]["trace"]
+        live = trace["origin"] + trace["marks"]["live"]
+        spans = {key: [live + i*1000 - 30, live + i*1000 + 20]
+                 for i, key in enumerate(frames["frames"])}
+        windows = check["snapshot_windows"](spans, frames["frames"], startup)
+        self.assertEqual(windows["start"]["relativeToLiveMs"], [-30, 20])
+        startup["snapshots"] = windows
+        write(self.phone, "startup", startup)
+        grader["timings"](self.phone, frames)
+        self.assertFalse(grader["samples"](self.phone, frames)[0]["matched"])
+        windows["start"]["relativeToLiveMs"][0] += 1
+        write(self.phone, "startup", startup)
+        with self.assertRaisesRegex(ValueError, "Inconsistent screenshot offsets"):
+            grader["timings"](self.phone, frames)
+
+    def test_snapshot_bounds_belong_to_the_correct_visit_and_tap(self):
+        launch = read(self.phone, "startup")
+        trace = launch["expansion"]["trace"]
+        tap = trace["origin"] + trace["marks"]["pointerdown"]
+        end = launch["submission"]["trace"]["origin"]
+        spans = dict(start=[tap-9, tap-2], selected=[tap+2, tap+8], returned=[tap+10, end-1])
+        check["snapshot_windows"](spans, spans, launch)
+        for bad in [None, {}, {**spans, "extra": [tap,tap]}, dict(spans, start=[True,tap]),
+                    dict(spans, start=[tap-2, tap-5]), dict(spans, start=[tap+2, tap+2]),
+                    dict(spans, selected=[tap-2,tap]), dict(spans, returned=[tap+5, tap+6]),
+                    dict(spans, returned=[tap+9, end])]:
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "screenshot"):
+                check["snapshot_windows"](bad, spans, launch)
+
     def test_opaque_start_is_distinct_from_whether_touch_precedes_live(self):
         startup = read(self.phone, "startup")
         visit = startup["expansion"]
@@ -192,6 +224,33 @@ class WebGPUSubmission(unittest.TestCase):
                 path.write_text("".join(json.dumps(row) + "\n" for row in rows))
                 with self.assertRaisesRegex(ValueError, error):
                     compare(forward, path)
+
+    def test_same_package_retains_both_solid_openings_and_rotation(self):
+        root = traces.parents[1] / "snapshots"
+        versions = set()
+        for model in grader["MODELS"]:
+            for take in ("before", "after"):
+                folder = root / take / model
+                layout = read(folder, "frames")
+                versions.add((layout["package"], tuple(sorted(layout["sha256"].items()))))
+                grader["timings"](folder, layout)
+                rest, _ = grader["samples"](folder, layout)
+                missed = (take == "before") == (model == "iPhone-17")
+                self.assertEqual(rest["matched"], not missed)
+                self.assertEqual(rest["samples"]["start"]["fallbackColor"], missed)
+                self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+                if take == "before":
+                    rotation = read(folder, "rotation")
+                    check["check_rotation"](rotation)
+                    self.assertEqual(rotation["package"], layout["package"])
+                    self.assertEqual(rotation["sha256"], layout["sha256"])
+                else:
+                    window = read(folder, "startup")["snapshots"]["start"]["relativeToLiveMs"]
+                    if missed:
+                        self.assertLess(window[1], 0)
+                    else:
+                        self.assertGreater(window[0], 0)
+        self.assertEqual(len(versions), 1)
 
     def test_retained_first_display_miss(self):
         archive = traces.parents[1] / "ready"

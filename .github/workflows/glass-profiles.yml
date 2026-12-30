@@ -869,6 +869,7 @@ on:
       - 'scripts/check-webkit-search'
       - 'scripts/test_webkit_search.py'
       - 'scripts/test_webkit_search_startup.py'
+      - 'scripts/compare-webkit-search-startup.py'
       - 'scripts/compare-coast-latency.py'
       - 'reference/search-web/SearchWeb.swift'
       - 'reference/search-web/SearchWebTests.swift'
@@ -1613,6 +1614,10 @@ jobs:
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-ready.html" --before "$ready/before" --after "$ready/after" --report "$RUNNER_TEMP/ready.json"
           cmp "$RUNNER_TEMP/ready.json" "$ready/comparison.json"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-ready.html" --ready
+          snaps=evidence/interaction/convergence/search-mobile/compact/snapshots
+          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-snaps.html" --before "$snaps/before" --after "$snaps/after" --report "$RUNNER_TEMP/snaps.json"
+          cmp "$RUNNER_TEMP/snaps.json" "$snaps/comparison.json"
+          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-snaps.html" --snapshots
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps

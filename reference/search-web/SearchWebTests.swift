@@ -23,6 +23,9 @@ final class SearchWebTests: XCTestCase {
         let keyboardTip = app.buttons["Continue"].firstMatch
         let empty = web.staticTexts["No places found"].firstMatch
         var frames = [String: [String: [CGFloat]]]()
+        #if SEARCH_STARTUP
+        var snapshots = [String: [Int64]]()
+        #endif
         func capture(_ name: String) {
             // Allow the spring and software keyboard to settle before measuring.
             Thread.sleep(forTimeInterval: 0.8)
@@ -36,7 +39,17 @@ final class SearchWebTests: XCTestCase {
                 rects[key] = [rect.minX, rect.minY, rect.width, rect.height]
             }
             frames[name] = rects
-            let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            // Bracket the screenshot request itself. Attachment export and
+            // the accessibility queries above can take multiple frames.
+            #if SEARCH_STARTUP
+            let start = Date().timeIntervalSince1970
+            #endif
+            let image = XCUIScreen.main.screenshot()
+            #if SEARCH_STARTUP
+            let end = Date().timeIntervalSince1970
+            snapshots[name] = [Int64(start * 1000), Int64(ceil(end * 1000))]
+            #endif
+            let screen = XCTAttachment(screenshot: image)
             screen.name = name
             screen.lifetime = .keepAlways
             add(screen)
@@ -108,6 +121,10 @@ final class SearchWebTests: XCTestCase {
         XCTAssertEqual(search.frame.minY, initial.minY, accuracy: 1)
         let json = try JSONSerialization.data(withJSONObject: frames, options: .sortedKeys)
         print("Search verified", String(decoding: json, as: UTF8.self))
+        #if SEARCH_STARTUP
+        let timing = try JSONSerialization.data(withJSONObject: snapshots, options: .sortedKeys)
+        print("Search snapshots", String(decoding: timing, as: UTF8.self))
+        #endif
     }
 
     @MainActor

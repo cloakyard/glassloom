@@ -76,6 +76,15 @@ def timings(folder, frames, *, delayed=False):
         results[visit] = dict(interactive=marks["interactive"], live=marks["live"], pointerdown=marks["pointerdown"],
                               selected=marks["selected"], glsl=trace["glsl"], **intervals)
     check["verify_visits"](startup)
+    # Profiles from before the screenshot clock was added have no brackets.
+    # Recreate the offsets from absolute timestamps, independent of the pixels.
+    if "snapshots" in startup:
+        windows = startup["snapshots"]
+        if not isinstance(windows, dict) or not all(isinstance(w, dict) for w in windows.values()):
+            raise ValueError("Missing screenshot timing records")
+        bounds = {key: window.get("unixMs") for key, window in windows.items()}
+        if check["snapshot_windows"](bounds, frames["frames"], startup) != windows:
+            raise ValueError("Inconsistent screenshot offsets from the live mark")
     if delayed:
         verify_early_selection(startup["expansion"]["trace"])
     return results, responses, [startup[name]["trace"]["origin"] for name in VISITS]
