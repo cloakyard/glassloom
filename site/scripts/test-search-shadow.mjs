@@ -152,6 +152,12 @@ async function run(engine) {
         const exit = await read();
         assert.deepEqual([exit.stage,exit.hidden,exit.query],["selected",false,"Lake"]);
       }
+      // A host can dismiss Search after focus has moved to a visible tab.
+      await focus("#trips");
+      await page.evaluate(()=>test.view.close());
+      await settle();
+      const retained = await read();
+      assert.deepEqual([retained.stage,retained.focused,retained.query],["tabs","trips","Lake"]);
       await page.evaluate(()=>test.view.focus());
       await page.locator("#outside").click();
       await settle();

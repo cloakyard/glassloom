@@ -357,8 +357,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       if (owner!==input) input.focus({preventScroll:true});
     } else if (transfer) {
       if (!disabledRegion(back) && !back.matches(":disabled")) back.focus({preventScroll:true});
-    } else if (!reason && (root.contains(owner) || owner===doc.body || next==="selected"))
+    } else if (!reason && (next==="selected" || owner===doc.body ||
+        owner===input || owner===back || owner===close)) {
+      // A visible destination can already own focus on a wide bar.
       (next==="tabs" ? open : back).focus({preventScroll:true});
+    }
     if (next==="editing" || wasEditing) fit();
     if (live() && stage===next) onChange(stage);
   }
