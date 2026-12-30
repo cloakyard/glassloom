@@ -5,6 +5,7 @@ import {mkdir,readdir} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {release} from "node:os";
 import {chromium,firefox,webkit} from "playwright";
+import {installOpeningClock} from "./inspect/step-opening.mjs";
 
 const root=resolve(process.argv[2]);
 const modules=(await readdir(root)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
@@ -28,6 +29,7 @@ async function fixture(browser,model) {
     if (!files.has(file)) return route.abort();
     return route.fulfill({path:join(folder,file),contentType:file.endsWith(".css")?"text/css":"text/javascript"});
   });
+  if (process.argv.includes("--step-openings")) await page.addInitScript(installOpeningClock);
   await page.goto("http://127.0.0.1/");
   await page.evaluate(async()=>{window.api=await import("/index.mjs")});
   return page;
@@ -176,6 +178,7 @@ async function mountTransfers() {
     const selected=panel.children[1];
     const opacity=()=>Number(getComputedStyle(selected).opacity);
     const current=motion={duration:panel.getAnimations().map(a=>a.effect.getTiming().duration),trace:[]};
+    if (window.stepOpening?.(panel,current,opacity)) return;
     const start=performance.now();
     function sample(){
       if (current!==motion || !panel.matches(":popover-open")) return;

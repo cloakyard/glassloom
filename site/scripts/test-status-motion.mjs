@@ -7,6 +7,7 @@ import {chromium,firefox,webkit} from "playwright";
 import {withTouch} from "./inspect/contact.mjs";
 import {launch} from "./inspect/adapter.mjs";
 import {tabKey} from "./tab-key.mjs";
+import {installOpeningClock} from "./inspect/step-opening.mjs";
 
 const root=resolve(process.argv[2]);
 const modules=(await readdir(root)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
@@ -72,6 +73,7 @@ async function install({api,before}) {
     const level=()=>round(Number(getComputedStyle(ink).opacity));
     const sample=opening={durations:el.getAnimations().map(a=>a.effect.getTiming().duration),
       opacity:level(),focus:focus(),trace:[]};
+    if (window.stepOpening?.(el,sample,level)) return;
     const start=performance.now();
     function observe(){
       if (sample!==opening || !extra.expanded) return;
@@ -101,8 +103,8 @@ async function install({api,before}) {
     },destroy(){observer.disconnect();surface?.destroy();buttons.forEach(b=>b.destroy());extra.destroy()}};
 }
 
-// Reuse the two SwiftUI Layers anchors. Only this shape comparison seeks the
-// opener's animation. All activation, focus, and lifetime checks use real input.
+// Reuse the two SwiftUI Layers anchors. This test seeks the opener's lift.
+// The optional opening clock only controls the subsequent menu or dialog.
 function lift(times) {
   const {opener,box}=statusProbe;
   const event=name=>opener.dispatchEvent(new PointerEvent(name,{bubbles:true,pointerType:"touch",
@@ -130,6 +132,7 @@ async function fixture(browser,model,reduced,api) {
     if (!files.has(file)) return route.abort();
     return route.fulfill({path:join(folder,file),contentType:file.endsWith(".css")?"text/css":"text/javascript"});
   });
+  if (process.argv.includes("--step-openings")) await page.addInitScript(installOpeningClock);
   await page.goto("http://127.0.0.1/");
   await page.evaluate(install,{api,before});
   return page;

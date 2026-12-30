@@ -55,13 +55,15 @@ Both renderers changed only the Next device face on hold. Its mean absolute chan
 
 On December 30, 2026, the replay ran headlessly on macOS 27.3.1 (26C91) in Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Each used a 740 × 520 dark desktop at 2×, light emulated touch at 402 × 874 at 3× and 820 × 1180 at 2×, and a second phone run with Reduce Motion. Playwright routed mouse, keyboard and taps. Held touch, cancellation on a presentation change and touch drag used Chromium's browser input protocol. Hardware touch, system device discovery and assistive speech remain unverified. Independent cross-origin editors still own their [Escape and focus routing](../parent/README.md).
 
-Use the site's Playwright installation and Python with Pillow. Set `WEB` to the extracted `glassloom-web` directory. The current module is `glassloom-f756fcd0b6ca4471` in preview `6bef35eb91d4`. To record the original failures, use `glassloom-787111effd5d1257` and append `--before` to the Node command.
+Use the site's Playwright installation and Python with Pillow. Set `WEB` to the extracted `glassloom-web` directory. The archived module is `glassloom-f756fcd0b6ca4471` in preview `6bef35eb91d4`. To record the original failures, use `glassloom-787111effd5d1257` and append `--before` to the Node command.
 
 ```sh
 python3 evidence/verification/status-web/motion/verify.py
 node site/scripts/test-status-motion.mjs "$WEB" > target/status-motion.json
 python3 evidence/verification/status-web/motion/verify.py --web target/status-motion.json
 ```
+
+The default replay samples live animation frames, as in this archive. To check the reveal curve under variable runner load, CI adds `--step-openings` after `"$WEB"`. The [test clock](../../../../site/scripts/inspect/step-opening.mjs) advances the browser animation once per callback and records computed opacity at 17 positions from 0 to 400 ms. Focus, input and dismissal still use browser events. Traces marked `"clock": "animation"` check interpolation only. Use the default command to assess dropped frames and elapsed time.
 
 For live appearance checks use a Mac with hardware support for both APIs. Choose a new destination directory.
 

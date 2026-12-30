@@ -258,6 +258,7 @@ on:
       - 'reference/interaction/StatusMotion.swift'
       - 'scripts/verify-status-motion.py'
       - 'site/scripts/test-status-motion.mjs'
+      - 'site/scripts/inspect/step-opening.mjs'
       - 'patches/zed-linux-x11-repeat.patch'
       - 'ports/linux/examples/fixture_x11_keys.rs'
       - 'scripts/verify-status-mac.py'
@@ -1850,8 +1851,8 @@ jobs:
           node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
           node site/scripts/test-help-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/help-motion.json"
           /usr/bin/python3 scripts/verify-help-motion-web.py --web "$RUNNER_TEMP/help-motion.json"
-          node site/scripts/test-status-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-motion.json"
-          node site/scripts/test-device-commands.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/device-commands.json"
+          node site/scripts/test-status-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --step-openings > "$RUNNER_TEMP/status-motion.json"
+          node site/scripts/test-device-commands.mjs "$RUNNER_TEMP/unpacked/glassloom-web" --step-openings > "$RUNNER_TEMP/device-commands.json"
           /usr/bin/python3 evidence/verification/device-import/commands/verify.py --web "$RUNNER_TEMP/device-commands.json"
           /usr/bin/python3 evidence/verification/status-web/motion/verify.py --web "$RUNNER_TEMP/status-motion.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"

@@ -121,13 +121,17 @@ def transfer(row, ref):
     assert values[0] == (0 if animated else 1) and values[-1] == 1
     assert sorted(values) == list(values)
     assert all(0 <= v <= 1 for v in values) and any(0 < v < 1 for v in values) == animated
+    if "clock" in row["motion"]:
+        assert animated and row["motion"]["clock"] == "animation"
+        assert times == tuple(range(0, 401, 25)), times
     if animated:
         def crossing(opacity):
             i = next(i for i, value in enumerate(values) if value >= opacity)
             fraction = (opacity - values[i-1]) / (values[i] - values[i-1])
             return times[i-1] + fraction * (times[i] - times[i-1])
 
-        print(f"{row['engine']} Scan Document opacity 10–90% in {crossing(.9)-crossing(.1):.1f} ms")
+        clock = row["motion"].get("clock", "live")
+        print(f"{row['engine']} {clock} Scan Document opacity 10–90% in {crossing(.9)-crossing(.1):.1f} ms")
     outcomes(row)
 
 

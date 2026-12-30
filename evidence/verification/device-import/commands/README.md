@@ -69,3 +69,5 @@ python3 "$check" --web "$out/run.json" --camera "$out/camera.json"
 ```
 
 For a local source build, run `node ports/web/build.mjs "$out/app"`, set `WEB="$out/app"` and repeat with a fresh output directory. Omit both `--shots` options to check live interactions and computed colors alongside only the archived pixels.
+
+For the CI interpolation check, add `--step-openings` to the command driver. The [shared test clock](../../status-web/motion/README.md) records all 17 positions on the phone reveal. The archived traces use live frames. Only the live runs measure elapsed time.

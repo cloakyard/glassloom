@@ -75,6 +75,9 @@ def check_opening(opening, focus, animated):
     assert opening["durations"] == ([400] if animated else [])
     assert opening["focus"] == focus and opening["opacity"] == (0 if animated else 1)
     times, values = zip(*opening["trace"])
+    if "clock" in opening:
+        assert animated and opening["clock"] == "animation"
+        assert times == tuple(range(0, 401, 25)), times
     assert all(math.isfinite(t) and t >= 0 for t in times) and list(times) == sorted(times)
     assert values[0] == opening["opacity"] and values[-1] == 1 and all(0 <= v <= 1 for v in values)
     if animated:
