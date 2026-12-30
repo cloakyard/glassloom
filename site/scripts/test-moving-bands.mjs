@@ -103,3 +103,23 @@ test("discard clean margins if an old write was only partially erased",()=>{
   assert.equal(inwards.base,undefined);
   assert.deepEqual(compose(outer,box(145,120,48,24),3,inwards).patches,[outer]);
 });
+
+test("only split a covered repair when old rows save enough area within four uploads",()=>{
+  const read = box(0,0,600,768);
+  const lower = [box(10,650),box(10,30),box(95,345),box(400,60)];
+  function draw(rects,previous,split=true) {
+    return planSnapshot([
+      {layers:rects.map(rect=>({rect,read,values:[0]})),bounds:read,remainingDepth:3},
+      {layers:[{rect:read,read,values:[0]}]},
+    ],"coast",previous,source,4,false,split);
+  }
+  const old = draw(lower);
+  const moved = [box(10,140)];
+  assert.deepEqual(draw(moved,old).patches,[box(10,30,518,94),lower[2],lower[0]]);
+  assert.deepEqual(old.lower.map(layer=>layer.rect),lower);
+  assert.deepEqual(draw(moved,old,false).patches,[old.restore]);
+  for (const prior of [draw([...lower,box(5,200),box(5,500)]),
+                       draw([box(0,0,500,310),box(0,400,500,310)])]) {
+    assert.deepEqual(draw(moved,prior).patches,[prior.restore]);
+  }
+});

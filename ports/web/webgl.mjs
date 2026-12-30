@@ -522,7 +522,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     if (request) sample(request);
   }
   function render(source, batches, depth, count, painting, reuseOutput, request) {
-    const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels, reuseOutput && !request);
+    // Split large canvas uploads only on the cropped WebGL path. Extra
+    // external image copies cost more than they save on the WebGPU queue.
+    const fullUpload = fullOverlay || lowMemory;
+    const next = planSnapshot(batches, painting, retained, overlay && source, capacityLevels,
+      reuseOutput && !request, !fullUpload);
     if (next && next === retained) return;
     retained = next;
     prepareArtwork(batches, images, releaseImage, !lowMemory);
@@ -545,7 +549,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     }
     materials.length = count;
     // Avoid staging multiple cropped transfers of the same canvas on retry.
-    const fullUpload = fullOverlay || lowMemory;
     if (fullUpload && retained && !retained.reuse) {
       // A complete upload covers every subsequent filter footprint.
       // Keep the lower composite for drags and release it on source changes.

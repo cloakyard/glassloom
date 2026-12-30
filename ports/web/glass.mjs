@@ -437,6 +437,24 @@ function repairArtwork(prior, dirty, next) {
     height:Math.max(bottom, patch.y + patch.height) - top};
 }
 
+// The base under a changing rail can span a toolbar, the content and a
+// distant dock. With no exposed edge only the old writes need erasing.
+// Keep nearby rows together and spend at most four uploads on a large
+// repair, only when that saves at least half the transfer.
+function repairRows(patch, lower) {
+  const area = patch.width * patch.height;
+  if (area < 65536 || lower.length < 2) return [patch];
+  const rows = [];
+  for (const layer of lower.slice().sort((a,b) => a.rect.y - b.rect.y)) {
+    const row = rows.at(-1);
+    if (row && layer.rect.y <= row.y + row.height + 32) {
+      rows[rows.length-1] = writeBounds([layer],row);
+    } else if (rows.length < 4) rows.push(layer.rect);
+    else return [patch];
+  }
+  return rows.reduce((sum,r) => sum + r.width*r.height, 0) <= area/2 ? rows : [patch];
+}
+
 function boundsOf(layers, key, seed = layers[0][key]) {
   let left = seed.x, top = seed.y, right = left + seed.width, bottom = top + seed.height;
   for (const layer of layers) {
@@ -516,7 +534,8 @@ function moveBands(previous, parts, width, height) {
 // The final batch reads one snapshot. Its lenses may move or change finish
 // without changing the pixels under them. Compare packed materials and the
 // actual write scissors in paint order. A canvas can change in place.
-export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0, reuseOutput = false) {
+export function planSnapshot(batches, painting, previous, overlaySource, allocatedLevels = 0, reuseOutput = false,
+  splitRepairs = false) {
   if (painting === undefined && !overlaySource) return;
   const lower = [];
   for (let i = 0; i < batches.length-1; i++) {
@@ -587,8 +606,12 @@ export function planSnapshot(batches, painting, previous, overlaySource, allocat
         } else if (lower.length && ahead.width * ahead.height <= 1.125 * bounds.width * bounds.height) {
           region = ahead;
         }
-        const patch = repairArtwork(prior, old, region);
-        patches = patch ? [patch] : [];
+        if (splitRepairs && old && covers(prior, region) && covers(region, old)) {
+          patches = repairRows(old, previous.lower);
+        } else {
+          const patch = repairArtwork(prior, old, region);
+          patches = patch ? [patch] : [];
+        }
       }
     }
     const restore = same ? previous.restore : lower.length ? writeBounds(lower) : undefined;

@@ -725,11 +725,21 @@ export async function checkOverlay(page, src, backend) {
       third.style.top = "358px";
       if (!await compare()) throw Error("Reused unpainted pixels between controls");
 
+      // A lens over the toolbar puts all three lower controls into
+      // the snapshot. Moving the middle one must erase its previous
+      // pixels without uploading the clear space above and below it.
+      stacked = true;
+      await compare();
+      third.style.left = "20px";
+      const rows = await compare();
+      if (calls !== (gl ? 3 : 1) || !rows || (gl && rows >= 390*740/4))
+        throw Error("Unexpected "+backend+" backdrop repairs "+[calls,rows]);
+      if (await compare()) throw Error("Repeated a sparse repair");
+
       // Two independent stacks must restore both lower lenses without
       // copying the gap. The last frame came from a single dense region.
       third.style.top = "661px";
       third.style.left = "100px";
-      stacked = true;
       revision++;
       if (await compare() >= 390*740/2 || calls !== 2) throw Error("Merged distant stacks");
       if (await compare() || !(copied+blitPixels) || copied+blitPixels >= 390*740/5)
