@@ -14,7 +14,7 @@ The [driver](../../../ports/windows/status-windows.ps1) opened Show Hidden Icons
 
 The [14 states](session.json) record enabled and keyboard focus flags for each named control. The [action log](actions.tsv) records registration, device, style changes and import count. The imports use local sample data. The [Mac comparison](../status-mac/README.md) uses a detached menu and panel. Windows activates the owning window and opens its existing Glassloom surfaces there.
 
-The [appearance and motion comparison](motion/README.md) pairs SwiftUI with the Windows menu and panel. It also covers held input, dismissal, row drags, restore from minimized and recovery after removing the example’s icon. All runs used injected mouse and keyboard input. A full Explorer restart, other DPI settings, Narrator speech and real device transfer remain untested.
+The [appearance and motion comparison](motion/README.md) pairs SwiftUI with the Windows menu and panel. It also covers held input, dismissal, row drags, restore from minimized and recovery after removing the example’s icon. The [source-change replay](reconnect/README.md) checks cancellation when a device disconnects and reconnects while the pointer stays down. All runs used injected mouse and keyboard input. A full Explorer restart, other DPI settings, Narrator speech and real device transfer remain untested.
 
 ## Repeat
 

@@ -1,0 +1,14 @@
+ControlType.Button name=Sidebar enabled=True rect=512,321,72,28 offscreen=False
+ControlType.Button name=Capture enabled=True rect=1012,321,74,28 offscreen=False
+ControlType.Button name=Inspector enabled=True rect=1094,321,82,28 offscreen=False
+ControlType.Group name=Device enabled=True rect=520,673,280,24 offscreen=False
+ControlType.RadioButton name=Scanner enabled=True rect=520,673,70,24 offscreen=False
+ControlType.RadioButton name=Tablet enabled=True rect=590,673,70,24 offscreen=False
+ControlType.RadioButton name=Offline enabled=True rect=660,673,70,24 offscreen=False
+ControlType.RadioButton name=Camera enabled=True rect=730,673,70,24 offscreen=False
+ControlType.Button name=Use panel enabled=True rect=904,671,85,28 offscreen=False
+ControlType.Button name=Layout enabled=True rect=1093,671,67,28 offscreen=False
+ControlType.Menu name=Capture enabled=True rect=1012,353,123,82 offscreen=False
+ControlType.MenuItem name=Take Photo enabled=False rect=1017,358,113,24 offscreen=False
+ControlType.MenuItem name=Scan Document enabled=True rect=1017,382,113,24 offscreen=False
+ControlType.MenuItem name=Add Sketch enabled=False rect=1017,406,113,24 offscreen=False

@@ -1,8 +1,10 @@
 # Interactive, English Windows 11 test desktop at 96 DPI. Use a fresh output directory.
 param([Parameter(Mandatory=$true)][string]$Examples,
       [Parameter(Mandatory=$true)][string]$OutputDirectory,
-      [switch]$Motion)
+      [switch]$Motion,
+      [switch]$Reconnect)
 $ErrorActionPreference = "Stop"
+if ($Motion -and $Reconnect) {throw "Use separate directories for motion and reconnect runs"}
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes,System.Windows.Forms,WindowsBase
 Add-Type -TypeDefinition @'
 using System;
@@ -130,6 +132,10 @@ try {
     $null = [TrayInput]::SetForegroundWindow($handle)
     Start-Sleep -Milliseconds 700
     $dpi = [TrayInput]::GetDpiForWindow($handle)
+    if ($Reconnect) {
+        . (Join-Path $PSScriptRoot 'status-reconnect.ps1')
+        return
+    }
     if ($Motion) {
         . (Join-Path $PSScriptRoot 'status-motion.ps1')
         return

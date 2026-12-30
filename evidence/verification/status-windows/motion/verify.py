@@ -1,6 +1,7 @@
 """Regrade Windows Lightbox menu and panel appearances and notification input."""
 import argparse
 import json
+import re
 from pathlib import Path
 import runpy
 
@@ -64,10 +65,15 @@ def expected(before):
     return states
 
 
+def check_host(report):
+    require(report["arch"] == "ARM64" and report["dpi"] == 96
+            and re.fullmatch(r"[0-9]{5}\.[0-9]+", report["build"])
+            and re.fullmatch(r"[0-9A-F]{64}", report["binary"]), "unexpected host or binary")
+
+
 def check(directory, before=False):
     report = json.loads((directory / "events.json").read_bytes())
-    require(report["arch"] == "ARM64" and report["dpi"] == 96
-            and len(report["binary"]) == 64, "unexpected host")
+    check_host(report)
     require(report["actions"] == ["registered\tScanner\tStandard\t0",
                                   "style\tScanner\tStandard\t0", "style\tScanner\tStandard\t0",
                                   "Field record\tScanner\tStandard\t1",
@@ -135,7 +141,43 @@ def check(directory, before=False):
     return result
 
 
+def check_reconnect(path, before=False):
+    if path.is_dir():
+        report = json.loads((path / "revoke.json").read_bytes())
+        report["actions"] = (path / "actions.tsv").read_text(encoding="utf-8-sig").splitlines()
+    else:
+        report = json.loads(path.read_bytes())
+    check_host(report)
+    actions = report["actions"]
+    require(actions == ["registered\tScanner\tStandard\t0", "device\tOffline\tStandard\t0",
+                        "device\tScanner\tStandard\t0", "Field record\tScanner\tStandard\t1"],
+            "unexpected provider changes or imports")
+    off = [False, False]
+    enabled = [True, False]
+    focus = [True, True]
+    closed = {"Capture": focus}
+    ready = {**closed, "Take Photo": off, "Scan Document": enabled, "Add Sketch": off}
+    disabled = {**ready, "Scan Document": off}
+    # Windows reports hover as UIA focus even after a cancelled release.
+    # The stepwise action count distinguishes the subsequent fresh press.
+    pressed = {**ready, "Capture": enabled, "Scan Document": focus}
+    sequence = [("held", pressed, 1), ("offline", disabled, 2), ("reconnected", ready, 3),
+                ("released", pressed, 3), ("fresh", pressed, 3), ("activated", closed, 4)]
+    if before:
+        sequence = [("held", pressed, 1), ("offline", pressed, 2),
+                    ("reconnected", pressed, 3), ("released", closed, 4)]
+    sequence.insert(0, ("start", closed, 1))
+    steps = [dict(step=name, controls=controls, picker=int(controls == closed), changes=count)
+             for name, controls, count in sequence]
+    require(report["steps"] == steps, "unexpected reconnect sequence", report["steps"])
+    return report["binary"]
+
+
 def grade():
+    replay = HERE.parent / "reconnect"
+    require(check_reconnect(replay / "before.json", before=True) != check_reconnect(replay / "current.json"),
+            "replayed one binary twice")
+    print("Verified held command cancellation and a fresh activation after reconnect.")
     saved = json.loads((HERE / "results.json").read_bytes())
     results = {kind: MAC["check"](MAC["ARCHIVE"] / kind)
                for kind in ("swiftui-menu", "swiftui-panel")}
@@ -151,9 +193,13 @@ def grade():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--compact", nargs=2, type=Path, metavar=("RAW", "OUTPUT"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compact", nargs=2, type=Path, metavar=("RAW", "OUTPUT"))
+    mode.add_argument("--reconnect", type=Path, metavar="RAW")
     args = parser.parse_args()
-    if args.compact:
+    if args.reconnect:
+        print(check_reconnect(args.reconnect))
+    elif args.compact:
         compact(*args.compact)
         print(check(args.compact[1]))
     else:
