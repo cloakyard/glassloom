@@ -129,6 +129,7 @@ jobs:
           ./scripts/prepare
           cargo build --locked -p glassloom-probe
           cargo test --locked -p glassloom --test api_0_3
+          cargo run --locked -p glassloom --example lightbox -- --verify-imports
       - name: Replay grouped settings and capture SwiftUI layouts
         run: |
           set -eo pipefail
@@ -333,6 +334,7 @@ jobs:
           cargo build --locked -p glassloom --features windows-glass --example studio --example folio --example daybreak --example almanac --example quill --example atlas --example dispatch --example lightbox --example postcard --example material --example preferences
           cargo test --locked -p glassloom --features windows-glass --test api_0_3
           cargo test --locked -p glassloom --features windows-glass --lib share::windows::tests
+          target/debug/examples/lightbox.exe --verify-imports
       - name: Play shared pointer and keyboard steps
         shell: pwsh
         run: |

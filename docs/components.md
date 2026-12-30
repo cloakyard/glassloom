@@ -4,15 +4,15 @@
 
 Choose a control in the [0.3 developer catalog](controls.md). This verification record keeps every SwiftUI role, including grouped actions, variants and deferred work.
 
-**131 of 134 verified on all 4 platforms. 3 partial and 0 planned.**
+**132 of 134 verified on all 4 platforms. 2 partial and 0 planned.**
 
-8 of 536 component–platform pairs still need verification (1.5% pending). 536 have evidence (100.0%), including 8 partial and 528 verified comparisons.
+5 of 536 component–platform pairs still need verification (0.9% pending). 536 have evidence (100.0%), including 5 partial and 531 verified comparisons.
 
 | Platform | Verified | Partial | Planned | Still to verify |
 | --- | ---: | ---: | ---: | ---: |
-| macOS | 132 | 2 | 0 | 2 |
-| Linux | 132 | 2 | 0 | 2 |
-| Windows | 131 | 3 | 0 | 3 |
+| macOS | 133 | 1 | 0 | 1 |
+| Linux | 133 | 1 | 0 | 1 |
+| Windows | 132 | 2 | 0 | 2 |
 | Web | 133 | 1 | 0 | 1 |
 
 Each target needs a separate check on each platform. Partial results stay open. These counts measure verification coverage. The time needed varies by control and platform.
@@ -33,7 +33,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | --- | ---: | ---: | ---: | ---: |
 | Must have | 45 | 45 | 180/180 | 0 |
 | Good to have | 53 | 51 | 212/212 | 5 |
-| Post-1.0 | 36 | 35 | 144/144 | 3 |
+| Post-1.0 | 36 | 36 | 144/144 | 0 |
 
 ## Glass and grouping
 
@@ -100,7 +100,7 @@ Must have covers the workflows required for 1.0. Good to have can ship as compar
 | [`ToolbarCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) (action of `CommandGroup`) | Post-1.0 | `GlassCommandMenu::view` | [Verified](../evidence/verification/notebook-layout/README.md) | [Verified](../evidence/verification/notebook-layout/README.md) | [Verified](../evidence/verification/notebook-layout/README.md) | [Verified](../evidence/verification/notebook-layout/README.md) | Verified hide, show, in-window customization, reorder and saved choices. Compare drag customization and editing while hidden with the system palette. |
 | [`TextEditingCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) (variant of `TextEditor`) | Good to have | `GlassCommandMenu::edit` | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/document-launch/README.md) | Undo, redo, replacement and restored focus passed. Check system clipboard formats and assistive editing. |
 | [`TextFormattingCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) (variant of `TextEditor`) | Post-1.0 | `GlassTextFormattingCommand` | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/text-editor/desktop/README.md) | [Verified](../evidence/verification/document-launch/README.md) | Verified mixed selections, visible weight changes and paragraph alignment. Compare native formatting panels and custom fonts. |
-| [`ImportFromDevicesCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) (action of `CommandGroup`) | Post-1.0 | `GlassCommandGroup, GlassCommand` | [Partial](../evidence/interaction/lightbox/mac/results.json) | [Partial](../evidence/interaction/lightbox/linux/results.json) | [Partial](../evidence/interaction/lightbox/windows/results.json) | [Verified](../evidence/verification/device-import/commands/README.md) | Web passed 57 interruptions, 51 retries and 36 PNG imports in three engines. Compare desktop transfers, paired devices, OS prompts and speech. The camera and scanner were simulated. |
+| [`ImportFromDevicesCommands`](https://developer.apple.com/documentation/swiftui/menus-and-commands) (action of `CommandGroup`) | Post-1.0 | `GlassCommandGroup, GlassCommand` | [Verified](../evidence/verification/device-import/desktop/README.md) | [Verified](../evidence/verification/device-import/desktop/README.md) | [Verified](../evidence/verification/device-import/desktop/README.md) | [Verified](../evidence/verification/device-import/commands/README.md) | Verified the command group with native menu comparisons, 16 simulated provider checks on each desktop and 36 Web PNG imports. Physical pairing, OS prompts and speech remain open. |
 
 ## Navigation and search
 

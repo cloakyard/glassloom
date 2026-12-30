@@ -218,7 +218,7 @@ class RegistryTests(unittest.TestCase):
             # These paths come from the Rust entry points. Checking against
             # STARTERS alone would let staging and verification omit the same file.
             for path in ("adaptive_toolbar/overflow.rs", "forms/study.rs", "forms/trip.rs",
-                         "fieldwork/river.jpg"):
+                         "lightbox/verify.rs", "fieldwork/river.jpg"):
                 with self.subTest(path=path):
                     asset = examples / path
                     data = asset.read_bytes()
@@ -236,7 +236,8 @@ class RegistryTests(unittest.TestCase):
         doc = tomllib.loads(check["package_manifest"]((check["LIB"] / "Cargo.toml").read_text())
                             + check["EXAMPLE_DEPS"])
         self.assertEqual(doc["dev-dependencies"],
-                         {"image": {"version": "0.25", "default-features": False, "features": ["jpeg"]}})
+                         {"async-channel": "2.5",
+                          "image": {"version": "0.25", "default-features": False, "features": ["jpeg"]}})
         self.assertNotIn("jpeg", doc["dependencies"]["image"].get("features", []))
 
     @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")

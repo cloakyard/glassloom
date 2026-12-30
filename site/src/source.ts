@@ -24,6 +24,7 @@ export const sources = [
   { path: "evidence/verification/status-web/README.md", file: "status-web", label: "Web status menus and focus transfer" },
   { path: "evidence/verification/status-web/motion/README.md", file: "status-web-motion", label: "Web status item input and motion" },
   { path: "evidence/verification/device-import/commands/README.md", file: "device-import-commands", label: "Interrupting and retrying Web device commands" },
+  { path: "evidence/verification/device-import/desktop/README.md", file: "device-import-desktop", label: "Desktop imports and recovery after interruption" },
   { path: "evidence/verification/status-windows/reconnect/README.md", file: "status-windows-reconnect", label: "Windows device changes during a press" },
   { path: "evidence/verification/status-windows/motion/README.md", file: "status-windows-motion", label: "Windows tray input, motion and recovery" },
   { path: "evidence/verification/status-linux/README.md", file: "status-linux", label: "Ubuntu tray registration, commands and motion" },

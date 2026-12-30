@@ -55,6 +55,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-status-motion.py
 "$python" evidence/verification/status-web/motion/verify.py
 "$python" evidence/verification/device-import/commands/verify.py
+"$python" evidence/verification/device-import/desktop/verify.py
 "$python" evidence/verification/status-windows/motion/verify.py
 "$python" evidence/verification/status-linux/verify.py
 "$python" scripts/verify-status-windows.py

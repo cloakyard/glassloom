@@ -29,7 +29,7 @@ STARTERS = {
     "aperture": (*LANDSCAPES, "aperture/symbols.rs", "aperture/prism.jpg"),
     "fieldwork": LANDSCAPES,
     "tab-search": LANDSCAPES,
-    "lightbox": ("lightbox/scene.rs", "fieldwork/river.jpg"),
+    "lightbox": ("lightbox/scene.rs", "lightbox/verify.rs", "fieldwork/river.jpg"),
 }
 
 
@@ -150,6 +150,8 @@ glassloom = { path = "vendor/glassloom" }
     # dependency to enable JPEG can leave an app that fails on first open.
     if any(path.endswith(".jpg") for path in STARTERS[starter]):
         manifest += 'image = { version = "0.25", default-features = false, features = ["jpeg"] }\n'
+    if starter == "lightbox":
+        manifest += 'async-channel = "2.5"\n'
     if linux:
         manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
     if target == "windows":

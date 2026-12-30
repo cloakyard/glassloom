@@ -1,9 +1,9 @@
 ## Where the project stands
 
 <!-- progress:start -->
-**[SwiftUI component parity](components.md)** · 131 of 134 verified on all 4 platforms. 3 partial and 0 planned.
+**[SwiftUI component parity](components.md)** · 132 of 134 verified on all 4 platforms. 2 partial and 0 planned.
 
-8 of 536 component–platform pairs still need verification (1.5% pending). 536 have evidence (100.0%), including 8 partial and 528 verified comparisons.
+5 of 536 component–platform pairs still need verification (0.9% pending). 536 have evidence (100.0%), including 5 partial and 531 verified comparisons.
 
 **1.0 must-haves** · 45 of 45 components verified on all 4 platforms. 180/180 pairs have evidence (100.0%). 0 pairs still need verification.
 
@@ -134,6 +134,7 @@ For each control, keep a reference recording, the input path, timestamps, measur
 | --- | --- | --- |
 | Component scope | The [0.3 catalog](controls.md) lists 104 entries. Fifteen variants and five actions share parents. Ten specialist extensions are deferred. The [usage audit](../evidence/performance/control-usage/README.md) records the removal of five Rust helpers and the Web device preset. Verification retains all 134 roles. | Recheck sample usage when adding a public control. Keep integration examples separate from evidence of external use. |
 | Tabs while changing Reduce Motion | [All 24 Web touch replays](../evidence/verification/dock-occlusion/motion/README.md) now restore the correct lens width and tension without waiting for the next move. The previous build missed all 24 by up to 88 CSS px. | Compare the held lens and release trajectory with physical touch input. |
+| Device import commands | The [desktop comparison](../evidence/verification/device-import/desktop/README.md) combines native menu appearance, motion, focus and accessibility with 16 provider checks on each ARM desktop. A fresh Mac window passed 39 steps. Lightbox defers image generation and decoding until requested and rejects obsolete results. The command role is verified with simulated providers, as on [Web](../evidence/verification/device-import/commands/README.md). Real pairing, system permission dialogs, transfers from hardware and speech still require a separate run. |
 | Live WebGPU backdrops | [Separated controls](../evidence/performance/live-bands/README.md) skipped 77% of internal snapshot pixels on a 390 × 740 layout at 2×. All 66 full-frame comparisons matched. Both builds passed [scaled tab and picker drags](../evidence/performance/live-bands/README.md#packaged-controls-on-iphone-and-ipad) in the iPhone and iPad simulators. At 4K on an M2 Max, p95 to GPU completion fell from 2.525 to 2.220 ms. | Phone-sized desktop timings were mixed. Measure physical mobile delivery separately. |
 | Fractional glass movement | [128 Windows changes](../evidence/verification/shapes/fractional/README.md) matched their settled frames. All 48 one-point changes were closer to SwiftUI than to zero. At half a point 80 of 96 passed. The [reflection trial](../evidence/verification/shapes/coarse-rim/incident-light/fractional/README.md) improved dark stills but worsened gray movement. | Keep the shipping reflection. Separate direction from color, resolve the gray rim and measure continuous motion and presentation timing. |
 | Material detail | [336 of 840 individual bars](../evidence/verification/material-bars/README.md) moved closer to SwiftUI with the current finish. The rest tied. [WebGPU and WebGL 2](../evidence/verification/material-oblique/README.md) matched across 4,596 phases each. | The deeper filter increased variation in 56 stripe and 18 brickwork comparisons. Check transition placement and individual moving bars against SwiftUI before widening the blur. |

@@ -66,8 +66,11 @@ gpui_linux = {{ workspace = true, default-features = true }}
 """
 
 
+# The detached starter build also needs Lightbox's provider gates.
+# Consumers can only import crates explicitly listed in their own manifest.
 EXAMPLE_DEPS = """
 [dev-dependencies]
+async-channel = "2.5"
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 """
 

@@ -1,0 +1,17 @@
+Scanner imported Field record once
+Tablet imported Contour study once
+Camera imported Delta survey once
+Access denied, prior photo retained
+Import cancelled, prior photo retained
+Import failed, prior photo retained
+prompt cancel, stale command rejected and retry committed
+prompt reconnect, stale command rejected and retry committed
+prompt replace, stale command rejected and retry committed
+prompt clear, stale command rejected and retry committed
+transfer cancel, stale command rejected and retry committed
+transfer reconnect, stale command rejected and retry committed
+transfer replace, stale command rejected and retry committed
+transfer clear, stale command rejected and retry committed
+Late scan discarded after switching to Camera
+Closing the owner released the pending provider
+Passed Lightbox imports on macos aarch64

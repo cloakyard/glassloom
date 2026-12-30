@@ -1,16 +1,20 @@
-//! A fixture provider supplies local images. No camera, scanner or paired phone is required.
+// A fixture provider supplies local images. No camera, scanner or paired phone is required.
 use glassloom::{
-    GlassButton, GlassButtonSize, GlassCommand, GlassCommandGroup, GlassCommandMenu,
+    GlassAsyncImage, GlassButton, GlassButtonSize, GlassCommand, GlassCommandGroup,
+    GlassCommandMenu,
     GlassDefaultToolbarItem::{Inspector, Sidebar},
-    GlassImage, GlassImageData, GlassMenuBarExtra, GlassMenuBarStyle, GlassSegmentedPicker,
-    GlassStatusItem, GlassToolbar, GlassToolbarPlacement, GlassWindow,
+    GlassImage, GlassImageData, GlassImagePhase, GlassMenuBarExtra, GlassMenuBarStyle,
+    GlassSegmentedPicker, GlassStatusItem, GlassToolbar, GlassToolbarPlacement, GlassWindow,
     commands::{ToggleInspector, ToggleSidebar},
     gpui::{
-        self, App, Bounds, Context, Div, FontWeight, KeyDownEvent, Render, Window, WindowBounds,
-        WindowOptions, div, prelude::*, px, rgb, size,
+        self, App, Bounds, Context, Div, Entity, FontWeight, KeyDownEvent, Render, Window,
+        WindowBounds, WindowOptions, div, prelude::*, px, rgb, size,
     },
 };
-use std::{io::Write, path::PathBuf};
+use std::{
+    io::{self, Write},
+    path::PathBuf,
+};
 
 gpui::actions!(lightbox, [TakePhoto, ScanDocument, AddSketch]);
 
@@ -25,7 +29,7 @@ const TITLES: [&str; 3] = ["Delta survey", "Field record", "Contour study"];
 
 // Generate two reproducible sample pages, each with its own paper and ink.
 // The camera uses Fieldwork's embedded photograph.
-fn page(sketch: bool, cx: &mut App) -> GlassImage {
+fn page(sketch: bool) -> io::Result<GlassImageData> {
     let mut bytes = Vec::with_capacity(640 * 384 * 4);
     for y in 0..384 {
         for x in 0..640 {
@@ -69,7 +73,7 @@ fn page(sketch: bool, cx: &mut App) -> GlassImage {
             bytes.extend_from_slice(&(color << 8 | 255).to_be_bytes());
         }
     }
-    GlassImage::from_rgba8(640, 384, 2., bytes, cx).unwrap()
+    GlassImageData::from_rgba8(640, 384, 2., bytes)
 }
 
 fn heading(text: impl Into<glassloom::gpui::SharedString>) -> Div {
@@ -83,8 +87,11 @@ struct Lightbox {
     extra: GlassMenuBarExtra,
     status: Option<GlassStatusItem>,
     report: Option<PathBuf>,
-    images: [GlassImage; 3],
-    selected: Option<usize>,
+    loader: Entity<GlassAsyncImage>,
+    commands: u64,
+    pending: Option<usize>,
+    selected: Option<(usize, GlassImage)>,
+    notice: Option<&'static str>,
     count: usize,
     device: usize,
     layout: usize,
@@ -93,7 +100,7 @@ struct Lightbox {
 }
 
 impl Lightbox {
-    fn new(w: &mut Window, cx: &mut Context<Self>, report: Option<PathBuf>) -> Self {
+    fn new(cx: &mut Context<Self>, report: Option<PathBuf>) -> Self {
         let menu = GlassCommandMenu::new("Capture").group(
             GlassCommandGroup::new("capture")
                 .item(GlassCommand::new("Take Photo", TakePhoto))
@@ -103,14 +110,57 @@ impl Lightbox {
         let extra = GlassMenuBarExtra::new("Capture", menu, size(px(288.), px(162.)), cx)
             .strength(0.68)
             .content_backing(0.72);
+        let loader = cx.new(|_| GlassAsyncImage::default());
+        cx.observe(&loader, |this, loader, cx| {
+            let loader = loader.read(cx);
+            let Some(index) = this.pending else { return };
+            let event = match loader.phase() {
+                GlassImagePhase::Ready => {
+                    this.selected = Some((index, loader.image().unwrap().clone()));
+                    this.count += 1;
+                    TITLES[index]
+                }
+                GlassImagePhase::Failed => {
+                    this.notice = Some(match loader.error().map(io::Error::kind) {
+                        Some(io::ErrorKind::PermissionDenied) => "Access denied",
+                        Some(io::ErrorKind::Interrupted) => "Import cancelled",
+                        _ => "Import failed",
+                    });
+                    "failed"
+                }
+                _ => return,
+            };
+            this.pending = None;
+            this.record(event);
+            this.refresh_commands(cx);
+        })
+        .detach();
+        Self {
+            extra,
+            status: None,
+            report,
+            loader,
+            commands: 0,
+            pending: None,
+            notice: None,
+            selected: None,
+            count: 0,
+            device: 0,
+            layout: 0,
+            sidebar: false,
+            inspector: false,
+        }
+    }
+
+    fn register(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         #[cfg(gpui_accesskit)]
-        w.focus(extra.focus_handle(), cx);
+        w.focus(self.extra.focus_handle(), cx);
         #[cfg(not(gpui_accesskit))]
-        w.focus(extra.focus_handle());
+        w.focus(self.extra.focus_handle());
         #[cfg(target_os = "macos")]
-        let registration = extra.install_with_panel(w, cx, Self::panel);
+        let registration = self.extra.install_with_panel(w, cx, Self::panel);
         #[cfg(not(target_os = "macos"))]
-        let registration = extra.install(w, cx);
+        let registration = self.extra.install(w, cx);
         cx.spawn(async move |weak, cx| {
             let result = registration.await;
             let _ = weak.update(cx, |this, cx| {
@@ -130,21 +180,6 @@ impl Lightbox {
             }
         })
         .detach();
-        let photo = GlassImageData::from_encoded(include_bytes!("../fieldwork/river.jpg"), 1.)
-            .unwrap()
-            .into_image(cx);
-        Self {
-            extra,
-            status: None,
-            report,
-            images: [photo, page(false, cx), page(true, cx)],
-            selected: None,
-            count: 0,
-            device: 0,
-            layout: 0,
-            sidebar: false,
-            inspector: false,
-        }
     }
 
     fn record(&self, event: &str) {
@@ -163,15 +198,79 @@ impl Lightbox {
         }
     }
 
-    fn capture(&mut self, index: usize, cx: &mut Context<Self>) {
-        // A device can disconnect after the command was queued.
-        if !CAPTURES[self.device].contains(&index) {
+    // Even an immediate reconnect to a source with the same capabilities
+    // must retire action handlers queued against the preceding frame.
+    fn refresh_commands(&mut self, cx: &mut Context<Self>) {
+        self.commands = self.commands.wrapping_add(1);
+        self.extra.invalidate_commands(cx);
+        cx.notify();
+    }
+
+    fn available(&self) -> &'static [usize] {
+        if self.pending.is_some() {
+            &[]
+        } else {
+            CAPTURES[self.device]
+        }
+    }
+
+    fn capture(&mut self, commands: u64, index: usize, cx: &mut Context<Self>) {
+        self.request(
+            commands,
+            index,
+            async move {
+                match index {
+                    PHOTO => {
+                        GlassImageData::from_encoded(include_bytes!("../fieldwork/river.jpg"), 1.)
+                    }
+                    SCAN | SKETCH => page(index == SKETCH),
+                    _ => Err(io::ErrorKind::Unsupported.into()),
+                }
+            },
+            cx,
+        );
+    }
+
+    // A real provider can await permission and transfer bytes in this future.
+    // GlassAsyncImage cancels its worker and rejects stale completions. Keep the
+    // committed image and its title together until a replacement succeeds.
+    fn request(
+        &mut self,
+        commands: u64,
+        index: usize,
+        source: impl Future<Output = io::Result<GlassImageData>> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        if commands != self.commands || !self.available().contains(&index) {
             return;
         }
-        self.selected = Some(index);
-        self.count += 1;
-        self.record(TITLES[index]);
-        cx.notify();
+        if self
+            .loader
+            .update(cx, |loader, cx| loader.refresh(source, cx))
+        {
+            self.pending = Some(index);
+            self.notice = None;
+            self.refresh_commands(cx);
+        }
+    }
+
+    fn cancel(&mut self, cx: &mut Context<Self>) {
+        if self.pending.take().is_some() {
+            self.loader.update(cx, |loader, cx| loader.cancel(cx));
+            self.notice = Some("Import cancelled");
+            self.record("cancel");
+            self.refresh_commands(cx);
+        }
+    }
+
+    fn clear(&mut self, cx: &mut Context<Self>) {
+        self.pending = None;
+        self.loader.update(cx, |loader, cx| loader.clear(cx));
+        self.selected = None;
+        self.count = 0;
+        self.notice = None;
+        self.record("clear");
+        self.refresh_commands(cx);
     }
 
     fn layout(&mut self, cx: &mut Context<Self>) {
@@ -181,10 +280,11 @@ impl Lightbox {
     }
 
     fn device(&mut self, index: usize, cx: &mut Context<Self>) {
-        self.extra.invalidate_commands(cx);
+        self.cancel(cx);
+        self.notice = None;
         self.device = index;
         self.record("device");
-        cx.notify();
+        self.refresh_commands(cx);
     }
 
     fn change_style(&mut self, w: &mut Window, cx: &mut Context<Self>) {
@@ -206,6 +306,7 @@ impl Lightbox {
             "l" => self.layout(cx),
             "v" => self.change_style(w, cx),
             "a" => self.extra.activate(w, cx),
+            "escape" if !self.extra.is_presented(cx) => self.cancel(cx),
             _ => {}
         }
     }
@@ -224,12 +325,7 @@ impl Lightbox {
                 bar = bar.replace_default(
                     Sidebar,
                     GlassButton::new("clear", "Clear", move |_, cx| {
-                        let _ = weak.update(cx, |this, cx| {
-                            this.selected = None;
-                            this.count = 0;
-                            this.record("clear");
-                            cx.notify();
-                        });
+                        let _ = weak.update(cx, Self::clear);
                     })
                     .prominent(true),
                 );
@@ -302,19 +398,23 @@ impl Lightbox {
             .items_center()
             .justify_center()
             .gap(px(12.));
-        if let Some(i) = self.selected {
+        if let Some((i, image)) = &self.selected {
             board = board
                 .child(
-                    div().w(px(320.)).h(px(192.)).child(
-                        self.images[i]
-                            .clone()
-                            .resizable()
-                            .scaled_to_fill()
-                            .clipped(),
-                    ),
+                    div()
+                        .w(px(320.))
+                        .h(px(192.))
+                        .child(image.clone().resizable().scaled_to_fill().clipped()),
                 )
-                .child(heading(format!("{:02}   /   {}", self.count, TITLES[i])));
+                .child(heading(format!("{:02}   /   {}", self.count, TITLES[*i])));
         } else {
+            let (title, hint) = if self.pending.is_some() {
+                ("Importing…", DEVICES[self.device])
+            } else if self.available().is_empty() {
+                ("No device connected", "Choose another capture source")
+            } else {
+                ("Ready to import", "Choose Capture to see available actions")
+            };
             board = board
                 .child(
                     div()
@@ -328,12 +428,8 @@ impl Lightbox {
                         .justify_center()
                         .child(div().size(px(26.)).rounded_full().bg(rgb(0x76d4c7))),
                 )
-                .child(heading("Ready to import"))
-                .child(
-                    div()
-                        .text_color(rgb(0xb1ced4))
-                        .child("Choose Capture to see available actions"),
-                );
+                .child(heading(title))
+                .child(div().text_color(rgb(0xb1ced4)).child(hint));
         }
         if self.sidebar {
             board = board.child(
@@ -385,7 +481,8 @@ impl Render for Lightbox {
         let pick = cx.weak_entity();
         let style = cx.weak_entity();
         let layout = cx.weak_entity();
-        let available = CAPTURES[self.device];
+        let commands = self.commands;
+        let available = self.available();
         let next = if self.extra.style() == GlassMenuBarStyle::Menu {
             "Use panel"
         } else {
@@ -409,13 +506,23 @@ impl Render for Lightbox {
                 cx.notify();
             }))
             .when(available.contains(&SCAN), |d| {
-                d.on_action(cx.listener(|this, _: &ScanDocument, _, cx| this.capture(SCAN, cx)))
+                d.on_action(cx.listener(move |this, _: &ScanDocument, _, cx| {
+                    this.capture(commands, SCAN, cx)
+                }))
             })
             .when(available.contains(&SKETCH), |d| {
-                d.on_action(cx.listener(|this, _: &AddSketch, _, cx| this.capture(SKETCH, cx)))
+                d.on_action(
+                    cx.listener(move |this, _: &AddSketch, _, cx| {
+                        this.capture(commands, SKETCH, cx)
+                    }),
+                )
             })
             .when(available.contains(&PHOTO), |d| {
-                d.on_action(cx.listener(|this, _: &TakePhoto, _, cx| this.capture(PHOTO, cx)))
+                d.on_action(
+                    cx.listener(move |this, _: &TakePhoto, _, cx| {
+                        this.capture(commands, PHOTO, cx)
+                    }),
+                )
             })
             .child(self.toolbar(cx))
             .child(
@@ -464,7 +571,11 @@ impl Render for Lightbox {
                                     "In-window controls"
                                 }
                             ))
-                            .child("D  Device     V  View     L  Layout"),
+                            .child(if self.pending.is_some() {
+                                "Importing…    Esc  Cancel"
+                            } else {
+                                self.notice.unwrap_or("D  Device     V  View     L  Layout")
+                            }),
                     ),
             )
             .child(self.extra.overlay("capture-layer", || self.panel(cx)))
@@ -483,7 +594,11 @@ pub fn install(cx: &mut App, configure: fn(&Window), report: Option<PathBuf>) {
         move |w, cx| {
             configure(w);
             w.set_window_title("Lightbox");
-            cx.new(|cx| Lightbox::new(w, cx, report.clone()))
+            cx.new(|cx| {
+                let mut lightbox = Lightbox::new(cx, report.clone());
+                lightbox.register(w, cx);
+                lightbox
+            })
         },
     )
     .show(cx);

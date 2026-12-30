@@ -83,6 +83,7 @@ class Installer(unittest.TestCase):
                     app(dest, platform, starter)
                     manifest = tomllib.loads((dest / "Cargo.toml").read_text())
                     self.assertEqual("gpui_linux" in manifest["dependencies"], platform == "linux")
+                    self.assertEqual("async-channel" in manifest["dependencies"], starter == "lightbox")
                     self.assertEqual("windows-glass" in manifest.get("features", {}), platform == "windows")
                     src = dest / "src"
                     self.assertTrue((src / "main.rs").is_file())
