@@ -38,23 +38,35 @@ impl Item {
 /// All levels inherit the trigger's appearance and share its keyboard focus.
 #[derive(Default, Clone)]
 pub struct GlassMenuItems {
-    pub(super) items: Vec<Item>,
+    // Repainting a popup, or handing its commands to another event listener,
+    // can retain the same tree. Editing a clone detaches only this level.
+    pub(super) items: Rc<Vec<Item>>,
     divider: bool,
 }
 
 impl GlassMenuItems {
     fn push(mut self, label: SharedString, command: Command) -> Self {
-        self.items.push(Item {
+        let row = Item {
             label,
             hint: None,
             command,
             divider: std::mem::take(&mut self.divider),
-        });
+        };
+        if let Some(items) = Rc::get_mut(&mut self.items) {
+            items.push(row);
+        } else {
+            // Cloning a Vec drops spare capacity. Leave space for this row
+            // so a forked builder doesn't immediately reallocate the copy.
+            let mut items = Vec::with_capacity(self.items.len() + 1);
+            items.extend_from_slice(&self.items);
+            items.push(row);
+            self.items = Rc::new(items);
+        }
         self
     }
 
     pub(crate) fn hint(mut self, hint: Option<SharedString>) -> Self {
-        if let Some(item) = self.items.last_mut() {
+        if let Some(item) = Rc::make_mut(&mut self.items).last_mut() {
             item.hint = hint;
         }
         self
@@ -327,6 +339,40 @@ mod tests {
     }
 
     #[test]
+    fn repaint_shares_the_tree_and_edits_detach_only_one_level() {
+        let root = layers();
+        let snapshot = root.clone().separator();
+        assert!(Rc::ptr_eq(&root.items, &snapshot.items));
+        let appended = snapshot.disabled_item("More");
+        assert!(!Rc::ptr_eq(&root.items, &appended.items));
+        assert!(std::ptr::eq(
+            root.items[1].children().unwrap(),
+            appended.items[1].children().unwrap()
+        ));
+        assert!(appended.items.last().unwrap().divider);
+        let edited = root.clone().hint(Some("Shortcut".into()));
+        assert!(root.items.last().unwrap().hint.is_none());
+        assert_eq!(edited.items.last().unwrap().hint, Some("Shortcut".into()));
+        assert!(!root.disabled_item("More").items.last().unwrap().divider);
+    }
+
+    #[test]
+    fn disabling_a_snapshot_leaves_the_owner_live_until_its_last_reference_drops() {
+        let token = Rc::new(());
+        let weak = Rc::downgrade(&token);
+        let owner = GlassMenuItems::default().item("Open", move |_, _| {
+            let _ = &token;
+        });
+        let mut snapshot = owner.clone();
+        Rc::make_mut(&mut snapshot.items)[0].command = Command::Disabled;
+        assert!(!snapshot.items[0].enabled());
+        assert!(owner.items[0].enabled());
+        assert!(weak.upgrade().is_some());
+        drop(owner);
+        assert!(weak.upgrade().is_none());
+    }
+
+    #[test]
     fn invalidated_branch_and_empty_submenus_are_unavailable() {
         let mut root = layers();
         assert!(!root.items[3].enabled());
@@ -334,7 +380,7 @@ mod tests {
         t.point(0, Some(1), true);
         t.point(1, Some(2), true);
         assert!(t.valid(&root.items));
-        root.items[1].command = Command::Disabled;
+        Rc::make_mut(&mut root.items)[1].command = Command::Disabled;
         assert!(!t.valid(&root.items));
         assert!(t.current(&root.items).is_none());
     }

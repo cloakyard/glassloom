@@ -485,7 +485,7 @@ impl GlassMenu {
     ) -> bool {
         if commands
             .commands()
-            .zip(&self.commands.items)
+            .zip(self.commands.items.iter())
             .all(|(command, row)| command.available(w, cx) == row.enabled())
         {
             return false;
@@ -586,7 +586,7 @@ impl GlassMenu {
             // Detached Mac menus already observe their owner and retain
             // keyboard selection when the highlighted command stays valid.
             if let Some(snapshot) = &mut s.snapshot {
-                for row in &mut snapshot.items {
+                for row in Rc::make_mut(&mut snapshot.items) {
                     row.command = Command::Disabled;
                 }
                 s.refresh_snapshot = true;
@@ -855,7 +855,7 @@ impl RenderOnce for GlassMenu {
             });
         }
         let disabled = self.disabled || empty;
-        let items = Rc::new(commands.items);
+        let items = commands.items;
         let diameter = self.toolbar.as_ref().map(|trigger| {
             let first = items.iter().position(model::Item::enabled);
             if state.read(cx).first_enabled != first {
