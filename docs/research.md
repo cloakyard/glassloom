@@ -4250,6 +4250,12 @@ The [extended study](https://github.com/cloakyard/glassloom/actions/runs/5178273
 
 The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigger frame, viewport, appearance and contact coordinates. On a push to `dev` that changes the reader, include `[replay menus RUN_ID]` to compare a retained study. The input follows the recorded path while the reveal advances at sample times. The result measures selection and dismissal only.
 
+#### Web menu return timing
+
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares the return to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 pointer reversals in light and dark appearances. The largest jump was under 0.001 CSS px. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`.
+
+On a quick dark iPad return, Web reached minimum width 17 ms later when measured from peak width. Mean absolute width and height errors were 11.86 and 15.44 pt. Measuring from the blue input marker 27 ms earlier gave 4.00 and 3.53 pt. The new `aligned` diagnostic matches the minima and gives 4.12 and 6.36 pt. At minimum width alone (`atPinch`), Web was 1.76 pt wider and 4.73 pt taller. The light iPad return narrowed 8 ms early, so we kept the shared timing and both original checks. Physical display timing remains open.
+
 ### Desktop glass menu
 
 The [SwiftUI reference](../reference/interaction/MenuReference.swift) uses a four-command `Menu` with button menu style and glass button style. It sits over a solid teal background in a 360 × 340 pt window. The trigger draws like a compact rounded rectangle. Opening it darkens the trigger in Aqua and brightens it in Dark Aqua. A separate native popup appears below it. GPUI draws the [same menu](../crates/glassloom/src/menu.rs) in a deferred layer within the app window.
@@ -4677,6 +4683,8 @@ On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed 48 [SwiftUI 
 The second set retained 1.34 pt mean center error. The largest difference came on the light iPhone drag from Far to Near at 420 pt/s. At sample 17 the reference repeated 160.58 pt while Web reached 150.05 pt. Both samples count. The trace alone cannot explain the repeat or measure presentation latency.
 
 Across 60 WebGL 2 images with standard and reduced motion, adjusting the light track, font weights and painted baseline reduced mean absolute RGB error from 6.52 to 5.34 per channel on a 0–255 scale. The raised rim still looks lighter. Across 17,280 virtual ticks, quarter-pixel stretch took 1,458 width writes, up from 1,332 before this change and down from 1,548 with eighth-pixel stretch. All three used 5,628 spring exponentials.
+
+The three-label picker now reuses live computed styles. Across 120 material samples, each browser made 5 style requests, down from 600. Changing typography, appearance and direction and reattaching the picker kept the total at 5. Geometry and events matched over 17,280 virtual ticks. To compare builds, run `node site/scripts/test-picker-motion-work.mjs <current-module> <module-built-from-26a25faf8>`. These counts measure calls to `getComputedStyle`. They do not measure presentation speed.
 
 To repeat with the [archived inputs](integration.md#recheck-the-archived-comparisons), use a disposable checkout with site dependencies installed. For a baseline, build `534bb07ae` separately. Use the current travel scripts with `--baseline` and the older checkout’s motion work test.
 
