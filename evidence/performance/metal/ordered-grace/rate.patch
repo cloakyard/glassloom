@@ -1,0 +1,52 @@
+--- a/reference/FrameTrace.m
++++ b/reference/FrameTrace.m
+@@ -173,8 +173,29 @@
+     return defer;
+ }
+
++// Experiment only. Request the display's highest rate while the
++// wheel is active. The existing GPUI link still drives every update.
++static CADisplayLink *rateHint;
++static unsigned rateTicks;
++static double rateHz, rateEnd;
++@interface GlassRateObserver : NSObject
++@end
++@implementation GlassRateObserver
++- (void)tick:(CADisplayLink *)sender {
++    ++rateTicks;
++}
++@end
++
+ void probe_frame_wheel_queued(uint32_t frame) {
+     if (!wheels) {
++        if (@available(macOS 14.0, *)) {
++            NSWindow *window = NSApp.keyWindow;
++            rateHz = window.screen.maximumFramesPerSecond;
++            if (rateHz < 120 || !NSThread.isMainThread) abort();
++            rateHint = [window displayLinkWithTarget:[GlassRateObserver new] selector:@selector(tick:)];
++            rateHint.preferredFrameRateRange = CAFrameRateRangeMake(rateHz, rateHz, rateHz);
++            [rateHint addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
++        }
+         atFirstWheel = links;
+         epoch = CACurrentMediaTime();
+         wheels = [NSMutableArray array];
+@@ -189,6 +210,11 @@
+         buffers = [NSMutableArray array];
+     }
+     [frames addObject:@[@(frame), @(now_ms()), @(active)]];
++    if (frame == 144 && rateHint) {
++        [rateHint invalidate];
++        rateHint = nil;
++        rateEnd = now_ms();
++    }
+ }
+
+ void probe_frame_drawable(void *raw, void *commands, bool transaction, float imageX) {
+@@ -285,6 +311,7 @@
+         if (wheels) {
+             NSMutableDictionary *input = [trace mutableCopy];
+             input[@"wheel_queued"] = wheels;
++            input[@"rate_hint"] = @{@"hz": @(rateHz), @"callbacks": @(rateTicks), @"stopped": @(rateEnd)};
+             if (restartMs) input[@"restart_ms"] = @(restartMs);
+             if (links.created || links.requests) {
+                 input[@"layer"] = @{

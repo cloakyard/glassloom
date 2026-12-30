@@ -86,6 +86,9 @@ on:
       - 'evidence/verification/moving-optics/**'
       - 'scripts/presentation_trace.py'
       - 'scripts/test_presentation_trace.py'
+      - 'scripts/ordered_repeats.py'
+      - 'scripts/test_ordered_repeats.py'
+      - 'evidence/performance/metal/ordered-grace/**'
       - 'scripts/scroll_metrics.py'
       - 'scripts/toolbar_metrics.py'
       - 'scripts/toolbar_motion.py'
@@ -136,6 +139,11 @@ jobs:
             evidence/performance/metal/ordered-depth
             evidence/performance/metal/fixed-depth
             evidence/performance/metal/queue-timing
+            evidence/performance/metal/ordered-grace
+            evidence/performance/metal/travel/offscreen
+            evidence/performance/metal/radial/offscreen
+            evidence/performance/moving-rows/live
+            evidence/performance/moving-rows/rejected
             evidence/performance/metal/plan/motion/live
             evidence/performance/metal/animation-pressure
             src
@@ -174,7 +182,8 @@ jobs:
           "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py --check-recorded
           "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
           "$RUNNER_TEMP/grade/bin/python" evidence/performance/metal/clear-groups/dense.py
-          python3 -m unittest scripts.test_presentation_trace
+          python3 -m unittest scripts.test_presentation_trace scripts.test_ordered_repeats
+          python3 evidence/performance/metal/ordered-grace/summary.py --check-recorded
           python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal
       - name: Check the hidden window inspector against the prepared renderer

@@ -1,0 +1,988 @@
+{
+  "captures_sha256": "edb09909bd27507fd2cf3129f292664f06a013c646a82ad6a8da57ac5b86fb6b",
+  "conditions": {
+    "appearance": "NSAppearanceNameAqua",
+    "driver": "com.apple.AGXMetalG14X",
+    "driver_build": "363.5.5",
+    "gpu": "Apple M2 Max",
+    "increase_contrast": false,
+    "max_hz": 120,
+    "os": "Version 27.3.1 (Build 26C91)",
+    "reduce_transparency": false,
+    "scale": 2,
+    "screen_height": 2234,
+    "screen_width": 3456
+  },
+  "counts": {
+    "after": {
+      "awaiting_first": 1,
+      "duplicates": 1,
+      "failed_retries": 0,
+      "idle_submissions": 0,
+      "late_refreshes": 12,
+      "missing": 0,
+      "overtook": 0,
+      "queued_duplicates": 0,
+      "recovered": 0,
+      "repeats": 13,
+      "submissions": 1165,
+      "windows": 8
+    },
+    "before": {
+      "awaiting_first": 12,
+      "duplicates": 12,
+      "failed_retries": 0,
+      "idle_submissions": 0,
+      "late_refreshes": 12,
+      "missing": 0,
+      "overtook": 0,
+      "queued_duplicates": 7,
+      "recovered": 0,
+      "repeats": 24,
+      "submissions": 1176,
+      "windows": 8
+    }
+  },
+  "failures": {},
+  "prior_pending_at_enqueue": {
+    "after": {
+      "0": 9,
+      "1": 467,
+      "2": 27,
+      "3": 146,
+      "4": 310,
+      "5": 1
+    },
+    "before": {
+      "0": 8,
+      "1": 476,
+      "2": 11,
+      "3": 67,
+      "4": 398
+    }
+  },
+  "probes": {
+    "after": "bfbf3b49d4ad9aa3cb48647530e77b3c86dc35dbd40a9ab68b80969042724e7a",
+    "before": "ac62c384e0a843387cdb53b4479475e44284dde087d90c595af8b3c26b60fd2d"
+  },
+  "status": "ordered",
+  "windows": {
+    "forward-1920-independent-120-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 1,
+        "submissions": 145,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2597.8701666463166,
+          "first_encoded_ms": 1692.9335833410732,
+          "first_presented_ms": 1724.6272083139047,
+          "gpu_ms": 0.49412500811740756,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1724.6272083139047,
+          "presented_ms": 2624.6247499948367,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 20,
+        "4": 96
+      }
+    },
+    "forward-1920-independent-120-before.json": {
+      "counts": {
+        "awaiting_first": 3,
+        "duplicates": 3,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 4,
+        "submissions": 148,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 664.0170000027865,
+          "first_encoded_ms": 633.9986666571349,
+          "first_presented_ms": 674.6326666907407,
+          "gpu_ms": 0.4960000514984131,
+          "kind": "duplicates",
+          "next_enqueue_ms": 1066.9516666675918,
+          "next_handler_ms": 1067.1506666694768,
+          "next_queued": false,
+          "original_presented_ms": 674.6326666907407,
+          "presented_ms": 682.96599999303,
+          "step": 72
+        },
+        {
+          "attempt": 3,
+          "encoded_ms": 672.2803333541378,
+          "first_encoded_ms": 633.9986666571349,
+          "first_presented_ms": 674.6326666907407,
+          "gpu_ms": 0.5109583726152778,
+          "kind": "duplicates",
+          "next_enqueue_ms": 1066.9516666675918,
+          "next_handler_ms": 1067.1506666694768,
+          "next_queued": false,
+          "original_presented_ms": 674.6326666907407,
+          "presented_ms": 691.2993333535269,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 1722.8082499932498,
+          "first_encoded_ms": 1692.7508333465084,
+          "first_presented_ms": 1724.633083329536,
+          "gpu_ms": 0.4976666532456875,
+          "kind": "duplicates",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1724.633083329536,
+          "presented_ms": 1741.2965000257827,
+          "step": 144
+        },
+        {
+          "attempt": 3,
+          "encoded_ms": 2597.259333357215,
+          "first_encoded_ms": 1692.7508333465084,
+          "first_presented_ms": 1724.633083329536,
+          "gpu_ms": 0.5007500294595957,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1724.633083329536,
+          "presented_ms": 2616.294208331965,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 9,
+        "4": 107
+      }
+    },
+    "forward-1920-independent-60-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 2,
+        "submissions": 146,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2095.8845000131987,
+          "first_encoded_ms": 1190.1244166656397,
+          "first_presented_ms": 1216.4291249937378,
+          "gpu_ms": 0.492208288051188,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2762.387166672852,
+          "next_handler_ms": 2762.559750000946,
+          "next_queued": false,
+          "original_presented_ms": 1216.4291249937378,
+          "presented_ms": 2116.426791646518,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4854.47987500811,
+          "first_encoded_ms": 3950.8336249855347,
+          "first_presented_ms": 3974.7552083572373,
+          "gpu_ms": 0.5072499625384808,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3974.7552083572373,
+          "presented_ms": 4874.752791656647,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 114,
+        "2": 5
+      }
+    },
+    "forward-1920-independent-60-before.json": {
+      "counts": {
+        "awaiting_first": 2,
+        "duplicates": 2,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 2,
+        "recovered": 0,
+        "repeats": 4,
+        "submissions": 148,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 22.093000006861985,
+          "first_encoded_ms": 1.3234166544862092,
+          "first_presented_ms": 24.387041630689055,
+          "gpu_ms": 0.5123332957737148,
+          "kind": "duplicates",
+          "next_enqueue_ms": 21.906833339016885,
+          "next_handler_ms": 22.14741666102782,
+          "next_queued": true,
+          "original_presented_ms": 24.387041630689055,
+          "presented_ms": 41.05308331781998,
+          "step": 1
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2093.4610833064653,
+          "first_encoded_ms": 1192.4487083451822,
+          "first_presented_ms": 1216.0464166663587,
+          "gpu_ms": 0.5059167160652578,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2762.080166663509,
+          "next_handler_ms": 2762.3002500040457,
+          "next_queued": false,
+          "original_presented_ms": 1216.0464166663587,
+          "presented_ms": 2111.877374991309,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2785.9425416681916,
+          "first_encoded_ms": 2767.8646249696612,
+          "first_presented_ms": 2795.2088749734685,
+          "gpu_ms": 1.573125016875565,
+          "kind": "duplicates",
+          "next_enqueue_ms": 2784.538458334282,
+          "next_handler_ms": 2786.161041643936,
+          "next_queued": true,
+          "original_presented_ms": 2795.2088749734685,
+          "presented_ms": 2811.8754999595694,
+          "step": 73
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4860.030291660223,
+          "first_encoded_ms": 3953.897791681811,
+          "first_presented_ms": 3978.5390833276324,
+          "gpu_ms": 0.41304162004962564,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3978.5390833276324,
+          "presented_ms": 4878.541041631252,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 118,
+        "2": 1
+      }
+    },
+    "forward-3840-independent-120-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 1,
+        "submissions": 145,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2563.989666639827,
+          "first_encoded_ms": 1660.8352916664444,
+          "first_presented_ms": 1691.260458319448,
+          "gpu_ms": 0.7973749889060855,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1691.260458319448,
+          "presented_ms": 2591.258166648913,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 9,
+        "3": 48,
+        "4": 60,
+        "5": 1
+      }
+    },
+    "forward-3840-independent-120-before.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 1,
+        "submissions": 145,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2539.3992083263583,
+          "first_encoded_ms": 1638.6354166897945,
+          "first_presented_ms": 1670.3243333031423,
+          "gpu_ms": 0.873041688464582,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1670.3243333031423,
+          "presented_ms": 2566.157083318103,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 52,
+        "4": 64
+      }
+    },
+    "forward-3840-independent-60-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 2,
+        "submissions": 146,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2097.69312501885,
+          "first_encoded_ms": 1190.3549583512358,
+          "first_presented_ms": 1216.051958326716,
+          "gpu_ms": 0.7970416336320341,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2759.753708320204,
+          "next_handler_ms": 2759.9382083280943,
+          "next_queued": false,
+          "original_presented_ms": 1216.051958326716,
+          "presented_ms": 2124.3828749866225,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4851.194375019986,
+          "first_encoded_ms": 3946.7562083154917,
+          "first_presented_ms": 3970.2114583342336,
+          "gpu_ms": 1.0150833404622972,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3970.2114583342336,
+          "presented_ms": 4870.211041648872,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 2,
+        "1": 115,
+        "2": 3
+      }
+    },
+    "forward-3840-independent-60-before.json": {
+      "counts": {
+        "awaiting_first": 1,
+        "duplicates": 1,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 1,
+        "recovered": 0,
+        "repeats": 3,
+        "submissions": 147,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 22.416124993469566,
+          "first_encoded_ms": 0.76804164564237,
+          "first_presented_ms": 24.801416671834886,
+          "gpu_ms": 0.7642499986104667,
+          "kind": "duplicates",
+          "next_enqueue_ms": 22.311666631139815,
+          "next_handler_ms": 22.445916663855314,
+          "next_queued": true,
+          "original_presented_ms": 24.801416671834886,
+          "presented_ms": 41.46804165793583,
+          "step": 1
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2097.7172916173004,
+          "first_encoded_ms": 1192.547166661825,
+          "first_presented_ms": 1216.464958328288,
+          "gpu_ms": 0.7693333318457007,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2764.251874992624,
+          "next_handler_ms": 2764.43604164524,
+          "next_queued": false,
+          "original_presented_ms": 1216.464958328288,
+          "presented_ms": 2116.4625416276976,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4855.747916619293,
+          "first_encoded_ms": 3951.8498333054595,
+          "first_presented_ms": 3974.790958338417,
+          "gpu_ms": 0.8460833341814578,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3974.790958338417,
+          "presented_ms": 4874.793374969158,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 119
+      }
+    },
+    "reverse-1920-independent-120-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 1,
+        "submissions": 145,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2539.4697916926816,
+          "first_encoded_ms": 1633.904666698072,
+          "first_presented_ms": 1666.1821667221375,
+          "gpu_ms": 0.5166249466128647,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1666.1821667221375,
+          "presented_ms": 2566.179750021547,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 50,
+        "4": 66
+      }
+    },
+    "reverse-1920-independent-120-before.json": {
+      "counts": {
+        "awaiting_first": 2,
+        "duplicates": 2,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 3,
+        "submissions": 147,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 637.9232917097397,
+          "first_encoded_ms": 609.5749167143367,
+          "first_presented_ms": 641.4920417009853,
+          "gpu_ms": 0.5223749903962016,
+          "kind": "duplicates",
+          "next_enqueue_ms": 1042.132250033319,
+          "next_handler_ms": 1042.2410833416507,
+          "next_queued": false,
+          "original_presented_ms": 641.4920417009853,
+          "presented_ms": 658.1614583847113,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 1689.107291691471,
+          "first_encoded_ms": 1659.2153333476745,
+          "first_presented_ms": 1691.4935833774507,
+          "gpu_ms": 0.5013750051148236,
+          "kind": "duplicates",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1691.4935833774507,
+          "presented_ms": 1708.1559583893977,
+          "step": 144
+        },
+        {
+          "attempt": 3,
+          "encoded_ms": 2564.655250054784,
+          "first_encoded_ms": 1659.2153333476745,
+          "first_presented_ms": 1691.4935833774507,
+          "gpu_ms": 0.4979166551493108,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1691.4935833774507,
+          "presented_ms": 2591.4870416745543,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 4,
+        "4": 112
+      }
+    },
+    "reverse-1920-independent-60-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 2,
+        "submissions": 146,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2093.8988749985583,
+          "first_encoded_ms": 1188.0874583148398,
+          "first_presented_ms": 1212.42333331611,
+          "gpu_ms": 0.5142083391547203,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2758.3883333136328,
+          "next_handler_ms": 2758.454333350528,
+          "next_queued": false,
+          "original_presented_ms": 1212.42333331611,
+          "presented_ms": 2112.4210000270978,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4847.745999984909,
+          "first_encoded_ms": 3947.48025003355,
+          "first_presented_ms": 3970.7495833281428,
+          "gpu_ms": 0.5035000503994524,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3970.7495833281428,
+          "presented_ms": 4866.582041664515,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 117,
+        "2": 2
+      }
+    },
+    "reverse-1920-independent-60-before.json": {
+      "counts": {
+        "awaiting_first": 2,
+        "duplicates": 2,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 2,
+        "recovered": 0,
+        "repeats": 4,
+        "submissions": 148,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 22.257166681811213,
+          "first_encoded_ms": 2.1553333499468863,
+          "first_presented_ms": 24.531791685149074,
+          "gpu_ms": 0.5267083179205656,
+          "kind": "duplicates",
+          "next_enqueue_ms": 21.976249990984797,
+          "next_handler_ms": 22.352625033818185,
+          "next_queued": true,
+          "original_presented_ms": 24.531791685149074,
+          "presented_ms": 41.198416671250015,
+          "step": 1
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2092.8205417003483,
+          "first_encoded_ms": 1189.6464583696797,
+          "first_presented_ms": 1207.8663750435226,
+          "gpu_ms": 0.5276249721646309,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2762.636083352845,
+          "next_handler_ms": 2762.7829583361745,
+          "next_queued": false,
+          "original_presented_ms": 1207.8663750435226,
+          "presented_ms": 2112.026375019923,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2785.688875010237,
+          "first_encoded_ms": 2766.2006249884143,
+          "first_presented_ms": 2787.0255417074077,
+          "gpu_ms": 1.2385416775941849,
+          "kind": "duplicates",
+          "next_enqueue_ms": 2784.768666664604,
+          "next_handler_ms": 2785.8427083701827,
+          "next_queued": true,
+          "original_presented_ms": 2787.0255417074077,
+          "presented_ms": 2812.024583341554,
+          "step": 73
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4859.087291697506,
+          "first_encoded_ms": 3952.815458353143,
+          "first_presented_ms": 3978.68833335815,
+          "gpu_ms": 0.49720832612365484,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3978.68833335815,
+          "presented_ms": 4878.685958334245,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 116,
+        "2": 3
+      }
+    },
+    "reverse-3840-independent-120-after.json": {
+      "counts": {
+        "awaiting_first": 1,
+        "duplicates": 1,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 2,
+        "submissions": 146,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 1681.0404583229683,
+          "first_encoded_ms": 1644.714958325494,
+          "first_presented_ms": 1683.2207083352841,
+          "gpu_ms": 0.8031666511669755,
+          "kind": "duplicates",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1683.2207083352841,
+          "presented_ms": 1699.887333321385,
+          "step": 144
+        },
+        {
+          "attempt": 3,
+          "encoded_ms": 2548.2257083058357,
+          "first_encoded_ms": 1644.714958325494,
+          "first_presented_ms": 1683.2207083352841,
+          "gpu_ms": 0.7523333188146353,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1683.2207083352841,
+          "presented_ms": 2574.8850833042525,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 2,
+        "3": 28,
+        "4": 88
+      }
+    },
+    "reverse-3840-independent-120-before.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 1,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 1,
+        "submissions": 145,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2531.3544166856445,
+          "first_encoded_ms": 1630.6629166938365,
+          "first_presented_ms": 1662.3869166942313,
+          "gpu_ms": 0.8219166775234044,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 1662.3869166942313,
+          "presented_ms": 2558.216416684445,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 2,
+        "4": 115
+      }
+    },
+    "reverse-3840-independent-60-after.json": {
+      "counts": {
+        "awaiting_first": 0,
+        "duplicates": 0,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 0,
+        "recovered": 0,
+        "repeats": 2,
+        "submissions": 146,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 2094.248416717164,
+          "first_encoded_ms": 1186.31550000282,
+          "first_presented_ms": 1204.0539583540522,
+          "gpu_ms": 0.7772499811835587,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2758.3120000199415,
+          "next_handler_ms": 2758.392833347898,
+          "next_queued": false,
+          "original_presented_ms": 1204.0539583540522,
+          "presented_ms": 2120.7182083744556,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4844.04466667911,
+          "first_encoded_ms": 3942.996875033714,
+          "first_presented_ms": 3962.380083336029,
+          "gpu_ms": 0.781833368819207,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3962.380083336029,
+          "presented_ms": 4870.711041672621,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 117,
+        "2": 2
+      }
+    },
+    "reverse-3840-independent-60-before.json": {
+      "counts": {
+        "awaiting_first": 2,
+        "duplicates": 2,
+        "failed_retries": 0,
+        "idle_submissions": 0,
+        "late_refreshes": 2,
+        "missing": 0,
+        "overtook": 0,
+        "queued_duplicates": 2,
+        "recovered": 0,
+        "repeats": 4,
+        "submissions": 148,
+        "windows": 1
+      },
+      "events": [
+        {
+          "attempt": 2,
+          "encoded_ms": 18.37083336431533,
+          "first_encoded_ms": 1.105500035919249,
+          "first_presented_ms": 20.69283335004002,
+          "gpu_ms": 0.7479583146050572,
+          "kind": "duplicates",
+          "next_enqueue_ms": 18.207333341706544,
+          "next_handler_ms": 18.418250023387372,
+          "next_queued": true,
+          "original_presented_ms": 20.69283335004002,
+          "presented_ms": 37.35945833614096,
+          "step": 1
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2098.065291706007,
+          "first_encoded_ms": 1189.8088333546184,
+          "first_presented_ms": 1212.3564166831784,
+          "gpu_ms": 0.8215833222493529,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": 2758.3212916506454,
+          "next_handler_ms": 2758.4248750354163,
+          "next_queued": false,
+          "original_presented_ms": 1212.3564166831784,
+          "presented_ms": 2120.6874583731405,
+          "step": 72
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 2776.7919583711773,
+          "first_encoded_ms": 2760.068833362311,
+          "first_presented_ms": 2779.0190416853875,
+          "gpu_ms": 0.8502083364874125,
+          "kind": "duplicates",
+          "next_enqueue_ms": 2776.471166696865,
+          "next_handler_ms": 2776.836375007406,
+          "next_queued": true,
+          "original_presented_ms": 2779.0190416853875,
+          "presented_ms": 2795.685624994803,
+          "step": 73
+        },
+        {
+          "attempt": 2,
+          "encoded_ms": 4851.7790416954085,
+          "first_encoded_ms": 3947.7369583328255,
+          "first_presented_ms": 3970.6825833418407,
+          "gpu_ms": 0.5928333266638219,
+          "kind": "late_refreshes",
+          "next_enqueue_ms": null,
+          "next_handler_ms": null,
+          "next_queued": false,
+          "original_presented_ms": 3970.6825833418407,
+          "presented_ms": 4870.680333347991,
+          "step": 144
+        }
+      ],
+      "order_valid": true,
+      "prior_pending_at_enqueue": {
+        "0": 1,
+        "1": 119
+      }
+    }
+  }
+}

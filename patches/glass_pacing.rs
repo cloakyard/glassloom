@@ -246,7 +246,7 @@ impl Pacing {
         // including ordinary dirty frames without presentation tracing.
         self.clear_attempts = 0;
         // A callback belongs only to this successful input draw. The
-        // ordered path has a two-tick guard at either drawable limit.
+        // ordered path holds animation notifications for at most two ticks.
         let ticks = match self.tracking {
             Tracking::Drawing => 1,
             Tracking::OrderedDraw => {
