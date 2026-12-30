@@ -308,6 +308,7 @@ done
 "$python" evidence/verification/menu-native/visibility/verify.py
 "$python" evidence/verification/menu-native/palette/verify.py
 "$python" evidence/verification/menu-native/textures/verify.py
+"$python" evidence/verification/menu-native/diffusion/verify.py
 "$python" evidence/verification/menu-native/windows/verify.py
 "$python" evidence/verification/menu-native/ubuntu/verify.py
 menus=evidence/interaction/menu/tree/previews
@@ -493,6 +494,7 @@ fi
     scripts.test_inspect_macos.Inspection.test_picker_follow_up_before_paint
 "$python" scripts/verify-menu.py evidence/interaction/menu --check-recorded
 "$python" -m unittest scripts.test_inspect_macos.Inspection.test_menu_command_ownership
+"$python" -m unittest scripts.test_inspect_macos.Inspection.test_nested_menu_ownership
 "$python" -m unittest discover -s scripts -p test_settings_parity.py
 "$python" -m unittest discover -s scripts -p test_row_action_parity.py
 "$python" scripts/verify-collection-parity.py

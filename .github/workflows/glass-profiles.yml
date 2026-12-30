@@ -1448,6 +1448,7 @@ jobs:
           /usr/bin/python3 evidence/verification/menu-native/visibility/verify.py
           /usr/bin/python3 evidence/verification/menu-native/palette/verify.py
           /usr/bin/python3 evidence/verification/menu-native/textures/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/diffusion/verify.py
           /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
@@ -1679,6 +1680,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_tab_focus scripts.test_webkit_search
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_split_focus
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_menu_reveal
+          /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_nested_menu_ownership
           /usr/bin/python3 -m unittest scripts.test_inspect_macos.Inspection.test_context_interruptions scripts.test_inspect_macos.NativeQuery
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-startup.html"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-startup.html"
