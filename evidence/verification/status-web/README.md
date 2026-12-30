@@ -62,6 +62,18 @@ When Help lives inside a same-origin frame and contains its own editor frame, Es
 
 The controller now checks intermediate documents for an open modal or popover before handling Escape. It also listens for the first frame to load during an opening. In [three identical runs](ownership.json), all 12 cases closed only Help, reported one Escape and returned focus to the correct button. The earlier 18 cross-origin departures and six nested checks retained their recorded results. Only `popover.mjs` differed between `glassloom-6caddd6c92106bc0` and `glassloom-c6b4c8e9c84a6de4`. Tests used the same browser profiles described above, mouse or emulated touch to open Help, programmatic field focus and browser-routed Escape. They do not cover Escape from a foreign document.
 
+### Escape from an embedded editor
+
+In the [24-case replay](escape.json) on `glassloom-a7eb818351f0b73d`, the editor handled the first Escape. The next Escape closed the intended dialog in all 12 same-origin cases. In 12 cross-origin cases that key stayed in the editor. Shift+Tab moved focus back into the host, where Escape worked. All 12 nested Help closures returned focus to Help and left Capture open. All 24 sessions ended at the Capture opener without firing another command.
+
+The six cross-origin Capture cases also moved focus away and back programmatically in one browser task. The panel stayed open in all six. A sustained departure to a peer input then closed the panel without losing either typed character. Transient departures between focus checks and direct Escape inside an independent cross-origin document remain limitations. Keep a keyboard path back to the host and an accessible close control.
+
+The [test](../../../site/scripts/test-panel-escape.mjs) used Playwright keyboard input with a mouse or emulated touch on macOS in the three engines below. Run it with the extracted package.
+
+```sh
+node site/scripts/test-panel-escape.mjs "$WEB"/glassloom-* > target/status-escape.json
+```
+
 ## Test conditions
 
 On December 30, 2026, Playwright ran headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2 on macOS 27.3.1 (26C91). For the package and Lightbox comparisons, each browser used a 700 px wide light frame with mouse input and reduced motion, then a 390 px wide dark frame with emulated touch and ordinary motion. The nested replay used a 410 × 380 px app frame and a 220 × 72 px child frame with reduced motion. Both tests used keyboard input. The previous ZIP contained `glassloom-67ec106dc39ec3c7`. The nested replay compared `glassloom-c5c70e730525be9a` with `glassloom-a629ee335e17194d`. A synthetic persisted pagehide separately exercised cleanup in the package.
