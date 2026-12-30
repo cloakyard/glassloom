@@ -30,6 +30,38 @@ Each entry is a mean absolute RGB difference on a 0–255 scale. The [verifier](
 
 The [capture record](capture.json) contains hashes of the images. The first experiment matched the unmodified package byte for byte in light appearance at 1× and both appearances at 2×. WebGPU and WebGL 2 matched at dark 1× across the [baseline](base/curves.png) and [candidate](candidate/curves.png) frames. The [shadow experiment](shadow/curves.png) ran on WebGPU alone. The 21 dark 1× frames are archived. Other conditions keep hashes only. The [separate SwiftUI motion recording](../../../interaction/shapes/motion/mac/dark/swiftui/timeline.json) samples a horizontal cut through the compact centers. That cut was unchanged by the first experiment. Both variants are calibration trials on the same board. Neither has passed native GPU or held-out content validation.
 
+## Where the Windows error comes from
+
+The [sampling study](sampling.py) reuses the macOS SwiftUI frames above and the [Windows 11 ARM keyboard replay](../windows-arm/README.md) at 96 DPI. **Keep the original 2× comparison open.** Just 140 Windows pixels span the silhouette. Of the 1,716 native samples inside the compact dark gray rim, 276 share such a pixel with the exterior.
+
+| Native samples inside the rim | Continuous error | Circular error | Contribution to the difference |
+| --- | ---: | ---: | ---: |
+| 276 sharing pixels with the exterior | 13.978 | 9.843 | +0.665 |
+| Remaining 1,440 | 3.332 | 3.382 | −0.042 |
+| All 1,716 | 5.044 | 4.422 | +0.623 |
+
+The [recorded scores](sampling.json) compare each Windows pixel with the four original samples and with two estimates of the displayed area. The estimates average all four SwiftUI samples in either sRGB or linear light, then measure error in sRGB without integer rounding. Each band retains its original sample count. Resolve each pose before computing signed changes. Shifting the Windows image one whole pixel makes all three combined boundary scores worse for the static gray lens, five positions and five changes.
+
+| All 140 shared pixels, both sides, static dark gray | Native | Area in sRGB | Area in linear light |
+| --- | ---: | ---: | ---: |
+| Windows continuous | 15.676 | 3.410 | 3.071 |
+| Windows circular | 17.595 | 10.186 | 8.982 |
+| WebGPU baseline | 15.676 | 3.410 | 3.071 |
+| WebGPU wider reflection | 16.088 | 5.752 | 4.578 |
+| WebGPU directional shadow | 15.931 | 5.462 | 4.495 |
+
+Across two sizes, three backgrounds and two appearances, continuous wins on both bands combined in all 12 static comparisons and all 12 five-position averages. On the native grid it wins only seven of 12 five-change averages. Even after averaging in either color space, the compact dark plum and amber inner rims still lose on static frames. A single gray screenshot cannot establish parity.
+
+### Limits of local corrections
+
+For each editable pixel, choose the integer median of the target samples independently in each channel. This minimizes absolute error with perfect knowledge of the reference. All other pixels keep the existing continuous color.
+
+- Editing every rim pixel that avoids the exterior can only reach **4.532**, even allowing changes to the interior. Editing only pixels wholly in the rim reaches **4.591**.
+- Freeze pixels touching the interior. Require each edited channel to remain at least as close to the sRGB area mean as before. Clamping each median to this allowed interval gives **4.450**.
+- Freeze the interior and edit only pixels at least half covered by the rim. To keep total exterior error from increasing, the new inner sum must be at least the minimum combined sum minus the existing exterior sum. Dividing by the inner channel count gives a lower bound of **4.515**. Allowing edits to pixels with just one rim sample lowers this bound to **4.145**. The bound alone cannot establish that a shader can achieve it.
+
+The next candidate should account for coverage even where three of four samples lie outside. Check the exterior and the signed changes independently, including on unseen backdrops. These calculations run offline and add no renderer reads or passes. The captures do not establish native 1× SwiftUI output, physical display quality or frame timing.
+
 ## Repeat
 
 Run the offline check from the repository root with NumPy and Pillow.
@@ -37,6 +69,7 @@ Run the offline check from the repository root with NumPy and Pillow.
 ```sh
 study=evidence/verification/shapes/coarse-rim
 python3 "$study/verify.py"
+python3 "$study/sampling.py"
 ```
 
 For a fresh experiment use Chromium, the repository’s Playwright and Naga versions, and the extracted [preview](../../../performance/control-usage/README.md#web) from `bd30a2c43` with module `glassloom-0739c9e97c467abf`. Set `GLASSLOOM_WEB_PACKAGE` to its glassloom-web folder. The [preparation script](prepare.py) reads the original WGSL, verifies its digest and writes experimental shaders only to the chosen output directory.
