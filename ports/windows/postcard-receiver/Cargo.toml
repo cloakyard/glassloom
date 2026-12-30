@@ -1,0 +1,13 @@
+[workspace]
+
+[package]
+name = "postcard-receiver"
+version = "0.3.0-dev.1"
+edition = "2024"
+publish = false
+
+[dependencies]
+windows = { version = "=0.101.0", features = [
+  "ApplicationModel_Activation", "ApplicationModel_DataTransfer_ShareTarget",
+  "Foundation", "Storage_Search", "Win32_System_WinRT",
+] }

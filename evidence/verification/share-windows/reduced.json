@@ -1,0 +1,88 @@
+{
+  "build": "26300.10251",
+  "dpi": 96,
+  "cases": [
+    {
+      "mode": "t",
+      "opened": [
+        [0, 242, 242, 460],
+        [15, 155, 71, 276],
+        [958, 155, 71, 276]
+      ],
+      "closed": [
+        [0, 155, 71, 276],
+        [17, 242, 242, 460],
+        [959, 242, 242, 460]
+      ],
+      "returned": true,
+      "events": [
+        "postcard 2 Cancelled"
+      ]
+    },
+    {
+      "mode": "l",
+      "opened": [
+        [0, 242, 242, 460],
+        [24, 155, 71, 276],
+        [965, 155, 71, 276]
+      ],
+      "closed": [
+        [0, 155, 71, 276],
+        [16, 242, 242, 460],
+        [959, 242, 242, 460]
+      ],
+      "returned": true,
+      "events": [
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled"
+      ]
+    },
+    {
+      "mode": "t",
+      "opened": [
+        [0, 242, 242, 460],
+        [23, 155, 71, 276],
+        [950, 155, 71, 276]
+      ],
+      "closed": [
+        [0, 155, 71, 276],
+        [24, 242, 242, 460],
+        [958, 242, 242, 460]
+      ],
+      "returned": true,
+      "events": [
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled"
+      ]
+    },
+    {
+      "mode": "l",
+      "opened": [
+        [0, 242, 242, 460],
+        [24, 155, 71, 276],
+        [957, 155, 71, 276]
+      ],
+      "closed": [
+        [0, 155, 71, 276],
+        [33, 242, 242, 460],
+        [957, 242, 242, 460]
+      ],
+      "returned": true,
+      "events": [
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled"
+      ]
+    }
+  ],
+  "events": [
+    "postcard 2 Cancelled",
+    "postcard 3 Cancelled",
+    "postcard 2 Cancelled",
+    "postcard 3 Cancelled"
+  ],
+  "animations": false,
+  "restored": true
+}

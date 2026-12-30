@@ -96,6 +96,48 @@ class MacDestination(unittest.TestCase):
 
 
 class WindowsDestination(unittest.TestCase):
+    def test_sheet_motion_and_reduced_travel(self):
+        study = runpy.run_path(str(Path(__file__).with_name("verify-share-windows.py")))
+        for name in ("before", "motion", "reduced"):
+            saved = json.loads((study["ARCHIVE"] / f"{name}.json").read_text())
+            study["check"](saved, name)
+            for field, value in [("animations", not saved["animations"]), ("restored", False)]:
+                with self.subTest(name=name, field=field), self.assertRaises(ValueError):
+                    study["check"](dict(saved, **{field: value}), name)
+            frames = saved["cases"][0]["opened"]
+            if name == "motion":
+                del frames[1:-2]
+            else:
+                frames.insert(1, [5, 202, 202, 323])
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                study["check"](saved, name)
+
+    def test_native_transfer_and_external_escape(self):
+        study = runpy.run_path(str(Path(__file__).with_name("verify-share-windows.py")))
+        for name, changes in [
+            ("delivery", [
+                (0, "receivedLink", study["URL"].split("#")[0]),
+                (0, "receivedText", study["URL"].split("?")[0]),
+                (0, "events", ["postcard 3 Cancelled"]),
+                (1, "receivedText", study["TEXT"].replace("•", "-")),
+                (1, "receivedLink", study["URL"]),
+                (2, "receivedText", study["URL"]),
+                (3, "beforeCount", 4),
+                (4, "dismissal", "Other app"),
+                (5, "returned", False),
+                (5, "reenabled", 5),
+            ]),
+            ("keyboard", [(0, "keyCycles", 1), (1, "openAfterEscape", 1),
+                          (1, "events", ["postcard 3 Cancelled"])]),
+        ]:
+            saved = json.loads((study["ARCHIVE"] / f"{name}.json").read_text())
+            study["check"](saved, name)
+            for position, key, value in changes:
+                report = deepcopy(saved)
+                report["cases"][position][key] = value
+                with self.subTest(study=name, key=key), self.assertRaises(ValueError):
+                    study["check"](report, name)
+
     def test_stale_flyout_and_missing_return(self):
         study = runpy.run_path(str(Path(__file__).with_name("verify-share-windows.py")))
         original = json.loads((study["ARCHIVE"] / "session.json").read_text())
