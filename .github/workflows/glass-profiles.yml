@@ -198,6 +198,7 @@ on:
       - 'reference/interaction/AlmanacReplay.rs'
       - 'evidence/verification/dispatch-replay/**'
       - 'scripts/verify-dispatch-layout.py'
+      - 'scripts/verify-dispatch-motion.py'
       - 'scripts/test_dispatch_layout.py'
       - 'reference/interaction/DispatchReplay.rs'
       - 'evidence/verification/folio/**'
@@ -256,6 +257,8 @@ on:
       - 'site/scripts/test-panel-frames.mjs'
       - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
+      - 'site/scripts/test-help-motion.mjs'
+      - 'site/scripts/test-help-faces.mjs'
       - 'site/scripts/help-press.mjs'
       - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
@@ -501,7 +504,9 @@ on:
       - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
+      - 'scripts/verify-help-motion-web.py'
       - 'scripts/verify-help-book.py'
+      - 'scripts/verify-help-motion.py'
       - 'scripts/check-guides-linux'
       - 'ports/windows/help-routing.ps1'
       - 'ports/linux/guide_input.py'
@@ -534,6 +539,7 @@ on:
       - 'reference/interaction/HelpReference.swift'
       - 'reference/interaction/HelpBookReference.swift'
       - 'reference/interaction/HelpBookReplay.swift'
+      - 'reference/interaction/HelpMotion.swift'
       - 'reference/interaction/GuideReference.swift'
       - 'evidence/verification/help-routing/**'
       - 'evidence/verification/shapes/coarse-rim/**'
@@ -1381,6 +1387,9 @@ jobs:
           /usr/bin/python3 scripts/verify-almanac-desktop.py > "$RUNNER_TEMP/almanac-desktop.json"
           diff -u evidence/verification/almanac/desktop/results.json "$RUNNER_TEMP/almanac-desktop.json"
           /usr/bin/python3 scripts/verify-dispatch-layout.py > "$RUNNER_TEMP/dispatch-layout.json"
+          /usr/bin/python3 scripts/verify-dispatch-motion.py
+          /usr/bin/python3 evidence/verification/dispatch-replay/motion/windows/verify.py
+          /usr/bin/python3 evidence/verification/dispatch-replay/motion/linux/verify.py
           diff -u evidence/verification/dispatch-replay/results.json "$RUNNER_TEMP/dispatch-layout.json"
           /usr/bin/python3 scripts/verify-folio-desktop.py > "$RUNNER_TEMP/folio-desktop.json"
           diff -u evidence/verification/folio/desktop/results.json "$RUNNER_TEMP/folio-desktop.json"
@@ -1414,6 +1423,9 @@ jobs:
           /usr/bin/python3 scripts/test_share_destination.py
           /usr/bin/python3 scripts/verify-help-routing.py
           /usr/bin/python3 scripts/verify-help-book.py
+          /usr/bin/python3 scripts/verify-help-motion.py
+          /usr/bin/python3 evidence/verification/help-routing/motion/windows/verify.py
+          /usr/bin/python3 scripts/verify-help-motion-web.py
           /usr/bin/python3 scripts/check-webkit-help --check-recorded
           /usr/bin/python3 scripts/test_webkit_help.py
           /usr/bin/python3 scripts/test_help_routing.py
@@ -1423,6 +1435,7 @@ jobs:
           /usr/bin/python3 scripts/verify-status-windows.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/sampling.py
+          /usr/bin/python3 evidence/verification/shapes/coarse-rim/rim_budget.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py
@@ -1808,6 +1821,8 @@ jobs:
           node site/scripts/test-help-routing.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help.json"
           /usr/bin/python3 scripts/verify-help-routing.py --web "$RUNNER_TEMP/help.json"
           node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
+          node site/scripts/test-help-motion.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/help-motion.json"
+          /usr/bin/python3 scripts/verify-help-motion-web.py --web "$RUNNER_TEMP/help-motion.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
           node site/scripts/test-panel-frames.mjs "${modules[0]}" > "$RUNNER_TEMP/status-bridge.json"
           /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json" --bridge "$RUNNER_TEMP/status-bridge.json"

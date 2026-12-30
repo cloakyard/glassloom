@@ -12,6 +12,9 @@ python=${PYTHON:-python3}
 "$python" -m unittest scripts.test_almanac_desktop scripts.test_dispatch_layout scripts.test_folio_desktop
 "$python" scripts/verify-almanac-desktop.py | diff -u evidence/verification/almanac/desktop/results.json -
 "$python" scripts/verify-dispatch-layout.py | diff -u evidence/verification/dispatch-replay/results.json -
+"$python" scripts/verify-dispatch-motion.py
+"$python" evidence/verification/dispatch-replay/motion/windows/verify.py
+"$python" evidence/verification/dispatch-replay/motion/linux/verify.py
 "$python" scripts/verify-folio-desktop.py | diff -u evidence/verification/folio/desktop/results.json -
 "$python" -m unittest scripts.test_document_scenes scripts.test_notebook_layout
 "$python" scripts/test_material_contrast.py
@@ -48,6 +51,9 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/test_share_destination.py
 "$python" scripts/verify-help-routing.py
 "$python" scripts/verify-help-book.py
+"$python" scripts/verify-help-motion.py
+"$python" evidence/verification/help-routing/motion/windows/verify.py
+"$python" scripts/verify-help-motion-web.py
 "$python" scripts/check-webkit-help --check-recorded
 "$python" scripts/test_webkit_help.py
 "$python" scripts/test_help_routing.py
@@ -56,6 +62,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/verify-share-windows.py
 "$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
 "$python" evidence/verification/shapes/coarse-rim/sampling.py
+"$python" evidence/verification/shapes/coarse-rim/rim_budget.py
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py
