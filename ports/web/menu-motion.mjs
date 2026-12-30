@@ -1,5 +1,5 @@
 import {createSpring} from "./spring.mjs";
-import {bindContact,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,choiceAt,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
 // Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
@@ -279,8 +279,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // The expanding mask can expose a button before its label appears.
   const hiddenInk = () => revealing() && parseFloat(win.getComputedStyle(panel).getPropertyValue("--gl-menu-ink"))===0;
   const hit = event => {
-    const item = row(panel.getRootNode().elementFromPoint(event.clientX,event.clientY));
-    if (!item || !panel.contains(item) || item.matches(":disabled") || disabledRegion(item) || hiddenInk()) return;
+    // Firefox can still hit the row inside a shadow root when a newer
+    // popover covers the host. Check the full path for preview and lift.
+    const item = choiceAt(panel,event.clientX,event.clientY);
+    if (!item?.matches('[role^="menuitem"]:enabled') || !panel.contains(item) || disabledRegion(item) || hiddenInk()) return;
     return item;
   };
   function highlight(next) {

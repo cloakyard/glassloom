@@ -5,8 +5,18 @@ export async function checkContactExcursions(page,src) {
     const {mountTable,mountTree,mountPresentation} = await import(src);
     const items = [{id:"a",name:"One"},{id:"b",name:"Two"}];
     for (const family of ["table","tree","sheet"]) {
-      for (const mode of ["separate","batch","diagonal","blur","cancel","small","invalid","unavailable","tap"]) {
-        const host = document.body.appendChild(document.createElement("div"));
+      for (const mode of ["separate","batch","diagonal","blur","cancel","small","invalid","unavailable","tap","covered"]) {
+        if (mode==="covered" && family==="sheet") continue;
+        const wrapper = document.body.appendChild(document.createElement("div"));
+        let host = wrapper;
+        if (mode==="covered") {
+          const shadow = wrapper.attachShadow({mode:"closed"});
+          const link = shadow.appendChild(document.createElement("link"));
+          link.rel = "stylesheet";
+          link.href = new URL("./layout.css",new URL(src,location.href));
+          await new Promise((resolve,reject)=>{link.onload=resolve;link.onerror=reject;});
+          host = shadow.appendChild(document.createElement("div"));
+        }
         host.style.cssText = "position:fixed;left:8px;top:8px;width:280px;height:200px;z-index:99999";
         let controller, target, actions = 0;
         const record = ()=>actions++;
@@ -29,12 +39,12 @@ export async function checkContactExcursions(page,src) {
         const x = family==="sheet" ? 10 : b.left+b.width/2;
         const y = family==="sheet" ? 10 : b.top+b.height/2;
         const point = (type,dx=0,dy=0,id=7)=>new PointerEvent("pointer"+type,{pointerId:id,
-          pointerType:"touch",isPrimary:true,bubbles:true,cancelable:true,clientX:x+dx,clientY:y+dy});
+          pointerType:"touch",isPrimary:true,bubbles:true,composed:true,cancelable:true,clientX:x+dx,clientY:y+dy});
         const send = (...args)=>target.dispatchEvent(point(...args));
         // Deliver only the tree's hold deadline, without sleeping or
         // letting a platform context menu launch independently.
         const {setTimeout,clearTimeout} = window;
-        let hold;
+        let hold, cover;
         try {
           if (family==="tree") {
             window.setTimeout = (fn,ms,...args)=>{
@@ -45,7 +55,13 @@ export async function checkContactExcursions(page,src) {
             window.clearTimeout = id=>{ if (id===-1) hold = undefined; else clearTimeout(id); };
           }
           send("down");
-          if (mode==="separate") { send("move",18); send("move"); }
+          if (mode==="covered") {
+            // A sheet outside the shadow host can cover a stationary row
+            // before its context menu opens or selection commits.
+            cover = document.body.appendChild(document.createElement("div"));
+            cover.style.cssText = "position:fixed;inset:0;z-index:100000";
+            if (document.elementFromPoint(x,y)!==cover) throw Error("Missing cover");
+          } else if (mode==="separate") { send("move",18); send("move"); }
           else if (mode==="cancel") send("cancel");
           else if (mode==="blur") window.dispatchEvent(new Event("blur"));
           else if (mode!=="tap") {
@@ -73,8 +89,9 @@ export async function checkContactExcursions(page,src) {
         } finally {
           window.setTimeout = setTimeout;
           window.clearTimeout = clearTimeout;
+          cover?.remove();
           controller.destroy();
-          host.remove();
+          wrapper.remove();
         }
       }
     }

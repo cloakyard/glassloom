@@ -1,4 +1,4 @@
-import {anyContactPoint, auxiliaryPen, bindActivation, bindContact, disabledRegion, sameBox, watchContact} from "./contact.mjs";
+import {anyContactPoint, auxiliaryPen, bindActivation, bindContact, disabledRegion, exposedAt, sameBox, watchContact} from "./contact.mjs";
 import {rowTouch} from "./row-input.mjs";
 
 export const topInset = 5, bottomInset = 10;
@@ -225,7 +225,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     if (capture.hasPointerCapture(id)) capture.releasePointerCapture(id);
     if (cancel || (active && !request)) scroll(top);
     else if (request) move(request);
-    else if (tap && tap.contains(grid.getRootNode().elementFromPoint(event.clientX,event.clientY))) {
+    else if (tap && exposedAt(tap,event.clientX,event.clientY)) {
       pick(tap.dataset.key,event);
     }
   }

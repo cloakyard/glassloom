@@ -1,5 +1,5 @@
 import {mountGlassButton} from "./button.mjs";
-import {disabledRegion,trackComposition,watchGesture} from "./contact.mjs";
+import {disabledRegion,exposedAt,trackComposition,watchGesture} from "./contact.mjs";
 import {tabAccessory,tabNavigation} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
 import {availableArea,verticalScale} from "./editing-viewport.mjs";
@@ -421,8 +421,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // let destinations respond while the two Search caps finish landing.
     const returning = wide && stage==="selected" && focus>0;
     const missed = returning && !bar.contains(down.target) &&
-      (focus<.5 || down.target!==input ||
-       root.getRootNode().elementFromPoint(point.clientX,point.clientY)!==input);
+      (focus<.5 || down.target!==input || !exposedAt(input,point.clientX,point.clientY));
     if (!missed && !actions.includes(button)) return;
     const id = point.identifier;
     const pending = touch = new AbortController();

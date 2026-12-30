@@ -1,4 +1,4 @@
-import {anyContactPoint,disabledRegion,sameBox,watchGesture} from "./contact.mjs";
+import {anyContactPoint,disabledRegion,exposedAt,sameBox,watchGesture} from "./contact.mjs";
 import {menuMotion} from "./menu-motion.mjs";
 
 const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
@@ -28,9 +28,8 @@ export function rowTouch(body, get, select, open, signal, keyOf = row => row.dat
   function valid(event) {
     if (!mounted()) return false;
     const {x,y,row} = press;
-    const root = row.getRootNode();
     return !anyContactPoint(event,point => Math.hypot(point.clientX-x,point.clientY-y)>10 ||
-      !row.contains(root.elementFromPoint(point.clientX,point.clientY)));
+      !exposedAt(row,point.clientX,point.clientY));
   }
   function start(event, row) {
     const {pointerId,clientX:x,clientY:y} = event;

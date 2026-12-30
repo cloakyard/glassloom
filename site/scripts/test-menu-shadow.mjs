@@ -46,6 +46,27 @@ async function setup(mode) {
       return {open:window.test.open(),commands,focus:focus===button?"trigger":focus===panel?"panel":focus?.id||focus?.textContent};
     },
     button:()=>center(button),row:()=>center(panel.children[1]),
+    coverSlide(pointerType) {
+      const [start,end]=panel.children;
+      const send=(type,row,buttons)=>{
+        const [clientX,clientY]=center(row);
+        start.dispatchEvent(new PointerEvent(type,{pointerType,pointerId:7,isPrimary:true,
+          clientX,clientY,buttons,bubbles:true,composed:true,cancelable:true}));
+      };
+      send("pointerdown",start,1);
+      send("pointermove",end,1);
+      if (!end.hasAttribute("data-gl-preview")) throw Error("Missing preview before cover");
+      const cover=document.body.appendChild(document.createElement("div"));
+      cover.popover="manual";
+      cover.style.cssText="position:fixed;inset:0;margin:0;width:100%;height:100%";
+      cover.showPopover();
+      if (document.elementFromPoint(...center(end))!==cover) throw Error("Menu still exposed");
+      send("pointermove",end,1);
+      const preview=panel.querySelector("[data-gl-preview]");
+      send("pointerup",end,0);
+      cover.remove();
+      if (preview || commands.length || !window.test.open()) throw Error("Covered row accepted a slide");
+    },
     focus:()=>button.focus(),other:()=>editor.focus(),
     openFromEditor:()=>{editor.focus();button.click();},sibling:()=>sibling.focus(),
     settled:()=>Promise.all(panel.getAnimations().map(a=>a.finished)),
@@ -75,6 +96,8 @@ async function run(engine,viewport) {
       const touch=(await read()).open;
       if (touch) {
         await page.evaluate(()=>window.test.settled());
+        if (!baseline) for (const type of ["touch","pen"])
+          await page.evaluate(type=>window.test.coverSlide(type),type);
         await page.touchscreen.tap(...await page.evaluate(()=>window.test.row()));
       }
       const chosen=(await read()).commands.join();

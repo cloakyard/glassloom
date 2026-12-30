@@ -1,6 +1,6 @@
 import {badgeNotice, badgeText} from "./badge.mjs";
 import {rowMenu, rowTouch} from "./row-input.mjs";
-import {bindContact, disabledRegion, sameBox, trackComposition} from "./contact.mjs";
+import {bindContact, disabledRegion, exposedAt, sameBox, trackComposition} from "./contact.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 import {createSpring} from "./spring.mjs";
 
@@ -522,7 +522,7 @@ export function mountLazyPicker(root, {selection, onChange = () => {}, onRangeCh
       const {node,id,box} = press;
       clearPress();
       return reader.get(id) === node && sameBox(box,node.getBoundingClientRect()) &&
-        node.contains(root.getRootNode().elementFromPoint(event.clientX,event.clientY));
+        exposedAt(node,event.clientX,event.clientY);
     },
     cancel:clearPress,
   });
