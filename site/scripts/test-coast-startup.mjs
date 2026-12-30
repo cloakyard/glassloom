@@ -9,12 +9,12 @@ import {fileURLToPath} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import {disableGlassAPIs} from "./opaque-rendering.mjs";
 
-const viewports = [{width:402,height:874},{width:820,height:1180}];
+const viewports = [{width:402,height:874},{width:820,height:1180},{width:874,height:402}];
 const search = "[data-gl-search-field] button";
 function initial(wide) {
   const bar = document.querySelector(".bar");
   if (!bar.inert) throw Error("Dock is interactive before the app loads");
-  const plate = bar.querySelector("[data-gl-tab-rail]");
+  const plate = bar.querySelector("[data-gl-tab-rail] > .gl-destinations");
   const style = getComputedStyle(plate);
   const transparent = "rgba(0, 0, 0, 0)";
   if (parseFloat(style.borderRadius) < plate.clientHeight/2 || style.backgroundColor === transparent)
@@ -46,6 +46,17 @@ function initial(wide) {
   if (bar.querySelector("input").getClientRects().length) throw Error("Raw search input visible");
   return {story:readable(document.querySelector("h1")),
     labels:[...bar.querySelectorAll("[role=tab] span")].map(readable)};
+}
+
+// The inert dock and the interactive one share the same symbols and
+// labels. A stationary hit box alone can hide a moving glyph or baseline.
+function tabInk() {
+  return [...document.querySelectorAll(".bar :is([role=tab],[role=tab] span,[role=tab] svg,[data-gl-search-field] svg)")]
+    .map(el=>{
+      const {x,y,width,height}=el.getBoundingClientRect();
+      const {fontFamily,fontSize,fontWeight,lineHeight,letterSpacing,color}=getComputedStyle(el);
+      return {x,y,width,height,fontFamily,fontSize,fontWeight,lineHeight,letterSpacing,color};
+    });
 }
 
 // Model both viewport pan and an overlaid keyboard. The simulator check
@@ -107,8 +118,8 @@ async function shallowSearch(page,wide) {
 async function check(browser,folder,viewport,colorScheme) {
   const page = await browser.newPage({viewport,colorScheme,hasTouch:true});
   page.setDefaultTimeout(5000);
-  const wide = viewport.width === 820;
-  const expected = wide ? {x:507,y:32,width:49,height:44} : {x:319,y:791,width:62,height:62};
+  const wide = viewport.width >= 700;
+  const expected = wide ? {x:viewport.width/2+97,y:32,width:49,height:44} : {x:319,y:791,width:62,height:62};
   let resume;
   const gate = new Promise(resolve=>{resume=resolve;});
   try {
@@ -131,10 +142,13 @@ async function check(browser,folder,viewport,colorScheme) {
       [...document.querySelectorAll('link[rel="stylesheet"]')].every(link=>link.sheet));
     const bar = page.locator(".bar");
     const before = await bar.locator(search).boundingBox();
+    const ink = await page.evaluate(tabInk);
+    assert.equal(ink.length,10);
+    assert.equal(ink[0].fontSize,wide ? "17px" : "11px");
     assert.deepEqual(await page.evaluate(initial,wide),{story:"North Pier",labels:["Guide","Route","Saved"]});
     assert.deepEqual(before,expected,"Search before mount");
     if (wide) {
-      const capsule = {x:260,y:32,width:300,height:44};
+      const capsule = {x:viewport.width/2-150,y:32,width:300,height:44};
       assert.deepEqual(await bar.boundingBox(),capsule,"Tablet dock");
       assert.deepEqual(await bar.locator("[data-gl-tab-rail]").boundingBox(),capsule,"Tablet capsule");
     }
@@ -144,6 +158,14 @@ async function check(browser,folder,viewport,colorScheme) {
     await page.waitForLoadState();
     await page.waitForSelector(".bar[data-gl-tab-search=tabs]:not([inert])");
     assert.deepEqual(await bar.locator(search).boundingBox(),before,"Search moved during mount");
+    assert.deepEqual(await page.evaluate(tabInk),ink,"Tab art or typography changed during mount");
+    if (wide) {
+      // The same rail must keep its wide layout through height-only
+      // rotation even when the surrounding content selects a short layout.
+      await page.setViewportSize({...viewport,height:viewport.height>560?402:1180});
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      assert.deepEqual(await page.evaluate(tabInk),ink,"Wide dock collapsed into the phone layout");
+    }
     await page.getByRole("tab",{name:"Route",exact:true}).tap();
     await page.waitForSelector("#route[aria-selected=true]");
     await page.getByRole("button",{name:"Search",exact:true}).tap();
@@ -169,7 +191,7 @@ async function run(engine,folder) {
       try { await check(browser,folder,viewport,scheme); }
       catch (error) { throw new Error(engine.name()+" "+viewport.width+" "+scheme,{cause:error}); }
     }
-    console.log(engine.name(),browser.version(),"delayed Coastline mount, touch and shallow search passed in both sizes and appearances");
+    console.log(engine.name(),browser.version(),"delayed Coastline mount, touch and shallow search passed at three sizes in both appearances");
   } finally { await browser.close(); }
 }
 

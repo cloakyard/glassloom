@@ -67,6 +67,11 @@ def classify(frames, archive, model):
             yield "search"
         elif all(frame[y-3:y+3, x-3:x+3].min() > 210 for x, y in patches):
             yield "solid"
+        # The blue launch plate is opaque too. Require both empty patches
+        # to be flat and close to the launch color after movie compression.
+        elif all(np.abs(frame[y-3:y+3, x-3:x+3] - [186, 219, 237]).max() <= 10
+                 for x, y in patches):
+            yield "solid"
         elif np.abs(view - tabs).mean() > 7:
             yield "changed"
         else:

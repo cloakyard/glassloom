@@ -77,6 +77,19 @@ body { margin:0; overflow:hidden; }
 #coast .story small { font-size:.875rem; font-weight:600; }
 #coast .story p { margin:.65em 0; font-size:inherit; }
 #coast .bar { position:absolute; inset:auto 0 0; }
+/* Use one opaque coastal palette from the first HTML paint through
+   loading and fallback. Only the live renderer samples the landscape. */
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
+  #coast .bar {
+    --gl-editor-face:light-dark(#badbed,#203449);
+    --gl-editor-selected:light-dark(#94bcd4,#364c60);
+  }
+  #coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] .gl-button > span:not([data-gl-live]),
+  #coast .bar:not([data-gl-search-wide]) > .gl-button > span:not([data-gl-live]) {
+    background-color:color-mix(in srgb,var(--gl-editor-face),
+      var(--gl-editor-selected) calc(60% * var(--gl-pressure,0)));
+  }
+}
 /* Let WebKit expose the same keyboard-adjusted bounds to VoiceOver. */
 #coast .bar:not([data-gl-search-wide]) {
   translate:none;
@@ -127,38 +140,51 @@ body { margin:0; overflow:hidden; }
   #coast .story p, #coast .results { font:-apple-system-body; line-height:1.35; }
   #coast .story small { font:-apple-system-footnote; font-weight:600; line-height:1.35; }
 }
+@media (width<700px) {
+  #coast .bar[inert] { --gl-editor-tint:light-dark(#00052a,#c7f9ff); }
+}
 /* Leave the initial story and dock readable while modules load.
    The same buttons become interactive once the host mounts. */
 #coast .bar[inert] {
   display:grid; grid-template-columns:minmax(0,1fr) 62px; gap:8px;
   margin-inline:21px; color:light-dark(#111319,#f7f8fc);
-  --plate:light-dark(#f7f8fa,#35363b);
+  font:400 1.0625rem/1.15 var(--gl-font,system-ui,sans-serif);
 }
-#coast .bar[inert] :is([data-gl-tab-rail],[data-gl-search-field]) {
-  background:var(--plate); border-radius:32px; height:62px;
-}
-#coast .bar[inert] [role=tablist] { display:flex; padding:4px; }
-#coast .bar[inert] button {
-  appearance:none; border:0; padding:0; flex:1; display:flex; flex-direction:column;
-  align-items:center; justify-content:center; gap:2px; width:100%; height:54px;
-  border-radius:30px; color:inherit; background:none; font:550 .75rem/1.1 system-ui;
+#coast .bar[inert] [data-gl-tab-rail] { height:62px; }
+#coast .bar[inert] .gl-destinations {
+  --gl-tab-height:54px; --gl-dock-radius:31px; width:100%;
 }
 #coast .bar[inert] [aria-selected=true] {
-  color:var(--gl-editor-tint); background:light-dark(#00000012,#ffffff1f);
+  background:var(--gl-selected); box-shadow:inset 0 1px 1px #ffffff38,0 1px 3px #07132312;
 }
-#coast .bar[inert] svg { display:block; width:22px; height:22px; }
-#coast .bar[inert] [data-gl-search-field] button { height:100%; }
-#coast .bar[inert] [data-gl-search-field] svg { width:24px; height:24px; }
+#coast .bar[inert] [data-gl-search-field] {
+  border-radius:32px; height:62px; background:var(--gl-editor-face,light-dark(#f7f8fa,#35363b));
+}
+#coast .bar[inert] [data-gl-search-field] button {
+  appearance:none; border:0; padding:0; width:100%; height:100%; background:none; color:inherit;
+  display:grid; place-items:center; font:inherit;
+}
+#coast .bar[inert] [data-gl-search-field] svg { display:block; width:24px; height:24px; }
 #coast .bar[inert] > button, #coast .bar[inert] input { display:none; }
 @media(min-width:700px) {
   #coast .bar[inert] {
     grid-template-columns:1fr 53px; gap:0; width:300px; bottom:auto; margin-inline:auto;
+    --gl-editor-tint:light-dark(#00275e,#e5fdff);
   }
-  #coast .bar[inert] [data-gl-tab-rail] { grid-area:1/1/2/3; height:44px; padding-inline:4px 53px; }
-  #coast .bar[inert] [data-gl-search-field] { grid-area:1/2; height:44px; margin-inline-end:4px; background:none; }
-  #coast .bar[inert] [role=tablist] { padding-inline:0; }
-  #coast .bar[inert] [role=tab] { height:36px; font-size:17px; }
+  #coast .bar[inert] [data-gl-tab-rail] { grid-area:1/1/2/3; height:44px; }
+  #coast .bar[inert] .gl-destinations {
+    --gl-tab-height:44px; --gl-dock-padding:0px; padding-inline:4px 53px; font-size:17px;
+  }
+  #coast .bar[inert] [role=tab] { font:inherit; line-height:1.15; }
+  #coast .bar[inert] [aria-selected=true] {
+    background-clip:padding-box; border-block:4px solid transparent; box-shadow:none;
+  }
   #coast .bar[inert] [role=tab] svg { display:none; }
+  #coast .bar[inert] [data-gl-search-field] { grid-area:1/2; height:44px; margin-inline-end:4px; background:none; }
+  #coast .bar[inert] [data-gl-search-field] svg { scale:.78; }
+  @media (any-pointer: coarse) {
+    #coast .bar[inert] [role=tab] > span { text-box:trim-both cap alphabetic; }
+  }
 }
 </style>
 </head>
@@ -175,7 +201,7 @@ body { margin:0; overflow:hidden; }
   <section class="results" aria-label="Places" hidden></section>
   <div class="bar" inert>
     <div data-gl-tab-rail>
-      <div class="tabs">
+      <div class="tabs gl-destinations" data-gl-dock="expanded" data-gl-space="phone">
         <div data-gl-section="Coastline" role="tablist" aria-label="Coastline">
           <button id="guide" role="tab" aria-controls="coast-guide" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20M16 8l-2 6-6 2 2-6z"/></svg><span>Guide</span></button>
           <button id="route" role="tab" aria-controls="coast-route"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg><span>Route</span></button>

@@ -5,7 +5,7 @@ import runpy
 import tempfile
 import unittest
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 check = runpy.run_path(str(Path(__file__).with_name("check-webkit-search")))
 archive = check["ROOT"] / "evidence/interaction/convergence/search-mobile/compact"
@@ -21,6 +21,17 @@ class SearchRotation(unittest.TestCase):
             check["check_rotation"](report)
         self.assertEqual(phone["sha256"], pad["sha256"])
         self.assertEqual(phone["package"], pad["package"])
+
+    def test_rotation_after_dock_handoff(self):
+        for name in ("phone", "pad"):
+            with self.subTest(name=name):
+                folder = archive / "handoff" / name
+                rotation = json.loads((folder / "rotation.json").read_bytes())
+                portrait = json.loads((folder / "frames.json").read_bytes())
+                check["check_rotation"](rotation)
+                self.assertEqual(rotation["frames"], self.report(name)["frames"])
+                for key in ("model", "runtime", "package", "sha256", "submitted"):
+                    self.assertEqual(rotation[key], portrait[key])
 
     def test_portrait_controls_use_the_same_build_and_return_to_glass(self):
         for name in ("phone", "pad"):
@@ -83,6 +94,51 @@ class SearchRotation(unittest.TestCase):
 
 
 class SearchRestingPixels(unittest.TestCase):
+    def test_browser_dock_color_step_and_live_pixels(self):
+        # Same interior rectangles on the opaque and rendered crops,
+        # including text and symbols. Do not fit or register a new mask.
+        for width, box, light, dark in (
+            (402, (68, 72, 740, 160), (56.23, 22.95), (15.54, 7.95)),
+            (820, (158, 72, 688, 144), (80.75, 41.70), (33.91, 14.20)),
+        ):
+            for scheme, expected in (("light", light), ("dark", dark)):
+                with self.subTest(width=width, scheme=scheme):
+                    rendered, changes = [], []
+                    for build in ("previous", "latest"):
+                        root = archive / "handoff" / build
+                        with Image.open(root / f"{width}-{scheme}-before.png") as before, \
+                                Image.open(root / f"{width}-{scheme}-after.png") as after:
+                            self.assertEqual(before.size, after.size)
+                            rendered.append(after.convert("RGB"))
+                            change = ImageChops.difference(before.convert("RGB"), rendered[-1])
+                            changes.append(round(sum(ImageStat.Stat(change.crop(box)).mean) / 3, 2))
+                    self.assertIsNone(ImageChops.difference(*rendered).getbbox())
+                    self.assertEqual(tuple(changes), expected)
+                    self.assertLess(changes[1], changes[0])
+
+    def test_first_live_frame_is_independent_of_layout(self):
+        for name in ("phone", "pad", "pad-repeat"):
+            with self.subTest(name=name):
+                device = name.split("-")[0]
+                folder = archive / "handoff" / name
+                report = json.loads((folder / "frames.json").read_bytes())
+                previous = archive / "interruptions" / device / "frames.json"
+                self.assertEqual(report["frames"], json.loads(previous.read_bytes())["frames"])
+                check["compare_native"](report)
+                self.assertEqual(report["submitted"], "Lake Cove")
+                rest = check["resting_search"](folder, report, from_strip=True)
+                self.assertEqual(rest, json.loads((folder / "rest.json").read_bytes()))
+                self.assertEqual(rest["samples"]["start"]["fallbackColor"], name == "pad")
+                self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+                self.assertEqual(rest["matched"], name != "pad")
+                startup = json.loads((folder / "startup.json").read_bytes())
+                for key in ("model", "runtime", "package", "sha256", "submitted"):
+                    self.assertEqual(startup[key], report[key])
+                for visit in ("expansion", "submission"):
+                    marks = startup[visit]["trace"]["marks"]
+                    self.assertEqual(marks["live"] - marks["interactive"],
+                                     startup[visit]["intervals"]["interactiveToLive"])
+
     def test_packaged_search_geometry_and_cold_start_are_separate(self):
         root = check["ROOT"] / "evidence/verification/touch-scale"
         for name, model, count in (("phone", "iPhone-17", 25), ("pad", "iPad-A16", 24)):
@@ -148,7 +204,8 @@ class SearchRestingPixels(unittest.TestCase):
                 self.assertTrue(sample(base, report)["matched"])
                 paint("start", (122, 193, 225))
                 self.assertFalse(sample(base, report)["matched"])
-                for fallback in ((247, 248, 250), (32, 36, 44)):
+                for fallback in ((247, 248, 250), (32, 36, 44), (53, 54, 59),
+                                 (186, 219, 237), (32, 52, 73)):
                     paint("start", fallback)
                     paint("returned", fallback)
                     result = sample(base, report)

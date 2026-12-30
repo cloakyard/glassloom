@@ -646,6 +646,13 @@
   font-size: 17px;
 }
 [data-gl-search-wide] .gl-destinations [role=tab]:has(> span) > svg { display: none; }
+/* The raised tablet rail centers the cap height in dock-lens.mjs.
+   Match that baseline before canvas ink replaces the DOM text. */
+@media (any-pointer: coarse) {
+  [data-gl-search-wide] .gl-destinations [role=tab] > span:not(.gl-badge) {
+    text-box: trim-both cap alphabetic;
+  }
+}
 [data-gl-search-wide] .gl-destinations .gl-selection {
   opacity: clamp(0,1 - var(--fold),1);
 }
