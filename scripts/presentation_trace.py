@@ -239,7 +239,8 @@ def window_restart(trace, frames, *, source="window_samples"):
         held_rows = [b64decode(trace[k][0][2], validate=True)
                      for k in ("window_samples", "display_samples")]
         assert all(len(r) == 704 for r in held_rows), "Unexpected photograph width"
-        assert correlation(*held_rows) >= .8, "Mismatched photograph strips"
+        match = correlation(*held_rows)
+        assert match >= .8, f"Mismatched photograph strips (correlation {match:.6f}, minimum 0.8)"
     start = frames[72]["enqueued"]
     times, rows = [], []
     for pts, arrival, data in trace[source]:

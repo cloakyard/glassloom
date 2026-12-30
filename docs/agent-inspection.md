@@ -750,6 +750,8 @@ python3 scripts/presentation_trace.py evidence/performance/metal/paired-photo/li
 
 In the [Chelsea trace](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/metal/paired-photo/README.md), `window_restart.sample_step` is 73 and `display_restart.sample_step` is 74. The Metal timestamps first resume at 76. A display buffer can arrive before its scheduled presentation. Compare `sample_ms` and `arrival_ms` separately. A stream can miss an intermediate position or change timing. Compare unsampled runs separately. None of these observations establishes physical scanout.
 
+On macOS 27.3.1 (26C91), M2 Max at 2×, the 1080p 24-control replay used scripted wheel input after a three-second pause. With `--photo coffee --hz 120`, both streams showed step 73. The first positive Metal timestamp belonged to step 76. With `--photo brick --hz 60 --schedule`, the window showed step 73 and the final refresh occurred 908.57 ms after the last wheel event. No submissions occurred in the final idle second. The paired brick strips correlated at 0.799351, below the 0.8 minimum. The display result remains unverified. Check that both sources sample the same row before comparing motion.
+
 To investigate unexpected redraws after the last wheel input, opt into scheduler tracing for one restart. Leave it off for budget measurements.
 
 ```sh

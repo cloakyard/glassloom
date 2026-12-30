@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from frame_study import capture_case, cases, check_budget, check_pacing, compare_policies, grade, p95
-from presentation_trace import wheel_schedule
+from presentation_trace import wheel_schedule, window_restart
 from resize_study import measure, sequence
 
 
@@ -70,6 +70,16 @@ class Frames(unittest.TestCase):
         for change in (dict(layer="queued"), dict(restart_ms=None), dict(pacing="confirmed"), dict(link=1)):
             with self.assertRaisesRegex(ValueError, "standard ordered restart"):
                 capture_case(*args, **dict(options, **change), schedule=True)
+
+    def test_mismatched_display_reports_the_unrounded_decision(self):
+        from base64 import b64encode
+
+        strip = b64encode(bytes(range(176)) * 4)
+        trace = dict(scale=2, restart_ms=3000, window_samples=[[0, 0, strip]],
+                     display_samples=[[1, 1, strip]])
+        with patch("statistics.correlation", return_value=.799350819), self.assertRaisesRegex(
+                AssertionError, "correlation 0.799351, minimum 0.8"):
+            window_restart(trace, [], source="display_samples")
 
     def test_input_clock_can_restart_after_last_wheel(self):
         row = dict(encoded=4667, schedule="repeat_idle", schedule_elapsed_ns=908_000_000, schedule_has_input=True)
