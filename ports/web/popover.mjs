@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation} from "./contact.mjs";
+import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
 import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
 import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
 import {mountMediaSlider} from "./media-slider.mjs";
@@ -78,8 +78,84 @@ let nextPopover = 0;
 const transfers = new WeakSet();
 export const openingPopoverFrom = field => transfers.has(field);
 
+// Only the window holding keyboard focus receives the final blur and
+// Escape. Listen in same-origin editors for the lifetime of this opening.
+function trackEditors(dialog,dismiss,deactivate,signal) {
+  const doc = dialog.ownerDocument, win = doc.defaultView;
+  let child, check;
+  function watch() {
+    child?.abort();
+    child = null;
+    if (!dialog.open || signal.aborted) return;
+    function visit(parent,owner) {
+      for (const element of parent.querySelectorAll("iframe")) {
+        const {signal} = child ??= new AbortController();
+        element.addEventListener("load",watch,{signal});
+        const frame = element.contentDocument;
+        const nested = frame?.defaultView;
+        if (!nested) continue;
+        const host = owner ?? element;
+        nested.addEventListener("blur",blur,{signal});
+        const composing = trackComposition(frame,signal);
+        nested.addEventListener("keydown",event => {
+          if (event.key !== "Escape" || event.repeat || event.shiftKey ||
+              !dialogNavigation(event) || composing(event) || !frame.hasFocus()) return;
+          // A Help panel may own its own editor inside another panel.
+          // Never let an outer listener dismiss the wrong dialog.
+          if (host.closest("dialog[open]") !== dialog || frame.querySelector(":modal,:popover-open") ||
+              (event.target.type === "search" && event.target.value)) return;
+          event.preventDefault();
+          dismiss("escape");
+        },{signal});
+        visit(frame,host);
+      }
+    }
+    visit(dialog);
+    if (child && deactivate && doc.hasFocus()) checkEditor();
+  }
+  // An opaque child cannot notify us when focus leaves it. Check only
+  // the host's focus, only while this panel delegates to such a child.
+  function checkEditor() {
+    if (check !== undefined) return;
+    let node = dialog.getRootNode().activeElement;
+    if (!dialog.contains(node)) return;
+    while (node?.localName === "iframe") {
+      const frame = node.contentDocument;
+      if (!frame) {
+        check = win.setTimeout(() => {
+          check = undefined;
+          if (!dialog.open || signal.aborted) return;
+          if (!doc.hasFocus()) return deactivate();
+          checkEditor();
+        },100);
+        return;
+      }
+      node = frame.activeElement;
+    }
+  }
+  function blur() {
+    if (!dialog.querySelector("iframe")) return deactivate?.();
+    // Firefox exposes the new active frame after the blur handler.
+    win.clearTimeout(check);
+    check = win.setTimeout(() => {
+      check = undefined;
+      if (!dialog.open || signal.aborted) return;
+      if (!doc.hasFocus()) return deactivate?.();
+      // Catch frames inserted after the panel opened.
+      const active = dialog.getRootNode().activeElement;
+      if (active?.localName === "iframe" && dialog.contains(active)) watch();
+    },0);
+  }
+  win.addEventListener("blur",blur,{signal});
+  signal.addEventListener("abort",() => {
+    win.clearTimeout(check);
+    child?.abort();
+  },{once:true});
+  watch();
+}
+
 export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose}) {
+  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose, onDeactivate}) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
@@ -157,6 +233,7 @@ export function mountPopover({opener, dialog, boundary, initial, fallbackFocus, 
     if (tracking) return;
     tracking = new AbortController();
     const {signal} = tracking;
+    if (onDeactivate || dialog.querySelector("iframe")) trackEditors(dialog,dismiss,onDeactivate,signal);
     const size = new win.ResizeObserver(schedule);
     size.observe(dialog);
     size.observe(opener);

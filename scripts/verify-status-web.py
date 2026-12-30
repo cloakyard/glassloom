@@ -48,6 +48,27 @@ def verify_panels(path, *, before=False):
     return sum(len(r["cases"]) for r in profiles)
 
 
+def verify_editors(path, *, before=False):
+    profiles = json.loads(path.read_text())["runs"]
+    assert [(r["engine"], r["touch"]) for r in profiles] == [
+        (engine, touch)
+        for engine in ("chromium", "firefox", "webkit")
+        for touch in (False, True)
+    ]
+    for r in profiles:
+        assert r["width"] == (390 if r["touch"] else 500)
+        assert r["outside"] == "yzyzyz"
+        assert r["departures"] == [
+            dict(mode=mode, stayed=before) for mode in ("direct", "wrapper", "navigate")
+        ]
+        if before:
+            assert r["escape"][0] is False
+        else:
+            assert r["escape"] == [True, False, "more", "escape"]
+            assert r["idle"] == r["returned"] == r["destroyed"] == 0
+    return sum(len(r["departures"]) for r in profiles)
+
+
 def verify(path, *, before=False, package_only=False):
     menu = native("menu")
     panel = native("panel")
@@ -93,6 +114,9 @@ if __name__ == "__main__":
     edges = verify_panels(SAVED / "edges.json")
     assert verify_panels(SAVED / "edges-before.json", before=True) == edges
     print(f"Verified {edges} embedded panel placements before and after, plus top-level dismissal.")
+    editors = verify_editors(SAVED / "editors.json")
+    assert verify_editors(SAVED / "editors-before.json", before=True) == editors
+    print(f"Verified {editors} cross-origin editor departures and nested Help dismissal before and after.")
     if args.package:
         count = verify(args.package, package_only=True)
         verify_panels(args.package)

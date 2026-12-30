@@ -24,7 +24,7 @@ An embedded field can receive focus while its parent window emits a blur. In the
 
 The [same-origin replay](nested.json) uses one application frame and one nested caption frame. It types `x` in the caption, checks the panel and accessible expansion state, then switches to the outer document and types `y`. All six revised status panels kept the field and then closed on departure. The six standalone popovers retained the caption too. The status replay also checks cleanup during a synthetic persisted pagehide and a switch back to commands.
 
-Firefox reports the host body during blur and sets the focused frame afterward. For panels containing a frame, [the controller](../../../ports/web/extra.mjs) waits one task before checking focus. It listens in each same-origin child window and renews those listeners after navigation. Panels without a frame still dismiss synchronously. Cross-origin child departures remain unverified.
+Firefox reports the host body during blur and sets the focused frame afterward. For panels containing a frame, [the controller](../../../ports/web/extra.mjs) waits one task before checking focus. It listens in each same-origin child window and renews those listeners after navigation. Panels without a frame still dismiss synchronously. The following [cross-origin replay](#cross-origin-editors-and-nested-help) covers a child that cannot forward its final blur.
 
 ## Panel placement and keyboard ownership
 
@@ -41,6 +41,20 @@ The [edge replay](../../../site/scripts/check-status-panels.mjs) tested a 500 ×
 A marker for command menus remained on the opener in panel mode. Removing it while the panel owns the opener restores the shared popover placement and touch animation. All 24 embedded openings now leave 13 CSS px between panel and trigger and at least 8 px at the viewport edge. The [SwiftUI panel trace](../status-mac/panel.json) supplied the fixture dimensions of 288 × 162 and the actions Next device and Done. Its measured vertical gap was 6.5 pt. The Web in-page anchor follows Glassloom's popover spacing. The test measures the requested animation duration, with no claim about delivered frames.
 
 In each profile, Tab moved from Next device to Done and back. A caption field two frames deep received text and consumed its first Escape. A second Escape closed the panel and restored Capture focus. Moving to an external input closed the panel without stealing the keystroke, including after replacing the editor document. Repeated activation closed the panel and returning to command mode restored the trigger. Two runs of `glassloom-9d303716b3d15f56` produced identical panel traces. The comparison used `glassloom-23db107b5bb4811d`.
+
+## Cross-origin editors and nested Help
+
+The [browser replay](../../../site/scripts/test-panel-editors.mjs) used two loopback origins. The editor received an `x`, then the user moved to a field outside the app and typed `y` and `z` on either side of dismissal. The editor appeared directly in Capture, inside a same-origin wrapper, or after a local editor navigated to the other origin. A separate Help dialog inside Capture had a same-origin text field that consumed the first Escape.
+
+| Browser observation | [Before](editors-before.json) | [After](editors.json) |
+| --- | ---: | ---: |
+| Capture left open on departure | 18 of 18 | 0 of 18 |
+| Outside field retained both characters | 18 of 18 | 18 of 18 |
+| Unhandled Escape closed only Help and restored its launcher | 0 of 6 | 6 of 6 |
+
+The app could observe focus entering a foreign editor, but received no blur when it left. [The shared popover controller](../../../ports/web/popover.mjs) checks the app’s focus every 100 ms while a status panel delegates focus to an opaque frame. It cannot read that editor’s text or keyboard events. A busy browser can delay dismissal, and a brief departure between checks may go undetected. All six profiles recorded zero app focus reads in three 250 ms windows, while idle before editing, after returning to a panel control and after teardown. Each window followed a 150 ms settling interval. The same-origin editor instead passes an unhandled Escape to its nearest open dialog. The next Escape closed Capture and restored its trigger on all six profiles.
+
+The comparison used `glassloom-46b566800928947a` and `glassloom-04a158583b9b7b9e`, with only the panel changes applied to the first module. The mouse profile used a 500 px app inside its own origin. The emulated touch profile used a 390 px app inside the other origin. Both used keyboard input and the three browser versions below. Escape from a cross-origin editor and real touch or assistive feedback remain unverified.
 
 ## Test conditions
 
@@ -72,4 +86,10 @@ To repeat only the panel edge and editor tests, run the following command. Appen
 
 ```sh
 node site/scripts/test-status-web.mjs "$WEB" target/status-panels.json --panels-only
+```
+
+For the cross-origin and nested Help checks, point the runner at the single module directory. Append `--before` for `glassloom-46b566800928947a`.
+
+```sh
+node site/scripts/test-panel-editors.mjs "$WEB"/glassloom-* > target/status-editors.json
 ```

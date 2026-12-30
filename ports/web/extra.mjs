@@ -1,4 +1,3 @@
-import {dialogNavigation,trackComposition} from "./contact.mjs";
 import {mountCommands} from "./commands.mjs";
 import {mountPopover} from "./popover.mjs";
 
@@ -15,7 +14,6 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
   // Give the next window focus and discard any highlighted command.
   function deactivate() {
     if (!panel) return menu.close(false);
-    unwatch();
     if (opener.getAttribute("aria-expanded") !== "true") return;
     // Native dialog.close() may synchronously focus the opener, even
     // across frame boundaries. Exclude it just for the close algorithm.
@@ -24,58 +22,9 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
     try { panel.dismiss("deactivate"); }
     finally { opener.inert = inert; }
   }
-  // A panel's frame can take focus without leaving the app. Firefox
-  // sets activeElement only after blur, so inspect after the transition.
-  let check, child;
-  function unwatch() {
-    if (check !== undefined) doc.defaultView.clearTimeout(check);
-    check = undefined;
-    child?.abort();
-    child = null;
-  }
-  // Only the window with actual keyboard focus emits the final blur.
-  // A navigation replaces all descendant windows. Rebind on load without
-  // treating a transient lack of focus during navigation as an app switch.
-  function watchFrames() {
-    child?.abort();
-    child = null;
-    if (!dialog.open || events.signal.aborted) return;
-    function visit(parent) {
-      for (const element of parent.querySelectorAll("iframe")) {
-        const {signal} = child ??= new AbortController();
-        element.addEventListener("load",watchFrames,{signal});
-        const frame = element.contentDocument;
-        const nested = frame?.defaultView;
-        if (!nested) continue;
-        nested.addEventListener("blur",blur,{signal});
-        const composing = trackComposition(frame,signal);
-        nested.addEventListener("keydown",event => {
-          if (event.key !== "Escape" || event.repeat || event.shiftKey ||
-              !dialogNavigation(event) || composing(event) || !frame.hasFocus()) return;
-          // The child gets first refusal, including native light dismissal.
-          if (frame.querySelector(":modal,:popover-open") ||
-              (event.target.type === "search" && event.target.value)) return;
-          event.preventDefault();
-          panel?.dismiss("escape");
-        },{signal});
-        visit(frame);
-      }
-    }
-    visit(dialog);
-  }
-  function blur() {
-    if (!panel || !dialog.open || !dialog.querySelector("iframe")) return deactivate();
-    if (check !== undefined) return;
-    check = doc.defaultView.setTimeout(() => {
-      check = undefined;
-      if (!dialog.open || events.signal.aborted) return;
-      if (!doc.hasFocus()) return deactivate();
-      // A panel may create its first frame lazily after opening.
-      const active = dialog.getRootNode().activeElement;
-      if (active?.localName === "iframe" && dialog.contains(active)) watchFrames();
-    },0);
-  }
-  doc.defaultView.addEventListener("blur",blur,options);
+  doc.defaultView.addEventListener("blur",() => {
+    if (!panel) menu.close(false);
+  },options);
   doc.defaultView.addEventListener("pagehide",deactivate,options);
   doc.addEventListener("visibilitychange",() => {
     if (doc.hidden) deactivate();
@@ -85,12 +34,11 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
     menu.close();
     if (events.signal.aborted) return;
     if (show) {
-      panel = mountPopover({opener,dialog,initial,onShow:watchFrames,onClose:unwatch});
+      panel = mountPopover({opener,dialog,initial,onDeactivate:deactivate});
       // Command menus expand over the trigger. A panel anchors beside
       // it and owns its own touch reveal, including Reduce Motion.
       opener.removeAttribute("data-gl-menu-trigger");
     } else {
-      unwatch();
       panel.destroy();
       panel = null;
       if (!events.signal.aborted) opener.setAttribute("data-gl-menu-trigger","");
@@ -103,7 +51,7 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
       if (panel && dialog.open) panel.dismiss("toggle");
       else opener.click();
     },
-    destroy() { events.abort(); unwatch(); panel?.destroy(); menu.destroy(); }};
+    destroy() { events.abort(); panel?.destroy(); menu.destroy(); }};
 }
 
 // Move the actual node so its event handlers and state survive changes.

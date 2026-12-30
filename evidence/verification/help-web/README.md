@@ -67,6 +67,8 @@ The interruption tests intercepted clicks at the anchor and compared the entire 
 
 The [nested dialog replay](nested.json) used the same updated build. Six outer panels each opened the child twice. Held Enter left the newly focused Back button alone. Forward and reverse Tab stayed in the child. Escape dismissed only that child and returned focus to its launcher. On the next opening a click or tap on the launcher followed by held Enter dismissed the child once. Escape then closed the parent and restored the top-level Help button. The three earlier single-panel sequences still passed on all six profiles.
 
+In the [embedded editor replay](../status-web/README.md#cross-origin-editors-and-nested-help), all six profiles returned focus to the Help launcher inside Capture after an unhandled Escape. Previously that key closed Capture first.
+
 The updated tests did not run on the simulators. They do not measure physical touch, assistive speech or the system Help viewer. A scripted `click()` does not establish screen reader behavior.
 
 ## Almanac

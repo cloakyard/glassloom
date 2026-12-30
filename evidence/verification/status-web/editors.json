@@ -1,0 +1,185 @@
+{
+  "module": "glassloom-04a158583b9b7b9e",
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": false,
+      "width": 500,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "touch": true,
+      "width": 390,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": false,
+      "width": 500,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "touch": true,
+      "width": 390,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "width": 500,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "width": 390,
+      "departures": [
+        {
+          "mode": "direct",
+          "stayed": false
+        },
+        {
+          "mode": "wrapper",
+          "stayed": false
+        },
+        {
+          "mode": "navigate",
+          "stayed": false
+        }
+      ],
+      "outside": "yzyzyz",
+      "escape": [
+        true,
+        false,
+        "more",
+        "escape"
+      ],
+      "idle": 0,
+      "returned": 0,
+      "destroyed": 0
+    }
+  ]
+}
