@@ -1,0 +1,1656 @@
+{
+  "light-x": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 1,
+      "stale_reads": 2,
+      "median_ms": 21.369,
+      "p95_ms": 30.243
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 88,
+        "unseen": [],
+        "p95_input_ms": 34.225,
+        "p95_poll_ms": 20.44,
+        "p95_observed_ms": 30.76
+      },
+      {
+        "hz": 60,
+        "seen": 28,
+        "reads": 48,
+        "unseen": [
+          5,
+          9,
+          15,
+          19
+        ],
+        "p95_input_ms": 17.175,
+        "p95_poll_ms": 18.607,
+        "p95_observed_ms": 17.795
+      },
+      {
+        "hz": 60,
+        "seen": 30,
+        "reads": 52,
+        "unseen": [
+          3,
+          29
+        ],
+        "p95_input_ms": 17.417,
+        "p95_poll_ms": 17.23,
+        "p95_observed_ms": 30.132
+      },
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 91,
+        "unseen": [],
+        "p95_input_ms": 34.589,
+        "p95_poll_ms": 18.667,
+        "p95_observed_ms": 31.68
+      }
+    ],
+    "gray": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.252827,
+          "relative_rmse": 0.921648,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.826538
+        },
+        "2": {
+          "gain": 0.518789,
+          "relative_rmse": 0.771982,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.777857
+        },
+        "4": {
+          "gain": 0.703887,
+          "relative_rmse": 0.640655,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.64323
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.531692,
+          "relative_rmse": 0.826659,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.572387
+        },
+        "2": {
+          "gain": 1.091009,
+          "relative_rmse": 0.387685,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.415506
+        },
+        "4": {
+          "gain": 1.080266,
+          "relative_rmse": 0.308534,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.318498
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.27125,
+          "relative_rmse": 0.939864,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.819343
+        },
+        "2": {
+          "gain": 0.544883,
+          "relative_rmse": 0.796421,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.798111
+        },
+        "4": {
+          "gain": 0.75279,
+          "relative_rmse": 0.645158,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.648243
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.560046,
+          "relative_rmse": 0.871287,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.566059
+        },
+        "2": {
+          "gain": 1.125012,
+          "relative_rmse": 0.49489,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.501571
+        },
+        "4": {
+          "gain": 1.106243,
+          "relative_rmse": 0.377007,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.383391
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.299565,
+          "relative_rmse": 0.965942,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.821756
+        },
+        "2": {
+          "gain": 0.616978,
+          "relative_rmse": 0.785748,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.794245
+        },
+        "4": {
+          "gain": 0.867931,
+          "relative_rmse": 0.601292,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.61307
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.585655,
+          "relative_rmse": 0.932255,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.60891
+        },
+        "2": {
+          "gain": 1.206204,
+          "relative_rmse": 0.502005,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.527709
+        },
+        "4": {
+          "gain": 1.157938,
+          "relative_rmse": 0.384998,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.398596
+        }
+      }
+    }
+  },
+  "dark-x": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 1,
+      "stale_reads": 1,
+      "median_ms": 21.83,
+      "p95_ms": 24.179
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 28,
+        "reads": 71,
+        "unseen": [
+          5,
+          29,
+          30,
+          31
+        ],
+        "p95_input_ms": 40.884,
+        "p95_poll_ms": 20.737,
+        "p95_observed_ms": 31.51
+      },
+      {
+        "hz": 60,
+        "seen": 19,
+        "reads": 23,
+        "unseen": [
+          1,
+          2,
+          3,
+          4,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          27,
+          28,
+          30
+        ],
+        "p95_input_ms": 29.904,
+        "p95_poll_ms": 69.636,
+        "p95_observed_ms": 63.046
+      },
+      {
+        "hz": 60,
+        "seen": 26,
+        "reads": 35,
+        "unseen": [
+          7,
+          11,
+          17,
+          19,
+          22,
+          31
+        ],
+        "p95_input_ms": 17.303,
+        "p95_poll_ms": 20.942,
+        "p95_observed_ms": 32.027
+      },
+      {
+        "hz": 30,
+        "seen": 31,
+        "reads": 63,
+        "unseen": [
+          6
+        ],
+        "p95_input_ms": 34.047,
+        "p95_poll_ms": 24.968,
+        "p95_observed_ms": 38.866
+      }
+    ],
+    "gray": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.177489,
+          "relative_rmse": 0.982094,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.907191
+        },
+        "2": {
+          "gain": 0.383391,
+          "relative_rmse": 0.886748,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.9014
+        },
+        "4": {
+          "gain": 0.576093,
+          "relative_rmse": 0.792523,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.808539
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.467941,
+          "relative_rmse": 0.952067,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.715799
+        },
+        "2": {
+          "gain": 1.010792,
+          "relative_rmse": 0.660795,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.708353
+        },
+        "4": {
+          "gain": 1.043526,
+          "relative_rmse": 0.571257,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.612489
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.283905,
+          "relative_rmse": 1.033355,
+          "beats_frozen": false,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.869511
+        },
+        "2": {
+          "gain": 0.570097,
+          "relative_rmse": 0.918055,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.921485
+        },
+        "4": {
+          "gain": 0.762269,
+          "relative_rmse": 0.775316,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.779684
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.607303,
+          "relative_rmse": 1.070084,
+          "beats_frozen": false,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.692848
+        },
+        "2": {
+          "gain": 1.219499,
+          "relative_rmse": 0.814731,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.82341
+        },
+        "4": {
+          "gain": 1.180327,
+          "relative_rmse": 0.618345,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.626585
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.277983,
+          "relative_rmse": 1.022258,
+          "beats_frozen": false,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.873504
+        },
+        "2": {
+          "gain": 0.579689,
+          "relative_rmse": 0.882386,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.894859
+        },
+        "4": {
+          "gain": 0.864751,
+          "relative_rmse": 0.73075,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.742756
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.588881,
+          "relative_rmse": 1.046591,
+          "beats_frozen": false,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.701708
+        },
+        "2": {
+          "gain": 1.228017,
+          "relative_rmse": 0.728695,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.757071
+        },
+        "4": {
+          "gain": 1.223934,
+          "relative_rmse": 0.583469,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.602062
+        }
+      }
+    }
+  },
+  "light-y": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 0,
+      "stale_reads": 0,
+      "median_ms": 21.536,
+      "p95_ms": 23.378
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 116,
+        "unseen": [],
+        "p95_input_ms": 34.255,
+        "p95_poll_ms": 15.361,
+        "p95_observed_ms": 24.275
+      },
+      {
+        "hz": 60,
+        "seen": 32,
+        "reads": 59,
+        "unseen": [],
+        "p95_input_ms": 17.307,
+        "p95_poll_ms": 15.175,
+        "p95_observed_ms": 23.561
+      },
+      {
+        "hz": 60,
+        "seen": 31,
+        "reads": 53,
+        "unseen": [
+          10
+        ],
+        "p95_input_ms": 17.619,
+        "p95_poll_ms": 16.544,
+        "p95_observed_ms": 25.816
+      },
+      {
+        "hz": 30,
+        "seen": 29,
+        "reads": 90,
+        "unseen": [
+          26,
+          27,
+          28
+        ],
+        "p95_input_ms": 34.057,
+        "p95_poll_ms": 19.185,
+        "p95_observed_ms": 33.784
+      }
+    ],
+    "gray": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.273079,
+          "relative_rmse": 0.902269,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.797897
+        },
+        "2": {
+          "gain": 0.544137,
+          "relative_rmse": 0.732591,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.733318
+        },
+        "4": {
+          "gain": 0.730836,
+          "relative_rmse": 0.576634,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.577606
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.526881,
+          "relative_rmse": 0.800813,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.546505
+        },
+        "2": {
+          "gain": 1.049862,
+          "relative_rmse": 0.325707,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.330286
+        },
+        "4": {
+          "gain": 1.036709,
+          "relative_rmse": 0.230528,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.232095
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.283026,
+          "relative_rmse": 0.93587,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.813322
+        },
+        "2": {
+          "gain": 0.563955,
+          "relative_rmse": 0.767736,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.774643
+        },
+        "4": {
+          "gain": 0.811525,
+          "relative_rmse": 0.588069,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.594447
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.558595,
+          "relative_rmse": 0.868893,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.569398
+        },
+        "2": {
+          "gain": 1.113051,
+          "relative_rmse": 0.435495,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.448992
+        },
+        "4": {
+          "gain": 1.091136,
+          "relative_rmse": 0.347029,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.353206
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.269064,
+          "relative_rmse": 0.968099,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.839796
+        },
+        "2": {
+          "gain": 0.55275,
+          "relative_rmse": 0.849856,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.867574
+        },
+        "4": {
+          "gain": 0.758516,
+          "relative_rmse": 0.732333,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.73721
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.606038,
+          "relative_rmse": 0.926598,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.587819
+        },
+        "2": {
+          "gain": 1.24501,
+          "relative_rmse": 0.611891,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.661428
+        },
+        "4": {
+          "gain": 1.214497,
+          "relative_rmse": 0.507509,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.51986
+        }
+      }
+    }
+  },
+  "dark-y": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 0,
+      "stale_reads": 0,
+      "median_ms": 21.92,
+      "p95_ms": 27.381
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 107,
+        "unseen": [],
+        "p95_input_ms": 33.923,
+        "p95_poll_ms": 16.788,
+        "p95_observed_ms": 33.959
+      },
+      {
+        "hz": 60,
+        "seen": 31,
+        "reads": 58,
+        "unseen": [
+          7
+        ],
+        "p95_input_ms": 17.004,
+        "p95_poll_ms": 15.34,
+        "p95_observed_ms": 26.703
+      },
+      {
+        "hz": 60,
+        "seen": 25,
+        "reads": 47,
+        "unseen": [
+          8,
+          10,
+          15,
+          17,
+          20,
+          24,
+          31
+        ],
+        "p95_input_ms": 17.084,
+        "p95_poll_ms": 18.837,
+        "p95_observed_ms": 24.307
+      },
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 118,
+        "unseen": [],
+        "p95_input_ms": 34.065,
+        "p95_poll_ms": 14.924,
+        "p95_observed_ms": 23.53
+      }
+    ],
+    "gray": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.306893,
+          "relative_rmse": 0.966451,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.821713
+        },
+        "2": {
+          "gain": 0.610918,
+          "relative_rmse": 0.834746,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.842869
+        },
+        "4": {
+          "gain": 0.844693,
+          "relative_rmse": 0.688944,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.69243
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.629212,
+          "relative_rmse": 0.929913,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.573163
+        },
+        "2": {
+          "gain": 1.252544,
+          "relative_rmse": 0.615109,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.631965
+        },
+        "4": {
+          "gain": 1.23647,
+          "relative_rmse": 0.480603,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.486958
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.262664,
+          "relative_rmse": 1.016085,
+          "beats_frozen": false,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.874361
+        },
+        "2": {
+          "gain": 0.525744,
+          "relative_rmse": 0.88153,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.893987
+        },
+        "4": {
+          "gain": 0.758462,
+          "relative_rmse": 0.741372,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.755822
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.578859,
+          "relative_rmse": 1.035116,
+          "beats_frozen": false,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.686504
+        },
+        "2": {
+          "gain": 1.158635,
+          "relative_rmse": 0.713276,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.741085
+        },
+        "4": {
+          "gain": 1.116365,
+          "relative_rmse": 0.580614,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.598966
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.198401,
+          "relative_rmse": 0.972161,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.887228
+        },
+        "2": {
+          "gain": 0.411574,
+          "relative_rmse": 0.87645,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.896027
+        },
+        "4": {
+          "gain": 0.626787,
+          "relative_rmse": 0.781301,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.802017
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.51174,
+          "relative_rmse": 0.926491,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 12,
+          "worst_moving_rmse": 0.67586
+        },
+        "2": {
+          "gain": 1.061582,
+          "relative_rmse": 0.634052,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.68914
+        },
+        "4": {
+          "gain": 1.089138,
+          "relative_rmse": 0.568388,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.618808
+        }
+      }
+    }
+  },
+  "light-xy": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 0,
+      "stale_reads": 0,
+      "median_ms": 19.893,
+      "p95_ms": 23.397
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 90,
+        "unseen": [],
+        "p95_input_ms": 37.449,
+        "p95_poll_ms": 19.353,
+        "p95_observed_ms": 28.136
+      },
+      {
+        "hz": 60,
+        "seen": 29,
+        "reads": 45,
+        "unseen": [
+          16,
+          20,
+          22
+        ],
+        "p95_input_ms": 17.717,
+        "p95_poll_ms": 17.928,
+        "p95_observed_ms": 24.596
+      },
+      {
+        "hz": 60,
+        "seen": 32,
+        "reads": 50,
+        "unseen": [],
+        "p95_input_ms": 17.208,
+        "p95_poll_ms": 16.727,
+        "p95_observed_ms": 26.561
+      },
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 86,
+        "unseen": [],
+        "p95_input_ms": 33.886,
+        "p95_poll_ms": 18.507,
+        "p95_observed_ms": 31.921
+      }
+    ],
+    "gray": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.281987,
+          "relative_rmse": 0.913298,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.804971
+        },
+        "2": {
+          "gain": 0.573149,
+          "relative_rmse": 0.715176,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.717742
+        },
+        "4": {
+          "gain": 0.791383,
+          "relative_rmse": 0.526673,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.535964
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.521884,
+          "relative_rmse": 0.832459,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.588254
+        },
+        "2": {
+          "gain": 1.060749,
+          "relative_rmse": 0.309632,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.332137
+        },
+        "4": {
+          "gain": 1.0375,
+          "relative_rmse": 0.229465,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.244043
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.24553,
+          "relative_rmse": 0.933882,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.832694
+        },
+        "2": {
+          "gain": 0.491129,
+          "relative_rmse": 0.809802,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.815942
+        },
+        "4": {
+          "gain": 0.696206,
+          "relative_rmse": 0.684548,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.687515
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.555344,
+          "relative_rmse": 0.843086,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.553075
+        },
+        "2": {
+          "gain": 1.110845,
+          "relative_rmse": 0.47057,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.486526
+        },
+        "4": {
+          "gain": 1.103151,
+          "relative_rmse": 0.397486,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.406263
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.292792,
+          "relative_rmse": 0.946954,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.812263
+        },
+        "2": {
+          "gain": 0.589589,
+          "relative_rmse": 0.794613,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.796362
+        },
+        "4": {
+          "gain": 0.80952,
+          "relative_rmse": 0.631007,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.634121
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.588546,
+          "relative_rmse": 0.890169,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.561021
+        },
+        "2": {
+          "gain": 1.185143,
+          "relative_rmse": 0.509008,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.51516
+        },
+        "4": {
+          "gain": 1.152428,
+          "relative_rmse": 0.378467,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.383771
+        }
+      }
+    }
+  },
+  "dark-xy": {
+    "settled": {
+      "commands": 32,
+      "stale_first_reads": 0,
+      "stale_reads": 0,
+      "median_ms": 17.498,
+      "p95_ms": 21.646
+    },
+    "continuous": [
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 108,
+        "unseen": [],
+        "p95_input_ms": 34.46,
+        "p95_poll_ms": 16.716,
+        "p95_observed_ms": 32.09
+      },
+      {
+        "hz": 60,
+        "seen": 31,
+        "reads": 60,
+        "unseen": [
+          27
+        ],
+        "p95_input_ms": 17.291,
+        "p95_poll_ms": 14.648,
+        "p95_observed_ms": 24.466
+      },
+      {
+        "hz": 60,
+        "seen": 32,
+        "reads": 62,
+        "unseen": [],
+        "p95_input_ms": 17.171,
+        "p95_poll_ms": 12.158,
+        "p95_observed_ms": 20.836
+      },
+      {
+        "hz": 30,
+        "seen": 32,
+        "reads": 113,
+        "unseen": [],
+        "p95_input_ms": 34.143,
+        "p95_poll_ms": 16.048,
+        "p95_observed_ms": 23.776
+      }
+    ],
+    "gray": {
+      "axis": "xy",
+      "original": {
+        "1": {
+          "gain": 0.254226,
+          "relative_rmse": 0.988239,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.874738
+        },
+        "2": {
+          "gain": 0.538417,
+          "relative_rmse": 0.832131,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 14,
+          "worst_moving_rmse": 0.849473
+        },
+        "4": {
+          "gain": 0.83501,
+          "relative_rmse": 0.66775,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.69548
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.543149,
+          "relative_rmse": 0.9747,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 14,
+          "worst_moving_rmse": 0.697598
+        },
+        "2": {
+          "gain": 1.150314,
+          "relative_rmse": 0.585585,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.643601
+        },
+        "4": {
+          "gain": 1.184378,
+          "relative_rmse": 0.462657,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.512187
+        }
+      }
+    },
+    "plum-amber": {
+      "axis": "x",
+      "original": {
+        "1": {
+          "gain": 0.203501,
+          "relative_rmse": 0.987154,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.889479
+        },
+        "2": {
+          "gain": 0.407005,
+          "relative_rmse": 0.910626,
+          "beats_frozen": true,
+          "closer_to_swiftui": false,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.917762
+        },
+        "4": {
+          "gain": 0.586424,
+          "relative_rmse": 0.832408,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.833306
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.543908,
+          "relative_rmse": 0.965283,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.65962
+        },
+        "2": {
+          "gain": 1.087824,
+          "relative_rmse": 0.737294,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.759847
+        },
+        "4": {
+          "gain": 1.076019,
+          "relative_rmse": 0.660691,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.664712
+        }
+      }
+    },
+    "teal-cream": {
+      "axis": "y",
+      "original": {
+        "1": {
+          "gain": 0.343327,
+          "relative_rmse": 1.059098,
+          "beats_frozen": false,
+          "closer_to_swiftui": false,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 0,
+          "worst_moving_rmse": 0.849401
+        },
+        "2": {
+          "gain": 0.696946,
+          "relative_rmse": 0.954853,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.963283
+        },
+        "4": {
+          "gain": 0.93285,
+          "relative_rmse": 0.788458,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.797431
+        }
+      },
+      "pixel": {
+        "1": {
+          "gain": 0.683461,
+          "relative_rmse": 1.11456,
+          "beats_frozen": false,
+          "closer_to_swiftui": true,
+          "transitions": 32,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.670505
+        },
+        "2": {
+          "gain": 1.387412,
+          "relative_rmse": 0.907914,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 16,
+          "reference_moves": 16,
+          "beats_frozen_count": 16,
+          "closer_count": 16,
+          "worst_moving_rmse": 0.925957
+        },
+        "4": {
+          "gain": 1.335436,
+          "relative_rmse": 0.677045,
+          "beats_frozen": true,
+          "closer_to_swiftui": true,
+          "transitions": 8,
+          "reference_moves": 8,
+          "beats_frozen_count": 8,
+          "closer_count": 8,
+          "worst_moving_rmse": 0.691659
+        }
+      }
+    }
+  }
+}

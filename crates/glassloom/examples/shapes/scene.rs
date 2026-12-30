@@ -17,14 +17,14 @@ pub fn motion(step: usize) -> Div {
 pub const FRACTIONAL_STATES: usize = 33;
 
 /// Move the default lens itself, keeping the stepped artwork and clipping fixed.
-pub fn fractional(step: usize) -> Div {
+pub fn fractional(step: usize, first_axis: usize) -> Div {
     let quarter = match step {
         0..=8 => step as i32,
         9..=24 => 16 - step as i32,
         _ => step as i32 - 32,
     };
     let offset = quarter as f32 / 4.;
-    curves(true, Some(0), true, Some(offset))
+    curves(true, Some(0), true, Some((offset, first_axis)))
         // A unique client pixel identifies the presented step even on the return leg.
         .child(
             div()
@@ -36,7 +36,12 @@ pub fn fractional(step: usize) -> Div {
         )
 }
 
-fn curves(continuous: bool, shift: Option<i32>, clipped: bool, offset: Option<f32>) -> Div {
+fn curves(
+    continuous: bool,
+    shift: Option<i32>,
+    clipped: bool,
+    offset: Option<(f32, usize)>,
+) -> Div {
     let mut board = div().relative().size_full();
     for (i, (left, width, color)) in [
         (0., 180., 0x666666),
@@ -95,12 +100,13 @@ fn curves(continuous: bool, shift: Option<i32>, clipped: bool, offset: Option<f3
         ] {
             let surface = surface.continuous_corners(continuous);
             if y == 172.
-                && let Some(delta) = offset
+                && let Some((delta, first_axis)) = offset
             {
                 // A layout box rounds the origin to a device pixel. Give the
                 // renderer the actual subpixel bounds used by a moving lens.
-                let dx = if i == 1 { 0. } else { delta };
-                let dy = if i == 0 { 0. } else { delta };
+                let axis = (i + first_axis) % 3;
+                let dx = if axis == 1 { 0. } else { delta };
+                let dy = if axis == 0 { 0. } else { delta };
                 let origin = point(
                     px(100. + 160. * i as f32 - w / 2. + dx),
                     px(y - h / 2. + dy),

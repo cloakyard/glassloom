@@ -53,8 +53,8 @@ def timing(trace, theme, ungated):
                 p95_ms=round(float(np.percentile(elapsed, 95)), 3))
 
 
-def conditions(data, theme, apple):
-    assert data["quarterSteps"] == STEPS and data["axes"] == list(AXES)
+def conditions(data, theme, apple, *, axes=AXES):
+    assert data["quarterSteps"] == STEPS and data["axes"] == list(axes)
     assert data["keyWindow"] and data["scale"] == 2 and data["settleMs"] == 400
     assert data["appearance"] == ("NSAppearanceNameDarkAqua" if theme == "dark" else "NSAppearanceNameAqua")
     assert not any(data[k] for k in ("increaseContrast", "reduceMotion", "reduceTransparency"))

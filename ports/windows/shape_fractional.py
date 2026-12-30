@@ -1,5 +1,6 @@
 """Observe quarter-point motion of three default lenses on the composited desktop."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import ctypes
 from ctypes import wintypes
 import hashlib
@@ -13,13 +14,58 @@ from desktop import desktop
 from window_pixels import client_image
 
 
-def capture_series(binary, output, theme, *, ungated):
+def sweep(hwnd, key, flush, frames, hz):
+    """Send keys independently of the compositor. Never block the sender on a read."""
+    key(hwnd, ord("C"))  # wrap from 32 to the start
+    flush()
+    if client_image(hwnd, 520, 352, visible=True).tobytes() != frames[0].tobytes():
+        raise RuntimeError("Sweep did not reset to the initial pose")
+    start = perf_counter_ns()
+
+    def ms():
+        return round((perf_counter_ns() - start) / 1e6, 4)
+
+    def send():
+        commands = []
+        for step in range(1, len(frames)):
+            sleep(max(0, (step * 1000 / hz - ms()) / 1000))
+            before = ms()
+            key(hwnd, ord("C"), settle=0)
+            commands.append([before, ms()])
+        return commands
+
+    reads = []
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        worker = pool.submit(send)
+        while True:
+            before = ms()
+            image = client_image(hwnd, 520, 352, visible=True)
+            end = ms()
+            tag = image.getpixel((12, 244))
+            reads.append([before, end, list(tag), hashlib.sha256(image.tobytes()).hexdigest()])
+            if worker.done() and tag == (64, 208, 192):
+                break
+            if end > 3000:
+                worker.result()
+                raise RuntimeError(f"Sweep failed to finish at {hz} Hz")
+        commands = worker.result()
+    sleep(.080)
+    flush()
+    last = client_image(hwnd, 520, 352, visible=True)
+    return dict(hz=hz, commands=commands, reads=reads, settled=ms(),
+                digest=hashlib.sha256(last.tobytes()).hexdigest())
+
+
+def capture_series(binary, output, theme, *, ungated, first="x", continuous=False):
     flush = ctypes.OleDLL("dwmapi").DwmFlush
     flush.argtypes = []
     dpi = ctypes.windll.user32.GetDpiForWindow
     dpi.argtypes = [wintypes.HWND]
     frames, steps = [], []
-    with desktop(binary, output, arguments=["--fractional"]) as (capture, key, _, pointer, _):
+    arguments = ["--fractional"]
+    if first != "x":
+        arguments.append(f"--first-{first}")
+    with desktop(binary, output, arguments=arguments) as (capture, key, _, pointer, _):
         hwnd = capture("initial", "Glass shapes", 1, witness_pixels=[((12, 244), (64, 16, 192))])
         if dpi(hwnd) != 96:
             raise RuntimeError("Expected 96 DPI")
@@ -57,12 +103,16 @@ def capture_series(binary, output, theme, *, ungated):
                 raise RuntimeError(f"First and settled frame disagree at {step}")
             steps.append(dict(sent=sent, reads=reads, settled=ms(),
                               digest=hashlib.sha256(settled.tobytes()).hexdigest()))
+        if continuous:
+            sweeps = [sweep(hwnd, key, flush, frames, hz) for hz in (30, 60, 60, 30)]
         for index, image in enumerate(frames):
             image.save(output / f"step-{index}.png")
     meta = dict(arch=platform.machine(), windows=platform.version(), theme=theme, dpi=96,
                 binary=hashlib.sha256(binary.read_bytes()).hexdigest(), steps=steps)
     if ungated:
         meta["ungated"] = True
+    if continuous:
+        meta.update(first=first, sweeps=sweeps)
     (output / "trace.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
@@ -72,8 +122,13 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--ungated", action="store_true",
                         help="Observe without DwmFlush before each first read and reverse theme order")
+    parser.add_argument("--matrix", action="store_true",
+                        help="Rotate paths across all three backdrops and follow with timed sweeps")
     args = parser.parse_args()
     for theme in (("dark", "light") if args.ungated else ("light", "dark")):
         with app_appearance(dark=theme == "dark"):
-            capture_series(args.executable.resolve(), args.root / theme, theme, ungated=args.ungated)
-        print(theme, "33 tagged steps matched independent settled reads", flush=True)
+            for first in (("x", "y", "xy") if args.matrix else ("x",)):
+                root = args.root / first if args.matrix else args.root
+                capture_series(args.executable.resolve(), root / theme, theme, ungated=args.ungated,
+                               first=first, continuous=args.matrix)
+                print(theme, first, "33 tagged steps matched independent settled reads", flush=True)

@@ -5,6 +5,7 @@ private struct Shapes: View {
     let state: String
     var motion = false
     var displacement: CGFloat = 0
+    var firstAxis: Int = 0
     let hit: (String) -> Void
     @Environment(\.colorScheme) var scheme
     var tall: Bool { state == "tall" }
@@ -53,8 +54,9 @@ private struct Shapes: View {
                 // Translate only the compact default lenses. Keep their
                 // backdrops, the clipped top row and solid dividers fixed.
                 let delta = row == 1 ? displacement : 0
-                lens.position(x: center + (col == 1 ? 0 : delta),
-                              y: [64, 172, 288][row] + (col == 0 ? 0 : delta))
+                let axis = (col + firstAxis) % 3
+                lens.position(x: center + (axis == 1 ? 0 : delta),
+                              y: [64, 172, 288][row] + (axis == 0 ? 0 : delta))
             }
         }
     }
@@ -181,13 +183,16 @@ private final class StudyWindow: NSWindow {
                     let steps = Array(0...8) + Array((-8...7).reversed()) + Array(-7...0)
                     // An idle wait alone left changes of up to two RGB levels
                     // in the fixed rows. Warm up with a complete outward and return leg.
+                    let args = CommandLine.arguments
+                    let first = args.contains("--first-y") ? 1 : (args.contains("--first-xy") ? 2 : 0)
+                    let axes = (0..<3).map { ["x", "y", "xy"][($0 + first) % 3] }
                     let warmup = steps.prefix(17)
                     for step in warmup {
-                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, hit: hit)
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, hit: hit)
                         try await Task.sleep(for: .milliseconds(400))
                     }
                     for (index, step) in steps.enumerated() {
-                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, hit: hit)
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, hit: hit)
                         try await Task.sleep(for: .milliseconds(400))
                         try ControlRecording.checkWindow(window, control: "Default glass", phase: "before step \(index)")
                         guard app.isActive else { throw ReplayError(message: "Inactive shape reference") }
@@ -195,7 +200,7 @@ private final class StudyWindow: NSWindow {
                         try ControlRecording.checkWindow(window, control: "Default glass", phase: "after step \(index)")
                     }
                     try conditions(window, out, extra: ["input": "scripted", "quarterSteps": steps,
-                                                        "axes": ["x", "y", "xy"], "warmupQuarterSteps": Array(warmup), "settleMs": 400])
+                                                        "axes": axes, "warmupQuarterSteps": Array(warmup), "settleMs": 400])
                     exit(0)
                 }
                 try await Task.sleep(for: .milliseconds(400))
