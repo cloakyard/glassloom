@@ -104,6 +104,7 @@ async function run(page,viewport) {
       sheet.destroy();
     }
     const sheet=bind(112);
+    source.onclick=()=>sheet.open(source);
     sheet.open(source);
     for (const a of dialog.getAnimations()) a.finish();
     const start=top(), send=hold();
@@ -185,6 +186,41 @@ async function run(page,viewport) {
   }
   await page.keyboard.press("Escape");
   assert.equal(await page.evaluate(()=>document.activeElement.id),"source");
+  if (!baseline) {
+    // A pending save finishes before the old pointer or Space lifts.
+    // Only a fresh press may dismiss the sheet and return modal focus.
+    await page.keyboard.press("Enter");
+    await waitForPresentation(page.locator("dialog"));
+    const done=page.locator("#done");
+    const box=await done.boundingBox();
+    const x=box.x+box.width/2, y=box.y+box.height/2;
+    for (const action of ["disabled","busy","reopen","away"]) {
+      if (action==="disabled") await done.evaluate(el=>el.disabled=true);
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      if (action==="disabled") await done.evaluate(el=>el.disabled=false);
+      if (action==="busy") await done.evaluate(el=>{
+        el.parentElement.setAttribute("aria-disabled","true");
+        el.parentElement.removeAttribute("aria-disabled");
+      });
+      if (action==="reopen") {
+        await done.evaluate(el=>{el.closest("dialog").close();document.querySelector("#source").click()});
+        await waitForPresentation(page.locator("dialog"));
+      }
+      if (action==="away") await page.mouse.move(x+100,y);
+      await page.mouse.up();
+      assert.ok(await done.isVisible(),action+" press dismissed the sheet");
+    }
+    await done.focus();
+    await done.evaluate(el=>el.setAttribute("aria-disabled","true"));
+    await page.keyboard.down("Space");
+    await done.evaluate(el=>el.removeAttribute("aria-disabled"));
+    await page.keyboard.up("Space");
+    assert.ok(await done.isVisible(),"Disabled Space dismissed the sheet");
+    if (viewport.width<700) await page.mouse.click(x,y);
+    else await page.keyboard.press("Space");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"source");
+  }
   return {...catches,compact,restored,tapped,lower,routed};
 }
 

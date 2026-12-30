@@ -1,4 +1,4 @@
-import {bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,trackComposition,watchGesture} from "./contact.mjs";
+import {bindActivation,bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,trackComposition,watchGesture} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
 
 const standard = menuTiming();
@@ -411,6 +411,13 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   },{signal});
   dialog.addEventListener("cancel",event => { event.preventDefault(); dismiss(); },{signal});
   const resetBackdrop = dismissOutside ? bindBackdropTap(dialog,signal,dismiss) : undefined;
+  // A press belongs to one opening of the dialog. Observe interruptions
+  // through release, but leave hit testing and the click to the browser.
+  const releaseClose = bindContact(closeButton,{
+    signal,capture:false,nativeClick:true,escapeOwner:dialog,
+    begin(){},move(){},end(){},cancel(){},
+  });
+  bindActivation(closeButton,signal,releaseClose,closeButton,undefined,dialog);
   closeButton.addEventListener("click",event=>{
     if (!event.defaultPrevented && !disabledRegion(closeButton) && !closeButton.matches(":disabled")) dismiss();
   },{signal});
