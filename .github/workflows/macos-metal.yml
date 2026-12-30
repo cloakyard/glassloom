@@ -62,6 +62,7 @@ on:
       - 'evidence/performance/metal/ordered-depth/**'
       - 'evidence/performance/metal/fixed-depth/**'
       - 'evidence/performance/metal/queue-timing/**'
+      - 'evidence/performance/metal/companion/**'
       - 'evidence/performance/metal/plan/motion/live/**'
       - 'evidence/performance/metal/animation-pressure/**'
       - 'evidence/performance/metal/startup-schedule/**'
@@ -139,6 +140,7 @@ jobs:
             evidence/performance/metal/ordered-depth
             evidence/performance/metal/fixed-depth
             evidence/performance/metal/queue-timing
+            evidence/performance/metal/companion
             evidence/performance/metal/ordered-grace
             evidence/performance/metal/travel/offscreen
             evidence/performance/metal/radial/offscreen
@@ -183,6 +185,8 @@ jobs:
           "$RUNNER_TEMP/grade/bin/python" scripts/moving_toolbar.py evidence/verification/moving-optics/clear-groups --check-recorded
           "$RUNNER_TEMP/grade/bin/python" evidence/performance/metal/clear-groups/dense.py
           python3 -m unittest scripts.test_presentation_trace scripts.test_ordered_repeats
+          python3 evidence/performance/metal/companion/check.py evidence/performance/metal/companion/live
+          python3 evidence/performance/metal/companion/test_companion.py
           python3 evidence/performance/metal/ordered-grace/summary.py --check-recorded
           python3 evidence/performance/metal/dispatch/check.py
           PYTHON="$RUNNER_TEMP/grade/bin/python" ./scripts/replay-metal

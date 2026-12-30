@@ -249,6 +249,7 @@ export const sources = [
   { path: "evidence/performance/stepper-arrows/README.md", file: "stepper-arrows", label: "Reusing stepper arrows" },
   { path: "evidence/performance/macos-inspection/offline-profile.md", file: "native-profile", label: "Native lens geometry and renderer costs" },
   { path: "evidence/performance/metal/window-restart/README.md", file: "window-restart", label: "The first position after a pause" },
+  { path: "evidence/performance/metal/companion/README.md", file: "metal-companion", label: "Restarting beside another animation" },
   { path: "evidence/verification/queued-toggles/README.md", file: "queued-toggles", label: "Rapid switch and toggle input" },
   { path: "evidence/interaction/convergence/menu/shadow/README.md", file: "menu-shadow", label: "Command menus in shadow roots" },
   { path: "evidence/performance/macos-inspection/offline-timeline.md", file: "native-timeline", label: "Inspect a complete Mac interaction" },
