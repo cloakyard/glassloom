@@ -9,10 +9,15 @@ import {stripTypeScriptTypes} from "node:module";
 import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
 
 const [folder,dest] = process.argv.slice(2);
-const twelve = process.argv.includes("--twelve");
-const study = twelve || process.argv.includes("--stratified") ? await import("../material-stratified/filter.mjs") : null;
-const names = twelve ? ["base","twelve"] : study ? ["base","stratified","prefiltered"] : ["base","compact","balanced","windowed"];
-const widths = twelve ? [8,4,5,7,11,13,17,6,9,15] : study ? [8,4,5,11,13,7,17] : [8,4,5,11,13];
+const mode = ["eight", "twelve", "stratified"].find(key => process.argv.includes("--" + key));
+const study = mode ? await import("../material-stratified/filter.mjs") : null;
+const sweeps = [8,4,5,7,11,13,17,6,9,15];
+const [names, widths] = {
+  eight: [["base","eight"], [...sweeps,3,10,12,19,14,18]],
+  twelve: [["base","twelve"], sweeps],
+  stratified: [["base","stratified","prefiltered"], [8,4,5,11,13,7,17]],
+  bounded: [["base","compact","balanced","windowed"], [8,4,5,11,13]],
+}[mode ?? "bounded"];
 const modules = (await readdir(folder)).filter(s=>/^glassloom-[0-9a-f]{16}$/.test(s));
 assert.equal(modules.length,1);
 const [version] = modules;
