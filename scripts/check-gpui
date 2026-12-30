@@ -26,7 +26,7 @@ SHARED = (
     "appearance-startup", "system-motion", "system-contrast", "parallel-preferences",
     "live-preferences", "scene-minimize",
     "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "touch-sample",
-    "xim", "xim-position",
+    "xim", "xim-position", "x11-repeat",
 )
 
 

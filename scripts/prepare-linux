@@ -43,6 +43,7 @@ apply_patches() {
         "$PWD/patches/zed-linux-wayland-preedit-owner.patch" \
         "$PWD/patches/zed-linux-axis-drag.patch" \
         "$PWD/patches/zed-linux-x11-touch.patch" \
+        "$PWD/patches/zed-linux-x11-repeat.patch" \
         "$PWD/patches/zed-linux-direct-touch.patch" \
         "$PWD/patches/zed-linux-tap-origin.patch" \
         "$PWD/patches/zed-linux-tap-hit-test.patch" \
