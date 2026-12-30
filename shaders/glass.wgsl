@@ -98,7 +98,10 @@ fn glass_saturation(color: vec3f) -> vec3f {
 
 // A separable 1:3:3:1 filter. Half-step taps avoid revisiting the same
 // stripe when the requested footprint exceeds the coarsest scene mip.
-fn material_row(uv: vec2f, dx: vec2f, lod: f32) -> vec3f {
+fn material_row(uv: vec2f, dx: vec2f, lod: f32, original: vec4f) -> vec3f {
+    // Reuse the center sample for a zero-radius filter. Full tint ignores
+    // the filtered color but still needs the original at antialiased edges.
+    if material.frost == 0.0 || material.strength == 1.0 { return original.rgb; }
     let outside = textureSampleLevel(backdrop, filtering, uv - 3.0 * dx, lod).rgb
                 + textureSampleLevel(backdrop, filtering, uv + 3.0 * dx, lod).rgb;
     let inside = textureSampleLevel(backdrop, filtering, uv - dx, lod).rgb
@@ -531,8 +534,8 @@ override ordinary_surface: bool = false;
         let dx = vec2f(step_uv.x, 0.0);
         let dy = vec2f(0.0, step_uv.y);
         let level = log2(max(material.frost, 1.0));
-        let outer = material_row(uv - 3.0 * dy, dx, level) + material_row(uv + 3.0 * dy, dx, level);
-        let inner = material_row(uv - dy, dx, level) + material_row(uv + dy, dx, level);
+        let outer = material_row(uv - 3.0 * dy, dx, level, original) + material_row(uv + 3.0 * dy, dx, level, original);
+        let inner = material_row(uv - dy, dx, level, original) + material_row(uv + dy, dx, level, original);
         let blurred = (outer + 3.0 * inner) * 0.125;
         let face = mix(glass_saturation(blurred), vec3f(material.brightness), material.strength);
         return mix(original, vec4f(saturate(face), 1.0), coverage);

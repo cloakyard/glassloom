@@ -53,6 +53,15 @@ test("a new source, allocation or reader in the gap invalidates the split",()=>{
   }
 });
 
+test("only full tint skips a standard material's blur footprint",()=>{
+  const plate=(tintScale,blurScale=1)=>prepareLayers([{...box(80,80),radius:16,
+    standard:{thickness:"ultraThick",tintScale,blurScale}}],source.width,source.height,true).batches[0];
+  const opaque=plate(1.1);
+  assert.equal(opaque.depth,0);
+  assert.deepEqual(opaque.layers[0].read,plate(1,0).layers[0].read);
+  assert.equal(plate(1.07).depth,4);
+});
+
 test("moving glass restores just the two lower scissors when artwork changes",()=>{
   const ink={width:24,height:24};
   function frame(dx,key,previous) {

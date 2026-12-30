@@ -82,6 +82,9 @@ impl Lens {
         // Work in texels to keep exact powers of two on their own level.
         // Standard materials have no detail ray. Inactive glass always
         // samples a 4 pt neighborhood, including at increased contrast.
+        if self.standard && self.strength == 1. {
+            return 0;
+        }
         let mut span = self.frost;
         if !self.standard {
             if self.inactive {

@@ -1565,6 +1565,20 @@ mod tests {
             1,
         );
         check(group, 0);
+        let plate = Lens {
+            standard: true,
+            strength: 1.,
+            frost: 13.5,
+            ..group
+        };
+        check(plate, 0);
+        check(
+            Lens {
+                strength: 0.99,
+                ..plate
+            },
+            4,
+        );
         check(
             Lens {
                 standard: true,

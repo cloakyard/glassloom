@@ -325,6 +325,7 @@ export function prepareArtwork(batches, images, release, allowSpare = true) {
 // Match Lens::sampled_mip in patches/glass_sampling.rs. Compare the
 // largest tap span in texels, including the upper trilinear neighbor.
 function sampleDepth(p) {
+  if (!p[15] && p[8] === 1) return 0; // fully tinted standard material
   let span = p[7];
   if (p[15]) {
     const scale = p[5], button = p[19] & 2;
@@ -341,7 +342,7 @@ function sampleReach(p) {
   const scale = p[5], frost = p[7];
   // Standard materials have no bend. The outermost of the 4 × 4 taps
   // sits three quarter-steps away. Include the original edge pixels too.
-  if (!p[15]) return Math.max(.5 + .55 * scale, 1 + .75 * frost);
+  if (!p[15]) return Math.max(.5 + .55 * scale, p[8] === 1 ? 1 : 1 + .75 * frost);
   // Match Lens::inward_padding in patches/glass_sampling.rs. The active
   // Regular capsule caps its inward displacement at one radius, so the
   // center of a tap cannot cross the opposite edge. Keep the full blur.
