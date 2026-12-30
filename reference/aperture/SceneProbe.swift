@@ -22,6 +22,7 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
               document.addEventListener("pointerdown", () => {
                 const gl = document.getElementById("lens").getContext("webgl2");
                 if (!gl) return;
+                const art = document.getElementById("art");
                 const start = performance.now();
                 window.sceneWork.size = [gl.drawingBufferWidth,gl.drawingBufferHeight];
                 window.sceneWork.overlay = gl.getContextAttributes().alpha;
@@ -30,13 +31,22 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
                   const original = gl[key];
                   gl[key] = function(...args) {
                     if (!frame || frame[0] !== document.timeline.currentTime) {
-                      frame = [document.timeline.currentTime,0,0,0,0,0,0];
+                      frame = [document.timeline.currentTime,0,0,0,0,0,0,0,0];
                       frames.push(frame);
                     }
                     frame[index]++;
+                    if (index===5 && args.at(-1)===art) {
+                      frame[7] += args.length===7 ? art.width*art.height : args[4]*args[5];
+                      frame[8]++;
+                    }
                     if (index===2) frame[3] += args[6]*args[7];
                     if (index===6) frame[3] += Math.abs((args[2]-args[0])*(args[3]-args[1]));
-                    return original.apply(this,args);
+                    const result = original.apply(this,args);
+                    if (index===1 && window.sceneWork.pending) {
+                      window.sceneWork.pending.push(performance.now());
+                      window.sceneWork.pending = null;
+                    }
+                    return result;
                   };
                 }
                 window.sceneWork.start = start;
@@ -75,6 +85,15 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
           let before;
           function record(e) {
             if (e.type==="pointerdown") before = groups();
+            const work = window.sceneWork;
+            if (work && before && e.type==="pointermove") {
+              const slot = before[0].targets.findIndex(([x,,w])=>e.clientX>=x && e.clientX<x+w);
+              if (slot>=0 && slot!==(work.slot ?? 0)) {
+                work.slot = slot;
+                work.pending = [slot,e.timeStamp,performance.now()];
+                (work.crossings ??= []).push(work.pending);
+              }
+            }
             events.push([e.type, e.timeStamp, e.clientX, e.clientY, e.pointerType,
               document.querySelector('[role=tab][aria-selected=true]')?.id,
               document.querySelectorAll("[data-gl-tab-ink][data-gl-live]").length]);

@@ -37,18 +37,20 @@ def grade(report, model):
     check(report["before"] != report["after"] and all(re.fullmatch(r"[a-f0-9]{64}", report[k])
           for k in ["before", "after"]), "Expected distinct HTML builds")
     totals = {}
-    # Earlier captures compared 128 and 512 px copy tiles. The new
-    # comparison starts with 512 px tiles and ends with direct blits.
-    overlay_pair = "overlay" in report["runs"][0]["page"]["work"]
+    # Archived pairs compare copy tile sizes or opaque vs overlay.
+    # With two overlays, measure the photo upload separately from blits.
+    first = report["runs"][0]["page"]["work"]
+    overlay_pair = "overlay" in first
+    repairs = first.get("overlay") is True
     for trial, build in zip(report["runs"], ORDER, strict=True):
         scene["contact_path"](trial, pad, True)
         page = trial["page"]
         scene["validate_web"](page, trial["ax"], pad)
         check(trial["ax"] == report["runs"][0]["ax"], "Accessible targets changed")
         work = page["work"]
-        overlay = overlay_pair and build == "Web"
+        overlay = repairs or (overlay_pair and build == "Web")
         if overlay_pair:
-            check(work["overlay"] is overlay, "Expected the opaque baseline and transparent overlay")
+            check(work["overlay"] is overlay, "Mismatched overlay modes")
         w, h, scale = page["viewport"]
         check(work["previous"] is (build == "Previous") and work["size"] == [w*scale,h*scale],
               "Wrong trial or render scale")
@@ -58,8 +60,12 @@ def grade(report, model):
               0 < frames[-1][0]-end < 750, "Wrong submission window")
         last = -1
         for row in frames:
-            check(all(type(v) is int for v in row), "Invalid counters")
-            stamp, draws, copies, pixels, filters, uploads, blits = row if overlay_pair else [*row, 0]
+            check(len(row) in ((7, 9) if overlay_pair else (6,)) and all(type(v) is int for v in row),
+                  "Invalid counters")
+            stamp, draws, copies, pixels, filters, uploads, blits = row[:7] if overlay_pair else [*row, 0]
+            if repairs:
+                area, calls = row[7:]
+                check(0 < calls <= min(4, uploads) and 0 < area <= w*h*scale**2, "Invalid photo repair")
             if overlay:
                 check(copies == 0 and 0 < blits <= pixels <= blits*w*h*scale**2, "Invalid blit area")
             else:
@@ -74,15 +80,30 @@ def grade(report, model):
                       pixels=round(mean(f[3] for f in frames)))
         if overlay_pair:
             counts["blits"] = median(f[6] for f in frames)
+        if repairs:
+            crossings = work["crossings"]
+            check([c[0] for c in crossings] == [1,2,1], "Missing tab crossing or reversal")
+            for slot, stamp, received, draw in crossings:
+                x, _, width, _ = page["before"][0]["targets"][slot]
+                check(start <= stamp <= received <= draw <= end and
+                      any(e[0] == "pointermove" and e[1] == stamp and x <= e[2] < x+width for e in page["events"]),
+                      "Unmatched crossing or first draw")
+            counts.update(photoPixels=round(mean(f[7] for f in frames)),
+                          uploads=median(f[8] for f in frames),
+                          dispatchToDrawMs=[draw-received for _,_,received,draw in crossings])
         totals.setdefault(build, []).append(counts)
         print(model, build, counts)
     before, after = totals.values()
     for a,b in zip(before, reversed(after), strict=True):
         check(abs(b["pixels"]/a["pixels"]-1)<.05, "Different transfer area")
+        if repairs:
+            check(b["draws"] == a["draws"] and b["blits"] == a["blits"], "Different composition work")
+            check(b["photoPixels"] <= a["photoPixels"]/2, "Photo repair exceeds half the old upload")
+            continue
         check(b["copies"] <= a["copies"]/2 and b["draws"] < a["draws"], "Copy regression")
         if overlay_pair:
             check(b["blits"] < a["copies"], "Transfer count regression")
-    return overlay_pair
+    return "repairs" if repairs else "overlay" if overlay_pair else "tiles"
 
 
 def grade_tiles(path):
@@ -132,7 +153,7 @@ def main():
         files[dest] = data
     check(len({(d["before"],d["after"]) for d in files.values()}) == 1, "Mismatched build pair")
     check(len(comparisons) == 1, "Mismatched comparison modes")
-    if not args.capture and comparisons == {False}:
+    if not args.capture and comparisons == {"tiles"}:
         grade_tiles(args.output / "tiles.json")
     if args.capture:
         args.output.mkdir(parents=True,exist_ok=True)
