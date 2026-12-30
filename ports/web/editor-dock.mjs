@@ -1,23 +1,9 @@
-import {bindContact,changedAttribute,claimTouch} from "./contact.mjs";
+import {bindContact,changedAttribute,choiceAt,claimTouch} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
-
-// A shadow root can return its own button even if an outer sheet
-// covers the host. Confirm each boundary on release. This also works
-// for closed roots without exposing any internals to the application.
-export function choiceAt(group,x,y,release) {
-  let tree = group.getRootNode();
-  const button = tree.elementFromPoint(x,y)?.closest("button");
-  if (release && button) while (tree.host) {
-    const host = tree.host;
-    tree = host.getRootNode();
-    if (tree.elementFromPoint(x,y)!==host) return;
-  }
-  return button;
-}
 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {

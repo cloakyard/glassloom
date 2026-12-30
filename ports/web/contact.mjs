@@ -250,6 +250,20 @@ export function disabledRegion(element) {
   return false;
 }
 
+// A shadow root can return its own button even if an outer sheet
+// covers the host. Confirm each boundary on release. This also works
+// for closed roots without exposing any internals to the application.
+export function choiceAt(group,x,y,release=true) {
+  let tree = group.getRootNode();
+  const button = tree.elementFromPoint(x,y)?.closest("button");
+  if (release && button) while (tree.host) {
+    const host = tree.host;
+    tree = host.getRootNode();
+    if (tree.elementFromPoint(x,y)!==host) return;
+  }
+  return button;
+}
+
 // A frozen document may resume with the same focus, geometry and pointer
 // ID. End the gesture before timers or a late release can continue it.
 export function watchGesture(element,signal,interrupt) {
@@ -567,7 +581,7 @@ function gestureAxis(dx,dy) {
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, begin, move, end, cancel, capture = true,
+export function bindContact(element, {signal, unavailable, begin, move, end, cancel, capture = true,
   coalesced = false, retainPan, nativeClick = false, escapeOwner, onEscape, axisFor = gestureAxis}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
@@ -698,12 +712,15 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
     const {pointerType:type,pointerId:id} = event;
     fresh(event);
-    if (element.matches(":disabled") || disabledRegion(element)) {
+    if (element.matches(":disabled") || disabledRegion(element) || unavailable?.(event)) {
       // A control, fieldset or panel can reopen before the compatibility click.
       revoke(type,id);
       event.preventDefault();
       return;
     }
+    // Native click groups only need the release guard. Leave their
+    // enabled presses to the browser without installing gesture observers.
+    if (!begin) return;
     // Focusing a control or starting a preview can synchronously suspend
     // the page, remount the view or hand the edit to another control.
     const listeners = starting = new AbortController();

@@ -73,6 +73,20 @@ export async function checkStepperClock(page,src) {
         send("up",point(plus,11200));
         check(!changes.length,"Coalesced exit revived a repeat");
       }
+      // A sheet can cover a stationary finger before or between edits.
+      // Removing it before lift must not revive a cancelled repeat.
+      for (const first of [false,true]) {
+        start(0);
+        if (first) tick(10502);
+        const cover = host.appendChild(document.createElement("div"));
+        cover.style.cssText = "position:absolute;inset:0;z-index:3";
+        tick(first ? 11004 : 10502);
+        cover.remove();
+        tick(11600);
+        send("up",point(plus,11600));
+        check(changes.length===Number(first) && !pending.size &&
+          !group.querySelector("[data-gl-stepping]"),"Covered repeat survived");
+      }
       start(280,true);
       send("move",point(minus,10220));
       send("move",point(plus,10280),[point(minus,10250,-68)]);

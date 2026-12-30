@@ -86,9 +86,9 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
   activate(initial);
   // A tab can become available between pointerdown and the native click.
   // Adaptive docks already revoke that press in their drag recognizer.
-  if (!adaptive) bindContact(group, {signal, begin(event) {
+  if (!adaptive) bindContact(group, {signal, unavailable(event) {
     const tab = event.target.closest('button[role="tab"]');
-    return known.has(tab) && !availableTab(tab) ? "disabled" : false;
+    return known.has(tab) && !availableTab(tab);
   }});
   for (const tab of tabs) tab.addEventListener("click", event => {
     if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;

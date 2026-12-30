@@ -1,4 +1,4 @@
-import {bindContact, changedAttribute, disabledRegion, sameBox} from "./contact.mjs";
+import {bindContact, changedAttribute, choiceAt, disabledRegion, sameBox} from "./contact.mjs";
 import {shapeLayer} from "./surface.mjs";
 
 // Compare civil days as canonical ISO strings. All arithmetic uses UTC,
@@ -277,9 +277,7 @@ function mountCalendar(host, options, multiple) {
     return button && (button.matches(":disabled") || disabledRegion(button));
   }
   // A range update can enable a month button before the native click.
-  bindContact(header, {signal, begin(event) {
-    return unavailable(event.target.closest("button")) ? "disabled" : false;
-  }});
+  bindContact(header, {signal, unavailable:event => unavailable(event.target.closest("button"))});
   grid.addEventListener("click", event => {
     const day = event.target.closest("button:enabled");
     if (day?.dataset.date && !disabledRegion(day)) choose(day.dataset.date);
@@ -368,7 +366,7 @@ function mountCalendar(host, options, multiple) {
       // a swipe. Accept release in the original cell and consume that click.
       if (!axis) {
         if (day?.matches(":enabled") && !disabledRegion(day) &&
-            day.getRootNode().elementFromPoint(event.clientX,event.clientY)?.closest("button") === day) {
+            choiceAt(grid,event.clientX,event.clientY) === day) {
           choose(day.dataset.date);
         }
         return false;

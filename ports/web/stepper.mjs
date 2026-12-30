@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,changedAttribute,claimTouch,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
+import {bindActivation,bindContact,changedAttribute,choiceAt,claimTouch,controlFocus,disabledRegion,sameBox,scrollHoldMs,watchGesture,watchFormReset,afterFormReset} from "./contact.mjs";
 import {motionClock} from "./spring.mjs";
 
 // HTML accepts any casing of "any". Numeric steps need no case conversion.
@@ -137,6 +137,9 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       timer = undefined;
       if (!hold || !available()) return cancel();
       const current = hold, side = current.over;
+      // Pointer capture survives a covering sheet. Check the latest
+      // position at each edit deadline, without hit-testing every move.
+      if (choiceAt(group,current.x,current.y)!==buttons[side]) return cancel();
       current.clock?.frame(win.performance.now());
       current.ticks++;
       const more = step(side);
@@ -151,14 +154,6 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   }
   const half = point => hold.boxes.findIndex(b=>point.clientX>=b.left && point.clientX<b.right &&
     point.clientY>=b.top && point.clientY<b.bottom);
-  // Capture still delivers a lift when a panel covers the same button
-  // without moving it. Check the topmost hit through each shadow host.
-  function exposed(button,{clientX,clientY}) {
-    for (let node=button; node; node=node.getRootNode().host) {
-      if (!node.contains(node.getRootNode().elementFromPoint(clientX,clientY))) return false;
-    }
-    return true;
-  }
   const releaseContact = bindContact(group,{
     coalesced:"all",
     retainPan:touchRepeat && (()=>hold?.tracking),
@@ -191,7 +186,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       // Only the first deadline shifts in a scroll view. Subsequent ticks
       // and crossings retain the same contact clock as a standalone hold.
       hold = {boxes:buttons.map(b=>b.getBoundingClientRect()),over:i,mouse,value:field.value,
-        checkField,repeatingTouch,clock,ticks:0};
+        x:event.clientX,y:event.clientY,checkField,repeatingTouch,clock,ticks:0};
       // A queued down can already be overdue. Arm a single timeout so a
       // queued lift or cancellation can still retire it before any edit.
       hold.next = down+(axes ? scrollHoldMs : 0)+(repeatingTouch ? interval(hold) : repeatDelay);
@@ -202,6 +197,8 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     move({axis,afterHold,scroll},event,history) {
       if (!available()) return cancel();
       if (hold.exited) return;
+      hold.x = event.clientX;
+      hold.y = event.clientY;
       // A pen or ordinary tap must stay on the original button. A
       // crossing and return in one pointermove cancels just like two.
       if (!hold.mouse && !hold.repeatingTouch && history?.some(point=>half(point)!==hold.over)) return cancel();
@@ -245,7 +242,7 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     end(_,event) {
       const {over,mouse,ticks} = hold;
       clear();
-      if (!mouse && !ticks && over>=0 && exposed(buttons[over],event)) step(over);
+      if (!mouse && !ticks && over>=0 && choiceAt(group,event.clientX,event.clientY)===buttons[over]) step(over);
       return false;
     },
     cancel:clear,

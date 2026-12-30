@@ -1,7 +1,7 @@
-import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
+import {bindContact,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
-import {bindEditorDock,choiceAt,dockOptions} from "./editor-dock.mjs";
+import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
