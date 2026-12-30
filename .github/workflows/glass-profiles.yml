@@ -631,6 +631,7 @@ on:
       - 'site/scripts/test-control-rebinding.mjs'
       - 'site/scripts/test-slider-ownership.mjs'
       - 'site/scripts/test-button-ownership.mjs'
+      - 'site/scripts/test-button-handoff.mjs'
       - 'site/scripts/test-button-tint.mjs'
       - 'site/scripts/test-row-action-parity.mjs'
       - 'evidence/verification/button-ownership/package/**'
@@ -1780,6 +1781,7 @@ jobs:
           node site/scripts/test-document-launch.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/document-launch.jsonl"
           node site/scripts/test-atlas-adaptive.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/atlas-adaptive.jsonl"
           node site/scripts/test-button-ownership.mjs "${modules[0]}" > "$RUNNER_TEMP/button-ownership.json"
+          node site/scripts/test-button-handoff.mjs "${modules[0]}" > "$RUNNER_TEMP/button-handoff.jsonl"
           node site/scripts/test-button-tint.mjs "${modules[0]}" > "$RUNNER_TEMP/button-tint.jsonl"
           node site/scripts/test-row-action-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/row-actions.json"
           node site/scripts/test-control-rebinding.mjs "${modules[0]}" > "$RUNNER_TEMP/updated-controls.json"

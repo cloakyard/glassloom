@@ -173,12 +173,23 @@ export function createLift(response, minimumMs = 72, landing = response, precisi
     release = Infinity;
   }
   return {
-    press(now, displayed) {
+    // Read the old face at input time, even if its release began
+    // between frames. Preserve the signed velocity for the next grip.
+    motion(now) {
+      if (now >= release) retarget(0,release);
+      const p = at(now);
+      return !rebound && p.value<0 ? {value:0,velocity:0} : p;
+    },
+    press(now, displayed, speed = 0) {
       if (now >= release) retarget(0,release);
       retarget(1,now);
       // A travelling highlight can still be raised after its original
       // pressure pulse has ended. Start a new grip at that visible height.
-      if (displayed!==undefined) { from = displayed; velocity = 0; }
+      if (displayed!==undefined) {
+        from = displayed;
+        velocity = speed;
+        if (displayed<0) rebound = true;
+      }
     },
     // A custom return can either compress past rest (plate, slider)
     // or stop at the first crossing (released tab magnifier).

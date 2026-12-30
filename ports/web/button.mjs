@@ -15,15 +15,16 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     throw new RangeError("Invalid button scale");
   const timing = {duration:230,bounce:.2,releaseDuration:270,...spring};
   const pointer = controlLift(timing);
-  const finger = controlLift({duration:450,bounce:.22,releaseDuration:380,
-    releaseBounce:spring?.bounce ?? .48,...spring});
+  const fingerTiming = {duration:450,bounce:.22,releaseDuration:380,
+    releaseBounce:spring?.bounce ?? .48,...spring};
+  const finger = controlLift(fingerTiming);
   // The tint responds immediately. Only the default touch geometry has
   // the measured loading curve. Explicit springs keep one shared clock.
   // SwiftUI navigation controls lift earlier than a freestanding plate.
   // Keep the tint, cancellation and release rules common to both.
   const optical = spring!==undefined || touchScale!==undefined ? null :
     navigation ? navigationLift() : buttonLift();
-  let geometry;
+  let geometry, zoom = 0, fading;
   let response = pointer, factor = pointerScale;
   const win = button.ownerDocument.defaultView;
   const clock = motionClock(win);
@@ -36,7 +37,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   layer.enabled = () => !signal.aborted;
   // The surface follows scaling geometry. A CSS tint without scaling
   // still only needs an optical update when the pressed state changes.
-  layer.needsFrame = () => !signal.aborted && frame!=null && factor!==1 && !reduced.matches && !!timing.duration;
+  layer.needsFrame = () => !signal.aborted && frame!=null && !!geometry && !reduced.matches && !!timing.duration;
   const disabled = () => !button.isConnected || (link ? !button.hasAttribute("href") : button.matches(":disabled")) || disabledRegion(button);
   function paint(now) {
     frame = undefined;
@@ -44,16 +45,27 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     const still = reduced.matches || !timing.duration;
     // The default touch shape has its own curve. Its tint can sleep
     // through a saturated arc even while the face continues to scale.
-    const p = still ? {lift:Number(held)} : response.sample(now,factor===1 || !!geometry);
-    const shape = !still && geometry ? geometry.sample(now) : p;
-    const nextScale = still ? 1 : Math.max(.01,1+(factor-1)*shape.lift);
-    const nextPressed = !direct && p.lift>.01;
+    const p = still ? {lift:Number(held)} : response.sample(now,geometry!==response);
+    const tail = !still && fading?.sample(now,fading!==geometry);
+    let shape = p;
+    if (!still && geometry && geometry!==response)
+      shape = geometry===fading ? tail : geometry.sample(now);
+    const nextScale = still ? 1 : Math.max(.01,1+zoom*shape.lift);
+    const nextPressed = (direct ? tail?.lift : p.lift)>.01;
+    if (!tail?.moving) fading = undefined;
+    if (factor===1 && geometry && !shape.moving) {
+      geometry = undefined;
+      zoom = 0;
+    }
     const redraw = nextScale!==scale || nextPressed!==pressed;
     // Keep a zero override distinct from an absent property. Switching
     // input can change the live glass tint without changing the fallback.
-    if (p.lift) {
-      const next = Math.max(0,Math.min(1,p.lift));
-      const touch = direct ? next : 0;
+    // The outgoing tint can still be fading under a new contact.
+    if (p.lift || tail?.lift) {
+      const old = tail ? Math.max(0,Math.min(1,tail.lift)) : 0;
+      const current = Math.max(0,Math.min(1,p.lift));
+      const next = Math.max(current,old);
+      const touch = direct ? current : old;
       if (next!==tint) face.style.setProperty("--gl-pressure",next);
       if (touch!==touchTint) face.style.setProperty("--gl-touch-pressure",touch);
       tint = next;
@@ -69,21 +81,23 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     }
     scale = nextScale;
     pressed = nextPressed;
-    if (p.moving || shape.moving) frame = win.requestAnimationFrame(paint);
+    if (p.moving || shape.moving || tail?.moving) frame = win.requestAnimationFrame(paint);
     // Pressure tint is CSS. Only a changed optical face or shader state
     // needs another pass through the surface.
     if (redraw) invalidate();
   }
-  function pressure(next,cancelled = false,stamp) {
+  function pressure(next,cancelled = false,stamp,type) {
     if (held===next) return;
     held = next;
     const now = clock.input(stamp);
     if (held) {
+      if (type) grip(type,now);
+      else if (factor!==1 && geometry!==response) geometry.press(now);
       response.press(now);
-      geometry?.press(now);
     } else {
       response.release(now,cancelled,undefined,direct && factor>1);
-      geometry?.release(now,cancelled,undefined,true);
+      if (factor!==1 && geometry!==response)
+        geometry.release(now,cancelled,undefined,direct && factor>1);
     }
     if (frame==null) {
       frame = win.requestAnimationFrame(paint);
@@ -95,18 +109,42 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     tracking = undefined;
     pressure(false,cancelled,stamp);
   }
-  function liftFace(event) {
-    direct = event?.pointerType==="touch" || event?.pointerType==="pen";
+  function grip(type,now) {
+    direct = type==="touch" || type==="pen";
     const next = direct ? finger : pointer;
-    if (next!==response) response.reset();
-    response = next;
-    const shape = event?.pointerType==="touch" ? optical : null;
-    if (shape!==geometry) geometry?.reset();
-    geometry = shape;
+    if (next!==response) {
+      fading = frame!=null ? response : undefined;
+      response = next;
+    }
     // The three SwiftUI sizes gained about 16 pt on the long axis.
     // Read unscaled layout once so re-gripping never compounds the zoom.
     factor = direct ? touchScale ?? 1+16/Math.max(44,face.offsetWidth,face.offsetHeight) : pointerScale;
-    pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined);
+    // A flat pointer or key does not own the outgoing touch geometry.
+    // Let its release finish, including any compression below rest.
+    if (factor===1) {
+      if (frame==null) {
+        geometry = undefined;
+        zoom = 0;
+      }
+      return;
+    }
+    const shape = type==="touch" && optical ? optical : response;
+    const delta = factor-1;
+    const handoff = frame!=null && geometry && (geometry!==shape || zoom!==delta);
+    const point = handoff && geometry.motion(now);
+    if (geometry===optical && geometry!==shape) geometry.reset();
+    geometry = shape;
+    // Only split a custom face from its tint when they actually diverge.
+    // Transfer scale and speed in face coordinates across different gains.
+    if (point) {
+      if (geometry===response) geometry = controlLift(direct ? fingerTiming : timing);
+      geometry.press(now,point.value*zoom/delta,point.velocity*zoom/delta);
+    } else if (geometry!==response) geometry.press(now);
+    zoom = delta;
+  }
+  function liftFace(event) {
+    pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined,
+      event?.pointerType || "keyboard");
   }
 
   // Keep the native hit area, implicit capture, click and form submission.
@@ -158,12 +196,14 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
   },{signal});
   reduced.addEventListener("change",() => {
     win.cancelAnimationFrame(frame);
-    response.reset();
+    pointer.reset();
+    finger.reset();
+    fading = undefined;
     geometry?.reset();
     const now = win.performance.now();
     if (held) {
       response.press(now);
-      geometry?.press(now);
+      if (geometry && geometry!==response && factor!==1) geometry.press(now);
     }
     paint(now);
   },{signal});
