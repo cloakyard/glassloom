@@ -290,6 +290,10 @@ name = "atlas"
 path = "../../crates/glassloom/examples/atlas.rs"
 
 [[example]]
+name = "material_motion"
+path = "../../crates/glassloom/examples/material_motion.rs"
+
+[[example]]
 name = "material"
 path = "../../crates/glassloom/examples/material.rs"
 

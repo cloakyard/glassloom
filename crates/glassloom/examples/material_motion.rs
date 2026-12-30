@@ -1,5 +1,12 @@
-//! Step an actual X11 window only when the reader has captured both rows.
-#[path = "../../../crates/glassloom/examples/material/motion.rs"]
+//! Advance the Linux or Windows chart only after both rows have been captured.
+#[cfg(target_os = "windows")]
+#[path = "ranges/dpi.rs"]
+mod dpi;
+
+const WIDTH: i32 = 800;
+const HEIGHT: i32 = 160;
+
+#[path = "material/motion.rs"]
 mod motion;
 
 use glassloom::gpui::{Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size};
@@ -25,26 +32,41 @@ fn main() {
             }
         }
     });
-    Application::with_platform(gpui_linux::current_platform(false)).run(move |cx| {
+    #[cfg(gpui_accesskit)]
+    let app = Application::with_platform(gpui_linux::current_platform(false));
+    #[cfg(not(gpui_accesskit))]
+    let app = Application::new();
+    app.run(move |cx| {
         let images = motion::load(cx, Path::new(&source));
-        let bounds = Bounds::centered(None, size(px(800.), px(160.)), cx);
+        let bounds = Bounds::centered(None, size(px(WIDTH as f32), px(HEIGHT as f32)), cx);
         let window = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
+                #[cfg(gpui_accesskit)]
                 titlebar: None,
                 ..Default::default()
             },
             |window, cx| {
                 window.set_window_title("Glassloom material motion");
+                #[cfg(target_os = "windows")]
+                eprintln!("GPUI adapter: {:?}", window.gpu_specs());
                 cx.new(|_| Scene::default())
             },
         );
         cx.activate(true);
         cx.spawn(async move |cx| {
+            #[cfg(gpui_accesskit)]
             let window = window.await.unwrap();
+            #[cfg(not(gpui_accesskit))]
+            let window = window.unwrap();
             for n in 0..130 {
                 if recv.recv().await.is_err() {
                     break;
+                }
+                // Wait for the collector to find the window before requesting 2x.
+                #[cfg(target_os = "windows")]
+                if n == 0 {
+                    dpi::simulate("4");
                 }
                 let mut frame = Scene::frame(n, &images);
                 if n < 2 {
@@ -66,7 +88,10 @@ fn main() {
             }
             // EOF acknowledges the last presented frame.
             let _ = recv.recv().await;
+            #[cfg(gpui_accesskit)]
             cx.update(|cx| cx.quit());
+            #[cfg(not(gpui_accesskit))]
+            cx.update(|cx| cx.quit()).unwrap();
         })
         .detach();
     });

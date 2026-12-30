@@ -6,7 +6,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 from PIL import Image
@@ -86,6 +86,33 @@ class PartialScanline(unittest.TestCase):
         for bounds in ((0, 277, 553, 280), (32, 80, 608, 81), (0, 160, 360, 161)):
             image.paste((0, 0, 0), bounds)
         self.assertFalse(missing_band(image))
+
+
+class MaterialMotionReadback(unittest.TestCase):
+    def test_wait_for_two_complete_matching_rows_and_allow_black_masks(self):
+        with patch.object(sys, "path", [str(ROOT / "ports/windows"), *sys.path]):
+            import material_motion
+
+        user, app = Mock(), Mock()
+        rect = material_motion.wintypes.RECT(0, 0, 1600, 320)
+        app.poll.return_value = None
+        for n, color in [(65535, "black"), (65534, "white"), (128, "gray")]:
+            frame = Image.new("RGB", (1600, 320), color)
+            for i in range(16):
+                for row in (4, 164):
+                    frame.putpixel((4 + 8 * i, row), (255 if n & (1 << i) else 0,) * 3)
+            stale = frame.copy()
+            stale.putpixel((4, 164), (0 if n & 1 else 255,) * 3)
+            reads = [stale, stale]
+            if n == 128:
+                damaged = frame.copy()
+                damaged.paste((0, 0, 0), (0, 230, 1600, 231))
+                reads.extend([damaged, damaged])
+            reads.extend([frame, frame])
+            with (self.subTest(n=n), patch.object(material_motion.wintypes, "RECT", return_value=rect),
+                  patch.object(material_motion, "client_image", side_effect=reads) as grab):
+                self.assertEqual(material_motion.presented(user, app, 1, ROOT, n), frame.tobytes())
+                self.assertEqual(grab.call_count, len(reads))
 
 
 class SearchReadback(unittest.TestCase):
