@@ -242,10 +242,12 @@ on:
       - 'site/scripts/test-status-web.mjs'
       - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
+      - 'site/scripts/help-press.mjs'
       - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
+      - 'evidence/performance/material-solver/**'
       - 'scripts/test_status_mac.py'
       - 'scripts/verify-material-motion.py'
       - 'scripts/test_material_motion.py'
@@ -470,6 +472,7 @@ on:
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
       - 'scripts/check-guides-linux'
+      - 'ports/windows/help-routing.ps1'
       - 'ports/linux/guide_input.py'
       - 'scripts/check-webkit-help'
       - 'scripts/check-webkit-help-markup'
@@ -1241,6 +1244,7 @@ jobs:
             evidence/verification/status-mac
             evidence/verification/status-web
             evidence/verification/material-footprint
+            evidence/performance/material-solver
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1331,6 +1335,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-motion.py
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
+          /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 scripts/test_material_motion.py
           /usr/bin/python3 scripts/verify-status-mac.py
           /usr/bin/python3 scripts/verify-status-web.py
