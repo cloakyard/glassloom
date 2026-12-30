@@ -141,6 +141,9 @@ impl ButtonGrid {
     }
 
     pub fn set_tone(&mut self, sample: usize, cx: &mut Context<Self>) {
+        if self.links {
+            println!("link sample {}", sample + 1);
+        }
         self.backdrop = [0x388fa3, 0x252830, 0xeee7d6, 0xa3617a][sample / 2];
         self.disable_all = sample % 2 == 1;
         cx.notify();
@@ -207,11 +210,15 @@ impl Render for ButtonGrid {
                     }
                     #[cfg(gpui_accesskit)]
                     if let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>() {
-                        window.focus(&view.container, cx);
+                        // Preserve focus across an enabled route change
+                        // so the next Space tests the same physical stop.
+                        if !view.links || sample % 2 == 0 {
+                            window.focus(&view.container, cx);
+                        }
                         view.set_tone(sample - 1, cx);
                         return;
                     }
-                    #[cfg(target_os = "windows")]
+                    #[cfg(not(gpui_accesskit))]
                     if view.links
                         && let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>()
                     {
@@ -318,7 +325,6 @@ impl Render for ButtonGrid {
                     // Intercept every activation. The weighted counter also catches
                     // stale or truncated destinations after the same ID is reused.
                     let _ = view.update(cx, |v, cx| {
-                        #[cfg(target_os = "windows")]
                         println!("link opened {url}");
                         v.actions += match url {
                             FIRST => 1,
@@ -328,6 +334,11 @@ impl Render for ButtonGrid {
                         cx.notify();
                     });
                 });
+            let notes = if std::env::args_os().any(|arg| arg == "--guide") {
+                notes.into_help().into_any_element()
+            } else {
+                notes.into_any_element()
+            };
             let row = |y: f32| {
                 div()
                     .absolute()

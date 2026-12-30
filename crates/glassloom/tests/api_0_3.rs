@@ -281,6 +281,13 @@ fn toolbar_commands_move_as_a_unit_while_the_host_retains_its_state() {
     let title = GlassMenu::toolbar_title("term", "Winter studio")
         .item("Spring studio", |_, _| {})
         .strength(0.65);
+    element(
+        glassloom::GlassLink::new("guide", "Calendar guide", "https://example.invalid/guide")
+            .on_open(|_, _, _| {})
+            .into_help()
+            .strength(0.65)
+            .disabled(false),
+    );
     let help = glassloom::GlassHelpLink::new("help", "Calendar help", |_, _| {}).strength(0.65);
     element(GlassToolbar::new("schedule", title).item(help));
     element(

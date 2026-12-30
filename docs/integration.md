@@ -2137,7 +2137,7 @@ To keep pane sizes between launches, set `GLASSLOOM_WAYPOINTS_DIR` to an existin
 
 ## Add a status item
 
-Keep one `GlassMenuBarExtra` on the view. Mount its trigger in the toolbar and add its overlay last in the full-size root. Both the desktop entry and the trigger open at this anchor in the owning window.
+Keep one `GlassMenuBarExtra` on the view. Mount its trigger in the toolbar and add its overlay last in the full-size root. By default both the desktop entry and the trigger open at this anchor in the owning window.
 
 ```rust
 use glassloom::{
@@ -2159,11 +2159,20 @@ fn capture(cx: &mut App) -> GlassMenuBarExtra {
 }
 ```
 
-Call `extra.install(w, cx)` once, await the task and store the returned `GlassStatusItem` on the view. Dropping it removes the registration. Keep `extra.trigger("status")` available if the desktop lacks a status area. To dismiss the surface when the application loses focus, call `extra.dismiss(w, cx)` from a window activation observer.
+Call `extra.install(w, cx)` once, await the task and store the returned `GlassStatusItem` on the view. Dropping it removes the registration. Keep `extra.trigger("status")` available if the desktop lacks a status area. In the window activation observer, call `extra.dismiss(w, cx)` only when `!w.is_window_active() && extra.is_presented_in(w, cx)`. This keeps an owner losing focus from closing a newly opened detached panel.
 
 Register handlers for these app-defined actions on the active view only when the source supports them. The menu checks availability before moving focus. A scanner can offer just Scan Document. With no handlers all three commands are disabled. Your application manages device discovery, permissions, cancellation and the imported data. The example uses local sample images.
 
 Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
+
+On macOS, use `extra.install_with_panel(w, cx, Self::panel)` in place of `install` to open a [detached panel below the status item](../evidence/verification/status-mac/README.md) while another app stays active. Pass the same builder to both presentations. Notify the owner when its data changes to refresh the detached panel. Toolbar clicks and command menus still use the owning window. Lightbox selects the registration once when creating its view.
+
+```rust
+#[cfg(target_os = "macos")]
+let registration = extra.install_with_panel(w, cx, Self::panel);
+#[cfg(not(target_os = "macos"))]
+let registration = extra.install(w, cx);
+```
 
 Use `GlassToolbar::default_item` to add a Sidebar, Inspector or Customize action from `GlassDefaultToolbarItem`. Move it with `.place_default(Sidebar, GlassToolbarPlacement::Trailing)`, hide it with `.remove_default(Sidebar)` or provide your own element with `.replace_default(Sidebar, button)`. Keep the layout and action handlers on the host. These roles belong to the Glassloom toolbar.
 
@@ -3321,6 +3330,18 @@ div().flex().items_center().gap(px(12.))
 `TitleAndIcon` is the default. Use `TitleOnly` or `IconOnly` to hide one part. The title supplies the accessible name in all three layouts. Use a decorative, noninteractive icon.
 
 By default, a link asks the operating system to open the supplied URL. Pass a trusted destination or replace the opener with `.on_open(|url, window, cx| { /* validate or route here */ })`. The replacement handles pointer, keyboard and accessibility activation. Keep the same ID when the URL changes. Use `.track_focus(&self.link_focus)` to follow focus and `.disabled(true)` to block activation and clear focus. With Keyboard Navigation enabled on Mac, Space activates a focused link. Return remains available to a parent shortcut.
+
+For a guide, convert the same link into a circular Help button. The title becomes its accessible name. Set the optional `on_open` handler before conversion to route the URL within your app.
+
+```rust
+use glassloom::GlassLink;
+
+let guide = GlassLink::new("calendar-guide", "Calendar help", "https://example.org/calendar")
+    .into_help()
+    .strength(0.65);
+```
+
+The desktop Help button is 24 pt across. The global touch presentation increases it to 44 pt. Use `GlassHelpLink::new` for a local action such as opening a popover. Text links and URL-based Help buttons cancel a held press if you replace or disable the destination, even if you restore it before release. Updating the label alone keeps the press active when the hit area stays in place.
 
 On Windows, a link exposes its title as the UI Automation name and its destination as a read-only value. To try the three label styles, run `cargo run --locked -p glassloom --example button_sizes -- --links`. In the Windows example, Tab to Field notes and press Space. Press 2 to disable it, then click the background and press 7 to give the same link its replacement URL. The example intercepts every URL locally. See the [native comparison](research.md#links-and-labels) for focus, cancellation and the accessible names.
 

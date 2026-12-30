@@ -1,4 +1,5 @@
 //! Pass --links for a locally intercepted link and the three label layouts.
+//! Add --guide to show the link as a Help button and --touch for its larger layout.
 //! Pass --variants for bordered, plain, destructive and default actions.
 //! Pass --prominent for the accented action style.
 //! Tab through two labels at each of the five desktop button sizes.
@@ -14,6 +15,9 @@ fn main() {
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
     app.run(|cx: &mut App| {
+        if std::env::args_os().any(|arg| arg == "--touch") {
+            glassloom::GlassControlPresentation::Touch.apply(cx);
+        }
         let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
         let opened = cx.open_window(
             WindowOptions {

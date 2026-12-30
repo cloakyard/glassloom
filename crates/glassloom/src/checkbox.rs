@@ -313,7 +313,7 @@ impl RenderOnce for GlassCheckbox {
         };
         let tracking = state.clone();
         let pointer = self.press.clone();
-        self.press = DirectAction::toggle_command(&state, self.press, |s, cx| {
+        self.press = DirectAction::interrupting_command(&state, self.press, |s, cx| {
             s.track(Tracking::Idle, cx);
             s.direct.command();
         });

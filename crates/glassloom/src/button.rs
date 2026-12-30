@@ -235,7 +235,7 @@ impl DirectAction {
 
     // Space and accessibility activation have no pointer release to retire
     // the gesture or request a render if the host rejects the change.
-    pub(crate) fn toggle_command<T: 'static>(
+    pub(crate) fn interrupting_command<T: 'static>(
         state: &gpui::Entity<T>,
         press: PressAction,
         prepare: fn(&mut T, &mut Context<T>),
@@ -290,6 +290,8 @@ impl DirectAction {
 struct ButtonState {
     material: crate::GlassMaterialHistory,
     direct: DirectAction,
+    destination: Option<Box<Destination>>,
+    space_down: std::cell::Cell<bool>,
     feedback: Option<Box<crate::toolbar_highlight::Feedback>>,
     hold: touch_lift::Hold,
     focus: FocusHandle,
@@ -333,6 +335,7 @@ impl HitTarget {
 
 impl ButtonState {
     fn blur(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.space_down.set(false);
         if self.hold.dragging || self.direct.pending.part().is_some() {
             self.direct.pending.cancel();
             self.hold.interrupt();
@@ -438,6 +441,30 @@ fn default_key(key: &str, modifiers: gpui::Modifiers) -> bool {
         } == Default::default()
 }
 
+// A guide is announced as a button, even when it opens a URL. Both
+// presentations own the destination that was visible when the press began.
+#[derive(Clone, PartialEq)]
+enum Destination {
+    Link(SharedString),
+    Guide(SharedString),
+}
+
+impl Destination {
+    // Keep ordinary buttons to one nullable pointer. A repaint of the same
+    // destination does not allocate, even if the label or its ink changed.
+    fn interrupted(
+        previous: &mut Option<Box<Self>>,
+        current: Option<&Self>,
+        disabled: bool,
+    ) -> bool {
+        if previous.as_deref() == current {
+            return disabled && current.is_some();
+        }
+        *previous = current.cloned().map(Box::new);
+        true
+    }
+}
+
 /// A text link. By default the operating system opens the destination.
 /// Use `on_open` to route it within the application or to enforce a URL policy.
 #[derive(IntoElement)]
@@ -462,6 +489,14 @@ impl GlassLink {
         }
     }
 
+    /// Present this destination as a circular Help button. The title remains
+    /// the accessible name. Any custom opener, focus handle and disabled
+    /// state survive the change of presentation.
+    pub fn into_help(mut self) -> GlassHelpLink {
+        self.button.link = Some(Destination::Guide(self.destination));
+        GlassHelpLink::from_button(self.button.style(GlassButtonStyle::Glass))
+    }
+
     /// Replace the system opener for pointer, keyboard and accessibility activation.
     pub fn on_open(mut self, open: impl Fn(&str, &mut Window, &mut App) + 'static) -> Self {
         let url = self.destination.clone();
@@ -482,7 +517,7 @@ impl GlassLink {
 
 impl RenderOnce for GlassLink {
     fn render(mut self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        self.button.link = Some(self.destination);
+        self.button.link = Some(Destination::Link(self.destination));
         self.button
     }
 }
@@ -518,8 +553,12 @@ impl GlassHelpLink {
         label: impl Into<SharedString>,
         show: impl Fn(&mut Window, &mut App) + 'static,
     ) -> Self {
+        Self::from_button(GlassButton::new(id, label, show))
+    }
+
+    fn from_button(button: GlassButton) -> Self {
         Self {
-            button: GlassButton::new(id, label, show),
+            button,
             strength: 0.5,
             opaque: false,
         }
@@ -578,7 +617,7 @@ pub struct GlassButton {
     label: SharedString,
     press: PressAction,
     toggle: Option<CheckState>,
-    link: Option<SharedString>,
+    link: Option<Destination>,
     style: GlassButtonStyle,
     focus: Option<FocusHandle>,
     disabled: bool,
@@ -1180,6 +1219,7 @@ impl RenderOnce for GlassButton {
             cx.on_blur(&focus, window, ButtonState::blur).detach();
             cx.observe_window_activation(window, |state: &mut ButtonState, window, cx| {
                 if !window.is_window_active() {
+                    state.space_down.set(false);
                     state.direct.pending.cancel();
                     state.hold = Default::default();
                     if !same_app_handoff(window) {
@@ -1191,6 +1231,8 @@ impl RenderOnce for GlassButton {
             ButtonState {
                 material: Default::default(),
                 direct: DirectAction::new(self.toggle),
+                destination: self.link.clone().map(Box::new),
+                space_down: Default::default(),
                 feedback: None,
                 hold: Default::default(),
                 focus,
@@ -1211,6 +1253,16 @@ impl RenderOnce for GlassButton {
             && self.toggle != Some(CheckState::On)
             && crate::GlassAdaptiveMaterial::enabled(self.adaptive_material, cx);
         let material_dark = state.update(cx, |s, cx| {
+            // A release must never follow a replacement URL, including
+            // when the host has already restored the original one.
+            if Destination::interrupted(&mut s.destination, self.link.as_ref(), disabled) {
+                if self.link.is_none() {
+                    s.space_down.set(false);
+                }
+                s.direct.pending.cancel();
+                s.hold.interrupt();
+                s.track(Tracking::Idle, cx);
+            }
             if s.direct.press_focus.update(s.focus.is_focused(window)) {
                 s.blur(window, cx);
             }
@@ -1241,10 +1293,16 @@ impl RenderOnce for GlassButton {
         if interrupted != tracking {
             state.update(cx, |s, cx| s.track(interrupted, cx));
         }
+        let routed = self.link.is_some();
+        // Only a text Link advertises a URL to platform accessibility.
+        let link = match self.link {
+            Some(Destination::Link(url)) => Some(url),
+            _ => None,
+        };
         let mut focus = state.read(cx).focus.clone();
         // SwiftUI clears focus when a Link becomes disabled. Ordinary
         // buttons retain their ring until the next traversal.
-        if self.link.is_some() && self.disabled && focus.is_focused(window) {
+        if link.is_some() && self.disabled && focus.is_focused(window) {
             #[cfg(gpui_accesskit)]
             window.blur(cx);
             #[cfg(not(gpui_accesskit))]
@@ -1291,11 +1349,11 @@ impl RenderOnce for GlassButton {
                 activate(w, cx);
             });
         }
-        let is_link = self.link.is_some();
+        let is_link = link.is_some();
         let toggle = self.toggle;
         let pointer = self.press.clone();
-        if toggle.is_some() {
-            self.press = DirectAction::toggle_command(&state, self.press, |s, cx| {
+        if toggle.is_some() || routed {
+            self.press = DirectAction::interrupting_command(&state, self.press, |s, cx| {
                 s.track(Tracking::Idle, cx);
                 s.direct.command();
             });
@@ -1453,7 +1511,7 @@ impl RenderOnce for GlassButton {
                 #[cfg(gpui_accesskit)]
                 let keyboard_release = self.press.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-                let destination = self.link.clone();
+                let destination = link.clone();
                 #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
                 let (label, action, focus) =
                     (self.label.clone(), self.press.clone(), focus.clone());
@@ -1806,7 +1864,7 @@ impl RenderOnce for GlassButton {
             use crate::windows_access::*;
             let mut node = Node::new(if is_link { Role::Link } else { Role::Button });
             node.set_label(self.label.to_string());
-            if let Some(url) = &self.link {
+            if let Some(url) = &link {
                 node.set_url(url.to_string());
                 node.set_value(url.to_string());
                 node.set_read_only();
@@ -1842,7 +1900,7 @@ impl RenderOnce for GlassButton {
         let button = button
             // Both roles map to AT-SPI toggle buttons when toggled. The
             // pinned adapter only honors disabled state for Switch.
-            .when_some(self.link, |el, url| el.aria_description(url))
+            .when_some(link, |el, url| el.aria_description(url))
             .role(if is_link {
                 gpui::Role::Link
             } else if toggle.is_some() {
@@ -1883,6 +1941,17 @@ impl RenderOnce for GlassButton {
             })
         });
 
+        // X11 can deliver repeated Space downs without the repeat flag.
+        // Watch for the real key-up even when a Help button retains focus
+        // while disabled. A destination change alone must not rearm Space.
+        let button = button.when(routed, |button| {
+            let release = state.clone();
+            button.on_key_up(move |event, _, cx| {
+                if event.keystroke.key == "space" {
+                    release.read(cx).space_down.set(false);
+                }
+            })
+        });
         let padded = self.touch_size.map(|area| {
             let action = (!disabled).then(|| {
                 DirectAction::padded(
@@ -1958,10 +2027,15 @@ impl RenderOnce for GlassButton {
                     if event.keystroke.key.as_str() == "space"
                         && event.keystroke.modifiers == Default::default()
                     {
-                        if toggle.is_none() || !event.is_held {
+                        let repeat = if routed {
+                            event.is_held || state.read(cx).space_down.replace(true)
+                        } else {
+                            toggle.is_some() && event.is_held
+                        };
+                        if !repeat {
                             // A key and the old pointer up can arrive before
                             // the host repaints. Retire the pointer first.
-                            if toggle.is_none() {
+                            if toggle.is_none() && !routed {
                                 state.update(cx, |s, cx| {
                                     s.track(Tracking::Idle, cx);
                                     if s.hold.dragging {
@@ -1988,6 +2062,31 @@ impl RenderOnce for GlassButton {
 mod tests {
     use super::{GlassButtonSize::*, HitTarget};
     use gpui::{Bounds, point, px, size};
+
+    #[test]
+    fn a_press_belongs_to_the_same_enabled_destination_and_presentation() {
+        use super::Destination::{self, Guide, Link};
+        let mut last = None;
+        let mut interrupted = |current: Option<Destination>, disabled| {
+            Destination::interrupted(&mut last, current.as_ref(), disabled)
+        };
+        // An ordinary button can be re-enabled during a press.
+        assert!(!interrupted(None, true));
+        for route in [Link, Guide] {
+            let url = "https://example.invalid/guide?a=1#top";
+            assert!(interrupted(Some(route(url.into())), false));
+            assert!(!interrupted(Some(route(url.to_string().into())), false));
+            assert!(interrupted(Some(route(url.into())), true));
+            assert!(!interrupted(Some(route(url.into())), false));
+            assert!(interrupted(
+                Some(route("https://example.invalid/guide?a=1#end".into())),
+                false
+            ));
+            assert!(interrupted(Some(route(url.into())), false));
+        }
+        assert!(interrupted(None, false));
+        assert!(!interrupted(None, false));
+    }
 
     #[test]
     fn queued_toggle_commands_and_clicks_keep_only_an_acknowledged_press() {
