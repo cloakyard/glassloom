@@ -50,6 +50,22 @@ impl Replay {
         }
     }
 
+    // An outside tap returns focus after the popover finishes its exit.
+    // Let the popover drive the animation, then give the table a paint to
+    // retire the editor before the next tap tries to open a new one.
+    fn outside_return(self, until: Instant, w: &mut Window, cx: &mut App) {
+        if self.view.read(cx).focus.as_ref().unwrap().is_focused(w) {
+            w.refresh();
+            w.on_next_frame(move |w, cx| self.advance(10, w, cx));
+        } else {
+            assert!(
+                Instant::now() < until,
+                "outside tap did not return table focus"
+            );
+            w.on_next_frame(move |w, cx| self.outside_return(until, w, cx));
+        }
+    }
+
     fn advance(mut self, step: usize, w: &mut Window, cx: &mut App) {
         let toolbar = f64::from(f32::from(w.viewport_size().width)) / 2. + 175.;
         let key = |key: &'static str, w: &mut Window, cx: &mut App| {
@@ -176,10 +192,18 @@ impl Replay {
             0 => self.touch(100., 133., false, w, cx),
             1 => key("shift-down", w, cx),
             2 | 3 | 7 | 10 | 13 => self.touch(toolbar, 13., false, w, cx),
-            4 | 8 | 11 | 14 => key("5", w, cx),
+            4 | 8 | 11 | 14 => {
+                assert!(!focused, "position editor did not open at step {step}");
+                key("5", w, cx);
+            }
             5 => self.touch(374., 267., true, w, cx),
             6 => self.touch(280., 267., false, w, cx),
-            9 => self.touch(100., 230., false, w, cx),
+            9 => {
+                assert!(!focused, "position editor closed before outside tap");
+                self.touch(100., 230., false, w, cx);
+                let until = Instant::now() + Duration::from_secs(2);
+                return w.on_next_frame(move |w, cx| self.outside_return(until, w, cx));
+            }
             12 => self.view.update(cx, |view, cx| {
                 assert!(view.data.move_to_start(13));
                 cx.notify();
@@ -266,7 +290,9 @@ pub fn open(cx: &mut App) {
             contacts: Stream::new(w),
             trace: Vec::new(),
         };
-        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(0, w, cx)));
+        super::start(w, move |w, _| {
+            w.on_next_frame(move |w, cx| replay.advance(0, w, cx))
+        });
         view
     })
     .detach_and_log_err(cx);
