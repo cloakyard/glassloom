@@ -83,6 +83,30 @@ python3 scripts/verify-default-coverage.py --capture target/coverage-study
 python3 scripts/verify-default-coverage.py --replay target/coverage-study
 ```
 
+### Can changing only the 140 shared pixels work?
+
+**No, if the exterior must stay at least as accurate.** The [offline calculation](rim_budget.py) uses the same [Windows 11 ARM64 mouse and keyboard replay](../windows-arm/README.md) at 96 DPI and 2× SwiftUI frames from macOS 27.2.1 (26B131). The dark gray inner rim needs to recover at least 3,207 absolute RGB error units across 5,148 channels to beat the circular control. Even with perfect knowledge of the reference, the 140 shared pixels can recover at most 2,292 across both bands combined.
+
+Each 1× pixel supplies one RGB value to four SwiftUI samples. Either middle value of the four samples minimizes their summed absolute error in each channel. Every half-covered pixel is already at that minimum, so any improvement on one side there costs at least as much on the other.
+
+| Samples inside out of four | Windows pixels | Current combined error | Minimum combined error | Available reduction |
+| --- | ---: | ---: | ---: | ---: |
+| One | 44 | 7,370 | 5,466 | 1,904 |
+| Two | 56 | 12,952 | 12,952 | 0 |
+| Three | 40 | 6,014 | 5,626 | 388 |
+
+Holding the exterior error at or below its current sum leaves at least 23,676 inner error units (4.599 per channel) if only shared pixels change. Neighbors must recover at least 915 more units. Even across the entire rim, changing each channel by at most two RGB8 levels leaves at least 22,884 units, above the circular 22,762. This second bound gives each channel its own optimal shift and ignores any damage outside.
+
+**Three levels suffice mathematically on this board.** The search used all the reference frames to choose one integer offset from −3 to +3 for each left-right pixel pair. Each offset applies equally to R, G and B on all three compact lenses, at rest and through the five backdrop positions. Pixels touching the interior stayed fixed. Changes fit within the existing one-point padding. All 36 inner and outer errors decreased, and no channel clipped. The same offsets cancel exactly across all 15 signed changes, including each return.
+
+| Dark gray at rest | Changed pixels | Inner error change | Outer error change |
+| --- | ---: | ---: | ---: |
+| Shared pixels | 140 | −1,474 | +918 |
+| Other rim pixels | 214 | −1,740 | 0 |
+| Other exterior pixels | 218 | 0 | −1,758 |
+
+The [calculated inner sum](rim_budget.json) falls to 22,754 (4.420). This result describes a feasible distribution of error on archived samples. The search uses the native mask and colors and produces no renderer assets. **The measured Windows error remains 5.044.** A shared shader experiment should adjust the reflected crest inside the contour and the shadow outside together. It should check subpixel movement, clipping, unfamiliar artwork and the [gray ramps](incident-light/README.md) before any production change.
+
 ## Repeat
 
 Run the offline check from the repository root with NumPy and Pillow.
@@ -91,6 +115,7 @@ Run the offline check from the repository root with NumPy and Pillow.
 study=evidence/verification/shapes/coarse-rim
 python3 "$study/verify.py"
 python3 "$study/sampling.py"
+python3 "$study/rim_budget.py"
 ```
 
 For a fresh experiment use Chromium, the repository’s Playwright and Naga versions, and the extracted [preview](../../../performance/control-usage/README.md#web) from `bd30a2c43` with module `glassloom-0739c9e97c467abf`. Set `GLASSLOOM_WEB_PACKAGE` to its glassloom-web folder. The [preparation script](prepare.py) reads the original WGSL, verifies its digest and writes experimental shaders only to the chosen output directory.

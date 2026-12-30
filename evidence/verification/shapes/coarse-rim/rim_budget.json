@@ -1,0 +1,124 @@
+{
+  "innerChannels": 5148,
+  "circular": 22762,
+  "current": 25968,
+  "mixed": [
+    {
+      "innerSamples": 1,
+      "pixels": 44,
+      "current": 7370,
+      "minimum": 5466
+    },
+    {
+      "innerSamples": 2,
+      "pixels": 56,
+      "current": 12952,
+      "minimum": 12952
+    },
+    {
+      "innerSamples": 3,
+      "pixels": 40,
+      "current": 6014,
+      "minimum": 5626
+    }
+  ],
+  "mixedOnlyFloor": 23676,
+  "twoCodeFloor": 22884,
+  "threeCodeSupport": {
+    "mixed": {
+      "changed": 140,
+      "inner": -1474,
+      "outside": 918
+    },
+    "otherRim": {
+      "changed": 214,
+      "inner": -1740,
+      "outside": 0
+    },
+    "otherOutside": {
+      "changed": 218,
+      "inner": 0,
+      "outside": -1758
+    }
+  },
+  "threeCodeDeltas": {
+    "gray": [
+      [
+        -3214,
+        -840
+      ],
+      [
+        -1594,
+        -828
+      ],
+      [
+        -1830,
+        -504
+      ],
+      [
+        -2598,
+        -388
+      ],
+      [
+        -16,
+        -738
+      ],
+      [
+        -268,
+        -66
+      ]
+    ],
+    "plum": [
+      [
+        -1690,
+        -4
+      ],
+      [
+        -340,
+        -696
+      ],
+      [
+        -236,
+        -684
+      ],
+      [
+        -1264,
+        -268
+      ],
+      [
+        -1446,
+        -306
+      ],
+      [
+        -1538,
+        -32
+      ]
+    ],
+    "amber": [
+      [
+        -418,
+        -520
+      ],
+      [
+        -52,
+        -750
+      ],
+      [
+        -410,
+        -598
+      ],
+      [
+        -1690,
+        -680
+      ],
+      [
+        -1580,
+        -554
+      ],
+      [
+        -2032,
+        -178
+      ]
+    ]
+  }
+}
