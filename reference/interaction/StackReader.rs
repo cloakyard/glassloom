@@ -109,6 +109,101 @@ async fn before_first_draw(
     results
 }
 
+// Press one of two concurrently moving strips, keeping the other as a live
+// clock. The gap is a negative control. End each hold without a synthetic tap.
+async fn touch_interruptions(
+    app: gpui::WindowHandle<Scene>,
+    cx: &mut gpui::AsyncApp,
+) -> Vec<serde_json::Value> {
+    use gpui::TouchPhase::*;
+    let (readers, offsets) = app
+        .update(cx, |s, _, _| (s.readers.clone(), s.offsets.clone()))
+        .unwrap();
+    let mut out = vec![];
+    for running in [false, true] {
+        for (target, at, pan) in [
+            ("vertical", [48., 116.], None),
+            ("horizontal", [220., 48.], None),
+            ("vertical", [48., 116.], Some([48., 100.])),
+            ("horizontal", [220., 48.], Some([204., 48.])),
+            ("gap", [100., 48.], None),
+            ("clipped", [48., 248.], None),
+        ] {
+            let contacts = gpui::InspectContacts::default();
+            let press = |w: &mut Window, cx: &mut App| {
+                let actions = contacts.send(1, Started, at, Duration::ZERO, w, cx);
+                assert_eq!(actions, ["begin"]);
+            };
+            cx.update(|cx| {
+                cx.update_window(app.into(), |_, w, cx| {
+                    for reader in &readers {
+                        reader.scroll_to(0, Start);
+                    }
+                    w.refresh();
+                    w.draw(cx).clear();
+                    assert_eq!(offsets.get(), [0., 0.]);
+                    for reader in &readers {
+                        reader.scroll_to_animated(5, Center, cx);
+                    }
+                    if !running {
+                        press(w, cx);
+                    }
+                })
+                .unwrap()
+            })
+            .unwrap();
+            if running {
+                cx.background_executor()
+                    .timer(Duration::from_millis(45))
+                    .await;
+                cx.update(|cx| {
+                    cx.update_window(app.into(), |_, w, cx| {
+                        w.refresh();
+                        w.draw(cx).clear();
+                        press(w, cx);
+                    })
+                    .unwrap()
+                })
+                .unwrap();
+            }
+            let before = offsets.get();
+            let mut samples = vec![];
+            for held in [true, false] {
+                cx.background_executor()
+                    .timer(Duration::from_millis(75))
+                    .await;
+                cx.update(|cx| {
+                    cx.update_window(app.into(), |_, w, cx| {
+                        w.inspect_advance(cx);
+                        w.refresh();
+                        w.draw(cx).clear();
+                        samples.push(offsets.get());
+                        if held {
+                            let ms = Duration::from_millis;
+                            if let Some(end) = pan {
+                                let actions = contacts.send(1, Moved, end, ms(75), w, cx);
+                                assert_eq!(actions, ["drag-started", "scroll-started"]);
+                                let actions = contacts.send(1, Cancelled, end, ms(80), w, cx);
+                                assert_eq!(actions, ["scroll-cancelled"]);
+                            } else {
+                                let actions = contacts.send(1, Cancelled, at, ms(75), w, cx);
+                                assert_eq!(actions, ["cancel-press"]);
+                            }
+                        }
+                    })
+                    .unwrap()
+                })
+                .unwrap();
+            }
+            out.push(json!({
+                "running":running, "target":target, "pan":pan.is_some(),
+                "before":before, "held":samples[0], "cancelled":samples[1],
+            }));
+        }
+    }
+    out
+}
+
 fn left_arrow(w: &mut Window, cx: &mut App) {
     let keystroke = Keystroke::parse("left").unwrap();
     w.dispatch_event(
@@ -274,6 +369,7 @@ async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp
         }
         interruptions.push(json!({"event":event,"before":before,"after":trace}));
     }
+    let touch = touch_interruptions(app, cx).await;
     let mut pinned = vec![];
     for rtl in [false, true] {
         for (index, anchor) in [
@@ -460,7 +556,7 @@ async fn run(app: gpui::WindowHandle<Scene>, dark: bool, cx: &mut gpui::AsyncApp
     }
     println!(
         "{}",
-        json!({"settings":settings,"hits":hits,"gridHits":grid_hits,"edits":edits,"motion":motion,"interruptions":interruptions,"keys":key_stops,"pinned":pinned,"beforeDraw":early})
+        json!({"settings":settings,"hits":hits,"gridHits":grid_hits,"edits":edits,"motion":motion,"interruptions":interruptions,"keys":key_stops,"pinned":pinned,"beforeDraw":early,"touch":touch})
     );
     cx.update(|cx| cx.quit()).unwrap();
 }

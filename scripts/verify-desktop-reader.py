@@ -96,6 +96,29 @@ def check_motion(samples, reference):
     return errors
 
 
+def check_touch(samples):
+    cases = [("vertical", False), ("horizontal", False),
+             ("vertical", True), ("horizontal", True),
+             ("gap", False), ("clipped", False)]
+    assert [(r["running"], r["target"], r["pan"]) for r in samples] == [
+        (moving, target, pan) for moving in (False, True) for target, pan in cases]
+    for row in samples:
+        before, held, after = (row[k] for k in ("before", "held", "cancelled"))
+        assert len(before) == len(held) == len(after) == 2
+        for i, axis in enumerate(("vertical", "horizontal")):
+            if row["running"]:
+                assert 0 < before[i] < 260
+            else:
+                assert before[i] == 0
+            if axis == row["target"]:
+                assert held[i] == before[i], row
+                assert abs(after[i] - held[i] - (16 if row["pan"] else 0)) < .001, row
+            else:
+                # A second strip is animating at the same time. In the gap
+                # and below clipped content, neither strip should stop.
+                assert before[i] < held[i] < after[i] <= 260, row
+
+
 def verify(out):
     report = {"stack": grade(STACK, out), "grid": grade(GRID, out)}
     for theme in THEMES:
@@ -120,6 +143,7 @@ def verify(out):
         assert len(row["beforeDraw"]) == 2
         for click, wheel, key, control in row["beforeDraw"]:
             assert click == key == 0 and wheel == 16 and 0 < control < 260
+        check_touch(row["touch"])
         assert len(row["keys"]) == 2
         for before, after in row["keys"]:
             assert 0 < before < 260 and before == after
@@ -143,6 +167,9 @@ def verify(out):
                          "fieldCheckpoints": sum(len(d["states"]) for d in row["edits"]),
                          "pinnedOffsets": 2 * len(row["pinned"]),
                          "beforeFirstDraw": 3 * len(row["beforeDraw"]),
+                         "touchStops": sum(r["target"] in ("vertical", "horizontal") for r in row["touch"]),
+                         "touchPans": sum(r["pan"] for r in row["touch"]),
+                         "touchMisses": sum(r["target"] in ("gap", "clipped") for r in row["touch"]),
                          "interruptions": 2 * len(row["interruptions"]) + len(row["keys"])}
     return report
 

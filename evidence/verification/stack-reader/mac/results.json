@@ -9,26 +9,32 @@
   },
   "light": {
     "maxMotionErrorPt": [
-      4.382,
-      5.62
+      4.445,
+      5.693
     ],
     "stackHits": 14,
     "gridHits": 32,
     "fieldCheckpoints": 24,
     "pinnedOffsets": 24,
     "beforeFirstDraw": 6,
+    "touchStops": 8,
+    "touchPans": 4,
+    "touchMisses": 4,
     "interruptions": 10
   },
   "dark": {
     "maxMotionErrorPt": [
-      4.878,
-      4.899
+      4.947,
+      4.939
     ],
     "stackHits": 14,
     "gridHits": 32,
     "fieldCheckpoints": 24,
     "pinnedOffsets": 24,
     "beforeFirstDraw": 6,
+    "touchStops": 8,
+    "touchPans": 4,
+    "touchMisses": 4,
     "interruptions": 10
   }
 }

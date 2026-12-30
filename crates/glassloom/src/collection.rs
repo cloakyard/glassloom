@@ -704,6 +704,7 @@ impl GlassScrollView {
         // before the next draw. The last painted handlers own that input.
         let pointer = self.reader.state.clone();
         let keyboard = self.reader.state.clone();
+        let touch = self.reader.state.clone();
         let viewport = self
             .viewport(w, h)
             .capture_any_mouse_down(move |_, _, _| pointer.motion.set(None))
@@ -718,6 +719,9 @@ impl GlassScrollView {
                         window.request_animation_frame();
                     }
                     let mask = window.content_mask().bounds;
+                    // Touch can start before the first animation frame. The
+                    // mask stays at the clipped viewport as the tracks move.
+                    let hit = window.insert_hitbox(mask, gpui::HitboxBehavior::Normal);
                     let (start, end) = if mirrored {
                         (bounds.right() - mask.right(), bounds.right() - mask.left())
                     } else if horizontal {
@@ -753,7 +757,7 @@ impl GlassScrollView {
                         tracks.visible(f32::from(start) - leading, f32::from(end) - leading);
                     let mut visible = Vec::<AnyElement>::new();
                     if lanes.is_empty() {
-                        return visible;
+                        return (hit, visible);
                     }
                     // Jump straight to the clipped lanes instead of walking an
                     // arbitrarily wide grid and rejecting offscreen columns.
@@ -782,9 +786,21 @@ impl GlassScrollView {
                             visible.push(item);
                         }
                     }
-                    visible
+                    (hit, visible)
                 },
-                |_, items, window, cx| {
+                move |_, (hit, items), window, cx| {
+                    // A tap becomes a mouse press only on lift. Stop on the
+                    // initial contact without claiming its later tap or pan.
+                    window.on_mouse_event(move |event: &gpui::TouchDragEvent, phase, w, _| {
+                        if phase.capture()
+                            && matches!(event.phase, gpui::TouchPhase::Started)
+                            && event.position == event.start_position
+                            && touch.motion.get().is_some()
+                            && hit.is_hovered_at(event.position, w)
+                        {
+                            touch.motion.set(None);
+                        }
+                    });
                     for mut item in items {
                         item.paint(window, cx);
                     }
