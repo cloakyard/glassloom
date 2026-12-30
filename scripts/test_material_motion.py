@@ -14,6 +14,35 @@ STUDY = runpy.run_path(str(Path(__file__).with_name("verify-material-motion.py")
 ROOT = STUDY["ROOT"]
 
 
+class MaterialReversal(unittest.TestCase):
+    def setUp(self):
+        self.shots = np.zeros((2, 2, len(STUDY["SCENES"]), 8, 2, 5, 1, 3), np.uint8)
+        self.shots[:] = np.array([10, 9, 8, 7, 6, 5, 6, 7])[:, None, None, None, None]
+
+    def test_signed_steps_do_not_wrap_or_cross_between_scenes(self):
+        self.shots[0, :, 1, :, 0] -= 1
+        self.shots[0, :, 0, :, 0] += 1
+        report = STUDY["reversal_metrics"](self.shots)
+        self.assertEqual(report["maxSignedChangeDifference"], 0)
+        self.assertEqual(report["movingSteps"], 700)
+        self.assertEqual(report["darkUltraThickBrickRange"], [5, 5])
+        self.shots[0, 0, 1, 1, 0] += 2
+        self.assertEqual(STUDY["reversal_metrics"](self.shots)["maxSignedChangeDifference"], 2)
+
+    def test_one_stale_return_or_frozen_step(self):
+        self.shots[0, 1, 3, 6, 1, -1] += 1
+        with self.assertRaisesRegex(AssertionError, "return pixels"):
+            STUDY["reversal_metrics"](self.shots)
+        self.shots[0, 1, 3, 4, 1, -1] += 1
+        with self.assertRaisesRegex(AssertionError, "frozen live step"):
+            STUDY["reversal_metrics"](self.shots)
+
+    def test_two_level_renderer_mismatch(self):
+        self.shots[0, 0, 0, 0] += 2
+        with self.assertRaisesRegex(AssertionError, "sample mismatch"):
+            STUDY["reversal_metrics"](self.shots)
+
+
 class MaterialMotion(unittest.TestCase):
     def setUp(self):
         scratch = tempfile.TemporaryDirectory()

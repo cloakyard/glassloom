@@ -57,6 +57,28 @@ private struct ThicknessChart: View {
     }
 }
 
+// Match the five 144 × 64 pt plates in the Web motion fixture. The blank
+// row exposes the material itself, without different text rasterizers.
+private struct PhotoChart: View {
+    let source: NSImage
+    var report: (ColorSchemeContrast) -> Void
+    @Environment(\.colorSchemeContrast) private var contrast
+    private let materials: [Material] = [.ultraThin, .thin, .regular, .thick, .ultraThick]
+
+    var body: some View {
+        Image(nsImage: source).resizable().interpolation(.none).frame(width: 800, height: 80)
+            .overlay {
+                HStack(spacing: 16) {
+                    ForEach(materials.indices, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 16, style: .circular)
+                            .fill(materials[i]).frame(width: 144, height: 64)
+                    }
+                }
+            }
+            .onChange(of: contrast, initial: true) { report($1) }
+    }
+}
+
 private final class StudyWindow: NSWindow {
     override var canBecomeKey: Bool { true }
 }
@@ -79,9 +101,14 @@ private final class StudyWindow: NSWindow {
     @MainActor static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: 640, height: 480),
+        let photos = CommandLine.arguments.contains("--reversal")
+        let window = StudyWindow(contentRect: CGRect(x: 0, y: 0, width: photos ? 800 : 640, height: photos ? 80 : 480),
                                  styleMask: [.borderless], backing: .buffered, defer: false)
         let view = NSHostingView(rootView: AnyView(ThicknessChart(shifted: false, bare: true)))
+        if photos {
+            view.rootView = AnyView(Color.black.frame(width: 800, height: 80))
+            view.sizingOptions = []
+        }
         window.contentView = view
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -97,26 +124,42 @@ private final class StudyWindow: NSWindow {
                 // environment independently of the machine's accessibility preferences.
                 let contrasts = CommandLine.arguments.contains("--contrast") ? [false, true] : [false]
                 let moving = CommandLine.arguments.contains("--phases")
-                guard !moving || contrasts.count == 1 else { throw ReplayError(message: "Separate capture modes") }
+                guard [moving, photos, contrasts.count > 1].filter({ $0 }).count <= 1 else {
+                    throw ReplayError(message: "Separate capture modes")
+                }
                 var effective: ColorSchemeContrast?
                 for increased in contrasts {
                     for dark in [false, true] {
                         let theme = dark ? "dark" : "light"
                         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-                        let steps = moving ? phases(dark: dark) : ["bare", "normal", "shift", "restored"].map { ($0, 8, 0) }
-                        for (state, width, phase) in steps {
-                            let content = ThicknessChart(shifted: state == "shift", bare: state == "bare",
-                                                         barWidth: width, phase: phase) {
-                                effective = $0
+                        var steps = moving ? phases(dark: dark) : ["bare", "normal", "shift", "restored"].map { ($0, 8, 0) }
+                        if photos {
+                            // Only live states. Skip the simulated preference overrides.
+                            steps = [0, 1, 3, 5, 7].flatMap { scene in
+                                (0..<8).map { ("photo", (dark ? 64 : 0) + scene * 8 + $0, $0) }
                             }
-                            view.rootView = increased
-                                ? AnyView(content.environment(\._colorSchemeContrast, .increased))
-                                : AnyView(content)
-                            try await Task.sleep(for: .milliseconds(moving && phase != 0 ? 120 : 600))
+                        }
+                        for (state, width, phase) in steps {
+                            if photos {
+                                let source = out.appendingPathComponent("source-\(width).png")
+                                guard let image = NSImage(contentsOf: source) else {
+                                    throw ReplayError(message: "Missing source for frame \(width)")
+                                }
+                                view.rootView = AnyView(PhotoChart(source: image) { effective = $0 })
+                            } else {
+                                let content = ThicknessChart(shifted: state == "shift", bare: state == "bare",
+                                                             barWidth: width, phase: phase) {
+                                    effective = $0
+                                }
+                                view.rootView = increased
+                                    ? AnyView(content.environment(\._colorSchemeContrast, .increased))
+                                    : AnyView(content)
+                            }
+                            try await Task.sleep(for: .milliseconds((moving || photos) && phase != 0 ? 120 : 600))
                             try ControlRecording.checkWindow(window, control: theme, phase: "before")
                             guard app.isActive else { throw ReplayError(message: "Inactive chart") }
                             let suffix = moving ? "-\(width)-\(phase)" : ""
-                            let name = theme + (increased ? "-contrast-" : "-") + state + suffix + ".png"
+                            let name = photos ? "swiftui-\(width).png" : theme + (increased ? "-contrast-" : "-") + state + suffix + ".png"
                             try await recorder.capture(to: out.appendingPathComponent(name))
                             try ControlRecording.checkWindow(window, control: theme, phase: "after")
                             details[name] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,

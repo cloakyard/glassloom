@@ -4094,6 +4094,30 @@ The table covers the uniform background patches. The swapped bands test the same
 
 The reference injected increased contrast into the SwiftUI view and confirmed the effective value without changing system settings. All five faces then became solid while retaining two ink levels. The desktop and packaged browser checks exercise that palette, including backdrop swaps and restoration. A real system preference transition remains untested.
 
+#### Photo reversals on Web and SwiftUI
+
+On December 30, macOS 27.3.1 (26C91) on M2 Max at 2× ran Chromium 161 on the Apple GPU. WebGPU and WebGL 2 used the same eight scripted pan positions in both appearances. Each series reverses after step five. The SwiftUI window received the browser's exact backdrop, with frame IDs checked before scoring. The tested Web build was `glassloom-984ea35dee8773e1`.
+
+All 1,400 live Web steps moved and 5,120 protected labels passed 4.5∶1. Revisited interiors matched their earlier pixels in all three renderers. Across 640 photographic plate interiors, mean absolute error against SwiftUI was 14.61 levels out of 255. Across 560 signed changes it was 1.71. Light Ultra Thin over coffee had the largest series mean at 44.21, with 4.06 levels of change error. The separate split pattern scored 10.00 and 4.06. These samples measure spatial response at fixed positions. Continuous timing and live changes to system appearance still need verification.
+
+From the repository root with site dependencies, Playwright Chromium, NumPy and Pillow installed, use a fresh run directory. Keep the reference window active.
+
+```sh
+out=$(mktemp -d target/photo.XXXXXX)
+node ports/web/build.mjs "$out/web"
+export GLASSLOOM_WEB_PACKAGE="$PWD/$out/web"
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/MaterialReference.swift \
+  -target arm64-apple-macosx26.0 -o "$out/reference"
+for pan in center quarter; do
+  extra=
+  if [ "$pan" = quarter ]; then extra=--quarter; fi
+  node site/scripts/test-material-motion.mjs --apple-gpu --reversal $extra "$out/$pan"
+  "$out/reference" "$out/$pan" --reversal
+  python3 scripts/verify-material-motion.py --pack "$out/$pan" --folder "$out/$pan-checked" \
+    --apple-gpu --reversal --swiftui
+done
+```
+
 ### Desktop controls in Lightbox
 
 The [Lightbox study](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/lightbox/README.md) follows a scanner, a tablet, an offline interval and a camera through 39 steps. The host supplies sample images and registers handlers for the actions each source supports. With the scanner active, Down skips Take Photo and selects Scan Document. With no device connected it leaves focus on Capture. The Linux accessibility recordings confirm that all three items remain visible and disabled.

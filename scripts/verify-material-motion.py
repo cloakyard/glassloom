@@ -144,7 +144,81 @@ def grade_reader(report, digest):
     return {key: median(values) for key, values in samples.items()}
 
 
-def grade(folder, *, apple=False, metal=False, linux=False, windows=False, factorial=False, quarter=False):
+def reversal_metrics(samples):
+    """Compare the same positions on both renderers, without wrapping 8-bit deltas."""
+    shots = samples.reshape(2, 2, len(SCENES), PER_SCENE, 2, 5, -1, 3)
+    # Steps 3 and 4 repeat in reverse after the turning point (step 5).
+    assert np.array_equal(shots[:, :, :, 3:5], shots[:, :, :, 7:5:-1]), "return pixels differ"
+    # A material can pass the overall motion check while freezing near the turn.
+    live = [i for i, (_, setting) in enumerate(SCENES) if setting == "live"]
+    faces = shots[:, :, :, :, 1][:, :, live]
+    moved = (faces[:, :, :, 1:] != faces[:, :, :, :-1]).any(axis=(-1, -2))
+    assert moved.all(), ("frozen live step", np.argwhere(~moved))
+    error = shots[0].astype(np.int16) - shots[1]
+    worst = int(np.abs(error).max())
+    # Keep each signed step local to its own scene, appearance and preference.
+    steps = np.abs(np.diff(error, axis=2))
+    assert worst <= 1, ("WebGPU / WebGL 2 sample mismatch", worst)
+    # Check the particular low-contrast pan lost by the deeper blur trial.
+    brick = shots[:, 1, SCENES.index(("camera", "live")), :, 1, -1]
+    return {
+        "movingSteps": int(moved.sum()),
+        "maxChannelDifference": worst,
+        "maxSignedChangeDifference": int(steps.max()),
+        "darkUltraThickBrickRange": np.ptp(brick, axis=1).max((1, 2)).tolist(),
+    }
+
+
+def compare_swiftui(source, folder):
+    """Grade whole 64 × 40 pt plate interiors on matched 2× backdrops."""
+    from studio_capture import rgb
+
+    conditions = json.loads((source / "conditions.json").read_text())
+    run = json.loads((folder / "capture.json").read_text())["runs"][0]
+    trace = {draw["n"]: draw for draw in run["draws"]}
+    results = {}
+
+    def crop(image):
+        assert image.shape == (160, 1600, 3)
+        return image.reshape(160, 5, 320, 3)[40:120, :, 96:224].transpose(1, 0, 2, 3)
+
+    def mean(values):
+        return np.abs(values).mean(axis=(0, 2, 3, 4)).round(4).tolist()
+
+    for start in range(0, TOTAL, PER_SCENE):
+        first = trace[run["ids"][start]]
+        if first["solid"] or first["high"]:
+            continue
+        theme = "dark" if first["dark"] else "light"
+        frames = []
+        for i in range(start, start + PER_SCENE):
+            name = f"swiftui-{i}.png"
+            state = conditions.pop(name)
+            assert state["scale"] == 2 and state["keyWindow"] and state["os"]
+            assert not state["reduceTransparency"] and not state["increaseContrast"]
+            assert state["effectiveContrast"] == "standard"
+            assert state["appearance"] == ("NSAppearanceNameDarkAqua" if first["dark"] else "NSAppearanceNameAqua")
+            art = rgb(source / f"source-{i}.png")
+            swift = rgb(source / name)
+            web = rgb(source / f"webgpu-{i}.png")[::-1][:160]
+            gl = rgb(source / f"webgl2-{i}.png")[::-1][:160]
+            assert frame_id(art, swift) == frame_id(art, web) == run["ids"][i], name
+            # Check unglazed strips, allowing color conversion on ScreenCaptureKit.
+            assert np.array_equal(art[8:14], web[8:14]), name
+            assert np.abs(art[8:14].astype(np.int16) - swift[8:14]).max() <= 2, name
+            assert np.array_equal(crop(web), crop(gl)), (name, "renderer divergence")
+            frames.append((crop(web), crop(swift)))
+        pair = np.asarray(frames, dtype=np.int16)
+        assert np.array_equal(pair[3:5], pair[7:5:-1]), (start, "return pixels differ")
+        # Preserve direction until after taking each signed temporal difference.
+        error = pair[:, 0] - pair[:, 1]
+        results[theme + "-" + first["scene"]] = {"rgb": mean(error), "signedStep": mean(np.diff(error, axis=0))}
+    assert not conditions
+    return results
+
+
+def grade(folder, *, apple=False, metal=False, linux=False, windows=False,
+          factorial=False, quarter=False, reversal=False):
     record = json.loads((folder / "capture.json").read_text())
     stem, backend = native_target(metal, linux, windows)
     if metal and (folder == ROOT / "metal" or (folder / "comparison.json").exists()):
@@ -166,7 +240,12 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
             assert host["driver"] in ("lvp_icd.json", f"lvp_icd.{host['architecture']}.json")
             assert host["os"] and host["mesa"]
     backends = [backend] if backend else ["WebGPU", "WebGL 2"]
-    assert not quarter or factorial
+    assert reversal == ("reversal" in record)
+    if reversal:
+        assert not backend and not factorial and "trial" not in record
+        quarter = record["reversal"]["quarter"]
+        assert type(quarter) is bool
+    assert not quarter or factorial or reversal
     if factorial:
         assert apple and not backend and "trial" in record
         backends = ["WebGPU"]
@@ -232,13 +311,16 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
             previous = stamp
             frame = trace[stamp]
             scene, setting = SCENES[i // PER_SCENE % len(SCENES)]
-            if factorial and scene == "camera":
+            if (factorial or reversal) and scene == "camera":
                 scene = "brick"
             if quarter:
                 if scene == "coffee":
                     scene = "astronaut"
                 # The second photographic path is one quarter down each source.
                 expected_y = {"astronaut": 88, "split": 0, "brick": 88, "rocket": 66, "chelsea": 35}
+                assert frame["y"] == expected_y[scene], (scene, frame["y"])
+            elif reversal:
+                expected_y = {"coffee": 160, "split": 0, "brick": 216, "rocket": 173, "chelsea": 110}
                 assert frame["y"] == expected_y[scene], (scene, frame["y"])
             high, solid = setting in ("high", "both"), setting in ("solid", "both")
             dark = i >= TOTAL // 2
@@ -249,7 +331,10 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
                 solid,
             ), (i, frame)
             t = stamp
-            if factorial:
+            if reversal:
+                step = (0, 1, 2, 3, 4, 5, 4, 3)[i % PER_SCENE]
+                t = 2 * step if scene == "split" else 75 + 3 * step
+            elif factorial:
                 step = i % PER_SCENE
                 t = 75 + 3 * step if scene == "brick" else 2 + 6 * step
             x = (
@@ -302,6 +387,8 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
         }
         for (setting, role), values in rows.items()
     }
+    if reversal:
+        scores["reversal"] = reversal_metrics(samples)
     return (scores, changes) if factorial else scores
 
 
@@ -311,6 +398,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
     parser.add_argument("--folder", type=Path)
+    parser.add_argument("--reversal", action="store_true", help="check fixed WebGPU and WebGL return positions")
+    parser.add_argument("--swiftui", action="store_true", help="compare matched SwiftUI reversal stills while packing")
     backend = parser.add_mutually_exclusive_group()
     backend.add_argument("--apple-gpu", action="store_true")
     backend.add_argument("--metal", action="store_true")
@@ -318,14 +407,20 @@ if __name__ == "__main__":
     backend.add_argument("--windows", action="store_true")
     args = parser.parse_args()
     native = dict(metal=args.metal, linux=args.linux, windows=args.windows)
+    if args.swiftui and not (args.pack and args.reversal and args.apple_gpu):
+        parser.error("--swiftui requires --pack, --reversal and --apple-gpu")
+    if args.reversal and args.folder is None:
+        parser.error("Choose a separate --folder for the reversal")
     if args.folder is None:
         subfolder, _ = native_target(**native)
         args.folder = ROOT / (subfolder or ("apple" if args.apple_gpu else ""))
     if args.pack:
         pack(args.pack, args.folder, **native)
-    report = grade(args.folder, apple=args.apple_gpu, **native)
+    report = grade(args.folder, apple=args.apple_gpu, reversal=args.reversal, **native)
     path = args.folder / "results.json"
     if args.pack:
         path.write_text(json.dumps(report, indent=2) + "\n")
     assert report == json.loads(path.read_text())
     print(report)
+    if args.swiftui:
+        print(json.dumps(compare_swiftui(args.pack, args.folder)))

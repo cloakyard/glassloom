@@ -14,16 +14,18 @@ const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
 const option=process.argv.find(arg=>arg.startsWith("--factorial="));
 const trial=option?.slice("--factorial=".length);
 const challenge=process.argv.includes("--quarter");
-if (challenge) assert(option);
+const reversal=process.argv.includes("--reversal");
+if (challenge) assert(option || reversal);
+if (reversal) assert(!option,"Reversals must use the shipping package");
 if (option) assert(apple && ["base","sampling","finish","deep","cap","center"].includes(trial));
-const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu" && arg!=="--quarter" && !arg.startsWith("--factorial="));
+const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu" && arg!=="--quarter" && arg!=="--reversal" && !arg.startsWith("--factorial="));
 assert(paths.length<=1, "Pass an output directory and optionally --apple-gpu");
 const output=resolve(paths[0] || (apple?"target/material-motion-apple":"target/material-motion"));
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(versions.length,1);
 const root=join(folder,versions[0]);
 const files=new Set(await readdir(root));
-const middle=trial?"brick":"camera";
+const middle=trial||reversal?"brick":"camera";
 const first=challenge?"astronaut":"coffee";
 const photos=[first,middle,"rocket","chelsea"];
 const html=`<!doctype html><link rel="stylesheet" href="/layout.css"><style>
@@ -42,7 +44,7 @@ section::after {content:"";position:absolute;inset:0;transform:translateY(80px);
 .reverse span {color:black!important}
 </style><body><div id="art"><canvas></canvas><canvas id="glass" hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
 
-async function mount({backend,photos,shader,challenge}) {
+async function mount({backend,photos,shader,challenge,reversal}) {
   const {mountSurface,materialLayer,loadShader,thicknesses}=await import("/index.mjs");
   const [art,canvas]=document.querySelectorAll("canvas");
   const mirror=document.querySelector("#pair").getContext("2d");
@@ -92,7 +94,7 @@ async function mount({backend,photos,shader,challenge}) {
       ctx.fillStyle=n & (1<<bit)?"white":"black";
       ctx.fillRect(bit*4,0,4,4);
     }
-    frame={n,scene,x,...(challenge?{y}:{}),dark:dark.matches,high:high.matches,solid:solid.matches};
+    frame={n,scene,x,...(challenge||reversal?{y}:{}),dark:dark.matches,high:high.matches,solid:solid.matches};
   }
   const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:shader ?? loadShader,
     pixelRatio:2,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
@@ -110,7 +112,7 @@ async function mount({backend,photos,shader,challenge}) {
   }
   window.play=()=>{
     document.body.className="";
-    if (shader) return;
+    if (shader || reversal) return;
     function tick() {
       surface.invalidate();
       requestAnimationFrame(tick);
@@ -120,7 +122,12 @@ async function mount({backend,photos,shader,challenge}) {
   // Replay the same eight positions on all four variants. The short brick
   // reversal exposed a loss of detail during the first free-running test.
   window.sample=async index=>{
-    position=scene==="brick" ? 75+3*index : 2+6*index;
+    // Replay the two smallest steps in reverse. The split follows a
+    // different curve so it stays under the labels throughout.
+    if (reversal) {
+      const step=index<=5 ? index : 10-index;
+      position=scene==="split" ? 2*step : 75+3*step;
+    } else position=scene==="brick" ? 75+3*index : 2+6*index;
     surface.invalidate();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   };
@@ -129,9 +136,10 @@ async function mount({backend,photos,shader,challenge}) {
   return thicknesses;
 }
 
-if (trial) assert.equal(paths.length,1,"Choose a new output folder for each trial");
-await mkdir(output,{recursive:!trial});
+if (trial || reversal) assert.equal(paths.length,1,"Choose a new output folder for each trial");
+await mkdir(output,{recursive:!trial && !reversal});
 const report={package:versions[0],runs:[]};
+if (reversal) report.reversal={quarter:challenge};
 // A browser-only WebGPU study. The extracted package and its shader remain intact.
 const substitutions=new Map();
 let shader;
@@ -175,7 +183,7 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
       return route.fulfill({path:join(root,file),contentType});
     });
     await page.goto("http://127.0.0.1/");
-    const thicknesses=await page.evaluate(mount,{backend,photos,shader,challenge});
+    const thicknesses=await page.evaluate(mount,{backend,photos,shader,challenge,reversal});
     let renderer;
     if (apple) {
       if (backend==="WebGPU") {
@@ -209,7 +217,13 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
           {name:"prefers-reduced-transparency",value:["solid","both"].includes(setting)?"reduce":"no-preference"},
         ]});
         for (let i=0;i<8;i++) {
-          if (trial) await page.evaluate(index=>window.sample(index),i);
+          if (trial || reversal) await page.evaluate(index=>window.sample(index),i);
+          // The SwiftUI chart reads the identical stamped backing image,
+          // including the browser's own decoding and interpolation.
+          if (reversal && apple && backend==="WebGPU" && setting==="live") {
+            const png=await page.evaluate(()=>document.querySelector("#art canvas").toDataURL().split(",")[1]);
+            await writeFile(join(output,"source-"+count+".png"),Buffer.from(png,"base64"));
+          }
           await capture(count++);
         }
       }
