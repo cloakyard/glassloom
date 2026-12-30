@@ -1,55 +1,61 @@
 # Switch crossings at release
 
-A drag can cross the midpoint with its last event. Mouse-up and touch-end already requested the correct value, but skipping the last move changed the thumb’s initial speed. The [shared switch](../../../crates/glassloom/src/switch.rs) now supplies the missing crossing at the release timestamp. Clicks and rail holds retain their original behavior.
+A drag can cross the midpoint on its last event. The [shared switch](../../../crates/glassloom/src/switch.rs) uses the drag spring if that crossing changes the setting. For an unchanged setting the mouse event sequence matters. If the thumb still previews the opposite side and only mouse-up returns to the original side, the preview disappears and the raised lens lowers over the original value. A separate move back keeps the spring even when it shares a timestamp with mouse-up.
 
-## Input timing
-
-The Rust test compares a separate final drag sample and release against one release carrying the same coordinate. It starts on both sides, with mouse and direct-touch gestures, crossing outward or returning. The last two samples are 0, 8, 90, 150 or 230 ms apart. Each of the 40 gestures checks 9 frames from release through 720 ms.
-
-Before the fix the center differed in 240 of 360 samples. The largest difference was 1.547 pt at 120 ms after returning on lift, 8 ms after crossing outward. All 360 frames now match exactly, including lift, stretch, track shading and the request for another frame. A second test catches the release before the next paint across both host responses and all three motion settings. These numbers measure sensitivity to input grouping in Rust.
+This exception applies only to the ordinary glass animation with a mouse. Touch retains the spring until we have matching iOS or iPadOS evidence. The reduced-motion settings, host callbacks, clicks and rail holds keep their earlier behavior.
 
 ## SwiftUI comparison
 
-On macOS 27.3.1 (26C91), the [shared fixture](../../../reference/interaction/SwitchReplay.swift) used application-local mouse and keyboard events at 2× in Light and Dark with standard contrast, transparency and motion.
+The [fixture](../../../reference/interaction/SwitchReplay.swift) ran on macOS 27.3.1 (26C91) with application-local mouse and keyboard events at 2× in Light and Dark. Contrast, transparency and motion used the standard settings. Both the [previous](lifecycle.json) and [revised](return.json) release tests matched all six SwiftUI outcomes per appearance. Neither reported a change on return.
 
-The [main replay](motion.json) passed all 36 phases and seven changes in each appearance. Across the eight comparisons of held drags, the mean absolute error per comparison ranged from 0.243 to 1.250 pt for the thumb center and 0.278 to 0.431 pt for rim span.
+In this case the switch began off. The mouse dragged right for a preview, then released on the left without a final move. These are absolute thumb center differences against the SwiftUI run paired with each build, in points.
 
-The [release replay](lifecycle.json) matched all six final outcomes in each appearance, including changes on lift, interrupted drags and a replacement during contact. The following two cases both start with the switch off. Positions are in points relative to the track center. Positive values point right.
+| Appearance | Time after release | [Earlier spring return](release.csv) | [Revised preview return](return.csv) |
+| --- | ---: | ---: | ---: |
+| Light | 40 ms | 16.50 | 0.75 |
+| Dark | 40 ms | 18.00 | 18.25 |
+| Light | 50 ms | 15.75 | 0.75 |
+| Dark | 50 ms | 17.50 | 0.75 |
+| Light | 90 ms | 13.50 | 0.25 |
+| Dark | 90 ms | 14.75 | 0.50 |
 
-| Last crossing at release | Appearance | SwiftUI at 40 ms | GPUI at 40 ms | Final value |
-| --- | --- | ---: | ---: | --- |
-| Return to the original side | Light | −8.25 | +8.25 | Off |
-| Return to the original side | Dark | −8.25 | +9.75 | Off |
-| Commit the other side | Light | −8.50 | −8.75 | On |
-| Commit the other side | Dark | −8.25 | −8.50 | On |
+**The first visible return still lagged SwiftUI.** In both appearances SwiftUI was back on the original side by the 16 ms reading. GPUI returned by the 32 ms reading in Light. In Dark, no frame was captured between −15.044 ms and +47.866 ms. The earlier image therefore remained in the 40 ms measurement. The frame timestamps alone cannot identify the cause of that gap.
 
-**The return still differs.** In both appearances the SwiftUI rim moved from +10 to −8.25 pt by the 16 ms reading. GPUI kept a continuous spring. The committed move had a 0.25 pt center difference at 40 ms in both appearances.
+A [Dark GPUI repeat](repeat-dark.csv) against the same SwiftUI recording matched all six outcomes. The returned thumb was visible at +26.170 ms, with a 0.75 pt difference at the 40 ms reading. This repeat retains the original Dark comparison above.
 
-[All 44 readings](release.csv) use the [rim detector](../../../scripts/switch_recording.py) on the last frame captured by each sample time, measured from the release command. A negative frame time means the last visible image preceded release. The stationary SwiftUI hold before the rightward crossing produced no new frame for about half a second. The last two columns record the value at the end of the release phase.
+The [ordinary replay before](motion.json) and [after](return-motion.json) passed 36 phases and seven changes per appearance. Across eight held drag comparisons, the revised mean absolute error per comparison was 0.431–1.167 pt for the thumb center and 0.319–0.486 pt for rim span. The earlier ranges were 0.243–1.250 and 0.278–0.431 pt. The ordinary drag code did not change.
 
-## Does direction matter?
+The CSV files use the [rim detector](../../../scripts/switch_recording.py) on the last frame captured by each sample time. Negative timestamps mark frames captured before release. Center offsets are positive to the right. The final two columns give the values at the end of the release phase. The rightward commit samples also appear in both files.
 
-The [SwiftUI follow-up](mirror.py) repeated both releases twice from Off and twice from On in each appearance. It reflected all three mouse coordinates about the track center. [The 176 readings](mirrored.csv) distinguish a return from a change in these sequences.
+## What triggers the fast return?
 
-- All eight returns started 10–10.25 pt into the opposite side. Seven were back on the original side by the 16 ms reading and all eight by 24 ms, already 8–8.25 pt from center.
-- All eight commits started 9 pt into the original side. They had moved only 0.25–0.75 pt toward the opposite side by 40 ms. None had crossed by 90 ms.
+Two SwiftUI-only comparisons used the same fixture, reflecting all three mouse coordinates about the track center.
 
-The fast return occurred in both directions and appearances. These cases use a 370 ms preview before lift. Short previews, separate final moves and a new grip during return still need a matched comparison. The follow-up measured SwiftUI alone.
+- [Mirrored returns and commits](mirrored.csv) covered both initial states twice per appearance. All eight returns started 10–10.25 pt into the opposite side. Seven were back on the original side by the 16 ms reading and all eight by 24 ms. The eight commits had moved just 0.25–0.75 pt from their starting position by 40 ms. None had crossed by 90 ms.
+- [Moves before mouse-up](prelift.csv) compared four releases without a return move and 20 with one, requesting gaps of 0, 8, 16, 40 and 100 ms. All four returns without a move reached the original side by the 16 ms reading. All 20 with a move still showed the preview side then. Even with no requested wait, the two commands were 0.013–0.036 ms apart and the thumb remained 8.75–9 pt into the preview side at 40 ms. The runtime checks the actual input sequence without a timing threshold.
+
+## Rust verification
+
+The first sweep exposed center differences of up to 1.547 pt between releasing directly and sending an explicit move first. Matching both event sequences initially fixed the missing drag impulse. The SwiftUI follow-up above showed that a mouse return needs its own expectation.
+
+Of 360 timed samples in the current Rust sweep, 270 must match an explicit final move and 90 must match lowering the lens over the original setting. All passed, including lift, stretch, track shading and the request for another frame. Ten additional mouse returns with a separate move kept their spring and requested no value change. Re-grip tests cover both host responses and all three motion settings.
 
 ## Capture conditions
 
-The first centered runs were invalid. A floating panel covered the test window. The GPUI window stayed key and accepted input but its display link stopped. A diagnostic run recorded one GPU submission through the entire drag sequence. Repositioning the same window restored drawing. Both fixtures now use the same left edge of the display’s visible area and reject full occlusion before and after capture.
+The first centered runs were invalid. A floating panel covered the test window. GPUI stayed key and accepted input while its display link stopped. A diagnostic run recorded one GPU submission through a drag sequence. Moving the window restored drawing. Both fixtures now use the same left edge of the visible area and reject full occlusion before and after capture.
 
-Physical touch, iPhone and iPad rendering, sub-frame timing and the effect of occlusion during a recording remain unverified here.
+The SwiftUI comparisons used a 370 ms preview before the last crossing. Shorter previews, physical touch, non-Mac desktop rendering, system Reduce Motion and re-gripping during this return still need matched measurements.
 
 ## Repeat
 
-Run from the repository root. The comparisons require an unobstructed Mac display and open their own windows.
+These commands require a Mac with an unobstructed display and the measurement dependencies. Run them from the repository root. The earlier replay used `a00f8ab01` and the revised replay used the switch in `ad4ab3a39`. Use a fresh output directory for each SwiftUI-only replay. Replace LIFECYCLE_DIRECTORY with the directory printed by the first comparison.
 
 ```sh
 cargo test --locked -p glassloom --lib switch::tests
 cargo build --locked -p glassloom-probe
 scripts/compare-switch --lifecycle "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
 scripts/compare-switch "${CARGO_TARGET_DIR:-target}/debug/glassloom-probe"
+python3 evidence/verification/switch-release/mirror.py --paired LIFECYCLE_DIRECTORY
 python3 evidence/verification/switch-release/mirror.py target/switch-mirror-new
+python3 evidence/verification/switch-release/mirror.py --prelift target/switch-moves-new
 ```
