@@ -99,8 +99,8 @@ async function replay([{targets,from,to,down,up,release},options]) {
     const rect=face.getBoundingClientRect();
     return [mapX(rect.x+rect.width/2),rect.width];
   }
-  function contact(type,point) {
-    const e=new PointerEvent(type,{bubbles:true,pointerType:"touch",pointerId:1,isPrimary:true,
+  function contact(type,point,pointerType=options?.first ?? "touch",pointerId=1) {
+    const e=new PointerEvent(type,{bubbles:true,pointerType,pointerId,isPrimary:true,
       button:type==="pointermove"?-1:0,buttons:+(type==="pointerdown"||type==="pointermove"),clientX:mapX(point.x),clientY:point.y});
     Object.defineProperty(e,"timeStamp",{value:1000+point.seconds*1000});
     tabs[to].dispatchEvent(e);
@@ -231,16 +231,34 @@ async function replay([{targets,from,to,down,up,release},options]) {
       if (!skip) for (let t=1000/120;t<catchAt;t+=1000/120) tick(at+t);
       const time=at+catchAt,point={...down,seconds:time/1000};
       const before=tick(time);
-      contact("pointerdown",point);
+      const second=options?.second,contactId=second?2:1;
+      if (second && !face.style.transform) throw Error("Lens already settled before the second press");
+      const pose=()=>[face.getBoundingClientRect().height,dock.plateLift];
+      const start=pose();
+      contact("pointerdown",point,second,contactId);
       const after=tick(time);
+      const end=pose();
       const interrupted=tick(time+48);
-      contact("pointercancel",{...point,seconds:(time+48)/1000});
-      tick(time+48); // Capture the return animation at cancellation.
+      const cancelAt=time+(second ? 1000 : 48);
+      if (second) tick(cancelAt);
+      const heldPlate=dock.plateLift;
+      contact("pointercancel",{...point,seconds:cancelAt/1000},second,contactId);
+      tick(cancelAt); // Capture the return animation at cancellation.
       caught={before,after,interrupted};
+      if (second) {
+        // After the springs settle, a fresh press must use its own
+        // dimensions and plate response rather than the caught profile.
+        tick(time+2200);
+        contact("pointerdown",{...point,seconds:(time+2200)/1000},second,3);
+        const fresh=tick(time+2500);
+        caught.hybrid={start,end,fresh,heldPlate,plate:dock.plateLift};
+        contact("pointercancel",{...point,seconds:(time+2500)/1000},second,3);
+        tick(time+2500);
+      }
     } else {
       for (const {elapsed} of release) samples.push(tick(at+elapsed*1000));
     }
-    const rest=tick(at+2000);
+    const rest=tick(at+(options?.second ? 4000 : 2000));
     return {changes,selected:dock.value,rest,idle:frames.size,held,samples,caught,tracking,updated};
   } finally { lens.destroy();plate.destroy();dock.destroy(); }
 }
@@ -292,7 +310,7 @@ async function check(engine,folder,module,baseline) {
           assert.equal(r.updated.transform,"",change+" left a stale rim");
           assert.equal(r.updated.pending,0,change+" kept scheduling pressure");
         }
-      } else assert.deepEqual(r.changes,options?.cancel ? [] : [label]);
+      } else assert.deepEqual(r.changes,options?.cancel || trace.from===trace.to ? [] : [label]);
       assert.equal(r.selected,label);
       assert.equal(r.idle,0);
       if (change==="dir") {
@@ -363,6 +381,46 @@ async function check(engine,folder,module,baseline) {
     result.independent=scores(extra);
     result.cadence=cadence.map(({hz,samples,center,width})=>({hz,samples,center:round(center),width:round(width)}));
     console.log(engine.name(),JSON.stringify({original:result.groups.all,independent:result.independent.all,cadence:result.cadence}));
+    // Use the same 49 → 81 pt transfer as the tablet Search return
+    // on an ordinary four-tab bar. No Search handlers or GPU required.
+    function press(slot,duration=.3) {
+      const point={x:304.5,y:54};
+      return {theme:"light",from:3,to:0,targets:["Guide","Route","Saved","Find"].map((label,i)=>
+        ({label,rect:[point.x+slot*(i-.5),36,i===3 ? 49 : slot,36]})),
+        down:{...point,seconds:0,delivered:0},up:{...point,seconds:duration,delivered:duration},
+        release:[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}))};
+    }
+    // Catch the returning tab from another input at exactly the same
+    // clock tick. A first mouse press lifts the current slot in place.
+    result.handoffs=[];
+    for (const [first,second] of [["touch","mouse"],["mouse","touch"],["pen","mouse"],["mouse","pen"]]) {
+      const row={first,second,count:0,jumps:0,center:0,width:0,height:0,plate:0};
+      for (const [slot,ms,catchAt] of [[128,45,1],[81,100,120],[49,300,70],[81,300,24]]) {
+        const trace=press(slot,ms/1000);
+        if (first==="mouse") trace.from=trace.to;
+        for (const mirror of [false,true]) {
+          const {caught:{before,after,hybrid:{start,end,fresh,heldPlate,plate}}}=await run(trace,
+            {first,second,catchAt,mirror,skip:mirror});
+          const name=[first,second,slot,ms,catchAt,mirror].join(" ");
+          const a=[...before,...start],b=[...after,...end];
+          const delta=a.map((v,i)=>Math.abs(v-b[i]));
+          for (const [i,key] of ["center","width","height","plate"].entries())
+            row[key]=Math.max(row[key],delta[i]);
+          row.count++;
+          if (Math.max(...delta.slice(0,3))>=.1 || delta[3]>=.001) row.jumps++;
+          if (!baseline) {
+            close(a,b,name+" center/width/height/plate");
+            assert(delta[3]<.001,name+" plate jumped");
+            const target=second==="mouse"?0:1;
+            assert(Math.abs(heldPlate-target)<.01,name+" inherited plate pressure");
+            assert(Math.abs(plate-target)<.01,name+" stale pressure");
+            assert(second==="mouse"?Math.abs(fresh[1]-slot-6)<.1:fresh[1]>slot+14,name+" stale width "+fresh);
+          }
+        }
+      }
+      result.handoffs.push(row);
+      console.log(engine.name(),JSON.stringify(row));
+    }
     if (!baseline) {
       // The original WebKit variance reproduced when the document clock
       // was collected before this tap. Keep the regular cadence runs
@@ -373,15 +431,6 @@ async function check(engine,folder,module,baseline) {
       const collected=await run(tap,{hz:120,collect:true});
       for (const [i,pose] of control.samples.entries())
         close(pose,collected.samples[i],"120 Hz after GC, sample "+i);
-      // Use the same 49 → 81 pt transfer as the tablet Search return
-      // on an ordinary four-tab bar. No Search handlers or GPU required.
-      function press(slot,duration=.3) {
-        const point={x:304.5,y:54};
-        return {theme:"light",from:3,to:0,targets:["Guide","Route","Saved","Find"].map((label,i)=>
-          ({label,rect:[point.x+slot*(i-.5),36,i===3 ? 49 : slot,36]})),
-          down:{...point,seconds:0,delivered:0},up:{...point,seconds:duration,delivered:duration},
-          release:[.05,.1,.15,.2,.35,.6].map(elapsed=>({elapsed}))};
-      }
       const hold=press(81);
       for (const slot of [81,128]) {
         const trial=press(slot);

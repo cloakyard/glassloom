@@ -108,6 +108,21 @@ The [held Search comparison](../../search-web/tablet/hold/release/README.md) use
 
 The dock now preserves the compressed width when a new press takes over. The replay covers widths of 49, 81, 100, 128 and 155 px at 60, 100, 125, 150 and 240 ms after lift. Each runs twice, once at 120 Hz and once mirrored without intermediate paints. On `glassloom-577840400288fb5c`, all 150 cases across Chromium, WebKit and Firefox on macOS 27.3.1 kept the center and width within 0.1 CSS px. These are synthetic touch continuity checks. They do not compare the five sizes with native optics.
 
+### Changing input while the tab returns
+
+A mouse press on Guide 120 ms after a 100 ms touch abruptly narrowed the moving lens by 27.16 CSS px in Chromium. Switching between mouse and pen also changed its height. The [dock](../../../../../ports/web/editor-dock.mjs) now carries the raised shape through the second press. The new pointer owns tracking immediately. A mouse lets the plate finish falling while touch or pen can raise it again. Once the lens settles, the next press takes the new device’s shape.
+
+The [paired results](handoffs.json) compare `glassloom-a76b965ed64a379d` and `glassloom-c7514e2def17c498`, which differ only in the dock module. The [landing test](../../../../../site/scripts/test-tab-landing.mjs) on macOS 27.3.1 used synthetic pointer events, light appearance, 820 × 1180 CSS px at 2× and a controlled clock. Each route ran in both layout directions with targets of 49, 81 and 128 px. The mirrored cases skipped intermediate frames. A mouse started on the selected tab. Touch and pen started by switching to Guide.
+
+| Input change | Cases | Previous maximum center / width / height step in CSS px | Revised maximum step |
+| --- | ---: | ---: | ---: |
+| Touch to mouse | 24 | 27.27 / 27.17 / 5.83 | 0 |
+| Mouse to touch | 24 | 0.01 / 13.35 / 7.47 | 0 |
+| Pen to mouse | 24 | 5.91 / 14.91 / 5.09 | 0 |
+| Mouse to pen | 24 | 0.01 / 13.35 / 7.47 | 0 |
+
+At the same animation time, all 96 changes preserved the transformed face and plate lift in Chromium 161, WebKit 27.2 and Firefox 162. Each case checked pressure during a one-second hold, cancellation, fresh press, selection and idle callbacks. The 243 original and 227 independent SwiftUI release samples retained their error scores. This test measures CSS geometry before clipping. Physical input, display timing and native comparisons for the mixed gestures remain open. The [early tap discrepancy](../../search-web/tablet/landing/early.md) still needs synchronized input and presentation timestamps.
+
 ### Starting the drag one millisecond later
 
 The default wide dock starts contracting 227.5 ms after the initial press. A drag starting just before this point used to discard the wave. A drag starting just after it kept the whole wave. Delaying an otherwise identical swipe by 1 ms could move the center by **20.27 px** and change width by **17.92 px**. The dock now blends the two responses over half a press period. The first drag sample determines how much momentum carries through the stroke.

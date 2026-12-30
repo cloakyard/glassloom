@@ -97,7 +97,8 @@ export function dockOptions(options) {
 // same face. A stationary finger needs no frames after the lift settles.
 function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) {
   let frame = 0, held = false, value = 0, grip;
-  let direct = false, plateLift = 0, heldSince, coast;
+  let direct = false, input, heldSince, coast;
+  let plateLift = 0, plateMoving = false;
   let travel = 0, turnFrom = 0, lastMove = 0, pull = 0, deformation = 0, sweep = 0, strain = 0;
   let smoothing = false, impulse, outline = 0, compression = 0, slip = 0, spread = 0;
   const projection = {rate:0,offset:0,outline:0};
@@ -363,7 +364,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     const rise = normal.sample(now);
     const carried = magnifier?.sample(now,true);
     if (carried && !carried.moving && !held) magnifier = undefined;
-    const plate = direct && spring.plate.sample(now,true);
+    // Let a touch plate finish falling under a mouse grip. Track its
+    // motion separately because it can pass through zero at speed.
+    const plate = (direct || plateMoving) && spring.plate.sample(now,true);
+    plateMoving = plate && plate.moving;
     // Keep the first compression on landing. Catch it with its signed
     // velocity on a new press, including between animation frames.
     plateLift = plate ? Math.max(-.15,plate.lift) : 0;
@@ -440,7 +444,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
     face.style.transform = !animate && !held ? "" : offset+"scale("+(1+2*x/width)+","+(1+2*y/grip.height)+")";
     // The layer follows this pending sample even when invalidate() joins
     // an existing paint. Always update the pressure before that paint.
-    if (animate || following || recoil || plate.moving || impulse || coast) schedule();
+    if (animate || following || recoil || plateMoving || impulse || coast) schedule();
     else {
       transit = undefined;
       projection.rate = turnFrom = travel = 0;
@@ -496,7 +500,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       impulse = {start:now,from:outline,compression,slip,spread,curve,tablet,speed,excess,load:tablet ? 0 : amount,
         motion,change,travel:Math.abs(distance),distance:travel,leverage:Math.min(2,slots)/4};
     },
-    press(box,started = win.performance.now(),glideLift) {
+    press(box,pointerType,started = win.performance.now(),glideLift) {
       if (!spring.lift || !spring.duration) return;
       if (rimReturn) catchRim();
       held = true;
@@ -505,20 +509,21 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       grip = box;
       response.press(started);
       normal.press(started);
-      direct = face.hasAttribute("data-gl-direct");
-      if (direct && slip && !impulse?.speed)
+      input = pointerType;
+      direct = input==="touch" || input==="pen";
+      const raised = face.hasAttribute("data-gl-direct");
+      if (raised && slip && !impulse?.speed)
         impulse = {start:started,from:outline,compression,slip,spread,speed:0};
       // A quick tap can finish its pressure pulse mid-glide. Carry the
       // extra zoom on its own spring so neither the grip's padding nor
       // the bar jumps when a second touch catches and releases it.
-      if (!direct) magnifier = impulse = coast = undefined;
+      if (!raised) magnifier = impulse = coast = undefined;
       else if (glideLift>value) {
         magnifier ??= spring.makeLift();
         magnifier.press(started,glideLift);
         setPressure(glideLift);
       } else magnifier?.press(started);
       if (direct) spring.plate.press(started);
-      else spring.plate.reset();
       schedule();
     },
     move(velocity,overrun,time,touch,distance) {
@@ -540,7 +545,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       }
       turnFrom = touch && (travel || turnFrom) ? stretchAt(at) : 0;
       smoothing = touch;
-      const peak = face.hasAttribute("data-gl-mouse") ? 650 : 560;
+      const peak = input==="mouse" ? 650 : 560;
       travel = Math.min(1,Math.abs(velocity)/peak)*Math.min(1,spring.lift);
       if (touch && velocity<0) travel = -travel;
       lastMove = at;
@@ -623,7 +628,10 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       response.release(liftAt,cancelled,curve,false);
       normal.release(liftAt,cancelled,verticalCurve ?? curve,false);
       magnifier?.release(now,cancelled,curve,false);
-      if (direct) spring.plate.release(liftAt,cancelled,spring.plateReturn);
+      if (direct) {
+        spring.plate.release(liftAt,cancelled,spring.plateReturn);
+        plateMoving = true;
+      }
       schedule();
     },
     reset() {
@@ -637,7 +645,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       magnifier = impulse = coast = rimReturn = bend = releasedBend = undefined;
       rimShift = rimWidth = 0;
       spring.plate.reset();
-      direct = false;
+      direct = plateMoving = false;
       plateLift = 0;
       held = false;
       recoil = null;
@@ -911,7 +919,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (!reduced.matches) {
       if (drag && root.hasAttribute("data-gl-pressed")) {
         const idle = !lens.pending;
-        lens.press(drag.grip ?? drag.start.box);
+        lens.press(drag.grip ?? drag.start.box,drag.input);
         if (!root.hasAttribute("data-gl-tracking") || !placeGrip(true)) wake(idle);
       }
       return;
@@ -1193,14 +1201,18 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         return {node,client,box:local(client,area)};
       });
       const start = items.find(item => item.node === tab);
-      // Keep the profile through the entire landing, even when pressure
-      // settles before the translation or a click bypasses the press.
-      face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
-      face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
+      // A second device can catch a raised lens. Keep that silhouette
+      // through landing. Swapping to the other overhang and plate inset
+      // here would move both edges without a single tick of the spring.
+      // Input ownership and tracking always follow the new pointer.
+      if (!face.style.transform && !lens.plateLift) {
+        face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
+        face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
+      }
       // Keep the switch glide through small movements on a new tab.
       // A grip on the current tab can start dragging at three pixels.
       const current = tab === selected();
-      drag = {area, items, start, threshold:current ? 3 : 6, rtl:root.matches(":dir(rtl)"),
+      drag = {area, items, start, input:e.pointerType, threshold:current ? 3 : 6, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, origin:e.clientX/area.sx, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
@@ -1221,7 +1233,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         const scope = root.getRootNode();
         if (scope!==doc) scope.addEventListener("focusin",cancel,options);
         if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = local(visible,area);
-        if (!reduced.matches) lens.press(drag.grip ?? start.box,started,glideLift);
+        if (!reduced.matches) lens.press(drag.grip ?? start.box,drag.input,started,glideLift);
         if (accessory && !reduced.matches && !visible && spring.duration) {
           const origin = accessory.getBoundingClientRect();
           if (origin.width && origin.height) {
@@ -1244,7 +1256,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // mouse click on another tab still belongs to the browser.
       if (drag.direct || current) {
         root.toggleAttribute("data-gl-pressed",true);
-        if (!drag.direct && !reduced.matches) lens.press(start.box,started,glideLift);
+        if (!drag.direct && !reduced.matches) lens.press(start.box,drag.input,started,glideLift);
       }
       // A stationary tab has no placement change to wake a resting
       // surface. Queue it behind pressure on the same tick. Complete
@@ -1296,7 +1308,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.timed = drag.follow && spring.widthTransition===undefined;
           drag.span = catchUp ? visible.width : drag.grip.width;
         }
-        if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip);
+        if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip,drag.input);
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
