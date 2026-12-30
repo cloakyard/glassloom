@@ -156,9 +156,8 @@ def gestures(*, desktop=False):
         s = replace(s, coast="caught")
         yield [("catch", 340, 80, 80)], s
         yield [("still", 0, 0)], s
-        s = replace(s, coast="")
-        yield [("fling", 340, 80, 80)], s
-        yield tap(115, 167), replace(s, station=3), "rows station 3 true"
+        yield [("fling", 340, 80, 80)], replace(s, coast="top")
+        yield tap(115, 167), replace(s, coast="", station=3), "rows station 3 true"
 
 
 def samples(*, desktop=False):
@@ -179,6 +178,14 @@ def samples(*, desktop=False):
             yield event, sample
         yield events[-1], expected, *callbacks
         prior = expected
+
+
+class FlingPositionError(ValueError):
+    """Only a complete, structurally valid table at the wrong fling endpoint."""
+
+    def __init__(self, stage, *details):
+        super().__init__((stage, *details))
+        self.stage = stage
 
 
 def verify(stage, nodes, expected, *, windows=False):
@@ -227,11 +234,21 @@ def verify(stage, nodes, expected, *, windows=False):
         labels = {f"{prefix} {i:02}" for i in members}
         selected = [name for name in visible if name in labels]
         height = (32 if key == "Stations" else 24) if expected.compact else 44
-        if (visible[:4] != names or rows["height"] != height
-                or rows["selected"] != selected or len(set(visible)) != len(visible)):
-            raise ValueError((stage, key, names, height, selected, rows))
         if not windows and rows["role"] != "AXOutline":
             raise ValueError((stage, key, rows))
+        if (rows["height"] != height or rows["selected"] != selected
+                or len(set(visible)) != len(visible) or len(visible) < 4):
+            raise ValueError((stage, key, names, height, selected, rows))
+        if visible[:4] != names:
+            if key == "Clips" and expected.coast in ("bottom", "top"):
+                # Only an intact intermediate viewport can reflect a stopped
+                # fling. A missing or reordered item is an independent defect.
+                order = [f"Clip {i:02}" for i in range(1, 21)]
+                if visible[0] in order:
+                    offset = order.index(visible[0])
+                    if visible == order[offset:offset + len(visible)]:
+                        raise FlingPositionError(stage, key, names, height, selected, rows)
+            raise ValueError((stage, key, names, height, selected, rows))
 
 
 if __name__ == "__main__":

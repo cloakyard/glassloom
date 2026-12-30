@@ -387,6 +387,53 @@ def verify_recorded_menu(archive, original):
             raise ValueError(("original menu recording mismatch", index, frame, previous))
 
 
+def suspension_gap(lines, stage):
+    # stderr is merged with the flushed sample log for rows only. Restrict
+    # the diagnostic to the accepted fling preceding this exact AX snapshot.
+    start = f"sample {stage - 1}"
+    if lines.count(start) != 1:
+        return None
+    released = False
+    for line in lines[lines.index(start) + 1:]:
+        if line.startswith(("sample ", "ax ")):
+            break
+        if line.startswith("pan release "):
+            released = line.endswith(" fling=true active=true")
+        elif line.startswith("pan interrupted"):
+            released = False
+        elif released and line.startswith("pan suspended "):
+            _, _, value, unit = line.split()
+            if unit == "ns" and int(value) > 150_000_000:
+                return int(value)
+    return None
+
+
+def run_study(name, steps, path, capture, *, measure):
+    for attempt in range(2):
+        capture()
+        lines = path.read_text().splitlines()
+        if measure:
+            actions = [step[0] for step in steps[1:]]
+            verify_tap_times(name, actions, lines)
+            verify_hold_times(name, actions, lines)
+        frames = parse_log(name, steps, lines)
+        try:
+            verify(name, frames, steps)
+            return frames
+        except rows_touch.FlingPositionError as exc:
+            # A paused host cancels momentum by design. Never accept a
+            # short scroll. Preserve that run and require an entirely fresh
+            # process to pass the exact same gestures, timings and AX checks.
+            stage = exc.stage
+            gap = suspension_gap(lines, stage)
+            if attempt or name != "rows" or steps[stage][0][0] != "fling" or gap is None:
+                raise
+            failed = path.with_suffix(".suspended.log")
+            path.replace(failed)
+            print(f"Rows fling suspended for {gap / 1e6:.3f} ms at {stage}. "
+                  f"Saved {failed.name}. Replaying the full study once.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-recorded", action="store_true", help="grade saved observations without a Mac")
@@ -437,7 +484,8 @@ def main():
             delay = sum({"hold": 0.6, "still": 0.6, "fling": 1.4}.get(action[0], 0.2)
                         for action in actions)
             timeout = max(35, 20 + delay)
-            with path.open("w") as log:
+
+            def capture():
                 command = [TARGET / "debug/examples" / example, "--study"]
                 if scroll:
                     command.append("--scroll-controls")
@@ -445,14 +493,12 @@ def main():
                     command.append("--scroll-origins")
                 if args.scroll_stepper:
                     command.append("--scroll-stepper")
-                subprocess.run(command, stdout=log, timeout=timeout,
-                               env=dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence, GLASS_TRACE_TOUCH_SCROLL="1"), check=True)
-            lines = path.read_text().splitlines()
-            if plans is STUDIES:
-                verify_tap_times(name, actions, lines)
-                verify_hold_times(name, actions, lines)
-            studies[name] = parse_log(name, steps, lines)
-            verify(name, studies[name], steps)
+                env = dict(os.environ, GLASSLOOM_APPKIT_REPLAY=sequence, GLASS_TRACE_TOUCH_SCROLL="1")
+                with path.open("w") as log:
+                    subprocess.run(command, stdout=log, timeout=timeout, env=env, check=True,
+                                   stderr=subprocess.STDOUT if name == "rows" else None)
+
+            studies[name] = run_study(name, steps, path, capture, measure=plans is STUDIES)
     result = dict(source="Simulated direct contacts sent to GPUIView", macOS=platform.mac_ver()[0],
                   arch=platform.machine(), revision=subprocess.check_output(
                       ["git", "rev-parse", "HEAD"], text=True).strip(),

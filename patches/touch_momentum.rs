@@ -97,7 +97,12 @@ pub(super) struct Fling {
 impl Fling {
     pub(super) fn step(&mut self, now: Instant) -> ([f32; 2], bool) {
         // Don't jump over content after the window was suspended or stalled.
-        if now.duration_since(self.previous) > Duration::from_millis(150) {
+        let gap = now.duration_since(self.previous);
+        if gap > Duration::from_millis(150) {
+            #[cfg(debug_assertions)]
+            if std::env::var_os("GLASS_TRACE_TOUCH_SCROLL").is_some() {
+                eprintln!("pan suspended {} ns", gap.as_nanos());
+            }
             return ([0.; 2], true);
         }
         self.previous = now;
