@@ -104,7 +104,7 @@ def capture(folder, source, theme):
 
 
 def pack(raw, folder):
-    folder.mkdir(exist_ok=True, parents=True)
+    folder.mkdir(parents=True)
     records = {}
     for theme in THEMES:
         records[theme] = {}
@@ -143,7 +143,8 @@ def trajectory(frames, axis, apple):
         # On this 2× SwiftUI reference, half-pixel ties round toward +infinity.
         pose = (step + 1) // 2 if apple else step
         key = digest(frame)
-        assert poses.setdefault(pose, key) == key, (axis, step, "did not return")
+        previous = poses.setdefault(pose, key)
+        assert previous == key, (axis, step, "did not return")
     assert len(set(poses.values())) == len(poses), (axis, "reused frame")
     # Align the two extremes in all eight directions and at rest. Exclude
     # the fixed, split-color background boundary, which must never translate.
@@ -207,7 +208,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path, help="Root of Mac and Windows captures")
     parser.add_argument("--folder", type=Path, default=HERE)
+    if not __debug__:
+        parser.error("Run without Python optimization so the evidence checks are enabled.")
     args = parser.parse_args()
+    if args.pack and args.folder.exists():
+        parser.error("--pack requires a new --folder for the regraded captures.")
     if args.pack:
         pack(args.pack, args.folder)
     results = check(args.folder)

@@ -60,12 +60,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path, help="Pack a fresh capture directory")
     parser.add_argument("--folder", type=Path, default=HERE)
+    if not __debug__:
+        parser.error("Run without Python optimization so the evidence checks are enabled.")
     args = parser.parse_args()
+    if args.pack and args.folder.exists():
+        parser.error("--pack requires a new --folder for the regraded captures.")
     native = NATIVE["HERE"]
     metadata = json.loads((native / "capture.json").read_text())
     results = {}
     if args.pack:
-        args.folder.mkdir(parents=True, exist_ok=True)
+        args.folder.mkdir(parents=True)
         manifest = json.loads((args.pack / "capture.json").read_text())
         cases = {(c["theme"], c["variant"]): c for c in manifest.pop("cases")}
         assert len(cases) == 6
@@ -107,6 +111,4 @@ def main():
 
 
 if __name__ == "__main__":
-    if not __debug__:
-        raise SystemExit("Enable Python assertions")
     main()
