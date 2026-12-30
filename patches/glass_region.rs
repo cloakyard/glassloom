@@ -411,7 +411,6 @@ impl PlanCache {
         // The renderer hands the cache off for every batch. Exchange
         // pointers rather than moving two sets of vector headers. Keep
         // both allocations lazy for individual buttons and thumbs.
-        let head = profiles.next().unwrap();
         let swapped = self.current.as_ref().is_some_and(|group| {
             if group.inputs.len() != len {
                 return true;
@@ -427,7 +426,7 @@ impl PlanCache {
                 return false;
             }
             let [x, y, w, h] = group.inputs[0].0.bounds;
-            let [left, top, width, height] = head.0.bounds;
+            let [left, top, width, height] = profiles.clone().next().unwrap().0.bounds;
             x + w <= left || y + h <= top || left + width <= x || top + height <= y
         });
         if swapped {
@@ -436,33 +435,51 @@ impl PlanCache {
         let group = self.current.get_or_insert_with(Box::<Group>::default);
         let mut refresh = group.viewport != viewport || group.inputs.len() != len;
 
-        // A moving row is cheaper to resolve in bulk than to compare and
-        // replace each footprint independently. Check only the remaining
-        // origins and stop at the first stationary lens. A partial update
-        // still compares every input, including depth, shape and optics.
-        // For radial reads preserve subpixel reuse while the leading lens
-        // stays inside its previous rounded write rectangle.
-        let mut first = None;
-        if !refresh && head != group.inputs[0] {
-            let [x, y, w, h] = head.0.bounds;
-            let prior = &group.resolved[0];
-            let [left, top, right, bottom] = prior.footprint.write;
-            if (swapped || !prior.radial || x < left || y < top || x + w > right || y + h > bottom)
-                && profiles
-                    .clone()
-                    .zip(&group.inputs[1..])
-                    .all(|(new, old)| new.0.bounds[0..2] != old.0.bounds[0..2])
+        // On a matching row a translation is cheaper to resolve in bulk.
+        // Never skip validating an input: only choose between resolving
+        // all footprints and comparing them individually. Keep fractional
+        // motion inside an unchanged radial write on the individual path.
+        if !refresh && !swapped {
+            let mut check = profiles.clone();
+            let head = check.next().unwrap().0.bounds;
+            let old = group.inputs[0].0.bounds;
+            if head[..2] != old[..2]
+                && check.next().unwrap().0.bounds[..2] != group.inputs[1].0.bounds[..2]
             {
-                refresh = true;
-            } else {
-                first = Some(head);
+                let prior = group.resolved[0];
+                let [left, top, right, bottom] = prior.footprint.write;
+                let [x, y, w, h] = head;
+                refresh = (!prior.radial || x < left || y < top || x + w > right || y + h > bottom)
+                    && (len < 4
+                        || check.clone().nth(len / 2 - 2).unwrap().0.bounds[..2]
+                            != group.inputs[len / 2].0.bounds[..2])
+                    && (len < 3
+                        || check.nth(len - 3).unwrap().0.bounds[..2]
+                            != group.inputs[len - 1].0.bounds[..2]);
+            }
+        }
+
+        // On a slot switch, a moving first lens need not invalidate its
+        // neighbors. Keep it in the normal dirty pass if the second lens
+        // stayed fixed. Two early changes usually mean a moving layout.
+        let mut first = None;
+        if refresh {
+            group.inputs.clear();
+        } else if swapped {
+            let head = profiles.next().unwrap();
+            if head != group.inputs[0] {
+                let second = profiles.next().unwrap();
+                if second == group.inputs[1] {
+                    first = Some(head);
+                } else {
+                    refresh = true;
+                    group.inputs.clear();
+                    group.inputs.extend([head, second]);
+                }
             }
         }
         if refresh {
             group.viewport = viewport;
-            group.inputs.clear();
-            group.inputs.reserve(len);
-            group.inputs.push(head);
             group.inputs.extend(profiles);
             group.resolved.clear();
             group
@@ -470,9 +487,11 @@ impl PlanCache {
                 .extend(group.inputs.iter().map(|&p| resolve(viewport, p)));
         } else {
             let mut inputs = group.inputs.iter_mut().enumerate();
-            let old_head = inputs.next().unwrap();
-            let front = first.map(|input| (old_head, input));
+            let front = first.map(|input| (inputs.next().unwrap(), input));
+            // On a hit after switching, one checked input is known
+            // clean: the first, or the second if we just took the first.
             let dirty = inputs
+                .skip(usize::from(swapped))
                 .zip(profiles)
                 .filter(|((_, old), next)| **old != *next);
             // Resolve a changed head last. The dependency scan below
