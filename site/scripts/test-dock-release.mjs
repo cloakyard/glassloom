@@ -18,7 +18,7 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
 
-function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,drift,dx=0}) {
+function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,drift,wash,dx=0}) {
   const bar=document.createElement("nav");
   document.body.prepend(bar);
   const group=bar.appendChild(document.createElement("div"));
@@ -27,6 +27,10 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
   bar.dir=mirror ? "rtl" : "ltr";
   // Give the resting tablet face the same 4 px inset as the optical wash.
   bar.style.cssText="box-sizing:border-box;padding-inline:4px;--gl-tab-height:44px;--gl-tab-face-inset:4;width:"+(8+slot*3)+"px";
+  if(wash) {
+    bar.style.setProperty("--gl-tab-wash","#000");
+    bar.style.setProperty("--gl-tab-pressed-wash","#fff");
+  }
   const buttons=["A","B","C"].map(label=>{
     const button=group.appendChild(document.createElement("button"));
     button.textContent=button.id=label;
@@ -56,6 +60,7 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
     Object.defineProperty(evt,"timeStamp",{value:now});
     button.dispatchEvent(evt);
   }
+  const tones=[];
   function frame(t) {
     now=1000+t;
     if(document.timeline.currentTime!==now) throw Error("Lost the dock replay clock");
@@ -75,7 +80,11 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
       pending.delete(key);
       cb?.(now);
     }
-    layers[0].material(bounds,2,matchMedia("(prefers-color-scheme:dark)").matches);
+    const {foreground}=layers[0].material(bounds,2,matchMedia("(prefers-color-scheme:dark)").matches);
+    if(wash) {
+      // Sample the plate above the labels and outside the selection.
+      tones.push(foreground.getContext("2d").getImageData(foreground.width/2,3,1,1).data[0]);
+    }
     const r=face.getBoundingClientRect();
     return [r.x+r.width/2,r.width,r.height];
   }
@@ -121,6 +130,13 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
     }
   }
   const rest=frame(hold+(drift?5000:2000));
+  if(wash) {
+    const ramp=values=>values.some(v=>v>5 && v<250);
+    const peak=tones.indexOf(255);
+    if(reduce ? tones.some(Boolean) : tones[0] || tones.at(-1) || peak<0 ||
+       !ramp(tones.slice(0,peak)) || !ramp(tones.slice(peak)))
+      throw Error("Incorrect pressure tint "+tones);
+  }
   const active=buttons.findIndex(btn=>btn.getAttribute(picker?"aria-checked":"aria-selected")==="true");
   const end=buttons[cancel||selected ? 0 : 2].getBoundingClientRect();
   if(Math.abs(rest[0]-end.x-end.width/2)>.1 || Math.abs(rest[1]-end.width)>.1 ||
@@ -173,6 +189,10 @@ for(const engine of [chromium,webkit,firefox]) {
       }
       for(const picker of [false,true]) for(const mirror of [false,true]) {
         await page.emulateMedia({colorScheme:mirror?"dark":"light"});
+        if(!baseline && !mirror) for(const reduce of [false,true]) {
+          await page.emulateMedia({reducedMotion:reduce?"reduce":"no-preference"});
+          await run({picker,slot:81,hold:450,wash:true,selected:true,reduce});
+        }
         if(!baseline && width===820) {
           // On a quick two-slot tap the outer edge arrives first.
           // The opposite shoulder is still opening at 500 ms (120 Hz).

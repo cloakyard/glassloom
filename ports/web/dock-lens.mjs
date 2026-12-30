@@ -325,6 +325,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const mouse = face.hasAttribute("data-gl-mouse");
     const touch = !mouse && (coarse.matches || face.hasAttribute("data-gl-direct"));
     const wash = style.getPropertyValue("--gl-tab-wash").trim();
+    const raisedWash = touch && wash && !reduced.matches
+      ? style.getPropertyValue("--gl-tab-pressed-wash").trim() : "";
     const top = touch && spaciousDock(bar);
     const metrics = dimensions(box,style,top);
     const {px,py,trim,gutter,faceInset} = metrics;
@@ -347,7 +349,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // of the entire dock out of the key and paint at full precision.
     const boxes = [], titles = [], muted = [];
     const grid = x=>Math.round(x*64);
-    const fields = [color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,...type,direction,bar.dataset.glSpace];
+    const fields = [color,wash,raisedWash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,...type,direction,bar.dataset.glSpace];
     for (const tab of tabs) {
       const b = tab.getBoundingClientRect(), title = tabTitle(tab), disabled = !availableTab(tab);
       boxes.push(b);
@@ -372,8 +374,13 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       (touch && dock.flex) || (contact && dock.plateLift));
     function plate(ctx,w,h) {
       capsule(ctx,w,h);
-      if (wash || !touch) ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
-      else {
+      if (wash || !touch) {
+        ctx.fillStyle = wash || (dark ? "#20242cc7" : "#f7f8fabd");
+        // Reuse the lens pressure through pickup, reversal and release.
+        // Mixing before the fill preserves a single translucent surface.
+        if (raisedWash && lift>0) ctx.fillStyle = lift>=1 ? raisedWash :
+          "color-mix(in srgb,"+wash+","+raisedWash+" "+(lift*100)+"%)";
+      } else {
         const light = Math.round(lift*(dark ? 20 : 14));
         ctx.fillStyle = dark ? "rgba("+(27+light)+","+(32+light)+","+(39+light)+",.82)" :
           "rgba("+(233+light)+","+(243+light)+","+(252+light)+",.82)";

@@ -219,6 +219,8 @@ Use `adaptive.spring.plateDuration` and `plateBounce` to tune the bar’s return
 
 For custom rendering, `dock.plateLift` measures the spread from rest (0) to fully pressed (1). A brief negative value down to −0.15 indicates compression. Touch and pen drive this value. Reduce Motion resets it to zero.
 
+To tint the whole glass bar, set `--gl-tab-wash` on the tab or picker wrapper. Add `--gl-tab-pressed-wash` for a second color at full lift. Touch and pen blend the two colors as the lens rises and settles. Mouse input and Reduce Motion keep the resting color. Use canvas colors that work in `color-mix(in srgb, …)`.
+
 During a moving touch release, the top and bottom of the lens can remain raised after its sides have settled. The default response depends on the ratio between the switch and press periods. At intermediate speeds the two responses share the remaining motion and their release periods move closer together. An explicit `releaseDuration` sets the period for both axes. A second touch catches both springs at their current height and speed.
 
 Use `dock.verticalLift` for the optical height and `dock.lift` for the width and magnification. Both range from 0 to 1. The positive part of `dock.strain` contributed by the release pulse is available as `dock.releaseStrain`. For the pulse alone, multiply that fraction by `1 + dock.edgeRate` to get the vertical compression before applying the default elasticity. This signed rate ranges from −1 to 1. The leading edge compresses the lens on arrival and lets it rise while still wide. These values leave hit testing unchanged.
@@ -2052,7 +2054,7 @@ surface = mountSurface({
 });
 ```
 
-Supply your tab wrapper, surface options and `setMaterial` callback. The zero insets keep the plate flush and the selection padding consistent. Leave `--gl-tab-wash` unset on both wrappers for the same pressure response. During renderer startup or failure a held picker keeps its lifted bounds. Explicit opaque mode and Reduce Motion still apply. For icons, supply an accessible name, visible SVG and `paintIcon(context, button, selected)`. Destroy the surface, picker and dock when removing the view.
+Supply your tab wrapper, surface options and `setMaterial` callback. The zero insets keep the plate flush and the selection padding consistent. For matching pressure feedback, use the same wash colors on both wrappers or leave both at their defaults. During renderer startup or failure a held picker keeps its lifted bounds. Explicit opaque mode and Reduce Motion still apply. For icons, supply an accessible name, visible SVG and `paintIcon(context, button, selected)`. Destroy the surface, picker and dock when removing the view.
 
 ## Navigate Settings
 
