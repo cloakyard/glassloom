@@ -1,5 +1,5 @@
 import {bindContact, changedAttribute, disabledRegion, sameBox, watchGesture, afterFormReset} from "./contact.mjs";
-import {createSpring,dragSpeed} from "./spring.mjs";
+import {createSpring,dragSpeed,motionFrame} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 
 // BEGIN shared slider defaults
@@ -318,7 +318,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     const before = owner;
     const coast = track.coast;
     if (coast) {
-      win.cancelAnimationFrame(coast.frame);
+      coast.cancel();
       coast.events.abort();
     }
     track.form?.removeEventListener("reset",formReset);
@@ -395,13 +395,15 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       write(done ? target : from+scale*curve.sample(0,travel,velocity,elapsed).value);
       // An input listener can synchronously replace, reset or unmount us.
       if (track!==active) return;
-      if (!done) state.frame = win.requestAnimationFrame(advance);
+      if (!done) state.cancel = motionFrame(win).request(advance);
       else {
         check();
         if (track===active) ownsTrack() ? commit() : restore();
       }
     }
-    state.frame = win.requestAnimationFrame(advance);
+    // A backdrop paint may already be queued. Sample the moving value
+    // with the returning lens before that surface submits its frame.
+    state.cancel = motionFrame(win).request(advance);
     onLift?.(released);
     return true;
   }

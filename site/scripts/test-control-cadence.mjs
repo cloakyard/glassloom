@@ -38,7 +38,7 @@ surface = mountSurface({
   pixelRatio:${hardware ? "devicePixelRatio" : ".25"},
   art:document.querySelector("#art"),canvas:document.querySelector("#lens"),shader:loadShader,
   layers:[editorLayer(section,()=>({continuous:true})),
-    ...mountMediaSlider(document.querySelector("#position"),{...options,width:37,height:24}).layers,
+    ...mountMediaSlider(document.querySelector("#position"),{...options,width:37,height:24,touch:{momentum:true}}).layers,
     ...mountSwitch(document.querySelector("#repeat"),options).layers,
     mountGlassButton(document.querySelector("#play"),options).layer,...picker.layers,
     mountGlassButton(document.querySelector("#navigation"),{...options,navigation:true}).layer,
@@ -187,6 +187,27 @@ test("direct contact updates the visible glass in the same frame",async t=>{
           tick(1500);
           tick();
           if (frames.size || snapshot()!==initial) throw Error("Stale queued pickup "+name);
+          if (name==="slider") {
+            input.step="any";
+            // A moving background booked the release frame ahead of
+            // the throw. The rail, binding and glass must move together.
+            contact("down");
+            tick(300);
+            contact("move",20);
+            tick(20);
+            contact("move",30);
+            tick(10);
+            window.invalidateBackdrop();
+            contact("up",34);
+            const lift=input.valueAsNumber;
+            const flight=Array.from({length:6},()=>tick());
+            if (input.valueAsNumber<=lift || flight.some(frame=>frame!==1))
+              throw Error("Slider flight "+hz+" Hz "+lift+" → "+input.value+" "+flight);
+            input.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",cancelable:true}));
+            tick(1500);
+            if (frames.size || snapshot()!==initial) throw Error("Stale slider rollback");
+            input.removeAttribute("step");
+          }
           // Interrupt native activation while the queued frame is only
           // advancing CSS. The first optical submission must already
           // contain the current lift and follow the control thereafter.
