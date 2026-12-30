@@ -977,6 +977,24 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             paint(stream,"red");
             renderer.draw(source,uncached);
             if (read().some((v,i)=>v!==cold[i])) throw Error("Incorrect initial artwork, retry="+retry);
+            // A clear tab reads the rail directly. Only the neighbouring
+            // field needs filtered pixels. Move it into sampling range
+            // after the first draw to catch stale retained levels.
+            const bar = {x:5,y:10,width:60,height:50,radius:10,strength:.5,foreground:plate,foregroundKey:1};
+            const tab = {...bar,x:8,width:20,strength:0,foreground:undefined};
+            const field = {...tab,x:134,strength:.5};
+            const row = [bar,tab,field];
+            work = {filters:0};
+            renderer.draw(source,row,2);
+            if (work.filters !== 1) throw Error("Refiltered a distant field");
+            field.x = 67;
+            renderer.draw(source,row,2);
+            const moved = read();
+            work = {filters:0};
+            renderer.draw(source,row);
+            if (work.filters !== 2 || read().some((v,i)=>v!==moved[i]))
+              throw Error("Stale blur beside a glass rail");
+            work = null;
             renderer.destroy();
             if (live.size) throw Error("Leaked keyed overlay resources");
           }

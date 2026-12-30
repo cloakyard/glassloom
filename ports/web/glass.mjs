@@ -651,6 +651,7 @@ export function prepareLayers(lenses, width, height, snapshotSource = false, ins
     const level = item.foregroundOnly ? 0 : Math.min(limit, sampleDepth(item.values));
     const read = item.foregroundOnly ? item.rect : sampleRegion(item.values, level, width, height);
     item.read = read;
+    item.level = level;
     if (!writes.length || (!item.foregroundOnly && writes.some(r => intersects(r, read)))) {
       batches.push({updates: writes, layers: [], depth: 0, lensCount: 0});
       writes = [];

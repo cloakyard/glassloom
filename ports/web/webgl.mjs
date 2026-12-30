@@ -1,6 +1,6 @@
 // WebGL 2 uses the generated GLSL for the same material as WebGPU. Keep all
 // intermediate rows top-first, including local artwork and layer snapshots.
-import {getWebGLContext, materialPrefix, overlayCopies, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, writeBounds} from "./glass.mjs";
+import {getWebGLContext, intersects, materialPrefix, overlayCopies, planSnapshot, prepareArtwork, prepareLayers, resizeCanvas, sameForeground, writeBounds} from "./glass.mjs";
 import {glassFragment, sourceHash} from "./glass-glsl.mjs";
 
 export const vertex = `#version 300 es
@@ -668,12 +668,16 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
         previousDepth = depth;
       }
+      const ready = filteredDepth;
       if ((!snapshotSource || batch !== batches[0]) && !retained?.reuse) {
         updateSnapshot(updates, direct);
         if (verifyRecovery) check("layer copy", direct && overlay ? UnsupportedLayerCopy : UnsupportedPass);
       }
-      // WebGL generates the entire level, including future lens positions.
-      if (depth > filteredDepth) {
+      // A clear lens can read a freshly copied rail at level zero while
+      // a distant frosted control still sees the original backdrop.
+      // Leave the cache invalid for a later frame that moves either lens.
+      if (depth > filteredDepth && (depth > ready || batch !== last ||
+          layers.some(layer => layer.level && updates.some(rect => intersects(rect, layer.read))))) {
         gl.generateMipmap(tex);
         if (verifyRecovery) check("backdrop filtering");
         filteredDepth = depth;
