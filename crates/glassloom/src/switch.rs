@@ -644,6 +644,23 @@ impl SwitchInput {
         true
     }
 
+    fn finish(
+        &mut self,
+        checked: &mut crate::touch::Selection<bool>,
+        right: bool,
+        now: Instant,
+    ) -> Option<bool> {
+        let gesture = self.gesture;
+        // Mouse-up and touch-end can carry the last crossing. Consume its
+        // drag impulse (or reversal braking) on the release clock without
+        // promoting a click or rail hold into a drag.
+        if matches!(gesture, Gesture::Drag(side) | Gesture::TouchDrag(side) if side != right) {
+            self.thumb.drag_at(right, now, self.motion);
+        }
+        self.track(Gesture::Idle, checked.latest(), now);
+        gesture.request_release(checked, right)
+    }
+
     // A changed track cannot inherit pressure or velocity from the old
     // coordinates. Leave ordinary host-driven transitions alone.
     fn relocate(&mut self, checked: bool, pending: bool, now: Instant) -> Option<GlassSwitchFrame> {
@@ -754,12 +771,13 @@ impl State {
     }
 
     fn finish(&mut self, right: bool, w: &Window, cx: &mut Context<Self>) -> Option<bool> {
-        let gesture = self.input.gesture;
-        self.track(Gesture::Idle, cx);
         if !w.is_window_active() || self.transferred(w) {
+            self.track(Gesture::Idle, cx);
             return None;
         }
-        gesture.request_release(&mut self.checked, right)
+        self.pending.cancel();
+        cx.notify();
+        self.input.finish(&mut self.checked, right, Instant::now())
     }
 }
 
@@ -1472,6 +1490,66 @@ mod tests {
                         let now = release + Duration::from_millis(dt);
                         assert_eq!(batched.sample(initial, motion, now), direct.sample(now));
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_crossing_on_lift_matches_a_final_move_before_release() {
+        let start = Instant::now();
+        let at = |ms| start + Duration::from_millis(ms);
+        let motion = GlassSwitchMotion::Glass;
+        for initial in [false, true] {
+            for drag in [Gesture::Drag, Gesture::TouchDrag] {
+                for last in [initial, !initial] {
+                    for delay in [0, 8, 90, 150, 230] {
+                        let up = at(220 + delay);
+                        let mut input = SwitchInput::new(initial, start, motion);
+                        let mut checked = crate::touch::Selection::new(initial);
+                        input.track(Gesture::Press(Default::default()), initial, start);
+                        input.track(drag(last), initial, at(220));
+                        let mut direct = input.thumb;
+                        let final_side = !last;
+                        direct.drag_at(final_side, up, motion);
+                        direct.release_at(final_side, up, motion);
+                        assert_eq!(
+                            input.finish(&mut checked, final_side, up),
+                            (final_side != initial).then_some(final_side),
+                        );
+                        for dt in [0, 8, 16, 32, 64, 120, 240, 480, 720] {
+                            let now = up + Duration::from_millis(dt);
+                            assert_eq!(input.sample(final_side, motion, now), direct.sample(now));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn catching_an_unpainted_final_crossing_follows_the_host() {
+        let start = Instant::now();
+        let up = start + Duration::from_millis(220);
+        let catch = up + Duration::from_millis(8);
+        for motion in [
+            GlassSwitchMotion::Glass,
+            GlassSwitchMotion::Slide,
+            GlassSwitchMotion::Instant,
+        ] {
+            for accepted in [false, true] {
+                let mut checked = crate::touch::Selection::new(false);
+                let mut input = SwitchInput::new(false, start, motion);
+                input.track(Gesture::TouchDrag(false), false, start);
+                let mut direct = input.thumb;
+                assert_eq!(input.finish(&mut checked, true, up), Some(true));
+                direct.drag_at(true, up, motion);
+                direct.release_at(accepted, up, motion);
+                direct.press_at(accepted, catch, motion);
+                input.track(Gesture::TouchHold, accepted, catch);
+                for dt in [0, 16, 90, 205, 700] {
+                    let now = catch + Duration::from_millis(dt);
+                    assert_eq!(input.sample(accepted, motion, now), direct.sample(now));
                 }
             }
         }
