@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {chromium, firefox, webkit} from "playwright";
 
-const baseline = process.argv.slice(2).find(arg => !arg.startsWith("-")) ?? "c42ee5a58";
+const baseline = process.argv.slice(2).find(arg => !arg.startsWith("-")) ?? "29aed9b5d";
 const timed = process.argv.includes("--time");
 const files = ["glass.mjs", "profiles.mjs", "parameters.mjs", "material.mjs"];
 const modules = {}, hashes = {};
@@ -19,7 +19,7 @@ for (const side of ["before", "after"]) {
   }
 }
 
-async function study(timed) {
+async function study({timed, legacyMenus}) {
   const [before, after, profile] = await Promise.all([
     import("/before/glass.mjs"), import("/after/glass.mjs"), import("/after/profiles.mjs"),
   ]);
@@ -49,9 +49,23 @@ async function study(timed) {
   // Keep the raw float32 bits, including the two signs of zero.
   const encode = plan => JSON.stringify(plan, (_,v) => v instanceof Float32Array
     ? [...new Uint32Array(v.buffer, v.byteOffset, v.length)] : v);
-  let uniforms = 0, plans = 0;
+  let uniforms = 0, plans = 0, menuUpdates = 0;
   function compare(frame) {
     const a = prepare(before, frame), b = prepare(after, frame);
+    if (legacyMenus) {
+      // The original planner reserved slot 14 for joins. For each known
+      // single menu predict its new value from the prior packed blur and
+      // strength. Keep comparing every other bit and the complete plan.
+      const layers = a.batches.flatMap(batch => batch.layers);
+      if (layers.length !== frame.length) throw new Error("Unexpected clipped layer");
+      frame.forEach(({role, scale}, i) => {
+        if (role !== "menu") return;
+        const {values} = layers[i];
+        if (!Object.is(values[14], 0)) throw new Error("Expected a pre-diffusion baseline");
+        if (!values[10]) values[14] = Math.min(scale, values[7] / 8) * Math.min(1, 2 * (1 - values[8]));
+        if (values[14]) menuUpdates++;
+      });
+    }
     if (encode(a) !== encode(b)) throw new Error("Batch or packed float mismatch at plan " + plans);
     uniforms += b.batches.reduce((n, batch) => n + batch.layers.length, 0);
     plans++;
@@ -92,7 +106,7 @@ async function study(timed) {
     return encode({reads, old, changed, errors});
   }
   if (live(before) !== live(after)) throw new Error("Profile reads or validation changed");
-  const result = {plans, uniforms};
+  const result = {plans, uniforms, menuUpdates};
   if (!timed) return result;
   // The prepared batches escape through the loop below. Read a rotating
   // float and the computed footprint of each layer to consume both paths.
@@ -102,7 +116,10 @@ async function study(timed) {
     for (let i = 0; i < iterations; i++) {
       const plan = prepare(lib, scene[i%scene.length]);
       for (const batch of plan.batches) {
-        for (const layer of batch.layers) sum += layer.values[i%28] + layer.read.width;
+        // Slot 14 is verified above but intentionally differs between
+        // revisions. Consume an unchanged field in its place for timing.
+        const slot = i%28;
+        for (const layer of batch.layers) sum += layer.values[slot === 14 ? 13 : slot] + layer.read.width;
       }
     }
     return {ms: performance.now()-start, sum};
@@ -141,7 +158,8 @@ for (const engine of [chromium, firefox, webkit]) {
         : {contentType:"text/javascript", body:modules[path]});
     });
     await page.goto("http://fixture.test/");
-    const data = await page.evaluate(study, timed);
+    const data = await page.evaluate(study, {timed,
+      legacyMenus:baseline.startsWith("29aed9b5d") || process.argv.includes("--pre-diffusion")});
     results[engine.name()] = {version:browser.version(), ...data};
     console.error(engine.name(), data.plans, data.uniforms,
       data.timing?.map(r => [r.beforeMs, r.afterMs, r.pairs.filter(p => p.afterMs<p.beforeMs).length]));
