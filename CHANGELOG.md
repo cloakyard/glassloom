@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Coastline](evidence/interaction/convergence/search-mobile/compact/dock/README.md) starts with a smaller WebGL 2 shader for tabs and buttons. Use `preferStandalone: "dock"` in [mountSurface](ports/web/README.md) to opt in. The renderer switches to the full program if a new layer needs it. The offline Search viewer and its JSON report now show opening and return colors separately, including any solid fallback.
+
 [Web status panels](evidence/verification/status-web/README.md#when-focus-leaves-and-returns-immediately) now close when focus briefly moves to a field in the embedding page on the same origin. Typing in that field keeps focus there. Closing and immediately reopening a panel cancels the earlier dismissal.
 
 [Standard materials](evidence/verification/material-finish/README.md) adjust live text opacity by thickness. Solid and increased-contrast palettes stay unchanged. [Sliders](evidence/performance/slider-moves/README.md) resolve motion and value together. [Web tabs](evidence/performance/tab-lens/web-grip/README.md) now use the shared drag thresholds and keep a settled selection still during a slight finger movement.
