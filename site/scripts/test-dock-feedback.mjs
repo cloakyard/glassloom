@@ -55,10 +55,10 @@ async function run(page,dir){
       finally {proto.fillText=original}
       return {ink,icons};
     }
-    const contact=(name,button,outside=false)=>{
+    const contact=(name,button,outside=false,x,pointerType="touch")=>{
       const b=button.getBoundingClientRect();
       button.dispatchEvent(new PointerEvent(name,{bubbles:true,cancelable:true,isPrimary:true,pointerId:73,
-        pointerType:"touch",button:0,buttons:name==="pointerup"?0:1,clientX:b.x+b.width/2,
+        pointerType,button:0,buttons:name==="pointerup"?0:1,clientX:x ?? b.x+b.width/2,
         clientY:outside ? b.bottom+16 : b.y+b.height/2}));
     };
     // Let ResizeObserver settle before counting wakes on a stationary bar.
@@ -127,7 +127,7 @@ async function run(page,dir){
     const stillHeld=bar.hasAttribute("data-gl-pressed");
     contact("pointerup",saved);
     const drag={stillHeld,reads,value:dock.value,changes:changes.slice()};
-    // On tablet the whole label changes tint when the contact leaves
+    // On tablet the whole label changes tint when the pen leaves
     // or re-enters the row. Do not repaint a sleeping surface by hand.
     const turns=[];
     if (innerWidth===820) {
@@ -167,25 +167,43 @@ async function run(page,dir){
           throw Error("Tab focus, selection and visible panel disagree");
         return dock.value;
       }
+      const pen=(name,outside)=>contact(name,name==="pointerdown"?saved:mix,outside,undefined,"pen");
       for(const reenter of [false,true]){
         await settle();
         changes=[];
-        contact("pointerdown",saved);
-        contact("pointermove",mix);
+        pen("pointerdown");
+        pen("pointermove");
         await settle();
         let drawn=accent();
         const start=drawn,steps=[];
         for(const outside of reenter?[true,true,false,false]:[true,true]){
           invalidations=0;
-          contact("pointermove",mix,outside);
+          pen("pointermove",outside);
           await frame();
           if(invalidations) drawn=accent();
           steps.push({outside,wakes:invalidations,drawn,highlight:bar.querySelector("[data-gl-highlight]")?.id,
             selected:selected(),changes:changes.length});
         }
-        contact("pointerup",mix,!reenter);
+        pen("pointerup",!reenter);
         await settle();
         turns.push({start,steps,value:selected(),changes:[...changes],rest:accent()});
+      }
+      for(const edge of [home,saved]){
+        const x=edge.getBoundingClientRect().left<mix.getBoundingClientRect().left ? 2 : innerWidth-2;
+        changes=[];
+        contact("pointerdown",mix);
+        contact("pointermove",edge,false,x);
+        await settle();
+        if(accent()!==edge.id || selected()!=="mix" || changes.length)
+          throw Error("A tablet overpull must tint only the end label");
+        contact("pointermove",edge,true);
+        await settle();
+        if(accent()!==edge.id || selected()!=="mix" || changes.length)
+          throw Error("An acquired drag lost the label when leaving the row");
+        contact("pointerup",edge,false,x);
+        await settle();
+        if(accent()!=="mix" || selected()!=="mix" || changes.length)
+          throw Error("Outside lift must restore the original tint without switching panels");
       }
     }
     for (const layer of layers) layer.destroy?.();

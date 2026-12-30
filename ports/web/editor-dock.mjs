@@ -1246,10 +1246,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const idle = !lens.pending;
       const glideLift = motion && tabGlideLift.get(motion.animation);
       const area = measureDock();
-      const items = tabs.filter(usable).map(node => {
+      // A horizontal touch can pull the lens past the last label.
+      // Cache physical ends, including disabled stops, before tracking.
+      const extend = !picker && e.pointerType==="touch";
+      let leftEnd = Infinity, rightEnd = -Infinity;
+      const items = [];
+      for (const node of tabs) {
+        const enabled = usable(node);
+        if (!enabled && !extend) continue;
         const client = node.getBoundingClientRect();
-        return {node,client,box:local(client,area)};
-      });
+        if (enabled) items.push({node,client,box:local(client,area)});
+        if (extend && client.width && client.height) {
+          leftEnd = Math.min(leftEnd,client.left);
+          rightEnd = Math.max(rightEnd,client.right);
+        }
+      }
       const start = items.find(item => item.node === tab);
       // A second device can catch a raised lens. Keep that silhouette
       // through landing. Swapping to the other overhang and plate inset
@@ -1262,7 +1273,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // Keep the switch glide through small movements on a new tab.
       // A grip on the current tab can start dragging at three pixels.
       const current = tab === selected();
-      drag = {area, items, start, input:e.pointerType, threshold:current ? 3 : 6, rtl:root.matches(":dir(rtl)"),
+      drag = {area, items, start, extend, leftEnd, rightEnd,
+        input:e.pointerType, threshold:current ? 3 : 6, rtl:root.matches(":dir(rtl)"),
         time:e.timeStamp, origin:e.clientX/area.sx, speed:0, offset:0,
         left:Math.min(...items.map(item => item.box.left)), right:Math.max(...items.map(item => item.box.right))};
       if (e.pointerType === "touch" || e.pointerType === "pen") {
@@ -1329,9 +1341,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         return;
       }
       drag.checked = time;
-      // Follow the contact continuously. A gap, a disabled destination or
-      // a release outside the tabs never changes the selected panel.
-      drag.target = items.find(({node,client}) => contains(client,e.clientX,e.clientY) && usable(node));
+      // Once a touch owns horizontal travel, SwiftUI tracks the column
+      // even off the row and keeps the end label tinted on an overpull.
+      // Preserve gaps and disabled stops. Only a real hit can commit.
+      const preview = items.find(({node,client:b}) => (drag.extend
+        ? (e.clientX>=b.left || b.left===drag.leftEnd) && (e.clientX<b.right || b.right===drag.rightEnd)
+        : contains(b,e.clientX,e.clientY)) && usable(node));
+      drag.target = preview && contains(preview.client,e.clientX,e.clientY) ? preview : undefined;
       const idle = !lens.pending;
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
@@ -1363,12 +1379,12 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
-      const changed = highlight(drag.target?.node ?? selected());
+      const changed = highlight(preview?.node ?? selected());
       // Retain the grip position across motion preference changes. Only
       // the live lens needs the intermediate path through a reversal.
       drag.dx = dx/area.sx;
       if (reduced.matches) {
-        // Gaps, disabled tabs and excursions outside the row preview the
+        // Gaps and disabled tabs preview the
         // selection. Use the same grip geometry as an in-row preview.
         // Keep drag.target empty so an outside lift can never commit.
         placePreview();

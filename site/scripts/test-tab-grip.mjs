@@ -100,6 +100,21 @@ function exercise() {
     if (changes.length || dock.value!=="b" || bar.matches("[data-gl-pressed],[data-gl-tracking]"))
       throw Error("Cancelled grip survived lift");
     dock.destroy();
+    // Tint follows the physical end of a horizontal touch. An overpull
+    // must never turn the preview into a larger release target.
+    for (const side of [-1,1]) for (const blocked of [false,true]) {
+      const {dock,changes,bar,send}=fixture("c",blocked);
+      const end=side===(dir==="rtl"?1:-1)?"a":"c";
+      const expected=pointerType==="touch" && !(blocked && end==="a")?end:"c";
+      const preview=()=>bar.querySelector("[data-gl-highlight]")?.id;
+      for (const dy of [0,90,0]) {
+        send("pointermove",side*200,dy);
+        if (preview()!==expected) failed(blocked?"disabledEdge":"edge");
+      }
+      send("pointerup",side*200);
+      if (dock.value!=="c" || changes.length || preview()) failed("outsideLift");
+      dock.destroy();
+    }
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
     // Follow a valid preview out of the row or over a disabled slot.
     // Only re-entry onto a live, unmoved destination may commit at lift.
@@ -118,7 +133,8 @@ function exercise() {
       check("c",c);
       const x=exit==="disabled" ? dx(a) : dx(c), y=exit==="disabled" ? 0 : 90;
       send("pointermove",x,y);
-      check("b",b);
+      const checkExit=()=>pointerType==="touch" && exit!=="disabled"?check("c",c):check("b",b);
+      checkExit();
       let reads=0;
       for (const el of [bar,...buttons]) {
         const rect=el.getBoundingClientRect.bind(el);
@@ -132,7 +148,7 @@ function exercise() {
       }
       result.outsideReads+=reads;
       result.outsidePaints+=paints()-before;
-      check("b",b);
+      checkExit();
       const reenter=exit==="reenter" || exit==="shift";
       if (reenter) {
         send("pointermove",dx(c));
@@ -174,8 +190,11 @@ async function restoreMotion(browser,width) {
       },reduced,{timeout:4000});
       return page.evaluate(()=>{
         const {dock,bar,changes}=window.grip;
-        if (dock.value!=="b" || changes.length || bar.querySelector("[data-gl-highlight]")?.id!=="b")
-          throw Error("A contact outside the tabs changed the selection");
+        const tabs=[...bar.querySelectorAll("button")].sort((a,b)=>
+          a.getBoundingClientRect().left-b.getBoundingClientRect().left);
+        const end=window.grip.x<tabs[0].getBoundingClientRect().left ? tabs[0] : tabs.at(-1);
+        if (dock.value!=="b" || changes.length || bar.querySelector("[data-gl-highlight]")!==end)
+          throw Error("An overpull must preview the far tab without selecting it");
         const {x,width}=dock.indicator.getBoundingClientRect();
         return [x,width,dock.tension].map(n=>+n.toFixed(4));
       });
@@ -213,7 +232,7 @@ async function restoreMotion(browser,width) {
         await read(true);
         if (exit==="outside") await touch("touchMove",x);
         const quiet=await read(true);
-        assert.deepEqual(quiet,[start.center-start.width/2,start.width,0]);
+        assert.deepEqual(quiet,[edge.center-edge.width/2,edge.width,0]);
         await page.emulateMedia({reducedMotion:"no-preference"});
         const restored=await read(false);
         const matched=reference.every((n,i)=>Math.abs(n-restored[i])<(i===2 ? .002 : .05));
