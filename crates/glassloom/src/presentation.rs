@@ -633,8 +633,10 @@ impl GlassPresentation {
             return;
         };
         let values = active.stops.resolve(&self.detents, available);
-        if let Some(next) = step.next(&values, self.selected(), available) {
-            self.select(next, w, cx);
+        if let Some(next) = step.next(&values, self.selected(), available)
+            && self.select(next, w, cx)
+        {
+            crate::request_glass_frame(w);
         }
     }
 

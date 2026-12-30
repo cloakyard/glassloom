@@ -623,7 +623,7 @@ where
                     .layer(cx.weak_entity(), &self.editor, &self.layout, active),
             );
         let field = if L {
-            let scroll = cx.listener(move |field: &mut Self, e: &Wheel, _, cx| {
+            let scroll = cx.listener(move |field: &mut Self, e: &Wheel, window, cx| {
                 let delta = e.delta.pixel_delta(metrics.line_height);
                 if delta.y.abs() >= delta.x.abs()
                     && field
@@ -634,6 +634,7 @@ where
                 {
                     cx.stop_propagation();
                     cx.notify();
+                    crate::request_glass_frame(window);
                 }
             });
             #[cfg(gpui_accesskit)]

@@ -5700,6 +5700,26 @@ python3 scripts/idle_frames.py target/pauses --resumes --check-recorded
 
 The probe pauses after each 24 changes for 125, 250, 500, 750 and 1,500 ms. Check the first visible step after each pause, repeat draws, GPU time and the final idle interval. Replace `--resumes` with `--ordered-resumes` in both commands to test the ordered wheel hint. Omit the flag in both commands for continuous input. The grader rejects a change in backdrop workload inside a window or between builds.
 
+To isolate scheduling from a change of binary, run the same release probe with ordinary and ordered wheel input. Set `PROBE` to the executable above. This diagnostic prints each run independently. The two-build release checks still require different executables.
+
+```sh
+PYTHONPATH=scripts python3 - "$PROBE" "$(mktemp -d target/wheel.XXXXXX)" <<'PYTHON'
+import json, sys
+from pathlib import Path
+from idle_frames import capture_run, measure, sequence
+from paired_frames import check_focus
+
+probe, out = map(Path, sys.argv[1:])
+pauses = False  # Set True to measure the five restarts.
+for name, order, width, mode, hz, arm in sequence():
+    path, ordered = out / name, arm == "after"
+    capture_run(path, probe, width, mode, hz, holds=pauses, ordered=ordered)
+    check_focus(path)
+    r = measure(json.loads(path.read_text()), width, mode, hz, resumes=pauses, ordered=ordered)
+    print(name, r["queue_to_screen_p95_ms"], r["presented"], r["idle_submissions"], r["within_budget"])
+PYTHON
+```
+
 ### Inspect Metal startup and input latency
 
 Run `./scripts/prepare` and rebuild to pick up the current Metal scheduler. With standard pacing, the first repeat during active input stays cheap for a 60 Hz app on a 120 Hz display. On a second unchanged repeat, Metal requests confirmation. A positive presentation timestamp suppresses further speculative copies. A missing or skipped presentation permits retries. After 50 ms without input, GPUI reserves one more refresh 850 ms into the quiet period, within its original one-second window. This also covers prolonged pointer movement over unchanged content.

@@ -496,6 +496,7 @@ impl GlassScrollView {
             if next != old {
                 handle.set_offset(next);
                 cx.notify(*view);
+                crate::request_glass_frame(window);
                 // A partial step belongs to this viewport. At the edge the next
                 // wheel event can bubble to an enclosing view.
                 cx.stop_propagation();
