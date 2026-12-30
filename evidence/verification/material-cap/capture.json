@@ -1,0 +1,228 @@
+{
+  "cap": {
+    "version": "glassloom-9cca15fa4e3f2d93",
+    "os": "27.3.1",
+    "build": "26C91",
+    "observations": [
+      {
+        "name": "cap",
+        "adapter": "hardware",
+        "scale": 2,
+        "bounds": {
+          "x": 755,
+          "y": 411,
+          "width": 538,
+          "height": 378
+        },
+        "planner": "df21249ea2b7c4dfcb17124275ff090fa96bfcd7caaae07fc23d10c0996f7398",
+        "footprints": [
+          {
+            "x": 805,
+            "y": 461,
+            "width": 438,
+            "height": 278
+          },
+          {
+            "x": 756,
+            "y": 412,
+            "width": 536,
+            "height": 376
+          },
+          {
+            "x": 755,
+            "y": 411,
+            "width": 538,
+            "height": 378
+          },
+          {
+            "x": 750,
+            "y": 406,
+            "width": 548,
+            "height": 388
+          },
+          {
+            "x": 746,
+            "y": 402,
+            "width": 556,
+            "height": 396
+          }
+        ],
+        "shader": "48147d0981267fb6bc5fb69ba7c87096716d67d84363bb4b6538e8d9ecf8fc27",
+        "finish": "a529cca81aea3df314e8f32e58ec1518bec00dd4a7bf863f7bbb94901193fc56",
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+        "browser": "161.0.8219.4"
+      },
+      {
+        "name": "cap",
+        "adapter": "hardware",
+        "scale": 1,
+        "bounds": {
+          "x": 377,
+          "y": 205,
+          "width": 270,
+          "height": 190
+        },
+        "planner": "df21249ea2b7c4dfcb17124275ff090fa96bfcd7caaae07fc23d10c0996f7398",
+        "footprints": [
+          {
+            "x": 402,
+            "y": 230,
+            "width": 220,
+            "height": 140
+          },
+          {
+            "x": 377,
+            "y": 205,
+            "width": 270,
+            "height": 190
+          },
+          {
+            "x": 377,
+            "y": 205,
+            "width": 270,
+            "height": 190
+          },
+          {
+            "x": 374,
+            "y": 202,
+            "width": 276,
+            "height": 196
+          },
+          {
+            "x": 372,
+            "y": 200,
+            "width": 280,
+            "height": 200
+          }
+        ],
+        "shader": "48147d0981267fb6bc5fb69ba7c87096716d67d84363bb4b6538e8d9ecf8fc27",
+        "finish": "a529cca81aea3df314e8f32e58ec1518bec00dd4a7bf863f7bbb94901193fc56",
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+        "browser": "161.0.8219.4"
+      }
+    ]
+  },
+  "center": {
+    "version": "glassloom-9cca15fa4e3f2d93",
+    "os": "27.3.1",
+    "build": "26C91",
+    "observations": [
+      {
+        "name": "center",
+        "adapter": "hardware",
+        "scale": 2,
+        "bounds": {
+          "x": 755,
+          "y": 411,
+          "width": 538,
+          "height": 378
+        },
+        "planner": "df21249ea2b7c4dfcb17124275ff090fa96bfcd7caaae07fc23d10c0996f7398",
+        "footprints": [
+          {
+            "x": 805,
+            "y": 461,
+            "width": 438,
+            "height": 278
+          },
+          {
+            "x": 756,
+            "y": 412,
+            "width": 536,
+            "height": 376
+          },
+          {
+            "x": 755,
+            "y": 411,
+            "width": 538,
+            "height": 378
+          },
+          {
+            "x": 750,
+            "y": 406,
+            "width": 548,
+            "height": 388
+          },
+          {
+            "x": 746,
+            "y": 402,
+            "width": 556,
+            "height": 396
+          }
+        ],
+        "shader": "802b625a7755cab8c35342e8c56f125db3327abf9451d857167917d03f7282c1",
+        "finish": "a529cca81aea3df314e8f32e58ec1518bec00dd4a7bf863f7bbb94901193fc56",
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+        "browser": "161.0.8219.4"
+      },
+      {
+        "name": "center",
+        "adapter": "hardware",
+        "scale": 1,
+        "bounds": {
+          "x": 377,
+          "y": 205,
+          "width": 270,
+          "height": 190
+        },
+        "planner": "df21249ea2b7c4dfcb17124275ff090fa96bfcd7caaae07fc23d10c0996f7398",
+        "footprints": [
+          {
+            "x": 402,
+            "y": 230,
+            "width": 220,
+            "height": 140
+          },
+          {
+            "x": 377,
+            "y": 205,
+            "width": 270,
+            "height": 190
+          },
+          {
+            "x": 377,
+            "y": 205,
+            "width": 270,
+            "height": 190
+          },
+          {
+            "x": 374,
+            "y": 202,
+            "width": 276,
+            "height": 196
+          },
+          {
+            "x": 372,
+            "y": 200,
+            "width": 280,
+            "height": 200
+          }
+        ],
+        "shader": "802b625a7755cab8c35342e8c56f125db3327abf9451d857167917d03f7282c1",
+        "finish": "a529cca81aea3df314e8f32e58ec1518bec00dd4a7bf863f7bbb94901193fc56",
+        "device": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "isFallbackAdapter": false
+        },
+        "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Version 27.3.1 (Build 26C91))",
+        "browser": "161.0.8219.4"
+      }
+    ]
+  }
+}

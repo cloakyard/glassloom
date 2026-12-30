@@ -249,6 +249,7 @@ on:
       - 'evidence/verification/material-bounded/**'
       - 'evidence/verification/material-phases/**'
       - 'evidence/verification/material-factorial/**'
+      - 'evidence/verification/material-cap/**'
       - 'evidence/verification/material-stratified/**'
       - 'evidence/verification/material-twelve/**'
       - 'evidence/verification/material-eight/**'
@@ -1372,6 +1373,7 @@ jobs:
             evidence/verification/material-bounded
             evidence/verification/material-phases
             evidence/verification/material-factorial
+            evidence/verification/material-cap
             evidence/verification/material-stratified
             evidence/verification/material-twelve
             evidence/verification/material-eight
@@ -1491,6 +1493,8 @@ jobs:
           /usr/bin/python3 evidence/verification/material-bounded/verify.py
           /usr/bin/python3 evidence/verification/material-phases/verify.py
           /usr/bin/python3 evidence/verification/material-factorial/verify.py
+          /usr/bin/python3 evidence/verification/material-cap/verify.py
+          /usr/bin/python3 evidence/verification/material-cap/test_cap.py
           /usr/bin/python3 evidence/verification/material-stratified/verify.py
           /usr/bin/python3 evidence/verification/material-twelve/verify.py
           /usr/bin/python3 evidence/verification/material-eight/verify.py

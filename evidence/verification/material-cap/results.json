@@ -1,0 +1,1385 @@
+{
+  "packed": "dc4715aa3a3beba12ea5957eb5d8a12e63e1928ba9baac942c399d2d18b98994",
+  "readPixels": {
+    "1": {
+      "base": [
+        30800,
+        31524,
+        31524,
+        54096,
+        56000
+      ],
+      "sampling": [
+        30800,
+        51300,
+        51300,
+        108624,
+        111296
+      ],
+      "cap": [
+        30800,
+        51300,
+        51300,
+        54096,
+        56000
+      ],
+      "center": [
+        30800,
+        51300,
+        51300,
+        54096,
+        56000
+      ]
+    },
+    "2": {
+      "base": [
+        121764,
+        123200,
+        124644,
+        131984,
+        138000
+      ],
+      "sampling": [
+        121764,
+        201536,
+        203364,
+        429200,
+        439824
+      ],
+      "cap": [
+        121764,
+        201536,
+        203364,
+        212624,
+        220176
+      ],
+      "center": [
+        121764,
+        201536,
+        203364,
+        212624,
+        220176
+      ]
+    }
+  },
+  "thickness": [
+    "ultraThin",
+    "thin",
+    "regular",
+    "thick",
+    "ultraThick"
+  ],
+  "stripes": {
+    "rgb": {
+      "base": {
+        "mean": 13.69561,
+        "count": 7120,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 8.95904,
+        "count": 7120,
+        "better": 7120,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "cap": {
+        "mean": 8.992928,
+        "count": 7120,
+        "better": 7120,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "center": {
+        "mean": 10.337298,
+        "count": 7120,
+        "better": 7107,
+        "worse": 13,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          13
+        ],
+        "worstIncrease": 0.133626
+      }
+    },
+    "excursion": {
+      "base": {
+        "mean": 8.388586,
+        "count": 7120,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 2.616473,
+        "count": 7120,
+        "better": 6988,
+        "worse": 92,
+        "worseByThickness": [
+          0,
+          0,
+          4,
+          13,
+          75
+        ],
+        "worstIncrease": 0.352819
+      },
+      "cap": {
+        "mean": 2.76881,
+        "count": 7120,
+        "better": 6913,
+        "worse": 121,
+        "worseByThickness": [
+          0,
+          0,
+          4,
+          16,
+          101
+        ],
+        "worstIncrease": 0.494249
+      },
+      "center": {
+        "mean": 5.025561,
+        "count": 7120,
+        "better": 5822,
+        "worse": 1298,
+        "worseByThickness": [
+          60,
+          69,
+          132,
+          344,
+          693
+        ],
+        "worstIncrease": 3.342031
+      }
+    },
+    "step": {
+      "base": {
+        "mean": 1.509408,
+        "count": 7120,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 0.623858,
+        "count": 7120,
+        "better": 6979,
+        "worse": 45,
+        "worseByThickness": [
+          8,
+          0,
+          0,
+          14,
+          23
+        ],
+        "worstIncrease": 0.0625
+      },
+      "cap": {
+        "mean": 0.651689,
+        "count": 7120,
+        "better": 6913,
+        "worse": 106,
+        "worseByThickness": [
+          8,
+          0,
+          0,
+          22,
+          76
+        ],
+        "worstIncrease": 0.203369
+      },
+      "center": {
+        "mean": 1.010115,
+        "count": 7120,
+        "better": 6110,
+        "worse": 1010,
+        "worseByThickness": [
+          27,
+          36,
+          123,
+          308,
+          516
+        ],
+        "worstIncrease": 1.526042
+      }
+    }
+  },
+  "stationary": {
+    "face": {
+      "base": {
+        "mean": 7.591667,
+        "count": 40,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 8.825,
+        "count": 40,
+        "better": 2,
+        "worse": 38,
+        "worseByThickness": [
+          8,
+          8,
+          8,
+          8,
+          6
+        ],
+        "worstIncrease": 2.5
+      },
+      "cap": {
+        "mean": 8.725,
+        "count": 40,
+        "better": 2,
+        "worse": 38,
+        "worseByThickness": [
+          8,
+          8,
+          8,
+          8,
+          6
+        ],
+        "worstIncrease": 2.416667
+      },
+      "center": {
+        "mean": 7.785417,
+        "count": 40,
+        "better": 14,
+        "worse": 25,
+        "worseByThickness": [
+          4,
+          5,
+          4,
+          8,
+          4
+        ],
+        "worstIncrease": 1.083333
+      }
+    },
+    "width": {
+      "base": {
+        "mean": 99.898917,
+        "count": 40,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 20.66502,
+        "count": 40,
+        "better": 38,
+        "worse": 2,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "worstIncrease": 14.646167
+      },
+      "cap": {
+        "mean": 21.403974,
+        "count": 40,
+        "better": 38,
+        "worse": 2,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "worstIncrease": 14.236444
+      },
+      "center": {
+        "mean": 33.023566,
+        "count": 40,
+        "better": 38,
+        "worse": 2,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "worstIncrease": 4.05886
+      }
+    },
+    "midpoint": {
+      "base": {
+        "mean": 12.911151,
+        "count": 40,
+        "better": 0,
+        "worse": 0,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "worstIncrease": 0.0
+      },
+      "sampling": {
+        "mean": 9.774692,
+        "count": 40,
+        "better": 36,
+        "worse": 4,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        "worstIncrease": 8.513372
+      },
+      "cap": {
+        "mean": 10.362436,
+        "count": 40,
+        "better": 36,
+        "worse": 4,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          4
+        ],
+        "worstIncrease": 7.295564
+      },
+      "center": {
+        "mean": 12.440055,
+        "count": 40,
+        "better": 38,
+        "worse": 2,
+        "worseByThickness": [
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        "worstIncrease": 0.86853
+      }
+    }
+  },
+  "labels": {
+    "photos": {
+      "base": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 4.9139
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.6299
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-coffee": [
+            47,
+            39,
+            31,
+            20,
+            12
+          ],
+          "light-split": [
+            52,
+            45,
+            37,
+            27,
+            17
+          ],
+          "light-brick": [
+            10,
+            8,
+            7,
+            4,
+            3
+          ],
+          "light-rocket": [
+            23,
+            20,
+            16,
+            11,
+            7
+          ],
+          "light-chelsea": [
+            38,
+            31,
+            25,
+            17,
+            10
+          ],
+          "dark-coffee": [
+            35,
+            33,
+            30,
+            22,
+            13
+          ],
+          "dark-split": [
+            39,
+            37,
+            36,
+            28,
+            18
+          ],
+          "dark-brick": [
+            7,
+            7,
+            6,
+            4,
+            3
+          ],
+          "dark-rocket": [
+            17,
+            16,
+            15,
+            12,
+            7
+          ],
+          "dark-chelsea": [
+            28,
+            26,
+            24,
+            18,
+            11
+          ]
+        },
+        "unresponsive": []
+      },
+      "sampling": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.1494
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7398
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-coffee": [
+            21,
+            17,
+            14,
+            9,
+            4
+          ],
+          "light-split": [
+            29,
+            24,
+            19,
+            11,
+            6
+          ],
+          "light-brick": [
+            7,
+            5,
+            4,
+            1,
+            1
+          ],
+          "light-rocket": [
+            17,
+            14,
+            12,
+            7,
+            5
+          ],
+          "light-chelsea": [
+            16,
+            13,
+            11,
+            7,
+            3
+          ],
+          "dark-coffee": [
+            15,
+            14,
+            13,
+            9,
+            4
+          ],
+          "dark-split": [
+            22,
+            20,
+            19,
+            12,
+            6
+          ],
+          "dark-brick": [
+            5,
+            4,
+            4,
+            1,
+            0
+          ],
+          "dark-rocket": [
+            13,
+            12,
+            11,
+            8,
+            5
+          ],
+          "dark-chelsea": [
+            13,
+            11,
+            11,
+            7,
+            3
+          ]
+        },
+        "unresponsive": [
+          [
+            "dark-brick",
+            "ultraThick"
+          ]
+        ]
+      },
+      "cap": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.1494
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7199
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-coffee": [
+            21,
+            17,
+            14,
+            10,
+            7
+          ],
+          "light-split": [
+            29,
+            24,
+            19,
+            12,
+            7
+          ],
+          "light-brick": [
+            7,
+            5,
+            4,
+            2,
+            1
+          ],
+          "light-rocket": [
+            17,
+            14,
+            12,
+            7,
+            5
+          ],
+          "light-chelsea": [
+            16,
+            13,
+            11,
+            8,
+            5
+          ],
+          "dark-coffee": [
+            15,
+            14,
+            13,
+            10,
+            6
+          ],
+          "dark-split": [
+            22,
+            20,
+            19,
+            12,
+            7
+          ],
+          "dark-brick": [
+            5,
+            4,
+            4,
+            2,
+            0
+          ],
+          "dark-rocket": [
+            13,
+            12,
+            11,
+            8,
+            5
+          ],
+          "dark-chelsea": [
+            12,
+            11,
+            11,
+            8,
+            4
+          ]
+        },
+        "unresponsive": [
+          [
+            "dark-brick",
+            "ultraThick"
+          ]
+        ]
+      },
+      "center": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.0943
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7304
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-coffee": [
+            26,
+            22,
+            19,
+            13,
+            8
+          ],
+          "light-split": [
+            35,
+            29,
+            24,
+            16,
+            9
+          ],
+          "light-brick": [
+            8,
+            7,
+            5,
+            3,
+            2
+          ],
+          "light-rocket": [
+            19,
+            16,
+            13,
+            8,
+            5
+          ],
+          "light-chelsea": [
+            21,
+            17,
+            14,
+            10,
+            6
+          ],
+          "dark-coffee": [
+            19,
+            18,
+            18,
+            13,
+            8
+          ],
+          "dark-split": [
+            26,
+            24,
+            23,
+            16,
+            10
+          ],
+          "dark-brick": [
+            6,
+            6,
+            5,
+            3,
+            3
+          ],
+          "dark-rocket": [
+            14,
+            13,
+            13,
+            10,
+            6
+          ],
+          "dark-chelsea": [
+            15,
+            15,
+            14,
+            10,
+            6
+          ]
+        },
+        "unresponsive": []
+      }
+    },
+    "quarter": {
+      "base": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 4.9139
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.6299
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-astronaut": [
+            50,
+            43,
+            35,
+            24,
+            15
+          ],
+          "light-split": [
+            52,
+            45,
+            37,
+            27,
+            17
+          ],
+          "light-brick": [
+            9,
+            7,
+            6,
+            4,
+            2
+          ],
+          "light-rocket": [
+            16,
+            14,
+            12,
+            8,
+            5
+          ],
+          "light-chelsea": [
+            31,
+            25,
+            20,
+            14,
+            8
+          ],
+          "dark-astronaut": [
+            37,
+            36,
+            33,
+            25,
+            16
+          ],
+          "dark-split": [
+            39,
+            37,
+            36,
+            28,
+            18
+          ],
+          "dark-brick": [
+            7,
+            6,
+            5,
+            4,
+            2
+          ],
+          "dark-rocket": [
+            12,
+            12,
+            11,
+            9,
+            6
+          ],
+          "dark-chelsea": [
+            23,
+            21,
+            19,
+            14,
+            9
+          ]
+        },
+        "unresponsive": []
+      },
+      "sampling": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.11
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7146
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-astronaut": [
+            25,
+            21,
+            17,
+            10,
+            5
+          ],
+          "light-split": [
+            29,
+            24,
+            19,
+            11,
+            6
+          ],
+          "light-brick": [
+            6,
+            4,
+            3,
+            1,
+            0
+          ],
+          "light-rocket": [
+            13,
+            11,
+            9,
+            6,
+            4
+          ],
+          "light-chelsea": [
+            13,
+            11,
+            9,
+            6,
+            3
+          ],
+          "dark-astronaut": [
+            18,
+            19,
+            16,
+            11,
+            5
+          ],
+          "dark-split": [
+            22,
+            20,
+            19,
+            12,
+            6
+          ],
+          "dark-brick": [
+            4,
+            4,
+            3,
+            1,
+            0
+          ],
+          "dark-rocket": [
+            10,
+            9,
+            8,
+            6,
+            4
+          ],
+          "dark-chelsea": [
+            10,
+            9,
+            9,
+            5,
+            4
+          ]
+        },
+        "unresponsive": [
+          [
+            "light-brick",
+            "ultraThick"
+          ],
+          [
+            "dark-brick",
+            "ultraThick"
+          ]
+        ]
+      },
+      "cap": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.11
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7146
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-astronaut": [
+            25,
+            21,
+            17,
+            11,
+            7
+          ],
+          "light-split": [
+            29,
+            24,
+            19,
+            12,
+            7
+          ],
+          "light-brick": [
+            6,
+            4,
+            3,
+            1,
+            1
+          ],
+          "light-rocket": [
+            13,
+            11,
+            9,
+            6,
+            3
+          ],
+          "light-chelsea": [
+            13,
+            11,
+            9,
+            6,
+            3
+          ],
+          "dark-astronaut": [
+            18,
+            19,
+            16,
+            11,
+            8
+          ],
+          "dark-split": [
+            22,
+            20,
+            19,
+            12,
+            7
+          ],
+          "dark-brick": [
+            4,
+            4,
+            3,
+            1,
+            1
+          ],
+          "dark-rocket": [
+            10,
+            9,
+            8,
+            6,
+            4
+          ],
+          "dark-chelsea": [
+            10,
+            9,
+            9,
+            6,
+            4
+          ]
+        },
+        "unresponsive": []
+      },
+      "center": {
+        "contrast": {
+          "live-primary": {
+            "labels": 400,
+            "pixels": 305200,
+            "minimum": 5.0943
+          },
+          "live-secondary": {
+            "labels": 400,
+            "pixels": 144000,
+            "minimum": 4.7146
+          },
+          "high-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "high-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          },
+          "solid-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 7.3539
+          },
+          "solid-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 4.5823
+          },
+          "both-primary": {
+            "labels": 80,
+            "pixels": 61040,
+            "minimum": 13.8896
+          },
+          "both-secondary": {
+            "labels": 80,
+            "pixels": 28800,
+            "minimum": 7.9321
+          }
+        },
+        "peaks": {
+          "light-astronaut": [
+            29,
+            24,
+            20,
+            13,
+            8
+          ],
+          "light-split": [
+            35,
+            29,
+            24,
+            16,
+            9
+          ],
+          "light-brick": [
+            8,
+            5,
+            4,
+            3,
+            1
+          ],
+          "light-rocket": [
+            14,
+            12,
+            10,
+            7,
+            4
+          ],
+          "light-chelsea": [
+            17,
+            14,
+            12,
+            8,
+            5
+          ],
+          "dark-astronaut": [
+            22,
+            20,
+            19,
+            13,
+            9
+          ],
+          "dark-split": [
+            26,
+            24,
+            23,
+            16,
+            10
+          ],
+          "dark-brick": [
+            6,
+            5,
+            5,
+            3,
+            2
+          ],
+          "dark-rocket": [
+            10,
+            10,
+            9,
+            7,
+            4
+          ],
+          "dark-chelsea": [
+            12,
+            12,
+            12,
+            9,
+            6
+          ]
+        },
+        "unresponsive": []
+      }
+    }
+  }
+}

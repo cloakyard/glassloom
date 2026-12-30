@@ -28,7 +28,7 @@ SCENES = [
     ("chelsea", "both"),
     ("chelsea", "live"),
 ]
-TRAVEL = {"coffee": 440, "camera": 352, "brick": 352, "rocket": 480, "chelsea": 291}
+TRAVEL = {"astronaut": 352, "coffee": 440, "camera": 352, "brick": 352, "rocket": 480, "chelsea": 291}
 PER_SCENE = 8
 TOTAL = 2 * len(SCENES) * PER_SCENE
 
@@ -144,7 +144,7 @@ def grade_reader(report, digest):
     return {key: median(values) for key, values in samples.items()}
 
 
-def grade(folder, *, apple=False, metal=False, linux=False, windows=False, factorial=False):
+def grade(folder, *, apple=False, metal=False, linux=False, windows=False, factorial=False, quarter=False):
     record = json.loads((folder / "capture.json").read_text())
     stem, backend = native_target(metal, linux, windows)
     if metal and (folder == ROOT / "metal" or (folder / "comparison.json").exists()):
@@ -166,6 +166,7 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
             assert host["driver"] in ("lvp_icd.json", f"lvp_icd.{host['architecture']}.json")
             assert host["os"] and host["mesa"]
     backends = [backend] if backend else ["WebGPU", "WebGL 2"]
+    assert not quarter or factorial
     if factorial:
         assert apple and not backend and "trial" in record
         backends = ["WebGPU"]
@@ -233,6 +234,12 @@ def grade(folder, *, apple=False, metal=False, linux=False, windows=False, facto
             scene, setting = SCENES[i // PER_SCENE % len(SCENES)]
             if factorial and scene == "camera":
                 scene = "brick"
+            if quarter:
+                if scene == "coffee":
+                    scene = "astronaut"
+                # The second photographic path is one quarter down each source.
+                expected_y = {"astronaut": 88, "split": 0, "brick": 88, "rocket": 66, "chelsea": 35}
+                assert frame["y"] == expected_y[scene], (scene, frame["y"])
             high, solid = setting in ("high", "both"), setting in ("solid", "both")
             dark = i >= TOTAL // 2
             assert (frame["scene"], frame["dark"], frame["high"], frame["solid"]) == (

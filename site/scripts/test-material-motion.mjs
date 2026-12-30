@@ -13,8 +13,10 @@ const mode=apple?"hardware":"software";
 const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
 const option=process.argv.find(arg=>arg.startsWith("--factorial="));
 const trial=option?.slice("--factorial=".length);
-if (option) assert(apple && ["base","sampling","finish","deep"].includes(trial));
-const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu" && !arg.startsWith("--factorial="));
+const challenge=process.argv.includes("--quarter");
+if (challenge) assert(option);
+if (option) assert(apple && ["base","sampling","finish","deep","cap","center"].includes(trial));
+const paths=process.argv.slice(2).filter(arg=>arg!=="--apple-gpu" && arg!=="--quarter" && !arg.startsWith("--factorial="));
 assert(paths.length<=1, "Pass an output directory and optionally --apple-gpu");
 const output=resolve(paths[0] || (apple?"target/material-motion-apple":"target/material-motion"));
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
@@ -22,7 +24,8 @@ assert.equal(versions.length,1);
 const root=join(folder,versions[0]);
 const files=new Set(await readdir(root));
 const middle=trial?"brick":"camera";
-const photos=["coffee",middle,"rocket","chelsea"];
+const first=challenge?"astronaut":"coffee";
+const photos=[first,middle,"rocket","chelsea"];
 const html=`<!doctype html><link rel="stylesheet" href="/layout.css"><style>
 body {margin:0;background:black;font:600 15px/20px system-ui}
 #art,canvas,main {position:absolute;inset:0;width:800px;height:80px}
@@ -39,7 +42,7 @@ section::after {content:"";position:absolute;inset:0;transform:translateY(80px);
 .reverse span {color:black!important}
 </style><body><div id="art"><canvas></canvas><canvas id="glass" hidden></canvas></div><canvas id="pair" width="1600" height="160"></canvas><main></main>`;
 
-async function mount({backend,photos,shader}) {
+async function mount({backend,photos,shader,challenge}) {
   const {mountSurface,materialLayer,loadShader,thicknesses}=await import("/index.mjs");
   const [art,canvas]=document.querySelectorAll("canvas");
   const mirror=document.querySelector("#pair").getContext("2d");
@@ -73,9 +76,10 @@ async function mount({backend,photos,shader}) {
     // At hardware speed eight captures can fit inside a single extreme of
     // the pan. Keep the split inside the 64 px label crop throughout.
     const x=img?Math.round((img.width-160)*phase):Math.round(80+30*Math.sin(t*2*Math.PI/41));
+    const y=img ? Math.floor(img.height/(challenge?4:2))-40 : 0;
     for (let i=0;i<5;i++) {
       if (img) {
-        ctx.drawImage(img,x,Math.floor(img.height/2)-40,160,80,i*160,0,160,80);
+        ctx.drawImage(img,x,y,160,80,i*160,0,160,80);
       } else {
         ctx.fillStyle="white";
         ctx.fillRect(i*160,0,160,80);
@@ -88,7 +92,7 @@ async function mount({backend,photos,shader}) {
       ctx.fillStyle=n & (1<<bit)?"white":"black";
       ctx.fillRect(bit*4,0,4,4);
     }
-    frame={n,scene,x,dark:dark.matches,high:high.matches,solid:solid.matches};
+    frame={n,scene,x,...(challenge?{y}:{}),dark:dark.matches,high:high.matches,solid:solid.matches};
   }
   const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:shader ?? loadShader,
     pixelRatio:2,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
@@ -132,13 +136,15 @@ const report={package:versions[0],runs:[]};
 const substitutions=new Map();
 let shader;
 if (trial) {
-  const experiment=await import("../../evidence/verification/material-deep/filter.mjs");
+  const capped=trial==="cap" || trial==="center";
+  const experiment=capped ? await import("../../evidence/verification/material-cap/filter.mjs")
+    : await import("../../evidence/verification/material-deep/filter.mjs");
   const text=file=>readFile(join(root,file),"utf8");
-  const sampling=trial==="sampling" || trial==="deep";
+  const sampling=trial==="sampling" || trial==="deep" || capped;
   const finish=trial==="finish" || trial==="deep";
   const planner=await text("glass.mjs"), palette=await text("material.mjs");
   const code=await text([...files].find(name=>name.endsWith(".wgsl")));
-  shader=sampling ? experiment.filter(code,"deep") : code;
+  shader=sampling ? experiment.filter(code,capped?trial:"deep") : code;
   substitutions.set("glass.mjs",sampling?experiment.planner(planner):planner);
   substitutions.set("material.mjs",finish?experiment.finish(palette,"deep"):palette);
   const hash=value=>createHash("sha256").update(value).digest("hex");
@@ -169,7 +175,7 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
       return route.fulfill({path:join(root,file),contentType});
     });
     await page.goto("http://127.0.0.1/");
-    const thicknesses=await page.evaluate(mount,{backend,photos,shader});
+    const thicknesses=await page.evaluate(mount,{backend,photos,shader,challenge});
     let renderer;
     if (apple) {
       if (backend==="WebGPU") {
@@ -193,7 +199,7 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
     let count=0;
     for (const theme of ["light","dark"]) {
       for (const [scene,setting] of [
-        ["coffee","live"],["split","live"],[middle,"high"],[middle,"live"],
+        [first,"live"],["split","live"],[middle,"high"],[middle,"live"],
         ["rocket","solid"],["rocket","live"],["chelsea","both"],["chelsea","live"],
       ]) {
         await page.evaluate(value=>window.choose(value),scene);

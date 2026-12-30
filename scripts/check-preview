@@ -23,6 +23,8 @@ python=${PYTHON:-python3}
 "$python" scripts/test_material_factorial.py
 "$python" evidence/verification/material-phases/verify.py
 "$python" evidence/verification/material-factorial/verify.py
+"$python" evidence/verification/material-cap/verify.py
+"$python" evidence/verification/material-cap/test_cap.py
 "$python" evidence/verification/material-stratified/verify.py
 "$python" evidence/verification/material-twelve/verify.py
 "$python" evidence/verification/material-eight/verify.py
