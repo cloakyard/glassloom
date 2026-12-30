@@ -23,7 +23,9 @@ The chevron center moved from 232.75 to 226.75 pt, matching SwiftUI in both appe
 
 ## Remaining differences
 
-All 28 keyboard stops matched on actions, selection and focus. The [before](before.json) and [after](after.json) reports preserve every difference from the [strict tree comparison](../../../../scripts/verify-menu-native-tree.py). Only 7 of 14 light stops and 3 of 14 dark stops pass all criteria. Style still differs in width by half a point. The fixed gray mask misses translucent ancestors in both apps. The dark panel detector can report zero panels even when both screenshots show two. Compare additional backdrops before changing either detector. The new tint and chevron were measured on macOS. Fresh Windows and Linux captures and right-to-left placement remain open.
+All 28 keyboard stops matched on actions, selection and focus. In this earlier run the [before](before.json) and [after](after.json) reports preserve every difference from the [strict tree comparison](../../../../scripts/verify-menu-native-tree.py). Only 7 of 14 light stops and 3 of 14 dark stops passed all criteria. Style still differed in width by half a point.
+
+The [later comparison](../visibility/README.md) resolves the width difference and checks translucent ancestors and dark panels independently. The [color sweep](../palette/README.md) compares root menus across 15 backgrounds. [Windows](../windows/README.md) and [Ubuntu](../ubuntu/README.md) tested the earlier tint. The updated rim still needs guest and right-to-left capture checks.
 
 ## Recheck
 

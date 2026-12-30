@@ -269,6 +269,8 @@ export const sources = [
   { path: "evidence/verification/menu-native/ubuntu/README.md", file: "menu-native-ubuntu", label: "Ubuntu submenu timing and accessibility" },
   { path: "evidence/verification/menu-native/hover/README.md", file: "menu-native-hover", label: "A pointer that stops during a submenu reveal" },
   { path: "evidence/verification/menu-native/retina/README.md", file: "menu-native-retina", label: "Translucent parent rows in Mac menus" },
+  { path: "evidence/verification/menu-native/visibility/README.md", file: "menu-native-visibility", label: "Selection bounds and light between menu panels" },
+  { path: "evidence/verification/menu-native/palette/README.md", file: "menu-native-palette", label: "Menu text and edges on fifteen backgrounds" },
   { path: "evidence/verification/menu-native/README.md", file: "menu-native-commands", label: "Mac menu commands under a held pointer" },
   { path: "evidence/verification/menu-web/README.md", file: "menu-web-commands", label: "Web menu presses and keyboard focus" },
   { path: "evidence/verification/group/README.md", file: "group-verification", label: "Restoring grouped controls on desktop" },

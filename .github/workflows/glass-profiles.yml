@@ -1444,6 +1444,8 @@ jobs:
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 evidence/verification/menu-native/retina/verify.py
           /usr/bin/python3 evidence/verification/menu-native/hover/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/visibility/verify.py
+          /usr/bin/python3 evidence/verification/menu-native/palette/verify.py
           /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py

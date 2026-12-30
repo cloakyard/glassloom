@@ -10,6 +10,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 [Adaptive text in Rust](evidence/performance/material-solver/README.md#repeated-colors-and-press-feedback) reuses the same material calculation across contrast checks. Repeating two colors still affects the mean brightness, while the contrast search needs to inspect each distinct color only once.
 
+[Desktop menu captions and edges](evidence/verification/menu-native/palette/README.md) align more closely with SwiftUI at 2×. A selected command now [tints the facing edge](evidence/verification/menu-native/visibility/README.md) as its submenu opens. The tint follows the app accent and respects the refraction and saturation settings.
+
 [Nested desktop menus](evidence/verification/menu-native/retina/README.md) now keep the glass visible behind a parent command while you navigate its submenu. Opaque panels keep their solid highlights. If the pointer [reaches a branch during the reveal](evidence/verification/menu-native/hover/README.md) and stops, the next submenu opens when the row becomes visible. Pressing an invisible row still cannot activate it.
 
 [Cloning a retained menu](evidence/performance/menu-copy/README.md) now shares the command tree. Appending a row copies only the edited level. Fresh construction adds one allocation per list.
