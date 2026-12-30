@@ -248,6 +248,11 @@ on:
       - 'evidence/verification/help-web/**'
       - 'evidence/verification/material-footprint/**'
       - 'evidence/performance/material-solver/**'
+      - 'scripts/check-metal-luminance.py'
+      - 'scripts/test_metal_luminance.py'
+      - 'reference/luminance-metal.rs'
+      - 'reference/luminance-metal.m'
+      - 'evidence/interaction/luminance/metal/**'
       - 'scripts/test_status_mac.py'
       - 'scripts/verify-material-motion.py'
       - 'scripts/test_material_motion.py'
@@ -623,6 +628,8 @@ on:
       - 'site/scripts/test-tab-parity.mjs'
       - 'site/scripts/test-tab-focus.mjs'
       - 'site/scripts/test-tab-grip.mjs'
+      - 'site/scripts/test-dock-occlusion.mjs'
+      - 'evidence/verification/dock-occlusion/**'
       - 'site/scripts/test-menu-focus.mjs'
       - 'site/scripts/test-menu-switch.mjs'
       - 'site/scripts/test-command-scopes.mjs'
@@ -1249,6 +1256,7 @@ jobs:
             evidence/verification/status-web
             evidence/verification/material-footprint
             evidence/performance/material-solver
+            evidence/interaction/luminance/metal
             evidence/verification/notebook-layout
             crates/glassloom/examples/quill
             evidence/verification/atlas-desktop
@@ -1340,6 +1348,8 @@ jobs:
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 evidence/performance/material-solver/run.py
+          /usr/bin/python3 evidence/performance/material-solver/history.py
+          /usr/bin/python3 scripts/test_metal_luminance.py
           /usr/bin/python3 scripts/test_material_motion.py
           /usr/bin/python3 scripts/verify-status-mac.py
           /usr/bin/python3 scripts/verify-status-web.py
@@ -1757,6 +1767,7 @@ jobs:
           node site/scripts/test-tab-parity.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-states.json"
           node site/scripts/test-tab-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-focus.json"
           node site/scripts/test-tab-grip.mjs "${modules[0]}" > "$RUNNER_TEMP/tab-grip.json"
+          node site/scripts/test-dock-occlusion.mjs "${modules[0]}"
           node site/scripts/test-menu-focus.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-focus.jsonl"
           node site/scripts/test-menu-switch.mjs "${modules[0]}" > "$RUNNER_TEMP/menu-switch.jsonl"
           node site/scripts/test-command-scopes.mjs "${modules[0]}" > "$RUNNER_TEMP/command-scopes.json"
