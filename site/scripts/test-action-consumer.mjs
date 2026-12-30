@@ -150,9 +150,10 @@ async function checkMenuSlides(page,src) {
       const rest = opener.getBoundingClientRect();
       const press = () => opener.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,
         pointerId:1,pointerType:"touch",isPrimary:true,buttons:1,clientX:rest.x+60,clientY:rest.y+25}));
-      for (const path of ["cancel","move","slide"]) {
+      const pressure = () => opener.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
+      for (const path of ["cancel","blur","move","slide"]) {
         press();
-        const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
+        const lift = pressure();
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
           if (lift) throw Error("Reduced motion animated a menu press");
         } else {
@@ -165,17 +166,30 @@ async function checkMenuSlides(page,src) {
             throw Error("Incorrect menu press footprint "+held.width+" × "+held.height);
         }
         if (path==="move") bar.style.translate = "4px";
-        if (path!=="cancel") {
+        if (path==="move" || path==="slide") {
           send(opener,"pointermove",null);
           if (popup.matches(":popover-open")!==(path==="slide")) throw Error("Lost menu press anchor");
           const box = popup.getBoundingClientRect();
           if (path==="slide" && (Math.abs(box.x-rest.x)>1 || Math.abs(box.y-rest.y)>1))
             throw Error("Opening used the enlarged button");
         }
-        send(opener,"pointercancel",null);
+        const before = opener.getBoundingClientRect().width;
+        if (path==="blur") window.dispatchEvent(new Event("blur"));
+        else send(opener,"pointercancel",null);
         bar.style.translate = "";
-        if (opener.hasAttribute("data-gl-menu-pressed") || popup.matches(":popover-open") ||
-            opener.getBoundingClientRect().width!==rest.width) throw Error("Press survived cancellation");
+        if (opener.hasAttribute("data-gl-menu-pressed") || popup.matches(":popover-open") || log.length)
+          throw Error("Press survived cancellation");
+        // A cancelled pointer unwinds from its visible size. Losing the
+        // window or anchor clears the effect synchronously instead.
+        if (path==="cancel" && lift) {
+          const release = pressure();
+          if (!release || release===lift || release.effect.getTiming().duration!==40 ||
+              Math.abs(opener.getBoundingClientRect().width-before)>.1)
+            throw Error("Cancelled press lost its contraction");
+          await release.finished;
+        }
+        if (pressure() || opener.getBoundingClientRect().width!==rest.width)
+          throw Error("Menu press did not return to rest");
       }
       opener.style.cssText = "";
       const opening = reveal();
