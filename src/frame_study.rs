@@ -459,15 +459,6 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                     assert!(policy.apply(w), "Metal buffering change was rejected");
                 }
                 w.resize(bounds.size);
-                if paired && !unsafe { start_display_strip(crate::mac::host(w)) } {
-                    eprintln!(
-                        "A paired trace needs existing display capture access and a 2x display"
-                    );
-                    std::process::exit(2);
-                }
-                if stream {
-                    unsafe { start_window_stream(crate::mac::host(w)) };
-                }
                 crate::mac::set_capture_appearance(w, false)
             })
             .unwrap();
@@ -477,6 +468,17 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                 .await;
             handle
                 .update(cx, |v, w, cx| {
+                    // ScreenCaptureKit can report the opening animation's
+                    // scaled frame. Read both crops after the shared warm-up.
+                    if paired && !unsafe { start_display_strip(crate::mac::host(w)) } {
+                        eprintln!(
+                            "A paired trace needs existing display capture access and a 2x display"
+                        );
+                        std::process::exit(2);
+                    }
+                    if stream {
+                        unsafe { start_window_stream(crate::mac::host(w)) };
+                    }
                     // A free-running timer can post step one just before a
                     // display callback posts step two, before either renders.
                     // Keep that path available for the original stress study.
