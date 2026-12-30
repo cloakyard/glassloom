@@ -1,0 +1,365 @@
+{
+  "system": "macOS 27.3.1",
+  "viewport": [
+    874,
+    402
+  ],
+  "reducedMotion": true,
+  "mode": "Opaque Coastline with browser-routed Playwright mouse and keyboard input",
+  "browsers": {
+    "chromium": "161.0.8219.4",
+    "webkit": "27.2",
+    "firefox": "162.0.1"
+  },
+  "packages": {
+    "base": "glassloom-8ea99e761229fb7a",
+    "patched": "glassloom-bd86f41d150a3672"
+  },
+  "explanation": {
+    "context": "secondary click on Lake Cove",
+    "inside": "secondary click in the input",
+    "shiftTab": "Shift+Tab",
+    "tab": "Tab",
+    "events": "type, target, relatedTarget, activeElement, document.hasFocus(), defaultPrevented, stage at capture before the dock listener. Dots mark no target. w marks the window."
+  },
+  "cases": [
+    {
+      "browser": "webkit",
+      "action": "context",
+      "base": {
+        "stage": "editing",
+        "active": "BODY",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "contextmenu BUTTON . BODY true false editing",
+          "mouseup BUTTON . BODY true false editing"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BODY",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "contextmenu BUTTON . BODY true false selected",
+          "mouseup BUTTON . BODY true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "webkit",
+      "action": "shiftTab",
+      "base": {
+        "stage": "editing",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false editing",
+          "keyup BODY . BODY false false editing",
+          "keyup BODY . BODY false false editing"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false selected",
+          "keyup BODY . BODY false false selected",
+          "keyup BODY . BODY false false selected"
+        ]
+      }
+    },
+    {
+      "browser": "webkit",
+      "action": "tab",
+      "base": {
+        "stage": "editing",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false editing",
+          "keyup BODY . BODY false false editing"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false selected",
+          "keyup BODY . BODY false false selected"
+        ]
+      }
+    },
+    {
+      "browser": "webkit",
+      "action": "inside",
+      "base": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      },
+      "patched": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      }
+    },
+    {
+      "browser": "chromium",
+      "action": "context",
+      "base": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "contextmenu BUTTON . BUTTON true false selected",
+          "mouseup BUTTON . BUTTON true false selected"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "contextmenu BUTTON . BUTTON true false selected",
+          "mouseup BUTTON . BUTTON true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "chromium",
+      "action": "shiftTab",
+      "base": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "chromium",
+      "action": "tab",
+      "base": {
+        "stage": "editing",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false editing",
+          "keyup BODY . BODY false false editing"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur w . BODY false false selected",
+          "keyup BODY . BODY false false selected"
+        ]
+      }
+    },
+    {
+      "browser": "chromium",
+      "action": "inside",
+      "base": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      },
+      "patched": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      }
+    },
+    {
+      "browser": "firefox",
+      "action": "context",
+      "base": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "contextmenu BUTTON . BUTTON true false selected",
+          "mouseup BUTTON . BUTTON true false selected"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "pointerdown BUTTON . coast-query true false editing",
+          "mousedown BUTTON . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "contextmenu BUTTON . BUTTON true false selected",
+          "mouseup BUTTON . BUTTON true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "firefox",
+      "action": "shiftTab",
+      "base": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BUTTON",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query BUTTON BODY true false editing",
+          "focusout coast-query BUTTON BODY true false editing",
+          "focus BUTTON coast-query BUTTON true false selected",
+          "focusin BUTTON coast-query BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected",
+          "keyup BUTTON . BUTTON true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "firefox",
+      "action": "tab",
+      "base": {
+        "stage": "editing",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur . . BODY true false editing",
+          "blur w . BODY true false editing",
+          "keyup BODY . BODY true false editing"
+        ]
+      },
+      "patched": {
+        "stage": "selected",
+        "active": "BODY",
+        "events": [
+          "keydown coast-query . coast-query true false editing",
+          "blur coast-query . BODY true false editing",
+          "focusout coast-query . BODY true false editing",
+          "blur . . BODY true false selected",
+          "blur w . BODY true false selected",
+          "keyup BODY . BODY true false selected"
+        ]
+      }
+    },
+    {
+      "browser": "firefox",
+      "action": "inside",
+      "base": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      },
+      "patched": {
+        "stage": "editing",
+        "active": "coast-query",
+        "events": [
+          "pointerdown coast-query . coast-query true false editing",
+          "mousedown coast-query . coast-query true false editing",
+          "contextmenu coast-query . coast-query true false editing",
+          "mouseup coast-query . coast-query true false editing"
+        ]
+      }
+    }
+  ]
+}

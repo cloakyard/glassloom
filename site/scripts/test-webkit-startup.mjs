@@ -4,12 +4,12 @@ import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const matched=process.argv[3]==="--matched";
-const local=process.argv[3]==="--launch";
+const local=process.argv[3]==="--launch" ? "launch" : process.argv[3]==="--ready" ? "ready" : null;
 assert.equal(process.argv.length,matched || local ? 4 : 3,
-  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch]");
+  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
-const comparison=local ? JSON.parse(await readFile(new URL("../launch/comparison.json",evidence),"utf8")).devices : null;
+const comparison=local ? JSON.parse(await readFile(new URL("../"+local+"/comparison.json",evidence),"utf8")).devices : null;
 const devices={phone:[1206,1440],pad:[1640,1152]};
 const typedDifference={phone:"6 × 63 px difference at (198, 123)",pad:"4 × 42 px difference at (1176, 42)"};
 const launches=["expansion","submission"];
@@ -17,7 +17,7 @@ const states=["start","selected","editing","typed"];
 const reports={before:{},after:{}};
 for (const side of Object.keys(reports)) for (const device of Object.keys(devices)) {
   const model=device==="phone" ? "iPhone-17" : "iPad-A16";
-  const path=local || matched ? "../"+(local?"launch":"parallel")+"/"+side+"/"+model+"/startup.json" :
+  const path=local || matched ? "../"+(local || "parallel")+"/"+side+"/"+model+"/startup.json" :
     side+"/"+device+".json";
   reports[side][device]=JSON.parse(await readFile(new URL(path,evidence),"utf8"));
 }
@@ -46,8 +46,10 @@ function expectedRows({trace,intervals:t},observed) {
       rows.push(["Link to first poll",p.linkToFirstPoll+" ms"],
         ["First poll to observed ready",p.firstPollToReady+" ms"],
         ["Time inside "+p.polls+(p.polls===1?" poll":" polls"),p.pollBusy+" ms"],
-        ["Observed ready to status check",p.readyToStatus+" ms"],
-        ["Time inside status check",p.statusBusy+" ms"]);
+        ["Observed ready to status check",p.readyToStatus+" ms"]);
+      if ("flushBusy" in p) rows.push(["Time inside flush",p.flushBusy+" ms"],
+        ["Flush to next poll",p.flushToSecondPoll+" ms"]);
+      rows.push(["Time inside status check",p.statusBusy+" ms"]);
     }
   }
   rows.push([t.downMinusLive<0 ? "Press before live" : "Press after live",Math.abs(t.downMinusLive)+" ms"],

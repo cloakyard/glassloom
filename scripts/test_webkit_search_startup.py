@@ -172,5 +172,42 @@ class LocalStartupViewer(unittest.TestCase):
             viewer["inspect_local"](pairs, roots)
 
 
+class WebGPUSubmission(unittest.TestCase):
+    def test_order_reversal_and_recorded_medians(self):
+        archive = traces.parents[1] / "ready"
+        compare = runpy.run_path(str(Path(__file__).with_name("compare-coast-latency.py")))["compare"]
+        forward, reverse = (archive / name for name in ("forward.jsonl", "reverse.jsonl"))
+        summary = compare(forward, reverse)
+        self.assertEqual(summary, read(archive, "timing"))
+        self.assertEqual(summary["versions"], read(archive, "comparison")["devices"]["phone"]["packages"])
+        with self.assertRaisesRegex(ValueError, "reversed"):
+            compare(forward, forward)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "invalid.jsonl"
+            for error, key, value in (("rendering device", "browser", "other build"),
+                                       ("rendering device", "hardware", "another GPU"),
+                                       ("complete pairs", "pairs", [])):
+                rows = [json.loads(line) for line in reverse.read_text().splitlines()]
+                rows[0][key] = value
+                path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+                with self.assertRaisesRegex(ValueError, error):
+                    compare(forward, path)
+
+    def test_retained_first_display_miss(self):
+        archive = traces.parents[1] / "ready"
+        for run in ("before", "after"):
+            for device in ("iPhone-17", "iPad-A16"):
+                root = archive / run / device
+                layout = read(root, "frames")
+                saved = read(root, "rest")
+                self.assertEqual(check["resting_search"](root, layout, from_strip=True), saved)
+                self.assertEqual(saved["matched"], (run, device) != ("before", "iPhone-17"))
+                for visit in ("expansion", "submission"):
+                    trace = read(root, "startup")[visit]["trace"]
+                    glass, _ = check["program_observations"](trace)
+                    self.assertIn("flushBusy", glass)
+                    self.assertIn("flushToSecondPoll", glass)
+
+
 if __name__ == "__main__":
     unittest.main()

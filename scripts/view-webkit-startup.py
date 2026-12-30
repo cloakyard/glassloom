@@ -309,6 +309,10 @@ function paint(){
           row("First poll to observed ready",program.firstPollToReady);
           row("Time inside "+program.polls+(program.polls===1?" poll":" polls"),program.pollBusy);
           row("Observed ready to status check",program.readyToStatus);
+          if(program.flushBusy!==undefined){
+            row("Time inside flush",program.flushBusy);
+            row("Flush to next poll",program.flushToSecondPoll);
+          }
         }else add(card,"p","Shared fence. No per-program polls.");
         row("Time inside status check",program.statusBusy);
       });

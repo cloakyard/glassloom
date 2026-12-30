@@ -15,21 +15,40 @@ final class SearchRotationTests: XCTestCase {
         let close = web.buttons["Close"].firstMatch
         let toolbar = app.toolbars["Toolbar"].firstMatch
         let destination = web.staticTexts["Lake Cove"].firstMatch
-        var frames = [String: [String: [CGFloat]]]()
+        typealias Bounds = [String: [CGFloat]]
+        var frames = [String: Bounds]()
 
         func capture(_ name: String, query: String? = nil) throws {
             // Measure settled rectangles. The simulator can issue several
             // layout and visual viewport updates for a single rotation.
             Thread.sleep(forTimeInterval: 0.8)
-            print("Search scene", name, app.debugDescription)
-            var rects = [String: [CGFloat]]()
-            for (key, element) in [("window", app), ("web", web), ("search", search),
-                                   ("field", field), ("close", close), ("keyboard", keyboard),
-                                   ("toolbar", toolbar), ("result", result), ("destination", destination)]
-                where element.exists {
-                let rect = element.frame
-                rects[key] = [rect.minX, rect.minY, rect.width, rect.height]
+            func measure() -> Bounds {
+                var rects = Bounds()
+                for (key, element) in [("window", app), ("web", web), ("search", search),
+                                       ("field", field), ("close", close), ("keyboard", keyboard),
+                                       ("toolbar", toolbar), ("result", result), ("destination", destination)]
+                    where element.exists {
+                    let rect = element.frame
+                    rects[key] = [rect.minX, rect.minY, rect.width, rect.height]
+                }
+                return rects
             }
+            // An AX read can land partway through keyboard panning. Keep
+            // every sample and fail if the controls keep moving. Never
+            // use the expected coordinates to select a measurement.
+            var rects = measure()
+            var observations = [rects]
+            for _ in 1...4 {
+                Thread.sleep(forTimeInterval: 0.1)
+                let next = measure()
+                observations.append(next)
+                if next == rects { break }
+                rects = next
+            }
+            let data = try JSONSerialization.data(withJSONObject: observations, options: .sortedKeys)
+            print("Rotation samples", name, String(decoding: data, as: UTF8.self))
+            XCTAssertEqual(observations.last, observations.dropLast().last, "Unsettled controls at \(name)")
+            print("Search scene", name, app.debugDescription)
             frames[name] = rects
             let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             image.name = name

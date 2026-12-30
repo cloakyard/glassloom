@@ -392,6 +392,16 @@ def check_rotation(report):
     if set(frames) != set(ROTATION_STEPS) or report.get("submitted") != "Lake Cove":
         raise ValueError("Missing rotation stage or destination")
     phone = report["model"] == "iPhone-17"
+    if "samples" in report:
+        samples = report["samples"]
+        if not isinstance(samples, dict) or set(samples) != set(ROTATION_STEPS):
+            raise ValueError("Missing rotation samples")
+        for stage, rows in samples.items():
+            # The toolbar accessory is reconstructed from the hierarchy
+            # after sampling. Every directly measured rectangle must agree.
+            settled = {k: v for k, v in frames[stage].items() if k != "accessory"}
+            if not isinstance(rows, list) or not 2 <= len(rows) <= 5 or rows[-2:] != [settled, settled]:
+                raise ValueError(f"{stage} missing stable rotation bounds")
     portrait = frames["portrait"].get("window", [])[2:]
     for stage in ROTATION_STEPS:
         frame = frames[stage]
@@ -489,6 +499,14 @@ def replay(package, kind, source, port, out, video, profile=False, rotate=False)
         report = dict(model=kind, runtime="27.3", package=version, sha256=digests,
                       submitted=submission.removeprefix("Submit verified "),
                       frames={key: frames[key] for key in steps})
+        if rotate:
+            report["samples"] = {}
+            for line in lines:
+                if line.startswith("Rotation samples "):
+                    _, _, stage, raw = line.split(" ", 3)
+                    if stage in report["samples"]:
+                        raise ValueError(f"Duplicate rotation samples for {stage}")
+                    report["samples"][stage] = json.loads(raw)
         (out / "frames.json").write_text(json.dumps(report, indent=2) + "\n")
         if rotate:
             check_rotation(report)

@@ -5,9 +5,10 @@ import {readFile,readdir} from "node:fs/promises";
 import {join} from "node:path";
 import {installAdapterProbe,launch,verifyAdapter} from "./inspect/adapter.mjs";
 
-const [before,after,...extra]=process.argv.slice(2);
-if (!before || !after || extra.length)
-  throw Error("Usage: measure-coast-latency.mjs BEFORE_WEB_PACKAGE AFTER_WEB_PACKAGE");
+const [before,after,option,...extra]=process.argv.slice(2);
+const phases=option==="--webgpu-stages";
+if (!before || !after || (option && !phases) || extra.length)
+  throw Error("Usage: measure-coast-latency.mjs BEFORE_WEB_PACKAGE AFTER_WEB_PACKAGE [--webgpu-stages]");
 
 async function files(folder) {
   const modules=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
@@ -22,9 +23,31 @@ async function files(folder) {
   return {version,assets};
 }
 
-function track(webgl) {
+function track({webgl,phases}) {
   if (webgl) Object.defineProperty(navigator,"gpu",{value:undefined});
   const marks=window.marks={};
+  if (phases) {
+    // Mark the last invocation and last completion of each stage, including
+    // the three pipelines created together. Do not query GPU completion.
+    const mark=name=>{marks[name]=performance.now();};
+    function spy(holder,key,title) {
+      const fn=holder[key];
+      holder[key]=function(...args) {
+        mark(title+"Start");
+        const result=fn.apply(this,args);
+        if (result?.then) result.then(()=>mark(title+"Done"),()=>{});
+        else mark(title+"Done");
+        return result;
+      };
+    }
+    spy(navigator.gpu,"requestAdapter","adapter");
+    spy(GPUAdapter.prototype,"requestDevice","device");
+    spy(GPUDevice.prototype,"createRenderPipelineAsync","pipeline");
+    spy(GPUCanvasContext.prototype,"configure","configure");
+    spy(Response.prototype,"text","text");
+    spy(window,"fetch","fetch");
+    spy(GPUQueue.prototype,"submit","submit");
+  }
   const original=HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext=function(type,...args) {
     if (type==="2d" && this.matches("#coast > canvas:first-child")) marks.art ??= performance.now();
@@ -51,7 +74,7 @@ async function measure(browser,app,backend,width) {
     hasTouch:true,isMobile:true,colorScheme:"light"});
   try {
     if (backend==="WebGPU") await installAdapterProbe(page,"hardware");
-    await page.addInitScript(track,backend==="WebGL 2");
+    await page.addInitScript(track,{webgl:backend==="WebGL 2",phases});
     await page.route("**/*",route=>{
       const url=new URL(route.request().url()),file=app.assets.get(url.pathname);
       return url.origin==="http://localhost" && file ? route.fulfill(file) : route.abort();
@@ -72,6 +95,8 @@ async function measure(browser,app,backend,width) {
     const hardware=backend==="WebGPU" ? await verifyAdapter(page,"hardware") : driver;
     assert(hardware && !/swiftshader|llvmpipe|software/i.test(String(hardware)));
     assert(marks.interactive<=marks.art && marks.art<=marks.firstState && marks.firstState<=marks.live);
+    if (phases) assert(marks.pipelineDone<=marks.configureDone && marks.configureDone<=marks.submitStart &&
+      marks.submitStart<=marks.live,"Expected a configured WebGPU canvas before the first live draw");
     return {hardware,marks};
   } finally { await page.close(); }
 }
@@ -79,11 +104,11 @@ async function measure(browser,app,backend,width) {
 const builds=await Promise.all([files(before),files(after)]);
 const browser=await launch("hardware");
 try {
-  for (const backend of ["WebGL 2","WebGPU"]) for (const width of [402,820]) {
+  for (const backend of phases ? ["WebGPU"] : ["WebGL 2","WebGPU"]) for (const width of [402,820]) {
     let hardware;
     const pairs=[];
     // Warm both programs once. The simulator trace separately covers cold launches.
-    for (let i=-1;i<8;i++) {
+    for (let i=-1;i<(phases?14:8);i++) {
       const pair=[];
       for (const index of i%2 ? [1,0] : [0,1]) {
         const result=await measure(browser,builds[index],backend,width);

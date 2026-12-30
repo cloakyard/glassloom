@@ -33,6 +33,31 @@ class SearchRotation(unittest.TestCase):
                 for key in ("model", "runtime", "package", "sha256", "submitted"):
                     self.assertEqual(rotation[key], portrait[key])
 
+    def test_consecutive_rotation_samples_preserve_the_initial_miss(self):
+        for name, model in (("phone", "iPhone-17"), ("pad", "iPad-A16")):
+            with self.subTest(model=model):
+                folder = archive / "ready" / "after" / model
+                first = json.loads((folder / "rotation-first.json").read_bytes())
+                if name == "phone":
+                    with self.assertRaisesRegex(ValueError, "left/right unstable field"):
+                        check["check_rotation"](first)
+                else:
+                    check["check_rotation"](first)
+                report = json.loads((folder / "rotation.json").read_bytes())
+                layout = json.loads((folder / "frames.json").read_bytes())
+                for key in ("model", "runtime", "package", "sha256", "submitted"):
+                    self.assertEqual(report[key], layout[key])
+                    self.assertEqual(first[key], layout[key])
+                check["check_rotation"](report)
+                self.assertEqual(report["frames"], self.report(name)["frames"])
+                rows = report["samples"]["right"]
+                rows[-2]["field"][1] += 0.1
+                with self.assertRaisesRegex(ValueError, "missing stable rotation bounds"):
+                    check["check_rotation"](report)
+                report["samples"]["right"] = rows[-1:]
+                with self.assertRaisesRegex(ValueError, "missing stable rotation bounds"):
+                    check["check_rotation"](report)
+
     def test_glass_follows_keyboard_without_a_window_resize(self):
         folder = archive / "handoff" / "viewport"
         for state, count in (("before", 91520), ("after", 0)):
