@@ -30,7 +30,7 @@ for (const build of ["Previous","Current"]) {
   document.body.append(root);
   const field = root.querySelector("input"), group = root.querySelector("span");
   const [minus,plus] = group.children;
-  const row = records[build] = {touches:[], edits:[], released:[]};
+  let row = records[build] = {touches:[], edits:[], released:[]};
   // Retain only the detached native arithmetic probe during this test.
   const clone = field.cloneNode;
   let probe;
@@ -43,19 +43,42 @@ for (const build of ["Previous","Current"]) {
     const {width,height} = b.getBoundingClientRect();
     return [width,height];
   });
-  for (const type of ["input","change"]) {
-    field.addEventListener(type,() => row.edits.push([type,field.valueAsNumber,performance.now()]));
+  // Test the same mounted control after the matched sequence. Cover it
+  // before the first repeat, between repeats and during a short tap.
+  const sheet = document.createElement("div");
+  sheet.style.cssText = "position:fixed;inset:0;z-index:5;background:white";
+  function cover() {
+    document.body.append(sheet);
+    const {left,top} = plus.getBoundingClientRect();
+    if (document.elementFromPoint(left+10,top+10)===sheet) row.covers.push(performance.now());
   }
+  for (const type of ["input","change"]) {
+    field.addEventListener(type,() => {
+      row.edits.push([type,field.valueAsNumber,performance.now()]);
+      if (type==="change" && row.covers && row.released.length===1 && !sheet.isConnected) cover();
+    });
+  }
+  // A cancelled repeat releases capture. Its lift can target the sheet.
+  let pointer;
   for (const type of ["pointerdown","pointerup","pointercancel"]) {
-    group.addEventListener(type,e => {
+    document.addEventListener(type,e => {
+      if (type==="pointerdown") {
+        if (!group.contains(e.target)) return;
+        pointer = e.pointerId;
+        if (build==="Current" && row.released.length===4)
+          row = records.Covered = {touches:[], edits:[], released:[], covers:[]};
+        if (row.covers && [0,2].includes(row.released.length)) cover();
+      } else if (e.pointerId!==pointer) return;
       row.touches.push([type,e.pointerType,e.isTrusted,e.isPrimary,e.timeStamp,
         e.clientX < plus.getBoundingClientRect().left ? "minus" : "plus"]);
       if (type === "pointerdown") return;
+      pointer = undefined;
       setTimeout(async () => {
+        sheet.remove();
         row.released.push([field.valueAsNumber,!!group.querySelector("[data-gl-stepping]"),
           minus.getAttribute("aria-disabled"),plus.getAttribute("aria-disabled"),calls()]);
         const response = await fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
-        if (response.ok) root.querySelector("p").textContent = build+" recorded "+row.released.length;
+        if (response.ok) root.querySelector("p").textContent = (row.covers ? "Covered" : build)+" recorded "+row.released.length;
       },100);
     },true);
   }

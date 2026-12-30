@@ -17,8 +17,8 @@ final class StepperTests: XCTestCase {
             let middle = CGVector(dx: 0.5, dy: 0.5)
             let right = plus.coordinate(withNormalizedOffset: middle)
             let left = minus.coordinate(withNormalizedOffset: middle)
-            func recorded(_ count: Int) {
-                let receipt = web.staticTexts["\(build) recorded \(count)"].firstMatch
+            func recorded(_ count: Int, _ name: String? = nil) {
+                let receipt = web.staticTexts["\(name ?? build) recorded \(count)"].firstMatch
                 XCTAssertTrue(receipt.waitForExistence(timeout: 5))
             }
             right.tap()
@@ -31,6 +31,13 @@ final class StepperTests: XCTestCase {
             recorded(3)
             right.tap()
             recorded(4)
+            if build == "Current" {
+                for i in 1...4 {
+                    if i <= 2 { right.press(forDuration: 1.5) }
+                    else { right.tap() }
+                    recorded(i, "Covered")
+                }
+            }
         }
     }
 }

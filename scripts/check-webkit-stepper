@@ -32,6 +32,25 @@ def stage(package, dest):
     return dict(module=module, stepper=hashlib.sha256((dest/"stepper.mjs").read_bytes()).hexdigest())
 
 
+def check_covered(row):
+    expected = [(kind, "touch", True, True, "plus") for _ in range(4) for kind in ("pointerdown", "pointerup")]
+    if [(*event[:4], event[5]) for event in row["touches"]] != expected:
+        raise ValueError("Expected four trusted contacts on increase")
+    if row["released"] != [[value, False, "false", "false", calls] for value, calls in
+                           ((.375, 20), (.5, 22), (.5, 22), (.625, 24))]:
+        raise ValueError("Covered stepper repeated, stayed pressed or lost its next tap")
+    if [edit[:2] for edit in row["edits"]] != [[kind, v] for v in (.5, .625) for kind in ("input", "change")]:
+        raise ValueError("Expected one edit before cover and one fresh tap")
+    a, b, c, d, e, f, g, h = [event[4] for event in row["touches"]]
+    first, between, tap = row["covers"]
+    i, j, k, end = [event[2] for event in row["edits"]]
+    # Both holds must cross a repeat deadline under cover. Both taps
+    # must finish within the initial 502 ms interval.
+    if not (a <= first < b < c < i <= j <= between < d < e <= tap < f < g < h <= k <= end
+            and b-first > 502 and d-between > 502 and f-e < 502 and end-g < 502):
+        raise ValueError("Cover did not span a repeat deadline or the captured tap")
+
+
 def check(report, model, *, archived=False, retry=False):
     if report["model"] != model or report["runtime"] != RUNTIME:
         raise ValueError("Mismatched simulator")
@@ -78,6 +97,8 @@ def check(report, model, *, archived=False, retry=False):
         raise ValueError(f"Unexpected archived probe totals for {model}")
     if not 0 < calls[1] < calls[0]:
         raise ValueError(f"Native step calculation count did not improve: {calls}")
+    if not archived:
+        check_covered(report["records"]["Covered"])
     print(model, "matched 9 edits per build, native calculations", *calls, flush=True)
 
 
