@@ -117,6 +117,7 @@ export async function checkDividers(page,chromium) {
   assert.equal(await page.locator("#note").inputValue(),"Keep this draft");
 
   await visit("scroll-bars");
+  assert((await page.locator("#style").boundingBox()).height >= 44, "Edge picker touch target");
   await page.locator("#details").tap();
   const inspector = separator("Resize inspector");
   assert.deepEqual(await drag(inspector,-44,0,"escape"),[244,200,false]);
@@ -127,6 +128,13 @@ export async function checkDividers(page,chromium) {
   await page.locator("#done").tap();
   await page.locator("#details").tap();
   assert.equal(await value(inspector),224);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  for (const button of ["details","top"]) {
+    assert(await page.locator("#"+button).evaluate(el => {
+      const bar = el.parentElement.getBoundingClientRect(), box = el.getBoundingClientRect();
+      return box.top >= bar.top && box.bottom <= bar.bottom;
+    }), button + " clipped at 200% text size");
+  }
 
   await visit("table");
   const widths = () => page.getByRole("columnheader").evaluateAll(nodes => nodes.map(n => n.offsetWidth));

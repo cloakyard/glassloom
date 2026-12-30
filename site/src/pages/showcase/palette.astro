@@ -152,10 +152,18 @@ import "../../../../ports/web/layout.css";
   dialog { width: max(264px,16.5rem); min-height: min(216px, 40vh); --gl-panel: var(--site-surface); --gl-ink: var(--site-ink); font-size: .875rem; }
   .info { display: grid; gap: 8px; }
   .info label { justify-content: space-between; }
-  .info input, .info select { width: 52%; min-width: 0; height: 27px; }
-  #done { padding: 3px 12px; }
+  .info input, .info select { width: 52%; min-width: 0; }
+  @media not (any-pointer: coarse) {
+    .info input, .info select { height: max(27px, 1.5em); }
+  }
+  #done { padding: 3px 12px; white-space: nowrap; }
   .chip { background: var(--tint); border-radius: 9px; }
   .info .chip { height: 70px; margin-inline: 13px; }
+  @container (max-width: 16.5rem) {
+    .info label { flex-direction: column; align-items: stretch; }
+    .info input, .info select { width: 100%; }
+    .info .chip { height: 32px; }
+  }
   .options.gl-column { align-items: stretch; gap: 16px; }
   .options .chip { width: 40px; height: 40px; border: 1px solid var(--site-line); }
   .options output { font-family: var(--site-font-mono); }

@@ -23,7 +23,7 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
       </div>
       <div id="board">
         <div id="sources" hidden><strong>Sources</strong><span id="device"></span></div>
-        <div class="stage">
+        <div class="capture-preview">
           <div id="blank"><strong>Ready to import</strong><span>Open Capture to start</span></div>
           <img hidden id="photo" src={"data:image/jpeg;base64,"+river.toString("base64")} alt="River delta seen from above" />
           <canvas hidden id="page" width="640" height="384" role="img" aria-label="Sample page"></canvas>
@@ -63,7 +63,7 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
   #board { display: flex; margin: 0 14px; border-radius: 14px; overflow: hidden; background: light-dark(#143a4a,#112233); color: white; }
   #sources, #details, #blank { display: grid; align-content: center; text-align: center; gap: 8px; }
   #sources, #details { padding: 12px; background: #224c56; }
-  .stage { display: grid; place-items: center; min-height: 242px; min-width: 0; padding: 16px; flex: 1; }
+  .capture-preview { display: grid; place-items: center; min-height: 242px; min-width: 0; padding: 16px; flex: 1; }
   #blank strong { font-size: 22px; }
   #photo, #page { width: min(100%,360px); height: auto; max-height: 224px; object-fit: contain; border-radius: 6px; }
   #summary { justify-content: space-between; font-size: 13px; padding-block: 12px; }
@@ -76,6 +76,6 @@ const river = await readFile("../crates/glassloom/examples/fieldwork/river.jpg")
     #actions :global(button), .choices button { font-size: 13px; padding-inline: 8px; }
     #board { flex-direction: column; }
     #sources, #details { display: flex; justify-content: center; }
-    .stage { min-height: 192px; }
+    .capture-preview { min-height: 192px; }
   }
 </style>

@@ -212,8 +212,8 @@ import "../../../../ports/web/layout.css";
   #samples :global([role=option]) { cursor: pointer; }
   #samples:focus-visible { outline-offset: -3px; }
   .pinned { position: absolute; display: grid; place-items: center; inset-inline: 0; }
-  #start { top: 0; height: 56px; }
-  #end { bottom: 0; height: 44px; }
+  #start { top: 0; min-height: 56px; }
+  #end { bottom: 0; min-height: 44px; }
   #frame:not([data-horizontal]) .pinned::before {
     content: ""; position: absolute; left: 16px; width: 10px; height: 10px; border-radius: 50%; background: #00ccff;
   }

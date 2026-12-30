@@ -283,6 +283,15 @@ async function settingsAndSwatches(page) {
       cells.map(el=>[el.offsetWidth,el.offsetHeight]));
     assert(sizes.length && sizes.every(([w,h])=>w>=44 && h>=44));
   }
+  await page.setViewportSize({width:320,height:640});
+  await page.goto(url("palette"));
+  await page.evaluate(() => { document.documentElement.style.fontSize = "32px"; });
+  await page.locator("#details").tap();
+  const panel = page.getByRole("dialog");
+  assert(await panel.evaluate(el => el.scrollHeight <= el.clientHeight &&
+    [...el.querySelectorAll("button,select,input")].every(field => field.offsetHeight >= 44)),
+    "Palette controls must fit at 200% text size");
+  await page.locator("#done").tap();
 }
 
 // Feed touches through browser hit testing, native range defaults, capture,

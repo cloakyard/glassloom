@@ -76,6 +76,16 @@ async function run(browser,touch,lightbox) {
     const open = () => opener.getAttribute("aria-expanded").then(v => v==="true");
     const count = () => frame.locator("#total").textContent();
     await opener.waitFor();
+    if (lightbox) {
+      const blank = frame.locator("#blank");
+      await blank.waitFor();
+      assert(await blank.evaluate(el => {
+        // The white prompt needs the dark board behind it, including in Light.
+        for (let n=el; n && n.id!=="board"; n=n.parentElement)
+          if (getComputedStyle(n).backgroundColor!=="rgba(0, 0, 0, 0)") return false;
+        return !!el.closest("#board");
+      }), "The capture preview covers the empty state's background");
+    }
     if (touch) {
       await opener.scrollIntoViewIfNeeded();
       assert(await opener.evaluate(el=>{

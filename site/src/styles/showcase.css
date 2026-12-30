@@ -49,7 +49,10 @@
 /* Grow the settings around a comparison. Its measured reference drawing
    keeps the exact coordinates used in the desktop recordings. */
 @media (any-pointer: coarse) {
-  .site-page .site-adjustments :is(input[type=range], input[type=color], select) { min-height: 44px; }
+  /* WebKit ignores min-height on native dropdowns. Keep the system picker
+     and leave room for one line plus the largest field padding and border. */
+  .site-page :where(select:not([multiple], [size])) { block-size: max(44px, 1lh + 22px); }
+  .site-page .site-adjustments :is(input[type=range], input[type=color]) { min-height: 44px; }
   .site-page .site-adjustments label:has(> input:is([type=checkbox],[type=radio])):not(.site-option) {
     display: flex;
     align-items: center;
