@@ -246,6 +246,7 @@ on:
       - 'evidence/verification/material-contrast/**'
       - 'evidence/verification/material-bounded/**'
       - 'evidence/verification/material-stratified/**'
+      - 'evidence/verification/material-twelve/**'
       - 'evidence/verification/material-split/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
@@ -714,6 +715,7 @@ on:
       - 'site/scripts/test-foreground-history.mjs'
       - 'site/scripts/check-material-preferences.mjs'
       - 'evidence/verification/material-preferences/handoff/**'
+      - 'evidence/verification/material-preferences/replacement/**'
       - 'site/scripts/test-adaptive-material.mjs'
       - 'site/scripts/test-luminance-preview.mjs'
       - 'site/scripts/test-luminance-photos.mjs'
@@ -1327,6 +1329,7 @@ jobs:
             evidence/verification/material-contrast
             evidence/verification/material-bounded
             evidence/verification/material-stratified
+            evidence/verification/material-twelve
             evidence/verification/material-split
             evidence/verification/material-finish
             evidence/verification/material-text
@@ -1339,6 +1342,7 @@ jobs:
             evidence/verification/status-linux
             evidence/verification/material-footprint
             evidence/verification/material-preferences/handoff
+            evidence/verification/material-preferences/replacement
             evidence/verification/menu-native
             evidence/interaction/menu/tree/previews/linux
             evidence/performance/menu-copy
@@ -1433,6 +1437,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
           /usr/bin/python3 evidence/verification/material-bounded/verify.py
           /usr/bin/python3 evidence/verification/material-stratified/verify.py
+          /usr/bin/python3 evidence/verification/material-twelve/verify.py
           /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced
@@ -1452,6 +1457,7 @@ jobs:
           /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
+          /usr/bin/python3 evidence/verification/material-preferences/replacement/verify.py
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py
@@ -1488,6 +1494,7 @@ jobs:
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/sampling.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/rim_budget.py
+          /usr/bin/python3 evidence/verification/shapes/coarse-rim/neighbors/verify.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py

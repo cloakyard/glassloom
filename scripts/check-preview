@@ -20,6 +20,7 @@ python=${PYTHON:-python3}
 "$python" scripts/test_material_contrast.py
 "$python" evidence/verification/material-bounded/verify.py
 "$python" evidence/verification/material-stratified/verify.py
+"$python" evidence/verification/material-twelve/verify.py
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
@@ -33,6 +34,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-motion.py --linux
 "$python" scripts/verify-material-motion.py --windows
 "$python" evidence/verification/material-preferences/handoff/verify.py
+"$python" evidence/verification/material-preferences/replacement/verify.py
 "$python" evidence/verification/material-footprint/verify.py > /dev/null
 "$python" evidence/performance/material-solver/run.py
 "$python" evidence/performance/material-solver/history.py
@@ -74,6 +76,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
 "$python" evidence/verification/shapes/coarse-rim/sampling.py
 "$python" evidence/verification/shapes/coarse-rim/rim_budget.py
+"$python" evidence/verification/shapes/coarse-rim/neighbors/verify.py
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py
