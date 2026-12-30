@@ -2,7 +2,7 @@
 
 On December 30, 2026 the [SwiftUI reference](../../../../reference/interaction/HelpReference.swift) and [Almanac](../../../../crates/glassloom/examples/almanac/scene.rs) ran on an M2 Max with macOS 27.3.1 (26C91), Xcode 27.3 (27C47) and a 2× display. The [driver](../../../../reference/interaction/HelpMotion.swift) recorded only the fixture application with ScreenCaptureKit. This includes the separate SwiftUI popover window. It used Quartz mouse and Escape events plus AXPress. The 44 pt layout also used a mouse.
 
-The [Windows ARM comparison](windows/README.md) samples a single client column through opening, dismissal and an interrupted reveal.
+The [Windows ARM comparison](windows/README.md) samples a single client column through opening, dismissal and an interrupted reveal. The [Windows face](windows/face/README.md) and [Ubuntu replay](linux/README.md) use both SwiftUI appearances to compare foreground contrast, circular press feedback and panel transitions.
 
 ## Observations
 

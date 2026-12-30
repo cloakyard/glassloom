@@ -2165,6 +2165,10 @@ Register handlers for these app-defined actions on the active view only when the
 
 Switch to `extra.set_style(GlassMenuBarStyle::Panel, w, cx)` for a custom view. Build it in `extra.overlay("capture-layer", || self.panel(cx))` and track `extra.panel_focus()` on its first enabled control. Adjust `.strength()` for the trigger and presentation together. Use `.content_backing()` to improve panel contrast over artwork.
 
+For a [Mac status menu](../evidence/verification/status-mac/motion/README.md), a user can hold the system item, drag into a command and release it. A lift on the opener leaves the menu open. The detached menu appears immediately. Custom panels and in-window point menus keep their own transitions.
+
+On Web, call `extra.invalidateCommands()` when a device disconnects, reconnects or changes identity, even between two renders. This closes an open command menu and cancels pending activation without closing a custom panel. Pass `false` to keep focus elsewhere. See the [Web status example](../ports/web/README.md) and [input replay](../evidence/verification/status-web/motion/README.md).
+
 On macOS, use `extra.install_with_panel(w, cx, Self::panel)` in place of `install` to open a [detached menu or panel below the status item](../evidence/verification/status-mac/README.md) while another app stays active. Pass the same builder to both presentations. Notify the owner when its data changes to refresh the detached panel. Toolbar clicks and shortcuts still use the owning window. Call `cx.notify()` on the owning view when command availability changes. The open menu refreshes after the owner paints. A disabled selection clears, and a held press stays cancelled even if the command becomes available again before release. Dispatch rechecks the original owner, focus and availability. If you dismiss on window deactivation, guard the call with `extra.is_presented_in(w, cx)` so a toolbar losing focus leaves its detached status window open.
 
 ```rust
@@ -3346,6 +3350,8 @@ let guide = GlassLink::new("calendar-guide", "Calendar help", "https://example.o
     .into_help()
     .strength(0.65);
 ```
+
+When the toolbar has a known solid background, pass its current sRGB color to `GlassHelpLink::opaque_backdrop` on each render. Use the same color you paint under the button. The control pairs the glyph with the surface and checks contrast during a press. It follows the global `GlassAdaptiveMaterial` preference. Use `.adaptive_material(true)` or `.adaptive_material(false)` on an individual link to override it. Omit the backdrop for unknown or moving content. See [Almanac](../crates/glassloom/examples/almanac/scene.rs) and the [dark appearance measurement](../evidence/verification/help-routing/motion/windows/face/README.md).
 
 The desktop Help button is 24 pt across. The global touch presentation increases it to 44 pt. Use `GlassHelpLink::new` for a local action such as opening a popover. Text links and URL-based Help buttons cancel a held press if you replace or disable the destination, even if you restore it before release. Updating the label alone keeps the press active when the hit area stays in place.
 

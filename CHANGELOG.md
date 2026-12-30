@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Mac status menus](evidence/verification/status-mac/motion/README.md) now support dragging directly from a held status item onto a command. The detached menu shows its rows on the first visible frame. On [Web](evidence/verification/status-web/motion/README.md), a held touch opens the panel on release and `invalidateCommands()` cancels stale device actions.
+
+[Help buttons](docs/integration.md#add-links-and-labels) can now pair the glyph and pressed surface with a known toolbar color. Use `.opaque_backdrop(color)` to keep the question mark legible on bright toolbars in dark windows. On [Linux X11](evidence/verification/help-routing/motion/linux/README.md), holding Escape dismisses one nested Help panel per press.
+
 [Desktop sheets](evidence/verification/dispatch-replay/motion/README.md) slide in and can reverse while opening. Catch the moving handle to change heights or press Escape to cancel a drag. [Mac popovers](evidence/verification/help-routing/motion/README.md) and [Web Help](evidence/verification/help-web/motion/README.md) can reopen during dismissal. These transitions respect Reduce Motion.
 
 [Postcard on Windows](evidence/verification/share-windows/README.md) now has a repeatable local receiver test for successful shares and focus return.

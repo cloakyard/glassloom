@@ -1,5 +1,7 @@
 # Calendar Help on Windows ARM64
 
+See the [paired foreground comparison](face/README.md) for 24 and 44 px button presses, the dark SwiftUI reference, cold and warm Escape samples and nested focus.
+
 On Windows 11 build 26300.10251 in UTM at 96 DPI, [Almanac](../../../../../crates/glassloom/examples/almanac/scene.rs) opened Help from a mouse click and from Space. Escape and a click outside returned the sampled column to its original values. A second Escape during entry reversed before reaching the open state. The [filtered event log](events.json) shows one dismissal for each opening.
 
 | Action | Intermediate column readings | 10–90% change | First reading at rest |
