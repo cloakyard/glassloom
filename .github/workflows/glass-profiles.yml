@@ -265,7 +265,9 @@ on:
       - 'reference/material-motion-metal.m'
       - 'reference/material-motion-metal.rs'
       - 'crates/glassloom/examples/material/motion.rs'
-      - 'ports/linux/examples/material_motion.rs'
+      - 'crates/glassloom/examples/material_motion.rs'
+      - 'ports/windows/material_motion.py'
+      - 'ports/windows/window_pixels.py'
       - 'ports/linux/material_motion.py'
       - 'scripts/capture-material-linux'
       - 'patches/gpui-0.2.2-window-contrast.patch'
@@ -1369,6 +1371,7 @@ jobs:
           /usr/bin/python3 scripts/verify-material-motion.py --apple-gpu
           /usr/bin/python3 scripts/verify-material-motion.py --metal
           /usr/bin/python3 scripts/verify-material-motion.py --linux
+          /usr/bin/python3 scripts/verify-material-motion.py --windows
           /usr/bin/python3 evidence/verification/material-footprint/verify.py > /dev/null
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py

@@ -4,7 +4,7 @@ All **5,120 protected labels** passed 4.5∶1 in 512 Web screenshots across soft
 
 The [packaged Web module](../../performance/control-usage/README.md#web) was `glassloom-67ec106dc39ec3c7`. On December 30, 2026, Playwright drove Chromium 161.0.8219.4 on macOS 27.3.1 (26C91) at 2×. Both WebGPU and WebGL 2 ran on SwiftShader and again on the physical Apple M2 Max. The [hardware record](apple/capture.json) identifies the non-fallback Apple device configured on the WebGPU canvas and the ANGLE Metal renderer on the WebGL 2 canvas. Chromium emulated the color scheme, contrast and transparency media features through the DevTools protocol. No physical touch input or macOS preference changes were involved.
 
-The [native Metal replay](metal/README.md) checked the same five materials across 128 frames. All 1,280 labels cleared 4.5∶1.
+The [Metal](metal/README.md), [Ubuntu ARM64](linux/README.md) and [Windows ARM64](windows/README.md) replays each checked the same five materials across 128 frames. All 3,840 native labels cleared 4.5∶1. With the two Web runs, that gives **8,960 passing labels**. These counts measure contrast during a sequence of frames. Display timing and live system preference changes need separate tests.
 
 ## What changed on screen
 
@@ -45,6 +45,9 @@ Regrade the archive from the repository root.
 ```sh
 python3 scripts/verify-material-motion.py
 python3 scripts/verify-material-motion.py --apple-gpu
+python3 scripts/verify-material-motion.py --metal
+python3 scripts/verify-material-motion.py --linux
+python3 scripts/verify-material-motion.py --windows
 python3 scripts/test_material_motion.py
 ```
 

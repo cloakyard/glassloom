@@ -52,6 +52,8 @@ on:
       - 'crates/glassloom/examples/images/**'
       - 'crates/glassloom/examples/gradients.rs'
       - 'crates/glassloom/examples/gradients/**'
+      - 'crates/glassloom/examples/material_motion.rs'
+      - 'crates/glassloom/examples/material/**'
       - 'crates/glassloom/examples/shapes.rs'
       - 'crates/glassloom/examples/shapes/**'
       - 'reference/interaction/shapes.points'
@@ -274,11 +276,11 @@ jobs:
           } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
       - name: Install image tools
         run: python -m pip install -r ports/windows/requirements.txt
-      - name: Check dark and light search captures and partial scanline detection
-        run: python -m unittest scripts.test_windows_readback.SearchReadback scripts.test_windows_readback.PartialScanline
+      - name: Check search and material captures and partial scanline detection
+        run: python -m unittest scripts.test_windows_readback.SearchReadback scripts.test_windows_readback.PartialScanline scripts.test_windows_readback.MaterialMotionReadback
       - name: Build native tests and library
         id: build
-        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example indicators --example toolbar
+        run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example material_motion --example indicators --example toolbar
       - name: Test the root library and verify calibration against macOS recordings
         run: cargo test --locked -p glassloom --features windows-glass --lib --example calibration --test calibration
       - name: Check the standalone D3D11 probe and its portable fixture pack
