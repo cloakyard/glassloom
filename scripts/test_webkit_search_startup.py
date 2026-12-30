@@ -239,6 +239,57 @@ class DockStartup(unittest.TestCase):
                         self.assertLess(trace["snapshots"]["start"]["relativeToLiveMs"][0], 0)
 
 
+class EagerSubmission(unittest.TestCase):
+    study = traces.parents[1] / "immediate"
+
+    def test_same_build_for_startup_crops_and_interrupted_holds(self):
+        compare = runpy.run_path(str(Path(__file__).with_name("compare-coast-latency.py")))["compare"]
+        for folder in (self.study, self.study / "isolated"):
+            result = compare(folder / "forward.jsonl", folder / "reverse.jsonl")
+            self.assertEqual(result, read(folder, "timing"))
+        before, after = read(self.study, "timing")["versions"]
+        self.assertEqual(before, result["versions"][0])
+        self.assertNotEqual(after, result["versions"][1])
+        crops = runpy.run_path(str(self.study / "crops.py"))["verify"](self.study)
+        self.assertEqual(crops["versions"], [before, after])
+        # The first solid tablet image differed by a single code value.
+        # Keep the miss visible, even though all live images were identical.
+        changed = {(run, key): (pair["changed"], pair["peak"])
+                   for run, pairs in crops["runs"].items() for key, pair in pairs.items() if pair["changed"]}
+        self.assertEqual(changed, {("crops", "gl/820-dark-before"): (403, 1)})
+        pixels = read(self.study, "pixels")
+        self.assertEqual((pixels["build"], pixels["cases"]), (after, 144))
+        self.assertEqual(pixels["matchedPixels"], dict(general=4838400, controls=4838400))
+        holds = read(self.study, "holds")["results"]
+        self.assertEqual([row["backend"] for row in holds], ["WebGPU", "WebGL 2"])
+        for row in holds:
+            self.assertEqual(row["package"], after)
+            self.assertEqual(row["interruptions"], [
+                dict(reducedMotion=motion, cancel="Search", movingOnRegrip=motion == "no-preference",
+                     commits=["route"], focus="route") for motion in ("no-preference", "reduce")])
+
+    def test_cold_openings_and_rotations_use_the_compared_builds(self):
+        versions = read(self.study, "timing")["versions"]
+        for model, (device, _, _, count) in grader["MODELS"].items():
+            rotation = read(self.study / "after" / model, "rotation")
+            check["check_rotation"](rotation)
+            self.assertEqual(rotation["package"], versions[1])
+            for run in (self.study, self.study / "repeat"):
+                report = read(run, "comparison")["devices"][device]
+                self.assertEqual(report["packages"], versions)
+                self.assertEqual(report["rectangles"], [count, count])
+                self.assertEqual(report["changedControls"], {})
+                for index, side in enumerate(("before", "after")):
+                    folder = run / side / model
+                    layout = read(folder, "frames")
+                    self.assertEqual(layout["package"], versions[index])
+                    if side == "after":
+                        self.assertEqual(rotation["sha256"], layout["sha256"])
+                    rest, _ = grader["samples"](folder, layout)
+                    self.assertEqual(report["restMatched"][index], rest["matched"])
+                    self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+
+
 class WebGPUSubmission(unittest.TestCase):
     def test_order_reversal_and_recorded_medians(self):
         archive = traces.parents[1] / "ready"

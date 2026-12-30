@@ -248,6 +248,7 @@ on:
       - 'site/scripts/test-status-web.mjs'
       - 'site/scripts/test-panel-editors.mjs'
       - 'site/scripts/test-panel-escape.mjs'
+      - 'site/scripts/test-panel-parent.mjs'
       - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
       - 'site/scripts/help-press.mjs'
@@ -704,6 +705,7 @@ on:
       - 'site/scripts/test-search-focus-loss.mjs'
       - 'site/scripts/test-search-tablet.mjs'
       - 'site/scripts/test-search-hold.mjs'
+      - 'site/scripts/test-search-reduced.mjs'
       - 'site/scripts/test-search-pair.mjs'
       - 'site/scripts/test-webkit-startup.mjs'
       - 'site/scripts/test-tab-landing.mjs'
@@ -1625,10 +1627,10 @@ jobs:
           /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-snaps.html" --before "$snaps/before" --after "$snaps/after" --report "$RUNNER_TEMP/snaps.json"
           cmp "$RUNNER_TEMP/snaps.json" "$snaps/comparison.json"
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-snaps.html" --snapshots
-          dock=evidence/interaction/convergence/search-mobile/compact/dock
-          for run in dock dock-repeat; do
-            study="$dock"
-            if [ "$run" = dock-repeat ]; then study="$dock/repeat"; fi
+          compact=evidence/interaction/convergence/search-mobile/compact
+          for run in dock dock-repeat immediate immediate-repeat; do
+            study="$compact/${run%-repeat}"
+            if [[ "$run" == *-repeat ]]; then study="$study/repeat"; fi
             /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/$run.html" --before "$study/before" --after "$study/after" --report "$RUNNER_TEMP/$run.json"
             cmp "$RUNNER_TEMP/$run.json" "$study/comparison.json"
             node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/$run.html" "--$run"
@@ -1787,6 +1789,7 @@ jobs:
           node site/scripts/test-panel-editors.mjs "${modules[0]}" > "$RUNNER_TEMP/status-editors.json"
           node site/scripts/test-panel-editors.mjs "${modules[0]}" --ownership > "$RUNNER_TEMP/status-ownership.json"
           node site/scripts/test-panel-escape.mjs "${modules[0]}" > "$RUNNER_TEMP/status-escape.json"
+          node site/scripts/test-panel-parent.mjs "${modules[0]}" > "$RUNNER_TEMP/status-parent.json"
           node evidence/verification/status-web/nested.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/status-nested.json"
           node site/scripts/test-share-preview.mjs "$RUNNER_TEMP/unpacked/glassloom-web" > "$RUNNER_TEMP/share-preview.jsonl"
           /usr/bin/python3 scripts/verify-share-preview.py --web "$RUNNER_TEMP/share-preview.jsonl"
@@ -1884,6 +1887,7 @@ jobs:
           node site/scripts/test-search-tablet.mjs --dwell
           node site/scripts/test-search-tablet.mjs --tap-clock
           node site/scripts/test-search-hold.mjs
+          node site/scripts/test-search-reduced.mjs
           node site/scripts/test-tab-landing.mjs
           node site/scripts/test-coast-startup.mjs
       - name: Typecheck and run the React editor from the extracted ZIP

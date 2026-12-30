@@ -4,10 +4,10 @@ import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const matched=process.argv[3]==="--matched";
-const local=process.argv[3]==="--dock-repeat" ? "dock/repeat" :
-  ["--launch","--ready","--snapshots","--dock"].includes(process.argv[3]) ? process.argv[3].slice(2) : null;
+const local=["--dock-repeat","--immediate-repeat"].includes(process.argv[3]) ? process.argv[3].slice(2).replace("-repeat","/repeat") :
+  ["--launch","--ready","--snapshots","--dock","--immediate"].includes(process.argv[3]) ? process.argv[3].slice(2) : null;
 assert.equal(process.argv.length,matched || local ? 4 : 3,
-  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots|--dock|--dock-repeat]");
+  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots|--dock|--dock-repeat|--immediate|--immediate-repeat]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
 const comparison=local ? JSON.parse(await readFile(new URL("../"+local+"/comparison.json",evidence),"utf8")).devices : null;
