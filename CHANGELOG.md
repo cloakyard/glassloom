@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Desktop tables](evidence/performance/table-columns/README.md) reuse fitted columns while scrolling or changing the selection. [Web tabs and pickers](evidence/performance/dock-pointer/README.md) keep their lettering in place as the mouse lens moves across a destination, avoiding repeated canvas uploads.
+
+The [shared Metal and Direct3D planner](evidence/performance/moving-rows/README.md) can update a moving row of lenses together. Individual controls still update independently.
+
 [Windows glass](evidence/windows/arm64/plan/README.md) now reuses draw plans and transfers fewer backdrop pixels. Moving backgrounds still refresh on every draw. Oversized corners and sheet edges retain enough pixels for refraction.
 
 A [held menu command](evidence/verification/menu-native/touch-owner/README.md) keeps its highlight when a mouse clicks elsewhere. [Web Search](evidence/verification/search-focus-loss/split/README.md) restores the tab row when a field becomes unavailable as the layout widens, preserving the draft and selection.
