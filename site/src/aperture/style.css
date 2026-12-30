@@ -152,7 +152,7 @@ h2 {font-size:1.25rem;line-height:1.25;margin:0;font-weight:600}
 #panel hr {border:none; height:1px; background:#fff3; margin:2px 0}
 #panel p, #engine {font-size:.8125rem;line-height:calc(18 / 13)}
 #panel p {margin:8px 0}
-#panel .row:last-child {min-height:19px}
+#panel .row:last-child {min-height:19px;flex-wrap:wrap}
 #engine {font-weight:500;color:#f7faff}
 @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
   /* Use the current body size to give the settings more room on iPad. */
@@ -167,6 +167,7 @@ h2 {font-size:1.25rem;line-height:1.25;margin:0;font-weight:600}
   #panel #engine {font-weight:500}
   #panel .row.size {flex-wrap:wrap}
 }
+#retry {white-space:nowrap}
 #retry>span {padding:0 12px}
 #fallback {
  position:absolute;top:calc(var(--top) + 68px);left:var(--left);max-width:calc(100% - var(--left) - var(--right));

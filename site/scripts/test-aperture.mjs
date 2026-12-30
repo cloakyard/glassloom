@@ -144,6 +144,13 @@ async function typography(page) {
         })
       }));
       assert(settings.overflow <= 1);
+      if (await page.locator("#retry").isVisible()) {
+        assert(await page.locator("#retry span").evaluate(el=>{
+          const text=document.createRange();
+          text.selectNodeContents(el);
+          return text.getClientRects().length===1;
+        }), "Retry must remain on one line");
+      }
       assert.deepEqual(settings.metrics,[[20,25],[17,22],[15,20],[13,18],[13,18]].map(
         ([size,line]) => [size*scale,line*scale,true]));
     }
