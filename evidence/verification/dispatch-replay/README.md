@@ -4,6 +4,8 @@ The [Dispatch inbox](../../../crates/glassloom/examples/dispatch/scene.rs) exerc
 
 ## What changed
 
+- The [moving sheet replay](motion/README.md) catches the handle during entry and while changing stops. It checks the rendered grip against the pointer and the accessible action throughout both interruptions.
+
 - The visible grip grew from 46 × 5 to 60 × 4 pt. Its hit region still spans the first 28 pt of the sheet. In the [earlier Mac frames](before/), all four comparisons with the new frames changed exactly 416 physical pixels each, confined to the handle. This includes the smallest and largest detents in both appearances.
 - Home and End go directly to the first and last distinct heights. End during a drag takes ownership immediately. A later pointer release leaves the new selection in place.
 - The [presentation session](../../../crates/glassloom/src/presentation.rs) resolves, sorts and merges available heights once per host height. The grip, release handlers and keyboard steps share the result. The [unit tests](../../../crates/glassloom/src/presentation.rs) check allocation reuse and resizing across two detents that temporarily coincide. No display speedup was measured.

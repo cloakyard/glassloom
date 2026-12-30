@@ -143,6 +143,7 @@ enum Travel {
     },
     Settle {
         start: Pixels,
+        hidden: Pixels,
         since: Instant,
     },
 }
@@ -172,52 +173,187 @@ impl Travel {
         })
     }
 
+    fn released(
+        self,
+        source: DragSource,
+        y: Pixels,
+        values: &Stops,
+        selected: Detent,
+        available: Pixels,
+    ) -> Option<(Pixels, Detent)> {
+        let travel = self.moved(source, Some(y))?;
+        let Self::Drag { down, start, .. } = travel else {
+            return None;
+        };
+        let (height, _) = travel.sample(start, values, Instant::now(), true);
+        let next = nearest(values, height);
+        // A stationary pickup must resume the trip to the committed stop.
+        // Resizing can also collapse several identifiers into one height.
+        let keep =
+            down == y || height == start || next.resolve(available) == selected.resolve(available);
+        Some((height, if keep { selected } else { next }))
+    }
+
+    fn remaining(since: Instant, now: Instant) -> f32 {
+        let t = (now.saturating_duration_since(since).as_secs_f32() / 0.18).min(1.);
+        (1. - t).powi(3)
+    }
+
     fn sample(self, target: Pixels, stops: &Stops, now: Instant, reduced: bool) -> (Pixels, bool) {
         match self {
             Self::Rest => (target, false),
             Self::Drag { down, start, y, .. } => (
-                (start + down - y).clamp(stops[0].1, stops.last().unwrap().1),
+                // During entry the visible grip can be below the lowest stop.
+                // Catch it there without permitting any further downward pull.
+                (start + down - y).clamp(start.min(stops[0].1), stops.last().unwrap().1),
                 false,
             ),
-            Self::Settle { start, since } => {
-                let t = (now.saturating_duration_since(since).as_secs_f32() / 0.18).min(1.);
-                if reduced || t >= 1. {
+            Self::Settle {
+                start,
+                hidden,
+                since,
+            } => {
+                if reduced || (start == target && hidden == px(0.)) {
                     return (target, false);
                 }
-                let value = target + (start - target) * (1. - t).powi(3);
-                (value.clamp(stops[0].1, stops.last().unwrap().1), true)
+                let remaining = Self::remaining(since, now);
+                if remaining == 0. {
+                    return (target, false);
+                }
+                let value = target + (start - target) * remaining;
+                (
+                    value.clamp(start.min(stops[0].1), stops.last().unwrap().1),
+                    true,
+                )
             }
         }
     }
 }
 
-// Only a fixed sheet begins in Opening. Remember whether a visible frame was
-// actually requested. The clock alone cannot tell if the host rendered it.
+// The body keeps its full layout while entering. Once a grip or a detent
+// command takes over, only the backdrop continues on the entry clock.
 #[derive(Clone, Copy)]
 struct Transition {
     motion: Motion,
-    entered: bool,
+    caught: bool,
+    last: Option<(Frame, Pixels)>,
+}
+
+struct PanelFrame {
+    frame: Frame,
+    height: Pixels,
+    moving: bool,
+    finished: bool,
+}
+
+impl PanelFrame {
+    fn visible_height(&self) -> Pixels {
+        self.height * (1. - self.frame.rise)
+    }
 }
 
 impl Transition {
-    fn new(fixed: bool, now: Instant) -> Self {
+    fn new(sheet: bool, now: Instant) -> Self {
         Self {
-            motion: if fixed {
+            motion: if sheet {
                 Motion::Opening(now)
             } else {
                 Motion::Ready
             },
-            entered: false,
+            caught: false,
+            last: None,
         }
     }
 
-    fn sample(&mut self, now: Instant, reduced: bool) -> (Frame, bool) {
-        let entering = matches!(self.motion, Motion::Opening(_));
-        let (frame, result) = self.motion.sample(now, reduced);
-        if entering && (102. * frame.backdrop).round() > 0. {
-            self.entered = true;
+    fn settle(self, start: Pixels, since: Instant) -> Travel {
+        // A detent selected before the first paint is the opening target.
+        let Some((frame, layout)) = self.last else {
+            return Travel::Rest;
+        };
+        let hidden = if frame.rise > 0. {
+            (layout - start).max(px(0.))
+        } else {
+            px(0.)
+        };
+        Travel::Settle {
+            start,
+            hidden,
+            since,
         }
-        (frame, result.is_some())
+    }
+
+    fn closing(self) -> bool {
+        matches!(self.motion, Motion::Closing(..) | Motion::Done)
+    }
+
+    // Reverse from the last painted geometry, even after a delayed event,
+    // a grip release or a change of detent. A cover closes synchronously.
+    fn cancel(&mut self, now: Instant) -> bool {
+        let Some((frame, _)) = self.last else {
+            return false;
+        };
+        if !self.closing() {
+            self.motion = Motion::Closing(now, frame, crate::SheetAction::Cancel);
+        }
+        true
+    }
+
+    fn sample(
+        &mut self,
+        now: Instant,
+        reduced: bool,
+        travel: Travel,
+        target: Pixels,
+        stops: &Stops,
+    ) -> PanelFrame {
+        let entering = matches!(self.motion, Motion::Opening(_));
+        let (mut frame, result) = self.motion.sample(now, reduced);
+        if self.closing() {
+            let height = self
+                .last
+                .map_or(target, |(_, height)| height)
+                .min(stops.last().unwrap().1);
+            return PanelFrame {
+                frame,
+                height,
+                moving: !matches!(self.motion, Motion::Done),
+                finished: result.is_some(),
+            };
+        }
+        let (visible, settling) = travel.sample(target, stops, now, reduced);
+        self.caught |= !matches!(travel, Travel::Rest);
+        let height = if self.caught {
+            // Preserve the offscreen part of a taller body on pickup. Settle
+            // its layout and grip together, without reflow on the first frame.
+            let body = match travel {
+                Travel::Drag { .. } => self
+                    .last
+                    .filter(|(frame, _)| frame.rise > 0.)
+                    .map_or(visible, |(_, h)| h),
+                Travel::Settle { hidden, since, .. } if settling && hidden > px(0.) => {
+                    visible + hidden * Travel::remaining(since, now)
+                }
+                _ => visible,
+            };
+            let layout = body.max(visible).clamp(stops[0].1, stops.last().unwrap().1);
+            frame.rise = if layout > visible {
+                (layout - visible) / layout
+            } else {
+                0.
+            };
+            layout
+        } else {
+            visible
+        };
+        if (entering || self.last.is_some()) && (102. * frame.backdrop).round() > 0. {
+            self.last = Some((frame, height));
+        }
+        PanelFrame {
+            frame,
+            height,
+            moving: settling || matches!(self.motion, Motion::Opening(_)),
+            finished: false,
+        }
     }
 }
 
@@ -232,9 +368,14 @@ struct Session {
 }
 
 impl Session {
+    // Listeners from the previous frame can run after cancellation or after
+    // a dismissal callback has already presented a different session.
+    fn accepts_input(&self) -> bool {
+        !self.backdrop.retired() && !self.transition.get().closing()
+    }
+
     fn begin(&self, source: DragSource, down: Pixels, w: &mut Window, cx: &mut App) {
-        // A replacement can be presented before the old listeners are repainted.
-        if self.backdrop.retired() {
+        if !self.accepts_input() || matches!(self.travel.get(), Travel::Drag { .. }) {
             return;
         }
         focus(&self.scope, w, cx);
@@ -251,15 +392,36 @@ impl Session {
         let Some(moved) = self.travel.get().moved(source, at) else {
             return false;
         };
-        self.travel.set(moved);
+        if at.is_none() {
+            self.settle();
+        } else {
+            self.travel.set(moved);
+        }
         true
     }
 
-    fn release(&self, source: DragSource, y: Pixels, values: &Stops) -> Option<Detent> {
-        let travel = self.travel.get().moved(source, Some(y))?;
-        let (height, _) = travel.sample(self.height.get(), values, Instant::now(), true);
+    fn settle(&self) {
+        self.travel.set(
+            self.transition
+                .get()
+                .settle(self.height.get(), Instant::now()),
+        );
+    }
+
+    fn release(
+        &self,
+        source: DragSource,
+        y: Pixels,
+        values: &Stops,
+        selected: Detent,
+        available: Pixels,
+    ) -> Option<Detent> {
+        let (height, next) = self
+            .travel
+            .get()
+            .released(source, y, values, selected, available)?;
         self.height.set(height);
-        Some(nearest(values, height))
+        Some(next)
     }
 }
 
@@ -290,8 +452,9 @@ impl GlassPresentation {
     /// The first valid entry is initially selected. Up and Down traverse the
     /// distinct heights in physical order even when supplied out of order.
     /// Home and End take the focused grip to the lowest and highest stops.
-    /// A direct contact or mouse drag on the grab handle previews the height
-    /// until release. Escape cancels an active drag before dismissing the sheet.
+    /// A direct contact or mouse drag catches the visible handle, including
+    /// during entry and settling. Release commits the nearest detent. Escape
+    /// first cancels an active drag, then dismisses the sheet on a new press.
     pub fn sheet(
         label: impl Into<SharedString>,
         detents: impl IntoIterator<Item = GlassPresentationDetent>,
@@ -394,10 +557,7 @@ impl GlassPresentation {
         if let Some(active) = self.session.borrow().as_ref()
             && (changed || matches!(active.travel.get(), Travel::Drag { .. }))
         {
-            active.travel.set(Travel::Settle {
-                start: active.height.get(),
-                since: Instant::now(),
-            });
+            active.settle();
             w.refresh();
         }
         if changed && let Some(handler) = &self.changed {
@@ -417,26 +577,18 @@ impl GlassPresentation {
             restore: ReturnFocus::capture(opener, w),
             scope: scope.clone(),
             travel: Cell::new(Travel::Rest),
-            // A fixed sheet can travel as a unit. Multi-stop sheets already
-            // own a gesture-driven height and must keep their live grip.
-            transition: Cell::new(Transition::new(self.fixed_sheet(), Instant::now())),
+            transition: Cell::new(Transition::new(!self.full_screen, Instant::now())),
             height: Cell::new(px(0.)),
         })));
         focus(&scope, w, cx);
         w.refresh();
     }
 
-    fn fixed_sheet(&self) -> bool {
-        !self.full_screen && self.detents.len() == 1
-    }
-
     pub(crate) fn is_dismissing(&self) -> bool {
-        self.session.borrow().as_ref().is_some_and(|active| {
-            matches!(
-                active.transition.get().motion,
-                Motion::Closing(..) | Motion::Done
-            )
-        })
+        self.session
+            .borrow()
+            .as_ref()
+            .is_some_and(|active| active.transition.get().closing())
     }
 
     // User cancellation can reverse an entry. Imperative dismissal and
@@ -448,19 +600,17 @@ impl GlassPresentation {
         // Do not keep an invisible modal around to animate a zero-distance
         // cancellation, even if the first paint was delayed by the host.
         let mut transition = active.transition.get();
-        if !transition.entered || self.reduce || reduced_motion(cx) {
+        if transition.closing() {
+            return;
+        }
+        if self.reduce || reduced_motion(cx) || !transition.cancel(Instant::now()) {
             self.dismiss(w, cx);
             return;
         }
-        if transition
-            .motion
-            .dismiss(crate::SheetAction::Cancel, Instant::now())
-        {
-            active.transition.set(transition);
-            active.travel.set(Travel::Rest);
-            focus(&active.scope, w, cx);
-            w.refresh();
-        }
+        active.transition.set(transition);
+        active.travel.set(Travel::Rest);
+        focus(&active.scope, w, cx);
+        w.refresh();
     }
 
     /// Close once, returning focus before the callback so the host can
@@ -537,7 +687,7 @@ impl RenderOnce for Panel {
         w.use_keyed_state(&scope, cx, move |w, cx| {
             cx.observe_window_activation(w, move |_: &mut (), w, cx| {
                 if !w.is_window_active() && matches!(watch.travel.get(), Travel::Drag { .. }) {
-                    watch.travel.set(Travel::Rest);
+                    watch.settle();
                     cx.notify();
                 }
             })
@@ -551,35 +701,37 @@ impl RenderOnce for Panel {
         let now = Instant::now();
         let reduced = panel.reduce || reduced_motion(cx);
         let mut transition = active.transition.get();
-        let (frame, finished) = transition.sample(now, reduced);
+        let travel = active.travel.get();
+        let sample = transition.sample(now, reduced, travel, target, &values);
+        active.height.set(sample.visible_height());
+        let PanelFrame {
+            frame,
+            height,
+            moving,
+            finished,
+        } = sample;
         active.transition.set(transition);
-        let motion = transition.motion;
+        let closing = transition.closing();
         if finished {
             // Rendering holds the host borrow. A queued completion must
             // never dismiss a new presentation installed in the meantime.
-            let closing = active.clone();
+            let dismissed = active.clone();
             let owner = panel.clone();
             w.defer(cx, move |w, cx| {
                 let current = owner
                     .session
                     .borrow()
                     .as_ref()
-                    .is_some_and(|s| Rc::ptr_eq(s, &closing));
+                    .is_some_and(|s| Rc::ptr_eq(s, &dismissed));
                 if current {
                     owner.dismiss(w, cx);
                 }
             });
-        } else if matches!(motion, Motion::Opening(_) | Motion::Closing(..)) {
+        } else if moving {
             w.request_animation_frame();
-        }
-        let closing = matches!(motion, Motion::Closing(..) | Motion::Done);
-        let (height, moving) = active.travel.get().sample(target, &values, now, reduced);
-        if moving {
-            w.request_animation_frame();
-        } else if matches!(active.travel.get(), Travel::Settle { .. }) {
+        } else if matches!(travel, Travel::Settle { .. }) {
             active.travel.set(Travel::Rest);
         }
-        active.height.set(height);
         let grip = if full { px(0.) } else { px(GRIP).min(height) };
         let radius = if full { px(0.) } else { panel.radius };
         let (surface, ink) = if let Some(thickness) = panel.material {
@@ -623,6 +775,9 @@ impl RenderOnce for Panel {
                     .overflow_hidden()
                     .child(body),
             );
+        let keys = active.clone();
+        let wheel_session = active.clone();
+        let outside_session = active.clone();
         if !full {
             let start = active.clone();
             let focused = scope.is_focused(w);
@@ -654,7 +809,9 @@ impl RenderOnce for Panel {
                                 }
                             }
                             TouchPhase::Ended => {
-                                let Some(next) = direct.release(owner, y, &stops) else {
+                                let Some(next) =
+                                    direct.release(owner, y, &stops, sheet.selected(), available)
+                                else {
                                     return;
                                 };
                                 sheet.select(next, w, cx);
@@ -682,8 +839,13 @@ impl RenderOnce for Panel {
                     w.on_mouse_event(move |e: &MouseUpEvent, phase, w, cx| {
                         if phase.capture()
                             && e.button == MouseButton::Left
-                            && let Some(next) =
-                                active.release(DragSource::Mouse, e.position.y, &values)
+                            && let Some(next) = active.release(
+                                DragSource::Mouse,
+                                e.position.y,
+                                &values,
+                                release.selected(),
+                                available,
+                            )
                         {
                             release.select(next, w, cx);
                             cx.stop_propagation();
@@ -721,7 +883,7 @@ impl RenderOnce for Panel {
         let wheel = panel.clone();
         let scroll = move |e: &Wheel, w: &mut Window, cx: &mut App| {
             let d = e.delta.pixel_delta(w.line_height());
-            if !full && d.y.abs() > d.x.abs() {
+            if !full && d.y.abs() > d.x.abs() && wheel_session.accepts_input() {
                 let step = if d.y < px(0.) { Step::Up } else { Step::Down };
                 wheel.step(step, available, w, cx);
             }
@@ -739,7 +901,7 @@ impl RenderOnce for Panel {
             .size_full()
             .occlude()
             .track_focus(&scope)
-            .when(panel.fixed_sheet(), |el| el.overflow_hidden())
+            .when(!full, |el| el.overflow_hidden())
             .child(
                 div()
                     .absolute()
@@ -751,7 +913,11 @@ impl RenderOnce for Panel {
                     .on_mouse_down(MouseButton::Left, move |_, w, cx| {
                         w.prevent_default();
                         cx.stop_propagation();
-                        if !w.is_touch_tap() && !full && outside.interactive {
+                        if !w.is_touch_tap()
+                            && !full
+                            && outside.interactive
+                            && outside_session.accepts_input()
+                        {
                             outside.cancel(w, cx);
                         }
                     }),
@@ -780,7 +946,7 @@ impl RenderOnce for Panel {
         });
         let _ = &panel.label;
         root.on_key_down(move |event: &KeyDownEvent, w, cx| {
-            if closing {
+            if !keys.accepts_input() {
                 cx.stop_propagation();
                 return;
             }
@@ -795,13 +961,8 @@ impl RenderOnce for Panel {
             match key.key.as_str() {
                 "escape" => {
                     if !event.is_held {
-                        let drag = panel
-                            .session
-                            .borrow()
-                            .clone()
-                            .filter(|s| matches!(s.travel.get(), Travel::Drag { .. }));
-                        if let Some(s) = drag {
-                            s.travel.set(Travel::Rest);
+                        if matches!(keys.travel.get(), Travel::Drag { .. }) {
+                            keys.settle();
                             w.refresh();
                         } else if panel.interactive {
                             panel.cancel(w, cx);
@@ -850,19 +1011,176 @@ mod tests {
     use std::time::Duration;
 
     #[test]
-    fn cancel_only_plays_after_a_visible_fixed_sheet_frame() {
-        let start = Instant::now();
-        let mut fixed = Transition::new(true, start);
-        assert!(!fixed.entered);
-        for ms in [0, 10, 20, 21] {
-            fixed.sample(start + Duration::from_millis(ms), false);
-            assert!(!fixed.entered);
+    fn release_keeps_the_committed_id_during_entry_or_after_resize() {
+        for source in [DragSource::Mouse, DragSource::Direct] {
+            let saved = Height(px(456.));
+            let offered = [Height(px(176.)), Large, saved];
+            let drag = |start| Travel::Drag {
+                source,
+                down: px(400.),
+                start: px(start),
+                y: px(400.),
+            };
+            let tall = stops(&offered, px(512.));
+            assert_eq!(
+                drag(126.).released(source, px(400.), &tall, saved, px(512.)),
+                Some((px(126.), saved))
+            );
+            assert_eq!(
+                drag(126.).released(source, px(350.), &tall, saved, px(512.)),
+                Some((px(176.), offered[0]))
+            );
+            let short = stops(&offered, px(320.));
+            assert_eq!(
+                drag(320.).released(source, px(420.), &short, saved, px(320.)),
+                Some((px(300.), saved))
+            );
         }
-        fixed.sample(start + Duration::from_millis(60), false);
-        assert!(fixed.entered);
-        let mut moving = Transition::new(false, start);
-        moving.sample(start + Duration::from_millis(300), false);
-        assert!(!moving.entered);
+    }
+
+    #[test]
+    fn cancel_only_plays_after_a_visible_sheet_frame() {
+        let start = Instant::now();
+        let values = stops(&[Height(px(176.)), Large], px(512.));
+        let mut sheet = Transition::new(true, start);
+        assert!(!sheet.cancel(start));
+        for ms in [0, 10, 20, 21] {
+            let now = start + Duration::from_millis(ms);
+            sheet.sample(now, false, Travel::Rest, px(176.), &values);
+            assert!(!sheet.cancel(now));
+        }
+        let now = start + Duration::from_millis(60);
+        sheet.sample(now, false, Travel::Rest, px(176.), &values);
+        assert!(sheet.cancel(now));
+        let mut cover = Transition::new(false, start);
+        cover.sample(now, false, Travel::Rest, px(512.), &values);
+        assert!(!cover.cancel(now));
+    }
+
+    #[test]
+    fn a_grab_during_entry_keeps_the_grip_even_below_the_first_stop() {
+        let t = Instant::now();
+        let at = |ms| t + Duration::from_millis(ms);
+        let low = px(176.);
+        let stops = stops(&[Height(low), Height(px(350.)), Large], px(512.));
+        for source in [DragSource::Mouse, DragSource::Direct] {
+            for ms in [105, 165, 220] {
+                let mut sheet = Transition::new(true, t);
+                let opening = sheet.sample(at(ms), false, Travel::Rest, low, &stops);
+                let start = opening.visible_height();
+                assert!(start > px(GRIP) && start < low);
+                let down = px(526.) - start;
+                let hold = Travel::Drag {
+                    source,
+                    down,
+                    start,
+                    y: down,
+                };
+                let caught = sheet.sample(at(ms + 5), false, hold, low, &stops);
+                assert_eq!(caught.height, low);
+                assert!((caught.visible_height() - start).abs() < px(0.001));
+                assert!(caught.frame.backdrop >= opening.frame.backdrop);
+                let still = sheet.sample(at(410), false, hold, low, &stops);
+                assert!(!still.moving);
+                assert_eq!(still.visible_height(), caught.visible_height());
+                assert_eq!(still.frame.backdrop, 1.);
+                let held = hold.moved(source, Some(px(250.))).unwrap();
+                let pulled = sheet.sample(at(425), false, held, low, &stops);
+                assert!((pulled.visible_height() - px(276.)).abs() < px(0.001));
+                assert_eq!(nearest(&stops, pulled.visible_height()), Height(px(350.)));
+            }
+        }
+    }
+
+    #[test]
+    fn interrupt_from_displayed_edge_retains_geometry_and_delivers_once() {
+        let t = Instant::now();
+        let at = |ms| t + Duration::from_millis(ms);
+        let low = px(176.);
+        let stops = stops(&[Height(low), Large], px(512.));
+        let mut sheet = Transition::new(true, t);
+        let early = sheet.sample(at(115), false, Travel::Rest, low, &stops);
+        assert!(sheet.cancel(at(170)));
+        let reverse = sheet.sample(at(170), false, Travel::Rest, px(512.), &stops);
+        assert_eq!(early.visible_height(), reverse.visible_height());
+        assert_eq!(early.frame.backdrop, reverse.frame.backdrop);
+        assert!(sheet.cancel(at(215)));
+        let finish = sheet.sample(at(430), false, Travel::Rest, low, &stops);
+        assert!(finish.finished && !finish.moving);
+        assert_eq!(finish.visible_height(), px(0.));
+        assert!(
+            !sheet
+                .sample(at(500), false, Travel::Rest, low, &stops)
+                .finished
+        );
+    }
+
+    #[test]
+    fn stationary_pickup_keeps_the_opening_body_and_does_no_idle_work() {
+        let t = Instant::now();
+        let at = |ms| t + Duration::from_millis(ms);
+        let high = px(456.);
+        let values = stops(&[Height(px(176.)), Height(high)], px(512.));
+        let mut sheet = Transition::new(true, t);
+        for ms in [0, 16] {
+            let travel = sheet.settle(px(0.), at(ms));
+            assert!(matches!(travel, Travel::Rest));
+            let initial = sheet.sample(at(ms), false, travel, high, &values);
+            assert_eq!(initial.visible_height(), px(0.));
+        }
+        let start = sheet
+            .sample(at(100), false, Travel::Rest, high, &values)
+            .visible_height();
+        assert!(start > px(GRIP) && start < px(176.));
+        let drag = Travel::Drag {
+            source: DragSource::Mouse,
+            down: px(400.),
+            start,
+            y: px(400.),
+        };
+        let held = sheet.sample(at(420), false, drag, high, &values);
+        assert_eq!(held.height, high);
+        let travel = sheet.settle(start, at(420));
+        for ms in [420, 510, 600] {
+            let f = sheet.sample(at(ms), false, travel, high, &values);
+            assert!((f.height - high).abs() < px(0.001));
+            assert_eq!(f.moving, ms < 600);
+        }
+        let idle = sheet.settle(high, at(610));
+        assert!(!sheet.sample(at(610), false, idle, high, &values).moving);
+    }
+
+    #[test]
+    fn releasing_below_the_first_stop_returns_without_a_jump() {
+        let t = Instant::now();
+        let low = px(176.);
+        let stops = stops(&[Height(low), Large], px(512.));
+        let mut sheet = Transition::new(true, t);
+        let settle = Travel::Settle {
+            start: px(64.),
+            hidden: low - px(64.),
+            since: t,
+        };
+        let first = sheet.sample(t, false, settle, low, &stops);
+        assert_eq!(first.height, low);
+        assert!((first.visible_height() - px(64.)).abs() < px(0.001));
+        let mid = sheet.sample(t + Duration::from_millis(90), false, settle, low, &stops);
+        assert_eq!(mid.visible_height(), px(162.));
+        let reduced = sheet.sample(t + Duration::from_millis(91), true, settle, low, &stops);
+        assert_eq!(reduced.visible_height(), low);
+        assert!(!reduced.moving);
+        assert!(sheet.cancel(t + Duration::from_millis(92)));
+        assert!(
+            sheet
+                .sample(
+                    t + Duration::from_millis(93),
+                    true,
+                    Travel::Rest,
+                    low,
+                    &stops
+                )
+                .finished
+        );
     }
 
     #[test]
@@ -954,6 +1272,7 @@ mod tests {
         let since = Instant::now();
         let travel = Travel::Settle {
             start: px(120.),
+            hidden: px(0.),
             since,
         };
         let sample = |ms, reduced| {

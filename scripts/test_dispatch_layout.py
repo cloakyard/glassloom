@@ -60,5 +60,37 @@ class DispatchLayoutTests(unittest.TestCase):
                 REPLAY["check_panel"](np.asarray(image.convert("RGB")), 2, "raise", 56, (60, 4))
 
 
+class DispatchMotionTests(unittest.TestCase):
+    def setUp(self):
+        motion = runpy.run_path(str(Path(__file__).with_name("verify-dispatch-motion.py")))
+        self.grade = motion["grade"]
+        path = motion["SAVED"] / "light"
+        self.rows = REPLAY["read"](path / "states.json")
+        with Image.open(path / "grips.png") as image:
+            self.atlas = np.array(image.convert("RGB"))
+        self.by_name = {row["step"]: row for row in self.rows}
+
+    def test_held_input_must_land_on_grip(self):
+        self.by_name["open"]["hold"][1] -= 5
+        with self.assertRaisesRegex(ValueError, "missed the painted grip"):
+            self.grade(self.rows, self.atlas)
+
+    def test_action_cannot_jump_ahead_of_grip(self):
+        action = next(a for a in self.by_name["again"]["ax"] if a["label"] == "Read full")
+        action["frame"][1] += 15
+        with self.assertRaisesRegex(ValueError, "accessible action"):
+            self.grade(self.rows, self.atlas)
+
+    def test_late_release_cannot_reopen_expanded_height(self):
+        self.by_name["late"]["state"]["detent"] = 456
+        with self.assertRaisesRegex(ValueError, "late detent"):
+            self.grade(self.rows, self.atlas)
+
+    def test_grip_cannot_linger_after_dismissal(self):
+        self.atlas[:, -208:] = self.atlas[:, -416:-208]
+        with self.assertRaisesRegex(ValueError, "done retained"):
+            self.grade(self.rows, self.atlas)
+
+
 if __name__ == "__main__":
     unittest.main()

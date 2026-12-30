@@ -51,7 +51,9 @@ def inputs():
             assert position
             args.extend(position)
             position = None
-        if args[0] in ("expanded", "small", "snap", "raise", "minimum", "maximum", "shrink",
+        if args[0] in ("show", "dismiss", "pointer", "backdrop", "frosted"):
+            args.extend(("wait", "340"))
+        elif args[0] in ("interrupt", "expanded", "small", "snap", "raise", "minimum", "maximum", "shrink",
                        "reveal", "revert", "rtlopen", "actions", "leading", "trailing"):
             args.extend(("wait", "275"))
         commands.append(":".join(args))

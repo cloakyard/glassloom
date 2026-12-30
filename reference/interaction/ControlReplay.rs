@@ -108,9 +108,15 @@ pub fn replay<T: Render + 'static>(
                 let mut args = line.split(':');
                 let name = args.next().unwrap();
                 let args = args.collect::<Vec<_>>();
+                // Hold relative to a visible accessibility peer in this exact
+                // frame, before PNG compression or the next animation tick.
+                let (args, catch) = match &args[..] {
+                    [command @ .., "catch", label, dx, dy] => (command, Some((*label, dx.parse::<f32>().unwrap(), dy.parse::<f32>().unwrap()))),
+                    command => (command, None),
+                };
                 // An explicit wait also works after an input, for requests
                 // whose completion is posted by the background executor.
-                let (args, delay) = match &args[..] {
+                let (args, delay) = match args {
                     [command @ .., "wait", ms] => (command, ms.parse::<u64>().unwrap()),
                     command => (command, 0),
                 };
@@ -167,13 +173,24 @@ pub fn replay<T: Render + 'static>(
                     .update(|cx| {
                         cx.update_window(app.into(), |_, w, cx| {
                             let (rgba, device, _, width, height, _, _) = w.inspect_frame(cx);
+                            let mut row = json!({"step": name, "device": device,"scale": w.scale_factor(),
+                            "appearance": format!("{:?}", w.appearance()),
+                            "contrast": w.inspect_contrast(), "reduced": w.reduced_transparency()});
+                            if let Some((label, dx, dy)) = catch {
+                                let nodes = peers(None);
+                                let mut matches = nodes.as_array().unwrap().iter().filter(|p| p["label"] == label);
+                                let bounds = &matches.next().expect("missing peer for grip")["frame"];
+                                assert!(matches.next().is_none(), "ambiguous peer for grip");
+                                let x = bounds[0].as_f64().unwrap() as f32 + dx;
+                                let y = bounds[1].as_f64().unwrap() as f32 + dy;
+                                row["hold"] = json!([x, y]);
+                                pointer("hold", x, y, w, cx);
+                            }
                             image::RgbaImage::from_vec(width, height, rgba)
                                 .unwrap()
                                 .save(format!("{name}.png"))
                                 .unwrap();
-                            json!({"step": name, "device": device,"scale": w.scale_factor(),
-                            "appearance": format!("{:?}", w.appearance()),
-                            "contrast": w.inspect_contrast(), "reduced": w.reduced_transparency()})
+                            row
                         })
                         .unwrap()
                     })
