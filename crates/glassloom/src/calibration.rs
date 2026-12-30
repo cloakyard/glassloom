@@ -113,7 +113,7 @@ fn linear_srgb(channel: f32) -> f32 {
     }
 }
 
-fn relative_luminance([r, g, b]: [f32; 3]) -> f32 {
+pub(crate) fn relative_luminance([r, g, b]: [f32; 3]) -> f32 {
     0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 

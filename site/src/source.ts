@@ -54,6 +54,7 @@ export const sources = [
   { path: "evidence/verification/dock-occlusion/README.md", file: "dock-occlusion", label: "Selection when another layer covers a tab or picker" },
   { path: "evidence/verification/dock-occlusion/motion/README.md", file: "dock-motion", label: "Restoring the held tab lens across Reduce Motion changes" },
   { path: "evidence/performance/material-solver/README.md", file: "material-solver", label: "Adaptive foreground performance across photos and split fields" },
+  { path: "evidence/performance/material-solver/gradient/README.md", file: "adaptive-gradient", label: "Adaptive appearance on moving gradients" },
   { path: "evidence/verification/material-footprint/README.md", file: "material-footprint", label: "Blur width, stripe motion and sampling cost" },
   { path: "evidence/verification/share-mac/README.md", file: "share-mac", label: "AppKit share picker payloads" },
   { path: "evidence/verification/share-linux/README.md", file: "share-linux", label: "Linux share destinations and focus recovery" },

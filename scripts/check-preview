@@ -50,6 +50,7 @@ python=${PYTHON:-python3}
 "$python" evidence/verification/material-footprint/verify.py > /dev/null
 "$python" evidence/performance/material-solver/run.py
 "$python" evidence/performance/material-solver/history.py
+"$python" evidence/performance/material-solver/gradient/check.py
 "$python" evidence/performance/live-bands/verify.py
 "$python" scripts/test_metal_luminance.py
 "$python" scripts/test_material_motion.py

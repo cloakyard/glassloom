@@ -1,6 +1,8 @@
 //! Resolve each control's appearance from app-owned, opaque sRGB samples.
 
-use crate::calibration::{byte_sample, luminance, sample_luminance, solid_host};
+use crate::calibration::{
+    byte_sample, luminance, relative_luminance, sample_luminance, solid_host,
+};
 use gpui::{App, Rgba};
 
 // Linear relative luminance. Each surface holds its last tone between the
@@ -61,32 +63,73 @@ impl GlassMaterialHistory {
 
     pub(crate) fn resolve(&mut self, enabled: bool, samples: &[Rgba]) -> Option<bool> {
         self.dark = if enabled && !samples.is_empty() {
-            let count = samples.len() as f64;
-            // Two consecutive off-grid samples usually come from a gradient.
-            // Stay on the continuous path for that row. Either path is exact
-            // even if the remaining channels mix byte and fractional values.
-            let total = if matches!(samples, [a, b, ..] if !byte_sample(*a) && !byte_sample(*b)) {
-                samples.iter().try_fold(0_f64, |sum, &c| {
-                    Some(sum + f64::from(luminance(solid_host(Some(c))?)))
-                })
+            // Two consecutive off-grid samples usually indicate a gradient.
+            if matches!(samples, [a, b, ..] if !byte_sample(*a) && !byte_sample(*b)) {
+                self.gradient_dark(samples)
             } else {
                 // A partial sum can already select light even when every
                 // remaining pixel is black. Always validate the tail.
+                let count = samples.len() as f64;
                 let light = f64::from(LIGHT_LIMIT) * count;
-                samples.iter().try_fold(0_f64, |sum, &c| {
+                let total = samples.iter().try_fold(0_f64, |sum, &c| {
                     let color = solid_host(Some(c))?;
                     Some(if sum >= light {
                         sum
                     } else {
                         sum + f64::from(sample_luminance(color))
                     })
-                })
-            };
-            total.map(|sum| self.choose((sum / count) as f32))
+                });
+                total.map(|sum| self.choose((sum / count) as f32))
+            }
         } else {
             None
         };
         self.dark
+    }
+
+    // Over [0, 1] this increasing cubic stays within 0.005 of the
+    // linear sRGB transfer. The interval test below checks the envelope.
+    fn estimate(channel: f32) -> f32 {
+        channel * channel * (0.7 + 0.3 * channel)
+    }
+
+    const MARGIN: f64 = 0.005;
+
+    fn gradient_dark(&self, samples: &[Rgba]) -> Option<bool> {
+        let count = samples.len() as f64;
+        let estimate_color = |c: Rgba| {
+            let channels = [c.r, c.g, c.b].map(Self::estimate);
+            f64::from(relative_luminance(channels))
+        };
+        let low = f64::from(DARK_LIMIT) - Self::MARGIN;
+        let high = f64::from(LIGHT_LIMIT) + Self::MARGIN;
+        // Skip the prepass for short rows or a gradient starting in the
+        // uncertainty band, which often needs the full transfer anyway.
+        // The upper bound keeps f64 accumulation error below 1e-9 per color.
+        let total = if (8..=1_048_576).contains(&samples.len())
+            && !(low..=high).contains(&estimate_color(samples[0]))
+        {
+            // The same bound holds for the positive, normalized channel
+            // weights and their mean. Decide only outside the entire
+            // switching band plus that margin. Every sample must be valid.
+            let estimate = samples.iter().try_fold(0_f64, |sum, &c| {
+                Some(sum + estimate_color(solid_host(Some(c))?))
+            })?;
+            if estimate < count * low {
+                return Some(true);
+            }
+            if estimate > count * high {
+                return Some(false);
+            }
+            // Already validated. Keep the original transfer and summation
+            // order wherever history or rounding could affect the result.
+            samples.iter().map(|&c| f64::from(luminance(c))).sum()
+        } else {
+            samples.iter().try_fold(0_f64, |sum, &c| {
+                Some(sum + f64::from(luminance(solid_host(Some(c))?)))
+            })?
+        };
+        Some(self.choose((total / count) as f32))
     }
 
     // Use linear relative luminance. A small change around the midpoint
@@ -104,6 +147,55 @@ impl GlassMaterialHistory {
 mod tests {
     use super::*;
     use gpui::rgb;
+
+    #[test]
+    fn fractional_estimate_is_bounded_across_the_full_transfer() {
+        // Both functions increase on [0, 1]. Comparing opposite endpoints
+        // bounds each whole interval, including the sRGB breakpoint.
+        let exact = |v| {
+            luminance(Rgba {
+                r: v,
+                g: v,
+                b: v,
+                a: 1.,
+            })
+        };
+        for i in 0..4096 {
+            let lo = i as f32 / 4096.;
+            let hi = (i + 1) as f32 / 4096.;
+            let over = GlassMaterialHistory::estimate(hi) - exact(lo);
+            let under = exact(hi) - GlassMaterialHistory::estimate(lo);
+            // Leave at least .001 for floating-point rounding.
+            assert!(f64::from(over.max(under)) < GlassMaterialHistory::MARGIN - 0.001);
+        }
+    }
+
+    #[test]
+    fn fractional_samples_preserve_switches_and_validate_the_last_point() {
+        for n in [2, 7, 8, 9, 64, 127] {
+            let mut samples = vec![rgb(0); n];
+            let mut history = GlassMaterialHistory::default();
+            for i in (0..=256).chain((0..256).rev()) {
+                for (j, c) in samples.iter_mut().enumerate() {
+                    let v = (i as f32 + 0.37) / 257.;
+                    *c = Rgba {
+                        r: v,
+                        g: v,
+                        b: (j as f32 + 0.23) / n as f32,
+                        a: 1.,
+                    };
+                }
+                let sum: f64 = samples.iter().map(|&c| f64::from(luminance(c))).sum();
+                let dark = history.choose((sum / n as f64) as f32);
+                assert_eq!(history.resolve(true, &samples), Some(dark));
+                if i == 0 || i == 256 {
+                    samples[n - 1].a = 0.99;
+                    assert_eq!(history.resolve(true, &samples), None);
+                    assert_eq!(history.is_dark(), None);
+                }
+            }
+        }
+    }
 
     #[test]
     fn adaptive_material_holds_gray_until_the_opposite_threshold() {

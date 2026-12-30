@@ -1526,6 +1526,7 @@ jobs:
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py
+          /usr/bin/python3 evidence/performance/material-solver/gradient/check.py
           /usr/bin/python3 evidence/performance/live-bands/verify.py
           /usr/bin/python3 scripts/test_metal_luminance.py
           /usr/bin/python3 scripts/test_material_motion.py
