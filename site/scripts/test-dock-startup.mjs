@@ -197,13 +197,14 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
       collapse:[],opaque:["paint"],replace:[],hide:[]});
   });
 
-  await t.test("only an uninterrupted eager WebGPU mount submits before the next frame",async t=>{
+  for (const backend of ["WebGPU","WebGL 2"]) await t.test(
+    `only an uninterrupted eager ${backend} mount submits before the next frame`,async t=>{
     const page=await browser.newPage();
     t.after(()=>page.close());
     await serve(page);
     await page.route("**/ready.html",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><body>"}));
     await page.goto("http://localhost/ready.html");
-    const results=await page.evaluate(async version=>{
+    const results=await page.evaluate(async ({version,webgl})=>{
       const {mountSurface,loadShader}=await import("/"+version+"/index.mjs");
       const code=await loadShader();
       const queued=new Map(),results={};
@@ -218,29 +219,37 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
         queued.clear();
         for (const fn of batch) fn(performance.now());
       };
-      const configure=GPUCanvasContext.prototype.configure,submit=GPUQueue.prototype.submit;
+      const target=webgl?WebGL2RenderingContext.prototype:GPUCanvasContext.prototype;
+      const writer=webgl?target:GPUQueue.prototype;
+      const setup=webgl?"uniformBlockBinding":"configure",draw=webgl?"drawArrays":"submit";
+      const configure=target[setup],submit=writer[draw];
       const microtask=window.queueMicrotask;
       const paintBackdrop=el=>el.getContext("2d").fillRect(0,0,el.width,el.height);
       for (const kind of ["eager","default","invalidate","geometry","replace","suspend","revoke","destroy",
         "late-input","late-revoke"]) {
-        let draws=0,view;
+        let draws=0,view,ready=false;
         const art=document.createElement("canvas"),canvas=document.createElement("canvas");
         art.style.cssText="width:80px;height:40px";
         canvas.hidden=true;
         document.body.append(art,canvas);
-        GPUQueue.prototype.submit=function(...args){draws++;return submit.apply(this,args);};
+        writer[draw]=function(...args){draws++;return submit.apply(this,args);};
         const configured=Promise.withResolvers();
-        GPUCanvasContext.prototype.configure=function(...args) {
+        target[setup]=function(...args) {
           configure.apply(this,args);
+          ready=true;
           configured.resolve();
         };
-        view=mountSurface({art,canvas,target:art,webgl:false,eager:kind!=="default",
+        view=mountSurface({art,canvas,target:art,webgl,webgpu:!webgl,overlay:webgl,eager:kind!=="default",
           shader:code,paintBackdrop,material:()=>({radius:16}),
           onState({reason}){if (reason) configured.reject(Error(kind+" failed: "+reason));}});
         if (kind==="default") tick();
-        // configure() runs just before the setup promise resolves.
-        // Interrupt its owner while the renderer is still outstanding.
-        await configured.promise;
+        // WebGL allows artwork a frame, then polls the real shader link.
+        // Stop ticking at binding so that only setup can submit a frame.
+        let timer;
+        if (webgl) timer=setInterval(()=>{if (!ready) tick();},4);
+        const timeout=setTimeout(()=>configured.reject(Error(kind+" setup timed out")),30000);
+        try { await configured.promise; }
+        finally { clearInterval(timer); clearTimeout(timeout); }
         if (kind.startsWith("late-")) {
           window.queueMicrotask=fn=>{
             window.queueMicrotask=microtask;
@@ -266,7 +275,7 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
         art.remove(); canvas.remove();
       }
       return results;
-    },versions[0]);
+    },{version:versions[0],webgl:backend==="WebGL 2"});
     const live=[1,0,true],waiting=[0,1,false],stopped=[0,0,false];
     assert.deepEqual(results.eager,[live,live,live]);
     for (const kind of ["default","invalidate","geometry","replace","late-input"])

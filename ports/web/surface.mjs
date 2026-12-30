@@ -582,9 +582,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       signal.removeEventListener("abort", clearTimer);
       if (pending === request) {
         pending = null;
-        // A ready WebGPU pipeline can submit in this turn. Leave a
+        // A ready pipeline can submit in this turn. Leave a
         // pending input, resize or replacement with its scheduled paint.
-        if (eagerSetup && renderer && !webgpuReason && !frame && owner === revision) {
+        if (eagerSetup && renderer && !frame && owner === revision) {
           win.queueMicrotask(() => {
             if (!frame && owner === revision) paint();
           });
