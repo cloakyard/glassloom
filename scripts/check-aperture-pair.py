@@ -165,6 +165,34 @@ def grade(trace, pad, web):
     return result, ms
 
 
+def sweep_samples(ms, scores, frames):
+    # The outgoing waves cover more pixels than a thin incoming icon.
+    # Track the middle tab's own tint separately from the winning accent.
+    # Report bracketing frames so a dropped frame can't imply precision.
+    middle = np.asarray(scores)[:, 1]
+    samples = {}
+    for name, start, end in [("out", 300, 620), ("back", 820, 1180)]:
+        ids = np.flatnonzero((ms >= start) & (ms < end))
+        if not ids.size or ids[0] == 0:
+            samples[name] = None
+            continue
+        peak = middle[ids].max()
+        row = {"samples": len(ids)}
+        for percent in (10, 50):
+            hits = ids[middle[ids]*100 >= peak*percent]
+            if peak >= 50 and hits.size:
+                i = hits[0]
+                if middle[i-1]*100 < peak*percent:
+                    row[f"tint{percent}Ms"] = ms[i-1:i+1].round(1).tolist()
+        # Ignore compression noise and count visible rail changes, not
+        # simulator timestamps or WebGL calls. This is a diagnostic only.
+        delta = np.abs(np.diff(frames[ids[0]-1:ids[-1]+1].astype(np.int16), axis=0))
+        changed = (delta.max(axis=3) > 18).sum(axis=(1, 2)) >= 100
+        row["visibleSteps"] = int(changed.sum())
+        samples[name] = row
+    return samples
+
+
 def check(folder, pad, raw=None):
     name = "ipad" if pad else "iphone"
     path = folder / (name+".json")
@@ -194,6 +222,7 @@ def check(folder, pad, raw=None):
         intervals = np.column_stack((ms[edges], ms[edges+1])).round(1).tolist()
         print(name, engine, result, "transition windows (ms)", intervals)
         if raw is not None:
+            print(name, engine, "sweeps", sweep_samples(ms, trace["accent"], frames))
             strips.append(np.vstack(frames[ids]))
             trace["result"] = result
         else:

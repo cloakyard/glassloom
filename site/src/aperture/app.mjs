@@ -17,8 +17,8 @@ import prism from "../../../crates/glassloom/examples/aperture/prism.jpg?url";
 // One path per destination, shared by the DOM fallback and the refracting tab lens.
 const scenes = [
   ["Whitewater", coast, "M2 6q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 12q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0M2 18q2.5 3 5 0 2.5-3 5 0t5 0q2.5-3 5 0"],
-  ["Blue hour", river, "M10 3A9.3 9.3 0 1 0 21 14 8.6 8.6 0 0 1 10 3ZM17 2v6m-3-3h6m1 4v2m-1-1h2"],
-  ["Spectrum", prism, "M2 17a10 10 0 0 1 20 0M5.5 17a6.5 6.5 0 0 1 13 0M9 17a3 3 0 0 1 6 0"],
+  ["Blue hour", river, "M10 2A10 10 0 1 0 22 14A9.7 9.7 0 0 1 10 2ZM17 0Q17.5 4 21 4.5Q17.5 5 17 9Q16.5 5 13 4.5Q16.5 4 17 0ZM21 7L21.7 9L24 9.7L21.7 10.4L21 12.5L20.3 10.4L18 9.7L20.3 9Z", 0],
+  ["Spectrum", prism, [11,8.75,6.5,4.25,2].map(r => `M${12-r} 17a${r} ${r} 0 0 1 ${2*r} 0`).join(""), 1.25],
 ];
 
 const materials = ["Clear", "Regular", "Frosted"];
@@ -74,8 +74,8 @@ root.innerHTML = `
   <footer>
     <div id="film">
       <div id="scenes" data-gl-section="scenes" role="tablist" aria-label="Scene">
-        ${scenes.map(([name,,path],i) => `<button id="scene-${i+1}" role="tab" aria-controls="view-${i+1}">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>
+        ${scenes.map(([name,,path,width=1.8],i) => `<button id="scene-${i+1}" role="tab" aria-controls="view-${i+1}">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="${width?"none":"currentColor"}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="${width}" d="${path}"/></svg>
           <span>${name}</span>
         </button>`).join("")}
       </div>
@@ -140,11 +140,15 @@ const destinations = Array.from(get("scenes").children);
 const adaptive = {container:document.documentElement, invalidate, breakpoints:{tablet:760,shortHeight:500}};
 const rail = {plateInset:0, selectionOutset:0};
 const symbols = group => {
-  const paths = new Map(Array.from(group.children, button =>
-    [button,new Path2D(button.querySelector("path").getAttribute("d"))]));
+  const paths = new Map(Array.from(group.children, button => {
+    const shape = button.querySelector("path");
+    return [button,{path:new Path2D(shape.getAttribute("d")), width:Number(shape.getAttribute("stroke-width") ?? 1.8)}];
+  }));
   return (ctx,button,selected) => {
-    ctx.lineWidth = selected ? 2.1 : 1.8;
-    ctx.stroke(paths.get(button));
+    const {path,width} = paths.get(button);
+    if (!width) return ctx.fill(path);
+    ctx.lineWidth = selected ? width + .3 : width;
+    ctx.stroke(path);
   };
 };
 const dock = mountTabDock(get("film"), {
