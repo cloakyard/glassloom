@@ -13,6 +13,8 @@ on:
       - '.github/actions/**'
       - '.github/workflows/glass-profiles.yml'
       - '.gitattributes'
+      - '.gitignore'
+      - 'evidence/**'
       - 'LICENSE'
       - 'rust-toolchain.toml'
       - 'crates/glassloom/**'
@@ -205,6 +207,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/web-toolchain
+      - name: Keep generated captures and builds out of the source tree
+        run: |
+          outputs=$(git ls-files -ci --exclude-per-directory=.gitignore)
+          if [ -n "$outputs" ]; then
+            printf '%s\n' "$outputs"
+            echo "::error::Remove tracked build or capture outputs before running comparisons."
+            exit 1
+          fi
       - name: Install all three browsers with the locked Playwright version
         run: |
           npm ci --prefix site --ignore-scripts --no-audit --no-fund

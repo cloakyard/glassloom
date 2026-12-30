@@ -4,7 +4,7 @@ Historical runs are available [on demand](integration.md#recheck-the-archived-co
 
 A native Rust app can refract **live GPUI content** on macOS. This feasibility probe draws paths, text and narrow survey lines under a stationary glass capsule. The diagonal orange track makes the displacement measurable. The window can switch between the custom Metal material, Apple's SwiftUI glass and an AppKit reference without changing the scene underneath.
 
-![Crops of the same survey chart rendered by GPUI and native SwiftUI](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/comparison.png)
+![Crops of the same survey chart rendered by GPUI and native SwiftUI](https://raw.githubusercontent.com/cloakyard/glassloom/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/comparison.png)
 
 ## Try the probe
 
@@ -1542,7 +1542,7 @@ Reproduce the [Mac report](https://github.com/cloakyard/glassloom/blob/5e0c9739a
 
 #### Glass over a shifting boundary
 
-In the [Backdrop comparison](../site/src/components/ShapeStudy.astro), the panel and compact lens stay fixed. A hard boundary between two grays, plum and amber, or teal and cream shifts from −40 to +40 pt in 20 pt steps and returns to −40 pt. SwiftUI uses continuous corners. GPUI repeats the same sequence with continuous and circular corners. Each image is a settled capture. This measures the color response at known positions. It cannot establish how quickly a frame appeared or whether an animation skipped frames.
+In the [Backdrop comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/site/src/components/ShapeStudy.astro), the panel and compact lens stay fixed. A hard boundary between two grays, plum and amber, or teal and cream shifts from −40 to +40 pt in 20 pt steps and returns to −40 pt. SwiftUI uses continuous corners. GPUI repeats the same sequence with continuous and circular corners. Each image is a settled capture. This measures the color response at known positions. It cannot establish how quickly a frame appeared or whether an animation skipped frames.
 
 The grader checks the exposed strip against the expected colors and location. For each of the six lenses it verifies that the average interior RGB change points in the same direction as SwiftUI’s. It measures each of the five distinct positions once, then compares the signed RGB changes across all five moves including the return. The table averages 300 lens comparisons per metric across ten windows. The 2 pt rim comes from the same independent SwiftUI mask as the color study.
 
@@ -2925,7 +2925,7 @@ The table compares [earlier](https://github.com/cloakyard/glassloom/blob/5e0c973
 | Light photo | 13.192 → 11.103 | 3.799 → 3.475 | 10.153 → 9.349 |
 | Dark photo | 13.234 → 10.584 | 4.510 → 4.316 | 9.254 → 8.245 |
 
-All isolated face pixels and all 966 standalone button samples matched the previous shader. The four moving scenes informed the tuning. Independent moving content and a physical display run remain open. The [side-by-side viewer](../site/src/components/ToolbarReflection.astro) uses the first SwiftUI presentation at each of 65 positions, including the return when the outbound step was missing.
+All isolated face pixels and all 966 standalone button samples matched the previous shader. The four moving scenes informed the tuning. Independent moving content and a physical display run remain open. The [side-by-side viewer](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/site/src/components/ToolbarReflection.astro) uses the first SwiftUI presentation at each of 65 positions, including the return when the outbound step was missing.
 
 We also rendered Coffee, Chelsea and Rocket at 0, 32 and 64 pt in both appearances. Each [before](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/macos/metal-motion/layers.json) and [after](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/macos/metal-motion/reflection/layers.json) run contains 144 crops. The host places the first pair’s symbols before the next glass draw and adds the center mark last. The order score compares the RGB change from swapping the layers at their crossing. A rear rim can also influence the foreground away from that crossing.
 
@@ -3405,7 +3405,7 @@ On Linux the public example used real Tab events to reach the starting buttons. 
 
 The [Rust strength probe](../src/strength.rs) now uses the public [horizontal slider](../crates/glassloom/src/slider_control.rs). The SwiftUI reference uses a continuous slider. The probe reports integer percentages. Each crop follows its own measured thumb center at the same 2× scale on an M2 Max running macOS 27.2.1 in Aqua.
 
-![SwiftUI and GlassSlider at rest, press, drag, hold and release](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/slider/macos/slider.png)
+![SwiftUI and GlassSlider at rest, press, drag, hold and release](https://raw.githubusercontent.com/cloakyard/glassloom/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/slider/macos/slider.png)
 
 | Width in points | Rest | Press | Drag | Hold | Release |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -4603,7 +4603,7 @@ node site/scripts/measure-editor.mjs target/web-spring --spring
 
 The public [GlassToolbarGroup](../crates/glassloom/src/toolbar_group.rs) computes the slot positions and the glass geometry from the same diameter and edge gap. The group owns one backdrop. Each button keeps its own circular hit area, action and accessibility peer.
 
-![SwiftUI and GPUI toolbar buttons approach and merge as the gap decreases](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/toolbar-group/pair/light.png)
+![SwiftUI and GPUI toolbar buttons approach and merge as the gap decreases](https://raw.githubusercontent.com/cloakyard/glassloom/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/toolbar-group/pair/light.png)
 
 The [pair](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/toolbar-group/pair/results.json) and [trio](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/toolbar-group/three/results.json) each ran 24 scenes per appearance against SwiftUI. The maximum bridge-height difference was 1 pt in light appearance and 2 pt in dark. The three pair probes and five trio probes matched SwiftUI’s action counters in both appearances. These checks include clicking the glass between actions.
 

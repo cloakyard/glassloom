@@ -43,8 +43,10 @@ async function checkPreviewFilm(page) {
 }
 
 const {metal, clear, regular} = JSON.parse(await readFile(new URL("../src/assets/metrics.json", import.meta.url)));
-const {revision} = JSON.parse(await readFile(new URL("../../docs/studies.json", import.meta.url)));
+const {revision, reports} = JSON.parse(await readFile(new URL("../../docs/studies.json", import.meta.url)));
 const archive = "https://github.com/cloakyard/glassloom/blob/" + revision + "/";
+const reportUrl = path => Object.hasOwn(reports, path)
+  ? archive + path : "https://github.com/cloakyard/glassloom/blob/dev/" + path;
 const metalOS = metal.conditions.os.replace(/^Version /,"macOS ").split(" (")[0];
 
 async function checkTimings(page) {
@@ -705,7 +707,7 @@ async function checkComponents(page) {
     assert.deepEqual(links.map(([label]) => label), platforms.map(p => p + " · " + item[p].status), item.name);
     for (const [i, [label, url]] of links.entries()) {
       const path = item[platforms[i]].evidence;
-      assert.equal(url, archive + path, item.name + " " + label);
+      assert.equal(url, reportUrl(path), item.name + " " + label);
     }
   }
   assert.equal(await count.innerText(), `${total} entries`);
@@ -728,7 +730,7 @@ async function checkComponents(page) {
   assert.equal(await rows.locator("dt a").innerText(), "Stepper");
   await query.fill("glassslider");
   const linux = await rows.locator(".component-evidence a").nth(1).getAttribute("href");
-  assert.equal(linux, archive + items.find(item => item.name === "Slider").Linux.evidence);
+  assert.equal(linux, reportUrl(items.find(item => item.name === "Slider").Linux.evidence));
   assert.equal(await count.innerText(), "1 entry");
   assert.equal(await rows.locator("dt a").innerText(), "Slider");
   await page.locator("#component-clear").click();
