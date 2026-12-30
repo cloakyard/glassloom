@@ -27,6 +27,10 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
 "$python" scripts/verify-material-live.py
+"$python" scripts/test_material_bars.py
+"$python" evidence/verification/material-bars/verify.py
+"$python" scripts/test_material_oblique.py
+"$python" scripts/verify-material-oblique.py
 "$python" scripts/verify-material-text.py
 "$python" scripts/verify-material-text.py --balanced
 "$python" scripts/verify-material-photos.py
