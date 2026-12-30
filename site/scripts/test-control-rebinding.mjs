@@ -116,7 +116,29 @@ async function mutations(page) {
       restored.push(actions.splice(0));
     }
     await frame();
-    return {positions,defaults,initial,reads,sustained,cancelled,taps,restored};
+    // A host render may replay the same checked state on every frame.
+    // A different binding, even if restored before lift, owns the edit.
+    const switches=[],start=getComputedStyle(toggle).direction==="rtl" ? .75 : .25;
+    for(const mode of ["same","revoke","change","retry"]) {
+      toggle.checked=false;
+      repeat.refresh();
+      await frame();
+      let inputs=0;
+      toggle.oninput=()=>inputs++;
+      send(toggle,"down",start);
+      send(toggle,"move",1-start);
+      if(mode==="revoke") {
+        toggle.checked=true;
+        repeat.refresh();
+      }
+      if(mode==="change") toggle.dispatchEvent(new Event("change"));
+      toggle.checked=false;
+      repeat.refresh();
+      send(toggle,"up",1-start);
+      switches.push([toggle.checked,inputs]);
+    }
+    toggle.oninput=null;
+    return {positions,defaults,initial,reads,sustained,cancelled,taps,restored,switches};
   });
 }
 // Browser-routed mouse and keyboard input in all engines, plus touch in Chromium.
@@ -225,6 +247,7 @@ async function handoff(page,engine) {
       async function hold({start,move,lift}){
         await start(x,y);
         if(dx) await move(x+dx,y);
+        if(name==="toggle" && !baseline) await page.evaluate(()=>fixture.repeat.refresh());
         const press=await read();
         if(name==="field") assert.notEqual(press.values[0],50);
         assert.equal(press.stepping,name==="plus");
@@ -353,6 +376,7 @@ function grade(r,dir) {
   assert.deepEqual(r.cancelled,Array(6).fill(["cancel"]));
   assert.deepEqual(r.taps,Array(6).fill(true));
   assert.deepEqual(r.restored,[[],[]]);
+  assert.deepEqual(r.switches,[[true,1],[false,0],[false,0],[true,1]],"Switch refresh during a drag");
   assert.deepEqual(r.native.step,[1,0,1]);
   for(const entries of Object.values(r.native.motion))
     assert.deepEqual(entries,["commit","cancel","commit"]);

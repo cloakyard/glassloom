@@ -166,14 +166,15 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   });
   const cancel = bindActivation(field,signal,releaseContact);
   function refresh(event) {
-    cancel();
+    // A render can replay the current binding while a finger is down.
+    // Compare with the value at contact, not the travelling thumb. An
+    // explicit change or form reset still takes ownership immediately.
+    if (event || field.checked!==(drag?.checked ?? !!motion.destination)) cancel();
     motion.refresh(event?.type==="reset");
   }
   // A host can set the default on a pristine checkbox without a change
   // event. Once edited, the default need not be its current value.
-  const defaults = new win.MutationObserver(()=>{
-    if (Number(field.checked)!==motion.destination) refresh();
-  });
+  const defaults = new win.MutationObserver(()=>refresh());
   defaults.observe(field,{attributeFilter:["checked"]});
   signal.addEventListener("abort",()=>defaults.disconnect(),{once:true});
   field.addEventListener("change",refresh,{signal});
