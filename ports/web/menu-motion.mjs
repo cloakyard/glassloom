@@ -378,7 +378,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   function contract(opener,lift) {
     if (!(lift>1) || reduced.matches) return;
     settleLift();
-    // A short tap starts contracting on release. Its native click can
+    // Unwind the lift independently of activation. A native click can
     // arrive a frame later or never. Keep this clock through the reveal.
     const animation = handoff = opener.animate([{scale:String(lift)},{scale:"1"}],
       {duration:40,easing:"ease-in",composite:"add"});
@@ -503,13 +503,14 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         timer = win.setTimeout(show,hold);
         lifetime.addEventListener("abort",()=>{
           win.clearTimeout(timer);
+          // Both release and capture loss end the contact before their
+          // callbacks run. Read the visible scale before removing it.
+          if (owner===grip && !shown) release = raised();
           settle();
           opener.removeAttribute("data-gl-menu-pressed");
         },{once:true});
       },
       move({axis},event) {
-        // bindContact releases the pressure animation before end().
-        if (!axis && !shown && event.type==="pointerup") release = raised();
         if (!axis) return;
         if (!shown) {
           win.clearTimeout(timer);
@@ -524,12 +525,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         const item = active;
         owner = undefined;
         if (!shown) {
-          const tap = !axis && !expanded() && anchored();
-          if (tap) {
-            tapGuard?.abort();
-            contract(opener,release);
-          }
-          return tap;
+          if (expanded() || !anchored()) return false;
+          contract(opener,release);
+          if (!axis) tapGuard?.abort();
+          return !axis;
         }
         const valid = expanded() && !choices.changed() && !opener.matches(':disabled,[aria-disabled="true"]') &&
           matchesPress() && anchored();
@@ -540,10 +539,14 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         else if (axis && item) item.click();
         return false;
       },
-      cancel() {
+      cancel(_stamp,interruption) {
         if (owner!==grip) return;
         owner = undefined;
-        if (!shown) return;
+        if (!shown) {
+          if (interruption && release>1 && opener.isConnected && !expanded() && anchored())
+            contract(opener,release);
+          return;
+        }
         clear();
         close();
       },

@@ -348,7 +348,9 @@ export function watchContact(element,event,options,interrupt) {
   const pen = event.pointerType === "pen", id = event.pointerId;
   // Keep an interrupted finger on the same input clock as an ordinary
   // lift. Lifecycle events and mutations have no contact timestamp.
-  const stop = e => interrupt(event.pointerType==="touch" ? e.timeStamp : undefined);
+  // Keep the pointer cause separate from the touch-only clock. A pen
+  // losing capture can unwind its press too, unlike a detached control.
+  const stop = e => interrupt(event.pointerType==="touch" ? e.timeStamp : undefined,e);
   const checkRemoval = watchGesture(element,options.signal,() => interrupt());
   // With multiple mouse buttons down, releasing the primary button
   // sends pointermove. The final pointerup may belong to another button.
@@ -598,7 +600,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     const old = interrupted?.get(event.pointerType);
     if (event.isPrimary && old && old.id===event.pointerId) suppress = old;
   },{signal,capture:true});
-  function finish(event,stamp) {
+  function finish(event,stamp,interruption) {
     if (!contact) return starting?.abort();
     const start = contact;
     if (event && element.isConnected) {
@@ -620,7 +622,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (capture && element.hasPointerCapture(start.id)) element.releasePointerCapture(start.id);
     if (!event || !element.isConnected) {
       revoke(start.pointerType,start.id);
-      cancel(stamp);
+      cancel(stamp,interruption);
       return;
     }
     // A button can exit and re-enter its face. Let the browser decide
@@ -692,7 +694,7 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // the page, remount the view or hand the edit to another control.
     const listeners = starting = new AbortController();
     const options = {signal:listeners.signal, capture:true};
-    const interrupt = stamp => finish(undefined,stamp);
+    const interrupt = (stamp,interruption) => finish(undefined,stamp,interruption);
     try {
       const checkRemoval = watchContact(element,event,options,interrupt);
       doc.addEventListener("pointerup",e => {

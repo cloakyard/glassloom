@@ -216,6 +216,7 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
     return send;
   }
   function triggerLift() {
+    const rest = button.getBoundingClientRect();
     const send = press("touch");
     const hold = button.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.scale));
     let width = 0, height = 0, count = 0;
@@ -234,6 +235,11 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
       count += samples.length;
     }
     send("cancel");
+    // Let the cancelled lift unwind before the independent slide series
+    // measures its resting button. A re-grip is tested in test-menu-tap.
+    seek(button,40);
+    const settled = button.getBoundingClientRect();
+    if (settled.width!==rest.width || settled.height!==rest.height) throw Error("Cancelled lift did not settle");
     return {count,hold:hold.effect.getTiming().duration,width:width/count,height:height/count,gestures};
   }
   function slideLift(reduced) {

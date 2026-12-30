@@ -8,6 +8,21 @@ A stationary touch over the future Contours row could select it in the first 40 
 
 The [interruption replay](../../../../site/scripts/test-menu-interruptions.mjs) checked Chromium 161, Firefox 162 and WebKit 27.2 on macOS 27.3.1. All 360 interruption cases and 84 command outcomes from the SwiftUI study passed. The browser-routed touch test ran in Chromium at 402 and 820 CSS px with regular and reduced motion. The [native Mac comparison](../../../macos/inspection/menu-reveal/README.md) shows the corresponding press and hold on Metal, including submenus. Physical touch and keyboard handoff remain open.
 
+## Interrupting a press before reveal
+
+The Layers button could snap from 134.47 to 119 CSS px when the browser cancelled a press, capture ended, or the first movement arrived with the final pointer sample. The shared menu trigger now carries its visible scale through the same 40 ms contraction used on release. A fresh press picks up that contraction. Losing window focus still cancels immediately.
+
+The [tap replay](../../../../site/scripts/test-menu-tap.mjs) compared [the previous package](interrupted-before.jsonl) with [the two changed modules](interrupted-after.jsonl) on macOS 27.3.1 (26C91) in Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. It sent touch and pen events to command and toolbar title menus at the two [SwiftUI study](study/) sizes. Press clocks stopped at 45, 93, 158 and 198 ms. Every interruption was followed by a compatibility click. No command ran or menu opened.
+
+| Measured from DOM bounds | Before | After |
+| --- | ---: | ---: |
+| Largest size change at interruption | 15.470 px | <0.001 px |
+| Returning toward rest at 17 ms | 0/288 | 288/288 |
+| Largest size change on a fresh press at 17 ms | 0 px | <0.001 px |
+| Size change with Reduce Motion, 288 interruptions | 0 px | 0 px |
+
+The ordinary and 520 ms delayed runs produced identical records. After a delay the placement test allows the intersection observer to schedule a frame when the title menu has not moved yet. A wrong initial displacement still fails. The [light and dark replays](../../../../site/scripts/test-menu-handoff.mjs) passed 108 reveal reversals and 48 timed holds. These checks use scripted input. Physical finger and Pencil input, presented frame timing and the exact iOS and iPadOS 27.3 cancellation curves remain unverified.
+
 ## Short taps and title menu placement
 
 A stationary tap used to shrink the raised button by as much as 15.47 CSS px on release. A second issue affected a title menu opened by sliding. The dialog followed the changing scale of the button even though its layout position stayed fixed. That moved the whole panel by up to 7.73 CSS px.

@@ -42,9 +42,10 @@ async function replay(slowFrame) {
     const panel = document.querySelector(kind==="commands" ? "[role=menu]" : "dialog");
     const opened = ()=>opener.getAttribute("aria-expanded")==="true";
     const rest = bounds(opener);
-    const contact = (phase,dy=0)=>opener.dispatchEvent(new PointerEvent("pointer"+phase,{
-      pointerType:"touch",pointerId:20,isPrimary:true,button:0,bubbles:true,cancelable:true,
-      buttons:phase==="up" || phase==="cancel" ? 0 : 1,
+    const contact = (phase,dy=0,pointerType="touch")=>opener.dispatchEvent(new PointerEvent(
+      phase==="lostpointercapture" ? phase : "pointer"+phase,{
+      pointerType,pointerId:20,isPrimary:true,button:0,bubbles:true,cancelable:true,
+      buttons:phase==="down" || phase==="move" ? 1 : 0,
       clientX:rest.left+30,clientY:rest.top+20+dy}));
     const activate = ()=>opener.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1,cancelable:true}));
     function reset() {
@@ -86,7 +87,7 @@ async function replay(slowFrame) {
         row.taps++;
         reset();
       }
-      // The modal title menu follows its launcher each animation frame.
+      // The modal title menu follows its launcher during contraction.
       contact("down");
       sample(opener,175);
       contact("move",-35);
@@ -114,6 +115,10 @@ async function replay(slowFrame) {
         const before=bounds(panel);
         root.style.transform="translate(-5px,7px)";
         await nextFrame();
+        // After a stall no placement frame may be pending. Allow the
+        // intersection observer to schedule one if the panel has not
+        // moved yet. Never skip a misplaced intermediate position.
+        if (!moved(before,bounds(panel))) await nextFrame();
         const after=bounds(panel);
         row.translation=[after.x-before.x,after.y-before.y];
         check(Math.abs(row.translation[0]+5)<.1 && Math.abs(row.translation[1]-7)<.1,
@@ -123,6 +128,32 @@ async function replay(slowFrame) {
         contact("cancel");
         reset();
       }
+      // The platform can claim a gesture before the hold fires. Also
+      // cover a drag whose first excursion arrives on the final sample.
+      row.interrupted=0;
+      row.cancelJump=row.regripJump=row.recovering=0;
+      for (const type of ["touch","pen"]) for(const held of [45,93,158,198])
+        for(const phase of ["cancel","lostpointercapture","up"]) {
+          contact("down",0,type);
+          const before=sample(opener,held);
+          contact(phase,phase==="up" ? 20 : 0,type);
+          activate();
+          check(!opened() && !commands && !opener.hasAttribute("data-gl-menu-pressed"),
+            "Interrupted press was still active");
+          row.cancelJump=Math.max(row.cancelJump,change(before,sample(opener,0)));
+          const mid=sample(opener,17);
+          if (change(mid,rest)>.05 && change(mid,before)>.05) row.recovering++;
+          if (held<150) {
+            check(change(sample(opener,40),rest)<.01,"Interrupted press did not settle");
+          } else {
+            contact("down",0,type);
+            row.regripJump=Math.max(row.regripJump,change(mid,sample(opener,0)));
+            check(springs(opener).length===(reduced?0:1),"Re-grip compounded a previous lift");
+            window.dispatchEvent(new Event("blur"));
+            check(!springs(opener).length,"Page interruption left a pressed trigger");
+          }
+          row.interrupted++;
+        }
       // A missing click can leave a second press inside the contraction.
       contact("down");
       sample(opener,158);
@@ -132,7 +163,7 @@ async function replay(slowFrame) {
       row.repress=change(mid,sample(opener,0));
       check(springs(opener).length===(reduced?0:1),"Press compounded a previous lift");
       contact("cancel");
-      check(!opened() && !springs(opener).length,"Cancel left a pressed trigger");
+      check(!opened() && change(sample(opener,40),rest)<.01,"Cancel left a pressed trigger");
       contact("down");
       sample(opener,158);
       contact("up");
@@ -225,9 +256,11 @@ for(const engine of [chromium,firefox,webkit]) {
       for(const row of Object.values(result)) {
         assert.equal(row.taps,20);
         if(!baseline) {
-          for(const key of ["releaseJump","clickJump","placement","repress","slideDrift"])
+          for(const key of ["releaseJump","clickJump","placement","repress","slideDrift","cancelJump","regripJump"])
             assert(row[key]<.1,key+" changed the visible geometry");
           assert.equal(row.settling,reduced?0:16);
+          assert.equal(row.interrupted,24);
+          assert.equal(row.recovering,reduced?0:24);
         }
       }
       await page.close();
