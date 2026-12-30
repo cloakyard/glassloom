@@ -1,0 +1,18 @@
+{
+    "build": "glassloom-b0d7979184ed1a70",
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "bytes": {
+        "dock": 68255,
+        "general": 103651,
+        "controls": 81584
+    },
+    "cases": 144,
+    "tabBevels": 24,
+    "buttons": 32,
+    "matchedPixels": {
+        "general": 4838400,
+        "controls": 4838400
+    }
+}

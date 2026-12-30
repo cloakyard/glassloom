@@ -1,0 +1,747 @@
+{
+  "timing": "after minus before, milliseconds",
+  "pixels": "left, top, right, bottom in crop pixels",
+  "devices": {
+    "phone": {
+      "packages": [
+        "glassloom-fc25c195e95b2a86",
+        "glassloom-b0d7979184ed1a70"
+      ],
+      "runtime": [
+        "27.3",
+        "27.3"
+      ],
+      "pixelBounds": {
+        "start": [
+          17,
+          24,
+          1180,
+          288
+        ],
+        "selected": null,
+        "editing": null,
+        "typed": [
+          198,
+          120,
+          204,
+          183
+        ],
+        "returned": null
+      },
+      "rectangles": [
+        25,
+        25
+      ],
+      "changedControls": {},
+      "expansion": {
+        "threeWayOverlapMs": [
+          6,
+          12
+        ],
+        "changeMs": {
+          "inertToInteractive": 31,
+          "interactiveToLive": 341,
+          "lastLinkToFirstStatus": 333,
+          "lastStatusToFirstDraw": 1,
+          "firstDrawToLive": -17,
+          "drawCallbackGap": -13,
+          "maxCallbackGap": 32,
+          "downMinusLive": -654,
+          "upToSelected": 70,
+          "sourceOverlap": 6,
+          "contextToCompile": 21,
+          "setupCheck": 0,
+          "frameCheck": -18
+        },
+        "observed": {
+          "before": {
+            "interactiveToArtContext": 3,
+            "maxCallbackGap": {
+              "start": 2459,
+              "end": 2905,
+              "duration": 446
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 1,
+                "polls": 87,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 1479,
+                "pollBusy": 1,
+                "readyToStatus": 1
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 1480,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          },
+          "after": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 109,
+              "end": 587,
+              "duration": 478
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 1,
+                "polls": 105,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 1812,
+                "pollBusy": 2,
+                "readyToStatus": 1
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 1812,
+                "firstPollToReady": 1,
+                "pollBusy": 1,
+                "readyToStatus": 0
+              }
+            ]
+          }
+        }
+      },
+      "submission": {
+        "threeWayOverlapMs": [
+          2,
+          3
+        ],
+        "changeMs": {
+          "inertToInteractive": 29,
+          "interactiveToLive": 23,
+          "lastLinkToFirstStatus": 28,
+          "lastStatusToFirstDraw": 3,
+          "firstDrawToLive": 1,
+          "drawCallbackGap": 26,
+          "maxCallbackGap": 14,
+          "downMinusLive": -774,
+          "upToSelected": 45,
+          "sourceOverlap": 1,
+          "contextToCompile": -6,
+          "setupCheck": 0,
+          "frameCheck": 1
+        },
+        "observed": {
+          "before": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 23,
+              "end": 122,
+              "duration": 99
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 1,
+                "polls": 4,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 36,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 36,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          },
+          "after": {
+            "interactiveToArtContext": 3,
+            "maxCallbackGap": {
+              "start": 2582,
+              "end": 2695,
+              "duration": 113
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 0,
+                "polls": 4,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 64,
+                "pollBusy": 2,
+                "readyToStatus": 0
+              },
+              {
+                "statusBusy": 1,
+                "polls": 1,
+                "linkToFirstPoll": 64,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          }
+        }
+      },
+      "restMatched": [
+        true,
+        false
+      ],
+      "restSamples": {
+        "before": {
+          "start": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          },
+          "returned": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          }
+        },
+        "after": {
+          "start": {
+            "medianRGB": [
+              186,
+              219,
+              237
+            ],
+            "fallbackColor": true
+          },
+          "returned": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          }
+        }
+      },
+      "responses": [
+        {
+          "module": [
+            200
+          ],
+          "glsl": [
+            200
+          ],
+          "shader": [
+            200
+          ]
+        },
+        {
+          "module": [
+            200
+          ],
+          "glsl": [
+            200
+          ],
+          "shader": [
+            200
+          ]
+        }
+      ],
+      "screenshotWindows": [
+        {
+          "start": {
+            "unixMs": [
+              1798607451048,
+              1798607451205
+            ],
+            "relativeToLiveMs": [
+              634,
+              791
+            ]
+          },
+          "selected": {
+            "unixMs": [
+              1798607453045,
+              1798607453167
+            ],
+            "relativeToLiveMs": [
+              2631,
+              2753
+            ]
+          },
+          "editing": {
+            "unixMs": [
+              1798607460272,
+              1798607460408
+            ],
+            "relativeToLiveMs": [
+              9858,
+              9994
+            ]
+          },
+          "typed": {
+            "unixMs": [
+              1798607462600,
+              1798607462738
+            ],
+            "relativeToLiveMs": [
+              12186,
+              12324
+            ]
+          },
+          "returned": {
+            "unixMs": [
+              1798607464688,
+              1798607464814
+            ],
+            "relativeToLiveMs": [
+              14274,
+              14400
+            ]
+          }
+        },
+        {
+          "start": {
+            "unixMs": [
+              1798607135493,
+              1798607135669
+            ],
+            "relativeToLiveMs": [
+              -152,
+              24
+            ]
+          },
+          "selected": {
+            "unixMs": [
+              1798607137990,
+              1798607138144
+            ],
+            "relativeToLiveMs": [
+              2345,
+              2499
+            ]
+          },
+          "editing": {
+            "unixMs": [
+              1798607144382,
+              1798607144551
+            ],
+            "relativeToLiveMs": [
+              8737,
+              8906
+            ]
+          },
+          "typed": {
+            "unixMs": [
+              1798607147017,
+              1798607147152
+            ],
+            "relativeToLiveMs": [
+              11372,
+              11507
+            ]
+          },
+          "returned": {
+            "unixMs": [
+              1798607149410,
+              1798607149564
+            ],
+            "relativeToLiveMs": [
+              13765,
+              13919
+            ]
+          }
+        }
+      ]
+    },
+    "pad": {
+      "packages": [
+        "glassloom-fc25c195e95b2a86",
+        "glassloom-b0d7979184ed1a70"
+      ],
+      "runtime": [
+        "27.3",
+        "27.3"
+      ],
+      "pixelBounds": {
+        "start": null,
+        "selected": null,
+        "editing": null,
+        "typed": [
+          1176,
+          40,
+          1180,
+          82
+        ],
+        "outside": null,
+        "returned": null
+      },
+      "rectangles": [
+        24,
+        24
+      ],
+      "changedControls": {},
+      "expansion": {
+        "threeWayOverlapMs": [
+          7,
+          8
+        ],
+        "changeMs": {
+          "inertToInteractive": -2,
+          "interactiveToLive": -115,
+          "lastLinkToFirstStatus": -61,
+          "lastStatusToFirstDraw": -7,
+          "firstDrawToLive": -10,
+          "drawCallbackGap": -7,
+          "maxCallbackGap": 4,
+          "downMinusLive": -360,
+          "upToSelected": -12,
+          "sourceOverlap": 1,
+          "contextToCompile": -35,
+          "setupCheck": -1,
+          "frameCheck": -11
+        },
+        "observed": {
+          "before": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 3196,
+              "end": 4378,
+              "duration": 1182
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 0,
+                "polls": 20,
+                "linkToFirstPoll": 1,
+                "firstPollToReady": 1475,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 1476,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          },
+          "after": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 514,
+              "end": 1700,
+              "duration": 1186
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 0,
+                "polls": 16,
+                "linkToFirstPoll": 1,
+                "firstPollToReady": 1414,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 1415,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          }
+        }
+      },
+      "submission": {
+        "threeWayOverlapMs": [
+          7,
+          4
+        ],
+        "changeMs": {
+          "inertToInteractive": -6,
+          "interactiveToLive": 28,
+          "lastLinkToFirstStatus": 13,
+          "lastStatusToFirstDraw": 10,
+          "firstDrawToLive": -1,
+          "drawCallbackGap": 5,
+          "maxCallbackGap": -1,
+          "downMinusLive": -16,
+          "upToSelected": -37,
+          "sourceOverlap": -3,
+          "contextToCompile": 0,
+          "setupCheck": 0,
+          "frameCheck": 0
+        },
+        "observed": {
+          "before": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 31,
+              "end": 140,
+              "duration": 109
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 0,
+                "flushToSecondPoll": 0,
+                "polls": 4,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 41,
+                "pollBusy": 1,
+                "readyToStatus": 1
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 41,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 1
+              }
+            ]
+          },
+          "after": {
+            "interactiveToArtContext": 2,
+            "maxCallbackGap": {
+              "start": 31,
+              "end": 139,
+              "duration": 108
+            },
+            "programs": [
+              {
+                "statusBusy": 0,
+                "flushBusy": 1,
+                "flushToSecondPoll": 0,
+                "polls": 5,
+                "linkToFirstPoll": 0,
+                "firstPollToReady": 55,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              },
+              {
+                "statusBusy": 0,
+                "polls": 1,
+                "linkToFirstPoll": 55,
+                "firstPollToReady": 0,
+                "pollBusy": 0,
+                "readyToStatus": 0
+              }
+            ]
+          }
+        }
+      },
+      "restMatched": [
+        true,
+        true
+      ],
+      "restSamples": {
+        "before": {
+          "start": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          },
+          "returned": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          }
+        },
+        "after": {
+          "start": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          },
+          "returned": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          }
+        }
+      },
+      "responses": [
+        {
+          "module": [
+            200
+          ],
+          "glsl": [
+            200
+          ],
+          "shader": [
+            200
+          ]
+        },
+        {
+          "module": [
+            200
+          ],
+          "glsl": [
+            200
+          ],
+          "shader": [
+            200
+          ]
+        }
+      ],
+      "screenshotWindows": [
+        {
+          "start": {
+            "unixMs": [
+              1798607346658,
+              1798607346848
+            ],
+            "relativeToLiveMs": [
+              583,
+              773
+            ]
+          },
+          "selected": {
+            "unixMs": [
+              1798607349235,
+              1798607349401
+            ],
+            "relativeToLiveMs": [
+              3160,
+              3326
+            ]
+          },
+          "editing": {
+            "unixMs": [
+              1798607355212,
+              1798607355363
+            ],
+            "relativeToLiveMs": [
+              9137,
+              9288
+            ]
+          },
+          "typed": {
+            "unixMs": [
+              1798607357815,
+              1798607357976
+            ],
+            "relativeToLiveMs": [
+              11740,
+              11901
+            ]
+          },
+          "outside": {
+            "unixMs": [
+              1798607360082,
+              1798607360236
+            ],
+            "relativeToLiveMs": [
+              14007,
+              14161
+            ]
+          },
+          "returned": {
+            "unixMs": [
+              1798607366687,
+              1798607366899
+            ],
+            "relativeToLiveMs": [
+              20612,
+              20824
+            ]
+          }
+        },
+        {
+          "start": {
+            "unixMs": [
+              1798607236769,
+              1798607236962
+            ],
+            "relativeToLiveMs": [
+              272,
+              465
+            ]
+          },
+          "selected": {
+            "unixMs": [
+              1798607239131,
+              1798607239296
+            ],
+            "relativeToLiveMs": [
+              2634,
+              2799
+            ]
+          },
+          "editing": {
+            "unixMs": [
+              1798607245392,
+              1798607245568
+            ],
+            "relativeToLiveMs": [
+              8895,
+              9071
+            ]
+          },
+          "typed": {
+            "unixMs": [
+              1798607247943,
+              1798607248110
+            ],
+            "relativeToLiveMs": [
+              11446,
+              11613
+            ]
+          },
+          "outside": {
+            "unixMs": [
+              1798607250651,
+              1798607250823
+            ],
+            "relativeToLiveMs": [
+              14154,
+              14326
+            ]
+          },
+          "returned": {
+            "unixMs": [
+              1798607256486,
+              1798607256672
+            ],
+            "relativeToLiveMs": [
+              19989,
+              20175
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "observations": "Page clock in ms since navigation. Program order follows link calls."
+}

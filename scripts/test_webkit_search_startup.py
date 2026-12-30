@@ -207,6 +207,38 @@ class LocalStartupViewer(unittest.TestCase):
             viewer["inspect_local"](pairs, roots)
 
 
+class DockStartup(unittest.TestCase):
+    def test_comparison_and_repeat_use_the_measured_builds(self):
+        study = traces.parents[1] / "dock"
+        compare = runpy.run_path(str(Path(__file__).with_name("compare-coast-latency.py")))["compare"]
+        timing = compare(study / "forward.jsonl", study / "reverse.jsonl")
+        self.assertEqual(timing, read(study, "timing"))
+        self.assertEqual(timing["versions"], read(study, "crops")["versions"])
+        self.assertEqual(timing["versions"][1], read(study, "pixels")["build"])
+        for model in grader["MODELS"]:
+            rotation = read(study / "after" / model, "rotation")
+            check["check_rotation"](rotation)
+            for run in (study, study / "repeat"):
+                for side, package in zip(("before", "after"), timing["versions"]):
+                    folder = run / side / model
+                    layout = read(folder, "frames")
+                    self.assertEqual(layout["package"], package)
+                    if side == "after":
+                        self.assertEqual(rotation["package"], package)
+                        self.assertEqual(rotation["sha256"], layout["sha256"])
+                    rest, _ = grader["samples"](folder, layout)
+                    # Both recorded phone misses preceded successful taps.
+                    # Never infer the displayed color from the tap timestamp.
+                    miss = model == "iPhone-17" and side == "after"
+                    self.assertEqual(rest["samples"]["start"]["fallbackColor"], miss)
+                    self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+                    self.assertEqual(rest["matched"], not miss)
+                    if miss:
+                        trace = read(folder, "startup")
+                        self.assertGreater(trace["expansion"]["intervals"]["downMinusLive"], 0)
+                        self.assertLess(trace["snapshots"]["start"]["relativeToLiveMs"][0], 0)
+
+
 class WebGPUSubmission(unittest.TestCase):
     def test_order_reversal_and_recorded_medians(self):
         archive = traces.parents[1] / "ready"

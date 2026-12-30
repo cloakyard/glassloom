@@ -1,0 +1,128 @@
+{
+  "platform": "macOS 27.3.1",
+  "device": "M2 Max",
+  "browser": "Chromium 161.0.8219.4",
+  "scale": 2,
+  "versions": [
+    "glassloom-fc25c195e95b2a86",
+    "glassloom-b0d7979184ed1a70"
+  ],
+  "rgb": {
+    "WebGPU": {
+      "402-dark-after.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "95cc27565c3c02efb695bfd3cb84a072423ecdec310794241b75e57589f20a36"
+      },
+      "402-dark-before.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "347658ec1cceeb44b591876c40ecdaf115c7c6f47adebb0e722cc5d41adfa604"
+      },
+      "402-light-after.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "13d7835896de5c0fda5e7cc63ab75d652cda86ea10a6b6b8d3f9849f5f02ee4f"
+      },
+      "402-light-before.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "e5e9becac52ab65afa571c8596ff56a422f27e4cca9f70b9f0bccf3a3d646b11"
+      },
+      "820-dark-after.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "b2fba077297d4510d51ac599bce88423a1073f2d7cc0fec0b19e57f65598d65c"
+      },
+      "820-dark-before.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "2a15bcd40074fb9dfd8802f3ae40d1704f8daa4be28a0856825386078db6fab2"
+      },
+      "820-light-after.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "46119b278e7d9e8af327f15e716c8c5aed21280eb55d68b1e046ae0a58aa408b"
+      },
+      "820-light-before.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "2c1f64bccbc078cb36986cc3d0e46014a56a6343353b691fd65d82c6e28d1290"
+      }
+    },
+    "WebGL 2": {
+      "402-dark-after.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "01b13defd70ff5ad792e0f1afa2a68235197d0e5d24c51a9392a1f89f2ebc9e0"
+      },
+      "402-dark-before.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "347658ec1cceeb44b591876c40ecdaf115c7c6f47adebb0e722cc5d41adfa604"
+      },
+      "402-light-after.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "53b6c2c572d94ddf1e348f04cb88ba42feb8af44b6900b6ed5ff0d5abd5ef612"
+      },
+      "402-light-before.png": {
+        "size": [
+          804,
+          224
+        ],
+        "sha256": "e5e9becac52ab65afa571c8596ff56a422f27e4cca9f70b9f0bccf3a3d646b11"
+      },
+      "820-dark-after.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "b2fba077297d4510d51ac599bce88423a1073f2d7cc0fec0b19e57f65598d65c"
+      },
+      "820-dark-before.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "2a15bcd40074fb9dfd8802f3ae40d1704f8daa4be28a0856825386078db6fab2"
+      },
+      "820-light-after.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "46119b278e7d9e8af327f15e716c8c5aed21280eb55d68b1e046ae0a58aa408b"
+      },
+      "820-light-before.png": {
+        "size": [
+          850,
+          210
+        ],
+        "sha256": "2c1f64bccbc078cb36986cc3d0e46014a56a6343353b691fd65d82c6e28d1290"
+      }
+    }
+  }
+}

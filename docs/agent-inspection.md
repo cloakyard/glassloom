@@ -107,13 +107,15 @@ For automated review, read `devices.phone` and `devices.pad` in [the JSON report
 
 For each visit, `changeMs` reports the new interval minus the old one. Compare `threeWayOverlapMs` with `changeMs.contextToCompile`. If downloads overlap but glass still appears late, check `lastLinkToFirstStatus` and `frameCheck` in each original trace. A negative `downMinusLive` in a trace means Search accepted the press before the canvas appeared. Omit `--matched` to view the earlier two-file experiment.
 
-For the [latest local launches](../evidence/interaction/convergence/search-mobile/compact/ready/README.md), supply two folders with matching phone and tablet captures. Each folder contains `iPhone-17` and `iPad-A16` from `scripts/check-webkit-search --profile-startup --require-matched-rest`.
+For the [latest local launches](../evidence/interaction/convergence/search-mobile/compact/dock/README.md), supply two folders with matching phone and tablet captures. Each folder contains `iPhone-17` and `iPad-A16` from `scripts/check-webkit-search --profile-startup --require-matched-rest`.
 
 ```sh
-captures=evidence/interaction/convergence/search-mobile/compact/ready
+captures=evidence/interaction/convergence/search-mobile/compact/dock
 python3 scripts/view-webkit-startup.py target/Launch.html \
   --before "$captures/before" --after "$captures/after" --report target/launch.json
 ```
+
+Check `devices.phone.restSamples.after.start` and `.returned` for the median RGB and fallback flag at both ends of the first visit. The viewer reads the lossless Search crops and checks them against the saved samples. A false `restMatched` result can come from either a solid fallback or a color change. Use `screenshotWindows[1].start.relativeToLiveMs` when available to tell whether the new opening screenshot request ended before the page reported live glass. A later successful press can still follow an opening miss. To compare the second run, append `/repeat` to the captures path.
 
 Read `devices.phone.expansion.observed.after` for the latest phone launch or select `pad` and `submission` for the tablet revisit. Compare `maxCallbackGap` with each program’s `linkToFirstPoll` and `firstPollToReady`. A program can pass its first poll after waiting behind another program. For pending links, recent traces also show `flushBusy` and `flushToSecondPoll`. These separate the driver call from the delay before the browser checked again. Zero means the millisecond clock recorded no elapsed time. Older traces omit these fields. The gap measures the time between callbacks, so use a synchronized recording to confirm what reached the display.
 
