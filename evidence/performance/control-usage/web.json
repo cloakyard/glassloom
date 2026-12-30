@@ -3,7 +3,7 @@
   "entry": {
     "exports": 90,
     "eagerModules": 58,
-    "rawBytes": 979550
+    "rawBytes": 979729
   },
   "commonImports": {
     "files": [
@@ -15,7 +15,7 @@
       "shader.mjs"
     ],
     "eagerModules": 20,
-    "rawBytes": 412714
+    "rawBytes": 412893
   },
   "repeated": 24,
   "single": 57,
@@ -589,6 +589,7 @@
         "site/src/daybreak.ts",
         "site/src/document-scene.ts",
         "site/src/pages/showcase/adaptive.astro",
+        "site/src/pages/showcase/almanac.astro",
         "site/src/pages/showcase/atlas.astro",
         "site/src/pages/showcase/collections.astro",
         "site/src/pages/showcase/drawing.astro",

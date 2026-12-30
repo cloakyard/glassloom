@@ -18,7 +18,7 @@ The [developer catalog](../../../docs/controls.md) lists 104 entries. The [verif
 
 The [desktop inventory](desktop.md) maps 134 catalog roles to 106 Rust types in 47 modules. Fourteen starters and eleven app examples reference 94 roles. Other examples cover the remaining 40. The audit now follows shared source files, including the material chart on Linux and Windows, and distinguishes a relative corner from a layout modifier.
 
-The [Web inventory](web.json) counts direct named imports in application files. Of 90 exports, 24 occur in multiple files, 57 in one and nine have no direct match. The most frequent are mountSurface (29), mountTouchSlider (20) and shapeLayer (19). Static imports can be unused. A single import can serve many pages. React wrappers, dynamic calls, local re-exports and use inside Glassloom can hide dependencies. Neither inventory measures external app usage.
+The [Web inventory](web.json) counts direct named imports in application files. Of 90 exports, 24 occur in multiple files, 57 in one and nine have no direct match. The most frequent are mountSurface (29), mountTouchSlider (20) and shapeLayer (20). Static imports can be unused. A single import can serve many pages. React wrappers, dynamic calls, local re-exports and use inside Glassloom can hide dependencies. Neither inventory measures external app usage.
 
 | Web exports absent from direct app imports | Reason to keep |
 | --- | --- |
@@ -89,9 +89,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After live Web menu navigation and shortcut contrast, glassloom-84a05e662ce0ac94 | 58 | 979,054 |
 | After interrupted material updates, glassloom-f45bd1de55732ca7 | 58 | 979,277 |
 | After menu diffusion, glassloom-f2e7a9edc014537e | 58 | 979,550 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 412,714 |
+| After Web appearance handoff, glassloom-fa4914b36b85a3f3 | 58 | 979,729 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 412,893 |
 
-The default entry now loads 66,714 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 66,893 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -160,6 +161,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of `glassloom-fa4914b36b85a3f3` produced the same 516,919-byte preview ZIP with SHA-256 `9547ae76b7e88d8e8543c830657260a6c591f775a8351c56e766e8aab8767951`. All 86 checksums passed and all 85 runtime and example files matched. Keeping [both rows current during a material replacement](../../verification/material-preferences/replacement/README.md) added 179 bytes to each JavaScript import path and 58 bytes to the ZIP. The extracted [standalone consumer](../../web/consumer.json) and React editor passed in Chromium, Firefox and WebKit. The same package passed 720 slider handoffs with and without reduced motion and [18 window profiles](../../verification/window-scenes/README.md).
 
 Three builds of `glassloom-f2e7a9edc014537e` produced the same 516,861-byte preview ZIP with SHA-256 `b16ab1c578dd3c480485d36e9c99d7e4ce0687267779f998fee63b67a35b496e`. All 86 checksums passed. The 85 runtime and example files matched the tested build. [Menu diffusion](../../verification/menu-native/diffusion/README.md) added 273 bytes to both import paths and 993 bytes to the ZIP. The [standalone consumer](../../web/consumer.json) and the extracted React editor passed Chromium, Firefox and WebKit. The extracted package also passed all 720 slider handoffs and 18 window profiles.
 
