@@ -46,6 +46,12 @@ function mount({shadow,mode,style,touch}) {
   editor.addEventListener("focus",()=>{
     if (mode==="redirect") replacement.focus();
     if (mode==="disable") allowed=false;
+    if (mode==="reconnect" || mode==="replace") {
+      allowed=false;
+      menu.close(mode==="reconnect");
+      if (mode==="replace") name="River";
+      allowed=true;
+    }
     if (mode==="destroy") menu.destroy();
     if (mode==="reopen" || mode==="roundtrip" || mode==="switch") {
       name="River";
@@ -53,12 +59,13 @@ function mount({shadow,mode,style,touch}) {
       if (mode!=="reopen") menu.close();
     }
   },{once:true});
-  window.finish=()=>{
+  window.focusTrigger=()=>button.focus();
+  window.finish=(keep=false)=>{
     const focused=scope.activeElement ?? document.activeElement;
     const focus=focused===panel?"panel":focused.id;
     const state={focus,value:focused.value ?? "",actions:actions.slice(),
       open:panel.matches(":popover-open")?panel.getAttribute("aria-label"):null};
-    menu.destroy();
+    if (!keep) menu.destroy();
     return state;
   };
 }
@@ -72,7 +79,7 @@ for (const engine of [chromium,firefox,webkit]) {
     for (const shadow of [false,true]) for (const touch of [false,true]) {
       await page.emulateMedia({colorScheme:touch?"dark":"light",reducedMotion:touch?"reduce":"no-preference"});
       const states={};
-      for (const mode of ["ordinary","redirect","disable","destroy","reopen","roundtrip","switch"]) {
+      for (const mode of ["ordinary","redirect","disable","reconnect","replace","destroy","reopen","roundtrip","switch"]) {
         await page.evaluate(mount,{mode,shadow,style,touch});
         if (touch) {
           await page.touchscreen.tap(...await page.evaluate(()=>center(true)));
@@ -83,12 +90,27 @@ for (const engine of [chromium,firefox,webkit]) {
         else if (touch) await page.touchscreen.tap(...await page.evaluate(()=>center(false)));
         else await page.keyboard.press("Enter");
         if (mode==="redirect") await page.keyboard.press("x");
-        const got=states[mode]=await page.evaluate(()=>finish());
+        const retry=mode==="replace" || mode==="reconnect";
+        const got=states[mode]=await page.evaluate(keep=>finish(keep),retry);
         const expected={focus:mode==="redirect"?"replacement":mode==="reopen"?"panel":"editor",
           value:mode==="redirect"?"x":"",actions:mode==="ordinary"?["Edit/Lake"]:[],
           open:mode==="reopen"?"View":null};
         try { assert.deepEqual(got,expected); }
         catch { failures.push({engine:engine.name(),shadow,touch,mode,got,expected}); }
+        if (retry) {
+          if (touch) {
+            await page.touchscreen.tap(...await page.evaluate(()=>center(true)));
+            await page.waitForFunction(()=>visible(),null,{timeout:2500});
+            await page.touchscreen.tap(...await page.evaluate(()=>center(false)));
+          } else {
+            await page.evaluate(()=>focusTrigger());
+            await page.keyboard.press("ArrowDown");
+            await page.keyboard.press("Enter");
+          }
+          const fresh=states[mode+"Retry"]=await page.evaluate(()=>finish());
+          const action=mode==="replace"?"Edit/River":"Edit/Lake";
+          assert.deepEqual(fresh,{...expected,actions:[...got.actions,action]});
+        }
       }
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),shadow,touch,states}));
     }

@@ -1,0 +1,549 @@
+{
+  "package": "glassloom-3ed4eb18b045a736",
+  "cases": [
+    {
+      "name": "No camera",
+      "permission": "granted",
+      "commands": [],
+      "action": "Empty",
+      "imports": 0,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 0,
+      "denials": 0,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": []
+    },
+    {
+      "name": "Permission denied",
+      "permission": "denied",
+      "commands": [],
+      "action": "Empty",
+      "imports": 0,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 1,
+      "denials": 1,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": []
+    },
+    {
+      "name": "Lost on focus return",
+      "permission": "granted",
+      "commands": [],
+      "action": "Empty",
+      "imports": 0,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 1,
+      "denials": 1,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": []
+    },
+    {
+      "name": "Reconnected on focus return",
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Empty",
+      "imports": 0,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 1,
+      "denials": 1,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": []
+    },
+    {
+      "name": "Preview after grant",
+      "permission": "granted",
+      "commands": [
+        "save",
+        "cancel"
+      ],
+      "action": "Preview",
+      "imports": 0,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 2,
+      "denials": 1,
+      "attached": true,
+      "held": false,
+      "previewTrack": 0,
+      "tracks": [
+        [
+          "video",
+          "live"
+        ]
+      ]
+    },
+    {
+      "name": "Imported by keyboard",
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Imported",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 2,
+      "denials": 1,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Cancelled by pointer",
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Cancelled",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 3,
+      "denials": 1,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Revoked with menu open",
+      "permission": "denied",
+      "commands": [],
+      "action": "Unavailable",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 5,
+      "denials": 2,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Source removed during preview",
+      "permission": "granted",
+      "commands": [],
+      "action": "Unavailable",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 6,
+      "denials": 2,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Source removed during acquisition",
+      "permission": "granted",
+      "commands": [],
+      "action": "Unavailable",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 7,
+      "denials": 2,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Cancelled during acquisition",
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Cancelled",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 8,
+      "denials": 2,
+      "attached": false,
+      "held": true,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "live"
+        ]
+      ]
+    },
+    {
+      "name": "Old result after retry",
+      "permission": "granted",
+      "commands": [
+        "save",
+        "cancel"
+      ],
+      "action": "Preview",
+      "imports": 1,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 9,
+      "denials": 2,
+      "attached": true,
+      "held": false,
+      "previewTrack": 6,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "live"
+        ]
+      ]
+    },
+    {
+      "name": "Imported by pointer",
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Imported",
+      "imports": 2,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 9,
+      "denials": 2,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Revoked during acquisition",
+      "permission": "denied",
+      "commands": [],
+      "action": "Unavailable",
+      "imports": 2,
+      "focus": "Capture",
+      "expanded": false,
+      "requests": 11,
+      "denials": 3,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Unmount during acquisition",
+      "permission": "granted",
+      "commands": [],
+      "action": "Cancelled",
+      "imports": 2,
+      "focus": "body",
+      "expanded": false,
+      "requests": 12,
+      "denials": 3,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ],
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Navigation during preview",
+      "trusted": true,
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Cancelled",
+      "imports": 0,
+      "focus": "body",
+      "expanded": false,
+      "requests": 1,
+      "denials": 0,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    },
+    {
+      "name": "Navigation during acquisition",
+      "trusted": true,
+      "permission": "granted",
+      "commands": [
+        "photo"
+      ],
+      "action": "Cancelled",
+      "imports": 0,
+      "focus": "body",
+      "expanded": false,
+      "requests": 1,
+      "denials": 0,
+      "attached": false,
+      "held": false,
+      "previewTrack": -1,
+      "tracks": [
+        [
+          "video",
+          "ended"
+        ]
+      ]
+    }
+  ],
+  "browser": "161.0.8219.4",
+  "video": {
+    "width": 160,
+    "height": 120,
+    "frameRate": 15,
+    "moving": true,
+    "source": true
+  },
+  "importedPixels": [
+    [
+      0,
+      0,
+      0,
+      255
+    ],
+    [
+      75,
+      75,
+      75,
+      255
+    ],
+    [
+      168,
+      168,
+      168,
+      255
+    ],
+    [
+      255,
+      255,
+      255,
+      255
+    ]
+  ]
+}

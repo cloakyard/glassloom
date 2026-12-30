@@ -185,6 +185,14 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       }
     }
   }
+  // A host can withdraw its commands synchronously as focus returns,
+  // even after the popup has closed. Keep that cancellation separate
+  // from presentation so the original dismissal still finishes cleanup.
+  let dismissals = 0;
+  function dismiss(restore) {
+    dismissals++;
+    close(restore);
+  }
   function dispatch(id, event) {
     const visit = presentation, opener = trigger;
     const binding = commands.get(id);
@@ -203,10 +211,11 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     if (opener) {
       // Focus restoration can revoke this command or open and dismiss
       // another menu in the same task. Revalidate the original target.
+      const before = dismissals;
       close();
-      if (visit!==presentation || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
+      if (before!==dismissals || visit!==presentation || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
       if (!active(binding) || (command.enabled && !command.enabled(value))) return false;
-      if (events.signal.aborted || visit!==presentation) return false;
+      if (events.signal.aborted || before!==dismissals || visit!==presentation) return false;
     }
     command.run(value);
     return true;
@@ -357,7 +366,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
   listen(window,"resize",position);
   listen(window,"scroll",position,true);
-  return {invoke:id => dispatch(id), enabled, close, triggers:buttons, shortcut: id => bindings.get(id),
+  return {invoke:id => dispatch(id), enabled, close:dismiss, triggers:buttons, shortcut: id => bindings.get(id),
     destroy() {
       close(false);
       events.abort();

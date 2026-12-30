@@ -5,14 +5,20 @@ export function mountImport(root, {mountCommands}) {
   const picture=root.querySelector("canvas"), status=root.querySelector("output");
   let source, pending, imports=0;
   const stop=stream=>stream?.getTracks().forEach(track=>track.stop());
-  function finish(message) {
+  function finish(message,restore=true) {
     const request=pending;
     pending=null;
     if (request?.frame!=null) video.cancelVideoFrameCallback(request.frame);
     video.srcObject=null;
     stop(request?.stream);
     status.textContent=message;
-    commands.close();
+    commands.close(restore);
+  }
+  function leave() {
+    // A cached document can outlive the visible app. Drop the stream
+    // and invalidate any permission result before navigation completes.
+    if (pending) finish("Cancelled",false);
+    else commands.close(false);
   }
   function cancel() {
     if (pending) finish("Cancelled");
@@ -63,6 +69,8 @@ export function mountImport(root, {mountCommands}) {
   ];
   const commands=mountCommands(root,{bar,menus:[{label:"Capture",groups:[{id:"devices",items}]}],
     context:()=>({element:commands.triggers[0]})});
+  const view=root.ownerDocument.defaultView;
+  view.addEventListener("pagehide",leave);
   return {
     commands,
     get imports() { return imports; },
@@ -73,6 +81,7 @@ export function mountImport(root, {mountCommands}) {
       else commands.close();
     },
     destroy() {
+      view.removeEventListener("pagehide",leave);
       source=null;
       cancel();
       commands.destroy();

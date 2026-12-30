@@ -92,6 +92,10 @@ async function mount(filename) {
     read,refresh,
     disconnect:()=>connect(null),
     disconnectOnFocus:()=>opener.addEventListener("focus",()=>connect(null),{once:true}),
+    reconnectOnFocus:()=>opener.addEventListener("focus",()=>{
+      connect(null);
+      connect(camera);
+    },{once:true}),
     delay:()=>{hold=true},
     release:()=>{release();release=null},
     deny:async()=>{
@@ -160,7 +164,7 @@ try {
       });
       await page.goto(origin);
       await page.evaluate(mount,present?movie:null);
-      await exercise(page,present,set);
+      await exercise(page,present,set,movie);
       assert.deepEqual(await page.pageErrors(),[]);
       await context.close();
     } finally {await browser.close()}
@@ -168,7 +172,7 @@ try {
 } finally {await rm(movie);await rm(directory,{recursive:true})}
 console.log(JSON.stringify(report,null,2));
 
-async function exercise(page,present,set) {
+async function exercise(page,present,set,movie) {
   const call=method=>page.evaluate(method=>window.study[method](),method);
   const key=name=>page.keyboard.press(name);
   const opener=page.getByRole("button",{name:"Capture"});
@@ -235,6 +239,11 @@ async function exercise(page,present,set) {
   assert.equal((await call("read")).requests,1);
 
   await call("refresh");
+  await open(["Take Photo"]);
+  await call("reconnectOnFocus");
+  await key("Enter");
+  assert.equal((await call("read")).requests,1,"A reconnected camera needs a fresh command");
+  await snapshot("Reconnected on focus return",["photo"],0);
   await take();
   report.video=await call("preview");
   assert.deepEqual(report.video,{width:160,height:120,frameRate:15,moving:true,source:true});
@@ -290,6 +299,12 @@ async function exercise(page,present,set) {
   assert.deepEqual(await call("image"),pixels);
 
   await pending();
+  await denied();
+  await call("release");
+  await snapshot("Revoked during acquisition",[],2);
+  await grant();
+
+  await pending();
   await call("destroy");
   await call("release");
   const final=await call("read");
@@ -297,9 +312,45 @@ async function exercise(page,present,set) {
   assert.deepEqual(final.commands,[]);
   assert.equal(final.imports,2);
   assert.equal(final.attached,false);
-  assert.equal(final.denials,2);
-  assert.equal(final.requests,10);
-  assert.equal(final.tracks.length,8);
+  assert.equal(final.denials,3);
+  assert.equal(final.requests,12);
+  assert.equal(final.tracks.length,9);
   assert(final.tracks.every(([kind,state])=>kind==="video" && state==="ended"));
   report.cases.push({name:"Unmount during acquisition",...final});
+
+  // Record at pagehide, before the browser releases the document and tracks.
+  // A destination page can then check what the application itself released.
+  for (const wait of [false,true]) {
+    await page.goto(origin+"/?capture");
+    await page.evaluate(mount,movie);
+    await grant();
+    if (wait) await pending();
+    else await take();
+    await open(wait?["Cancel"]:["Use Photo","Cancel"]);
+    await page.evaluate(wait=>{
+      // Complete any test-owned request as the page departs. The application
+      // should reject the late stream before the final listener runs.
+      if (wait) window.addEventListener("pagehide",()=>study.release(),{once:true});
+      window.addEventListener("pagehide",event=>{
+        sessionStorage.setItem("departure",JSON.stringify({trusted:event.isTrusted,...study.read()}));
+      },{once:true});
+    },wait);
+    await page.goto(origin+"/?result");
+    const row=await page.evaluate(()=>{
+      const saved=sessionStorage.getItem("departure");
+      sessionStorage.removeItem("departure");
+      return JSON.parse(saved);
+    });
+    const name=wait?"Navigation during acquisition":"Navigation during preview";
+    assert.deepEqual(row.commands,["photo"],name);
+    assert.equal(row.trusted,true,name);
+    assert.equal(row.action,"Cancelled",name);
+    assert.equal(row.attached,false,name);
+    assert.equal(row.expanded,false,name);
+    assert.notEqual(row.focus,"Capture",name);
+    assert.equal(row.held,false,name);
+    assert.equal(row.imports,0,name);
+    assert.deepEqual(row.tracks,[["video","ended"]],name);
+    report.cases.push({name,...row});
+  }
 }

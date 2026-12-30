@@ -24,11 +24,13 @@ One race deliberately holds a successful browser result outside the application.
 
 ## Repeat
 
+The [extended replay](reconnect/README.md) now checks 17 states, including immediate reconnection and navigation during capture. The original 13 states are preserved above.
+
 Set `GLASSLOOM_WEB_PACKAGE` to an extracted glassloom-web directory and install Playwright's full Chromium browser. The headless shell alone did not provide camera capture in this environment.
 
 ```sh
 node site/scripts/test-device-import.mjs > target/device-import.json
-diff -u evidence/verification/device-import/results.json target/device-import.json
+diff -u evidence/verification/device-import/reconnect/camera.json target/device-import.json
 ```
 
 For another package or browser build, compare the action records separately from the version identifiers. This fixture tests application-level source removal and simulated camera permission changes. Physical disconnection, OS prompt interaction, scanner and tablet imports, spoken announcements and matched SwiftUI appearance remain open.
