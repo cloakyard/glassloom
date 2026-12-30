@@ -16,7 +16,7 @@ export const sources = [
   { path: "evidence/verification/status-mac/README.md", file: "status-mac", label: "Mac status items across applications" },
   { path: "evidence/verification/status-web/README.md", file: "status-web", label: "Web status menus and focus transfer" },
   { path: "evidence/verification/device-import/README.md", file: "device-import", label: "Simulated camera imports in Chromium" },
-  { path: "evidence/verification/help-routing/README.md", file: "help-routing", label: "Local help on Mac and Web" },
+  { path: "evidence/verification/help-routing/README.md", file: "help-routing", label: "Help and guide routing on Mac, Linux and Web" },
   { path: "evidence/verification/help-web/README.md", file: "help-web", label: "Browser help links and popovers" },
   { path: "evidence/verification/material-motion/README.md", file: "material-motion", label: "Moving text on five Web materials" },
   { path: "evidence/verification/material-footprint/README.md", file: "material-footprint", label: "Blur width, stripe motion and sampling cost" },
