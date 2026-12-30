@@ -293,6 +293,10 @@ To compare the two virtual rates, run the same command with `--hz 60` into `targ
 
 The matrix changes the artwork under the same controls while holding appearance constant. It compares state, event counts, target bounds, grip, lift and trajectory on light, dark and detailed backgrounds. The light trajectory is stored once with named columns. Failures identify the first divergent tick. Step through the trajectory and inspect real checkpoint PNGs separately. The virtual rate is the simulation rate. Callback intervals exclude screenshot pauses. Physical frame presentation, optical agreement with iOS and GPU time require separate measurements.
 
+If a slider or switch flashes while the outline looks stable, check `failures` for `opacity` or `magnification` on each background. The matrix checks both requests on every active thumb frame against the player's default touch response, with a tolerance of 0.001. Read `actual.firstMs` for the first affected tick, `actual.count` for the number of affected ticks and `actual.observed` alongside `actual.expected` for the first mismatch. These are requested lens settings. Confirm visible changes separately in rendered frames.
+
+The [matrix test](../site/scripts/test-inspect-matrix.mjs) injects a single switch frame with missing opacity on the detailed background and excess zoom on the dark background. With synthetic touch at 60 Hz in headless Chromium 161 on macOS 27.3.1, both errors appeared at 33.333 ms, between the initial and pickup screenshots. The bounds and lift still matched. For geometry changes, `centerSpeed` and `widthSpeed` use the same delivered boxes as `center` and `width` before rounding. A layout change during a paint request now appears in the speed at that tick.
+
 ## Register your own app
 
 1. Copy [Dispatch](../examples/inspect/dispatch/app.mjs) to `examples/inspect/my-app` in a trusted workspace. The CLI reads only regular `index.html` and `app.mjs` files there. Choose a lowercase name starting with a letter and up to 48 letters, digits or hyphens. Use `app/my-app` as the scene.

@@ -103,6 +103,53 @@ test("per-frame motion against three procedural backgrounds",async t=>{
     assert.deepEqual(failures[1].actual.first.fields,["lensX"]);
     assert.equal(images.size,3);
   });
+  await t.test("detects one bad paint between checkpoints with identical face and lens geometry",async ()=>{
+    const files = new Map(bundle.files);
+    const source = files.get("player.mjs").toString();
+    const signature = "const result = layer.material(box,...args);";
+    const patched = source.replace(signature,signature+`
+      if (name==="repeat" && result.lift>.21 && result.lift<.26) {
+        if (backdrop==="detail") result.lensOpacity=0;
+        if (backdrop==="dark") result.magnification=1.37;
+      }`);
+    assert.notEqual(patched,source);
+    files.set("player.mjs",Buffer.from(patched));
+    const config = {...settings,scene:"player/repeat",scenario:"drag-on"};
+    const {failures} = await runMotionMatrix(browser,config,{...bundle,files});
+    assert.deepEqual(failures.map(f=>f.name),["dark.magnification","detail.opacity"]);
+    for (const {actual} of failures) {
+      assert.equal(actual.count,1);
+      assert.equal(actual.firstMs,33.333);
+    }
+    assert.equal(failures[0].actual.observed,1.37);
+    assert.equal(failures[0].actual.expected,1);
+    assert.equal(failures[1].actual.observed,0);
+    assert.ok(failures[1].actual.expected>0);
+  });
+  await t.test("speed describes the delivered face when layout changes during flush",async ()=>{
+    const files = new Map(bundle.files);
+    // Move only the button's face for a single delivery, after the
+    // virtual callbacks and before the recorded browser frame.
+    files.set("player.mjs",Buffer.from(files.get("player.mjs")+`
+      const flush = player.flush.bind(player);
+      let calls = 0;
+      player.flush = () => {
+        flush();
+        calls++;
+        if (calls===3) play.firstElementChild.style.translate="4px";
+        if (calls===4) play.firstElementChild.style.translate="";
+      };
+    `));
+    const config = {...settings,scene:"player/play",scenario:"triple-tap",renderer:"opaque"};
+    const {observations:o,failures} = await runMotionMatrix(browser,config,{...bundle,files});
+    assert.deepEqual(failures,[]);
+    const center = o.columns.indexOf("center"), speed = o.columns.indexOf("centerSpeed");
+    const [first,moved,back] = o.trajectory;
+    assert.equal(moved[center]-first[center],4);
+    assert.equal(back[center],first[center]);
+    assert.equal(moved[speed],4*config.hz);
+    assert.equal(back[speed],-4*config.hz);
+  });
   await t.test("rejects unregistered routes and closes interrupted and protected scenes",async ()=>{
     await assert.rejects(runMotionMatrix(browser,{...settings,scene:"audio/volume"},bundle),{status:"unsupported"});
     const controller = new AbortController();

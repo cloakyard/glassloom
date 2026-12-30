@@ -19,11 +19,11 @@ function installClock({id,hz}) {
   let now = 0, next = 1, sequence = 0, pointer = 0;
   const owns = (x,y) => field.contains(document.elementFromPoint(x,y));
   const frames = new Map();
-  const pressX = center(face.getBoundingClientRect()), y = start.y+start.height/2;
   const stamp = () => 1000+now;
   // Finite differences of the displayed silhouette in CSS px/s. These
   // measure geometry, independently of the spring's internal velocity.
   let previous = face.getBoundingClientRect(), centerSpeed = 0, widthSpeed = 0;
+  const pressX = center(previous), y = start.y+start.height/2;
   function event(type,dx) {
     if (type==="down") {
       // Synthetic dispatch bypasses browser hit testing. Refuse a new
@@ -38,7 +38,7 @@ function installClock({id,hz}) {
     field.dispatchEvent(e);
     return true;
   }
-  function tick(at) {
+  function tick(at,deliver) {
     now = at;
     const queued = [...frames.keys()];
     for (const key of queued) {
@@ -46,13 +46,18 @@ function installClock({id,hz}) {
       frames.delete(key);
       callback?.(stamp());
     }
-    const box = face.getBoundingClientRect();
+    // A regular replay batches ticks between checkpoints. A matrix
+    // delivers each tick separately and samples the face after flush.
+    if (!deliver) speed(face.getBoundingClientRect());
+  }
+  function speed(box) {
     centerSpeed = (center(box)-center(previous))*hz;
     widthSpeed = (box.width-previous.width)*hz;
     previous = box;
   }
-  function read() {
+  function read(measure=false) {
     const box = field.getBoundingClientRect(), shape = face.getBoundingClientRect();
+    if (measure) speed(shape);
     const knob = id !== "play";
     const value = id === "position" ? field.valueAsNumber : id === "repeat" ? field.checked : null;
     const round = n => Math.round(n*1000)/1000;
@@ -75,7 +80,7 @@ function installClock({id,hz}) {
       Object.defineProperty(performance,"now",{configurable:true,value:stamp});
       window.requestAnimationFrame = fn => { frames.set(++sequence,fn); return sequence; };
       window.cancelAnimationFrame = n => frames.delete(n);
-      while (next*1000/hz <= ms) tick(next++*1000/hz);
+      while (next*1000/hz <= ms) tick(next++*1000/hz,deliver);
       now = ms;
       if (type && !event(type,dx)) return {blocked:true};
     } finally {
@@ -88,8 +93,9 @@ function installClock({id,hz}) {
     if (deliver) {
       // A pointer change and the next control step can share a real paint.
       // Wait behind the surface's own frame callback, on the real clock.
-      if (!type) await new Promise(resolve=>requestAnimationFrame(resolve));
-      return read();
+      if (type) return {blocked:false};
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      return read(true);
     }
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return read();
@@ -99,16 +105,18 @@ function installClock({id,hz}) {
     const canvas = document.getElementById("lens");
     // Do not count checkpoint screenshots or protocol round trips as
     // rendering work. Time only consecutive deliveries inside a segment.
-    let previous;
+    let previous, state;
     while (next*1000/hz <= step.ms) {
-      const state = await advance({ms:next*1000/hz},true);
+      state = await advance({ms:next*1000/hz},true);
       const delivered = performance.now();
       const visible = canvas.checkVisibility({opacityProperty:true,visibilityProperty:true});
       samples.push({...state,visible,interval:previous==null ? null : delivered-previous});
       previous = delivered;
     }
-    const state = step.type ? await advance(step,true) : read();
-    return {state,samples};
+    // Keep the last delivered tick as the checkpoint. The inspector
+    // still takes fresh stability reads on either side of each screenshot.
+    if (step.type) state = await advance(step,true);
+    return {state:state ?? read(),samples};
   }
   return {read,advance,sample};
 }
@@ -185,6 +193,12 @@ export async function replayPlayer(page,scene,scenario,onCheckpoint,{hz=60,reduc
   return {checks,observations};
 }
 
+// The player uses the default touch optics. Check the actual unrounded
+// lift so a mismatch is independent of the trajectory's output precision.
+export function thumbOptics(lift,slider) {
+  return {opacity:lift*(2-lift),magnification:slider ? 1+.08*lift : 1};
+}
+
 // A geometry check cannot grade the rim or the transmitted backdrop. These
 // bounds check the public controls' default dimensions and event contracts.
 function grade({id},scenario,points,reduced,renderer,check) {
@@ -215,8 +229,9 @@ function grade({id},scenario,points,reduced,renderer,check) {
       near(phase+".lensCenter",material.center,point.center);
       if (!button) {
         near(phase+".lensLift",material.lift,lift,.001);
-        near(phase+".opacity",material.opacity,material.lift*(2-material.lift),.001);
-        near(phase+".magnification",material.magnification,slider ? 1+.08*material.lift : 1,.001);
+        const expected = thumbOptics(material.lift,slider);
+        near(phase+".opacity",material.opacity,expected.opacity,.001);
+        near(phase+".magnification",material.magnification,expected.magnification,.001);
       }
     }
   }

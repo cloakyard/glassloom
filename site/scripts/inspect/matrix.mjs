@@ -1,6 +1,6 @@
 import {isDeepStrictEqual} from "node:util";
 import {openScene,inspectScene,InspectionError} from "./browser.mjs";
-import {playerScenes} from "./player-scene.mjs";
+import {playerScenes,thumbOptics} from "./player-scene.mjs";
 
 const backgrounds = ["light","dark","detail"];
 const dimensions = ["center","centerY","width","height"];
@@ -36,8 +36,8 @@ function profile({frames=[],checkpoints,input=[],hz},options,check) {
   const travel = button ? 0 : slider ? (initial.bounds[2]-initial.width)/2 : 22;
   let lensFrames=0, drift=0;
   const issues = new Map();
-  const flag = (name,f) => {
-    if (!issues.has(name)) issues.set(name,{firstMs:round(f.ms),count:0});
+  const flag = (name,f,detail) => {
+    if (!issues.has(name)) issues.set(name,{firstMs:round(f.ms),count:0,...detail});
     issues.get(name).count++;
   };
   for (const [i,f] of frames.entries()) {
@@ -52,9 +52,22 @@ function profile({frames=[],checkpoints,input=[],hz},options,check) {
     const distance = Math.max(...dimensions.map(k=>Math.abs(m[k]-f[k])));
     if (!(distance<=.05)) flag("lensGeometry",f);
     drift = Math.max(drift,distance);
-    if (!button && !(Math.abs(m.lift-f.lift)<=.001)) flag("lensLift",f);
+    if (button) continue;
+    if (!Number.isFinite(m.lift) || !(Math.abs(m.lift-f.lift)<=.001)) {
+      flag("lensLift",f);
+      continue;
+    }
+    // Geometry can match while a single frame goes clear or jumps in
+    // zoom. Capture the first bad request even between named checkpoints.
+    const expected = thumbOptics(m.lift,slider);
+    for (const key of ["opacity","magnification"]) {
+      if (!Number.isFinite(m[key]) || Math.abs(m[key]-expected[key])>.001)
+        flag(key,f,{expected:round(expected[key]),observed:Number.isFinite(m[key]) ? round(m[key]) : null});
+    }
   }
   for (const name of ["clock","target","canvas","layer","lensGeometry","lensLift"])
+    check(name,issues.get(name) ?? 0,0);
+  if (!button && lensFrames) for (const name of ["opacity","magnification"])
     check(name,issues.get(name) ?? 0,0);
   const released = frames.filter(f=>f.ms>release.ms);
   const moving = f=>f.pending || f.lift || dimensions.some(k=>Math.abs(f[k]-final[k])>.05);
