@@ -4172,7 +4172,22 @@ On December 31, macOS 27.3.1 (26C91), Apple M2 Max, we compared the Metal shader
 
 To repeat the comparison, use `scripts/prepare` and `cargo check --locked -p glassloom --example material` at each revision. Load the generated `stitched_shaders.metal` with Metal and draw a rounded quad inset about 5 px on a BGRA8 target. Use a patterned opaque backdrop with four mip levels above the base, 2× scale, saturation 1.3, alpha 0.85 and a 27 px filter span. Compare tint strengths 1, 0.9951 and 0.47, then repeat 0.47 with zero span. Alternate the two pipelines, warm up 64 pairs and collect 256 pairs using GPU command start and end times. Full tint and both blurred cases matched exactly. Zero blur differed by at most one channel level on 11 of 2,073,600 pixels at 1080p and 66 of 8,294,400 at 4K.
 
-On Chromium 161, an 801 × 505 CSS px test with one Ultra Thick layer at 1× and 2× reduced WebGPU render passes from five to one at full tint. WebGL 2 skipped its mipmap generation call. Both renderers agreed on every pixel. Full tint and zero blur matched the earlier build exactly. At 2×, ordinary and nearly opaque blur changed at most three pixels by one channel level per image. Run `node --test site/scripts/test-moving-bands.mjs` to check the full-tint cutoff and read bounds. Windows and Linux still need a runtime repeat for this change.
+On Chromium 161, an 801 × 505 CSS px test with one Ultra Thick layer at 1× and 2× reduced WebGPU render passes from five to one at full tint. WebGL 2 skipped its mipmap generation call. Both renderers agreed on every pixel. Full tint and zero blur matched the earlier build exactly. At 2×, ordinary and nearly opaque blur changed at most three pixels by one channel level per image. Run `node --test site/scripts/test-moving-bands.mjs` to check the full-tint cutoff and read bounds.
+
+At full tint and zero blur, a standard material only needs its face and edge pixels. Metal and D3D11 keep the original texture size to preserve batching. They restrict the copy and its read dependencies to the sampled area. In a 256 × 192 target the fully tinted 96 px circle at (128.5, 96.25) now copies 11,130 pixels, down from 33,489. Zero blur fell from 19,460 to 11,130. The Linux planner uses a different bilinear margin and copies 11,025 in either case.
+
+On the same M2 Max, we timed the production planner against `4a54d1ab1` with the same shader, VMs and simulators closed. The table gives medians of three runs in µs. Dense rows shared one snapshot each. Wider spacing left the pass count unchanged and raised p95 in both flat cases.
+
+| 24 plates at 1080p | Pitch in px | Passes before → after | GPU median before → after | GPU p95 before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Full tint | 150 | 24 → 4 | 1,175 → 161 | 1,672 → 316 |
+| Zero blur | 150 | 16 → 4 | 905 → 199 | 2,014 → 422 |
+| Full tint | 275 | 16 → 16 | 805 → 800 | 1,771 → 1,943 |
+| Zero blur | 275 | 24 → 24 | 1,239 → 1,226 | 2,386 → 2,448 |
+
+For pixel checks, run `scripts/replay-metal <output>` with the [comparison inputs](integration.md#recheck-the-archived-comparisons) or call `compare_regions` in [metal-replay.py](../scripts/metal-replay.py) with the generated Metal bindings. The flat grids matched independent full snapshots exactly, including after a magenta fill. For timing, alternate the old and new planners on the 6 × 4 grid in that test. Use both pitches, RGB values (v, 255 − v, v) with v = (x + 3y + 533) mod 256, 16 warm-up pairs and 96 measured pairs per run. The ordinary 27 px blur at 47% tint kept its pass counts and median times within 1.4%. These offscreen runs exclude presentation and input.
+
+In Windows 11 ARM64 build 26300.10251 under UTM, run `Run-Glassloom.cmd` and `Run-Glassloom.cmd adapter` from the [probe package](../scripts/package-windows-probe.py). Both renderers matched full snapshots through 5 → 1 → 1 → 5 mip levels, including two flat plates in one draw pass. On Ubuntu 26.10 ARM64 under UTM with Mesa 26.2.4 software Vulkan, run `scripts/ubuntu-software-vulkan target/debug/examples/backdrop_regions --flat` and repeat with `--lifecycle`. All four material states and 800 reuse frames matched. The [Xvfb motion replay](../scripts/capture-material-linux) passed 1,280 protected label checks across 128 frame pairs. Minimum contrast was 4.58∶1. The moving-photo comparison against SwiftUI remains open.
 
 ### Desktop controls in Lightbox
 

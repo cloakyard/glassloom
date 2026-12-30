@@ -128,6 +128,15 @@ impl Lens {
         (self.scale * if self.shadow { 10. } else { 1. }).ceil() + 1.
     }
 
+    pub fn snapshot_padding(&self) -> Option<f32> {
+        // Flat materials only sample the original pixel. Both planners
+        // add the bilinear neighbors after accounting for edge coverage.
+        if self.standard && self.flags == 0 && (self.strength == 1. || self.frost == 0.) {
+            return Some(self.edge());
+        }
+        self.inward_padding()
+    }
+
     pub fn inward_padding(&self) -> Option<f32> {
         let [_, _, w, h] = self.bounds;
         // In glass_fragment a Regular capsule bends inward by at most one

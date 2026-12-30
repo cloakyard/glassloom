@@ -640,6 +640,88 @@ impl Probe {
                "idle_allocations": count, "idle_bytes": bytes})
     }
 
+    // Reuse a deep snapshot across both flat finishes, then restore blur.
+    // Match the D3D11 plate geometry and vary the input to expose stale texels.
+    fn check_flat(&self) -> serde_json::Value {
+        let dims @ (w, h) = (256, 192);
+        let format = gpu::TextureFormat::Bgra8Unorm;
+        let mut live = GlassTarget::for_format(&self.device, format, false, None);
+        let reference = GlassTarget::new(&self.device, dims, format, true, false, Some(&live));
+        let frame = self.frame(dims, format);
+        let full = self.frame(dims, format);
+        let mut plate = lens(dims, 80.5, 48.25, 2., 0.);
+        plate.bounds = rect(80.5, 48.25, 96., 96.);
+        plate.radius = 48.;
+        plate.members = 0;
+        plate.bend = 0.;
+        plate.brightness = 0.87;
+        plate.finish.saturation = 1.;
+        let mut runs = Vec::new();
+        for (strength, frost, levels) in [
+            (0.9951, 27., 5),
+            (1., 27., 1),
+            (0.47, 0., 1),
+            (0.47, 27., 5),
+        ] {
+            plate.strength = strength;
+            plate.frost = frost;
+            let lenses = std::slice::from_ref(&plate);
+            live.prepare_frame(&self.device, &self.queue, dims, true, lenses);
+            let read = live.materials[0].footprints[0];
+            assert_eq!(read.levels, levels);
+            let input: Vec<u8> = (0..w * h)
+                .flat_map(|i| {
+                    let v = (i % w + 3 * (i / w) + runs.len() as u32 * 41) as u8;
+                    [v, 255 - v, v, 255]
+                })
+                .collect();
+            for scene in [&frame, &full] {
+                self.queue.write_texture(
+                    scene.texture().as_image_copy(),
+                    &input,
+                    gpu::TexelCopyBufferLayout {
+                        offset: 0,
+                        bytes_per_row: Some(4 * w),
+                        rows_per_image: None,
+                    },
+                    scene.texture().size(),
+                );
+            }
+            let mut encoder = self.device.create_command_encoder(&Default::default());
+            reference.draw_regions(
+                &self.device,
+                &mut encoder,
+                &full,
+                &plate,
+                &material(&plate),
+                &full_regions(w, h),
+            );
+            live.draw_prepared(&mut encoder, &frame, 0, lenses);
+            self.finish(encoder);
+            let actual = self.read(frame.texture());
+            assert!(
+                actual != input && actual == self.read(full.texture()),
+                "plate {strength}/{frost}"
+            );
+            let base = read.regions[0];
+            if levels == 1 {
+                assert_eq!(
+                    [base.x, base.y, base.right, base.bottom],
+                    [76, 44, 181, 149]
+                );
+                // Both draws use the same shader. Check the unfiltered center independently.
+                let center = 4 * (96 * w as usize + 128);
+                for i in center..center + 3 {
+                    let expected =
+                        f32::from(input[i]) * (1. - strength) + 255. * plate.brightness * strength;
+                    assert!(actual[i].abs_diff(expected.round() as u8) <= 1);
+                }
+            }
+            runs.push(json!({"strength":strength,"frost":frost,"levels":levels,"base_pixels":base.pixels()}));
+        }
+        json!(runs)
+    }
+
     // Keep the old bounded, four-level pass as the control. Both paths
     // render directly, use the same pipeline and wait for queue completion.
     // Compare uniform and sampling-region reuse against rebuilding both.
@@ -1339,6 +1421,13 @@ fn main() {
     }
     let (device, queue) = pollster::block_on(adapter.request_device(&descriptor)).unwrap();
     let probe = Probe { device, queue };
+    if std::env::args().nth(1).as_deref() == Some("--flat") {
+        println!(
+            "{}",
+            json!({"adapter":adapter.get_info().name,"runs":probe.check_flat()})
+        );
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("--lifecycle") {
         println!(
             "{}",

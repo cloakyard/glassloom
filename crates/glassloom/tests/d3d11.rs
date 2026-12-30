@@ -812,7 +812,19 @@ fn refreshes_reused_mips_after_clear_frames(driver: D3D_DRIVER_TYPE) -> Result<(
         (0., 0.9, false, 1),
         (1., 60., false, 5),
     ];
-    for (frame, (strength, frost, button, levels)) in steps.into_iter().enumerate() {
+    // Follow the refracting lenses with the same plate on either side
+    // of full tint. Restore the blur after a zero-radius frame.
+    let plates = [
+        (0.9951, 27., 5),
+        (1., 27., 1),
+        (0.47, 0., 1),
+        (0.47, 27., 5),
+    ];
+    let draws = steps
+        .into_iter()
+        .map(|(strength, frost, button, levels)| (strength, frost, Some(button), levels))
+        .chain(plates.map(|(strength, frost, levels)| (strength, frost, None, levels)));
+    for (frame, (strength, frost, button, levels)) in draws.enumerate() {
         let input: Vec<u8> = (0..w * h)
             .flat_map(|i| {
                 let value = ((i % w + 3 * (i / w) + frame as u32 * 41) % 256) as u8;
@@ -822,9 +834,29 @@ fn refreshes_reused_mips_after_clear_frames(driver: D3D_DRIVER_TYPE) -> Result<(
         let mut draw = circle(128.5, 96.25, 2.);
         draw.params[7] = frost;
         draw.params[8] = strength;
-        draw.params[19] = if button { 2. } else { 0. };
+        if let Some(button) = button {
+            draw.params[19] = if button { 2. } else { 0. };
+        } else {
+            draw.params[6] = 0.;
+            draw.params[12] = 0.87;
+            draw.params[14] = 0.;
+            draw.params[15] = 0.;
+        }
         let pass = glass_d3d11::plan([w, h], &[draw]).next().unwrap();
-        assert_eq!(pass.copy, [0, 0, w, h]);
+        if button.is_some() {
+            assert_eq!(pass.copy, [0, 0, w, h]);
+        } else if levels == 1 {
+            assert_eq!(pass.blit, [76, 43, 105, 106]);
+            let pair = [55.5, 200.5].map(|x| {
+                let mut plate = circle(x, 96.25, 2.);
+                plate.params = draw.params;
+                plate.params[0] = x;
+                plate
+            });
+            assert_eq!(glass_d3d11::plan([w, h], &pair).count(), 1);
+            let result = compare_draws(&control, &planned, &input, &pair, 0)?;
+            assert_eq!(result["max_error"], 0);
+        }
         assert_eq!(pass.mip_levels, levels);
         let result = compare_draws(&control, &planned, &input, &[draw], 0)?;
         assert_eq!(result["max_error"], 0);

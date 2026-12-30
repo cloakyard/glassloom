@@ -111,7 +111,7 @@ fn backdrop_regions(
     if lens.transposed_button() {
         return full_regions(width, height);
     }
-    let pad = lens.inward_padding().unwrap_or_else(|| {
+    let pad = lens.snapshot_padding().unwrap_or_else(|| {
         sampling::general_padding(lens.scale, lens.bend, lens.frost, lens.edge())
     });
     let mut regions = [Region::default(); MAX_LEVELS];

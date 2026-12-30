@@ -5,6 +5,7 @@ from functools import partial
 import hashlib
 import json
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 
@@ -185,6 +186,18 @@ def compare_regions(metal, output):
             run(label, source, lenses, repeats=13)
             assert batches[label]["passes"] == cols, label
             assert report[label]["copied_pixels"] < report[label]["full_pixels"] / 3
+    # Standard plates still need the source pixel at the antialiased
+    # edge. Changing the input catches missing transfers on cache reuse.
+    for strength, frost in [(1., 27.), (.47, 0.)]:
+        plates = [struct.pack("28f", 95.5 + 150*x, 95.25 + 150*y, 48, 48, 48, 2, 0, frost,
+                              strength, 0, 0, 0, .87, *([0]*8), 1, 1, 1, 1, 0, 0, 0)
+                  for y in range(4) for x in range(6)]
+        frame = art.resize((1920, 1080))
+        expected = metal.draw(frame, plates, "full")[0]
+        metal.draw(Image.new("RGBA", frame.size, "magenta"), plates)
+        actual, pixels, passes, _ = metal.draw(frame, plates)
+        assert passes == 4 and pixels == 362520, (strength, frost, pixels, passes)
+        np.testing.assert_array_equal(actual, expected)
     # Exercise the maximum mip used by an active lens, including a
     # fractional edge location and an odd viewport with only level zero.
     for w, h, scale, strength in [(1920, 1080, 1, .5), (1920, 1080, 2, 0.), (959, 719, 1.5, 0.)]:

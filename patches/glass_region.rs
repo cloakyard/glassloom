@@ -84,11 +84,14 @@ impl Lens {
             let (top, height) = axis(viewport[1], y, h, pad, block);
             [left, top, width, height]
         };
-        // At Regular, glass_fragment caps the bend even at joins. Uniform
-        // diameters leave no positive edge correction. Bound the displaced
-        // filter and the separate outward reflection, in either direction.
-        // Keep the original texture and dependencies for identical mip UVs.
-        let pad = if uniform_group && self.strength == 0.5 {
+        // Keep the original texture for identical UVs and batching. A
+        // smaller bucket can split adjacent plates into extra passes.
+        let flat = self.standard && last_mip == 0 && self.snapshot_padding().is_some();
+        let pad = if flat {
+            edge
+        } else if uniform_group && self.strength == 0.5 {
+            // At Regular, glass_fragment caps the bend even at joins.
+            // Bound the displaced filter and outward reflection separately.
             let limit = (1.07 * self.radius / (45. * self.scale)).min(1.);
             let filtered = self.bend * limit + (1.5 * self.frost).max(4. * self.scale);
             let reflected = self.bend.min(0.70 * self.radius);
@@ -104,8 +107,7 @@ impl Lens {
             (left + width) as f32,
             (top + height) as f32,
         ];
-        // Leave the texture, normalized coordinates and paint dependencies
-        // unchanged. Only shrink the source transfer inside that texture.
+        // Trim the transfer inside the allocated texture.
         if !self.transposed_button() {
             for i in 0..2 {
                 let extent = viewport[i];
@@ -137,6 +139,13 @@ impl Lens {
                     if start < end {
                         blit[i] = start;
                         blit[i + 2] = end - start;
+                        // A flat face has no displaced or filtered ray. A
+                        // neighboring plate can share the snapshot when it
+                        // only writes into unused space in this bucket.
+                        if flat {
+                            read[i] = start as f32;
+                            read[i + 2] = end as f32;
+                        }
                     }
                 }
             }
@@ -775,6 +784,54 @@ mod tests {
             inactive: false,
             contrast: false,
             shadow: false,
+        }
+    }
+
+    #[test]
+    fn flat_materials_only_copy_the_face_and_its_filtered_edge() {
+        let plate = Lens {
+            standard: true,
+            single: false,
+            bend: 0.,
+            strength: 1.,
+            frost: 27.,
+            ..circle(80.5, 48.25)
+        };
+        for view in [[256, 192], [257, 193]] {
+            let flat = plate.footprint(view, false);
+            let sharp = Lens {
+                strength: 0.47,
+                frost: 0.,
+                ..plate
+            }
+            .footprint(view, false);
+            let blurred = Lens {
+                strength: 0.9951,
+                ..plate
+            }
+            .footprint(view, false);
+            assert_eq!(flat.blit, sharp.blit);
+            assert_eq!(flat.blit, [76, 43, 105, 106]);
+            assert!(area(flat.blit) < area(blurred.blit));
+            assert_eq!(blurred.mip_levels, 5);
+        }
+
+        // Shared buckets need one copy per independent row. Moving
+        // the second face across the first must restore paint order.
+        let mut grid = [plate; 24];
+        for (i, lens) in grid.iter_mut().enumerate() {
+            lens.bounds[0] = 47.5 + (i % 6) as f32 * 150.;
+            lens.bounds[1] = 47.25 + (i / 6) as f32 * 150.;
+        }
+        let mut cache = PlanCache::default();
+        for distance in [150., 64., 150.] {
+            grid[1].bounds[0] = grid[0].bounds[0] + distance;
+            let row = grid.iter().map(|lens| (*lens, false));
+            let passes = cache.prepare([1920, 1080], row);
+            assert_eq!(passes[0].mask & 3, if distance == 64. { 1 } else { 3 });
+            if distance == 150. {
+                assert_eq!(passes.len(), 4);
+            }
         }
     }
 

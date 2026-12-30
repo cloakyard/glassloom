@@ -299,7 +299,7 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 - In Web menu bars, Left and Right skip unavailable menus and keep the current menu open if it is the only choice. Up opens the menu at its last enabled command.
 - Web sliders keep an off-center grip when a parent scales the track. Tall Web menus now fold back toward their trigger as the labels fade.
 - Layers sharing a Web element keep their own foreground and glass appearance in sync when adaptive material is enabled.
-- Standard materials skip unnecessary blur samples at full tint or zero blur. [Metal and Web measurements](docs/research.md#standard-material-sampling-cost) cover both settings.
+- Standard materials skip unnecessary blur samples and copy less of the backdrop at full tint or zero blur. Metal and Direct3D 11 can share the copy across nearby independent plates. [Metal and Web measurements](docs/research.md#standard-material-sampling-cost) cover both settings.
 - Web switches, pickers and media sliders lift their glass on the first moving frame when you turn off Reduce Motion during a hold.
 - Web materials honor changes to `protectText` while drawing is suspended or the backdrop is unavailable.
 - Rounded table rows and the ring around today’s date stay stable when Chromium repaints them.
