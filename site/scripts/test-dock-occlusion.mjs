@@ -92,7 +92,7 @@ function probe() {
 // Chromium touch. The overlay arrives after crossing the first divider.
 async function routed(page,input) {
   const session=input==="touch" ? await page.context().newCDPSession(page) : null;
-  const result={lifts:0,wrong:0};
+  const result={lifts:0,wrong:0,disabled:0,revived:0};
   try {
     for (const kind of ["tab","radio","segment"]) for (const shadow of [false,true]) {
       const [start,end]=await page.evaluate(async ({kind,shadow})=>{
@@ -128,6 +128,32 @@ async function routed(page,input) {
       });
       result.lifts++;
       if (!passed) result.wrong++;
+    }
+    // A compatibility click can arrive after the app enables a choice
+    // that never accepted the original press. A fresh click must work.
+    for (const kind of ["tab","radio"]) for (const attr of ["disabled","aria-disabled","section"]) {
+      const point=await page.evaluate(({kind,attr})=>{
+        const t=window.test=window.mount({kind,shadow:attr==="section",dir:"ltr"});
+        const section=attr==="section";
+        t.target=section ? t.b.parentElement : t.b;
+        t.attr=section ? "aria-disabled" : attr;
+        t.target.setAttribute(t.attr,"true");
+        const r=t.b.getBoundingClientRect();
+        return {x:r.left+r.width/2,y:r.top+r.height/2};
+      },{kind,attr});
+      if (session) await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+      else {
+        await page.mouse.move(point.x,point.y);
+        await page.mouse.down();
+      }
+      await page.evaluate(()=>test.target.removeAttribute(test.attr));
+      if (session) await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      else await page.mouse.up();
+      result.disabled++;
+      if (!await page.evaluate(()=>test.value()==="a" && !test.changes.length && test.clean())) result.revived++;
+      await page.mouse.click(point.x,point.y);
+      assert.ok(await page.evaluate(()=>test.value()==="b" && test.changes.length===1 && test.clean()));
+      await page.evaluate(()=>test.control.destroy());
     }
     return result;
   } finally { await session?.detach(); }
@@ -233,8 +259,8 @@ for (const type of [chromium,firefox,webkit]) {
       assert.deepEqual(errors,[]);
       if (!baseline) {
         assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
-        assert.deepEqual(mouse,{lifts:6,wrong:0});
-        if (touch) assert.deepEqual(touch,{lifts:6,wrong:0});
+        assert.deepEqual(mouse,{lifts:6,wrong:0,disabled:6,revived:0});
+        if (touch) assert.deepEqual(touch,{lifts:6,wrong:0,disabled:6,revived:0});
         if (mixed) assert.deepEqual(mixed,{lifts:128,wrong:0});
         assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
       }

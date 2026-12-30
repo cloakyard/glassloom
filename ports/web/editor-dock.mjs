@@ -1240,7 +1240,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     begin(e,lifetime) {
       flushChanges();
       const tab = e.target.closest(picker ? 'button[role="radio"]' : 'button[role="tab"]');
-      if (!tabs.includes(tab) || !usable(tab) || joined) return false;
+      if (!tabs.includes(tab) || joined) return false;
+      if (!usable(tab)) return "disabled";
       // A WebKit mousedown on the focused radio can blur it to the
       // document and cancel the grip. Keep the current keyboard stop
       // until click or drag commits, as in the segmented presentation.

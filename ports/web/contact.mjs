@@ -730,7 +730,15 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
       },options);
       const touch = event.pointerType==="touch";
       const scroll = retainPan && touch ? scrollAxes(element) : null;
-      if (begin(event,listeners.signal,scroll) === false || signal.aborted) return;
+      const response = begin(event,listeners.signal,scroll);
+      if (response === false || signal.aborted) return;
+      // A disabled child can become available before lift. Keep its
+      // compatibility click revoked while unrelated targets stay native.
+      if (response === "disabled") {
+        revoke(type,id);
+        event.preventDefault();
+        return;
+      }
       checkRemoval();
       if (listeners.signal.aborted || !element.isConnected) {
         revoke(type,id);
