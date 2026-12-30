@@ -620,7 +620,7 @@
 [data-gl-tab-search][data-gl-search-travel] [data-gl-search-field] svg {
   scale: calc(1 - .27 * var(--fold));
 }
-[data-gl-tab-search] > button.gl-button { display: grid; align-items: stretch; }
+[data-gl-tab-search] > button.gl-button:where(:not([hidden])) { display: grid; align-items: stretch; }
 [data-gl-tab-search] > button.gl-button > span { display: flex; }
 [data-gl-tab-search] > button:is([inert],[data-gl-search-covered]) { pointer-events: none; }
 [data-gl-tab-search][data-gl-search-wide] {

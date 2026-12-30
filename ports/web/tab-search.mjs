@@ -483,11 +483,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
     if (!wide || stage!=="editing") return;
-    // Native disablement, hiding and inertness can drop focus to the
-    // document. The following Tab then starts outside this listener.
-    // A null target alone can also mean the window lost focus.
-    if (e.relatedTarget ? !root.contains(e.relatedTarget) : e.target===input && unavailable())
-      change("selected",e.timeStamp,"outside");
+    // A null target can mean the window lost focus or a host revoked
+    // the field or the focused Close. Leave a compact Close disappearing
+    // on resize to the layout's existing handoff to the input.
+    const lost = e.relatedTarget ? !root.contains(e.relatedTarget) :
+      e.target===input ? unavailable() :
+      e.target===close && wideClose &&
+        (disabledRegion(close) || close.matches(":disabled") || close.closest("[hidden]"));
+    if (lost) change("selected",e.timeStamp,"outside");
   },{signal});
   // On a tablet, tapping outside the field returns to the Search
   // destination. Do not steal focus from the control being tapped.

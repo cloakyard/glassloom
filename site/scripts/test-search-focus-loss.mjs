@@ -27,14 +27,14 @@ const html=`<!doctype html><meta name="viewport" content="width=device-width,ini
   <button id="close" type="button" data-gl-search-close inert><span>Close</span></button>
 </main></fieldset><input id="after" aria-label="After search">`;
 
-async function mount(rtl) {
+async function mount({rtl,wideClose=false}) {
   document.documentElement.dir=rtl ? "rtl" : "ltr";
   const {mountTabDock,mountTabSearch}=await import("/index.mjs");
   const root=document.querySelector("main"), bar=document.querySelector("nav");
   const changes=[], destinations=[], losses=[];
   const dock=mountTabDock(bar,{selection:"trips",adaptive:{container:root,breakpoints:{shortHeight:1}},
     onChange:id=>destinations.push(id)});
-  const view=mountTabSearch(root,dock,{onChange:stage=>changes.push(stage)});
+  const view=mountTabSearch(root,dock,{wideClose,onChange:stage=>changes.push(stage)});
   const term=document.getElementById("term");
   term.addEventListener("focusout",event=>losses.push(event.relatedTarget?.id ?? null));
   window.test={view,term,bar,changes,destinations,losses};
@@ -45,6 +45,81 @@ const scenarios=[
   ["term","inert"],["host","inert"],["term","aria-disabled"],["term","blur"],
 ];
 const failures=[];
+const baseline=process.argv.includes("--baseline");
+
+// Interrupt Space before it activates Close. Advance the shared clock
+// 48 ms into the return, then reopen before another frame is displayed.
+async function interruptClose(page,engine,version,reduced,id,attribute) {
+  await page.goto("http://localhost/");
+  await page.evaluate(mount,{rtl:reduced,wideClose:true});
+  await page.evaluate(()=>{
+    // Take the clock before the first launch. Editing can already read
+    // 1 during overshoot while another real frame is still scheduled.
+    const start=performance.now()+2000;
+    const frames=new Map();
+    let count=0;
+    window.requestAnimationFrame=fn=>{ frames.set(++count,fn); return count; };
+    window.cancelAnimationFrame=id=>frames.delete(id);
+    test.step=ms=>{
+      const now=start+ms;
+      performance.now=()=>now;
+      const run=[...frames.values()];
+      frames.clear();
+      for (const fn of run) fn(now);
+    };
+    test.view.focus();
+    test.step(0);
+  });
+  await page.keyboard.type("Lake");
+  await page.evaluate(()=>{
+    test.term.setSelectionRange(1,3);
+    const close=document.getElementById("close");
+    close.focus();
+    if (document.activeElement!==close) throw Error("Close did not take focus");
+    close.addEventListener("focusout",()=>{test.lost=true;},{once:true});
+  });
+  await page.keyboard.down("Space");
+  await page.evaluate(([id,attribute])=>document.getElementById(id).setAttribute(attribute,"true"),[id,attribute]);
+  const hiddenBox=attribute==="hidden" && await page.locator("#close").isVisible();
+  if (!baseline || !hiddenBox) await page.waitForFunction(()=>test.lost,null,{polling:10});
+  await page.keyboard.up("Space");
+  const state=await page.evaluate(([id,attribute])=>{
+    const {term,view,bar}=test;
+    test.step(48);
+    const interrupted=view.stage;
+    const width=()=>term.parentElement.getBoundingClientRect().width;
+    const before=width();
+    document.getElementById(id).removeAttribute(attribute);
+    view.focus();
+    const after=width();
+    test.step(1500);
+    return {interrupted,before,after,focused:document.activeElement.id,selection:[term.selectionStart,term.selectionEnd],
+      width:width(),query:term.value,editing:view.editing,inert:bar.inert};
+  },[id,attribute]);
+  await page.keyboard.press("Escape");
+  const final=await page.evaluate(()=>{
+    test.step(3000);
+    return {changes:test.changes,destinations:test.destinations,focus:document.activeElement.id,
+      tabs:!test.bar.inert,progress:test.view.progress,query:test.term.value};
+  });
+  const row={engine,version,reduced,owner:"close",id,attribute,hiddenBox,...state,final};
+  console.log(JSON.stringify(row));
+  if (baseline) return;
+  try {
+    assert.equal(hiddenBox,false);
+    assert.equal(state.interrupted,"selected");
+    if (reduced) assert.deepEqual([state.before,state.after],[44,280]);
+    else {
+      assert(state.before>44 && state.before<280);
+      assert.equal(state.before,state.after);
+    }
+    assert.deepEqual([state.focused,state.selection,state.width,state.query,state.editing,state.inert],
+      ["term",[1,3],280,"Lake",1,true]);
+    assert.deepEqual(final,{changes:["editing","selected","editing","tabs"],destinations:[],
+      focus:"find",tabs:true,progress:0,query:"Lake"});
+  } catch { failures.push(row); }
+}
+
 async function replay(engine,dir) {
   const browser=await engine.launch();
   try {
@@ -63,10 +138,13 @@ async function replay(engine,dir) {
     const state=()=>page.evaluate(()=>[test.view.stage,document.activeElement.id,test.bar.inert]);
     for (const reduced of [false,true]) {
       await page.emulateMedia({reducedMotion:reduced?"reduce":"no-preference",colorScheme:reduced?"dark":"light"});
+      for (const [id,attribute] of [["close","disabled"],["close","inert"],["close","hidden"],["host","disabled"],["host","inert"]])
+        await interruptClose(page,engine.name(),browser.version(),reduced,id,attribute);
+      if (baseline) continue;
       for (const [id,attribute] of scenarios) {
         const control=attribute==="blur" || attribute==="aria-disabled";
         await page.goto("http://localhost/");
-        await page.evaluate(mount,reduced);
+        await page.evaluate(mount,{rtl:reduced});
         await page.locator("#find").tap();
         await settle();
         await page.locator("#term").tap();
