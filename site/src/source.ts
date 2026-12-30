@@ -38,6 +38,7 @@ export const sources = [
   { path: "evidence/verification/help-routing/book/README.md", file: "help-book", label: "Indexed macOS Help Book topics" },
   { path: "evidence/verification/help-web/README.md", file: "help-web", label: "Browser help links and popovers" },
   { path: "evidence/verification/help-web/motion/README.md", file: "help-motion-web", label: "Browser Help motion and interruptions" },
+  { path: "evidence/verification/material-preferences/handoff/README.md", file: "material-preference-handoff", label: "Web preferences when a surface stops drawing" },
   { path: "evidence/verification/material-motion/windows/README.md", file: "material-motion-windows", label: "Moving text on five Windows materials" },
   { path: "evidence/verification/material-motion/linux/README.md", file: "material-motion-linux", label: "Moving text on five Linux materials" },
   { path: "evidence/verification/material-motion/metal/README.md", file: "material-motion-metal", label: "Moving text on five Metal materials" },

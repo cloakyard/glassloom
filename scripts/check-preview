@@ -32,6 +32,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-motion.py --metal
 "$python" scripts/verify-material-motion.py --linux
 "$python" scripts/verify-material-motion.py --windows
+"$python" evidence/verification/material-preferences/handoff/verify.py
 "$python" evidence/verification/material-footprint/verify.py > /dev/null
 "$python" evidence/performance/material-solver/run.py
 "$python" evidence/performance/material-solver/history.py

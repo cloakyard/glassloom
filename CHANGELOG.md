@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+[Web materials](evidence/verification/material-preferences/handoff/README.md) keep the current colors when the host stops drawing during a system preference change. Explicit app overrides still take precedence.
+
+[Adaptive text in Rust](evidence/performance/material-solver/README.md#repeated-colors-and-press-feedback) reuses the same material calculation across contrast checks. Repeating two colors still affects the mean brightness, while the contrast search needs to inspect each distinct color only once.
+
 [Nested desktop menus](evidence/verification/menu-native/retina/README.md) now keep the glass visible behind a parent command while you navigate its submenu. Opaque panels keep their solid highlights. If the pointer [reaches a branch during the reveal](evidence/verification/menu-native/hover/README.md) and stops, the next submenu opens when the row becomes visible. Pressing an invisible row still cannot activate it.
 
 [Cloning a retained menu](evidence/performance/menu-copy/README.md) now shares the command tree. Appending a row copies only the edited level. Fresh construction adds one allocation per list.

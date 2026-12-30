@@ -711,6 +711,8 @@ on:
       - 'site/scripts/measure-back-pressure.mjs'
       - 'evidence/interaction/convergence/search-web/cadence/**'
       - 'site/scripts/test-foreground-history.mjs'
+      - 'site/scripts/check-material-preferences.mjs'
+      - 'evidence/verification/material-preferences/handoff/**'
       - 'site/scripts/test-adaptive-material.mjs'
       - 'site/scripts/test-luminance-preview.mjs'
       - 'site/scripts/test-luminance-photos.mjs'
@@ -1335,6 +1337,7 @@ jobs:
             evidence/verification/device-import/reconnect
             evidence/verification/status-linux
             evidence/verification/material-footprint
+            evidence/verification/material-preferences/handoff
             evidence/verification/menu-native
             evidence/interaction/menu/tree/previews/linux
             evidence/performance/menu-copy
@@ -1443,6 +1446,7 @@ jobs:
           /usr/bin/python3 evidence/verification/menu-native/hover/verify.py
           /usr/bin/python3 evidence/verification/menu-native/windows/verify.py
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
+          /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py
