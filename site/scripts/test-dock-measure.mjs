@@ -55,7 +55,8 @@ function probe({picker,rtl}) {
   const ctrl=picker ? controls.mountPicker(group,i=>{events.push(i);ctrl.update(i)},{dock:{}})
     : controls.mountTabDock(bar,{adaptive:{},onChange:id=>events.push(Number(id.at(-1)))});
   if(picker) ctrl.update(0);
-  const layers=picker?ctrl.layers:controls.tabDockLayers(ctrl);
+  let slot;
+  const layers=picker?ctrl.layers:controls.tabDockLayers(ctrl,{},()=>slot);
   const dark=matchMedia("(prefers-color-scheme:dark)").matches;
   let counts;
   // Only count slot and style queries in the plate material call. Input events,
@@ -88,7 +89,12 @@ function probe({picker,rtl}) {
     return layers[0].material(bar.getBoundingClientRect(),2,tone);
   }
   function series(move) {
-    counts={rects:0,offsets:0,barStyles:0,titles:0};
+    counts={rects:0,offsets:0,barStyles:0,titles:0,serializations:0};
+    const stringify=JSON.stringify;
+    JSON.stringify=(...args)=>{
+      if(counts) counts.serializations++;
+      return stringify(...args);
+    };
     let repaints=0,previous;
     for(let i=0;i<40;i++) {
       const save=counts;
@@ -99,6 +105,7 @@ function probe({picker,rtl}) {
       if(foregroundKey!==previous) repaints++;
       previous=foregroundKey;
     }
+    JSON.stringify=stringify;
     const result={...counts,repaints};
     counts=null;
     return result;
@@ -115,6 +122,29 @@ function probe({picker,rtl}) {
   const fresh=snapshot();
   group.style.translate="0px";
   const restored=snapshot()===original;
+  // A warm plate must still respond to in-place edits and slot changes.
+  function change(apply) {
+    const key=draw().foregroundKey;
+    apply();
+    if(draw().foregroundKey===key) throw Error("Stale dock ink after "+apply);
+  }
+  const title=buttons[1].textContent;
+  change(()=>buttons[1].textContent="A:/|B");
+  change(()=>buttons[1].textContent=title);
+  change(()=>buttons[0].style.letterSpacing="1px");
+  change(()=>buttons[0].style.letterSpacing="");
+  change(()=>bar.dir=rtl?"ltr":"rtl");
+  change(()=>bar.dir=rtl?"rtl":"ltr");
+  change(()=>buttons[2].setAttribute("aria-disabled","true"));
+  change(()=>buttons[2].removeAttribute("aria-disabled"));
+  change(()=>buttons[2].hidden=true);
+  change(()=>buttons[2].hidden=false);
+  if(!picker) {
+    change(()=>slot={button:buttons[2],progress:0});
+    change(()=>slot.progress=.5);
+    change(()=>slot=undefined);
+  }
+  if(snapshot()!==original) throw Error("Dock did not return to its original pixels");
   function contact(type,i) {
     const box=buttons[i].getBoundingClientRect();
     buttons[i].dispatchEvent(new PointerEvent(type,{isPrimary:true,pointerType:"touch",pointerId:7,
@@ -150,6 +180,7 @@ for(const engine of [chromium,webkit,firefox]) {
         assert.equal(result.idle.repaints,1);
         if(!baseline) {
           assert(result.correct && result.restored);
+          assert(result.idle.serializations<=1,"Unchanged ink was repeatedly serialized");
           for(const stage of [result.idle,result.drag]) {
             assert.equal(stage.offsets,0);
             assert.equal(stage.rects,120);

@@ -129,6 +129,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
   let plateHeight, plateWidth, plateCenter, plateProfile, slots, reflection = 1;
+  let inkFields, inkKey;
   let lastScale, lastTranslate, cssScale, cssTranslate;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
@@ -338,21 +339,29 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // With Reduce Motion the resting plate paints the entire preview.
     // Keep Search selected, but put the wash and ink under the finger.
     const transfer = slot && reduced.matches && highlight ? 0 : slot?.progress ?? 0;
-    // Availability can change without moving a single label. Include it
-    // in both cached ink variants to avoid a flash as the lens arrives.
-    const muted = tabs.map(tab=>!availableTab(tab));
     const {fontStyle,fontWeight,fontSize,fontFamily,letterSpacing,wordSpacing} = font;
     const type = labelFont({fontStyle,fontWeight,fontSize,fontFamily,letterSpacing,wordSpacing});
     const direction = style.direction;
     // Take one viewport measurement per slot for this draw. Integer
     // offsets miss fractional motion within the plate. Keep translations
     // of the entire dock out of the key and paint at full precision.
-    const boxes = tabs.map(tab=>tab.getBoundingClientRect());
+    const boxes = [], titles = [], muted = [];
     const grid = x=>Math.round(x*64);
-    const titles = tabs.map(tabTitle);
-    const key = JSON.stringify([color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,muted,type,
-      direction,bar.dataset.glSpace,boxes.map((b,i)=>[tabs[i].id,titles[i],
-        grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height)])]);
+    const fields = [color,wash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,...type,direction,bar.dataset.glSpace];
+    for (const tab of tabs) {
+      const b = tab.getBoundingClientRect(), title = tabTitle(tab), disabled = !availableTab(tab);
+      boxes.push(b);
+      titles.push(title);
+      muted.push(disabled);
+      fields.push(disabled,tab.id,title,grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height));
+    }
+    // A moving backdrop can leave every slot unchanged. Serialize only
+    // new ink, keeping the same key when a previous layout returns.
+    if (!inkFields || fields.length!==inkFields.length || fields.some((v,i)=>v!==inkFields[i])) {
+      inkKey = JSON.stringify(fields);
+      inkFields = fields;
+    }
+    const key = inkKey;
     const pressed = bar.hasAttribute("data-gl-pressed");
     const animation = !reduced.matches && !pressed && marker.getAnimations()[0];
     const contact = touch && face.hasAttribute("data-gl-direct");
@@ -459,7 +468,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       if (face.style.translate) face.style.translate = "";
       inset = trim;
       const rest = trim ? {width:box.width,height:box.height-2*trim} : box;
-      return {...material,...ink(rest,scale,key+JSON.stringify([activeKey,transfer]),paint)};
+      return {...material,...ink(rest,scale,key+"rest:"+transfer+":"+activeKey,paint)};
     }
     const grip = marker.getBoundingClientRect();
     const center = grip.x+grip.width/2;
@@ -491,7 +500,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       const bounds = !pressed && !lift && (!outset || returningGrid) && !shift && inset===trim
         ? {width:box.width,height} : plateBox;
       const alternate = Math.round((bounds===plateBox ? box.width : plateBox.width)*scale);
-      return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+activeKey+"/"+frame,(ctx,w,h)=>{
+      return {...material,[alternateInkWidth]:alternate,...ink(bounds,scale,key+"top:"+activeKey+"/"+frame,(ctx,w,h)=>{
         plate(ctx,w,h);
         if (opacity>0) {
           ctx.save();
