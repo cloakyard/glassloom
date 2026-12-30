@@ -547,6 +547,9 @@
 }
 [data-gl-tab-search] button.gl-button { width: var(--side); }
 [data-gl-tab-search] button.gl-button > span { width: 100%; height: 100%; padding: 0; }
+/* A resting scale of 1 can enlarge the WKWebView accessibility frame
+   inside a transformed host. Keep the live spring only during lift. */
+[data-gl-search-field] button.gl-button > span { scale: var(--gl-scale,none); }
 [data-gl-tab-search] button.gl-button svg { width: 24px; height: 24px; }
 [data-gl-search-field] .gl-button {
   position: absolute;

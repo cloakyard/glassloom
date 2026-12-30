@@ -239,6 +239,7 @@ export const sources = [
   { path: "evidence/verification/press-parity/README.md", file: "control-press-parity", label: "Button and toggle feedback" },
   { path: "evidence/verification/text/README.md", file: "control-text", label: "Static text and font fallback" },
   { path: "evidence/verification/search-parity/README.md", file: "control-search-parity", label: "Search expansion, focus and submission" },
+  { path: "evidence/verification/search-parity/frames/README.md", file: "search-host-frames", label: "Search button bounds before and after a held touch" },
   { path: "evidence/verification/scroll-parity/README.md", file: "control-scroll-parity", label: "Nested scroll routing and glass" },
   { path: "evidence/verification/sheet-parity/README.md", file: "control-sheet-parity", label: "Tablet sheets and detents" },
   { path: "evidence/verification/tabview/README.md", file: "control-tabview", label: "Restoring tab destinations" },

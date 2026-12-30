@@ -61,3 +61,41 @@ class SearchFrameTests(unittest.TestCase):
     def test_require_return_focus(self):
         self.trial["restored"]["focus"] = "term"
         self.reject()
+
+
+class SearchReturnTests(unittest.TestCase):
+    def setUp(self):
+        self.model = "iPhone-17"
+        self.report = json.loads((grade["RETURN"] / (self.model + ".json")).read_text())
+        self.trial = self.report["records"]
+
+    def reject(self):
+        with redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
+            grade["verify"](self.report, self.model, require_all=True)
+
+    def test_reject_previous_transformed_bounds(self):
+        old = json.loads((grade["GAP"] / (self.model + ".json")).read_text())
+        self.report["frames"][0] = old["frames"][0]
+        self.reject()
+
+    def test_reject_lost_lift(self):
+        self.trial["lift"]["max"] = 1
+        self.reject()
+
+    def test_require_returned_accessibility_bounds(self):
+        self.report["returned"][2] += 40
+        self.reject()
+
+    def test_reject_unsettled_face(self):
+        self.trial["lift"]["rest"][2] += 10
+        self.reject()
+
+    def test_require_trusted_drag_origin(self):
+        for touch in (["next", 326, 803], ["find", 220, 803]):
+            with self.subTest(touch=touch):
+                self.trial["touches"][0] = touch
+                self.reject()
+
+    def test_check_final_combined_host(self):
+        self.report["frames"][-1][0] -= 50
+        self.reject()

@@ -28,6 +28,8 @@ These recordings guided the change. New device recordings, physical touch, displ
 
 XCTest exercised the packaged WebGL 2 module `glassloom-9cca15fa4e3f2d93` on [iPhone 17](iPhone-17.json) and [iPad A16](iPad-A16.json) simulators running 27.3. On both, selecting Search, entering “lake”, submitting and returning to tabs preserved 8 pt of clearance above the keyboard at all five measured points. The [layout and zoom example](../../../../verification/search-parity/frames/README.md) gave the correct target width within 0.5 pt. With a transformed host, the old accessibility discrepancy remained. On the combined transform, XCTest reported widths of 247 and 290 pt for visible widths of 77.5 and 124 pt respectively. These runs checked interaction and layout. Only the controlled browser replay measured the intermediate gaps.
 
+A [later Search fix](../../../../verification/search-parity/frames/README.md) corrected those accessibility frames while retaining press feedback. On `glassloom-984ea35dee8773e1`, rerunning the three-engine trajectory produced the same measurements as [the earlier package](after.json).
+
 ## Reproduce
 
 With the Web dependencies and Playwright browsers installed, run from the current repository root. The first replay records the earlier package. The second enforces the tighter spacing and position limits.

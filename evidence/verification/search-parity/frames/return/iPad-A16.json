@@ -1,0 +1,497 @@
+{
+  "editor": {
+    "focused": [
+      66,
+      739,
+      576,
+      96
+    ],
+    "keyboard": [
+      0,
+      898,
+      820,
+      279
+    ],
+    "restored": [
+      604,
+      1024,
+      124,
+      124
+    ],
+    "selected": [
+      226,
+      1038,
+      488,
+      96
+    ],
+    "typed": [
+      66,
+      739,
+      576,
+      96
+    ]
+  },
+  "frames": [
+    [
+      604,
+      1024,
+      124,
+      124
+    ],
+    [
+      604,
+      1024,
+      124,
+      124
+    ],
+    [
+      507,
+      1086,
+      62,
+      62
+    ],
+    [
+      507,
+      1104,
+      49,
+      44
+    ],
+    [
+      604,
+      1024,
+      124,
+      124
+    ],
+    [
+      507,
+      1086,
+      62,
+      62
+    ],
+    [
+      604,
+      1024,
+      124,
+      124
+    ],
+    [
+      604,
+      1024,
+      124,
+      124
+    ],
+    [
+      604,
+      1024,
+      124,
+      124
+    ]
+  ],
+  "model": "iPad-A16",
+  "package": "glassloom-984ea35dee8773e1",
+  "records": {
+    "backend": "WebGL 2",
+    "cases": [
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "combined",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "hidden-span",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          507,
+          1086,
+          62,
+          62
+        ],
+        "field": [
+          507,
+          1086,
+          62,
+          62
+        ],
+        "live": true,
+        "name": "no-transform",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          507,
+          1104,
+          49,
+          44
+        ],
+        "field": [
+          507,
+          1104,
+          49,
+          44
+        ],
+        "live": true,
+        "name": "width-only",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "scale-only",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          507,
+          1086,
+          62,
+          62
+        ],
+        "field": [
+          507,
+          1086,
+          62,
+          62
+        ],
+        "live": true,
+        "name": "translate-only",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "center-origin",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "zoom",
+        "stage": "tabs"
+      },
+      {
+        "face": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "field": [
+          604,
+          1024,
+          124,
+          124
+        ],
+        "live": true,
+        "name": "activate",
+        "stage": "tabs"
+      }
+    ],
+    "changes": [
+      "selected",
+      "editing",
+      "tabs"
+    ],
+    "geometry": [
+      {
+        "field": [
+          66,
+          739,
+          576,
+          96
+        ],
+        "focus": "term",
+        "live": true,
+        "shift": 19,
+        "stage": "editing",
+        "view": [
+          843,
+          337,
+          337,
+          1,
+          337
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "field": [
+          66,
+          739,
+          576,
+          96
+        ],
+        "focus": "term",
+        "live": true,
+        "shift": 19,
+        "stage": "editing",
+        "value": "l",
+        "view": [
+          843,
+          337,
+          337,
+          1,
+          337
+        ]
+      },
+      {
+        "field": [
+          66,
+          739,
+          576,
+          96
+        ],
+        "focus": "term",
+        "live": true,
+        "shift": 19,
+        "stage": "editing",
+        "value": "la",
+        "view": [
+          843,
+          337,
+          337,
+          1,
+          337
+        ]
+      },
+      {
+        "field": [
+          66,
+          739,
+          576,
+          96
+        ],
+        "focus": "term",
+        "live": true,
+        "shift": 19,
+        "stage": "editing",
+        "value": "lak",
+        "view": [
+          843,
+          337,
+          337,
+          1,
+          337
+        ]
+      },
+      {
+        "field": [
+          66,
+          739,
+          576,
+          96
+        ],
+        "focus": "term",
+        "live": true,
+        "shift": 19,
+        "stage": "editing",
+        "value": "lake",
+        "view": [
+          843,
+          337,
+          337,
+          1,
+          337
+        ]
+      }
+    ],
+    "lift": {
+      "end": "pointerup",
+      "frames": 67,
+      "max": 1.2782750283518145,
+      "rest": [
+        604,
+        1024,
+        124,
+        124
+      ],
+      "stage": "tabs"
+    },
+    "restored": {
+      "field": [
+        604,
+        1024,
+        124,
+        124
+      ],
+      "focus": "find",
+      "live": true,
+      "shift": 0,
+      "stage": "tabs",
+      "view": [
+        1180,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "selected": {
+      "field": [
+        226,
+        1038,
+        488,
+        96
+      ],
+      "focus": "",
+      "live": true,
+      "shift": 0,
+      "stage": "selected",
+      "view": [
+        1180,
+        0,
+        0,
+        1,
+        0
+      ]
+    },
+    "submit": {
+      "field": [
+        66,
+        739,
+        576,
+        96
+      ],
+      "focus": "term",
+      "live": true,
+      "shift": 19,
+      "stage": "editing",
+      "value": "lake",
+      "view": [
+        843,
+        337,
+        337,
+        1,
+        337
+      ]
+    },
+    "touches": [
+      [
+        "find",
+        666,
+        1086
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "next",
+        410,
+        164
+      ],
+      [
+        "find",
+        666,
+        1086
+      ],
+      [
+        "term",
+        470,
+        1086
+      ]
+    ],
+    "viewport": [
+      820,
+      1180,
+      2
+    ]
+  },
+  "returned": [
+    604,
+    1024,
+    124,
+    124
+  ],
+  "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-27-3"
+}

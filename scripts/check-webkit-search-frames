@@ -13,6 +13,10 @@ except ModuleNotFoundError:
 
 ARCHIVE = SOURCE.parents[1] / "evidence/verification/search-parity/frames"
 GAP = SOURCE.parents[1] / "evidence/interaction/convergence/search-web/gap"
+INNER = ARCHIVE / "inner"
+RETURN = ARCHIVE / "return"
+PROBES = ("combined", "clip", "contain", "mask", "flat", "layer", "no-icon",
+          "unscaled", "untranslated", "no-span", "shift-only", "zoom")
 CASES = ("combined", "hidden-span", "no-transform", "width-only", "scale-only",
          "translate-only", "center-origin", "zoom")
 
@@ -28,7 +32,7 @@ def edge_error(a, b):
     return max(abs(x-y) for x, y in zip(edges(a), edges(b), strict=True))
 
 
-def verify(report, model):
+def verify(report, model, *, isolate=False, require_all=False):
     trial = report["records"]
     phone = model == MODELS[0]
     viewport = [402, 874, 3] if phone else [820, 1180, 2]
@@ -40,7 +44,8 @@ def verify(report, model):
     side = 62 * (1.25 if phone else 2)
     if reference[2:] != [side, side]:
         raise ValueError(f"{model} incorrect reference size")
-    for key, row, frame in zip(CASES, trial["cases"], report["frames"], strict=True):
+    cases = PROBES if isolate else CASES + (("activate",) if require_all else ())
+    for key, row, frame in zip(cases, trial["cases"], report["frames"], strict=True):
         face = row["face"]
         # The 720 px iPad layout crosses the 700 px wide Search breakpoint.
         # Its 49 × 44 button occupies only the leading edge of the field.
@@ -48,16 +53,30 @@ def verify(report, model):
         if (row["name"] != key or row["stage"] != "tabs" or row["live"] is not True or
                 (face[2:] != [49, 44] if wide else face != row["field"])):
             raise ValueError(f"{model} invalid {key} face")
-        if key in ("combined", "hidden-span", "scale-only", "center-origin", "zoom") and face != reference:
+        same_size = isolate or key in ("activate", "combined", "hidden-span", "scale-only", "center-origin", "zoom")
+        if same_size and face != reference:
             raise ValueError(f"{model} changed {key} bounds")
         error = edge_error(frame, face)
-        # Do not require the transformed layouts to keep reproducing the bug.
-        if key in ("no-transform", "width-only", "zoom") and error > 1:
+        # Historical builds predate the fix. Current builds must pass every layout.
+        if (require_all or key in ("no-transform", "width-only", "zoom", "unscaled", "shift-only")) and error > 1:
             raise ValueError(f"{model} {key} frame mismatch")
         print(model, key, "visible and accessibility widths (pt)", face[2], frame[2])
-    if [touch[0] for touch in trial["touches"]] != ["next"]*7 + ["find", "term"]:
+    expected = ["next"]*(len(cases)-1) + ["find", "term"]
+    if require_all:
+        expected.insert(0, "find")
+        lift = trial["lift"]
+        if (lift["end"] not in ("pointerup", "pointercancel") or lift["stage"] != "tabs"
+                or not 1 < lift["max"] < 2 or lift["frames"] < 2
+                or edge_error(lift["rest"], reference) > .5 or edge_error(report["returned"], reference) > 1):
+            raise ValueError(f"{model} incorrect Search lift or return frame")
+    if [touch[0] for touch in trial["touches"]] != expected:
         raise ValueError(f"{model} missing trusted touch")
-    for (target, x, y), box in zip(trial["touches"][-2:], (reference, trial["selected"]["field"]), strict=True):
+    taps = trial["touches"][-2:]
+    boxes = [reference, trial["selected"]["field"]]
+    if require_all:
+        taps.insert(0, trial["touches"][0])
+        boxes.insert(0, reference)
+    for (target, x, y), box in zip(taps, boxes, strict=True):
         if abs(x-box[0]-box[2]/2) > 1 or abs(y-box[1]-box[3]/2) > 1:
             raise ValueError(f"{model} {target} tap missed center")
     editor = report["editor"]
@@ -84,26 +103,29 @@ def verify(report, model):
                      ("typed", trial["submit"]), ("restored", restored)):
         if edge_error(editor[key], row["field"]) > 1:
             raise ValueError(f"{model} {key} frame mismatch")
-    print(model, "zoom keyboard clearance (pt)", gaps)
+    print(model, "keyboard clearance (pt)", gaps)
 
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--model", choices=MODELS)
+    cli.add_argument("--isolate", action="store_true", help="Vary the nested styles inside a transformed host")
     cli.add_argument("--check-recorded", action="store_true")
     cli.add_argument("current", type=Path, nargs="?")
     cli.add_argument("output", type=Path, nargs="?")
     args = cli.parse_args()
     if args.check_recorded:
-        if args.model or args.current or args.output:
+        if args.model or args.current or args.output or args.isolate:
             cli.error("Use --check-recorded alone")
         for archive, module in ((ARCHIVE, "glassloom-066328ab721bf001"),
-                                (GAP, "glassloom-9cca15fa4e3f2d93")):
+                                (GAP, "glassloom-9cca15fa4e3f2d93"),
+                                (INNER, "glassloom-9cca15fa4e3f2d93"),
+                                (RETURN, "glassloom-984ea35dee8773e1")):
             for model in MODELS:
                 report = json.loads((archive / (model + ".json")).read_text())
                 if report["package"] != module:
                     raise ValueError(f"{model} unexpected package in {archive}")
-                verify(report, model)
+                verify(report, model, isolate=archive == INNER, require_all=archive == RETURN)
         return
     if not args.current or not args.output:
         cli.error("Supply a current package and a new output directory")
@@ -115,16 +137,22 @@ def main():
         pages.mkdir()
         package = stage_module(args.current, pages / "current")
         html = (SOURCE / "SearchScale.html").read_text().replace("BUILD", "current")
+        if args.isolate:
+            html = html.replace("<body>", "<body data-isolate>")
         html = html.replace("</script>", (SOURCE / "SearchFrame.mjs").read_text() + "</script>")
         (pages / "explore.html").write_text(html)
+        reports = []
         with host(source, "SearchFrameTests.swift") as traces:
             for model in [args.model] if args.model else MODELS:
-                records, log = capture(model, source, out, traces, name="Search frames")
+                records, log = capture(model, source, out, traces, name="Search frames",
+                                       condition="SEARCH_ISOLATE" if args.isolate else None)
                 line, = [s for s in log.read_text().splitlines() if "Search frames {" in s]
                 frames = json.loads(line.split("Search frames ")[1])
                 report = dict(model=model, runtime=RUNTIME, records=records["current"], package=package, **frames)
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-                verify(report, model)
+                reports.append(report)
+        for report in reports:
+            verify(report, report["model"], isolate=args.isolate, require_all=not args.isolate)
 
 
 if __name__ == "__main__":

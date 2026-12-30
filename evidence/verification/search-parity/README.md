@@ -73,7 +73,7 @@ The [grader](../../../scripts/check-webkit-search-scale) measures the distance f
 
 On iPad the previous bar overlapped the keyboard accessory by 16 pt. Moving the field up 24 pt restored the intended gap. All four trials opened, edited, submitted once and returned to the same Search button. XCTest measured the focused and typed input frames independently. Their edges agreed with the DOM measurements within 1 pt.
 
-**Open accessibility issue.** The trigger's accessibility frame extended into neighboring tabs on both packages. Its width on iPhone was 247 pt for a 77.5 pt visible face. On iPad it was 290 pt for a 124 pt face. These are frames of a separate button, with the navigation group exposed alongside it. The excess is consistent with applying the host transform twice to nested content. The cause is still unverified. The test presses the center of the visible face using screen coordinates and checks the pointer target. Accessibility activation, VoiceOver, physical touch, device rotation and the regular wide iPad toolbar remain separate checks.
+**Earlier accessibility discrepancy.** The trigger's accessibility frame extended into neighboring tabs on both packages. Its width on iPhone was 247 pt for a 77.5 pt visible face. On iPad it was 290 pt for a 124 pt face. This trial pressed the center of the visible face using screen coordinates and checked the pointer target. The [follow-up study](frames/README.md) tested the resting scale of the inner span, named activation and a press followed by a drag outside the button.
 
 To repeat with XcodeGen and both simulator runtimes installed, use the following commands. The live check starts and deletes one disposable device at a time.
 
