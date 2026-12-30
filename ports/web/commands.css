@@ -17,11 +17,11 @@
   font: inherit; overflow-wrap: anywhere; color: inherit; text-align: start; padding: 8px 12px; gap: 6px; flex-wrap: wrap;
   background: transparent; border: none; border-radius: 10px; cursor: pointer;
 }
-.gl-command-popup kbd { font: .75rem/1.35 system-ui, sans-serif; margin-inline-start: auto; opacity: .8; }
-/* Match the shared menu accent in sRGB. System Highlight alone can be
-   a pale selection color intended for dark text on light backgrounds. */
+.gl-command-popup kbd { font: .75rem/1.35 system-ui, sans-serif; margin-inline-start: auto; }
+/* Scale the shared sRGB blue to 93% for 4.58:1 against white.
+   Keep small keyboard equivalents at the same contrast as their labels. */
 .gl-command-popup button:enabled:is(:hover, :focus) {
-  color: var(--gl-command-ink, white); background: var(--selected, #007aff); outline-offset: -3px;
+  color: var(--gl-command-ink, white); background: var(--selected, #0071ed); outline-offset: -3px;
 }
 @media (prefers-contrast: more) {
   .gl-command-popup button:enabled:is(:hover, :focus) {

@@ -151,7 +151,17 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   const entries = new Map();
   const disabled = node => node.matches(":disabled") || disabledRegion(node);
   const current = entry => entries.has(entry) && entry.parentElement===popup && !disabled(entry);
-  const choices = () => [...popup.querySelectorAll('button[role="menuitem"]')].filter(current);
+  // Walk only as far as the next eligible row. Read siblings and disabled
+  // state live so host changes between keystrokes take effect immediately.
+  const eligible = row => current(row) && row.getAttribute("role")==="menuitem";
+  function choice(from, backwards = false, match = "") {
+    let row = eligible(from) ? from : null;
+    for (let left = popup.childElementCount; left; left--) {
+      row = backwards ? row?.previousElementSibling ?? popup.lastElementChild
+                      : row?.nextElementSibling ?? popup.firstElementChild;
+      if (eligible(row) && (!match || row.getAttribute("aria-label").toLocaleLowerCase().startsWith(match))) return row;
+    }
+  }
   function active(binding) {
     return !!binding && !events.signal.aborted && !disabledRegion(root) &&
       (!binding.menu.active || binding.menu.active());
@@ -360,7 +370,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     listen(button,"keydown",e => {
       if (e.key === "ArrowDown" && !e.defaultPrevented && !composing(e)) {
         e.preventDefault();
-        if (open(index)) choices()[0]?.focus();
+        if (open(index)) choice()?.focus();
       }
     });
     buttons.push(button);
@@ -375,27 +385,24 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       return;
     }
     if (!trigger || event.ctrlKey || event.metaKey || event.altKey) return;
-    const items = choices();
-    const i = items.indexOf(popup.getRootNode().activeElement);
-    const step = event.key === "ArrowLeft" ? -1 : 1;
-    const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;
     let next;
     switch (event.key) {
       case "Escape": close(); break;
       case "Tab": close(); return;
-      case "ArrowLeft": case "ArrowRight":
+      case "ArrowLeft": case "ArrowRight": {
+        const step = event.key === "ArrowLeft" ? -1 : 1;
+        const dir = getComputedStyle(bar).direction === "rtl" ? -step : step;
         open((buttons.indexOf(trigger) + dir + buttons.length) % buttons.length); break;
-      case "Home": next = items[0]; break;
-      case "End": next = items.at(-1); break;
-      case "ArrowDown": next = items[i+1] ?? items[0]; break;
-      case "ArrowUp": next = i <= 0 ? items.at(-1) : items[i-1]; break;
+      }
+      case "Home": case "End": next = choice(null,event.key==="End"); break;
+      case "ArrowDown": case "ArrowUp":
+        next = choice(popup.getRootNode().activeElement,event.key==="ArrowUp"); break;
       default: {
         if (event.key.length !== 1 || event.key === " ") return;
         const key = event.key.toLocaleLowerCase();
         prefix = event.timeStamp - typed > 700 || prefix === key ? key : prefix + key;
         typed = event.timeStamp;
-        next = [...items.slice(i+1), ...items.slice(0,i+1)]
-          .find(item => item.getAttribute("aria-label").toLocaleLowerCase().startsWith(prefix));
+        next = choice(popup.getRootNode().activeElement,false,prefix);
       }
     }
     event.preventDefault();

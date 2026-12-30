@@ -1,0 +1,213 @@
+{
+  "module": "glassloom-f7242e2eebd368ca",
+  "platform": "darwin",
+  "release": "27.3.0",
+  "races": [],
+  "transfers": [],
+  "navigation": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "colors": {
+        "light": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "more": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 100, 225)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "custom": {
+            "color": "rgb(18, 52, 86)",
+            "backgroundColor": "rgb(254, 220, 186)",
+            "hint": "rgb(18, 52, 86)",
+            "opacity": 0.8
+          },
+          "forced": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(55, 0, 110)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          }
+        },
+        "dark": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "more": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 82, 210)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "custom": {
+            "color": "rgb(18, 52, 86)",
+            "backgroundColor": "rgb(254, 220, 186)",
+            "hint": "rgb(18, 52, 86)",
+            "opacity": 0.8
+          },
+          "forced": {
+            "color": "rgb(0, 0, 0)",
+            "backgroundColor": "rgb(26, 235, 255)",
+            "hint": "rgb(0, 0, 0)",
+            "opacity": 0.8
+          }
+        }
+      },
+      "focus": [
+        63,
+        0,
+        62,
+        0,
+        62,
+        0,
+        1,
+        1,
+        -1
+      ],
+      "hint": "Ctrl+⇧S",
+      "binding": "Control+Shift+S",
+      "work": {
+        "keys": 128,
+        "queries": 128,
+        "checks": 8192,
+        "directions": 128
+      },
+      "actions": [
+        1
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "colors": {
+        "light": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          }
+        },
+        "dark": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          }
+        }
+      },
+      "focus": [
+        63,
+        0,
+        62,
+        0,
+        62,
+        0,
+        1,
+        1,
+        -1
+      ],
+      "hint": "Ctrl+⇧S",
+      "binding": "Control+Shift+S",
+      "work": {
+        "keys": 128,
+        "queries": 128,
+        "checks": 8192,
+        "directions": 128
+      },
+      "actions": [
+        1
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "colors": {
+        "light": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          }
+        },
+        "dark": {
+          "hover": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          },
+          "focus": {
+            "color": "rgb(255, 255, 255)",
+            "backgroundColor": "rgb(0, 122, 255)",
+            "hint": "rgb(255, 255, 255)",
+            "opacity": 0.8
+          }
+        }
+      },
+      "focus": [
+        63,
+        0,
+        62,
+        0,
+        62,
+        0,
+        1,
+        1,
+        -1
+      ],
+      "hint": "Ctrl+⇧S",
+      "binding": "Control+Shift+S",
+      "work": {
+        "keys": 128,
+        "queries": 128,
+        "checks": 8192,
+        "directions": 128
+      },
+      "actions": [
+        1
+      ]
+    }
+  ]
+}

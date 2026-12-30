@@ -17,6 +17,7 @@ OPEN = COMMON + ["label", "enabled-switch", "enabled-destroy", "toggle-veto",
 TITLES = {"Scanner": "Field record", "Tablet": "Contour study", "Camera": "Delta survey"}
 RGB = {"Scanner": [56, 168, 80], "Tablet": [52, 104, 208], "Camera": [200, 32, 48]}
 BLUE = (0, 122, 255)
+READABLE = (0, 113, 237)
 WHITE = (255, 255, 255)
 
 
@@ -135,15 +136,19 @@ def transfer(row, ref):
     outcomes(row)
 
 
-def contrast(fill):
+def contrast(fill, ink=WHITE):
     def linear(value):
         x = value / 255
         return x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4
 
-    return 1.05 / (.05 + sum(w * linear(v) for w, v in zip((.2126, .7152, .0722), fill)))
+    def luminance(rgb):
+        return .05 + sum(w * linear(v) for w, v in zip((.2126, .7152, .0722), rgb))
+
+    a, b = luminance(fill), luminance(ink)
+    return max(a, b) / min(a, b)
 
 
-def colors(row, before, shots):
+def colors(row, before, shots, blue):
     model, styles = row["model"], row["colors"]
     dark = model == "desktop"
 
@@ -151,7 +156,7 @@ def colors(row, before, shots):
         return dict(backgroundColor=f"rgb{background}", color=f"rgb{ink}")
 
     if not before:
-        assert styles["standard"] == pair(BLUE), styles
+        assert styles["standard"] == pair(blue), styles
     if row["engine"] != "chromium":
         return
     if not before:
@@ -168,16 +173,60 @@ def colors(row, before, shots):
     box = (w // 4, 3 * h // 7, 3 * w // 4, 4 * h // 7)
     area = image.crop(box)
     counts = {v: n for n, v in area.getcolors(w * h)}
-    fill = ((54, 83, 115) if dark else (173, 213, 254)) if before else BLUE
+    fill = ((54, 83, 115) if dark else (173, 213, 254)) if before else blue
     assert counts[fill] > .5 * area.width * area.height and counts[WHITE] > 100
     if not before:
         opened = Image.open(shots / f"{model}-open.png").convert("RGB")
         assert opened.size == image.size
-        assert all(pixel != BLUE for _, pixel in opened.crop(box).getcolors(w * h))
+        assert all(pixel != blue for _, pixel in opened.crop(box).getcolors(w * h))
     print(f"{model} on {fill}, white contrast {contrast(fill):.2f}:1")
 
 
-def grade(data, ref, shots=None, before=False):
+def navigation(data, shots, previous=False):
+    fill = BLUE if previous else READABLE
+    hint = (204, 228, 255) if previous else WHITE
+    assert (contrast(fill) >= 4.5) != previous and (contrast(fill, hint) >= 4.5) != previous
+    assert [item["engine"] for item in data["navigation"]] == ENGINES
+
+    def style(bg, fg=WHITE):
+        return dict(backgroundColor=f"rgb{bg}", color=f"rgb{fg}", hint=f"rgb{fg}", opacity=.8 if previous else 1)
+
+    for item in data["navigation"]:
+        assert item["version"] and item["hint"] == "Ctrl+⇧S" and item["binding"] == "Control+Shift+S"
+        assert item["focus"] == [63, 0, 62, 0, 62, 0, 1, 1, -1] and item["actions"] == [1], item
+        work = item["work"]
+        assert work == (dict(keys=128, queries=128, checks=8192, directions=128) if previous else
+                        dict(keys=128, queries=0, checks=256, directions=0)), work
+        for scheme in ("light", "dark"):
+            values = item["colors"][scheme]
+            assert values["hover"] == values["focus"] == style(fill), values
+            if item["engine"] != "chromium":
+                continue
+            higher = (0, 82, 210) if scheme == "dark" else (0, 100, 225)
+            assert values["more"] == style(higher) and contrast(higher) > 4.5
+            assert values["custom"] == style((254, 220, 186), (18, 52, 86))
+            forced = values["forced"]
+            assert forced["hint"] == forced["color"] and forced["opacity"] == values["focus"]["opacity"]
+            assert forced != values["custom"]
+            if not previous:
+                model = "desktop" if scheme == "dark" else "phone"
+                system = next(r["colors"]["system"] for r in data["transfers"]
+                              if r["engine"] == "chromium" and r["model"] == model)
+                assert forced == dict(**system, hint=system["color"], opacity=1)
+            if shots:
+                image = Image.open(shots / f"hint-{scheme}.png").convert("RGB")
+                w, h = image.size
+                for left, right, ink in ((20, w // 2, WHITE), (2 * w // 3, w - 20, hint)):
+                    area = image.crop((left, 10, right, h - 10))
+                    pixels = {rgb: count for count, rgb in area.getcolors(w * h)}
+                    assert pixels[fill] > area.width * area.height / 2 and pixels[ink] > 100
+    print(f"Selection contrast {contrast(fill):.2f}:1, shortcut {contrast(fill, hint):.2f}:1. "
+          f"{work['checks']} row checks over 128 keys per engine.")
+
+
+def grade(data, ref, shots=None, *, revision="selection"):
+    assert revision in ("original", "cancellation", "selection")
+    before = revision == "original"
     assert re.fullmatch("glassloom-[a-f0-9]{16}", data["module"])
     assert [r["engine"] for r in data["races"]] == ENGINES
     versions = []
@@ -189,7 +238,10 @@ def grade(data, ref, shots=None, before=False):
         (e, m) for e in ENGINES for m in SIZES]
     for row in data["transfers"]:
         transfer(row, ref)
-        colors(row, before, shots)
+        colors(row, before, shots, BLUE if revision == "cancellation" else READABLE)
+    if revision == "selection":
+        assert versions == [r["version"] for r in data["navigation"]]
+        navigation(data, shots)
     return versions
 
 
@@ -220,12 +272,18 @@ if __name__ == "__main__":
     if (args.shots or args.camera) and not args.web:
         parser.error("Supply the matching --web run for fresh crops or camera results")
     reference = swiftui()
-    before, current = read(HERE / "before.json"), read(HERE / "results.json")
-    assert before["module"] != current["module"] and before["platform"] == current["platform"] == "darwin"
-    versions = grade(before, reference, HERE / "before", before=True)
-    assert grade(current, reference, HERE / "results") == versions
-    dispatch(before["module"], current["module"])
-    camera(read(HERE / "camera.json"), current["module"])
+    before, cancellation = read(HERE / "before.json"), read(HERE / "results.json")
+    assert before["platform"] == cancellation["platform"] == "darwin"
+    versions = grade(before, reference, HERE / "before", revision="original")
+    assert grade(cancellation, reference, HERE / "results", revision="cancellation") == versions
+    dispatch(before["module"], cancellation["module"])
+    camera(read(HERE / "camera.json"), cancellation["module"])
+    prior, selection = read(HERE / "hints-old.json"), read(HERE / "selection.json")
+    assert prior["module"] == cancellation["module"]
+    assert len({before["module"], cancellation["module"], selection["module"]}) == 3
+    assert prior["platform"] == selection["platform"] == "darwin"
+    navigation(prior, HERE / "hints-old", previous=True)
+    assert grade(selection, reference, HERE / "selection") == [item["version"] for item in prior["navigation"]]
     print("57 interruptions, 51 retries, 36 PNG imports and 17 camera states verified.")
     if args.web:
         fresh = read(args.web)

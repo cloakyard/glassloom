@@ -13,7 +13,7 @@ assert.equal(modules.length,1);
 const folder=join(root,modules[0]),files=new Set(await readdir(folder));
 const shots=process.argv.includes("--shots") && resolve(process.argv[process.argv.indexOf("--shots")+1]);
 if (shots) await mkdir(shots);
-const report={module:modules[0],platform:process.platform,release:release(),races:[],transfers:[]};
+const report={module:modules[0],platform:process.platform,release:release(),races:[],transfers:[],navigation:[]};
 const html='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<link rel="stylesheet" href="/commands.css"><style>:root{color-scheme:light dark}'+
   'nav{margin:48px auto;display:flex;justify-content:center}nav button{min-height:44px}</style><main></main>';
@@ -116,6 +116,116 @@ async function revoke(browser) {
     }
   }
   report.races.push({engine,version:browser.version(),rows});
+  await page.close();
+}
+
+// Count DOM operations instead of relying on headless frame timing. Run a
+// complete forward and reverse traversal, including separators and wrapping.
+function work() {
+  const {panel,bar,rows}=window.list;
+  const {matches,querySelectorAll}=Element.prototype, read=window.getComputedStyle;
+  const counts={keys:0,queries:0,checks:0,directions:0};
+  try {
+    Element.prototype.matches=function(selector){
+      if (this.parentNode===panel && selector===":disabled") counts.checks++;
+      return matches.call(this,selector);
+    };
+    panel.querySelectorAll=function(selector){
+      counts.queries++;
+      return querySelectorAll.call(this,selector);
+    };
+    window.getComputedStyle=function(node,...args){
+      if(node===bar) counts.directions++;
+      return read(node,...args);
+    };
+    let index=0;
+    for (const step of [1,-1]) for (let i=0;i<rows.length;i++) {
+      const key=step>0?"ArrowDown":"ArrowUp";
+      rows[index].dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      index=(index+rows.length+step)%rows.length;
+      if (document.activeElement!==rows[index]) throw Error("Unexpected focus at "+index);
+      counts.keys++;
+    }
+  } finally {
+    Element.prototype.matches=matches;
+    delete panel.querySelectorAll;
+    window.getComputedStyle=read;
+  }
+  return counts;
+}
+
+async function navigation(browser) {
+  const page=await fixture(browser,"desktop");
+  const engine=browser.browserType().name(), result={engine,version:browser.version(),colors:{},focus:[]};
+  await page.evaluate(()=>{
+    const root=document.querySelector("main");
+    const bar=root.appendChild(document.createElement("nav"));
+    const actions=[];
+    const items=Array.from({length:64},(_,i)=>({
+      id:String(i),label:["Scan Document","Save Snapshot","Add Sketch","Take Photo"][i]??"Device "+i,
+      shortcut:i?"":"Ctrl+Shift+S",run:()=>actions.push(i),
+    }));
+    const commands=api.mountCommands(root,{bar,apple:false,menus:[{label:"Capture",groups:[
+      {id:"devices",items:items.slice(0,4)},{id:"sources",items:items.slice(4)},
+    ]}]});
+    const panel=root.querySelector('[role=menu]');
+    commands.triggers[0].focus();
+    window.list={commands,bar,panel,actions};
+  });
+  const scan=page.getByRole("menuitem",{name:"Scan Document"});
+  const state=()=>scan.evaluate(el=>{
+    const {color,backgroundColor}=getComputedStyle(el);
+    const hint=getComputedStyle(el.querySelector("kbd"));
+    return {color,backgroundColor,hint:hint.color,opacity:Number(hint.opacity)};
+  });
+  await page.keyboard.press("Enter");
+  for (const colorScheme of ["light","dark"]){
+    await page.emulateMedia({colorScheme});
+    await scan.hover();
+    const colors=result.colors[colorScheme]={hover:await state()};
+    await page.mouse.move(2,2);
+    await page.keyboard.press("Home");
+    colors.focus=await state();
+    if (engine==="chromium"){
+      if (shots) await scan.screenshot({path:join(shots,"hint-"+colorScheme+".png")});
+      await page.emulateMedia({contrast:"more"});
+      colors.more=await state();
+      await page.emulateMedia({contrast:"no-preference"});
+      await scan.evaluate(el=>el.style.cssText="--selected:#fedcba;--gl-command-ink:#123456");
+      colors.custom=await state();
+      await page.emulateMedia({forcedColors:"active"});
+      colors.forced=await state();
+      await page.emulateMedia({forcedColors:"none"});
+      await scan.evaluate(el=>el.removeAttribute("style"));
+    }
+    await scan.evaluate(el=>el.parentElement.focus());
+  }
+  await page.keyboard.press("Home");
+  result.hint=await scan.locator("kbd").textContent();
+  result.binding=await scan.getAttribute("aria-keyshortcuts");
+  await page.evaluate(()=>{list.rows=[...list.panel.querySelectorAll("button")]});
+  result.work=await page.evaluate(work);
+  // Ensure the optimized traversal never uses cached order or availability.
+  await page.evaluate(()=>{
+    const {rows}=list;
+    rows[1].disabled=true;
+    rows[2].inert=true;
+    rows[3].setAttribute("aria-disabled","true");
+    rows[4].before(rows[63]);
+  });
+  for (const key of ["ArrowDown","ArrowUp","ArrowUp","Home","End","s","s","a","Enter"]){
+    if (key==="End") await page.evaluate(()=>{list.rows[1].disabled=false});
+    await page.keyboard.press(key);
+    result.focus.push(await page.evaluate(()=>list.rows.indexOf(document.activeElement)));
+  }
+  result.actions=await page.evaluate(()=>{
+    if (list.panel.matches(":popover-open") || document.activeElement!==list.commands.triggers[0])
+      throw Error("Activation did not restore the opener");
+    return list.actions;
+  });
+  await page.evaluate(()=>list.commands.destroy());
+  assert.deepEqual(await page.pageErrors(),[]);
+  report.navigation.push(result);
   await page.close();
 }
 
@@ -315,6 +425,8 @@ async function transferRun(browser,model) {
 for(const engine of [chromium,firefox,webkit]){
   const browser=await engine.launch();
   try {
+    await navigation(browser);
+    if (process.argv.includes("--navigation-only")) continue;
     console.error(engine.name(), "revocation");
     await revoke(browser);
     for(const model of ["desktop","phone","tablet"]) {

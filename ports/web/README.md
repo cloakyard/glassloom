@@ -1444,7 +1444,9 @@ When a device disconnects or a provider changes, call `commands.close()` even if
 
 Once `run` starts, your app owns the request. Invalidate it on device changes, ignore late results and release any resources they carry. The [camera example](../../site/scripts/device-import-fixture.mjs) stops every stream it receives, including one that arrives after cancellation. The [device replay](../../evidence/verification/device-import/README.md) covers revocation and interrupted transfers.
 
-Selected command rows use white on the shared `#007aff` accent. This gives 4.02:1 contrast, below 4.5:1 for small text. Increased contrast darkens the fill automatically. To exceed 4.5:1 at standard contrast, set both colors on the menu. The pair below gives 5.37:1. Forced colors use the system’s `Highlight` and `HighlightText` pair.
+Selected command labels and their keyboard shortcuts use white on `#0071ed` in both appearances. The [contrast check](../../evidence/verification/device-import/commands/README.md#selection-contrast) measures 4.58:1 for both. Increased contrast darkens the fill to `#0064e1` in light mode and `#0052d2` in dark mode. Forced colors use the system’s `Highlight` and `HighlightText` pair.
+
+To use a custom accent, set both colors on the menu. Your pair also applies under increased contrast. Check that it keeps small labels and shortcuts readable in each appearance. This example gives 5.37:1.
 
 ```css
 .gl-command-popup {
