@@ -1,0 +1,32 @@
+{
+  "model": "iPad-A16",
+  "package": "glassloom-8ea99e761229fb7a",
+  "size": [
+    98,
+    88
+  ],
+  "samples": {
+    "start": {
+      "medianRGB": [
+        132,
+        169,
+        198
+      ],
+      "fallbackColor": false
+    },
+    "returned": {
+      "medianRGB": [
+        132,
+        169,
+        198
+      ],
+      "fallbackColor": false
+    }
+  },
+  "meanAbsoluteRGB": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "matched": true
+}

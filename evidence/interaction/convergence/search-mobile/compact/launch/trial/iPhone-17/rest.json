@@ -1,0 +1,32 @@
+{
+  "model": "iPhone-17",
+  "package": "glassloom-d63bbf58a6741ee4",
+  "size": [
+    186,
+    186
+  ],
+  "samples": {
+    "start": {
+      "medianRGB": [
+        127,
+        193,
+        225
+      ],
+      "fallbackColor": false
+    },
+    "returned": {
+      "medianRGB": [
+        127,
+        193,
+        225
+      ],
+      "fallbackColor": false
+    }
+  },
+  "meanAbsoluteRGB": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "matched": true
+}

@@ -247,6 +247,37 @@ class WebKitSearchStartupTests(unittest.TestCase):
         self.receipt = json.loads((archive / "timeline/phone.json").read_bytes())
         self.trace = self.receipt["expansion"]["trace"]
 
+    def test_search_launch_programs_and_resting_pixels(self):
+        # A late artwork poll can succeed immediately even when the
+        # first glass program waited many frames. Replay both visits.
+        for device, model in (("phone", "iPhone-17"), ("pad", "iPad-A16")):
+            original = json.loads((archive / "handoff" / device / "frames.json").read_bytes())
+            for run in ("before", "trial", "trial-repeat", "after"):
+                with self.subTest(model=model, run=run):
+                    root = archive / "launch" / run / model
+                    profile = json.loads((root / "startup.json").read_bytes())
+                    layout = json.loads((root / "frames.json").read_bytes())
+                    self.assertEqual(layout["frames"], original["frames"])
+                    self.assertEqual(profile["model"], model)
+                    self.assertEqual(profile["submitted"], "Lake Cove")
+                    for key in ("model", "runtime", "package", "sha256", "submitted"):
+                        self.assertEqual(profile[key], layout[key])
+                    rest = check["resting_search"](root, layout, from_strip=True)
+                    self.assertEqual(rest, json.loads((root / "rest.json").read_bytes()))
+                    self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+                    check["verify_visits"](profile)
+                    for visit in ("expansion", "submission"):
+                        trace = profile[visit]["trace"]
+                        self.assertEqual(check["startup_metrics"](trace), profile[visit]["intervals"])
+                        self.assertEqual(len(check["program_observations"](trace)), 2)
+                        self.assertEqual(trace["calls"]["compileShader"]["count"], 4 if run == "before" else 3)
+                    if run in ("trial", "after"):
+                        rotated = json.loads((root / "rotation.json").read_bytes())
+                        self.assertEqual(rotated["sha256"], layout["sha256"])
+                        prior = archive / "handoff" / "viewport" / f"{device}-rotation.json"
+                        self.assertEqual(rotated["frames"], json.loads(prior.read_bytes())["frames"])
+                        check["check_rotation"](rotated)
+
     def test_replay_archived_timelines(self):
         for device in ("phone", "pad"):
             with self.subTest(device=device), tempfile.TemporaryDirectory() as tmp:

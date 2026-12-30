@@ -4,9 +4,12 @@ import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const matched=process.argv[3]==="--matched";
-assert.equal(process.argv.length,matched ? 4 : 3,"Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched]");
+const local=process.argv[3]==="--launch";
+assert.equal(process.argv.length,matched || local ? 4 : 3,
+  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
+const comparison=local ? JSON.parse(await readFile(new URL("../launch/comparison.json",evidence),"utf8")).devices : null;
 const devices={phone:[1206,1440],pad:[1640,1152]};
 const typedDifference={phone:"6 × 63 px difference at (198, 123)",pad:"4 × 42 px difference at (1176, 42)"};
 const launches=["expansion","submission"];
@@ -14,13 +17,14 @@ const states=["start","selected","editing","typed"];
 const reports={before:{},after:{}};
 for (const side of Object.keys(reports)) for (const device of Object.keys(devices)) {
   const model=device==="phone" ? "iPhone-17" : "iPad-A16";
-  const path=matched ? "../parallel/"+side+"/"+model+"/startup.json" : side+"/"+device+".json";
+  const path=local || matched ? "../"+(local?"launch":"parallel")+"/"+side+"/"+model+"/startup.json" :
+    side+"/"+device+".json";
   reports[side][device]=JSON.parse(await readFile(new URL(path,evidence),"utf8"));
 }
 
-function expectedRows({trace,intervals:t}) {
+function expectedRows({trace,intervals:t},observed) {
   const elapsed=([start,end])=>end-start+" ms";
-  return {
+  const rows=Object.entries({
     "Renderer module":elapsed(trace.module),
     "Generated GLSL":elapsed(trace.glsl),
     "Shader source":elapsed(trace.shader),
@@ -31,9 +35,24 @@ function expectedRows({trace,intervals:t}) {
     "Link to status":t.lastLinkToFirstStatus+" ms",
     "Frame validation":t.frameCheck+" ms",
     "Interactive to live":t.interactiveToLive+" ms",
-    [t.downMinusLive<0 ? "Press before live" : "Press after live"]:Math.abs(t.downMinusLive)+" ms",
-    "Lift to selected":t.upToSelected+" ms",
-  };
+  });
+  // Preserve duplicate row labels. A late artwork poll must never mask
+  // the glass program's longer wait or replace its measurements.
+  if (observed) {
+    const gap=observed.maxCallbackGap;
+    rows.push(["Interactive to artwork context",observed.interactiveToArtContext+" ms"],
+      ["Longest callback gap ("+gap.start+"–"+gap.end+" ms)",gap.duration+" ms"]);
+    for (const p of observed.programs) {
+      rows.push(["Link to first poll",p.linkToFirstPoll+" ms"],
+        ["First poll to observed ready",p.firstPollToReady+" ms"],
+        ["Time inside "+p.polls+(p.polls===1?" poll":" polls"),p.pollBusy+" ms"],
+        ["Observed ready to status check",p.readyToStatus+" ms"],
+        ["Time inside status check",p.statusBusy+" ms"]);
+    }
+  }
+  rows.push([t.downMinusLive<0 ? "Press before live" : "Press after live",Math.abs(t.downMinusLive)+" ms"],
+    ["Lift to selected",t.upToSelected+" ms"]);
+  return rows;
 }
 
 async function inspect(page) {
@@ -53,9 +72,10 @@ async function inspect(page) {
       if (getComputedStyle(img).visibility!=="visible" || getComputedStyle(img).opacity==="0")
         throw Error("Hidden sheet in #"+id);
       const box=img.getBoundingClientRect(), crop=img.parentElement.getBoundingClientRect();
-      const rows=Object.fromEntries(Array.from(panel.querySelectorAll(".row"),row=>
-        [row.querySelector("span").innerText,row.querySelector("strong").innerText]));
-      panels[id]={rows,build:panel.querySelector("code").innerText,dimensions:[img.naturalWidth,img.naturalHeight],
+      const rows=Array.from(panel.querySelectorAll(".row"),row=>
+        [row.querySelector("span").innerText,row.querySelector("strong").innerText]);
+      panels[id]={rows,links:Array.from(panel.querySelectorAll("h3"),h=>h.innerText).filter(s=>s.endsWith(" link")),
+        build:panel.querySelector("code").innerText,dimensions:[img.naturalWidth,img.naturalHeight],
         width:box.width,height:box.height,cropHeight:crop.height,offset:crop.top-box.top};
     }
     return {controls,panels,width:innerWidth,overflow:root.scrollWidth-root.clientWidth,
@@ -77,7 +97,9 @@ async function exercise(page,engine,width) {
         const result=await inspect(page);
         assert.equal(result.width,width,key);
         assert.ok(result.overflow<=0,key+" overflows by "+result.overflow+"px");
-        const expected=state==="typed" ? typedDifference[device] :
+        const box=comparison?.[device].pixelBounds[state];
+        const expected=local ? (box ? (box[2]-box[0])+" × "+(box[3]-box[1])+" px difference at ("+box[0]+", "+box[1]+")" :
+          "Identical pixels") : state==="typed" ? typedDifference[device] :
           matched && device==="phone" && state==="editing" ? "6 × 63 px difference at (144, 123)" : "Identical pixels";
         assert.equal(result.difference,expected,key);
         assert.deepEqual(result.controls,{
@@ -95,7 +117,8 @@ async function exercise(page,engine,width) {
           assert.ok(Math.abs(sheet.offset-index*row)<=1,label+" wrong row");
           const report=reports[side][device];
           assert.equal(sheet.build,report.package+" · "+report.runtime,label);
-          assert.deepEqual(sheet.rows,expectedRows(report[launch]),label);
+          assert.deepEqual(sheet.links,local ? ["Glass link","Artwork link"] : [],label);
+          assert.deepEqual(sheet.rows,expectedRows(report[launch],comparison?.[device][launch].observed[side]),label);
         }
       }
     }

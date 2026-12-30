@@ -1596,6 +1596,10 @@ jobs:
           cmp "$out/repeat.json" "$c/repeat/comparison.json"
           node site/scripts/check-apple-gpu.mjs "$c/validation" --validation-only
           node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-matched.html" --matched
+          launch=evidence/interaction/convergence/search-mobile/compact/launch
+          /usr/bin/python3 scripts/view-webkit-startup.py "$RUNNER_TEMP/webkit-launch.html" --before "$launch/before" --after "$launch/after" --report "$RUNNER_TEMP/launch.json"
+          cmp "$RUNNER_TEMP/launch.json" "$launch/comparison.json"
+          node site/scripts/test-webkit-startup.mjs "$RUNNER_TEMP/webkit-launch.html" --launch
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-pair.html"
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-press.html" --press
           /usr/bin/python3 scripts/view-search-pair.py "$RUNNER_TEMP/search-taps.html" --taps
