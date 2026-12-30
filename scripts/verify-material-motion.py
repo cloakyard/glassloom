@@ -169,14 +169,25 @@ def reversal_metrics(samples):
     }
 
 
+def check_policy_pair(run, index, stamp):
+    """Require a new draw of the same backdrop with small-text protection off."""
+    protected = run["ids"][index]
+    assert protected < stamp <= len(run["draws"]), "stale default material"
+    if index + 1 < len(run["ids"]):
+        assert stamp < run["ids"][index + 1], "wrong pan position"
+    before, after = (run["draws"][n - 1] for n in (protected, stamp))
+    assert before["protectText"] is True and after["protectText"] is False
+    assert after == dict(before, n=stamp, protectText=False), "unmatched default backdrop"
+
+
 def compare_swiftui(source, folder):
     """Grade whole 64 × 40 pt plate interiors on matched 2× backdrops."""
     from studio_capture import rgb
 
     conditions = json.loads((source / "conditions.json").read_text())
-    run = json.loads((folder / "capture.json").read_text())["runs"][0]
+    run, gl_run = json.loads((folder / "capture.json").read_text())["runs"]
     trace = {draw["n"]: draw for draw in run["draws"]}
-    results = {}
+    results = {"protected": {}, "default": {}}
 
     def crop(image):
         assert image.shape == (160, 1600, 3)
@@ -207,12 +218,24 @@ def compare_swiftui(source, folder):
             assert np.array_equal(art[8:14], web[8:14]), name
             assert np.abs(art[8:14].astype(np.int16) - swift[8:14]).max() <= 2, name
             assert np.array_equal(crop(web), crop(gl)), (name, "renderer divergence")
-            frames.append((crop(web), crop(swift)))
+            defaults = []
+            for renderer in (run, gl_run):
+                shot = rgb(source / f"{renderer['stem']}-default-{i}.png")
+                face = shot[::-1][:160]
+                check_policy_pair(renderer, i, frame_id(shot, face))
+                assert np.array_equal(art[8:14], face[8:14]), name
+                defaults.append(crop(face))
+            assert np.array_equal(*defaults), (name, "default renderer divergence")
+            assert not np.array_equal(defaults[0], crop(web)), (name, "unchanged text policy")
+            frames.append((crop(swift), crop(web), defaults[0]))
         pair = np.asarray(frames, dtype=np.int16)
         assert np.array_equal(pair[3:5], pair[7:5:-1]), (start, "return pixels differ")
         # Preserve direction until after taking each signed temporal difference.
-        error = pair[:, 0] - pair[:, 1]
-        results[theme + "-" + first["scene"]] = {"rgb": mean(error), "signedStep": mean(np.diff(error, axis=0))}
+        for k, policy in enumerate(results, 1):
+            assert (pair[1:, k] != pair[:-1, k]).any(axis=(2, 3, 4)).all(), (start, policy, "frozen face")
+            error = pair[:, k] - pair[:, 0]
+            results[policy][theme + "-" + first["scene"]] = {
+                "rgb": mean(error), "signedStep": mean(np.diff(error, axis=0))}
     assert not conditions
     return results
 

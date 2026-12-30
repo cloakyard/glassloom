@@ -42,6 +42,20 @@ class MaterialReversal(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "sample mismatch"):
             STUDY["reversal_metrics"](self.shots)
 
+    def test_default_must_redraw_the_same_pan_without_protection(self):
+        check = STUDY["check_policy_pair"]
+        shot = dict(n=1, protectText=True, x=4, y=160, dark=False)
+        plain = dict(shot, n=2, protectText=False)
+        run = dict(ids=[1, 3], draws=[shot, plain, dict(shot, n=3)])
+        check(run, 0, 2)
+        for stamp in (1, 3):
+            with self.assertRaises(AssertionError):
+                check(run, 0, stamp)
+        for change in (dict(x=5), dict(dark=True), dict(protectText=True)):
+            run["draws"][1] = dict(plain, **change)
+            with self.assertRaises(AssertionError):
+                check(run, 0, 2)
+
 
 class MaterialMotion(unittest.TestCase):
     def setUp(self):

@@ -95,6 +95,7 @@ async function mount({backend,photos,shader,challenge,reversal}) {
       ctx.fillRect(bit*4,0,4,4);
     }
     frame={n,scene,x,...(challenge||reversal?{y}:{}),dark:dark.matches,high:high.matches,solid:solid.matches};
+    if (reversal) frame.protectText=layers[0].protectText;
   }
   const surface=mountSurface({art,canvas,layers,paintBackdrop,shader:shader ?? loadShader,
     pixelRatio:2,webgpu:backend==="WebGPU",webgl:backend==="WebGL 2",
@@ -121,10 +122,11 @@ async function mount({backend,photos,shader,challenge,reversal}) {
   };
   // Replay the same eight positions on all four variants. The short brick
   // reversal exposed a loss of detail during the first free-running test.
-  window.sample=async index=>{
+  window.sample=async (index,protectText=true)=>{
     // Replay the two smallest steps in reverse. The split follows a
     // different curve so it stays under the labels throughout.
     if (reversal) {
+      for (const layer of layers) layer.protectText=protectText;
       const step=index<=5 ? index : 10-index;
       position=scene==="split" ? 2*step : 75+3*step;
     } else position=scene==="brick" ? 75+3*index : 2+6*index;
@@ -224,7 +226,14 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
             const png=await page.evaluate(()=>document.querySelector("#art canvas").toDataURL().split(",")[1]);
             await writeFile(join(output,"source-"+count+".png"),Buffer.from(png,"base64"));
           }
-          await capture(count++);
+          await capture(count);
+          if (reversal && apple && setting==="live") {
+            // Measure the default material on the same pan position. Only
+            // the protected capture above is scored for label contrast.
+            await page.evaluate(index=>window.sample(index,false),i);
+            await capture("default-"+count);
+          }
+          count++;
         }
       }
     }

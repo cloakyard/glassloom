@@ -4096,9 +4096,14 @@ The reference injected increased contrast into the SwiftUI view and confirmed th
 
 #### Photo reversals on Web and SwiftUI
 
-On December 30, macOS 27.3.1 (26C91) on M2 Max at 2× ran Chromium 161 on the Apple GPU. WebGPU and WebGL 2 used the same eight scripted pan positions in both appearances. Each series reverses after step five. The SwiftUI window received the browser's exact backdrop, with frame IDs checked before scoring. The tested Web build was `glassloom-984ea35dee8773e1`.
+On December 30, Chromium 161 ran WebGPU and WebGL 2 on an M2 Max at 2× under macOS 27.3.1 (26C91). The packaged build was `glassloom-c103f5cca8f2a565`. We scripted eight pan positions in each appearance, reversing after step five. Each browser renderer drew the same background twice, once with small-text protection and once at the default setting. We checked frame IDs and unglazed pixels against 160 SwiftUI captures.
 
-All 1,400 live Web steps moved and 5,120 protected labels passed 4.5∶1. Revisited interiors matched their earlier pixels in all three renderers. Across 640 photographic plate interiors, mean absolute error against SwiftUI was 14.61 levels out of 255. Across 560 signed changes it was 1.71. Light Ultra Thin over coffee had the largest series mean at 44.21, with 4.06 levels of change error. The separate split pattern scored 10.00 and 4.06. These samples measure spatial response at fixed positions. Continuous timing and live changes to system appearance still need verification.
+| Material setting | Mean RGB error out of 255 | Mean error in signed changes | Light Ultra Thin over coffee | Change error over coffee |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 13.01 | 1.82 | 37.54 | 4.32 |
+| `protectText` | 13.87 | 1.71 | 43.43 | 4.09 |
+
+Each setting covered 640 photographic interiors and 560 changes. Both renderers matched, all 1,400 live steps per setting moved and each return reproduced the earlier interior. All 5,120 protected labels passed 4.5∶1, with a minimum of 4.58∶1. The label check applies only to the protected setting. Light Ultra Thin over coffee had the largest color error in both settings. Continuous motion timing and live system appearance transitions remain open.
 
 From the repository root with site dependencies, Playwright Chromium, NumPy and Pillow installed, use a fresh run directory. Keep the reference window active.
 
