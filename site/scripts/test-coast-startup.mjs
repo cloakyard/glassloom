@@ -132,6 +132,56 @@ async function shallowSearch(page,wide) {
   assert.equal(await page.locator(".bar").getAttribute("data-gl-tab-search"),"tabs");
 }
 
+// At the edge of the document Tab can move into browser chrome.
+// WebKit can also blur to the document on a secondary result click.
+// Neither path supplies a relatedTarget to tell Search where focus went.
+async function tabletExits(page,reduced) {
+  await page.emulateMedia({reducedMotion:reduced ? "reduce" : "no-preference"});
+  await page.reload();
+  await page.getByRole("button",{name:"Search",exact:true}).tap();
+  const field = page.getByRole("searchbox",{name:"Find places"});
+  await field.fill("Lake");
+  const result = page.getByRole("button",{name:"Lake Cove",exact:true});
+  const state = ()=>field.evaluate(el=>[el.closest(".bar").dataset.glTabSearch,
+    document.activeElement===el,el.value,document.querySelector(".gl-destinations").inert]);
+
+  // Right click within the editor must leave its own context menu alone.
+  await field.click({button:"right"});
+  assert.deepEqual(await state(),["editing",true,"Lake",true]);
+  // A host can cancel Tab after the dock has received the event. Its
+  // own blur must retain editing, just like an ordinary programmatic blur.
+  await field.evaluate(el=>document.addEventListener("keydown",e=>{
+    e.preventDefault();
+    el.blur();
+  },{once:true}));
+  await page.keyboard.press("Tab");
+  assert.deepEqual(await state(),["editing",false,"Lake",true]);
+
+  // A composing Tab and a Tab that never moves focus cannot make
+  // a subsequent programmatic blur dismiss the editor.
+  for (const composing of [true,false]) {
+    await field.evaluate(async (el,composing)=>{
+      el.focus();
+      if (composing) el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+      el.dispatchEvent(new KeyboardEvent("keydown",{key:"Tab",bubbles:true}));
+      if (!composing) await new Promise(resolve=>setTimeout(resolve,0));
+      el.blur();
+      if (composing) el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    },composing);
+    assert.deepEqual(await state(),["editing",false,"Lake",true]);
+  }
+
+  for (const action of ["context","Shift+Tab","Tab"]) {
+    await field.focus();
+    assert.deepEqual(await state(),["editing",true,"Lake",true]);
+    if (action==="context") await result.click({button:"right"});
+    else await page.keyboard.press(action);
+    await page.waitForSelector(".bar[data-gl-tab-search=selected] .gl-destinations:not([inert])");
+    assert.deepEqual(await state(),["selected",false,"Lake",false],action);
+    assert(await result.isVisible(),"Lost the current suggestions on "+action);
+  }
+}
+
 async function check(browser,folder,viewport,colorScheme) {
   const page = await browser.newPage({viewport,colorScheme,hasTouch:true});
   page.setDefaultTimeout(5000);
@@ -194,6 +244,7 @@ async function check(browser,folder,viewport,colorScheme) {
     assert.equal(await bar.getAttribute("data-gl-tab-search"),"tabs");
     assert.equal(await page.locator("#route").getAttribute("aria-selected"),"true");
     await shallowSearch(page,wide);
+    if (wide) await tabletExits(page,viewport.width===874);
     assert.deepEqual(await page.pageErrors(),[]);
   } finally {
     resume();

@@ -486,17 +486,29 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   },{signal});
   // ARIA can change during an edit without blurring the native input.
   input.addEventListener("beforeinput",e=>{ if (unavailable()) e.preventDefault(); },{signal});
+  // Tab to browser chrome and a secondary click outside the editor
+  // can blur to the document with no relatedTarget. Remember the
+  // gesture through its default action only. A microtask can run
+  // before native focus moves, and a plain blur must preserve editing.
+  let exit;
+  function expectExit(event) {
+    if (!wide || stage!=="editing") return;
+    exit = event;
+    win.setTimeout(()=>{ if (exit===event) exit = undefined; },0);
+  }
   // A keyboard user can tab directly out of the editor. Reveal the
   // destinations again without overriding the browser's focus target.
   root.addEventListener("focusout",e=>{
     if (!wide || stage!=="editing") return;
+    const leaving = exit && !exit.defaultPrevented;
+    exit = undefined;
     // A null target can mean the window lost focus or a host revoked
     // the field or the focused Close. Leave a compact Close disappearing
     // on resize to the layout's existing handoff to the input.
     const lost = e.relatedTarget ? !root.contains(e.relatedTarget) :
-      e.target===input ? unavailable() :
+      e.target===input ? leaving || unavailable() :
       e.target===close && wideClose &&
-        (disabledRegion(close) || close.matches(":disabled") || close.closest("[hidden]"));
+        (leaving || disabledRegion(close) || close.matches(":disabled") || close.closest("[hidden]"));
     if (lost) change("selected",e.timeStamp,"outside");
   },{signal});
   // On a tablet, tapping outside the field returns to the Search
@@ -507,9 +519,13 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     const tree = node.getRootNode();
     const scope = tree.host ? tree : doc;
     scope.addEventListener("pointerdown",e=>{
-      if (stage!=="editing" || !e.isPrimary || e.button!==0 || (!wide && !results)) return;
+      if (stage!=="editing" || !e.isPrimary || (!wide && !results)) return;
       const path = e.composedPath();
       if (path.includes(node)) return;
+      if (e.button!==0) {
+        if (e.button===2) expectExit(e);
+        return;
+      }
       const editing = root.getRootNode().activeElement===input;
       // Dismissing the keyboard on press can move a suggestion before
       // release. Keep focus until the button's native click. A scroll
@@ -540,7 +556,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const dismiss = stamp=>change("tabs",stamp);
   root.addEventListener("keydown",e=>{
     if (e.key==="Tab" || e.key==="Escape") root.removeAttribute("data-gl-search-touch");
-    if (e.defaultPrevented || composing(e) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.defaultPrevented || composing(e) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key==="Tab") expectExit(e);
+    if (e.shiftKey) return;
     // Submit can move focus from the field to Search before Return lifts.
     // A held key must not alternate native clicks on Search and Back.
     if (e.key==="Enter" && e.repeat && actions.includes(e.target)) e.preventDefault();
