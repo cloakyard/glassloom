@@ -224,11 +224,23 @@ private func recordSwitch(windowID: Int, scale: CGFloat, directory: URL, command
 @MainActor func startSwitchReplay(window: NSWindow, directory: URL, command: @escaping SwitchCommand) {
     Task { @MainActor in
         do {
+            // A floating panel can completely cover a small centered window.
+            // GPUI then suspends its display link even though the window is
+            // key and ScreenCaptureKit keeps returning the last frame.
+            if let area = window.screen?.visibleFrame {
+                window.setFrameOrigin(NSPoint(x: area.minX, y: area.midY - window.frame.height / 2))
+            }
             try await Task.sleep(for: .milliseconds(900))
             guard window.isKeyWindow else { throw ReplayError(message: "Switch window must be key") }
+            guard window.occlusionState.contains(.visible) else {
+                throw ReplayError(message: "Switch window is fully occluded before capture")
+            }
             try await recordSwitch(windowID: window.windowNumber, scale: window.backingScaleFactor,
                                    directory: directory, command: command)
             guard window.isKeyWindow else { throw ReplayError(message: "Switch window lost focus") }
+            guard window.occlusionState.contains(.visible) else {
+                throw ReplayError(message: "Switch window is fully occluded after capture")
+            }
             _ = command(9)
             NSApp.terminate(nil)
         } catch {
