@@ -1,4 +1,4 @@
-"""Reject stale or partial Web and Mac share destination reports."""
+"""Reject stale or partial Web, Mac and Windows share destination reports."""
 
 import json
 import runpy
@@ -93,6 +93,24 @@ class MacDestination(unittest.TestCase):
         rows[1]["receipt"]["saved"] = rows[1]["received"]
         with self.assertRaises(ValueError):
             self.check(rows)
+
+
+class WindowsDestination(unittest.TestCase):
+    def test_stale_flyout_and_missing_return(self):
+        study = runpy.run_path(str(Path(__file__).with_name("verify-share-windows.py")))
+        original = json.loads((study["ARCHIVE"] / "session.json").read_text())
+        study["check"](original)
+        for key, value in (("opened", False), ("flyout", "CopyLinkButton"),
+                           ("preview", None), ("copied", study["URL"].split("#")[0]),
+                           ("beforeCount", 3), ("events", ["postcard 3 HandedOff"]),
+                           ("returned", False), ("enabled", False)):
+            report = deepcopy(original)
+            report["cases"][2][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                study["check"](report)
+        original["events"].append("postcard 2 Cancelled")
+        with self.assertRaises(ValueError):
+            study["check"](original)
 
 
 if __name__ == "__main__":

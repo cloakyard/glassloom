@@ -23,6 +23,7 @@ on:
       - 'crates/glassloom/src/commands.rs'
       - 'crates/glassloom/src/form.rs'
       - 'crates/glassloom/tests/api_0_3.rs'
+      - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/src/value_range.rs'
       - 'crates/glassloom/src/form/**'
       - 'crates/glassloom/examples/preferences.rs'
@@ -331,6 +332,7 @@ jobs:
           ./scripts/prepare
           cargo build --locked -p glassloom --features windows-glass --example studio --example folio --example daybreak --example almanac --example quill --example atlas --example dispatch --example lightbox --example postcard --example material --example preferences
           cargo test --locked -p glassloom --features windows-glass --test api_0_3
+          cargo test --locked -p glassloom --features windows-glass --lib share::windows::tests
       - name: Play shared pointer and keyboard steps
         shell: pwsh
         run: |

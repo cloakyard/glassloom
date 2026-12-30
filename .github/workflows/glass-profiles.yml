@@ -477,9 +477,12 @@ on:
       - 'scripts/verify-share-mac.py'
       - 'scripts/check-share-linux'
       - 'scripts/verify-share-linux.py'
+      - 'scripts/verify-share-windows.py'
+      - 'ports/windows/share-windows.ps1'
       - 'ports/linux/share_portal.py'
       - 'ports/linux/share_receiver.py'
       - 'evidence/verification/share-linux/**'
+      - 'evidence/verification/share-windows/**'
       - 'reference/interaction/ShareBridge.m'
       - 'reference/interaction/SharePicker.swift'
       - 'reference/interaction/ShareReference.swift'
@@ -1216,6 +1219,7 @@ jobs:
             evidence/verification/help-web
             evidence/verification/share-mac
             evidence/verification/share-linux
+            evidence/verification/share-windows
             evidence/verification/shapes/coarse-rim
             evidence/verification/settings-link
             evidence/verification/postcard-preview
@@ -1337,6 +1341,7 @@ jobs:
           /usr/bin/python3 scripts/test_help_routing.py
           /usr/bin/python3 scripts/verify-share-mac.py
           /usr/bin/python3 scripts/verify-share-linux.py
+          /usr/bin/python3 scripts/verify-share-windows.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
