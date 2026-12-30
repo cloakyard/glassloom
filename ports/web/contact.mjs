@@ -698,8 +698,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     if (!event.isPrimary || event.button !== 0 || contact || starting || auxiliaryPen(event)) return;
     const {pointerType:type,pointerId:id} = event;
     fresh(event);
-    if (disabledRegion(element)) {
-      // A disabled panel can reopen before the compatibility click.
+    if (element.matches(":disabled") || disabledRegion(element)) {
+      // A control, fieldset or panel can reopen before the compatibility click.
       revoke(type,id);
       event.preventDefault();
       return;

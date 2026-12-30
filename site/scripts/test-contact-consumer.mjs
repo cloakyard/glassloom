@@ -883,6 +883,13 @@ async function checkPanelInput(page,src) {
       if (key==="plus") await panel.evaluate(p=>p.host.removeAttribute("aria-disabled"));
       await page.mouse.up();
     }
+    for (const key of ["checkbox","opener"]) {
+      await panel.evaluate((p,key)=>p[key].disabled=true,key);
+      await press(key);
+      await panel.evaluate((p,key)=>p[key].disabled=false,key);
+      await page.mouse.up();
+      assert(await panel.evaluate(p=>!p.checkbox.checked && !p.dialog.open),key+" accepted a disabled press");
+    }
     await press("checkbox",22);
     await panel.evaluate(p=>{
       p.host.setAttribute("aria-disabled","TRUE");
