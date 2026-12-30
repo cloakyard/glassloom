@@ -6,7 +6,9 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
-[Nested desktop menus](evidence/verification/menu-native/retina/README.md) now keep the glass visible behind a parent command while you navigate its submenu. Opaque panels keep their solid highlights.
+[Nested desktop menus](evidence/verification/menu-native/retina/README.md) now keep the glass visible behind a parent command while you navigate its submenu. Opaque panels keep their solid highlights. If the pointer [reaches a branch during the reveal](evidence/verification/menu-native/hover/README.md) and stops, the next submenu opens when the row becomes visible. Pressing an invisible row still cannot activate it.
+
+[Cloning a retained menu](evidence/performance/menu-copy/README.md) now shares the command tree. Appending a row copies only the edited level. Fresh construction adds one allocation per list.
 
 [Windows](evidence/verification/status-windows/motion/README.md) and [Linux](evidence/verification/status-linux/README.md) status menus show their commands immediately on activation. Linux also restores a status item when the tray watcher changes. For a provider change in Rust, call `extra.invalidate_commands(cx)` before updating the owner. A held command stays cancelled even if the same scanner returns before release.
 

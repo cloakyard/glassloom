@@ -1,0 +1,64 @@
+{
+  "dark" : false,
+  "events" : [
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "rest",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "early",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "edge",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "settled",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "leave",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "key",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "down",
+      "selection" : 0
+    },
+    {
+      "actions" : 0,
+      "focused" : false,
+      "name" : "closed",
+      "selection" : 0
+    }
+  ],
+  "frameRetries" : {
+
+  },
+  "increaseContrast" : false,
+  "key" : true,
+  "keyboardNavigation" : false,
+  "os" : "Version 27.3.1 (Build 26C91)",
+  "reduceMotion" : false,
+  "reduceTransparency" : false,
+  "scale" : 2,
+  "typing" : "quartz"
+}
