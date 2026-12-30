@@ -151,6 +151,14 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   }
   const half = point => hold.boxes.findIndex(b=>point.clientX>=b.left && point.clientX<b.right &&
     point.clientY>=b.top && point.clientY<b.bottom);
+  // Capture still delivers a lift when a panel covers the same button
+  // without moving it. Check the topmost hit through each shadow host.
+  function exposed(button,{clientX,clientY}) {
+    for (let node=button; node; node=node.getRootNode().host) {
+      if (!node.contains(node.getRootNode().elementFromPoint(clientX,clientY))) return false;
+    }
+    return true;
+  }
   const releaseContact = bindContact(group,{
     coalesced:"all",
     retainPan:touchRepeat && (()=>hold?.tracking),
@@ -234,10 +242,10 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
       if (hold.next<=now) hold.next = now+interval(hold);
       schedule();
     },
-    end() {
+    end(_,event) {
       const {over,mouse,ticks} = hold;
       clear();
-      if (!mouse && !ticks && over>=0) step(over);
+      if (!mouse && !ticks && over>=0 && exposed(buttons[over],event)) step(over);
       return false;
     },
     cancel:clear,

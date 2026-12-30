@@ -1161,7 +1161,7 @@ export async function checkMediaSlider(page,src) {
 // its available dates mid-gesture must not commit a preview on late release.
 export async function checkTouchConsumer(page,src) {
   const result = await page.evaluate(async src => {
-    const {mountTouchSlider,mountDatePicker,mountColorPicker} = await import(src);
+    const {mountTouchSlider,mountDatePicker,mountColorPicker,mountPicker,mountStepper} = await import(src);
     const host = document.body.appendChild(document.createElement("div"));
     host.style.cssText = "position:fixed;inset:0 auto auto 0;z-index:50;width:320px";
     const volume = host.appendChild(document.createElement("input"));
@@ -1173,7 +1173,7 @@ export async function checkTouchConsumer(page,src) {
     const slider = mountTouchSlider(volume);
     function contact(el) {
       const {x,y,height,width} = el.getBoundingClientRect();
-      return (type,at) => el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,
+      return (type,at) => el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,
         pointerType:"touch",pointerId:4,isPrimary:true,clientX:x+width*at,clientY:y+height/2}));
     }
     const press = contact(volume);
@@ -1199,6 +1199,40 @@ export async function checkTouchConsumer(page,src) {
     const detached = volume.valueAsNumber;
     const action = volume.style.touchAction;
     volume.remove();
+
+    // The browser can dispatch a click after a disabled segment becomes
+    // available. The binding and the host's button listener must both stay idle.
+    const surface = host.appendChild(document.createElement("div"));
+    const root = surface.attachShadow({mode:"open"});
+    root.innerHTML = '<input hidden type="number" value="5"><div class="gl-segmented" role="radiogroup">'+
+      '<button type="button" role="radio">Slow</button><button type="button" role="radio"><span>Fast</span></button></div>';
+    const [number,buttons] = root.children, [minus,plus] = buttons.children;
+    const tap = contact(plus.firstChild);
+    const edits = [];
+    const strip = mountPicker(buttons,i=>edits.push(i));
+    strip.update(0,[1]);
+    plus.onclick = ()=>edits.push("click");
+    tap("pointerdown",.5);
+    strip.update(0);
+    tap("pointerup",.5);
+    plus.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1}));
+    if (edits.length) throw Error("Re-enabled segment leaked a click");
+    tap("pointerdown",.5);
+    tap("pointerup",.5);
+    if (edits.join()!=="1") throw Error("Fresh picker tap lost");
+    strip.destroy();
+    const step = mountStepper(number,{decrement:minus,increment:plus});
+    tap("pointerdown",.5);
+    const cover = host.appendChild(document.createElement("div"));
+    cover.style.cssText = "position:absolute;inset:0;z-index:1";
+    tap("pointerup",.5);
+    if (number.value!=="5") throw Error("A covered stepper committed on release");
+    cover.remove();
+    tap("pointerdown",.5);
+    tap("pointerup",.5);
+    if (number.value!=="6") throw Error("Fresh stepper tap lost");
+    step.destroy();
+    surface.remove();
 
     // The last pointer position can produce the first input. A dialog can
     // close, move focus or reject that input before the slider sends change.

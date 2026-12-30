@@ -246,7 +246,9 @@ export function mountPicker(group, onChange, optics = {}) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
       const origin = hit(e);
-      if (origin < 0) return false;
+      // A disabled radio can become enabled before the browser sends
+      // its native click. Leave clicks in the gaps to the host.
+      if (origin < 0) return choices.includes(e.target.closest("button")) ? "disabled" : false;
       claimTouch(e,lifetime);
       // Some browsers keep :focus-visible on a programmatic focus transfer
       // after touch. Preserve actual focus for keyboard handoff.
