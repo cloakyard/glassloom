@@ -295,7 +295,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       reset();
       return material;
     }
-    const active = bar.querySelector("[data-gl-highlight]") ?? bar.querySelector(selectedItem);
+    const highlight = bar.querySelector("[data-gl-highlight]");
+    const active = highlight ?? bar.querySelector(selectedItem);
     if (!active) { reset(); return material; }
     const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > '+items+':not([hidden])')];
     // Pickers bind by index. Their radio buttons don't need DOM IDs.
@@ -319,7 +320,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const fill = style.getPropertyValue("--gl-tab-selection").trim() ||
       (touch ? (dark ? "#ffffff1e" : "#00000016") : (dark ? "#00000070" : "#ffffffa8"));
     const slot = searchSlot?.();
-    const transfer = slot?.progress ?? 0;
+    // With Reduce Motion the resting plate paints the entire preview.
+    // Keep Search selected, but put the wash and ink under the finger.
+    const transfer = slot && reduced.matches && highlight ? 0 : slot?.progress ?? 0;
     // Availability can change without moving a single label. Include it
     // in both cached ink variants to avoid a flash as the lens arrives.
     const muted = tabs.map(tab=>!availableTab(tab));

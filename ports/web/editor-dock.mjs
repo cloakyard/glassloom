@@ -947,9 +947,15 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     lens.reset();
     invalidate?.();
     settle();
-    if (drag?.target) place(drag.target.box,drag.area);
-    else if (drag) position();
+    if (drag) placePreview();
   },{signal});
+  // A stationary touch can already highlight a tab before it crosses
+  // the drag threshold. Keep that preview if Reduce Motion changes.
+  function placePreview() {
+    const preview = drag.target ?? drag.items.find(item => item.node === drag.highlight);
+    if (preview) place(preview.box,drag.area);
+    else position();
+  }
   function highlight(tab) {
     if (drag.highlight === tab) return false;
     drag.highlight?.removeAttribute("data-gl-highlight");
@@ -1248,7 +1254,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         if (scope!==doc) scope.addEventListener("focusin",cancel,options);
         if (visible && contains(visible,e.clientX,e.clientY)) drag.grip = local(visible,area);
         if (!reduced.matches) lens.press(drag.grip ?? start.box,drag.input,started,glideLift);
-        if (accessory && !reduced.matches && !visible && spring.duration) {
+        // The grip also exposes the stationary DOM marker on a solid
+        // plate. place() skips the glide when Reduce Motion is active.
+        if (accessory && !visible && (spring.duration || reduced.matches)) {
           const origin = accessory.getBoundingClientRect();
           if (origin.width && origin.height) {
             accessoryGrip = true;
@@ -1337,9 +1345,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         // Gaps, disabled tabs and excursions outside the row preview the
         // selection. Use the same grip geometry as an in-row preview.
         // Keep drag.target empty so an outside lift can never commit.
-        const preview = drag.target ?? items.find(item => item.node === drag.highlight);
-        if (preview) place(preview.box,area);
-        else position();
+        placePreview();
       } else {
         // A final movement on pointerup can release edge resistance.
         // A stationary up must leave the existing decay alone.
