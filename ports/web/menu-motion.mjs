@@ -437,8 +437,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard, release;
+    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard, release, menuPress;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
+    const isMenu = () => opener.hasAttribute("data-gl-menu-trigger");
     function anchored() {
       return sameBox(anchor,menuAnchor(opener)) && anchorDirection===win.getComputedStyle(opener).direction;
     }
@@ -455,6 +456,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     }
     function show() {
       win.clearTimeout(timer);
+      if (!menuPress || !isMenu()) return;
       const lift = raised();
       settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
@@ -487,6 +489,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         anchor = opener.getBoundingClientRect();
         anchorDirection = win.getComputedStyle(opener).direction;
         shown = false;
+        menuPress = isMenu();
         opener.setAttribute("data-gl-menu-pressed","");
         // On both 27.3 devices the trigger is almost fully raised
         // at 120 ms. Ease symmetrically over the first 3/4 of the hold.
@@ -500,7 +503,9 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
           ],{duration:hold,fill:"forwards",composite:"add"});
           reduced.addEventListener("change",settle,{signal:lifetime});
         }
-        timer = win.setTimeout(show,hold);
+        // A status panel borrows the button's lift but opens on click.
+        // Keep its tap alive even past the command menu's hold deadline.
+        if (menuPress) timer = win.setTimeout(show,hold);
         lifetime.addEventListener("abort",()=>{
           win.clearTimeout(timer);
           // Both release and capture loss end the contact before their
@@ -525,7 +530,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         const item = active;
         owner = undefined;
         if (!shown) {
-          if (expanded() || !anchored()) return false;
+          if (expanded() || menuPress!==isMenu() || !anchored()) return false;
           contract(opener,release);
           if (!axis) tapGuard?.abort();
           return !axis;

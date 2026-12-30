@@ -46,6 +46,9 @@ export function mountMenuExtra(root,{bar,label,groups,dialog,initial}) {
   }
   return {opener,setPanel,get panel() { return !!panel; },
     get expanded() { return opener.getAttribute("aria-expanded") === "true"; },
+    // A replacement can offer the same commands. Revoke a held row or
+    // pending dispatch even during focus return, without closing a panel.
+    invalidateCommands(restoreFocus = true) { menu.close(restoreFocus); },
     activate() {
       if (events.signal.aborted) return;
       if (panel && dialog.open) panel.dismiss("toggle");

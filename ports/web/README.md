@@ -1442,11 +1442,24 @@ You can share one Edit menu between a title input and a note textarea. Pasting i
 
 When a device disconnects or a provider changes, call `commands.close()` even if the next provider is already available. This cancels an action still waiting for focus to return. Use `commands.close(false)` if focus is moving elsewhere. Your app owns permissions and stream cleanup. The [camera example](../../evidence/verification/device-import/reconnect/README.md) handles a pending request when the page closes.
 
-[Lightbox](../../site/src/lightbox.ts) passes its own Capture group to `mountMenuExtra`. Each command checks the current source in `enabled` and reads the handler again in `run`. If focus restoration disconnects the source, the menu skips the action. Calling `activate()` a second time dismisses the panel. Focusing an embedded editor keeps the panel open. Escape in a same-origin Help editor closes Help first. When the app is embedded in a same-origin page, moving to a field in that page dismisses Capture even if focus immediately returns. Focus stays outside if the user is already typing there. For an editor on a different origin, the browser owns its keystrokes. Keep a visible close control and a keyboard route back to the host. The fallback check runs every 100 ms while that editor has focus and can miss a brief exit into a cross-origin parent. See the [browser replays](../../evidence/verification/status-web/README.md). Lightbox uses local sample images and requests no hardware access.
+### Switch between commands and a panel
 
-To offer your own actions, supply a group and a function that returns the current provider. Keep unavailable actions in the group so the menu can show them as disabled.
+Load `commands.css` and `layout.css`. Use `mountMenuExtra` for an in-page status item. [Lightbox](../../site/src/lightbox.ts) lets the user switch between a menu of device commands and a panel for choosing a device. The example uses local samples and requests no hardware access.
+
+For your own commands, pass a group and a function that returns the current provider. Keep unavailable actions in the group so the menu can show them as disabled. Supply a named dialog and an initial focus target inside it for panel mode.
+
+```html
+<section id="output">
+  <div id="status"></div>
+  <dialog id="output-panel" aria-label="Output">
+    <form method="dialog"><button>Done</button></form>
+  </dialog>
+</section>
+```
 
 ```js
+import {mountMenuExtra} from "./index.mjs";
+
 function exportGroup(provider) {
   return {id: "output", items: [{
     id: "export", label: "Export",
@@ -1454,9 +1467,30 @@ function exportGroup(provider) {
     run: () => provider()?.export?.(),
   }]};
 }
+
+let provider;
+const root = document.querySelector("#output");
+const extra = mountMenuExtra(root, {
+  bar: root.querySelector("#status"),
+  label: "Output",
+  groups: [exportGroup(() => provider)],
+  dialog: root.querySelector("#output-panel"),
+  initial: root.querySelector("#output-panel button"),
+});
+
+function changeProvider(next) {
+  provider = next;
+  extra.invalidateCommands();
+}
 ```
 
-Call `setPanel(true)` on the menu extra to reuse its trigger for a popover. For a movable toolbar item, `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
+Call `extra.invalidateCommands()` on every disconnect, reconnect or replacement, even if the new provider offers the same commands. The controller closes an open command menu and cancels any action waiting for focus to return. It leaves an open settings panel in place. Pass `false` to skip restoring focus when the user is moving elsewhere. See the [held press and device tests](../../evidence/verification/status-web/motion/README.md).
+
+Use `extra.setPanel(true)` to show the panel on the next activation or `extra.setPanel(false)` to return to commands. A second `extra.activate()` dismisses the panel. Call `extra.destroy()` when unmounting.
+
+Focusing an embedded editor keeps the panel open. Escape in a same-origin Help editor closes Help first. When the app is embedded in a same-origin page, moving to a field in that page dismisses Capture even if focus immediately returns. Focus stays outside if the user is already typing there. For an editor on a different origin, the browser owns its keystrokes. Keep a visible close control and a keyboard route back to the host. The fallback check runs every 100 ms while that editor has focus and can miss a brief exit into a cross-origin parent. See the [browser replays](../../evidence/verification/status-web/README.md).
+
+For a movable toolbar item, `toolbarDefault(item, {leading, trailing})` accepts two slot elements. Call `place("trailing")`, `place("hidden")`, `place("replace", otherButton)` or `place("leading")` to rearrange the actual control.
 
 ## Show progress or a gauge
 

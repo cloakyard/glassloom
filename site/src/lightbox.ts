@@ -61,7 +61,9 @@ export function mountLightbox(root:HTMLElement) {
   clear.textContent = "Clear";
   clear.onclick = () => { show(-1); extra.opener.focus(); };
   function select(i:number) {
+    const previous = device;
     device = i%devices.length;
+    if (previous!==device) extra.invalidateCommands();
     devices.forEach((button,j) => button.setAttribute("aria-pressed",String(j === device)));
     get("active").textContent = get("device").textContent = devices[device].textContent;
     get("available").textContent = group.items.filter(action => action.enabled()).map(action => action.label).join(" · ") || "No device available";
