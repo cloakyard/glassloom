@@ -7,12 +7,31 @@ import {editorLayer,usesArtwork} from "./surface.mjs";
 
 // Keep the range's hit box and end stops still. The rail and thumb can
 // stretch together, then sleep during a stationary hold.
-function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,rebound,velocityWindow,instant,invalidate}) {
+function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,spring,rebound,velocityWindow,duration,instant,invalidate}) {
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   const native = win.matchMedia("(forced-colors: active), (prefers-contrast: more)");
   const clock = motionClock(win);
-  let height = restHeight;
+  // A hybrid input can catch the same physical cap with a different
+  // raised size. Keep a single pressure spring and transfer the contact
+  // shape separately. Only allocate the blend on an actual handoff.
+  let weight = 0, blend, transfer;
   let size = pointer, frame = 0, held = false;
+  function handoff(now) {
+    if (!blend) return 0;
+    const {from,to,speed,start} = blend;
+    const p = transfer.sample(from,to,speed,now-start);
+    if (Math.abs(p.value-to)<.00001 && Math.abs(p.velocity)<.001) {
+      weight = to;
+      blend = undefined;
+      return 0;
+    }
+    weight = Math.min(1,Math.max(0,p.value));
+    return p.velocity;
+  }
+  function dimension(key) {
+    return blend ? pointer[key]*(1-weight)+touch[key]*weight : size[key];
+  }
+  let height = restHeight;
   let at = 0, sampledAt, last = 0, speed = 0, span = 0;
   let pull = 0, offset = 0, compression = 0, returning;
   const residualSpeed = now => Math.max(-520,Math.min(520,speed))*Math.exp(-Math.max(0,now-last)/65);
@@ -30,6 +49,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     const {lift:pressure,moving} = native.matches || reduced.matches ? {lift:0}
       : instant ? {lift:Number(held)} : spring.sample(now);
     const lift = Math.max(0,pressure);
+    if (blend) handoff(now);
     // The 252 pt SwiftUI rail moved about 5 pt at the held end and
     // 2 pt at the far end. Unwind with the same spring as the lens.
     let next = still ? 0 : pull*Math.min(1,lift);
@@ -58,30 +78,32 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     // Position stays locked to the pointer. Only the silhouette carries
     // momentum, relaxing when the finger stops, even before it lifts.
     const velocity = still || !speed ? 0 : Math.abs(residualSpeed(now))/520;
-    const stretch = velocity>.01 ? size.stretch*velocity : 0;
+    const stretch = velocity>.01 ? dimension("stretch")*velocity : 0;
     const redraw = paintThumbLift(el,Math.min(1,lift));
     if (lift) {
-      const w = width+(size.width-width+stretch)*lift;
-      const h = height+(size.height-height-.4*stretch)*lift;
+      const w = width+(dimension("width")-width+stretch)*lift;
+      const h = height+(dimension("height")-height-.4*stretch)*lift;
       el.style.transform = (offset ? "translateX("+offset+"px) " : "")+"scale("+w/width+","+h/height+")";
-    } else if (pressure<0 && size===touch) {
+    } else if (pressure<0 && weight) {
       // The solid cap compresses once after the glass has cleared. Bound
       // the scale even for a large custom lens or near-undamped spring.
-      const x = Math.max(.90,1+Math.max(0,size.width/width-1)*pressure);
-      const y = Math.max(.90,1+Math.max(0,size.height/height-1)*pressure);
+      const x = Math.max(.90,1+Math.max(0,touch.width/width-1)*pressure*weight);
+      const y = Math.max(.90,1+Math.max(0,touch.height/height-1)*pressure*weight);
       el.style.transform = "scale("+x+","+y+")";
     } else {
       el.style.transform = "";
     }
     // Clear both optical layers once. The solid tail only transforms
     // the CSS cap and never redraws the surface or stretches the rail.
-    if (moving || returning || (lift && stretch)) schedule(false);
+    if (moving || returning || (lift && (stretch || blend))) schedule(false);
     if (redraw) invalidate();
   }
   function reset() {
     win.cancelAnimationFrame(frame);
     spring.reset();
     speed = pull = 0;
+    blend = undefined;
+    weight = Number(size===touch);
     returning = undefined;
     sampledAt = undefined;
     // Clearing a cancelled cap is synchronous. It must not date a
@@ -105,6 +127,8 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       if (held && !instant && !reduced.matches && !native.matches) schedule();
       else invalidate();
     },
+    dimension,
+    get weight() { return weight; },
     get offset() { return offset; },
     get compression() { return compression; },
     overrun(distance) {
@@ -121,8 +145,19 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
       const now = clock.input(started);
       // Age the old shape at input time. A skipped display interval may
       // have exhausted the release even though the last paint was raised.
-      const caught = type==="touch" && size===touch && el.hasAttribute("data-lift")
-        ? Math.max(0,Math.min(1,spring.sample(now).lift)) : 0;
+      // Even an unpainted release may already carry speed and tension.
+      const pressure = !instant && !reduced.matches && !native.matches && frame
+        ? spring.sample(now).lift : 0;
+      const caught = Math.max(0,Math.min(1,pressure));
+      const to = Number(type==="touch");
+      if (!pressure) {
+        blend = undefined;
+        weight = to;
+      } else if (to!==Number(size===touch)) {
+        const velocity = handoff(now);
+        transfer ??= createSpring({duration});
+        blend = {from:weight,to,speed:velocity,start:now};
+      }
       speed = caught && speed ? residualSpeed(now) : 0;
       last = now;
       if (!caught) returning = undefined;
@@ -175,7 +210,8 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
   const directProfile = controlProfile("slider",touch.profiles);
   const ink = artwork(doc), gleam = artwork(doc);
   const enabled = () => !signal.aborted && thumb.hasAttribute("data-lift");
-  let expansion = 0, pad = 0;
+  const expansion = Math.max(touch.trackExpansion,pointer.trackExpansion);
+  let pad = 0;
   // Reserve the raised rail once. Change the coverage inside it, never
   // the DOM track, so the first live frame and the last share a center.
   const paintBounds = box => expansion || pad ? {x:box.x-pad,y:box.y-expansion/2,
@@ -184,12 +220,11 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
     {...editorLayer(rail,(box,scale) => {
       const amount = fraction();
       const lift = Number(thumb.dataset.lift);
-      expansion = (thumb.dataset.contact==="touch" ? touch : pointer).trackExpansion;
       const {offset,compression} = motion;
       // Reserve fixed transparent ends for the entire elastic excursion.
       // Reversing or releasing never resizes the texture frame by frame.
       pad = offset ? Math.ceil(Math.min(touch.endTravel,width/2)) : 0;
-      const thickness = (box.height+expansion*lift)*(1-compression);
+      const thickness = (box.height+motion.dimension("trackExpansion")*lift)*(1-compression);
       const style = win.getComputedStyle(rail);
       // A detached canvas has no access to the rail's color-scheme or
       // currentColor. Both paints must arrive as resolved colours.
@@ -215,19 +250,22 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
     {...editorLayer(thumb,(box,scale) => {
       const lift = Number(thumb.dataset.lift);
       // A lifted thumb stays clear even when its enclosing player is frosted.
-      const direct = thumb.dataset.contact === "touch";
-      const {zoom,dispersion} = direct ? touch : pointer;
+      const {weight,dimension} = motion;
+      // Bevel and profile are discrete renderer choices. The cap, rail,
+      // opacity, magnification and dispersion follow the same blend.
+      const direct = weight>=.5;
+      const zoom = dimension("zoom"), dispersion = dimension("dispersion");
       const lens = {role:"slider",strength:0,profiles:direct ? directProfile : reading,lift,magnification:1+(zoom-1)*lift,
         controlBevel:direct ? "track" : undefined,
-        lensOpacity:(direct ? 1 : .48)*lift*(2-lift),dispersion:dispersion*lift};
+        lensOpacity:(.48+.52*weight)*lift*(2-lift),dispersion:dispersion*lift};
       // Only the resting cap needs foreground ink on touch. At full
       // pressure the shader owns the reflection, even during a stretch.
-      if (direct && lift===1) return lens;
-      const color = direct ? win.getComputedStyle(thumb).color : "white";
-      return {...lens,...gleam(box,scale,[color,lift,direct].join("/"),(ctx,w,h) => {
+      if (weight===1 && lift===1) return lens;
+      const color = weight ? win.getComputedStyle(thumb).color : "white";
+      return {...lens,...gleam(box,scale,[color,lift,weight].join("/"),(ctx,w,h) => {
         capsule(ctx,w,h);
         ctx.clip();
-        if (direct) {
+        if (weight===1) {
           ctx.fillStyle = color;
           ctx.globalAlpha = 1-lift;
           ctx.fill();
@@ -242,9 +280,10 @@ function layers({win,signal,rail,thumb,width,touch,pointer,fraction},motion) {
         ctx.fillStyle = shine;
         // Keep the edge reflection faint. The track itself supplies the
         // bright highlight as it crosses the leading edge of the lens.
-        ctx.globalAlpha = .23;
+        ctx.globalAlpha = .23*(1-weight);
         ctx.fill();
-        ctx.fillStyle = color;
+        ctx.fillStyle = "white";
+        if (weight) ctx.fillStyle = "color-mix(in srgb,"+color+" "+(100*weight)+"%,white)";
         ctx.globalAlpha = 1-lift;
         ctx.fill();
       })};
@@ -293,7 +332,7 @@ export function mountMediaSlider(field,options = {}) {
     return high>low ? Math.max(0,Math.min(1,(field.valueAsNumber-low)/(high-low))) : 0;
   }
   const config = {win,signal,rail,thumb,width,restHeight:height,touch,pointer,spring,rebound,
-    instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
+    duration:timing.duration,instant:timing.duration===0,velocityWindow:timing.velocityWindow,invalidate,fraction};
   let displayed, grip = 0;
   function refresh(force) {
     if (signal.aborted) return;
