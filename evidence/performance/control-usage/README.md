@@ -73,9 +73,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After editor focus, command cancellation and drag updates, glassloom-c6b4c8e9c84a6de4 | 58 | 958,199 |
 | After tablet Search focus recovery, glassloom-e849f15bdf059960 | 58 | 958,357 |
 | After Help sizing in tall rows, glassloom-9ef6369ef6f7635e | 58 | 958,357 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 402,454 |
+| After interrupted gestures and tablet fallback motion, glassloom-a76b965ed64a379d | 58 | 963,764 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 407,227 |
 
-The default entry now loads 45,521 more bytes of JavaScript than before removal. Direct imports save 555,903 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 50,928 more bytes of JavaScript than before removal. Direct imports save 556,537 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -144,6 +145,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three 510,203-byte preview ZIPs of `glassloom-a76b965ed64a379d` matched with SHA-256 `1d214519ad25800338f70af8de72f156edc61ff359e467ae1715e636b64330e5`. The changes to [button motion](../../interaction/convergence/controls/README.md#changing-input-on-a-moving-button), [tablet tabs](../../interaction/convergence/search-web/tablet/hold/README.md#tablet-touch-when-gpu-apis-are-unavailable), Search and menus added 1,471 compressed bytes since the Help sizing update. The entry grew by 5,407 raw bytes. All 86 checksums passed and the inventory stayed at 90 exports. The Web files used for the [simulator checks](../../interaction/convergence/search-mobile/compact/interruptions/README.md) matched the extracted package byte for byte.
 
 The [circular Help targets](../../verification/help-web/README.md#circular-targets-in-tall-form-rows) added 28 compressed bytes and left JavaScript sizes unchanged. Three 508,732-byte preview ZIPs matched with SHA-256 `1d170a269f322f158341e4ae546e13a4eb04ccd1597d0e511f26708e7647a6c8`. All 86 checksums and 90 exports passed. The packaged replay matched the local build on all 15 navigations and both face sizes.
 

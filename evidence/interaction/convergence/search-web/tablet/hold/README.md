@@ -52,7 +52,7 @@ Chromium also checked 81 × 44 px tab targets and center hits through hold, drag
 
 ### Suspending during a drag
 
-A surface without a GPU can still have a raised tab even though its canvas is hidden. The [hold test](../../../../../../site/scripts/test-search-hold.mjs) uses a browser touch on the Route tab, moves to Saved and suspends the surface, then resumes and removes its backdrop. On macOS 27.3.1 in Chromium 161 with both GPU APIs disabled, the earlier `glassloom-19e3a789fdfdde8e` retained a 1.064× horizontal scale and a 0.70 px translation at suspension. On `glassloom-a76b965ed64a379d` both inline properties cleared synchronously, returned on resume and cleared again on backdrop removal and cancellation. The controller keeps its input and tab selection. This check measures cleanup, not device sleep or hardware recovery.
+A surface without a GPU can still have a raised tab even though its canvas is hidden. The [hold test](../../../../../../site/scripts/test-search-hold.mjs) uses a browser touch on the Route tab, moves to Saved and suspends the surface, then resumes and removes its backdrop. On macOS 27.3.1 in Chromium 161 with both GPU APIs disabled, the earlier `glassloom-19e3a789fdfdde8e` retained a 1.064× horizontal scale and a 0.70 px translation at suspension. On `glassloom-a76b965ed64a379d` both inline properties cleared synchronously, returned on resume and cleared again on backdrop removal and cancellation. The controller keeps its input and tab selection. Device sleep and hardware recovery need separate checks.
 
 ## Interrupted drag
 
