@@ -1,0 +1,540 @@
+{
+  "mac-swiftui": {
+    "changed": 466,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        236.0,
+        236.0,
+        236.0
+      ],
+      [
+        213.0,
+        213.0,
+        213.0
+      ],
+      [
+        236.0,
+        236.0,
+        236.0
+      ]
+    ],
+    "contrast": [
+      9.78,
+      8.74,
+      9.78
+    ],
+    "delta": -20.99,
+    "pressedPt": [
+      24,
+      24
+    ],
+    "heldMs": 17,
+    "lift": [
+      13,
+      117
+    ],
+    "escape": [
+      8,
+      75
+    ],
+    "again": [
+      12,
+      108
+    ],
+    "dismiss": [
+      8,
+      75
+    ],
+    "interruptPeak": 0.999
+  },
+  "mac-dark": {
+    "changed": 462,
+    "extent": [
+      24,
+      24
+    ],
+    "interior": [
+      [
+        54.0,
+        53.0,
+        51.0
+      ],
+      [
+        73.0,
+        72.0,
+        71.0
+      ],
+      [
+        54.0,
+        53.0,
+        51.0
+      ]
+    ],
+    "contrast": [
+      7.86,
+      6.1,
+      7.86
+    ],
+    "delta": 17.73,
+    "pressedPt": [
+      24,
+      24
+    ],
+    "heldMs": 17,
+    "lift": [
+      18,
+      125
+    ],
+    "escape": [
+      9,
+      75
+    ],
+    "again": [
+      18,
+      133
+    ],
+    "dismiss": [
+      8,
+      75
+    ],
+    "interruptPeak": 1.0
+  },
+  "mac-desktop": {
+    "changed": 472,
+    "extent": [
+      25,
+      26
+    ],
+    "interior": [
+      [
+        253.0,
+        254.0,
+        255.0
+      ],
+      [
+        219.0,
+        220.0,
+        221.0
+      ],
+      [
+        253.0,
+        254.0,
+        255.0
+      ]
+    ],
+    "contrast": [
+      19.95,
+      14.76,
+      19.95
+    ],
+    "delta": -29.13,
+    "pressedPt": [
+      25,
+      26
+    ],
+    "heldMs": 36,
+    "lift": [
+      8,
+      117
+    ],
+    "escape": [
+      6,
+      83
+    ],
+    "again": [
+      7,
+      142
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.632,
+    "resumeMinimum": 0.581
+  },
+  "nested-desktop": 20,
+  "nested-touch": 20,
+  "desktop": {
+    "changed": 385,
+    "extent": [
+      24,
+      22
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.68,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0122,
+      "predictedArea": 385,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 56,
+    "lift": [
+      5,
+      117
+    ],
+    "escape": [
+      2,
+      116
+    ],
+    "again": [
+      5,
+      109
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.009,
+    "resumeMinimum": 0.456,
+    "openChecks": [
+      "press area",
+      "icon contrast",
+      "escape samples",
+      "entry interruption"
+    ]
+  },
+  "touch": {
+    "changed": 1419,
+    "extent": [
+      44,
+      42
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.85,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0036,
+      "predictedArea": 1419,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 37,
+    "lift": [
+      5,
+      116
+    ],
+    "escape": [
+      4,
+      109
+    ],
+    "again": [
+      5,
+      99
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.573,
+    "resumeMinimum": 0.498,
+    "openChecks": [
+      "icon contrast"
+    ]
+  },
+  "reduced": {
+    "changed": 385,
+    "extent": [
+      24,
+      22
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.68,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0122,
+      "predictedArea": 385,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 37,
+    "lift": [
+      0,
+      0
+    ],
+    "escape": [
+      0,
+      0
+    ],
+    "again": [
+      0,
+      0
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 1.0,
+    "openChecks": [
+      "press area",
+      "icon contrast"
+    ]
+  },
+  "first-nested-desktop": 20,
+  "first-nested-touch": 20,
+  "first-desktop": {
+    "changed": 385,
+    "extent": [
+      24,
+      22
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.68,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0122,
+      "predictedArea": 385,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 71,
+    "lift": [
+      3,
+      109
+    ],
+    "escape": [
+      1,
+      51
+    ],
+    "again": [
+      3,
+      96
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.556,
+    "resumeMinimum": 0.434,
+    "openChecks": [
+      "press area",
+      "icon contrast",
+      "escape samples"
+    ]
+  },
+  "first-touch": {
+    "changed": 1419,
+    "extent": [
+      44,
+      42
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.85,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0036,
+      "predictedArea": 1419,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 74,
+    "lift": [
+      5,
+      133
+    ],
+    "escape": [
+      4,
+      100
+    ],
+    "again": [
+      5,
+      125
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 0.574,
+    "resumeMinimum": 0.435,
+    "openChecks": [
+      "icon contrast"
+    ]
+  },
+  "first-reduced": {
+    "changed": 385,
+    "extent": [
+      24,
+      22
+    ],
+    "interior": [
+      [
+        169.0,
+        171.0,
+        172.0
+      ],
+      [
+        180.0,
+        182.0,
+        183.0
+      ],
+      [
+        169.0,
+        171.0,
+        172.0
+      ]
+    ],
+    "contrast": [
+      2.31,
+      2.04,
+      2.31
+    ],
+    "delta": 10.68,
+    "model": {
+      "maxError": 1,
+      "meanError": 0.0122,
+      "predictedArea": 385,
+      "topBottom": [
+        4,
+        5
+      ],
+      "releaseError": 1
+    },
+    "heldMs": 70,
+    "lift": [
+      0,
+      0
+    ],
+    "escape": [
+      0,
+      0
+    ],
+    "again": [
+      0,
+      0
+    ],
+    "dismiss": [
+      0,
+      0
+    ],
+    "interruptPeak": 1.0,
+    "openChecks": [
+      "press area",
+      "icon contrast"
+    ]
+  }
+}
