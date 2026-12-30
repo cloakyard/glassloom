@@ -232,6 +232,94 @@ class NativeQuery(unittest.TestCase):
             index = node["parent"]
         self.assertTrue(any("GlassSlider" in kind for kind in path), path)
 
+    def verify(self, report, code, *args):
+        if isinstance(report, str):
+            data = (mac.ROOT / "evidence/macos/inspection/tree" / report).read_text()
+        else:
+            data = json.dumps(report)
+        process = subprocess.run([sys.executable, mac.__file__, "verify", *args, "--report", "-"],
+                                 input=data, text=True, capture_output=True)
+        self.assertEqual(process.returncode, code, process.stderr or process.stdout[:500])
+        result = json.loads(process.stdout)
+        self.assertEqual(result["phase"], "verify")
+        self.assertEqual(result["status"], "failed" if code else "passed")
+        return result
+
+    def test_verify_named_control_tracks_bounds_and_scroll_blocking(self):
+        slider = self.verify("slider.json", 0, "--target", "GlassSlider", "--timeline", "--edges")
+        self.assertEqual(sum(len(f["hits"]) for f in slider["frames"]), 70)
+        self.assertEqual(slider["misses"], 0)
+        button = self.verify("scroll.json", 1, "--target", "GlassButton", "--timeline", "--edges")
+        self.assertEqual(button["misses"], 20)
+        frames = {f["stage"]: f for f in button["frames"]}
+        self.assertEqual([stage for stage, f in frames.items() if not f["hits"][0]["reachable"]],
+                         ["wheel", "rest", "covered-press", "covered-release"])
+        self.assertEqual(frames["press"]["hits"][0]["positionPt"], [180, 102])
+        self.assertEqual(frames["covered-press"]["hits"][0]["positionPt"], [180, 48])
+        for hit in frames["covered-press"]["hits"]:
+            self.assertEqual(hit["reason"], "blocked")
+            self.assertTrue(hit["scrollReachable"])
+            self.assertEqual(hit["blockedBy"], dict(hitbox=3, node=22, behavior="BlockMouseExceptScroll"))
+            self.assertNotIn("scrollBlockedBy", hit)
+
+    def test_verify_partial_tab_cover_and_specific_hitbox(self):
+        tab = "covered-tab.json"
+        root = self.verify(tab, 0, "--stage", "cover", "--target", "GlassTabView", "--at", "180,178")
+        self.assertEqual([b["hitbox"] for b in root["frames"][0]["targetHitboxes"]], list(range(6)))
+        self.verify(tab, 0, "--stage", "cover", "--hitbox", "2")
+        result = self.verify(tab, 1, "--stage", "cover", "--hitbox", "2", "--edges")
+        self.assertEqual(result["misses"], 1)
+        hits = result["frames"][0]["hits"]
+        self.assertEqual([h["sample"] for h in hits], ["center", "top", "right", "bottom", "left"])
+        self.assertEqual(hits[2]["positionPt"], [235, 178])
+        self.assertEqual(hits[2]["blockedBy"], dict(hitbox=6, node=29, behavior="BlockMouse"))
+        self.assertEqual(hits[2]["scrollBlockedBy"], hits[2]["blockedBy"])
+        self.verify(tab, 0, "--stage", "uncover", "--hitbox", "2", "--edges")
+
+    def test_verify_clipping_unowned_hitbox_and_distinct_blockers(self):
+        case = self.tree_case()
+        clipped = self.verify(case, 1, "--node", "1", "--edges")["frames"][0]
+        self.assertEqual([(h["sample"], h["reason"]) for h in clipped["hits"] if not h["reachable"]],
+                         [("right", "clipped")])
+        self.verify(case, 0, "--node", "1", "--at", "55.000001,35")
+        self.verify(case, 0, "--hitbox", "3", "--at", "20,20")
+        hit = self.verify(case, 1, "--hitbox", "0", "--at", "20,20")["frames"][0]["hits"][0]
+        self.assertEqual(hit["blockedBy"]["hitbox"], 2)
+        self.assertEqual(hit["scrollBlockedBy"]["hitbox"], 1)
+        self.assertEqual(hit["mouseHitboxes"], [3, 2])
+        self.assertEqual(hit["scrollHitboxes"], [3, 2, 1])
+        for point, reason in (("99,100", "outside-hitboxes"), ("360,0", "outside-viewport")):
+            result = self.verify(case, 1, "--node", "0", "--at", point)
+            self.assertEqual(result["frames"][0]["hits"][0]["reason"], reason)
+
+    def test_verify_requires_complete_successful_trees_and_unique_target(self):
+        self.assertEqual(self.verify(self.receipt(), 2, "--node", "0")["reason"], "tree-required")
+        case = self.tree_case()
+        self.assertEqual(self.verify(case, 2, "--node", "0", "--at", "0,nan")["reason"], "invalid-point")
+        missing = self.verify(case, 1, "--target", "GlassButton")
+        self.assertEqual(missing["frames"][0]["hits"][0]["reason"], "target-not-found")
+        for node in case["observations"]["checkpoints"][-1]["componentTree"]["nodes"]:
+            node["type"] = "gpui::element::Component<glassloom::button::GlassButton>"
+        result = self.verify(case, 2, "--target", "GlassButton", "--timeline")
+        self.assertEqual(result["reason"], "ambiguous-target")
+        self.assertEqual(result["stage"], "final")
+        self.assertEqual([c["node"] for c in result["candidates"]], [0, 1])
+        case.update(status="failed", failures=["failed input"])
+        self.assertEqual(self.verify(case, 2, "--hitbox", "0")["reason"], "failed-replay")
+
+    def test_verify_name_is_resolved_again_after_insertion(self):
+        case = self.tree_case()
+        for frame in case["observations"]["checkpoints"]:
+            tree = frame["componentTree"]
+            tree["nodes"][1]["type"] = "gpui::element::Component<glassloom::button::GlassButton>"
+            if frame["stage"] == "press":
+                wrapper = "gpui::element::Component<glassloom::custom::Group<glassloom::button::GlassButton>>"
+                tree["nodes"].insert(1, dict(tree["nodes"][0], parent=0, type=wrapper))
+                tree["hitboxes"][2]["node"] = 2
+        result = self.verify(case, 0, "--target", "GlassButton", "--timeline")
+        self.assertEqual([f["node"] for f in result["frames"]], [1, 2, 1])
+        self.assertEqual([f["hits"][0]["mouseHitboxes"] for f in result["frames"]], [[2], [2], [2]])
+
     def test_recorded_panel_blocks_the_button_but_allows_wheel_events(self):
         folder = mac.ROOT / "evidence/macos/inspection/tree"
         saved = (folder / "scroll.json").read_text()
@@ -514,6 +602,11 @@ class NativeQuery(unittest.TestCase):
         self.query(case, error="invalid-report")
         self.query("{}", error="invalid-report")
         for args in (["query"], ["query", "--report", "-", "--jobs", "1"], ["list", "--timeline"],
+                     ["query", "--report", "-", "--target", "GlassSlider"], ["verify", "--report", "-"],
+                     ["verify", "--report", "-", "--node", "0", "--timeline"],
+                     ["verify", "--report", "-", "--hitbox", "0", "--timeline"],
+                     ["verify", "--report", "-", "--hitbox", "0", "--node", "0"],
+                     ["verify", "--report", "-", "--node", "1", "--edges", "--at", "15,20"],
                      ["list", "--profile"], ["query", "--report", "-", "--profile", "--at", "15,20"],
                      ["query", "--report", "-", "--profile", "--stage", "press"],
                      ["query", "--report", "-", "--timeline", "--stage", "press"],

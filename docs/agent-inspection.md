@@ -4,6 +4,8 @@
 
 **[Drive your own Web app](agent-protocol.md).** Use `tree` for every light DOM node and its bounds, `verify` for the actual hit path, [`verify --edges`](agent-protocol.md#check-the-edges-of-a-control) for clipped or obstructed controls, and `drive` to act, edit and reload in one browser. The [motion matrix](agent-protocol.md#measure-a-gesture) compares slider, switch and button behavior across three backgrounds. Open either report offline to inspect the frame and the measured data together.
 
+**[Check saved macOS controls](#verify-native-targets-offline).** Use Python alone to test a component's center and edges at every recorded checkpoint. Read the separate mouse and scroll stacks to identify the element blocking a control.
+
 For a live Ubuntu ARM64 desktop, use the [Wayland and XWayland checks](integration.md#check-wayland-and-xwayland-on-ubuntu-arm64). They open windows on the guest display. You can [verify the saved Ubuntu reports](../evidence/interaction/ubuntu-arm/README.md) without a guest or display.
 
 ## First replay
@@ -523,6 +525,31 @@ python3 scripts/inspect-macos.py suite native/context --capture never > target/c
 node site/scripts/inspect.mjs query native/context --backend macos --report target/contexts.json --scenario mouse-key-before-paint --stage late-up --at 61,84
 ```
 
+### Verify native targets offline
+
+Start with a passing report recorded with `--tree`. The following commands use the [saved examples](../evidence/macos/inspection/tree/README.md#check-one-edge-of-a-tab) on any platform. The slider should pass. The covered tab should fail at its right edge, then pass after the overlay closes.
+
+```sh
+trees=evidence/macos/inspection/tree
+python3 scripts/inspect-macos.py verify --report "$trees/slider.json" --target GlassSlider --timeline --edges
+node site/scripts/inspect.mjs verify --backend macos --report "$trees/covered-tab.json" --stage cover --hitbox 2 --edges
+python3 scripts/inspect-macos.py verify --report "$trees/covered-tab.json" --stage uncover --hitbox 2 --edges
+```
+
+Choose the smallest target that answers the question.
+
+| Selector | What counts as a hit |
+| --- | --- |
+| `--target GlassSlider` | Any hitbox owned by that Glassloom component or its descendants. The name must be unique. With `--timeline`, the inspector resolves the name again at each checkpoint. Two occurrences in different frames can represent different instances. |
+| `--node 20` | A hitbox in one dispatch subtree. Use an index from `query` or the `candidates` in an ambiguous result. |
+| `--hitbox 2` | That exact hitbox in the selected frame. Read `frames[].targetHitboxes` to find the bounds and owner of each part of a component, such as an individual tab inside a page container. |
+
+Use `--stage` for one checkpoint (default `final`). Node and hitbox indices belong to that frame only. By default the inspector samples the full rectangle's center. Add `--edges` for the four side midpoints inset by 2 pt, capped at a quarter of the corresponding dimension. Using the full rectangle reveals clipped edges. Use `--at X,Y` instead to test a specific window point, including padding outside the layout bounds.
+
+Read `frames[].hits[]`. A reachable sample means the mouse stack contains a target hitbox. Check `scrollReachable` separately. For example, `verify --report "$trees/scroll.json" --target GlassButton --timeline --edges` finds 20 blocked mouse samples across four checkpoints. All 20 still allow scrolling. Inspect `blockedBy` and, when present, `scrollBlockedBy` for the blocking hitbox, owner and behavior.
+
+Exit 0 means every mouse sample was reachable. Exit 1 means a miss, including a missing target or empty bounds. Read `reason` to distinguish clipping, an obstruction, points outside the viewport and gaps in the hitboxes. Exit 2 means an invalid request or unusable evidence, including an ambiguous name or failed replay. A container can have empty space between its controls. Five samples can miss a narrow obstruction. Check the input, callback and focus observations in `query` before inferring how the control handled the gesture.
+
 ### Compare native component trees offline
 
 To find which control moved after an edit, save a report with `--tree` before and after the edit. Use the same input sequence, display and appearance. Start with the [saved range control](../evidence/macos/inspection/tree/README.md#compare-the-same-gesture) to try this without a Mac, a rebuild or any screenshots.
@@ -719,7 +746,7 @@ On this fixture, hardware reduced clean replay p95 by 64% relative to the softwa
 
 ## Architecture for broader inspection
 
-The [Web request protocol](agent-protocol.md#keep-the-app-warm) supports registered two-file fixtures and the existing synthetic scenes. Other Playwright consumers can import the browser helpers. Broader app registration, a virtual clock beyond the Web player, full native hierarchies and hit stacks, Linux and Windows runners and MCP access remain planned.
+The [Web request protocol](agent-protocol.md#keep-the-app-warm) supports registered two-file fixtures and the existing synthetic scenes. Other Playwright consumers can import the browser helpers. The macOS runner records GPUI hierarchies and hit stacks for native scenes. Broader app registration, a virtual clock beyond the Web player, a common protocol for Linux and Windows and MCP access remain planned.
 
 Expose the same operations to command-line agents, editor integrations and eventually MCP clients. Use versioned JSON lines for requests and replies, including a request ID and deadline. Keep large artifacts in the session directory and return relative paths, dimensions and content hashes. A single run should exit unsuccessfully if a required check fails or cannot be observed.
 

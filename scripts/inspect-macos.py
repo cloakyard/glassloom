@@ -689,7 +689,7 @@ def validate_tree(tree):
             raise ValueError("recorded native hit test disagrees with tree")
 
 
-def hit_stacks(tree, position):
+def hit_stacks(tree, position, target=None):
     # Replay Frame::hit_test, including GPUI's closed rectangle edges and
     # independent scroll cutoff. Neither stack guarantees a click listener.
     def px(value):
@@ -702,15 +702,21 @@ def hit_stacks(tree, position):
         end = min(right, clip_right)
         return start <= value <= px(start + px(end - start))
 
+    def contains(box, clip=True):
+        l, t, r, b = box["boundsPt"]
+        cl, ct, cr, cb = box["clipPt" if clip else "boundsPt"]
+        return within(x, l, r, cl, cr) and within(y, t, b, ct, cb)
+
+    def blocker(i):
+        return dict(hitbox=i, node=boxes[i]["node"], behavior=boxes[i]["behavior"])
+
     x, y = map(px, position)
     mouse, scroll = [], []
     blocked = False
     boxes = tree["hitboxes"]
     for i in reversed(range(len(boxes))):
         box = boxes[i]
-        l, t, r, b = box["boundsPt"]
-        cl, ct, cr, cb = box["clipPt"]
-        if not (within(x, l, r, cl, cr) and within(y, t, b, ct, cb)):
+        if not contains(box):
             continue
         scroll.append(i)
         if not blocked:
@@ -719,7 +725,89 @@ def hit_stacks(tree, position):
             break
         if box["behavior"] == "BlockMouseExceptScroll":
             blocked = True
-    return dict(mouseHitboxes=mouse, scrollHitboxes=scroll)
+    stacks = dict(mouseHitboxes=mouse, scrollHitboxes=scroll)
+    if target is None:
+        return stacks
+    stacks.update(reachable=not target.isdisjoint(mouse), scrollReachable=not target.isdisjoint(scroll))
+    if stacks["reachable"]:
+        return stacks
+    # Only look behind blockers on a miss. A clipped or absent hitbox
+    # would still miss the point with all other elements removed.
+    if any(contains(boxes[i]) for i in target):
+        stacks.update(reason="blocked", blockedBy=blocker(mouse[-1]))
+        if not stacks["scrollReachable"]:
+            stacks.update(scrollBlockedBy=blocker(scroll[-1]))
+    elif any(contains(boxes[i], clip=False) for i in target):
+        stacks.update(reason="clipped")
+    else:
+        stacks.update(reason="outside-hitboxes" if target else "no-hitboxes")
+    return stacks
+
+
+def resolve_target(frame, args):
+    """Select a single hitbox or a component and its entire dispatch subtree."""
+    tree = frame["componentTree"]
+    nodes, boxes = tree["nodes"], tree["hitboxes"]
+    if args.hitbox is not None:
+        if 0 <= args.hitbox < len(boxes):
+            return boxes[args.hitbox]["node"], boxes[args.hitbox], {args.hitbox}
+        return None
+    if args.node is not None:
+        matches = [args.node] if 0 <= args.node < len(nodes) else []
+    else:
+        # Only match a component wrapper's own type, never a nested type
+        # parameter. Re-resolve every frame as indices can shift on redraw.
+        pattern = re.compile(r"gpui::element::Component<glassloom::(?:\w+::)*" +
+                             re.escape(args.target) + r"(?:<.*>)?>")
+        matches = [i for i, node in enumerate(nodes) if pattern.fullmatch(node["type"])]
+    if len(matches) > 1:
+        raise ReceiptError("ambiguous-target", stage=frame["stage"], target=args.target,
+                           candidates=[dict(node=i, boundsPt=nodes[i]["boundsPt"]) for i in matches])
+    if not matches:
+        return None
+    index = matches[0]
+    descendants = {index}
+    for i in range(index + 1, len(nodes)):
+        if nodes[i]["parent"] in descendants:
+            descendants.add(i)
+    return index, nodes[index], {i for i, box in enumerate(boxes) if box["node"] in descendants}
+
+
+def verify_frame(frame, viewport, args, position):
+    """Check membership in GPUI hit stacks, never infer event delivery."""
+    tree = frame["componentTree"]
+    if not all(type(viewport[k]) is int and viewport[k] > 0 for k in ("width", "height")):
+        raise ValueError("invalid viewport")
+    result = dict(stage=frame["stage"], viewportPt=viewport, window=frame.get("window"))
+    resolved = resolve_target(frame, args)
+    if resolved is None:
+        return dict(result, hits=[dict(reachable=False, reason="target-not-found")])
+    index, root, target = resolved
+    kind = tree["nodes"][index]["type"] if index is not None else None
+    result.update(node=index, type=kind, boundsPt=root["boundsPt"], clipPt=root["clipPt"],
+                  targetHitboxes=[dict(tree["hitboxes"][i], hitbox=i) for i in sorted(target)])
+    l, t, r, b = root["boundsPt"]
+    if position is not None:
+        samples = [("at", *position)]
+    elif l >= r or t >= b:
+        return dict(result, hits=[dict(reachable=False, reason="empty-bounds")])
+    else:
+        x, y = (l + r) / 2, (t + b) / 2
+        samples = [("center", x, y)]
+        if args.edges:
+            dx, dy = min(2, (r - l) / 4), min(2, (b - t) / 4)
+            samples.extend([("top", x, t + dy), ("right", r - dx, y),
+                            ("bottom", x, b - dy), ("left", l + dx, y)])
+    hits = []
+    for sample, x, y in samples:
+        if not number(x) or not number(y):
+            raise ValueError("invalid sample")
+        if 0 <= x < viewport["width"] and 0 <= y < viewport["height"]:
+            hit = hit_stacks(tree, (x, y), target)
+        else:
+            hit = dict(reachable=False, scrollReachable=False, reason="outside-viewport")
+        hits.append(dict(hit, sample=sample, positionPt=[x, y]))
+    return dict(result, hits=hits)
 
 
 def frame_areas(frame):
@@ -1032,7 +1120,23 @@ def query_receipt(args):
                 x, y = map(float, args.at.split(","))
             except ValueError:
                 return reject("invalid-point")
+            if not (number(x) and number(y)):
+                return reject("invalid-point")
             position = (x, y)
+        if args.command == "verify":
+            if not settings.get("componentTree"):
+                return reject("tree-required")
+            if report["status"] != "passed":
+                return reject("failed-replay")
+            selected = frames if args.timeline else [stages[stage]]
+            checks = [verify_frame(f, frame_viewport(scene, settings, f, scenario), args, position)
+                      for f in selected]
+            misses = sum(not hit["reachable"] for check in checks for hit in check["hits"])
+            emit(backend="macos", phase="verify", status="failed" if misses else "passed",
+                 session=report["session"], generation=report["generation"], build=report["build"],
+                 scene=scene, scenario=scenario, scale=scale, target=args.target, node=args.node, hitbox=args.hitbox,
+                 frames=checks, misses=misses)
+            return int(bool(misses))
         if args.timeline or args.profile:
             # Each checkpoint contributes its own events once. Resizes or a
             # second window may put the point outside some of the viewports.
@@ -1063,7 +1167,7 @@ def query_receipt(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("command", choices=("list", "run", "watch", "suite", "query", "diff"))
+    parser.add_argument("command", choices=("list", "run", "watch", "suite", "query", "verify", "diff"))
     parser.add_argument("scene", nargs="?", choices=CATALOG)
     parser.add_argument("--backend", choices=["macos"])
     parser.add_argument("--scenario")
@@ -1078,6 +1182,11 @@ def main():
     parser.add_argument("--profile", action="store_true",
                         help="summarize lens bounds changes and renderer costs, optionally alongside --timeline")
     parser.add_argument("--at", metavar="X,Y", help="window point to compare with paint, probes and recorded events")
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument("--target", help="verify a unique Glassloom component name, e.g. GlassSlider")
+    target.add_argument("--node", type=int, help="verify one frame-local GPUI node by index")
+    target.add_argument("--hitbox", type=int, help="verify one frame-local hitbox by index")
+    parser.add_argument("--edges", action="store_true", help="verify the center plus four inset edge midpoints")
     parser.add_argument("--starter-src", type=Path,
                         help="use a trusted Library or Glass Studio starter's src directory")
     parser.add_argument("--jobs", type=int, choices=range(1, 5))
@@ -1086,6 +1195,18 @@ def main():
     args = parser.parse_args()
     if args.tree and args.command not in ("run", "watch", "suite"):
         parser.error("--tree requires run, watch or suite")
+    if args.command == "verify":
+        if (not args.report or args.against or args.starter_src or args.jobs or args.capture or args.profile
+                or args.edges and args.at is not None):
+            parser.error("verify requires --report, takes --edges or --at and accepts no build or profile options")
+        if args.node is not None or args.hitbox is not None:
+            if (args.node or 0) < 0 or (args.hitbox or 0) < 0 or args.timeline:
+                parser.error("--node and --hitbox require a nonnegative index and a single frame")
+        elif not re.fullmatch(r"[A-Za-z_]\w*", args.target or ""):
+            parser.error("verify requires --target NAME, --node INDEX or --hitbox INDEX")
+        return query_receipt(args)
+    if args.target is not None or args.node is not None or args.hitbox is not None or args.edges:
+        parser.error("--target, --node, --hitbox and --edges require verify")
     if args.command == "diff":
         if (not args.report or not args.against or args.report == args.against == Path("-")
                 or args.starter_src or args.jobs or args.capture or args.stage is not None

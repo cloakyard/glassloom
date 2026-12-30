@@ -11,6 +11,8 @@ node site/scripts/inspect.mjs tree|drive|verify SCENE [--target ID] [--at X,Y | 
   Use a catalog scene, app/aperture or app/NAME from examples/inspect/NAME.
 node site/scripts/inspect.mjs matrix player/position|player/repeat|player/play [--scenario NAME] [--hz 60|120]
 node site/scripts/inspect.mjs diff [SCENE] --backend macos --against BASELINE --report FILE [--scenario NAME]
+node site/scripts/inspect.mjs verify [SCENE] --backend macos --report FILE [--scenario NAME]
+  (--target NAME | --node INDEX | --hitbox INDEX) [--stage NAME | --timeline] [--at X,Y | --edges]
 node site/scripts/inspect.mjs query [SCENE] --backend macos --report FILE [--scenario NAME]
   [--stage NAME|--timeline] [--at X,Y] [--profile]
 node site/scripts/inspect.mjs suite [SCENE] --backend macos [--jobs 1|2|3|4] [--tree]

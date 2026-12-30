@@ -31,6 +31,30 @@ python3 scripts/inspect-macos.py query --report evidence/macos/inspection/tree/s
 
 To capture all ten stages on a Mac, run `python3 scripts/inspect-macos.py run native/scroll --scenario wheel-return --tree --capture frames`. The [offline tests](../../../../scripts/test_inspect_macos.py) compare the four saved images with the replay’s hashes. This verifies how the rectangular blocker in the [scroll fixture](../../../../reference/inspection/scroll.rs) affects the button. It leaves rounded corner routing and physical trackpad input open.
 
+## Check one edge of a tab
+
+The [covered tab replay](covered-tab.json) retains one scenario from the earlier 447-case suite below, with its own 94 checks. The hidden Metal window ran in Light appearance at 2× on macOS 27.3.1, Apple M2 Max, with scripted mouse input. The fixture places an overlay across the last tab and part of its neighbor.
+
+```sh
+tabs=evidence/macos/inspection/tree/covered-tab.json
+python3 scripts/inspect-macos.py verify --report "$tabs" --stage cover --target GlassTabView --at 180,178
+python3 scripts/inspect-macos.py verify --report "$tabs" --stage cover --hitbox 2 --edges
+python3 scripts/inspect-macos.py verify --report "$tabs" --stage uncover --hitbox 2 --edges
+```
+
+The first check locates the middle tab at (180, 178). Read `targetHitboxes` to find hitbox 2 and its owner, node 20. It spans x = 123–237 pt and y = 162–194 pt. Hitbox 6 starts at x = 228 pt. The center passes. The second command exits 1 because the right sample at (235, 178) hits only the overlay. Both mouse and wheel stacks stop at hitbox 6. In the third check the overlay is gone and all five samples pass.
+
+The [catalog check](edges.json) compares the targeted and ordinary offline stacks across all 17,893 hitboxes from that suite. From a complete saved report, run `python3 evidence/macos/inspection/tree/summarize.py --edges target/trees.json`. Recreate the report with the [catalog commands](#reproduce-the-catalog) or use `--capture failure`.
+
+| Result | Recorded count |
+| --- | ---: |
+| Hitboxes with empty bounds, counted once per anchor | 90 |
+| Samples outside the viewport during relocation | 6 |
+| In-window samples with the requested hitbox in the mouse stack | 88,857 |
+| In-window samples blocked by menus, a fixed glass panel or tab overlays | 152 |
+
+All 89,009 in-window samples agreed with the ordinary point queries for both mouse and wheel routing. The native reference checks one position per checkpoint. The additional samples replay the recorded rectangles offline. They cannot establish physical pointer routing, click listener behavior or display latency. The [regression tests](../../../../scripts/test_inspect_macos.py) also cover a clipped edge, different blockers for mouse and wheel, an unowned hitbox and ambiguous targets.
+
 ## Compare the same gesture
 
 Two hidden Metal runs on December 29, 2026 passed all 32,668 checks each. The runs used the first startup change and the revised reserve check on the same M2 Max, in Light appearance at 2×. Each replay used `python3 scripts/inspect-macos.py suite --jobs 3 --capture failure --tree`.
