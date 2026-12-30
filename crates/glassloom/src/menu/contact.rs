@@ -3,8 +3,62 @@
 use super::{model::Item, *};
 use gpui::{Bounds, Pixels, Point, TouchDragEvent, TouchPhase};
 
+// Ancestor positions alone cannot distinguish two menus offering the same
+// command, e.g. Set → Notes replaced in place by Kit → Notes. Keep only
+// the branch identities, so editing siblings does not invalidate a press.
+#[derive(PartialEq)]
+struct Branch {
+    index: usize,
+    label: SharedString,
+    hint: Option<SharedString>,
+}
+
+type BranchPath = Option<Rc<[Branch]>>;
+
+fn descend<'a>(
+    mut items: &'a [Item],
+    path: &[usize],
+    held: Option<&Row>,
+) -> Option<(&'a [Item], BranchPath)> {
+    if path.is_empty() {
+        return held
+            .is_none_or(|r| r.ancestors.is_none())
+            .then_some((items, None));
+    }
+    let original = held.and_then(|row| row.ancestors.as_deref());
+    if held.is_some() && original.is_none_or(|a| path.len() != a.len()) {
+        return None;
+    }
+    // Only the first hit on a nested command allocates a path. Repainting
+    // a held command checks its existing path without cloning the labels.
+    let mut ancestors = Vec::new();
+    for (level, &index) in path.iter().enumerate() {
+        let item = items.get(index)?;
+        items = item.children()?;
+        if let Some(original) = original {
+            let branch = &original[level];
+            if branch.index != index || branch.label != item.label || branch.hint != item.hint {
+                return None;
+            }
+        } else {
+            ancestors.push(Branch {
+                index,
+                label: item.label.clone(),
+                hint: item.hint.clone(),
+            });
+        }
+    }
+    let captured = if let Some(row) = held {
+        row.ancestors.clone()
+    } else {
+        Some(ancestors.into())
+    };
+    Some((items, captured))
+}
+
 #[derive(PartialEq)]
 struct Row {
+    ancestors: BranchPath,
     index: usize,
     label: SharedString,
     hint: Option<SharedString>,
@@ -70,7 +124,7 @@ impl State {
                     press.depth,
                     press.row.bounds.center(),
                     items,
-                    Some(press.row.index),
+                    Some(&press.row),
                 )
                 .as_ref()
                 != Some(&press.row)
@@ -90,7 +144,7 @@ impl State {
             && let Some(row) = &touch.row
             && let Some(depth) = touch.depth
         {
-            let current = self.row_at(depth, touch.start, items, Some(row.index));
+            let current = self.row_at(depth, touch.start, items, Some(row));
             touch.retain_row(current.as_ref());
         }
         self.contact = Some(touch);
@@ -125,7 +179,7 @@ impl State {
         depth: usize,
         at: Point<Pixels>,
         items: &[Item],
-        held: Option<usize>,
+        held: Option<&Row>,
     ) -> Option<Row> {
         // Still claim the contact and allow scrolling, but never promote a
         // press on an unpainted command into a tap when the label appears.
@@ -140,20 +194,18 @@ impl State {
         depth: usize,
         at: Point<Pixels>,
         items: &[Item],
-        held: Option<usize>,
+        held: Option<&Row>,
     ) -> Option<Row> {
         let list = self.scrolls.get(depth)?;
         let height = self.row_height();
-        let mut items = items;
-        for &i in self.tracking.path.get(..depth)? {
-            items = items.get(i)?.children()?;
-        }
+        let (items, ancestors) = descend(items, self.tracking.path.get(..depth)?, held)?;
         let hit = |index: usize| {
             let item = items.get(index)?;
             let mut bounds = list.bounds_for_item(index)?;
             bounds.origin.y = bounds.bottom() + list.offset().y - height;
             bounds.size.height = height;
             (item.enabled() && bounds.contains(&at)).then(|| Row {
+                ancestors: ancestors.clone(),
                 index,
                 label: item.label.clone(),
                 hint: item.hint.clone(),
@@ -164,7 +216,7 @@ impl State {
         // During a hold only the original slot is eligible. Avoid a scan
         // through the entire menu on each repaint.
         match held {
-            Some(index) => hit(index),
+            Some(row) => hit(row.index),
             None => (0..items.len()).find_map(hit),
         }
     }
@@ -181,7 +233,7 @@ impl State {
             return;
         }
         let at = w.mouse_position();
-        let row = self.measured_row(depth, at, items, Some(hover.row.index));
+        let row = self.measured_row(depth, at, items, Some(&hover.row));
         if !hover.matches(at, self.panel_at(at), row.as_ref()) {
             return;
         }
@@ -265,7 +317,7 @@ fn finish(
         return close(state, w, cx);
     };
     let Some(row) = touch.row else { return };
-    if s.row_at(depth, at, items, Some(row.index)).as_ref() != Some(&row) {
+    if s.row_at(depth, at, items, Some(&row)).as_ref() != Some(&row) {
         return;
     }
     let mut next = s.tracking.clone();
@@ -456,6 +508,7 @@ mod tests {
     fn a_deferred_hover_requires_the_same_pointer_panel_and_row() {
         let at = point(px(25.), px(75.));
         let branch = || Row {
+            ancestors: None,
             index: 2,
             label: "Weight".into(),
             hint: None,
@@ -498,8 +551,56 @@ mod tests {
     }
 
     #[test]
+    fn held_child_keeps_its_ancestors_across_rebuilds_and_sibling_edits() {
+        let tree = |parent: &'static str,
+                    group: &'static str,
+                    hint: &'static str,
+                    sibling: &'static str| {
+            GlassMenuItems::default()
+                .submenu(parent, |menu| {
+                    menu.submenu(group, |nested| nested.item("Notes", |_, _| {}))
+                        .hint(Some(hint.into()))
+                        .disabled_item(sibling)
+                })
+                .submenu(parent, |menu| {
+                    menu.submenu(group, |nested| nested.item("Notes", |_, _| {}))
+                        .hint(Some(hint.into()))
+                })
+        };
+        let initial = tree("Set", "Files", "⌘F", "Map");
+        let (_, ancestors) = descend(&initial.items, &[0, 0], None).unwrap();
+        let held = Row {
+            ancestors,
+            index: 0,
+            label: "Notes".into(),
+            hint: None,
+            branch: false,
+            bounds: Bounds::default(),
+        };
+        let updated = tree("Set", "Files", "⌘F", "Tides");
+        let (items, path) = descend(&updated.items, &[0, 0], Some(&held)).unwrap();
+        assert_eq!(items[0].label, "Notes");
+        assert!(Rc::ptr_eq(
+            path.as_ref().unwrap(),
+            held.ancestors.as_ref().unwrap()
+        ));
+        for changed in [
+            tree("Kit", "Files", "⌘F", "Map"),
+            tree("Set", "Folder", "⌘F", "Map"),
+            tree("Set", "Files", "⌘K", "Map"),
+        ] {
+            assert!(descend(&changed.items, &[0, 0], Some(&held)).is_none());
+        }
+        for path in [&[1, 0][..], &[0], &[]] {
+            assert!(descend(&initial.items, path, Some(&held)).is_none());
+        }
+        assert!(descend(&initial.items, &[], None).unwrap().1.is_none());
+    }
+
+    #[test]
     fn restored_command_needs_its_own_press() {
         let row = |label: &'static str| Row {
+            ancestors: None,
             index: 1,
             label: label.into(),
             hint: None,

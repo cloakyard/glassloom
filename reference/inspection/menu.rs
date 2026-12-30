@@ -46,7 +46,10 @@ impl Menu {
             menu = menu.surface(GlassMenuSurface::default().reveal_duration(duration));
         }
         let menu = if self.branch {
-            menu.submenu("Set", |set| set.item("Map", map).item("Notes", notes))
+            // Replacing the parent preserves the label and position of Notes.
+            menu.submenu(if self.alternate { "Kit" } else { "Set" }, |set| {
+                set.item("Map", map).item("Notes", notes)
+            })
         } else if self.alternate && self.disabled {
             menu.item("Map", map).disabled_item("Notes")
         } else {
@@ -182,6 +185,27 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             step("row-press", down(4, x, y), 0),
             step("row-release", up(4, x, y), 2),
         ]);
+    } else if scenario.ends_with("-replace-branch") || scenario.ends_with("-restore-branch") {
+        steps.extend([
+            step("opening", up(1, 61, 27), 0),
+            step("parent", WaitMs(420), 0),
+            step("branch-open", Burst(&[ArrowDown, ArrowRight]), 0),
+            step("revealed", WaitMs(420), 0),
+            step("held", down(2, x, y), 0),
+            step("replace", SwapCommand(true), 0),
+        ]);
+        let restore_first = scenario.ends_with("-restore-branch");
+        if restore_first {
+            steps.push(step("restore", SwapCommand(false), 0));
+        }
+        steps.push(step("late-up", up(2, x, y), 0));
+        if !restore_first {
+            steps.push(step("restore", SwapCommand(false), 0));
+        }
+        steps.extend([
+            step("row-press", down(4, x, y), 0),
+            step("row-release", up(4, x, y), 2),
+        ]);
     } else if scenario.ends_with("-reverse-branch") {
         steps.extend([
             step("opening", up(1, 61, 27), 0),
@@ -270,7 +294,16 @@ pub(crate) fn verify(frame: &mut crate::Frame, scenario: &str) {
     let child = scenario.ends_with("-branch")
         && matches!(
             frame.stage,
-            "branch-open" | "again" | "early-press" | "early-release" | "revealed" | "row-press"
+            "branch-open"
+                | "again"
+                | "early-press"
+                | "early-release"
+                | "revealed"
+                | "row-press"
+                | "held"
+                | "replace"
+                | "restore"
+                | "late-up"
         );
     let count = if !open || frame.settings["reducedTransparency"] == true {
         0

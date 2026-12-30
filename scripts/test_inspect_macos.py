@@ -915,6 +915,35 @@ class Inspection(unittest.TestCase):
                 image = folder / f"{name}-{stage}-{version}.png"
                 self.assertEqual(hashlib.sha256(image.read_bytes()).hexdigest(), step[version]["sha256"])
 
+    def test_nested_menu_ownership(self):
+        folder = mac.ROOT / "evidence/verification/menu-native/ownership"
+        report = json.loads((folder / "replays.json").read_bytes())
+        runs = report["runs"]
+        self.assertEqual(runs["before"]["settings"], runs["after"]["settings"])
+        for version, passed in (("before", 34), ("after", 38)):
+            run = runs[version]
+            self.assertEqual((run["passed"], run["scenarios"], run["checked"], run["frames"]),
+                             (passed, 38, 2816, 371))
+        cases = report["cases"]
+        self.assertTrue(set(cases).issubset(mac.CATALOG["native/menu"]["scenarios"]))
+        for device in ("mouse", "touch"):
+            for event, wrong in (("replace", 3), ("restore", 2)):
+                name = f"{device}-{event}-branch"
+                old, new = (cases[name][key] for key in ("before", "after"))
+                stale = old["late-up"]
+                self.assertEqual((stale["value"], stale["changes"], stale["panels"]), (wrong, 1, 0), name)
+                self.assertEqual(list(new).index("restore") < list(new).index("late-up"), event == "restore")
+                for stage in ("held", "replace", "restore", "late-up", "row-press"):
+                    step = new[stage]
+                    self.assertEqual((step["value"], step["changes"], step["panels"]), (0, 0, 2), name)
+                for stage in ("row-release", "final"):
+                    self.assertEqual(new[stage], dict(value=2, changes=1, panels=0), name)
+        for version in ("before", "after"):
+            for stage in ("replace", "late-up"):
+                frame = folder / f"{stage}-{version}.png"
+                self.assertEqual(hashlib.sha256(frame.read_bytes()).hexdigest(),
+                                 cases["mouse-replace-branch"][version][stage]["sha256"])
+
     def test_split_focus(self):
         folder = mac.ROOT / "evidence/macos/inspection/split-focus"
         report = json.loads((folder / "replays.json").read_bytes())

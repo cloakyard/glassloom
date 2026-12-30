@@ -52,6 +52,8 @@ CATALOG = {
                                    "touch-deactivate", "touch-trigger-relocate",
                                    "touch-opening-escape", "mouse-opening-escape",
                                    "mouse-reverse-branch", "touch-reverse-branch",
+                                   "mouse-replace-branch", "touch-replace-branch",
+                                   "mouse-restore-branch", "touch-restore-branch",
                                    "mouse-row-reenable", "touch-row-reenable",
                                    "mouse-row-navigate", "touch-row-navigate", "mouse-row-cross"]),
     "native/split": dict(name="Resizable panes", source=f"{NATIVE}/split.rs",
