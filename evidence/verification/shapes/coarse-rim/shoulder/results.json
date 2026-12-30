@@ -1,0 +1,152 @@
+{
+  "chromium": "161.0.8219.4",
+  "circularGrayRim": 4.42152,
+  "lenses": {
+    "gray": {
+      "base": {
+        "interior": [
+          0.66586,
+          4.73841,
+          5.88019
+        ],
+        "rim": [
+          5.04429,
+          11.535,
+          11.56127
+        ],
+        "outside": [
+          5.79148,
+          6.52948,
+          4.17919
+        ]
+      },
+      "candidate": {
+        "interior": [
+          0.66586,
+          4.73841,
+          5.88019
+        ],
+        "rim": [
+          4.39083,
+          11.535,
+          11.56127
+        ],
+        "outside": [
+          5.78593,
+          6.14137,
+          4.02652
+        ]
+      }
+    },
+    "plum": {
+      "base": {
+        "interior": [
+          2.64172,
+          5.10201,
+          5.70622
+        ],
+        "rim": [
+          8.2634,
+          12.93846,
+          10.52277
+        ],
+        "outside": [
+          6.61074,
+          6.98307,
+          3.19893
+        ]
+      },
+      "candidate": {
+        "interior": [
+          2.64172,
+          5.10201,
+          5.70622
+        ],
+        "rim": [
+          8.2634,
+          12.93846,
+          10.52277
+        ],
+        "outside": [
+          6.39148,
+          6.63111,
+          3.12656
+        ]
+      }
+    },
+    "amber": {
+      "base": {
+        "interior": [
+          2.94874,
+          4.84414,
+          5.79319
+        ],
+        "rim": [
+          8.16123,
+          12.44106,
+          10.14829
+        ],
+        "outside": [
+          6.41593,
+          7.91822,
+          4.10985
+        ]
+      },
+      "candidate": {
+        "interior": [
+          2.94874,
+          4.84414,
+          5.79319
+        ],
+        "rim": [
+          8.16123,
+          12.44106,
+          10.14829
+        ],
+        "outside": [
+          5.93333,
+          7.39185,
+          3.89222
+        ]
+      }
+    }
+  },
+  "continuity": {
+    "grayGradient": {
+      "base": {
+        "peakStep": 8,
+        "peakSecond": 7,
+        "meanAbsSecond": 0.58164
+      },
+      "candidate": {
+        "peakStep": 8,
+        "peakSecond": 7,
+        "meanAbsSecond": 0.59919
+      }
+    },
+    "flatGray": {
+      "base": {
+        "peakStep": 5,
+        "peakSecond": 2,
+        "meanAbsSecond": 0.33688
+      },
+      "candidate": {
+        "peakStep": 5,
+        "peakSecond": 2,
+        "meanAbsSecond": 0.37342
+      }
+    },
+    "colorGradient": {
+      "base": {
+        "peakStep": 9,
+        "peakSecond": 5,
+        "meanAbsSecond": 0.5112
+      },
+      "candidate": {
+        "peakStep": 9,
+        "peakSecond": 5,
+        "meanAbsSecond": 0.51234
+      }
+    }
+  }
+}

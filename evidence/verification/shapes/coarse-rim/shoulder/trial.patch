@@ -1,0 +1,120 @@
+--- a/candidate.wgsl
++++ b/candidate.wgsl
+@@ -486,4 +486,15 @@
+             shadow += (1.0 - shadow) * drop_shadow;
+         }
++        // A short downward shadow joins the exposed keyline. Respect the
++        // one-point padding even where the diagonal has more room to draw.
++        if continuous && material.dark > 0.5 && material.scale < 2.0 && distance > 0.0 {
++            let compact = 1.0 - smoothstep(1.0, 1.55, max(member_half.x, member_half.y) / radius);
++            let fade = saturate(2.0 - material.scale);
++            let outset = abs(relative) - member_half;
++            let shade = 0.027 * saturate(normal.y) + 0.015 * abs(normal.y) * (1.0 - abs(normal.y));
++            let window = saturate(3.0 - distance) * saturate(2.5 * distance - 1.0);
++            let drop = rim_weight * fade * compact * shade * window * saturate(1.5 - max(outset.x, outset.y));
++            shadow += (1.0 - shadow) * drop;
++        }
+         under = mix(original, vec4f(0, 0, 0, 1), shadow);
+     }
+@@ -776,4 +787,6 @@
+         strength *= 0.20;
+     }
++    var broad_level = 0.0;
++    var detail_contrast = 0.0;
+     if regular_mix > 0. {
+         // Broaden fine strokes over light and dark paper without softening colored boundaries.
+@@ -806,4 +819,6 @@
+             let wide_luma = dot(color, luma);
+             let detail_luma = dot(detail, luma);
++            broad_level = wide_luma;
++            detail_contrast = abs(detail_luma - wide_luma);
+             if (material.increased_contrast > 0.5 && !minify) {
+                 regular = dark_contrast_regular(color, detail, wide_luma, detail_luma, false);
+@@ -1114,6 +1129,11 @@
+             let level = select(-0.020, 0.009, material.dark > 0.5);
+             let compact = select(0.0, gray * roundness, material.dark > 0.5);
++            // Spread the reflected crest on quiet shoulders. Strong local detail
++            // or a large change in luminance preserves the original edge.
++            let contrast = abs(dot(color, luma) - broad_level) + detail_contrast;
++            let spread = select(0.0, coarse, material.dark > 0.5) * (1.0 - smoothstep(0.05, 0.10, contrast));
+             // Keep a partially covered shoulder visible beside the dark keyline.
+-            coverage += 0.42 * coarse * compact * coverage * (1.0 - coverage);
++            let shoulder = min(1.0, 0.42 + spread * (0.8 * coverage - 0.07));
++            coverage += shoulder * coarse * compact * coverage * (1.0 - coverage);
+             let n2 = normal.y * normal.y;
+             color += vec3f(gray * level - compact * 0.008 * saturate(2.5 - inset));
+@@ -1123,5 +1143,6 @@
+             peak = mix(peak, neutral_peak * (1.0 - 0.17 * coarse * (1.0 - roundness)), gray);
+             reflection = peak * normal.y * normal.y * saturate(2.0 * (1.05 + 0.11 * gray * roundness - inset));
+-            reflection *= mix(1.0, n2, compact);
++            let crest_tint = 1.0 - smoothstep(0.0, 0.20, chroma);
++            reflection *= mix(1.0, n2, compact * (1.0 - 0.45 * spread)) * (1.0 - 0.17 * roundness * crest_tint * spread);
+             halo = select(0.095, 0.21, material.dark > 0.5) * facing * facing * exp(-inset / 2.1) * mix(1.0, n2, compact);
+         }
+--- a/capture.mjs
++++ b/capture.mjs
+@@ -11,5 +11,4 @@
+ const files=new Set(await readdir(root));
+ const dir=output;
+-const shadow=await readFile(join(dir,"shadow.wgsl"),"utf8");
+ const shaderVariant=await readFile(join(dir, "candidate.wgsl"), "utf8");
+ const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
+@@ -32,8 +31,23 @@
+    ctx.setTransform(scale,0,0,scale,0,0);
+    for(let i=0;i<3;i++) {
+-     const a=[0,180,340][i],b=[180,340,520][i],x=100+i*160+dx;
+-     if(dx===null) {
++     const a=[0,180,340][i],b=[180,340,520][i];
++     if(typeof dx==="object" && dx!==null) {
++       const center=100+i*160+dx.offset;
++       if(i===1) {
++         const level=116+2*dx.offset;
++         ctx.fillStyle="rgb("+[level,level,level].join(",")+")";
++       } else {
++         const radius=i===0?30:40;
++         const gradient=ctx.createLinearGradient(center-radius,0,center+radius,0);
++         gradient.addColorStop(0,i===0?"#191919":"#32574d");
++         if(i===2) gradient.addColorStop(0.5,"#93918d");
++         gradient.addColorStop(1,i===0?"#dfdfdf":"#cda874");
++         ctx.fillStyle=gradient;
++       }
++       ctx.fillRect(a,0,b-a,352);
++     } else if(dx===null) {
+        ctx.fillStyle=["#666666","#923274","#e29d2d"][i];ctx.fillRect(a,0,b-a,352);
+      } else {
++       const x=100+i*160+dx;
+        ctx.fillStyle=["#2c2c2c","#923274","#1f5c75"][i];ctx.fillRect(a,0,x-a,224);
+        ctx.fillStyle=["#b2b2b2","#e29d2d","#e9dfcf"][i];ctx.fillRect(x,0,b-x,224);
+@@ -58,5 +72,5 @@
+  window.shift=async next=>{dx=next;surface.invalidate();await wait()};
+ }
+-const report={version:versions[0],source:digest(await readFile(join(root,[...files].find(f=>f.endsWith(".wgsl"))))),candidate:digest(shaderVariant),shadow:digest(shadow),cases:[]};
++const report={version:versions[0],source:digest(await readFile(join(root,[...files].find(f=>f.endsWith(".wgsl"))))),candidate:digest(shaderVariant),cases:[]};
+ for (const backend of ["WebGPU","WebGL 2"]) {
+  const args=backend==="WebGPU"?["--enable-unsafe-webgpu","--use-angle=swiftshader",
+@@ -70,5 +84,4 @@
+    const stem=backend.replace(" ","").toLowerCase()+"-"+theme+"-"+scale;
+    const variants=["base","candidate"];
+-   if(backend==="WebGPU" && theme==="dark" && scale===1) variants.unshift("shadow");
+    for (const variant of variants) {
+      const dest=join(output,stem,variant);
+@@ -85,5 +98,5 @@
+      });
+      await page.goto("http://127.0.0.1/");
+-     await page.evaluate(mount,{backend,theme,scale,variant:{candidate:shaderVariant,shadow}[variant]});
++     await page.evaluate(mount,{backend,theme,scale,variant:variant==="candidate"?shaderVariant:null});
+      const images={};
+      async function save(name) {
+@@ -96,4 +109,12 @@
+        await page.evaluate(x=>window.shift(x),offset);
+        await save("shift-"+i++);
++     }
++     if(backend==="WebGPU" && theme==="dark" && scale===1) {
++       for(let step=0;step<=41;step++) {
++         const offset=step===41?-40:step*2-40;
++         await page.evaluate(value=>window.shift({offset:value}),offset);
++         await save("sweep-"+step);
++       }
++       assert.equal(images["sweep-0"],images["sweep-41"]);
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
