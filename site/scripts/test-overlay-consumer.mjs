@@ -19,7 +19,9 @@ export async function checkDockLens(page, src, backend) {
         '<button id="batch" role="tab" aria-controls="two">Batch</button></div></nav>' +
         '<div id="one"></div><div id="two"></div><canvas></canvas><canvas hidden></canvas>';
       const [bar,,,art,canvas] = host.children;
-      art.style.cssText = canvas.style.cssText = "position:fixed;inset:0;width:280px;height:72px";
+      // Match the editor's two presentation canvases. A synthetic pen
+      // down alone can otherwise mask a button covered by the overlay.
+      art.style.cssText = canvas.style.cssText = "position:fixed;inset:0;width:280px;height:72px;pointer-events:none";
       const read = document.createElement("canvas").getContext("2d",{willReadFrequently:true});
       const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
       let surface, pixels, revision = 0, reason;
@@ -52,6 +54,10 @@ export async function checkDockLens(page, src, backend) {
         const start = performance.now();
         while (!pixels && !reason && performance.now()-start < 10000) await frame();
         if (!pixels || reason) throw Error(reason ?? backend+" did not draw");
+        for (const [tab,box] of [[photo,a],[batch,b]]) {
+          if (!tab.contains(document.elementFromPoint(box.left+box.width/2,box.top+20)))
+            throw Error(backend+" canvas intercepts the "+tab.id+" tab");
+        }
         const same = (x,y) => x.length === y.length && x.every((v,i) => v === y[i]);
         const initial = pixels;
         // The lifted face moves independently of the tab's translation.

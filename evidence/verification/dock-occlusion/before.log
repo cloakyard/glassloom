@@ -1,0 +1,6 @@
+chromium 161.0.8219.4 reduce {"result":{"blocked":96,"wrong":64,"clear":288,"missed":0,"dirty":0,"retry":32},"mouse":{"lifts":6,"wrong":4},"touch":{"lifts":6,"wrong":4},"focused":{"drags":4,"interrupted":0,"missed":0,"clicks":4}}
+chromium 161.0.8219.4 no-preference {"result":{"blocked":96,"wrong":64,"clear":288,"missed":0,"dirty":0,"retry":32},"mouse":{"lifts":6,"wrong":4},"touch":{"lifts":6,"wrong":4},"focused":{"drags":4,"interrupted":0,"missed":0,"clicks":4}}
+firefox 162.0.1 reduce {"result":{"blocked":96,"wrong":80,"clear":288,"missed":0,"dirty":0,"retry":16},"mouse":{"lifts":6,"wrong":5},"focused":{"drags":4,"interrupted":0,"missed":0,"clicks":4}}
+firefox 162.0.1 no-preference {"result":{"blocked":96,"wrong":80,"clear":288,"missed":0,"dirty":0,"retry":16},"mouse":{"lifts":6,"wrong":5},"focused":{"drags":4,"interrupted":0,"missed":0,"clicks":4}}
+webkit 27.2 reduce {"result":{"blocked":96,"wrong":64,"clear":288,"missed":0,"dirty":0,"retry":32},"mouse":{"lifts":6,"wrong":4},"focused":{"drags":4,"interrupted":4,"missed":4,"clicks":4}}
+webkit 27.2 no-preference {"result":{"blocked":96,"wrong":64,"clear":288,"missed":0,"dirty":0,"retry":32},"mouse":{"lifts":6,"wrong":4},"focused":{"drags":4,"interrupted":4,"missed":4,"clicks":4}}

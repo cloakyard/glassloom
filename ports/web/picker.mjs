@@ -1,7 +1,7 @@
 import {bindContact,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
-import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
+import {bindEditorDock,choiceAt,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
 // Rasterize the text strip only when a label, selection, font or layout
@@ -199,8 +199,8 @@ export function mountPicker(group, onChange, optics = {}) {
     // A selection can replace the picker or transfer focus to its editor.
     if (!controller.signal.aborted) paint(scope.activeElement===focus);
   }
-  function hit(e) {
-    const i = choices.indexOf(group.getRootNode().elementFromPoint(e.clientX, e.clientY)?.closest("button"));
+  function hit(e,y=e.clientY) {
+    const i = choices.indexOf(choiceAt(group,e.clientX,y,e.type==="pointerup"));
     return available(i) ? i : -1;
   }
   // Firefox can keep :focus-visible off when a key cancels the press
@@ -280,7 +280,7 @@ export function mountPicker(group, onChange, optics = {}) {
       // finger's horizontal position along the original strip. Keep
       // normal hit testing for disabled options and the two outer ends.
       const held = segmented && drag.origin===selected && heldVertical(contact);
-      const i = hit(held ? {clientX:e.clientX,clientY:drag.box.top+drag.box.height/2} : e);
+      const i = hit(e,held ? drag.box.top+drag.box.height/2 : e.clientY);
       // In a scrolling strip, a horizontal press can land on another
       // option. Only a grip on the selected face moves the lens. Otherwise
       // the label under the finger dims until the binding changes on lift.

@@ -5,6 +5,20 @@ import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock
 const translate = (x,y) => "translate("+x+"px,"+y+"px)";
 const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom;
 
+// A shadow root can return its own button even if an outer sheet
+// covers the host. Confirm each boundary on release. This also works
+// for closed roots without exposing any internals to the application.
+export function choiceAt(group,x,y,release) {
+  let tree = group.getRootNode();
+  const button = tree.elementFromPoint(x,y)?.closest("button");
+  if (release && button) while (tree.host) {
+    const host = tree.host;
+    tree = host.getRootNode();
+    if (tree.elementFromPoint(x,y)!==host) return;
+  }
+  return button;
+}
+
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
   const spring = {...editorDefaults.spring,...options.spring};
@@ -1165,6 +1179,11 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       flushChanges();
       const tab = e.target.closest(picker ? 'button[role="radio"]' : 'button[role="tab"]');
       if (!tabs.includes(tab) || !usable(tab) || joined) return false;
+      // A WebKit mousedown on the focused radio can blur it to the
+      // document and cancel the grip. Keep the current keyboard stop
+      // until click or drag commits, as in the segmented presentation.
+      if (picker && e.pointerType==="mouse" && root.contains(root.getRootNode().activeElement))
+        e.preventDefault();
       const started = contactTime(e.pointerType==="touch",e.timeStamp);
       const idle = !lens.pending;
       const glideLift = motion && tabGlideLift.get(motion.animation);
@@ -1314,9 +1333,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // A synchronous relayout can beat both observers on the last sample.
       const target = tap ? drag.start : drag?.target;
       const next = target?.node;
+      // A sheet or another floating control can cover the destination
+      // without moving it. Capture still reports the original pointer
+      // target. Check the exposed button at lift, never on the drag path.
       const commit = next && usable(next) && matches(next,target.client) &&
         (tap ? contains(target.client,event.clientX,event.clientY) && matches(root,drag.area.client)
-             : axis === "x" && matches(drag.start.node,drag.start.client));
+             : axis === "x" && matches(drag.start.node,drag.start.client)) &&
+        choiceAt(root,event.clientX,event.clientY,true)===next;
       landing = {speed:commit ? drag.speed : 0,direct:direct && axis==="x"};
       release(!commit,event.timeStamp);
       try {

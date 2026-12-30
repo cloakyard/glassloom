@@ -1,0 +1,194 @@
+// Pointer capture keeps delivering moves when an unrelated surface covers a
+// destination. Only the exposed part of the original button can accept a lift.
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {join,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import {build} from "esbuild";
+import {chromium,firefox,webkit} from "playwright";
+
+const root=process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL("../../ports/web/",import.meta.url));
+const baseline=process.argv[3]==="--baseline";
+const {outputFiles}=await build({stdin:{resolveDir:root,contents:
+  'export {mountPicker} from "./picker.mjs"; export {mountTabDock} from "./navigation.mjs";'},
+  bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
+const style=(await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")))).join("\n");
+
+function install(style) {
+  window.mount=({kind,shadow,dir,focused=true})=>{
+    const picker=kind!=="tab";
+    const host=document.createElement("div");
+    document.body.replaceChildren(host);
+    const scope=shadow ? host.attachShadow({mode:"closed"}) : document;
+    const item=picker ? 'role="radio"' : 'role="tab"';
+    const make=id=>'<button '+item+' id="'+id+'" aria-controls="p'+id+'"><span>'+id+'</span></button>';
+    const panels=['a','b','c'].map(id=>'<div role="tabpanel" id="p'+id+'"></div>').join('');
+    (shadow ? scope : host).innerHTML='<style>'+style+'</style><nav style="width:320px" dir="'+dir+'">'+
+      '<div data-gl-section="tools" role="'+(picker?"radiogroup":"tablist")+'">'+
+      ['a','b','c'].map(make).join("")+'</div></nav>'+panels;
+    const dock=scope.querySelector("nav"), group=dock.firstElementChild;
+    const [a,b,c]=group.children, changes=[];
+    if (kind==="segment") group.className="gl-segmented";
+    const control=picker ? controls.mountPicker(group,i=>{changes.push(i);control.update(i);},kind==="segment" ? {} : {dock:{}}) :
+      controls.mountTabDock(dock,{adaptive:{},onChange:id=>changes.push(id)});
+    if (picker) control.update(0);
+    if (focused) a.focus();
+    const value=()=>group.querySelector(picker?'[aria-checked="true"]':'[aria-selected="true"]').id;
+    const box=b.getBoundingClientRect();
+    const clean=()=>!dock.matches("[data-gl-tracking],[data-gl-pressed]") && !group.querySelector("[data-gl-highlight],[data-pressed]");
+    function cover(mode) {
+      const overlay=document.body.appendChild(document.createElement("div"));
+      Object.assign(overlay.style,{position:"fixed",zIndex:100,left:box.left+"px",top:box.top+"px",
+        width:box.width/2+"px",height:box.height+"px",pointerEvents:mode==="none"?"none":"auto"});
+      if (mode==="lift") overlay.remove();
+      return overlay;
+    }
+    return {a,b,c,scope,value,clean,changes,control,cover};
+  };
+}
+
+function probe() {
+  const totals={blocked:0,wrong:0,clear:0,missed:0,dirty:0,retry:0};
+  for (const shadow of [false,true]) for (const dir of ["ltr","rtl"]) for (const kind of ["tab","radio","segment"])
+    for (const input of ["touch","pen","mouse"]) for (const path of ["tap","slide","reverse"])
+      for (const mode of ["solid","none","hole","lift"]) {
+    if (input==="mouse" && path==="tap") continue; // A mouse tap uses the native click.
+    const {a,b,c,scope,value,clean,changes,control,cover}=window.mount({kind,shadow,dir});
+    const send=(type,button,at=button,part=.25)=>{
+      const rect=at.getBoundingClientRect();
+      button.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerType:input,
+        pointerId:32,isPrimary:true,button:0,buttons:type==="pointerup"?0:1,
+        clientX:rect.left+part*rect.width,clientY:rect.top+rect.height/2}));
+    };
+    const start=path==="tap" ? b : a, part=mode==="hole" ? .75 : .25;
+    send("pointerdown",start,start,part);
+    if (path==="reverse") send("pointermove",start,c,part);
+    if (path!=="tap") send("pointermove",start,b,part);
+    if (value()!=="a" || changes.length || clean()) throw Error("Expected the initial grip before cover");
+    const overlay=cover(mode);
+    send("pointerup",start,b,part);
+    if (!clean()) totals.dirty++;
+    if (mode==="solid") {
+      totals.blocked++;
+      if (value()==="b" && changes.length===1) totals.wrong++;
+      else if (value()!=="a" || changes.length || scope.activeElement!==a)
+        throw Error("Lost focus or inconsistent selection on covered lift");
+      const before=changes.length;
+      overlay.remove();
+      send("pointerdown",a);
+      send("pointermove",a,b);
+      send("pointerup",a,b);
+      if (value()==="b" && changes.length===before+1 && clean()) totals.retry++;
+    } else {
+      totals.clear++;
+      if (value()!=="b" || changes.length!==1) totals.missed++;
+    }
+    control.destroy();
+  }
+  return totals;
+}
+// Confirm the dispatch matrix with browser-routed mouse drags and
+// Chromium touch. The overlay arrives after crossing the first divider.
+async function routed(page,input) {
+  const session=input==="touch" ? await page.context().newCDPSession(page) : null;
+  const result={lifts:0,wrong:0};
+  try {
+    for (const kind of ["tab","radio","segment"]) for (const shadow of [false,true]) {
+      const [start,end]=await page.evaluate(async ({kind,shadow})=>{
+        const test=window.test=window.mount({kind,shadow,dir:"ltr",focused:false});
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        return [test.a,test.b].map(node=>{
+          const r=node.getBoundingClientRect();
+          return {x:r.left+r.width/4,y:r.top+r.height/2};
+        });
+      },{kind,shadow});
+      if (session) {
+        await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[start]});
+        await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[end]});
+      } else {
+        await page.mouse.move(start.x,start.y);
+        await page.mouse.down();
+        await page.mouse.move(end.x,end.y,{steps:3});
+      }
+      const active=await page.evaluate(()=>{
+        const active=!test.clean() && test.value()==="a" && !test.changes.length;
+        test.cover("solid");
+        return active;
+      });
+      assert.ok(active,"Expected a live "+input+" grip on "+kind+" shadow="+shadow);
+      if (session) await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      else await page.mouse.up();
+      const passed=await page.evaluate(()=>{
+        if (!test.clean()) throw Error("Grip survived a routed lift");
+        const ok=test.value()==="a" && !test.changes.length;
+        if (!ok && (test.value()!=="b" || test.changes.length!==1)) throw Error("Inconsistent routed selection");
+        test.control.destroy();
+        return ok;
+      });
+      result.lifts++;
+      if (!passed) result.wrong++;
+    }
+    return result;
+  } finally { await session?.detach(); }
+}
+
+// WebKit can blur the focused radio on mousedown before the first
+// horizontal move. Verify uninterrupted drags, reversals and ordinary
+// clicks while focus already belongs to the picker.
+async function focusedPicker(page) {
+  const result={drags:0,interrupted:0,missed:0,clicks:0};
+  for (const dir of ["ltr","rtl"]) for (const shadow of [false,true]) {
+    const [a,b,c]=await page.evaluate(async ({dir,shadow})=>{
+      const test=window.test=window.mount({kind:"radio",shadow,dir});
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      return [test.a,test.b,test.c].map(node=>{
+        const r=node.getBoundingClientRect();
+        return [r.left+r.width/2,r.top+r.height/2];
+      });
+    },{dir,shadow});
+    await page.mouse.move(...a);
+    await page.mouse.down();
+    await page.mouse.move(...c,{steps:3});
+    await page.mouse.move(...b,{steps:2});
+    result.drags++;
+    if (await page.evaluate(()=>test.clean() || test.value()!=="a" || test.changes.length)) result.interrupted++;
+    await page.mouse.up();
+    if (!await page.evaluate(()=>test.clean() && test.value()==="b" && test.changes.join()==="1" &&
+        test.scope.activeElement===test.b)) result.missed++;
+    // A click uses native activation. Re-establish the same starting
+    // focus even if an older implementation cancelled the drag.
+    await page.evaluate(()=>test.control.focus());
+    await page.mouse.click(...c);
+    if (await page.evaluate(()=>test.clean() && test.value()==="c" && test.changes.at(-1)===2 &&
+        test.scope.activeElement===test.c)) result.clicks++;
+    await page.evaluate(()=>test.control.destroy());
+  }
+  return result;
+}
+
+for (const type of [chromium,firefox,webkit]) {
+  const browser=await type.launch();
+  try {
+    for (const reducedMotion of ["reduce","no-preference"]) {
+      const page=await browser.newPage({viewport:{width:390,height:840},reducedMotion,hasTouch:type===chromium});
+      const errors=[];
+      page.on("pageerror",error=>errors.push(error.message));
+      await page.setContent("<!doctype html><body></body>");
+      await page.addScriptTag({content:outputFiles[0].text});
+      await page.evaluate(install,style);
+      const result=await page.evaluate(probe);
+      const mouse=await routed(page,"mouse");
+      const touch=type===chromium ? await routed(page,"touch") : undefined;
+      const focused=await focusedPicker(page);
+      await page.close();
+      console.log(type.name(),browser.version(),reducedMotion,JSON.stringify({result,mouse,touch,focused}));
+      assert.deepEqual(errors,[]);
+      if (!baseline) {
+        assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
+        assert.deepEqual(mouse,{lifts:6,wrong:0});
+        if (touch) assert.deepEqual(touch,{lifts:6,wrong:0});
+        assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
+      }
+    }
+  } finally { await browser.close(); }
+}
