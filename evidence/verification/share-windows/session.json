@@ -6,6 +6,8 @@
       "mode": "l",
       "opened": true,
       "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 0,
+      "dismissal": "Close",
       "preview": "https://example.org/trails?bay=west&stop=jetty#sunset",
       "copied": null,
       "beforeCount": 0,
@@ -19,6 +21,8 @@
       "mode": "t",
       "opened": true,
       "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 0,
+      "dismissal": "Close",
       "preview": null,
       "copied": null,
       "beforeCount": 1,
@@ -33,6 +37,8 @@
       "mode": "copy",
       "opened": true,
       "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 0,
+      "dismissal": "Close",
       "preview": "https://example.org/trails?bay=west&stop=jetty#sunset",
       "copied": "https://example.org/trails?bay=west&stop=jetty#sunset",
       "beforeCount": 2,
@@ -48,6 +54,8 @@
       "mode": "t",
       "opened": true,
       "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 0,
+      "dismissal": "Close",
       "preview": null,
       "copied": null,
       "beforeCount": 3,
@@ -59,9 +67,50 @@
         "postcard 3 Cancelled",
         "postcard 2 Cancelled"
       ]
+    },
+    {
+      "mode": "escape-link",
+      "opened": true,
+      "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 2,
+      "dismissal": "Close",
+      "preview": "https://example.org/trails?bay=west&stop=jetty#sunset",
+      "copied": null,
+      "beforeCount": 4,
+      "returned": true,
+      "enabled": true,
+      "events": [
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled"
+      ]
+    },
+    {
+      "mode": "escape-text",
+      "opened": true,
+      "flyout": "SharePickerCloseButton",
+      "openAfterEscape": 2,
+      "dismissal": "Close",
+      "preview": null,
+      "copied": null,
+      "beforeCount": 5,
+      "returned": true,
+      "enabled": true,
+      "events": [
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled",
+        "postcard 3 Cancelled",
+        "postcard 2 Cancelled"
+      ]
     }
   ],
   "events": [
+    "postcard 3 Cancelled",
+    "postcard 2 Cancelled",
     "postcard 3 Cancelled",
     "postcard 2 Cancelled",
     "postcard 3 Cancelled",

@@ -108,6 +108,14 @@ class WindowsDestination(unittest.TestCase):
             report["cases"][2][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 study["check"](report)
+        for position in (4, 5):
+            for field, wrong in (("dismissal", "Escape"), ("openAfterEscape", 1),
+                                 ("returned", False),
+                                 ("events", original["events"][:position])):
+                report = deepcopy(original)
+                report["cases"][position][field] = wrong
+                with self.subTest(position=position, field=field), self.assertRaises(ValueError):
+                    study["check"](report)
         original["events"].append("postcard 2 Cancelled")
         with self.assertRaises(ValueError):
             study["check"](original)

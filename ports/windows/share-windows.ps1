@@ -13,6 +13,7 @@ public static class ShareWindow {
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpi);
     [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr info);
     [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint buttons, UIntPtr info);
 }
 '@
@@ -69,8 +70,8 @@ try {
     $dpi = [ShareWindow]::GetDpiForWindow($handle)
     $cases = @()
     $url='https://example.org/trails?bay=west&stop=jetty#sunset'
-    foreach ($mode in 'l','t','copy','t') {
-        $index = if ($mode -eq 't') {2} else {3}
+    foreach ($mode in 'l','t','copy','t','escape-link','escape-text') {
+        $index = if ($mode -in @('t','escape-text')) {2} else {3}
         $inputKey = if ($index -eq 2) {'t'} else {'l'}
         Send-Input $handle $inputKey
         $before = (Find-Button 'Share').Current
@@ -125,7 +126,37 @@ try {
         }
         Assert-Focus $shell
         if (@(Outcomes).Count -ne $count) {throw 'A local copy must not complete sharing'}
-        $close[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+        $escape = $mode -like 'escape-*'
+        $held = 0
+        if ($escape) {
+            # Probe the system dialog itself. This Windows build keeps it
+            # open, so record each observation and use only its Close button.
+            $close[0].SetFocus()
+            Start-Sleep -Milliseconds 350
+            Assert-Focus $shell
+            if (!$close[0].Current.HasKeyboardFocus) {throw 'Missing keyboard focus on Close'}
+            for ($press=0;$press -lt 2;$press++) {
+                Assert-Focus $shell
+                try {
+                    [ShareWindow]::keybd_event(27,1,0,[UIntPtr]::Zero)
+                    Start-Sleep -Milliseconds 80
+                } finally {
+                    [ShareWindow]::keybd_event(27,1,2,[UIntPtr]::Zero)
+                }
+                Start-Sleep -Milliseconds 1200
+                if ((Foreground) -ne $shell) {break}
+                if (@(Outcomes).Count -ne $count -or !$close[0].Current.IsEnabled) {
+                    throw 'Unexpected completion or missing Close while probing Escape'
+                }
+                $held++
+            }
+        }
+        $dismissal = 'Escape'
+        if (!$escape -or $held -eq 2) {
+            Assert-Focus $shell
+            $close[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+            $dismissal = 'Close'
+        }
         for ($i=0;$i -lt 60;$i++) {
             Start-Sleep -Milliseconds 100
             if ((Foreground) -eq $handle -and @(Outcomes).Count -gt $count) {break}
@@ -138,6 +169,7 @@ try {
             $events[-1] -cne "postcard $index Cancelled") {throw 'Missing cancellation or focus return'}
         $cases += [ordered]@{
             mode=$mode;opened=$before.HasKeyboardFocus;flyout=$closeId
+            openAfterEscape=$held;dismissal=$dismissal
             preview=$link;copied=$copied;beforeCount=$count
             returned=$after.HasKeyboardFocus;enabled=$after.IsEnabled;events=$events
         }

@@ -6,7 +6,7 @@ In the original implementation the first text handoff reported `HandedOff` as so
 
 ## Native flyout
 
-The [driver](../../../ports/windows/share-windows.ps1) pressed Space on the focused Share button, clicked the review's Share button, then used Windows UI Automation to identify the foreground shell and invoke only Close or Copy link. Two runs produced byte-identical reports. The [recording](session.json) contains no provider list, suggested contacts or prior clipboard data.
+The [driver](../../../ports/windows/share-windows.ps1) pressed Space on the focused Share button, clicked the review's Share button, then used Windows UI Automation to identify the foreground shell and invoke only Close or Copy link. The replay checks six consecutive presentations in one process. The [recording](session.json) contains no provider list, suggested contacts or prior clipboard data.
 
 | Review | Shell action | Result on return |
 | --- | --- | --- |
@@ -14,6 +14,10 @@ The [driver](../../../ports/windows/share-windows.ps1) pressed Space on the focu
 | Text | Close | One cancellation, no stale URL, Share focused and enabled |
 | URL | Copy link, then Close | Exact query and fragment on the clipboard, no callback until Close, then one cancellation |
 | Text | Close | One cancellation, no stale URL, Share focused and enabled |
+| URL | Escape twice, then Close | Still open after each Escape. One cancellation after Close, Share focused and enabled |
+| Text | Escape twice, then Close | Still open with no URL after each Escape. One cancellation after Close, Share focused and enabled |
+
+**Escape left the native flyout open.** With keyboard focus on the shell’s Close button, the driver sent two Escape key presses 1.2 seconds apart. After each one, the same shell window remained in front with Close enabled and the callback count unchanged. The recorded `openAfterEscape` counts those observations. This describes the tested Windows build and injected input. The native flyout owns keyboard routing at that point. The driver checks that Close still returns focus and never sends a keystroke to a share provider.
 
 Each subsequent Space opened a fresh review. The local clipboard action kept the shell open. The later cancellation applies to choosing a destination. The review's own Copy action still reports `Copied` immediately. See Microsoft's [ShareCompleted](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.datatransfer.datapackage.sharecompleted) and [ShareCanceled](https://learn.microsoft.com/en-us/uwp/api/windows.applicationmodel.datatransfer.datapackage.sharecanceled) event descriptions.
 
@@ -32,4 +36,4 @@ python scripts/verify-share-windows.py target/flyout/session.json
 
 For the recorded ARM guest, the Mac built the example with [the Windows cross-build helper](../../../scripts/build-windows-arm64) and verified the transfer before launch. To grade the saved run use `python3 scripts/verify-share-windows.py`.
 
-Windows did not offer the experimental app-local provider. No account or external destination was used. Successful transfer to a receiving app remains open. An attempt to query the inactive owner through UI Automation timed out and the shell stopped opening until a guest restart. The final driver checks callback counts while the shell owns focus and queries the button only before and after. Flyout Escape, the disabled button's in-flight accessibility state, Narrator speech and displayed animation timing remain unverified.
+Windows did not offer the experimental app-local provider. No account or external destination was used. Successful transfer to a receiving app remains open. An attempt to query the inactive owner through UI Automation timed out and the shell stopped opening until a guest restart. The final driver checks callback counts while the shell owns focus and queries the button only before and after. Physical keyboard dismissal, the disabled button's in-flight accessibility state, Narrator speech and displayed animation timing remain unverified.
