@@ -115,6 +115,7 @@ async function setup(mode) {
       tap(next,7);
       tap(next,8,{last:true});
       if (window.test.open() || commands.slice(before).join()!=="Lake") throw Error("Expected one row action");
+      return performance.now();
     },
     handoff(owner) {
       const [,lake,river]=panel.children;
@@ -232,17 +233,21 @@ async function run(engine,viewport) {
       for (const earlyClick of [false,true]) {
         await tap();
         await page.evaluate(()=>window.test.settled());
-        await page.evaluate(early=>window.test.repeatRow(early),earlyClick);
+        const end=await page.evaluate(early=>window.test.repeatRow(early),earlyClick);
+        // Firefox can timestamp the next independent press at the early click.
+        // Same-tick touches belong to the queued tap tested in exposedTrigger.
+        if (earlyClick) await page.waitForFunction(end=>performance.now()>end,end);
       }
       for (const [owner,command] of Object.entries({keyboard:"Coast",pen:"River",penSlide:"River",touchSlide:"River",mouse:"Lake"})) {
         await tap();
         await page.evaluate(()=>window.test.settled());
-        const count=(await read()).commands.length;
+        const {open,commands}=await read();
+        assert(open,"Menu did not reopen before "+owner+" handoff");
         await page.evaluate(owner=>window.test.handoff(owner),owner);
         if (owner==="keyboard") await key("Enter");
         if (owner==="mouse") await page.mouse.click(...await page.evaluate(()=>window.test.row()));
         const state=await read();
-        assert.deepEqual(state.commands.slice(count),[command]);
+        assert.deepEqual(state.commands.slice(commands.length),[command]);
         assert.equal(state.open,false);
       }
       assert.deepEqual(await page.pageErrors(),[]);
