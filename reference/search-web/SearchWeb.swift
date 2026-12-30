@@ -77,6 +77,9 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
             // Keep the setup check separate from validation after drawing.
             // Both calls can wait for earlier driver work.
             if (op === "getError") (row.samples ??= []).push([start,end,result]);
+            // Attribute a slow first retry to time inside flush or to
+            // delivery of the next poll, without scheduling a new timer.
+            if (op === "flush") (row.samples ??= []).push([start,end]);
             after?.(args, result, start, end);
             return result;
           };
@@ -107,11 +110,12 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
               }
               const poll = row.poll ??= {first:start,count:0,busy:0};
               poll.count++;
+              if (poll.count === 2) poll.second = [start,end];
               poll.busy += end-start;
               if (result) poll.ready ??= [start,end];
               else poll.lastPending = [start,end];
             });
-          for (const name of ["getParameter","compileShader","clientWaitSync",
+          for (const name of ["getParameter","compileShader","clientWaitSync","flush",
               "getUniformLocation","getActiveUniformBlockParameter","texSubImage2D",
               "generateMipmap","drawArrays","blitFramebuffer","getError","fenceSync"]) watch(gl, name);
         });

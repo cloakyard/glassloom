@@ -354,6 +354,47 @@ class WebKitSearchStartupTests(unittest.TestCase):
         self.assertEqual(check["program_observations"](trace), [dict(statusBusy=0), dict(statusBusy=0)])
         self.assertEqual(check["startup_metrics"](trace), aggregate)
 
+    def test_webgl_flush_and_first_deferred_poll(self):
+        # JS can return from flush immediately and still receive its
+        # first timer late. Keep the two observed waits separate.
+        rows = self.program_rows()
+        rows[0]["poll"]["second"] = [3952, 3953]
+        flush = dict(first=2883, last=2886, count=1, busy=3, samples=[[2883, 2886]])
+        calls = dict(self.trace["calls"], flush=flush)
+        trace = dict(self.trace, programs=rows, calls=calls)
+        self.assertEqual(check["startup_metrics"](trace), check["startup_metrics"](self.trace))
+        glass, ink = check["program_observations"](trace)
+        self.assertEqual((glass["flushBusy"], glass["flushToSecondPoll"]), (3, 1066))
+        self.assertNotIn("flushBusy", ink)
+        for change in (dict(busy=1), dict(count=2), dict(samples=[]), dict(samples=[[2884, 2886]])):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "flush"):
+                check["startup_metrics"](dict(trace, calls=dict(calls, flush={**flush, **change})))
+        with self.assertRaisesRegex(ValueError, "flush"):
+            check["startup_metrics"](dict(trace, calls=self.trace["calls"]))
+        for second in (None, [], [2885, 2886], [3952, 3951], [4591, 4592], [3952, 3955]):
+            rows[0]["poll"]["second"] = second
+            with self.subTest(second=second), self.assertRaises(ValueError):
+                check["startup_metrics"](trace)
+
+    def test_two_deferred_programs_do_not_double_count_short_poll_sequences(self):
+        rows = self.program_rows()
+        rows[0]["poll"] = dict(first=2883, count=2, lastPending=[2883, 2883], busy=1,
+                               second=[4591, 4592], ready=[4591, 4592])
+        rows[1]["poll"] = dict(first=4592, count=3, lastPending=[4600, 4601], busy=1,
+                               second=[4600, 4601], ready=[4610, 4610])
+        calls = dict(self.trace["calls"], linkPoll=dict(first=2883, last=4610, count=5, busy=2),
+                     flush=dict(first=2883, last=4593, count=2, busy=1, samples=[[2883, 2883], [4592, 4593]]))
+        trace = dict(self.trace, programs=rows, calls=calls)
+        glass, ink = check["program_observations"](trace)
+        self.assertEqual((glass["flushToSecondPoll"], ink["flushToSecondPoll"]), (1708, 7))
+        for i in (0, 1):
+            poll = rows[i]["poll"]
+            previous = poll["second"]
+            poll["second"] = [previous[0], previous[0]]
+            with self.assertRaisesRegex(ValueError, "second poll"):
+                check["startup_metrics"](trace)
+            poll["second"] = previous
+
     def test_validation_waits_and_control_bounds(self):
         for device in ("phone", "pad"):
             original = json.loads((archive / f"{device}.json").read_bytes())
