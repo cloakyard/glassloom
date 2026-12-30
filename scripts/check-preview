@@ -15,6 +15,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-folio-desktop.py | diff -u evidence/verification/folio/desktop/results.json -
 "$python" -m unittest scripts.test_document_scenes scripts.test_notebook_layout
 "$python" scripts/test_material_contrast.py
+"$python" evidence/verification/material-bounded/verify.py
 "$python" scripts/verify-document-scenes.py | diff -u evidence/verification/document-scenes/results.json -
 "$python" scripts/verify-material-contrast.py
 "$python" scripts/verify-material-contrast.py --finish
@@ -46,6 +47,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/check-webkit-share --check-recorded
 "$python" scripts/test_share_destination.py
 "$python" scripts/verify-help-routing.py
+"$python" scripts/verify-help-book.py
 "$python" scripts/check-webkit-help --check-recorded
 "$python" scripts/test_webkit_help.py
 "$python" scripts/test_help_routing.py
@@ -57,6 +59,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py
+"$python" scripts/verify-postcard-motion.py
 "$python" -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions scripts.test_ellipse_stroke
 "$python" scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
 "$python" scripts/capture-shape-masks.py --check-recorded

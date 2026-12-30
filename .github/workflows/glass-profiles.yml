@@ -225,6 +225,8 @@ on:
       - 'scripts/test_library_settings_link.py'
       - 'evidence/verification/settings-link/**'
       - 'scripts/verify-postcard-preview.py'
+      - 'scripts/verify-postcard-motion.py'
+      - 'reference/interaction/PostcardMotion.swift'
       - 'scripts/test_postcard_preview.py'
       - 'scripts/test_postcard.py'
       - 'scripts/verify-postcard.py'
@@ -236,6 +238,8 @@ on:
       - 'crates/glassloom/examples/studio.rs'
       - 'crates/glassloom/examples/studio/**'
       - 'evidence/verification/material-contrast/**'
+      - 'evidence/verification/material-bounded/**'
+      - 'evidence/verification/material-split/**'
       - 'evidence/verification/material-finish/**'
       - 'evidence/verification/material-text/**'
       - 'evidence/verification/material-balance/**'
@@ -249,6 +253,7 @@ on:
       - 'site/scripts/test-panel-editors.mjs'
       - 'site/scripts/test-panel-escape.mjs'
       - 'site/scripts/test-panel-parent.mjs'
+      - 'site/scripts/test-panel-frames.mjs'
       - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
       - 'site/scripts/help-press.mjs'
@@ -496,6 +501,7 @@ on:
       - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
+      - 'scripts/verify-help-book.py'
       - 'scripts/check-guides-linux'
       - 'ports/windows/help-routing.ps1'
       - 'ports/linux/guide_input.py'
@@ -511,6 +517,7 @@ on:
       - 'scripts/verify-share-windows.py'
       - 'scripts/verify-status-windows.py'
       - 'ports/windows/share-windows.ps1'
+      - 'ports/windows/postcard-receiver/**'
       - 'ports/windows/status-windows.ps1'
       - 'ports/linux/share_portal.py'
       - 'ports/linux/share_receiver.py'
@@ -525,6 +532,8 @@ on:
       - 'site/scripts/test-help-routing.mjs'
       - 'reference/interaction/HelpReplay.swift'
       - 'reference/interaction/HelpReference.swift'
+      - 'reference/interaction/HelpBookReference.swift'
+      - 'reference/interaction/HelpBookReplay.swift'
       - 'reference/interaction/GuideReference.swift'
       - 'evidence/verification/help-routing/**'
       - 'evidence/verification/shapes/coarse-rim/**'
@@ -1286,6 +1295,8 @@ jobs:
             evidence/verification/window-scenes
             evidence/verification/document-scenes
             evidence/verification/material-contrast
+            evidence/verification/material-bounded
+            evidence/verification/material-split
             evidence/verification/material-finish
             evidence/verification/material-text
             evidence/verification/material-balance
@@ -1379,6 +1390,7 @@ jobs:
           diff -u evidence/verification/document-scenes/results.json "$RUNNER_TEMP/document-scenes.json"
           /usr/bin/python3 scripts/verify-material-contrast.py
           /usr/bin/python3 scripts/verify-material-contrast.py --finish
+          /usr/bin/python3 evidence/verification/material-bounded/verify.py
           /usr/bin/python3 scripts/verify-material-live.py
           /usr/bin/python3 scripts/verify-material-text.py
           /usr/bin/python3 scripts/verify-material-text.py --balanced
@@ -1401,6 +1413,7 @@ jobs:
           /usr/bin/python3 scripts/check-webkit-share --check-recorded
           /usr/bin/python3 scripts/test_share_destination.py
           /usr/bin/python3 scripts/verify-help-routing.py
+          /usr/bin/python3 scripts/verify-help-book.py
           /usr/bin/python3 scripts/check-webkit-help --check-recorded
           /usr/bin/python3 scripts/test_webkit_help.py
           /usr/bin/python3 scripts/test_help_routing.py
@@ -1413,6 +1426,7 @@ jobs:
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py
+          /usr/bin/python3 scripts/verify-postcard-motion.py
           /usr/bin/python3 -m unittest scripts.test_desktop_shape_masks scripts.test_shape_actions scripts.test_ellipse_stroke
           /usr/bin/python3 scripts/verify-desktop-shape-masks.py --check-recorded > /dev/null
           /usr/bin/python3 scripts/capture-shape-masks.py --check-recorded
@@ -1795,7 +1809,8 @@ jobs:
           /usr/bin/python3 scripts/verify-help-routing.py --web "$RUNNER_TEMP/help.json"
           node site/scripts/test-help-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/help-web.json"
           env -u SITE_URL node site/scripts/test-status-web.mjs "$RUNNER_TEMP/unpacked/glassloom-web" "$RUNNER_TEMP/status-web.json"
-          /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json"
+          node site/scripts/test-panel-frames.mjs "${modules[0]}" > "$RUNNER_TEMP/status-bridge.json"
+          /usr/bin/python3 scripts/verify-status-web.py --package "$RUNNER_TEMP/status-web.json" --bridge "$RUNNER_TEMP/status-bridge.json"
           node site/scripts/test-panel-editors.mjs "${modules[0]}" > "$RUNNER_TEMP/status-editors.json"
           node site/scripts/test-panel-editors.mjs "${modules[0]}" --ownership > "$RUNNER_TEMP/status-ownership.json"
           node site/scripts/test-panel-escape.mjs "${modules[0]}" > "$RUNNER_TEMP/status-escape.json"
