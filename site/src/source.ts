@@ -13,6 +13,7 @@ export const sources = [
   { path: "evidence/verification/document-scenes/README.md", file: "document-scenes", label: "Desktop document and utility windows" },
   { path: "evidence/verification/settings-link/README.md", file: "settings-link", label: "Opening and returning from Settings" },
   { path: "evidence/verification/shapes/coarse-rim/README.md", file: "coarse-rim", label: "Dark rim comparison at 1×" },
+  { path: "evidence/verification/status-windows/README.md", file: "status-windows", label: "Windows notification clicks and command focus" },
   { path: "evidence/verification/status-mac/README.md", file: "status-mac", label: "Mac status items across applications" },
   { path: "evidence/verification/status-web/README.md", file: "status-web", label: "Web status menus and focus transfer" },
   { path: "evidence/verification/device-import/README.md", file: "device-import", label: "Simulated camera imports in Chromium" },

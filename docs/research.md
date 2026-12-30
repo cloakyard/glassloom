@@ -4098,7 +4098,7 @@ The [Lightbox study](../evidence/interaction/lightbox/README.md) follows a scann
 
 Moving Sidebar to the right preserved its action. Removing it left the scan visible. Replacing it with Clear and clicking the replacement removed the scan on all six runs. The panel uses the same glass popover as other views with its content backing set to 0.72. On Linux both calls from a private status watcher opened the panel. Tab cycled between the two buttons, and dismissal returned focus to Capture.
 
-The Mac and Windows runs registered native status items and activated the controller from the window. Physical clicks in the status area, a detached panel, live device transfer and comparisons with native toolbar behavior still need testing. The Mac ran with Reduce Transparency and Reduce Motion enabled.
+The original Mac and Windows runs activated the controller from the window. The Mac ran with Reduce Transparency and Reduce Motion enabled. A [Mac status item replay](../evidence/verification/status-mac/README.md) later opened a detached menu and panel while another app stayed active. The [Windows notification replay](../evidence/verification/status-windows/README.md) opened both surfaces in Lightbox, skipped disabled commands and removed the icon when the owner closed. Physical input, live device transfer and native toolbar comparisons remain open.
 
 ### Sharing in Postcard
 

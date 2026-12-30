@@ -8,7 +8,7 @@
 | [Windows](windows/results.json) | Windows Server 2022, 96 DPI | Windows registered a notification icon. The client area stayed at 680 × 456. |
 | [Linux](linux/results.json) | X11 and Wayland at 1× and 2× | A private StatusNotifierWatcher received the registration. The test sent Activate and ContextMenu to the registered item. AT-SPI recorded the focused control and available commands. |
 
-The [desktop run](https://github.com/cloakyard/glassloom/actions/runs/49466141582) supplied the Mac and Windows captures. Both use the in-window trigger and the A shortcut to exercise the same controller as the platform callback. A person still needs to click the menu bar item and notification icon, including after switching applications. The popover opens in its owning window. A detached status panel, physical hardware, native toolbar customization, screen reader speech and SwiftUI comparisons remain open.
+The [desktop run](https://github.com/cloakyard/glassloom/actions/runs/49466141582) supplied the Mac and Windows captures. Both use the in-window trigger and the A shortcut to exercise the same controller as the platform callback. Later [Mac](../../verification/status-mac/README.md) and [Windows](../../verification/status-windows/README.md) studies clicked the actual status item with injected input. On Mac the detached menu and panel preserve the active app. Windows activates the owning window. Physical input, native toolbar customization, screen reader speech and comparisons on other displays remain open.
 
 ## Linux dependency check
 

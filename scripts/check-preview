@@ -26,6 +26,7 @@ python=${PYTHON:-python3}
 "$python" evidence/performance/material-solver/run.py
 "$python" scripts/test_material_motion.py
 "$python" scripts/verify-status-mac.py
+"$python" scripts/verify-status-windows.py
 "$python" scripts/verify-status-web.py
 "$python" scripts/test_status_mac.py
 "$python" scripts/verify-default-windows.py --check-recorded
