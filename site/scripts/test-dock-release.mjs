@@ -9,6 +9,7 @@ import {build} from "esbuild";
 import {chromium,firefox,webkit} from "playwright";
 
 const baseline=process.argv.includes("--baseline");
+const work=process.argv.includes("--work");
 const root=resolve(process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url)));
 const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   export {mountTabDock} from "./navigation.mjs";
@@ -17,7 +18,7 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
 
-function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce}) {
+function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,drift}) {
   const bar=document.createElement("nav");
   document.body.prepend(bar);
   const group=bar.appendChild(document.createElement("div"));
@@ -49,9 +50,9 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce}) {
   window.cancelAnimationFrame=i=>pending.delete(i);
   const bounds=bar.getBoundingClientRect();
   const button=buttons[selected?0:2], box=button.getBoundingClientRect();
-  function contact(type) {
+  function contact(type,dx=0) {
     const evt=new PointerEvent(type,{pointerType:"touch",pointerId:7,isPrimary:true,button:0,
-      buttons:+(type==="pointerdown"),bubbles:true,cancelable:true,clientX:box.x+box.width/2,clientY:box.y+box.height/2});
+      buttons:+(type==="pointerdown" || type==="pointermove"),bubbles:true,cancelable:true,clientX:box.x+box.width/2+dx,clientY:box.y+box.height/2});
     Object.defineProperty(evt,"timeStamp",{value:now});
     button.dispatchEvent(evt);
   }
@@ -81,6 +82,9 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce}) {
   if(Math.abs(box.width-slot)>.01 || document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)!==button)
     throw Error("Test missed the intended button");
   if((bar.dataset.glSpace==="tablet")!==(innerWidth===820)) throw Error("Wrong bar size");
+  let exponentials=0;
+  const exp=Math.exp;
+  if(work) Math.exp=t=>{exponentials++;return exp(t)};
   frame(0);
   contact("pointerdown");
   frame(0);
@@ -90,7 +94,26 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce}) {
   now=1000+hold;
   contact(cancel?"pointercancel":"pointerup");
   const path=Array.from({length:73},(_,i)=>frame(hold+1000*i/120));
-  const rest=frame(hold+2000);
+  if(drift) {
+    // Stay inside the selected button but give the two shoulders
+    // different return curves. Catch them in flight and after rest.
+    let t=hold+1400;
+    const advance=ms=>path.push(frame(t+=ms));
+    advance(0);
+    contact("pointerdown");
+    advance(96);
+    contact("pointermove",mirror?-17:17);
+    advance(16);
+    contact("pointerup",mirror?-17:17);
+    for(const delay of [40,1000]) {
+      advance(delay);
+      contact("pointerdown");
+      for(let i=0;i<16;i++) advance(1000/120);
+      contact("pointerup");
+      for(let i=0;i<16;i++) advance(1000/120);
+    }
+  }
+  const rest=frame(hold+(drift?5000:2000));
   const active=buttons.findIndex(btn=>btn.getAttribute(picker?"aria-checked":"aria-selected")==="true");
   const end=buttons[cancel||selected ? 0 : 2].getBoundingClientRect();
   if(Math.abs(rest[0]-end.x-end.width/2)>.1 || Math.abs(rest[1]-end.width)>.1 ||
@@ -108,7 +131,8 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce}) {
   window.cancelAnimationFrame=cancelFrame;
   delete performance.now;
   delete timeline.currentTime;
-  return {events,active,path,raised};
+  if(work) Math.exp=exp;
+  return {events,active,path,raised,exponentials};
 }
 
 function difference(before,after) {
@@ -124,7 +148,7 @@ for(const engine of [chromium,webkit,firefox]) {
       <div id="pA"></div><div id="pB"></div><div id="pC"></div>`);
     await page.addScriptTag({content:outputFiles[0].text});
     async function run(opts) {
-      const result=await page.evaluate(probe,opts);
+      const result=await page.evaluate(probe,{...opts,work});
       assert.deepEqual(result.events,opts.cancel||opts.selected ? [] : [2]);
       assert.equal(result.active,opts.cancel||opts.selected ? 0 : 2);
       return result;
@@ -138,6 +162,7 @@ for(const engine of [chromium,webkit,firefox]) {
           [227,{spring:{releaseDuration:120}}],[259.5,{spring:{duration:400}}],[227,{reduce:true}]
         ]) {
           const options={picker,mirror,skip:mirror,slot:81,...variant};
+          if(work && options.selected) options.drift=true;
           await page.emulateMedia({reducedMotion:options.reduce?"reduce":"no-preference"});
           const a=await run({...options,hold:time});
           const b=await run({...options,hold:time+1});
@@ -149,6 +174,7 @@ for(const engine of [chromium,webkit,firefox]) {
             assert(Math.max(...delta)<.5,JSON.stringify(row));
             if(jump!==null) assert(jump<.1,JSON.stringify(row));
           }
+          if(work) row.traces=[a,b];
           rows.push(row);
         }
       }

@@ -111,6 +111,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
   // The two axes share the same press. Horizontal momentum can shorten
   // the return along the bar while the top and bottom are still raised.
   const normal = spring.makeLift();
+  let split = false;
   let verticalLift = 0, releaseStrain = 0, edgeRate = 0;
   let magnifier;
   function setPressure(next) {
@@ -360,8 +361,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       // the plate, unloading compresses it, a hold leaves a small bias.
       flex = Math.max(-1,Math.min(1,.15*Math.abs(tension)+(recoil ? 3.5*tension*rate : 0)));
     }
-    const {lift,moving} = response.sample(now);
-    const rise = normal.sample(now);
+    // A shared press has one analytical trajectory. Keep both input
+    // histories so a horizontal throw can still detach the vertical axis
+    // at the exact release time, even between two display callbacks.
+    const pressurePoint = response.sample(now);
+    const {lift,moving} = pressurePoint;
+    const rise = split ? normal.sample(now) : pressurePoint;
     const carried = magnifier?.sample(now,true);
     if (carried && !carried.moving && !held) magnifier = undefined;
     // Let a touch plate finish falling under a mouse grip. Track its
@@ -507,6 +512,12 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       heldSince = started;
       pull = 0;
       grip = box;
+      // A re-grip during a throw may inherit two different velocities.
+      // Only share the rising sample again when the launch states agree.
+      if (split) {
+        const x = response.motion(started), y = normal.motion(started);
+        split = x.value!==y.value || x.velocity!==y.velocity;
+      }
       response.press(started);
       normal.press(started);
       input = pointerType;
@@ -625,6 +636,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
           coast = {energy,edge,load,reach,start:now};
         }
       }
+      if (verticalCurve) split = true;
       response.release(liftAt,cancelled,curve,false);
       normal.release(liftAt,cancelled,verticalCurve ?? curve,false);
       magnifier?.release(now,cancelled,curve,false);
@@ -639,6 +651,7 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       clock.reset();
       response.reset();
       normal.reset();
+      split = false;
       transit = undefined;
       projection.rate = projection.offset = projection.outline = 0;
       verticalLift = releaseStrain = edgeRate = 0;
