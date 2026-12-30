@@ -82,9 +82,11 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After the Coastline dock shader, glassloom-b0d7979184ed1a70 | 58 | 971,829 |
 | After eager WebGL submission and the reduced-motion Search fix, glassloom-212af6cf27b3c877 | 58 | 972,303 |
 | After the mouse drag fix, glassloom-bb3c45027b4ebce3 | 58 | 972,625 |
+| After interruptible Help transitions, glassloom-7bcbf0443f2b496a | 58 | 975,626 |
+| After guarding transformed dialog exits, glassloom-787111effd5d1257 | 58 | 976,252 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 412,218 |
 
-The default entry now loads 59,789 more bytes of JavaScript than before removal. Direct imports save 560,407 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 63,416 more bytes of JavaScript than before removal. Direct imports save 564,034 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -153,6 +155,10 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+The [Help exit checks](../../verification/help-web/motion/README.md) added 626 bytes to the default entry and no new imports. Three builds of `glassloom-787111effd5d1257` produced identical 514,819-byte ZIPs with SHA-256 `7a865b3f43fa2cce497e0131aecd1f185f4a3669dcac6955798b2982b41c676f`. The standalone [consumer](../../web/consumer.json), 86 checksums, 85 file comparisons, extracted React editor, 720 slider handoffs and 18 window profiles passed. The matching runtime passed 396 modal handoffs, 24 sheet interruptions and 12 nested frame cases.
+
+The [interruptible Help popover](../../verification/help-web/motion/README.md) added 3,001 bytes to the full entry. Direct form imports stayed at 412,218 bytes. Three builds of `glassloom-7bcbf0443f2b496a` yielded identical 514,586-byte ZIPs with SHA-256 `a0f70f191c43b7991f5dd542b4fe2b4c2e75bf59513b2a8e32391d16c02188c3`. All 86 checksums and 85 runtime and example file comparisons passed. The [consumer](../../web/consumer.json), React editor, 720 slider handoffs, 18 window profiles, 12 Help motion profiles, 18 local Help cycles and 15 guide openings passed.
 
 The [mouse drag fix](../../interaction/convergence/search-mobile/compact/immediate/README.md#mouse-and-touch-on-the-packaged-controls) added 322 bytes to both import paths. Three builds of `glassloom-bb3c45027b4ebce3` produced identical 513,644-byte ZIPs with SHA-256 `edeb1603a8e0a008ea4ca5aa1dda41fbab174520fdd922802daea133294852e9`. The [consumer](../../web/consumer.json), all 86 checksum checks, 85 runtime and example file comparisons, the React editor, 720 slider handoffs and 18 window profiles passed.
 
