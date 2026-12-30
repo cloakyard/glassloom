@@ -8,6 +8,61 @@ ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/verification/help-rout
 LABEL = "Calendar help"
 
 
+def grade_nested(host, rows, trace):
+    native = host == "swiftui"
+    size = 44 if host == "touch" else 24
+    calendar, session = LABEL, "Session help"
+    # Focus targets also identify which layers should remain in the AX tree.
+    steps = [
+        ("start", None),
+        ("click Calendar help", session),
+        ("Escape", calendar),
+        ("click Calendar help", session),
+        ("click Session help", "Back"),
+    ]
+    if native:
+        # Two Escapes left both SwiftUI popovers open on this host.
+        steps += [("Escape", "Back"), ("Escape", "Back"),
+                  ("AXPress Back", session), ("AXPress Done", calendar)]
+    else:
+        steps += [("Escape", session), ("Escape", calendar)]
+    steps += [("AXPress Calendar help", session), ("AXPress Session help", "Back"),
+              ("AXPress Back", session), ("AXPress Done", calendar)]
+    if not native:
+        steps += [("Space", session), ("Tab", "Done"), ("Shift-Tab", session),
+                  ("Space", "Back"), ("Tab", "Back"), ("Space", session),
+                  ("Tab", "Done"), ("Space", calendar)]
+    assert len(rows) == len(steps), host
+    opened = []
+    previous = None
+    for row, (step, target) in zip(rows, steps):
+        assert row["step"] == step, row
+        if step.startswith(("click ", "AXPress ")) and step.endswith(" help"):
+            opened.append(step.split(" ", 1)[1])
+        elif step == "Space" and previous in (calendar, session):
+            opened.append(previous)
+        assert row["outer"] == opened.count(calendar) and row["inner"] == opened.count(session), row
+        buttons = {calendar: [size, size]}
+        if target in ("Back", "Done", session):
+            buttons[session] = [size, size]
+            buttons["Done"] = [56, 24] if native else [60, 28]
+        if target == "Back":
+            buttons["Back"] = [54, 24] if native else [208, 28]
+        assert row["buttons"] == buttons, row
+        focus = ["AXButton", target] if target else ["AXMenuButton", "Winter studio"]
+        assert row["focus"] == (["AXWindow", "Almanac"] if native else focus), row
+        previous = target
+    assert trace == opened, (host, trace)
+
+
+def grade_layers(folder):
+    for host in ("swiftui", "desktop", "touch"):
+        rows = json.loads((folder / f"nested-{host}.json").read_text())
+        trace = (folder / f"nested-{host}.log").read_text().splitlines()
+        grade_nested(host, rows, trace)
+    print("Verified 51 nested Help checkpoints across SwiftUI and both Glassloom layouts.")
+
+
 def grade_mac(host, width, rows):
     # AXPress again while open calls the same action. A mouse click in the
     # same location instead dismisses the panel without reopening it.
@@ -220,6 +275,7 @@ if __name__ == "__main__":
         raise SystemExit("Enable Python assertions to verify Help routing")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mac", type=Path, default=ARCHIVE)
+    parser.add_argument("--nested", type=Path, default=ARCHIVE / "nested")
     parser.add_argument("--web", type=Path, default=ARCHIVE / "web.json")
     parser.add_argument("--guides", type=Path, default=ARCHIVE)
     parser.add_argument("--contacts", type=Path, default=ARCHIVE)
@@ -230,6 +286,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if bool(args.linux) != bool(args.wayland):
         parser.error("Supply both --linux and --wayland from the same build")
+    grade_layers(args.nested)
     grade_windows(args.windows)
     grade_contacts(args.contacts)
     grade_guides(args.guides)

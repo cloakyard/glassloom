@@ -143,9 +143,113 @@ private func guide(_ app: AXUIElement, _ pid: pid_t, _ host: String, _ log: URL,
     return ["name": label, "role": role, "size": [bounds.width, bounds.height], "steps": steps]
 }
 
+private func nested(_ app: AXUIElement, _ pid: pid_t, _ host: String, _ log: URL,
+                    _ active: () -> Bool) throws -> [[String: Any]] {
+    let names = ["Calendar help", "Session help", "Done", "Back"]
+    func controls() -> [AXUIElement] {
+        (attr(app, "AXWindows") as? [AXUIElement] ?? []).flatMap(tree).filter {
+            text($0, "AXRole") == "AXButton" && names.contains(name($0))
+        }
+    }
+    for _ in 0..<80 {
+        wait(0.1)
+        if active(), controls().count == 1 { break }
+    }
+    guard active(), let window = (attr(app, "AXWindows") as? [AXUIElement])?.first
+        else { throw Failure.inactive }
+    var origin = CGPoint(x: 68, y: 112)
+    AXUIElementSetAttributeValue(window, "AXPosition" as CFString, AXValueCreate(.cgPoint, &origin)!)
+    var rows = [[String: Any]]()
+    func sample(_ step: String) throws {
+        wait(0.4)
+        guard active(), let focused = attr(app, "AXFocusedUIElement") else { throw Failure.inactive }
+        let focus = focused as! AXUIElement
+        var visible = [String: [CGFloat]]()
+        for item in controls() {
+            let rect = try frame(item)
+            guard attr(item, "AXEnabled") as? Bool == true, visible[name(item)] == nil else {
+                throw Failure.missing(name(item))
+            }
+            visible[name(item)] = [rect.width, rect.height]
+        }
+        let trace = try String(contentsOf: log, encoding: .utf8).split(separator: "\n")
+        let row: [String: Any] = [
+            "step": step, "focus": [text(focus, "AXRole"), name(focus)], "buttons": visible,
+            "outer": trace.filter { $0 == "Calendar help" }.count,
+            "inner": trace.filter { $0 == "Session help" }.count,
+        ]
+        rows.append(row)
+        print(host, row)
+    }
+    func press(_ label: String) throws {
+        guard active(), let target = controls().first(where: { name($0) == label }),
+              AXUIElementPerformAction(target, kAXPressAction as CFString) == .success
+        else { throw Failure.missing(label) }
+        try sample("AXPress " + label)
+    }
+    func click(_ label: String) throws {
+        guard let target = controls().first(where: { name($0) == label }) else {
+            throw Failure.missing(label)
+        }
+        let frame = try frame(target)
+        let point = CGPoint(x: frame.midX, y: frame.midY)
+        var hit: AXUIElement?
+        var owner: pid_t = -1
+        AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(),
+                                         Float(point.x), Float(point.y), &hit)
+        guard active(), let hit, AXUIElementGetPid(hit, &owner) == .success, owner == pid,
+              name(hit) == label else { throw Failure.obstructed }
+        for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+            let event = CGEvent(mouseEventSource: nil, mouseType: type,
+                                mouseCursorPosition: point, mouseButton: .left)!
+            event.setIntegerValueField(.mouseEventClickState, value: 1)
+            event.post(tap: .cghidEventTap)
+            wait(0.05)
+        }
+        try sample("click " + label)
+    }
+    func key(_ name: String, _ code: CGKeyCode, shift: Bool = false) throws {
+        guard active() else { throw Failure.inactive }
+        for down in [true, false] {
+            let event = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: down)!
+            event.flags = shift ? .maskShift : []
+            event.postToPid(pid)
+            wait(0.04)
+        }
+        try sample(name)
+    }
+    try sample("start")
+    try click("Calendar help")
+    try key("Escape", 53)
+    try click("Calendar help")
+    try click("Session help")
+    try key("Escape", 53)
+    try key("Escape", 53)
+    if controls().contains(where: { name($0) == "Back" }) { try press("Back") }
+    if controls().contains(where: { name($0) == "Done" }) { try press("Done") }
+    try press("Calendar help")
+    try press("Session help")
+    try press("Back")
+    try press("Done")
+    if host != "nested-swiftui" {
+        try key("Space", 49)
+        try key("Tab", 48)
+        try key("Shift-Tab", 48, shift: true)
+        try key("Space", 49)
+        try key("Tab", 48)
+        try key("Space", 49)
+        try key("Tab", 48)
+        try key("Space", 49)
+    }
+    return rows
+}
+
 private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: path)
+    if host.hasPrefix("nested-") {
+        process.arguments = ["--nested-help"] + (host == "nested-touch" ? ["--touch"] : [])
+    }
     if host == "glassloom-touch" { process.arguments = ["--touch"] }
     if host == "glassloom-covered" { process.arguments = ["--covered-help"] }
     if host == "guide-link" { process.arguments = ["--links"] }
@@ -160,6 +264,16 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let pid = process.processIdentifier
     let app = AXUIElementCreateApplication(pid)
     func active() -> Bool { process.isRunning && NSWorkspace.shared.frontmostApplication?.processIdentifier == pid }
+    if host.hasPrefix("nested-") {
+        let report = try nested(app, pid, host, log, active)
+        let lines = try report.map {
+            String(decoding: try JSONSerialization.data(withJSONObject: $0, options: [.sortedKeys]),
+                   as: UTF8.self)
+        }
+        let json = "[\n  " + lines.joined(separator: ",\n  ") + "\n]\n"
+        try json.write(to: out.appendingPathComponent(host + ".json"), atomically: true, encoding: .utf8)
+        return
+    }
     if host.hasPrefix("guide-") {
         let report = try guide(app, pid, host, log, active)
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
@@ -189,7 +303,9 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         var rowX: CGFloat?
         if action == "escape" {
             for down in [true, false] {
-                CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)!.post(tap: .cghidEventTap)
+                let event = CGEvent(keyboardEventSource: nil, virtualKey: 53, keyDown: down)!
+                event.flags = []
+                event.postToPid(pid)
                 wait(0.04)
             }
         } else if action != "start" {
@@ -271,9 +387,15 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
 
 private func run() throws {
     let args = CommandLine.arguments
-    guard (args.count == 4 || (args.count == 5 && args[4] == "--guides")), AXIsProcessTrusted(), CGPreflightPostEventAccess() else { throw Failure.noAccess }
+    guard (args.count == 4 || (args.count == 5 && ["--guides", "--nested"].contains(args[4]))), AXIsProcessTrusted(), CGPreflightPostEventAccess() else { throw Failure.noAccess }
     let out = URL(fileURLWithPath: args[3])
     try FileManager.default.createDirectory(at: out, withIntermediateDirectories: false)
+    if args.count == 5 && args[4] == "--nested" {
+        try replay(args[1], "nested-swiftui", out)
+        try replay(args[2], "nested-desktop", out)
+        try replay(args[2], "nested-touch", out)
+        return
+    }
     if args.count == 5 {
         try replay(args[1], "guide-swiftui", out)
         for host in ["guide-link", "guide-desktop", "guide-touch"] {

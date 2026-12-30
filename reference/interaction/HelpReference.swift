@@ -1,6 +1,26 @@
 import AppKit
 import SwiftUI
 
+private struct SessionHelp: View {
+    @State private var open = false
+    var body: some View {
+        HelpLink {
+            print("Session help")
+            fflush(stdout)
+            open = true
+        }
+        .accessibilityLabel("Session help")
+        .popover(isPresented: $open) {
+            VStack {
+                Text("Select a session again to remove it.")
+                Button("Back") { open = false }
+            }
+            .padding(18)
+            .frame(width: 244, height: 132)
+        }
+    }
+}
+
 private struct HelpContent: View {
     @State private var open = false
     var body: some View {
@@ -18,7 +38,14 @@ private struct HelpContent: View {
                         Text("Plan your visit")
                         Text("Choose one arrival and any number of sessions. Faded dates are unavailable.")
                         Text("Move with arrows. Press Space to select. Page Up and Page Down change months.")
-                        Button("Done") { open = false }
+                        if CommandLine.arguments.contains("--nested-help") {
+                            HStack {
+                                SessionHelp()
+                                Button("Done") { open = false }
+                            }
+                        } else {
+                            Button("Done") { open = false }
+                        }
                     }
                     .padding(18)
                     .frame(width: 306, height: 222)

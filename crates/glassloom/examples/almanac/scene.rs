@@ -16,6 +16,7 @@ fn day(month: u8, day: u8) -> GlassDate {
 pub struct Almanac {
     study: bool,
     covered_help: bool,
+    session_help: Option<SessionHelp>,
     spring: bool,
     desktop: bool,
     arrival: GlassDate,
@@ -41,6 +42,13 @@ impl Almanac {
             study: study(),
             covered_help: std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
                 && std::env::args_os().any(|arg| arg == "--covered-help"),
+            session_help: (std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
+                && std::env::args_os().any(|arg| arg == "--nested-help"))
+            .then(|| SessionHelp {
+                panel: GlassPopover::new(size(px(244.), px(132.))).label("Session help"),
+                opener: cx.focus_handle().tab_stop(true),
+                back: cx.focus_handle().tab_stop(true),
+            }),
             spring: false,
             desktop: false,
             arrival: day(1, 31),
@@ -100,12 +108,14 @@ impl Render for Almanac {
         }
         let help = self.help.clone().strength(strength);
         let (show, close) = (help.clone(), help.clone());
-        let (opener, done) = (self.opener.clone(), self.done.clone());
+        let opener = self.opener.clone();
+        let nested = self.session_help.as_ref();
+        let initial = nested.map_or(&self.done, |session| &session.opener).clone();
         let button = GlassHelpLink::new("help", "Calendar help", move |w, cx| {
             if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
                 println!("Calendar help");
             }
-            show.present(&opener, &done, w, cx)
+            show.present(&opener, &initial, w, cx)
         })
         .strength(strength)
         .track_focus(&self.opener);
@@ -261,15 +271,69 @@ impl Render for Almanac {
             .child(line().h(px(328.)).child(panel(arrival.into_any_element())).child(panel(sessions.into_any_element())))
             .child(div().flex_none().h(px(68.)).pt(px(12.)).flex().items_center().children(actions))
             .child(help.overlay("instructions",||{
+                let done = GlassButton::new("done", "Done", move |w,cx| close.dismiss(w,cx))
+                    .track_focus(&self.done).strength(strength);
+                let actions = if let Some(session) = nested {
+                    div().flex().items_center().justify_between()
+                        .child(session.trigger(strength)).child(done).into_any_element()
+                } else {
+                    done.into_any_element()
+                };
                 div().size_full().flex().flex_col().p(px(18.)).justify_between()
                     .child(GlassText::new("title","Plan your visit"))
                     .child(GlassText::new("copy","Choose one arrival and any number of sessions. Faded dates are unavailable."))
                     .child(GlassText::new("keys","Move with arrows. Press Space to select. Page Up and Page Down change months."))
-                    .child(GlassButton::new("done","Done",move |w,cx|close.dismiss(w,cx))
-                        .track_focus(&self.done).strength(strength))
+                    .child(actions)
             }))
+            .children(nested.map(|session| session.overlay(strength)))
     }
 }
+
+// Keep the second layer outside the first panel's clip. Its focus returns to
+// the inner Help trigger before the outer panel restores the toolbar opener.
+struct SessionHelp {
+    panel: GlassPopover,
+    opener: FocusHandle,
+    back: FocusHandle,
+}
+
+impl SessionHelp {
+    fn trigger(&self, strength: f32) -> impl IntoElement + use<> {
+        let show = self.panel.clone();
+        let (opener, back) = (self.opener.clone(), self.back.clone());
+        self.panel.anchor(
+            GlassHelpLink::new("session-help", "Session help", move |w, cx| {
+                println!("Session help");
+                show.present(&opener, &back, w, cx)
+            })
+            .strength(strength)
+            .track_focus(&self.opener),
+        )
+    }
+
+    fn overlay(&self, strength: f32) -> impl IntoElement + use<> {
+        let panel = self.panel.clone().strength(strength);
+        let close = panel.clone();
+        panel.overlay("session-instructions", || {
+            div()
+                .size_full()
+                .flex()
+                .flex_col()
+                .p(px(18.))
+                .justify_between()
+                .child(GlassText::new(
+                    "detail",
+                    "Select a session again to remove it.",
+                ))
+                .child(
+                    GlassButton::new("back", "Back", move |w, cx| close.dismiss(w, cx))
+                        .track_focus(&self.back)
+                        .strength(strength),
+                )
+        })
+    }
+}
+
 fn study() -> bool {
     std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
         && std::env::args().any(|arg| arg == "--almanac-study")

@@ -21,6 +21,32 @@ At each of ten checkpoints, the driver probed the center and points 1 pt inside 
 
 The [SwiftUI](swiftui.log), [Glassloom Desktop](glassloom.log) and [Glassloom Touch](glassloom-touch.log) action traces agree. The three opening clicks and both AXPress requests each fired once. The final dismissal click fired no action. SwiftUI reported the window as focused throughout. Glassloom explicitly moves focus to Done and restores it to Help for keyboard operation.
 
+## Nested Calendar and Session help
+
+On December 30, 2026 two runs on the same M2 Max running macOS 27.3.1 (26C91) and Xcode 27.3 (27C47) produced byte-identical logs and accessibility snapshots. A second Help button inside Calendar help opens instructions about changing a session. This fixture uses two ordinary Glassloom popovers anchored to separate Help buttons. Both overlays live at the window level so the inner panel can draw beyond the first. The normal Almanac example remains a single panel.
+
+| Check | [SwiftUI](nested/nested-swiftui.json) | [Desktop](nested/nested-desktop.json) | [Touch layout](nested/nested-touch.json) |
+| --- | --- | --- | --- |
+| Both Help buttons | 24 pt | 24 pt | 44 pt |
+| Escape with only Calendar open | Closes Calendar | Closes Calendar | Closes Calendar |
+| Two Escapes after opening Session | Both panels remained open | Closes Session, then Calendar | Closes Session, then Calendar |
+| AXPress Back, then Done | Closes one panel per action | Closes one panel per action | Closes one panel per action |
+| Focus after Back, then Done | Window both times | Session help, then Calendar help | Session help, then Calendar help |
+
+The [driver](../../../reference/interaction/HelpReplay.swift) requires each opening click to hit the intended AXButton in the foreground app. It sends unmodified Quartz key presses directly to the process and samples after 400 ms. The initial single-panel Escape checks that the keyboard path works. With both panels open the SwiftUI run needed Back and Done before the next cycle. Glassloom keeps its one-layer-per-Escape behavior for keyboard users. This is an observed difference on this host.
+
+In both Glassloom layouts, Space on the restored opener starts another cycle. Tab and Shift-Tab move between Session help and Done. Space opens Session, Tab stays on Back, and Space restores Session help. Tab followed by Space dismisses Calendar and restores its toolbar button. The [desktop](nested/nested-desktop.log) and [touch](nested/nested-touch.log) traces each record four Calendar requests and three Session requests. [SwiftUI](nested/nested-swiftui.log) reported window focus throughout, so the extra keyboard traversal runs only in Glassloom. This test covers synthetic clicks, key events and AXPress. Spoken feedback, physical touch and nested outside clicks remain unverified.
+
+After building the SwiftUI reference, driver and Almanac as in [Repeat](#repeat), run the following in the same shell.
+
+```sh
+bin="${CARGO_TARGET_DIR:-target}/debug/examples/almanac"
+"$out/replay" "$out/reference" "$bin" "$out/first" --nested
+"$out/replay" "$out/reference" "$bin" "$out/second" --nested
+diff -qr "$out/first" "$out/second"
+python3 scripts/verify-help-routing.py --nested "$out/first"
+```
+
 ## A partly covered opener
 
 A separate [Almanac fixture](../../../crates/glassloom/examples/almanac/scene.rs) painted an opaque sibling over the leading half of Help, below the popover backdrop. Before opening, while open and after pressing Done, the driver probed both halves 3 pt from the button edges. The [previous result](before/glassloom-covered.json) exposed the covered half while open. In the [corrected result](glassloom-covered.json), the covered half returned the window at all three checkpoints. The visible half always returned Calendar help. AXPress opened the panel once and Done restored focus. Both full replays produced identical results.
@@ -55,7 +81,7 @@ Each layout uses one control ID and records 18 steps after the initial inspectio
 
 On December 30, 2026, the same Linux ARM64 binary passed all 54 transitions on each of two private displays at 1×. A repeat with the [Linux font fix](../material-motion/linux/README.md) preserved the callbacks, targets and focus. The saved reports use the updated build. Xwayland was disabled. Sway reported a focused 360 × 340 px `xdg_shell` client. Both displays exposed the same AT-SPI frames of 65 × 16 px for the link, 24 × 24 px for desktop Help and 44 × 44 px for touch-sized Help. The text link reported each destination, while the two Help buttons kept the URL private. In all six runs Field notes remained focused at the first Space, through the hold and replacement, and at the next independent press. Each trace contains six opens and eight sample events.
 
-The [verifier](../../../scripts/verify-help-routing.py) checks both event logs, the binary digest, native Wayland shell, AT-SPI focus and accessible frames. The comparison covers local routing with synthetic input. It does not establish SwiftUI URL dispatch or repeat policy, visual parity, physical touch, spoken feedback or native nested panels. The [macOS Help Book study](book/README.md) separately checks default and explicit book routing in the system viewer.
+The [verifier](../../../scripts/verify-help-routing.py) checks both event logs, the binary digest, native Wayland shell, AT-SPI focus and accessible frames. The comparison covers local routing with synthetic input. It does not establish SwiftUI URL dispatch or repeat policy, visual parity, physical touch, spoken feedback or nested guide routing. The [macOS Help Book study](book/README.md) separately checks default and explicit book routing in the system viewer.
 
 ### Replay guide input
 

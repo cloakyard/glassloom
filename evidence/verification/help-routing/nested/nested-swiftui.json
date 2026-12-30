@@ -1,0 +1,15 @@
+[
+  {"buttons":{"Calendar help":[24,24]},"focus":["AXWindow","Almanac"],"inner":0,"outer":0,"step":"start"},
+  {"buttons":{"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":0,"outer":1,"step":"click Calendar help"},
+  {"buttons":{"Calendar help":[24,24]},"focus":["AXWindow","Almanac"],"inner":0,"outer":1,"step":"Escape"},
+  {"buttons":{"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":0,"outer":2,"step":"click Calendar help"},
+  {"buttons":{"Back":[54,24],"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":2,"step":"click Session help"},
+  {"buttons":{"Back":[54,24],"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":2,"step":"Escape"},
+  {"buttons":{"Back":[54,24],"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":2,"step":"Escape"},
+  {"buttons":{"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":2,"step":"AXPress Back"},
+  {"buttons":{"Calendar help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":2,"step":"AXPress Done"},
+  {"buttons":{"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":1,"outer":3,"step":"AXPress Calendar help"},
+  {"buttons":{"Back":[54,24],"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":2,"outer":3,"step":"AXPress Session help"},
+  {"buttons":{"Calendar help":[24,24],"Done":[56,24],"Session help":[24,24]},"focus":["AXWindow","Almanac"],"inner":2,"outer":3,"step":"AXPress Back"},
+  {"buttons":{"Calendar help":[24,24]},"focus":["AXWindow","Almanac"],"inner":2,"outer":3,"step":"AXPress Done"}
+]
