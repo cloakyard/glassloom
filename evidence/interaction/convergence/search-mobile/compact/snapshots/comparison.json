@@ -200,6 +200,44 @@
         false,
         true
       ],
+      "restSamples": {
+        "before": {
+          "start": {
+            "medianRGB": [
+              186,
+              219,
+              237
+            ],
+            "fallbackColor": true
+          },
+          "returned": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          }
+        },
+        "after": {
+          "start": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          },
+          "returned": {
+            "medianRGB": [
+              127,
+              193,
+              225
+            ],
+            "fallbackColor": false
+          }
+        }
+      },
       "responses": [
         {
           "module": [
@@ -474,6 +512,44 @@
         true,
         false
       ],
+      "restSamples": {
+        "before": {
+          "start": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          },
+          "returned": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          }
+        },
+        "after": {
+          "start": {
+            "medianRGB": [
+              186,
+              219,
+              237
+            ],
+            "fallbackColor": true
+          },
+          "returned": {
+            "medianRGB": [
+              132,
+              169,
+              198
+            ],
+            "fallbackColor": false
+          }
+        }
+      },
       "responses": [
         {
           "module": [

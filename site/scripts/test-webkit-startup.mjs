@@ -4,9 +4,10 @@ import {pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 
 const matched=process.argv[3]==="--matched";
-const local=["--launch","--ready","--snapshots"].includes(process.argv[3]) ? process.argv[3].slice(2) : null;
+const local=process.argv[3]==="--dock-repeat" ? "dock/repeat" :
+  ["--launch","--ready","--snapshots","--dock"].includes(process.argv[3]) ? process.argv[3].slice(2) : null;
 assert.equal(process.argv.length,matched || local ? 4 : 3,
-  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots]");
+  "Usage: node site/scripts/test-webkit-startup.mjs VIEWER.html [--matched|--launch|--ready|--snapshots|--dock|--dock-repeat]");
 const file=pathToFileURL(process.argv[2]).href;
 const evidence=new URL("../../evidence/interaction/convergence/search-mobile/compact/delivery/",import.meta.url);
 const comparison=local ? JSON.parse(await readFile(new URL("../"+local+"/comparison.json",evidence),"utf8")).devices : null;
@@ -77,6 +78,8 @@ async function inspect(page) {
       const rows=Array.from(panel.querySelectorAll(".row"),row=>
         [row.querySelector("span").innerText,row.querySelector("strong").innerText]);
       panels[id]={rows,snapshot:panel.querySelector(".snapshot")?.textContent,links:Array.from(panel.querySelectorAll("h3"),h=>h.innerText).filter(s=>s.endsWith(" link")),
+        samples:Array.from(panel.querySelectorAll(".sample"),sample=>[sample.dataset.fallback,
+          getComputedStyle(sample.querySelector("span")).backgroundColor,sample.textContent]),
         build:panel.querySelector("code").innerText,dimensions:[img.naturalWidth,img.naturalHeight],
         width:box.width,height:box.height,cropHeight:crop.height,offset:crop.top-box.top};
     }
@@ -118,7 +121,16 @@ async function exercise(page,engine,width) {
           assert.ok(sheet.width>0 && row>0 && Math.abs(sheet.cropHeight-row)<=1,label+" wrong crop");
           assert.ok(Math.abs(sheet.offset-index*row)<=1,label+" wrong row");
           const report=reports[side][device];
-          if(local==="snapshots" && side==="after" && launch==="expansion"){
+          const endpoints=comparison?.[device].restSamples[side];
+          const samples=endpoints && launch==="expansion" ? ["start","returned"].map(id=>{
+            const {fallbackColor,medianRGB}=endpoints[id];
+            const label=id==="start"?"Opening":"Return";
+            const rgb=medianRGB.join(", ");
+            return [String(fallbackColor),"rgb("+rgb+")",label+" · "+
+              (fallbackColor?"Solid fallback":"Outside fallback range")+" · RGB "+rgb];
+          }) : [];
+          assert.deepEqual(sheet.samples,samples,label+" Search pixels");
+          if(report.snapshots && launch==="expansion"){
             const [a,b]=report.snapshots[state].relativeToLiveMs;
             const text=b<0 ? (-b)+" to "+(-a)+" ms before" : a>0 ? a+" to "+b+" ms after" : "across";
             assert.ok(sheet.snapshot?.includes(text+" the page’s live mark"),label+" wrong screenshot interval");

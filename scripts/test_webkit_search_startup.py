@@ -187,7 +187,10 @@ class LocalStartupViewer(unittest.TestCase):
                                 "--before", str(roots[0]), "--after", str(roots[1])]):
             viewer["main"]()
         self.assertEqual(output.read_text().count("</script>"), 1)
-        data = read(root, "report")["devices"]["phone"]["expansion"]["observed"]
+        phone_report = read(root, "report")["devices"]["phone"]
+        for side, folder in zip(("before", "after"), roots):
+            self.assertEqual(phone_report["restSamples"][side], read(folder / "iPhone-17", "rest")["samples"])
+        data = phone_report["expansion"]["observed"]
         self.assertEqual(data["before"]["maxCallbackGap"], dict(start=693, end=1136, duration=443))
         self.assertEqual([row["interactiveToArtContext"] for row in data.values()], [309, 2])
         self.assertEqual([p["firstPollToReady"] for p in data["before"]["programs"]], [1647, 0])

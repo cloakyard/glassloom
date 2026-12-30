@@ -93,6 +93,9 @@ def inspect_local(pairs, roots):
             _, responses, visits = grader["timings"](folder, layout)
             rest, _ = grader["samples"](folder, layout)
             run["restMatched"] = rest["matched"]
+            # Read both endpoints from the lossless strip. Neither the first tap
+            # nor the live mark can say which frame the compositor displayed.
+            run["restSamples"] = rest["samples"]
             run["responses"] = responses
             for visit, origin in zip(VISITS, visits):
                 if (model, origin) in origins:
@@ -129,6 +132,7 @@ def compare(pair):
             result[visit]["observed"] = dict(before=first[visit]["observed"], after=second[visit]["observed"])
     if "restMatched" in first:
         result["restMatched"] = [run["restMatched"] for run in pair]
+        result["restSamples"] = dict(before=first["restSamples"], after=second["restSamples"])
         result["responses"] = [run["responses"] for run in pair]
     return result
 
@@ -212,6 +216,9 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,415px),1
 article{min-width:0;background:var(--card);padding:clamp(12px,2vw,24px);border-radius:20px;font-variant-numeric:tabular-nums}
 code{display:block;font-size:13px;overflow-wrap:anywhere}section{margin:18px 0}
 .crop{overflow:hidden;margin:20px auto;background:var(--track)}img{display:block;width:100%}
+.sample{display:flex;align-items:center;gap:9px;margin:5px 0;font-size:15px}
+.sample span{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--muted)}
+.sample[data-fallback=true]{font-weight:650}
 .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:8px}
 .track{position:relative;height:10px;border-radius:5px;background:var(--track);margin:4px 0 12px}
 i{position:absolute;display:block;min-width:1px;height:100%;border-radius:5px;background:var(--blue)}
@@ -271,6 +278,17 @@ function paint(){
     img.alt=names[state]+" on "+data.model;
     img.src="data:image/webp;base64,"+data.sheet;
     img.style.transform="translateY("+(-100*keys.indexOf(state)/keys.length)+"%)";
+    if(launch==="expansion" && data.restSamples){
+      for(const [id,label] of [["start","Opening"],["returned","Return"]]){
+        const {medianRGB,fallbackColor}=data.restSamples[id];
+        const sample=add(card,"div",null,"sample");
+        sample.dataset.fallback=String(fallbackColor);
+        add(sample,"span").style.backgroundColor="rgb("+medianRGB.join(",")+")";
+        sample.append(label+" · "+(fallbackColor?"Solid fallback":"Outside fallback range")+" · RGB "+medianRGB.join(", "));
+      }
+      add(card,"p",data.restMatched?"Search matched at both ends of the first visit.":
+        "Search failed the first visit’s resting pixel check.");
+    }
     const {trace,intervals:t,observed}=data[launch], start=trace.calls.webgl2.last;
     const timeline=add(card,"section");
     function row(label,value,parent=card){
@@ -308,8 +326,6 @@ function paint(){
       row("Interactive to artwork context",observed.interactiveToArtContext);
       const gap=observed.maxCallbackGap;
       row("Longest callback gap ("+gap.start+"–"+gap.end+" ms)",gap.duration);
-      add(card,"p",data.restMatched?"Opening and returned Search pixels matched on the first visit.":
-        "Opening and returned Search differed or used the solid fallback on the first visit.");
       observed.programs.forEach((program,i)=>{
         const title=observed.programs.length===2 ? ["Glass","Artwork"][i] : "Program "+(i+1);
         add(card,"h3",title+" link");
