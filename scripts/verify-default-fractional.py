@@ -74,7 +74,7 @@ def baseline(theme):
     return MOTION["SHAPES"]["read"](path, 1)[::2, ::2]
 
 
-def capture(folder, source, theme):
+def capture(folder, source, theme, *, horizontal=False):
     win = source in ("windows", "ungated")
     scale = 1 if win else 2
     info = json.loads((folder / ("trace.json" if win else "conditions.json")).read_text())
@@ -88,7 +88,7 @@ def capture(folder, source, theme):
         if source != "apple":
             assert np.max(abs(image[244*scale, 12*scale] - tag(i))) <= (0 if win else 2)
             image[240*scale:252*scale, 8*scale:20*scale] = 0
-        if win and i == 0:
+        if win and i == 0 and not horizontal:
             original = baseline(theme)
             original[240:252, 8:20] = 0
             assert np.array_equal(image[:344], original[:344])
@@ -121,7 +121,16 @@ def pack(raw, folder):
     (folder / "capture.json").write_text(json.dumps(records, indent=1) + "\n")
 
 
-def read(folder, source, theme, order):
+def horizontal_boundary(data):
+    # Check both sides of all three lenses. A stale executable may silently
+    # ignore the flag even when the trace records it.
+    pairs = [([44]*3, [178]*3), ([146, 50, 116], [226, 157, 45]), ([31, 92, 117], [233, 223, 207])]
+    for i, pair in enumerate(pairs):
+        for column in (240*i+2, 240*i+237):
+            assert abs(data[:, 103:105, column] - pair).max() <= 3, ("wrong boundary", i, column)
+
+
+def read(folder, source, theme, order, *, horizontal=False):
     win = source == "windows"
     scale = 1 if win else 2
     keys = list(dict.fromkeys(order))
@@ -132,12 +141,15 @@ def read(folder, source, theme, order):
     assert all(digest(frame) == key for key, frame in frames.items())
     data = np.stack([frames[key] for key in order]).astype(np.int16)
     if win:
-        assert np.array_equal(data[0], tiles(baseline(theme), 1))
+        if not horizontal:
+            assert np.array_equal(data[0], tiles(baseline(theme), 1))
         data = data.repeat(2, axis=1).repeat(2, axis=2)
+    if horizontal:
+        horizontal_boundary(data)
     return dict(zip(AXES, np.split(data, 3, axis=2), strict=True))
 
 
-def trajectory(frames, axis, apple):
+def trajectory(frames, axis, apple, *, horizontal=False):
     poses = {}
     for step, frame in zip(STEPS, frames, strict=True):
         # On this 2× SwiftUI reference, half-pixel ties round toward +infinity.
@@ -148,13 +160,15 @@ def trajectory(frames, axis, apple):
     assert len(set(poses.values())) == len(poses), (axis, "reused frame")
     # Align the two extremes in all eight directions and at rest. Exclude
     # the fixed, split-color background boundary, which must never translate.
-    cols = np.r_[8:104, 136:232]
-    target = frames[8][8:-8, cols]
+    # Ignore a band of ±8 pt across the color boundary, on the appropriate axis.
+    region = (np.s_[np.r_[8:88, 120:200], 8:-8] if horizontal
+              else np.s_[8:-8, np.r_[8:104, 136:232]])
+    target = frames[8][region]
     costs = {}
     for dx in (-1, 0, 1):
         for dy in (-1, 0, 1):
             moved = np.roll(frames[24], (8*dy, 8*dx), axis=(0, 1))
-            costs[dx, dy] = int(abs(moved[8:-8, cols] - target).sum())
+            costs[dx, dy] = int(abs(moved[region] - target).sum())
     intended = costs.pop(AXES[axis])
     assert intended < min(costs.values()), (axis, "wrong translation")
     return len(poses)

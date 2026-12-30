@@ -1,5 +1,4 @@
 """Fail closed if visible frames, input clocks or return poses are mislabeled."""
-import json
 from pathlib import Path
 import runpy
 import unittest
@@ -12,8 +11,17 @@ grade = study["observations"]
 
 class VisibleSweep(unittest.TestCase):
     def setUp(self):
-        records = json.loads((study["HERE"] / "capture.json").read_text())
-        self.trace = records["x"]["dark"]["windows"]["metadata"]
+        # Keep these checks runnable without restoring archived captures.
+        steps = [dict(digest=f"{i:064x}") for i in range(33)]
+        runs = []
+        for hz in (30, 60, 60, 30):
+            interval = 1000 / hz
+            commands = [[i * interval, i * interval + 1] for i in range(1, 33)]
+            reads = [[i * interval + 2, i * interval + 4, study["BASE"]["tag"](i), step["digest"]]
+                     for i, step in enumerate(steps)]
+            runs.append(dict(hz=hz, commands=commands, reads=reads,
+                             settled=reads[-1][1] + 90, digest=steps[-1]["digest"]))
+        self.trace = dict(steps=steps, sweeps=runs)
         self.sweep = self.trace["sweeps"][0]
 
     def test_visible_pixels_must_match_the_observed_tag(self):
@@ -45,6 +53,53 @@ class VisibleSweep(unittest.TestCase):
         self.sweep["reads"].reverse()
         with self.assertRaises(AssertionError):
             grade(self.trace)
+
+    def test_desktop_clocks_cannot_establish_one_pose_per_frame(self):
+        def sample(i):
+            return [i+1, i*(1000/30)+1, i, 0, None, i+1, i*30]
+
+        clocks = self.sweep["clocks"] = [[sample(i), sample(i)] for i in range(33)]
+        clocks[3][0] = sample(2)  # A frame boundary during a read.
+        clocks[5] = clocks[4]  # Two poses between the same counter values.
+        clocks[7][0][1] = clocks[7][1][1] = 200  # Predates the input.
+        clocks[9][0][1] = clocks[9][1][1] = 320  # Later than the read.
+        result = grade(self.trace)[0]
+        self.assertEqual(result["composed"]["reads"], 32)
+        self.assertEqual(result["composed"]["frames"], 31)
+        self.assertEqual(result["composed"]["conflicts"], 1)
+        self.assertEqual(result["composed"]["candidate_tags"], 27)
+        self.assertEqual(result["displayed"]["reads"], 0)
+        self.assertEqual(result["displayed"]["unavailable"], 33)
+        self.assertEqual(result["confirmed"]["reads"], 1)
+        self.assertEqual(result["confirmed"]["tags"], 0)
+        clocks.pop()
+        with self.assertRaises(ValueError):
+            grade(self.trace)
+
+    def test_wrong_axis_fails_on_horizontal_split(self):
+        # The first motion sequence must remain sensitive to direction when
+        # the stationary backdrop runs horizontally across the frame.
+        frames = np.zeros((33, 208, 240, 3), dtype=np.int16)
+        frames[:, 104:] = 200
+        for frame, step in zip(frames, study["BASE"]["STEPS"], strict=True):
+            x = (step+1)//2
+            frame[30:180, 46+x:194+x] = 80
+        check = study["BASE"]["trajectory"]
+        self.assertEqual(check(frames, "x", True, horizontal=True), 9)
+        with self.assertRaises(AssertionError):
+            check(frames, "y", True, horizontal=True)
+
+    def test_detect_stale_backdrop_even_with_correct_labels(self):
+        colors = np.array([[[44]*3, [146, 50, 116], [31, 92, 117]],
+                           [[178]*3, [226, 157, 45], [233, 223, 207]]])
+        frames = colors.repeat(104, axis=0).repeat(240, axis=1)[None]
+        check = study["BASE"]["horizontal_boundary"]
+        check(frames)
+        with self.assertRaises(AssertionError):
+            check(np.roll(frames, 1, axis=1))
+        frames[:, :, :120] = 44
+        with self.assertRaises(AssertionError):
+            check(frames)
 
     def test_every_color_receives_all_directions(self):
         axes = study["AXES"]

@@ -24,7 +24,7 @@ impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(focus) = &self.motion_focus {
             let board = if self.fractional {
-                scene::fractional(self.step, 0)
+                scene::fractional(self.step, 0, false)
             } else {
                 scene::motion(self.step)
             };

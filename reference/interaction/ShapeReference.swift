@@ -6,6 +6,7 @@ private struct Shapes: View {
     var motion = false
     var displacement: CGFloat = 0
     var firstAxis: Int = 0
+    var horizontalSplit = false
     let hit: (String) -> Void
     @Environment(\.colorScheme) var scheme
     var tall: Bool { state == "tall" }
@@ -72,10 +73,15 @@ private struct Shapes: View {
                 HStack(spacing: 0) {
                     ForEach(0..<3) { col in
                         VStack(spacing: 0) {
-                            HStack(spacing: 0) {
-                                left[col].frame(width: (col == 0 ? 100 : 80) + dx)
-                                right[col]
-                            }.frame(height: 224)
+                            if horizontalSplit {
+                                left[col].frame(height: 172)
+                                right[col].frame(height: 52)
+                            } else {
+                                HStack(spacing: 0) {
+                                    left[col].frame(width: (col == 0 ? 100 : 80) + dx)
+                                    right[col]
+                                }.frame(height: 224)
+                            }
                             Color(.sRGB, white: [48.0, 153.0, 229.0][col] / 255)
                         }.frame(width: col == 1 ? 160 : 180)
                     }
@@ -175,7 +181,8 @@ private final class StudyWindow: NSWindow {
             do {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
                 if CommandLine.arguments[3] == "--fractional" {
-                    view.rootView = Shapes(state: "shift-2", motion: true, hit: hit)
+                    let horizontal = CommandLine.arguments.contains("--horizontal-split")
+                    view.rootView = Shapes(state: "shift-2", motion: true, horizontalSplit: horizontal, hit: hit)
                     try await ControlRecording.prepareWindow(window, control: "Default glass")
                     let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                     guard window.backingScaleFactor == 2, recorder.config.width == 1040, recorder.config.height == 704
@@ -188,11 +195,11 @@ private final class StudyWindow: NSWindow {
                     let axes = (0..<3).map { ["x", "y", "xy"][($0 + first) % 3] }
                     let warmup = steps.prefix(17)
                     for step in warmup {
-                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, hit: hit)
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, horizontalSplit: horizontal, hit: hit)
                         try await Task.sleep(for: .milliseconds(400))
                     }
                     for (index, step) in steps.enumerated() {
-                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, hit: hit)
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, firstAxis: first, horizontalSplit: horizontal, hit: hit)
                         try await Task.sleep(for: .milliseconds(400))
                         try ControlRecording.checkWindow(window, control: "Default glass", phase: "before step \(index)")
                         guard app.isActive else { throw ReplayError(message: "Inactive shape reference") }
@@ -200,7 +207,8 @@ private final class StudyWindow: NSWindow {
                         try ControlRecording.checkWindow(window, control: "Default glass", phase: "after step \(index)")
                     }
                     try conditions(window, out, extra: ["input": "scripted", "quarterSteps": steps,
-                                                        "axes": axes, "warmupQuarterSteps": Array(warmup), "settleMs": 400])
+                                                        "axes": axes, "horizontalSplit": horizontal,
+                                                        "warmupQuarterSteps": Array(warmup), "settleMs": 400])
                     exit(0)
                 }
                 try await Task.sleep(for: .milliseconds(400))

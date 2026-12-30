@@ -17,30 +17,35 @@ pub fn motion(step: usize) -> Div {
 pub const FRACTIONAL_STATES: usize = 33;
 
 /// Move the default lens itself, keeping the stepped artwork and clipping fixed.
-pub fn fractional(step: usize, first_axis: usize) -> Div {
+pub fn fractional(step: usize, first_axis: usize, horizontal_split: bool) -> Div {
     let quarter = match step {
         0..=8 => step as i32,
         9..=24 => 16 - step as i32,
         _ => step as i32 - 32,
     };
     let offset = quarter as f32 / 4.;
-    curves(true, Some(0), true, Some((offset, first_axis)))
-        // A unique client pixel identifies the presented step even on the return leg.
-        .child(
-            div()
-                .absolute()
-                .left(px(8.))
-                .top(px(240.))
-                .size(px(12.))
-                .bg(rgb(0x4000c0 | ((step as u32 * 6 + 16) << 8))),
-        )
+    curves(
+        true,
+        Some(0),
+        true,
+        Some((offset, first_axis, horizontal_split)),
+    )
+    // A unique client pixel identifies the presented step even on the return leg.
+    .child(
+        div()
+            .absolute()
+            .left(px(8.))
+            .top(px(240.))
+            .size(px(12.))
+            .bg(rgb(0x4000c0 | ((step as u32 * 6 + 16) << 8))),
+    )
 }
 
 fn curves(
     continuous: bool,
     shift: Option<i32>,
     clipped: bool,
-    offset: Option<(f32, usize)>,
+    offset: Option<(f32, usize, bool)>,
 ) -> Div {
     let mut board = div().relative().size_full();
     for (i, (left, width, color)) in [
@@ -67,16 +72,22 @@ fn curves(
                 (0x923274, 0xe29d2d),
                 (0x1f5c75, 0xe9dfcf),
             ][i];
-            board = board
-                .child(block(left, 0., split - left, 224., a))
-                .child(block(split, 0., left + width - split, 224., b))
-                .child(block(
-                    left,
-                    224.,
-                    width,
-                    128.,
-                    [0x303030, 0x999999, 0xe5e5e5][i],
-                ));
+            board = if matches!(offset, Some((_, _, true))) {
+                board
+                    .child(block(left, 0., width, 172., a))
+                    .child(block(left, 172., width, 52., b))
+            } else {
+                board
+                    .child(block(left, 0., split - left, 224., a))
+                    .child(block(split, 0., left + width - split, 224., b))
+            };
+            board = board.child(block(
+                left,
+                224.,
+                width,
+                128.,
+                [0x303030, 0x999999, 0xe5e5e5][i],
+            ));
         } else {
             board = board.child(block(left, 0., width, 352., color));
         }
@@ -100,7 +111,7 @@ fn curves(
         ] {
             let surface = surface.continuous_corners(continuous);
             if y == 172.
-                && let Some((delta, first_axis)) = offset
+                && let Some((delta, first_axis, _)) = offset
             {
                 // A layout box rounds the origin to a device pixel. Give the
                 // renderer the actual subpixel bounds used by a moving lens.

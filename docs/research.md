@@ -4363,6 +4363,29 @@ Across five backdrop positions and a return, clipping 24 pt from each upper lens
 
 The [Windows path coverage change](#windows-layout-and-range-controls) improved the light ellipse border from [88.45%](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/shapes/windows/before-path-coverage/light/results.json) to 88.75%, clearing the 88.58% target. Dark improved from [88.03%](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/shapes/windows/before-path-coverage/dark/results.json) to 88.81%, still below the 88.89% target. In a later [Windows 11 ARM replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/ellipse-stroke/README.md), the current border reached 88.89% on the light palette and 89.37% on dark at 96 DPI. Both passed. The six clipped frames in each appearance were unchanged. The compact dark gray sample had a rim error of 5.04 with continuous corners and 4.43 with circular corners. Each report retains the target and observation, and `--require-targets` fails while a target is missed. Fractional display scaling and physical GPU runs remain open. [SwiftUI shape fixture](../reference/interaction/ShapeReference.swift) · [Clipping check](../scripts/verify-shape-motion.py)
 
+##### Default lens travel across a horizontal split
+
+On December 30, SwiftUI on macOS 27.3.1 (26C91, 2×) and Glassloom on Windows 11 ARM64 (26300.10251, UTM, 96 DPI) replayed three directions in Light and Dark. All 198 tagged Windows poses matched their independent settled reads. After rotating the color boundary, 222 of 288 half-point changes remained closer to the original SwiftUI response than to a frozen lens. Horizontal motion passed 32/96, vertical 94/96 and diagonal 96/96. At matched 1× sampling, 288/288 passed. The difference survives the rotation, so keep the original 2× comparison and investigate rim sampling before changing refraction.
+
+During 24 sweeps, all 1,829 visible client reads matched their tags. Polling caught 382/384 changes at 30 Hz and 362/384 at 60 Hz. Desktop Window Manager confirmed global frames but returned no display timestamps. Missing observations cannot establish dropped frames or application presentation times.
+
+Rebuild the Windows example with `scripts/build-windows-arm64 -o target/shapes.zip shapes`. Extract it in a fresh Windows checkout with Python and Pillow. Run `python ports/windows/shape_fractional.py shapes.exe windows --matrix --horizontal-split` from that checkout. This sends C key events and restores the original appearance. Copy only the resulting `windows` directory into the fresh Mac run directory below before grading.
+
+```sh
+run=$(mktemp -d target/shapes.XXXXXX)
+xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ShapeMotion.swift \
+  reference/interaction/ShapeReference.swift -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+for axis in x y xy; do
+  for theme in light dark; do
+    dest="$run/apple/$axis/$theme"
+    mkdir -p "$dest"
+    "$run/native" "$dest" "$theme" --fractional "--first-$axis" --horizontal-split || exit 1
+  done
+done
+# Place the guest captures under "$run/windows" before running this command.
+python3 scripts/verify-default-sweeps.py --pack "$run" --folder "$run/graded" --horizontal-split
+```
+
 #### Windows menu and sheet focus
 
 On Windows Server 2022 at 96 DPI, the standalone examples replayed the keyboard and pointer inputs from the 2× macOS 27.2.1 SwiftUI recordings. Each Windows frame came from the foreground client window. We compared its pixels, the application's callback counts and the focus reported by an external UI Automation client. The SwiftUI references were recorded with Keyboard Navigation on. [Menu input](../reference/interaction/MenuReplay.swift) · [Sheet input](../reference/interaction/SheetReplay.swift) · [Windows runner](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/menu/windows/environment.json)

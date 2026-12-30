@@ -20,6 +20,52 @@ def rotate(first):
     return AXES[i:] + AXES[:i]
 
 
+def compositor(run, number, stamp):
+    """Count reads bracketed by one DWM frame. These clocks cover the whole desktop."""
+    by_frame, eligible, lags = {}, set(), []
+    unavailable = 0
+    for read, (before, after) in zip(run["reads"], run["clocks"], strict=True):
+        assert len(before) == len(after) == 7
+        if any(not t[number] or t[stamp] is None for t in (before, after)):
+            unavailable += 1
+            continue
+        if before[number] != after[number] or before[stamp] != after[stamp]:
+            continue
+        tag = (read[2][1] - 16) // 6
+        frame, time = before[number], before[stamp]
+        assert np.isfinite(time)
+        by_frame.setdefault(frame, set()).add((tag, time))
+        if tag and run["commands"][tag-1][0] <= time <= read[1]:
+            eligible.add(frame)
+        lags.append(read[1] - time)
+    # Reject ambiguous frames and stamps predating a command. Even a consistent
+    # pair is only a candidate association, never an app-specific presentation.
+    candidates = {tag for frame in eligible if len(by_frame[frame]) == 1
+                  for tag, _ in by_frame[frame]}
+    return dict(reads=len(lags), frames=len(by_frame), unavailable=unavailable,
+                conflicts=sum(len(pairs) != 1 for pairs in by_frame.values()),
+                observed_tags=len({t for pairs in by_frame.values() for t, _ in pairs if t}),
+                candidate_tags=len(candidates),
+                median_age_ms=round(float(np.median(lags)), 3) if lags else None)
+
+
+def confirmations(run):
+    """Count global compositions later confirmed across the same read.
+
+    A composition may be confirmed by the second query even when its displayed
+    time is unavailable. Keep this separate from stable displayed frames.
+    """
+    tags, confirmed = set(), 0
+    for read, (before, after) in zip(run["reads"], run["clocks"], strict=True):
+        if not before[0] or before[0] != after[2] or before[1] is None:
+            continue
+        confirmed += 1
+        tag = (read[2][1] - 16) // 6
+        if tag and run["commands"][tag-1][0] <= before[1] <= read[1]:
+            tags.add(tag)
+    return dict(reads=confirmed, tags=len(tags))
+
+
 def observations(trace):
     """Grade captured pixels by tag. A missing observation is not proof of a dropped draw."""
     steps = trace["steps"]
@@ -54,28 +100,31 @@ def observations(trace):
                             p95_input_ms=round(float(np.percentile(np.diff([s for s, _ in commands]), 95)), 3),
                             p95_poll_ms=round(float(np.percentile(intervals, 95)), 3),
                             p95_observed_ms=round(float(np.percentile(delays, 95)), 3)))
+        if "clocks" in run:
+            results[-1].update(composed=compositor(run, 0, 1), displayed=compositor(run, 3, 4),
+                               confirmed=confirmations(run))
     return results
 
 
-def pack(raw, folder):
+def pack(raw, folder, *, horizontal=False):
     folder.mkdir(parents=True)
-    archived = json.loads((ORIGINAL / "capture.json").read_text())
+    archived = None if horizontal else json.loads((ORIGINAL / "capture.json").read_text())
     records = {}
     for first in AXES:
         dest = folder / first
-        if first != "x":
+        if horizontal or first != "x":
             dest.mkdir()
         records[first] = {}
         for theme in THEMES:
             entry = records[first][theme] = {}
             for source in ("apple", "windows"):
-                if first == "x" and source == "apple":
+                if not horizontal and first == "x" and source == "apple":
                     continue
                 source_dir = raw / source / first / theme
-                meta, frames = BASE["capture"](source_dir, source, theme)
+                meta, frames = BASE["capture"](source_dir, source, theme, horizontal=horizontal)
                 order = [BASE["digest"](frame) for frame in frames]
                 entry[source] = dict(metadata=meta, order=order)
-                if first == "x":
+                if not horizontal and first == "x":
                     assert order == archived[theme][source]["order"]
                     continue
                 unique = dict(zip(order, frames, strict=True))
@@ -89,51 +138,89 @@ def box(frame):
     return frame.reshape(n, h//2, 2, w//2, 2, c).mean((2, 4))
 
 
-def check(folder):
+def check(folder, *, horizontal=False):
     records = json.loads((folder / "capture.json").read_text())
-    archived = json.loads((ORIGINAL / "capture.json").read_text())
+    archived = None if horizontal else json.loads((ORIGINAL / "capture.json").read_text())
     assert set(records) == set(AXES)
-    binary = records["x"]["light"]["windows"]["metadata"]["binary"]
+    first_win = records["x"]["light"]["windows"]["metadata"]
+    centers = {}
     results = {}
     for first in AXES:
         axes = rotate(first)
         for theme in THEMES:
             item = records[first][theme]
-            if first == "x":
+            reuse = not horizontal and first == "x"
+            if reuse:
                 item["apple"] = archived[theme]["apple"]
                 assert item["windows"]["order"] == archived[theme]["windows"]["order"]
             win = item["windows"]["metadata"]
             native = item["apple"]["metadata"]
-            assert native["axes"] == axes and native["os"] == archived[theme]["apple"]["metadata"]["os"]
+            baseline = records["x"][theme] if horizontal else archived[theme]
+            assert native["os"] == baseline["apple"]["metadata"]["os"]
+            assert win.get("horizontalSplit", False) is native.get("horizontalSplit", False) is horizontal
+            if horizontal:
+                assert all("clocks" in run for run in win["sweeps"])
+                for key in ("windows", "apple"):
+                    assert item[key]["order"][0] == baseline[key]["order"][0]
             BASE["conditions"](native, theme, True, axes=axes)
-            assert win["first"] == first and win["binary"] == binary
+            assert win["first"] == first and win["binary"] == first_win["binary"]
+            assert win["windows"] == first_win["windows"]
             result = dict(settled=BASE["timing"](win, theme, False), continuous=observations(win))
-            images = {k: BASE["read"](ORIGINAL if first == "x" else folder / first,
-                                     k, theme, item[k]["order"]) for k in ("apple", "windows")}
+            images = {k: BASE["read"](ORIGINAL if reuse else folder / first, k, theme,
+                                     item[k]["order"], horizontal=horizontal) for k in ("apple", "windows")}
             for col, axis, color in zip(AXES, axes, BASE["MOTION"]["COLORS"], strict=True):
                 a, b = images["windows"][col], images["apple"][col]
-                BASE["trajectory"](a, axis, False)
-                BASE["trajectory"](b, axis, True)
+                if horizontal and first == "x":
+                    # Check the glass actually changed with the requested appearance.
+                    centers[theme, color] = np.array([x[0, 100:108, 116:124].mean() for x in (a, b)])
+                BASE["trajectory"](a, axis, False, horizontal=horizontal)
+                BASE["trajectory"](b, axis, True, horizontal=horizontal)
                 result[color] = dict(axis=axis)
                 for grid, actual, reference in (("original", a, b), ("pixel", box(a), box(b))):
                     result[color][grid] = {str(s): BASE["response"](actual, reference, s) for s in (1, 2, 4)}
+                if horizontal:
+                    # Preserve the original target. Measure the nearest 1× change
+                    # separately to expose losses due solely to sampling at 96 DPI.
+                    ideal = box(b).repeat(2, axis=1).repeat(2, axis=2)
+                    result[color]["ideal_half_point"] = BASE["response"](ideal, b, 2)
             results[f"{theme}-{first}"] = result
+    if horizontal:
+        for color in BASE["MOTION"]["COLORS"]:
+            assert centers["light", color].min() > centers["dark", color].max(), color
     return results
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
-    parser.add_argument("--folder", type=Path, default=HERE)
+    parser.add_argument("--folder", type=Path)
+    parser.add_argument("--horizontal-split", action="store_true",
+                        help="Use all six fresh paired runs over a horizontal color boundary")
     args = parser.parse_args()
+    if args.folder is None:
+        args.folder = (Path("target") / "horizontal-sweeps") if args.horizontal_split else HERE
     if not __debug__ or (args.pack and args.folder.exists()):
         parser.error("Enable assertions and use a fresh --folder when packing")
     if args.pack:
-        pack(args.pack, args.folder)
-    results = check(args.folder)
+        pack(args.pack, args.folder, horizontal=args.horizontal_split)
+    results = check(args.folder, horizontal=args.horizontal_split)
     output = args.folder / "results.json"
     if args.pack:
         output.write_text(json.dumps(results, indent=2) + "\n")
     assert results == json.loads(output.read_text())
     for name, trial in results.items():
         print(name, "observed changes", [s["seen"] for s in trial["continuous"]])
+    if args.horizontal_split:
+        for hz in (30, 60):
+            runs = [r for t in results.values() for r in t["continuous"] if r["hz"] == hz]
+            print(hz, "Hz", sum(r["reads"] for r in runs), "reads",
+                  sum(r["seen"] for r in runs), "of", 32*len(runs), "changes seen",
+                  sum(r["confirmed"]["tags"] for r in runs), "with global composition confirmation",
+                  sum(r["displayed"]["candidate_tags"] for r in runs), "with stable display timestamps")
+        for axis in AXES:
+            rows = [t[color] for t in results.values() for color in BASE["MOTION"]["COLORS"]
+                    if t[color]["axis"] == axis]
+            print(axis, "½ pt closer to SwiftUI out of", sum(r["original"]["2"]["transitions"] for r in rows),
+                  "original", sum(r["original"]["2"]["closer_count"] for r in rows),
+                  "pixel", sum(r["pixel"]["2"]["closer_count"] for r in rows),
+                  "ideal 1×", sum(r["ideal_half_point"]["closer_count"] for r in rows))

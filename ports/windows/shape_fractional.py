@@ -14,13 +14,56 @@ from desktop import desktop
 from window_pixels import client_image
 
 
+class Timing(ctypes.Structure):
+    """Packed DWM_TIMING_INFO (dwmapi.h). Window-specific queries are unsupported."""
+    _layout_ = "ms"
+    _pack_ = 1
+    _fields_ = [
+        ("size", ctypes.c_uint32),
+        ("refresh_rate", ctypes.c_uint32 * 2), ("period", ctypes.c_uint64),
+        ("compose_rate", ctypes.c_uint32 * 2), ("vblank", ctypes.c_uint64),
+        ("refresh", ctypes.c_uint64), ("dx_refresh", ctypes.c_uint32),
+        ("compose", ctypes.c_uint64), ("frame", ctypes.c_uint64),
+        ("dx_present", ctypes.c_uint32), ("refresh_frame", ctypes.c_uint64),
+        ("submitted", ctypes.c_uint64), ("dx_submitted", ctypes.c_uint32),
+        ("confirmed", ctypes.c_uint64), ("dx_confirmed", ctypes.c_uint32),
+        ("refresh_confirmed", ctypes.c_uint64), ("dx_refresh_confirmed", ctypes.c_uint32),
+        ("late", ctypes.c_uint64), ("outstanding", ctypes.c_uint32),
+        ("displayed", ctypes.c_uint64), ("display_time", ctypes.c_uint64),
+        ("unused", ctypes.c_uint64 * 19),
+    ]
+
+
+def compositor():
+    """Bracket each BitBlt with global compositor counters on the command clock."""
+    timing = Timing(ctypes.sizeof(Timing))
+    query = ctypes.OleDLL("dwmapi").DwmGetCompositionTimingInfo
+    query.argtypes = [wintypes.HWND, ctypes.POINTER(Timing)]
+    frequency, origin = ctypes.c_int64(), ctypes.c_int64()
+    if not ctypes.windll.kernel32.QueryPerformanceFrequency(ctypes.byref(frequency)):
+        raise ctypes.WinError()
+    if not ctypes.windll.kernel32.QueryPerformanceCounter(ctypes.byref(origin)):
+        raise ctypes.WinError()
+    start = perf_counter_ns()
+
+    def stamp(tick):
+        return round((tick - origin.value) * 1000 / frequency.value, 4) if tick else None
+
+    def sample():
+        query(None, ctypes.byref(timing))
+        return [timing.frame, stamp(timing.compose), timing.confirmed,
+                timing.displayed, stamp(timing.display_time), timing.refresh, stamp(timing.vblank)]
+
+    return start, sample
+
+
 def sweep(hwnd, key, flush, frames, hz):
     """Send keys independently of the compositor. Never block the sender on a read."""
     key(hwnd, ord("C"))  # wrap from 32 to the start
     flush()
     if client_image(hwnd, 520, 352, visible=True).tobytes() != frames[0].tobytes():
         raise RuntimeError("Sweep did not reset to the initial pose")
-    start = perf_counter_ns()
+    start, sample = compositor()
 
     def ms():
         return round((perf_counter_ns() - start) / 1e6, 4)
@@ -34,13 +77,15 @@ def sweep(hwnd, key, flush, frames, hz):
             commands.append([before, ms()])
         return commands
 
-    reads = []
+    reads, clocks = [], []
     with ThreadPoolExecutor(max_workers=1) as pool:
         worker = pool.submit(send)
         while True:
+            initial = sample()
             before = ms()
             image = client_image(hwnd, 520, 352, visible=True)
             end = ms()
+            clocks.append([initial, sample()])
             tag = image.getpixel((12, 244))
             reads.append([before, end, list(tag), hashlib.sha256(image.tobytes()).hexdigest()])
             if worker.done() and tag == (64, 208, 192):
@@ -52,17 +97,19 @@ def sweep(hwnd, key, flush, frames, hz):
     sleep(.080)
     flush()
     last = client_image(hwnd, 520, 352, visible=True)
-    return dict(hz=hz, commands=commands, reads=reads, settled=ms(),
+    return dict(hz=hz, commands=commands, reads=reads, clocks=clocks, settled=ms(),
                 digest=hashlib.sha256(last.tobytes()).hexdigest())
 
 
-def capture_series(binary, output, theme, *, ungated, first="x", continuous=False):
+def capture_series(binary, output, theme, *, ungated, first="x", continuous=False, horizontal=False):
     flush = ctypes.OleDLL("dwmapi").DwmFlush
     flush.argtypes = []
     dpi = ctypes.windll.user32.GetDpiForWindow
     dpi.argtypes = [wintypes.HWND]
     frames, steps = [], []
     arguments = ["--fractional"]
+    if horizontal:
+        arguments.append("--horizontal-split")
     if first != "x":
         arguments.append(f"--first-{first}")
     with desktop(binary, output, arguments=arguments) as (capture, key, _, pointer, _):
@@ -112,7 +159,7 @@ def capture_series(binary, output, theme, *, ungated, first="x", continuous=Fals
     if ungated:
         meta["ungated"] = True
     if continuous:
-        meta.update(first=first, sweeps=sweeps)
+        meta.update(first=first, sweeps=sweeps, horizontalSplit=horizontal)
     (output / "trace.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
@@ -124,11 +171,15 @@ if __name__ == "__main__":
                         help="Observe without DwmFlush before each first read and reverse theme order")
     parser.add_argument("--matrix", action="store_true",
                         help="Rotate paths across all three backdrops and follow with timed sweeps")
+    parser.add_argument("--horizontal-split", action="store_true",
+                        help="Rotate the color boundary through each lens center")
     args = parser.parse_args()
+    if args.horizontal_split and not args.matrix:
+        parser.error("--horizontal-split requires --matrix")
     for theme in (("dark", "light") if args.ungated else ("light", "dark")):
         with app_appearance(dark=theme == "dark"):
             for first in (("x", "y", "xy") if args.matrix else ("x",)):
                 root = args.root / first if args.matrix else args.root
                 capture_series(args.executable.resolve(), root / theme, theme, ungated=args.ungated,
-                               first=first, continuous=args.matrix)
+                               first=first, continuous=args.matrix, horizontal=args.horizontal_split)
                 print(theme, first, "33 tagged steps matched independent settled reads", flush=True)
