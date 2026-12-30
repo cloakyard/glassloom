@@ -1,7 +1,12 @@
 //! Main-thread AppKit accessibility peer for the pinned 0.2.2 GPUI view.
 use gpui::{App, AsyncWindowContext, Bounds, FocusHandle, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-use std::{ffi::c_void, ptr::NonNull};
+use std::{
+    cell::{Cell, RefCell},
+    ffi::c_void,
+    ptr::NonNull,
+    rc::{Rc, Weak},
+};
 
 pub(super) enum Checked {
     Switch(bool),
@@ -51,7 +56,56 @@ enum FocusTarget {
     Command(super::menu::CommandFocus),
 }
 
+// A native popover leaves the opener accessible. Publish one normal hitbox
+// between the in-window backdrop and the panel so subsequent occlusion
+// still wins. Looking it up on a missed AX hit keeps the paint path unchanged.
+pub(crate) struct PopoverOpener {
+    window: gpui::WindowId,
+    focus: gpui::WeakFocusHandle,
+    pub(crate) hitbox: Cell<Option<gpui::HitboxId>>,
+}
+
+#[derive(Clone, Default)]
+struct Openers(Rc<RefCell<Vec<Weak<PopoverOpener>>>>);
+impl gpui::Global for Openers {}
+
+impl Openers {
+    fn current(cx: &mut App) -> Self {
+        cx.try_global::<Self>()
+            .cloned()
+            .unwrap_or_else(|| cx.default_global::<Self>().clone())
+    }
+
+    fn marker(&self, window: gpui::WindowId, focus: &FocusHandle) -> Option<gpui::HitboxId> {
+        self.0
+            .try_borrow()
+            .ok()?
+            .iter()
+            .rev()
+            .filter_map(Weak::upgrade)
+            .find(|opener| opener.window == window && opener.focus == *focus)?
+            .hitbox
+            .get()
+    }
+}
+
+impl PopoverOpener {
+    pub(crate) fn register(w: &Window, cx: &mut App, focus: &FocusHandle) -> Rc<Self> {
+        let opener = Rc::new(Self {
+            window: w.window_handle().window_id(),
+            focus: focus.downgrade(),
+            hitbox: Cell::new(None),
+        });
+        let openers = Openers::current(cx);
+        let mut slots = openers.0.borrow_mut();
+        slots.retain(|weak| weak.strong_count() > 0);
+        slots.push(Rc::downgrade(&opener));
+        opener
+    }
+}
+
 struct Action {
+    openers: Openers,
     window: AsyncWindowContext,
     hitbox: Option<gpui::HitboxId>,
     focus: FocusTarget,
@@ -63,9 +117,19 @@ extern "C" fn hit(context: *mut c_void, x: f64, y: f64) -> bool {
     // target during reentrant AppKit queries on a frame still being painted.
     let action = unsafe { &*context.cast::<Action>() };
     let at = gpui::point(gpui::px(x as f32), gpui::px(y as f32));
+    let Some(id) = action.hitbox else {
+        return false;
+    };
+    if action.window.accessibility_hit(id, at) {
+        return true;
+    }
+    let FocusTarget::Handle(focus) = &action.focus else {
+        return false;
+    };
     action
-        .hitbox
-        .is_some_and(|id| action.window.accessibility_hit(id, at))
+        .openers
+        .marker(action.window.window_handle().window_id(), focus)
+        .is_some_and(|marker| action.window.accessibility_hit(marker, at))
 }
 
 extern "C" fn perform(context: *mut c_void, focus_only: bool) {
@@ -92,7 +156,7 @@ pub(super) struct Peer {
 impl Peer {
     pub fn new(
         window: &Window,
-        cx: &App,
+        cx: &mut App,
         focus: FocusHandle,
         press: super::button::PressAction,
     ) -> Option<Self> {
@@ -101,6 +165,7 @@ impl Peer {
             return None;
         };
         let mut action = Box::new(Action {
+            openers: Openers::current(cx),
             window: window.to_async(cx),
             hitbox: None,
             focus: FocusTarget::Handle(focus),

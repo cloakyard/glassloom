@@ -1,5 +1,6 @@
 [
   {
+    "activations" : 0,
     "Calendar help" : [
       1172,
       219,
@@ -29,6 +30,7 @@
     "step" : "start"
   },
   {
+    "activations" : 1,
     "Calendar help" : [
       1172,
       219,
@@ -68,6 +70,47 @@
     "step" : "press"
   },
   {
+    "activations" : 2,
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "Done" : [
+      1156,
+      399,
+      56,
+      24
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "press"
+  },
+  {
+    "activations" : 2,
     "Calendar help" : [
       1172,
       219,
@@ -97,6 +140,7 @@
     "step" : "press-done"
   },
   {
+    "activations" : 3,
     "Calendar help" : [
       1172,
       219,
@@ -141,6 +185,7 @@
     "step" : "click"
   },
   {
+    "activations" : 3,
     "Calendar help" : [
       1172,
       219,
@@ -170,6 +215,7 @@
     "step" : "escape"
   },
   {
+    "activations" : 4,
     "Calendar help" : [
       1172,
       219,
@@ -214,6 +260,7 @@
     "step" : "click"
   },
   {
+    "activations" : 4,
     "Calendar help" : [
       1172,
       219,
@@ -246,5 +293,85 @@
       false
     ],
     "step" : "click-done"
+  },
+  {
+    "activations" : 5,
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "Done" : [
+      1156,
+      399,
+      56,
+      24
+    ],
+    "doneCenterInApp" : [
+      "AXButton",
+      "Done"
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hitX" : 12,
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "click"
+  },
+  {
+    "activations" : 5,
+    "Calendar help" : [
+      1172,
+      219,
+      24,
+      24
+    ],
+    "focus" : [
+      "AXWindow",
+      "Almanac"
+    ],
+    "helpCenter" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hit" : [
+      "AXButton",
+      "Calendar help"
+    ],
+    "hitX" : 12,
+    "inside" : [
+      true,
+      true,
+      true,
+      true
+    ],
+    "outside" : [
+      false,
+      false,
+      false,
+      false
+    ],
+    "step" : "click"
   }
 ]

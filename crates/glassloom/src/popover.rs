@@ -35,6 +35,8 @@ pub enum GlassPopoverDismissal {
 
 #[derive(Clone)]
 struct Session {
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    opener: Rc<crate::button_access::PopoverOpener>,
     backdrop: crate::touch::Backdrop,
     restore: ReturnFocus,
     scope: FocusHandle,
@@ -144,6 +146,8 @@ impl GlassPopover {
         }
         self.anchor.take();
         self.session.replace(Some(Session {
+            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            opener: crate::button_access::PopoverOpener::register(w, cx, opener),
             backdrop: Default::default(),
             restore: ReturnFocus::capture(opener, w),
             scope: cx.focus_handle(),
@@ -161,6 +165,8 @@ impl GlassPopover {
             return;
         };
         session.backdrop.retire();
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        session.opener.hitbox.set(None);
         self.anchor.take();
         w.refresh();
         session.restore.restore(w, cx);
@@ -254,6 +260,8 @@ impl GlassPopover {
         w: &Window,
     ) -> impl IntoElement + use<> {
         let scope = session.scope;
+        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        let opener = session.opener;
         let placement = place(bounds, anchor, self.extent, self.edge, self.direction);
         let panel = placement.panel;
         let (surface, ink) = GlassSurface::at_strength(self.strength, px(18.))
@@ -325,7 +333,12 @@ impl GlassPopover {
             )
             .child(
                 canvas(
-                    |_, _, _| (),
+                    move |_, _w, _| {
+                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                        opener.hitbox.set(Some(
+                            _w.insert_hitbox(anchor, gpui::HitboxBehavior::Normal).id,
+                        ));
+                    },
                     move |_, _, w, _| {
                         if let Some([a, b, c]) = placement.arrow {
                             let mut path = PathBuilder::fill();

@@ -2,23 +2,28 @@
 
 **Partial.** The [SwiftUI HelpLink](../../../reference/interaction/HelpReference.swift) and the [Glassloom Almanac](../../../crates/glassloom/examples/almanac/scene.rs) now expose the same 24 × 24 pt desktop button. Glassloom previously measured 28 × 28 pt. Setting `GlassControlPresentation::Touch` reserves a 44 × 44 pt button in the same toolbar. The profile sets the face diameter, circular hit region and accessible bounds together.
 
-On December 30, 2026, two [Mac replays](../../../reference/interaction/HelpReplay.swift) produced identical traces on the built-in 2× display of an Apple M2 Max running macOS 27.3.1 (26C91) with Xcode 27.3. Each replay opened and dismissed help three times in each layout, waiting 360 ms after each input.
+On December 30, 2026, two [Mac replays](../../../reference/interaction/HelpReplay.swift) produced identical traces on the built-in 2× display of an Apple M2 Max running macOS 27.3.1 (26C91) with Xcode 27.3. Each replay opened and dismissed help four times in each layout, waiting 360 ms after each input.
 
-1. Use AXPress on Calendar help and Done.
+1. Use AXPress on Calendar help twice, then on Done. The second Help request calls the action again and leaves the panel open. Done retains focus in Glassloom.
 2. Click the center of Help with a synthetic Quartz pointer and press Escape.
 3. Click Help 3 pt from its leading edge and click Done at three quarters of its width.
+4. Click the center of Help twice. The second click dismisses the panel without calling the opener again.
 
 | Observation | [SwiftUI](swiftui.json) | [Desktop](glassloom.json) | [Touch layout](glassloom-touch.json) |
 | --- | --- | --- | --- |
 | Help accessibility frame | 24 × 24 pt | 24 × 24 pt | 44 × 44 pt |
-| Help clicks that opened the popover | 2/2 | 2/2 | 2/2 |
-| Center hit while open | Help | Window | Window |
+| Help action count after all four cycles | 5 | 5 | 5 |
+| Center hit while open | Help | Help | Help |
 | Focus while open | Window | Done | Done |
 | Focus after dismissal | Window | Help | Help |
 
-At each of the seven checkpoints, the driver probed 1 pt inside and 1 pt outside the left, right, top and bottom edges through the app’s accessibility tree. All three layouts identified Help at all four inside points when unobstructed and never returned it outside. While open, SwiftUI continued to expose the opener at the center and all four inside points. Glassloom’s overlay blocked those hits in both layouts. This difference still needs review.
+At each of ten checkpoints, the driver probed the center and points 1 pt inside and outside the four edges. All three layouts identified Help at the center and all four interior points, even with the panel open. None identified Help outside. The adjacent Desktop toggle in both Glassloom layouts was reachable at all five closed checkpoints. While the panel was open, its center returned the window.
 
-The [SwiftUI action log](swiftui.log) recorded one activation per opening. [Before the accessibility fix](before/glassloom.json), the same Help action worked but accessibility hit queries returned the window. The [macOS patch](../../../patches/gpui-0.2.2-mac-accessibility-hit.patch) checks direct button peers against GPUI’s most recently rendered hitboxes. Ordinary mouse routing stays on the GPUI view.
+The [SwiftUI](swiftui.log), [Glassloom Desktop](glassloom.log) and [Glassloom Touch](glassloom-touch.log) action traces agree. The three opening clicks and both AXPress requests each fired once. The final dismissal click fired no action. SwiftUI reported the window as focused throughout. Glassloom explicitly moves focus to Done and restores it to Help for keyboard operation.
+
+Previously the [button peer](../../../crates/glassloom/src/button_access.rs) checked only the face’s original GPUI hitbox. The [popover](../../../crates/glassloom/src/popover.rs) blocked that hitbox when open. Each popover now places a hitbox over the clipped anchor between the backdrop and the panel. After an ordinary accessibility miss, only the button with the matching window and opener focus handle can consult it. A covering panel or later overlay still takes precedence in GPUI hit order. The backdrop retains ordinary mouse input. The original [AppKit bridge](../../../patches/gpui-0.2.2-mac-accessibility-hit.patch) remains responsible for routing accessibility queries.
+
+This replay covers a single popover and a visible sibling. It does not exercise a second overlay above the opener, live anchor scrolling or opening the panel in two windows at once.
 
 ## Web
 
@@ -38,4 +43,5 @@ swiftc reference/interaction/HelpReplay.swift -o "$out/replay"
 "$out/replay" "$out/reference" "${CARGO_TARGET_DIR:-target}/debug/examples/almanac" "$out/mac"
 node site/scripts/test-help-routing.mjs "$GLASSLOOM_WEB_PACKAGE" "$out/web.json"
 python3 scripts/verify-help-routing.py --mac "$out/mac" --web "$out/web.json"
+python3 scripts/test_help_routing.py
 ```

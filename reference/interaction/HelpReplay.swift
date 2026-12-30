@@ -38,6 +38,7 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: path)
     if host == "glassloom-touch" { process.arguments = ["--touch"] }
+    process.environment = ProcessInfo.processInfo.environment.merging(["GLASS_TRACE_FIXTURE": "1"]) { _, value in value }
     let log = out.appendingPathComponent(host + ".log")
     FileManager.default.createFile(atPath: log.path, contents: nil)
     process.standardOutput = try FileHandle(forWritingTo: log)
@@ -99,6 +100,8 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
         let focused = focus as! AXUIElement
         var row: [String: Any] = ["step": action + (target == "Done" ? "-done" : ""),
                                   "focus": [text(focused, "AXRole"), name(focused)]]
+        let trace = try String(contentsOf: log, encoding: .utf8)
+        row["activations"] = trace.split(separator: "\n").filter { $0 == "Calendar help" }.count
         row["hit"] = pointer
         row["hitX"] = rowX
         for button in controls() {
@@ -121,11 +124,20 @@ private func replay(_ path: String, _ host: String, _ out: URL) throws {
             }
             row[name(button)] = [f.minX, f.minY, f.width, f.height]
         }
+        // The backdrop must still hide a sibling even though the opener is exposed.
+        if host != "swiftui" {
+            let siblings = (attr(app, "AXWindows") as? [AXUIElement] ?? []).flatMap(tree)
+            guard let sibling = siblings.first(where: { name($0) == "Desktop" })
+            else { throw Failure.missing("Desktop") }
+            let f = try frame(sibling)
+            row["siblingHit"] = try probe(CGPoint(x: f.midX, y: f.midY), local: true)
+        }
         print(host, row)
         return row
     }
-    let rows = try [step("start"), step("press"), step("press", "Done"), step("click"),
-                    step("escape"), step("click", leading: true), step("click", "Done")]
+    let rows = try [step("start"), step("press"), step("press"), step("press", "Done"),
+                    step("click"), step("escape"), step("click", leading: true),
+                    step("click", "Done"), step("click"), step("click")]
     try JSONSerialization.data(withJSONObject: rows, options: [.prettyPrinted, .sortedKeys])
         .write(to: out.appendingPathComponent(host + ".json"))
 }

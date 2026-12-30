@@ -99,6 +99,9 @@ impl Render for Almanac {
         let (show, close) = (help.clone(), help.clone());
         let (opener, done) = (self.opener.clone(), self.done.clone());
         let button = GlassHelpLink::new("help", "Calendar help", move |w, cx| {
+            if std::env::var_os("GLASS_TRACE_FIXTURE").is_some() {
+                println!("Calendar help");
+            }
             show.present(&opener, &done, w, cx)
         })
         .strength(strength)

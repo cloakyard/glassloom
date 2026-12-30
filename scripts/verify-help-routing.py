@@ -8,43 +8,50 @@ ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/verification/help-rout
 LABEL = "Calendar help"
 
 
-def grade(folder, web):
-    assert (folder / "swiftui.log").read_text().splitlines() == [LABEL] * 3
-    for host, width in (("swiftui", 24), ("glassloom", 24), ("glassloom-touch", 44)):
-        rows = json.loads((folder / f"{host}.json").read_text())
-        steps = [
-            "start",
-            "press",
-            "press-done",
-            "click",
-            "escape",
-            "click",
-            "click-done",
-        ]
-        assert [r["step"] for r in rows] == steps
-        for i, row in enumerate(rows):
-            opened = i in (1, 3, 5)
-            assert ("Done" in row) == opened, row
-            assert row[LABEL] == rows[0][LABEL] and row[LABEL][2:] == [width, width]
-            if opened:
-                assert row["Done"] == rows[1]["Done"]
-                assert row["doneCenterInApp"] == ["AXButton", "Done"], row
-            if host == "swiftui":
-                assert row["focus"] == ["AXWindow", "Almanac"]
-            elif i:
+def grade_mac(host, width, rows):
+    # AXPress again while open calls the same action. A mouse click in the
+    # same location instead dismisses the panel without reopening it.
+    steps = [
+        ("start", False, 0),
+        ("press", True, 1),
+        ("press", True, 2),
+        ("press-done", False, 2),
+        ("click", True, 3),
+        ("escape", False, 3),
+        ("click", True, 4),
+        ("click-done", False, 4),
+        ("click", True, 5),
+        ("click", False, 5),
+    ]
+    assert len(rows) == len(steps)
+    for row, (step, opened, activations) in zip(rows, steps):
+        assert row["step"] == step and row["activations"] == activations, row
+        assert ("Done" in row) == opened, row
+        assert row[LABEL] == rows[0][LABEL] and row[LABEL][2:] == [width, width]
+        if opened:
+            assert row["Done"] == rows[1]["Done"]
+            assert row["doneCenterInApp"] == ["AXButton", "Done"], row
+        if host == "swiftui":
+            assert row["focus"] == ["AXWindow", "Almanac"]
+        else:
+            if step != "start":
                 assert row["focus"] == ["AXButton", "Done" if opened else LABEL], row
-            if row["step"] == "click":
-                assert row["hit"] == ["AXButton", LABEL], row
-                assert row["hitX"] == (width / 2 if i == 3 else 3), row
-            if row["step"] == "click-done":
-                assert row["hit"] == ["AXButton", "Done"], row
-            assert row["outside"] == [False] * 4, row
-            # The native popover leaves its opener visible to accessibility.
-            # The Glassloom overlay currently covers the entire parent.
-            covered = opened and host != "swiftui"
-            assert row["inside"] == [not covered] * 4, row
-            expected = ["AXWindow", "Almanac"] if covered else ["AXButton", LABEL]
-            assert row["helpCenter"] == expected, row
+            sibling = ["AXWindow", "Almanac"] if opened else ["AXCheckBox", "Desktop"]
+            assert row["siblingHit"] == sibling, row
+        if step == "click":
+            assert row["hit"] == ["AXButton", LABEL], row
+            assert row["hitX"] == (3 if activations == 4 else width / 2), row
+        if step == "click-done":
+            assert row["hit"] == ["AXButton", "Done"], row
+        assert row["outside"] == [False] * 4, row
+        assert row["inside"] == [True] * 4, row
+        assert row["helpCenter"] == ["AXButton", LABEL], row
+
+
+def grade(folder, web):
+    for host, width in (("swiftui", 24), ("glassloom", 24), ("glassloom-touch", 44)):
+        assert (folder / f"{host}.log").read_text().splitlines() == [LABEL] * 5
+        grade_mac(host, width, json.loads((folder / f"{host}.json").read_text()))
 
     runs = json.loads(web.read_text())["runs"]
     assert [(r["engine"], r["touch"]) for r in runs] == [
@@ -61,7 +68,7 @@ def grade(folder, web):
             ["Space", "pointer"],
         ]
         assert run["calls"] == ["open", "done", "open", "escape", "open", "done"]
-    print("Verified nine local help cycles across three Mac layouts and 18 on Web.")
+    print("Verified 12 local help cycles across three Mac layouts and 18 on Web.")
 
 
 if __name__ == "__main__":
