@@ -28,7 +28,7 @@ function Host() {
   const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],scrollSource:panel,
     adaptiveForeground:automatic && [label],foregroundTimeoutMs:3000,
     maxBackdropPixels:small ? 4096 : 16384, suspended:paused,
-    startupTimeoutMs:timeout,opaque:!live,appearance:"dark",onState:({canRetry}) => {
+    eager:true,startupTimeoutMs:timeout,opaque:!live,appearance:"dark",onState:({canRetry}) => {
       document.body.dataset.canRetry = String(canRetry);
       document.body.dataset.frames = String(Number(document.body.dataset.frames ?? 0)+1);
     }});

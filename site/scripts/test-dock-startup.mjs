@@ -14,13 +14,25 @@ import {launch} from "./inspect/adapter.mjs";
 function delayArtwork(withoutKHR) {
   Object.defineProperty(navigator,"gpu",{value:undefined});
   const proto=WebGL2RenderingContext.prototype;
-  const {shaderSource,attachShader,linkProgram,getExtension,getProgramParameter,getUniformLocation,
+  const {shaderSource,compileShader,deleteShader,attachShader,linkProgram,getExtension,getProgramParameter,getUniformLocation,
     fenceSync,clientWaitSync,deleteSync,deleteProgram,useProgram,drawArrays}=proto;
   const artwork=new WeakSet(), backdrop=new WeakSet(), ready=new WeakSet(), deleted=new WeakSet();
-  const trace=window.probe={links:0,ink:0,polls:0,checks:0,early:0,deleted:0,duplicates:0,hold:true,
+  const trace=window.probe={vertices:0,fragments:0,freed:0,links:0,ink:0,polls:0,checks:0,early:0,deleted:0,duplicates:0,hold:true,
     copies:0,fences:0,released:0,inkDraws:0};
-  const programs=[];
+  const programs=[],vertices=new WeakSet(),freed=new WeakSet();
+  proto.compileShader=function(shader) {
+    if (vertices.has(shader)) trace.vertices++;
+    else trace.fragments++;
+    return compileShader.call(this,shader);
+  };
+  proto.deleteShader=function(shader) {
+    if (freed.has(shader)) trace.duplicates++;
+    freed.add(shader);
+    trace.freed++;
+    return deleteShader.call(this,shader);
+  };
   proto.shaderSource=function(shader,code) {
+    if (code.includes("gl_VertexID")) vertices.add(shader);
     if (/\bsampler2D\s+artwork\b/.test(code)) artwork.add(shader);
     if (/\bsampler2D\s+source\b/.test(code) && /\bivec2\s+origin\b/.test(code)) backdrop.add(shader);
     return shaderSource.call(this,shader,code);
@@ -145,6 +157,44 @@ test("packaged WebGL 2 startup",async t=>{
       return route.abort();
     return route.fulfill({path:join(folder,path)});
   });
+  await t.test("early first paint respects the owner's same-turn changes",async t=>{
+    const page=await browser.newPage();
+    t.after(()=>page.close());
+    await serve(page);
+    await page.route("**/start.html",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><body>"}));
+    await page.goto("http://localhost/start.html");
+    const cases=await page.evaluate(async version=>{
+      const {mountSurface}=await import("/"+version+"/surface.mjs");
+      const results={};
+      for (const kind of ["default","eager","suspend","destroy","revoke","collapse","opaque","replace","hide"]) {
+        const art=document.createElement("canvas"),overlay=document.createElement("canvas");
+        art.style.cssText="width:80px;height:40px";
+        overlay.hidden=true;
+        document.body.append(art,overlay);
+        const calls=results[kind]=[];
+        // A refused context is sufficient to prove when setup begins.
+        // Prevent network, driver timing and a second draw from affecting this check.
+        overlay.getContext=type=>{calls.push(type); return null;};
+        const view=mountSurface({art,canvas:overlay,target:art,webgpu:false,
+          eager:kind!=="default",opaque:()=>kind==="opaque",paintBackdrop:()=>calls.push("paint")});
+        if (calls.length) throw Error("Paint ran inside mount");
+        if (kind==="suspend") view.setSuspended(true);
+        if (kind==="destroy") view.destroy();
+        if (kind==="revoke") view.setBackdrop(null);
+        if (kind==="collapse") art.style.width="0";
+        if (kind==="hide") window.dispatchEvent(new PageTransitionEvent("pagehide"));
+        if (kind==="replace") view.setBackdrop({paintBackdrop:()=>calls.push("replacement")});
+        await Promise.resolve();
+        view.destroy();
+        art.remove();
+        overlay.remove();
+      }
+      return results;
+    },versions[0]);
+    assert.deepEqual(cases,{default:[],eager:["paint","webgl2"],suspend:[],destroy:[],revoke:[],
+      collapse:[],opaque:["paint"],replace:[],hide:[]});
+  });
+
   for (const {name,kind,cancel=false,withoutKHR=false,parallel=false,unavailable=false} of [
     {name:"Coastline requests both shaders while the WebGL module is in flight",kind:"dock",parallel:true},
     {name:"Coastline skips the WebGL module and shader when a context is unavailable",kind:"dock",unavailable:true},
@@ -235,6 +285,9 @@ test("packaged WebGL 2 startup",async t=>{
       return window.probe;
     });
     assert.equal(final.links,expected);
+    assert.equal(final.vertices,1,"the passes share one vertex stage");
+    assert.equal(final.fragments,expected);
+    assert.equal(final.freed,expected+1,"release all shader handles even on cancellation");
     assert.equal(requests.filter(path=>path.endsWith(".wgsl")).length,1,"one stock shader fetch");
     assert.equal(final.early,0);
     assert.equal(final.polls,final.atHide);

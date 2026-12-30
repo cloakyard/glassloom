@@ -314,7 +314,7 @@ function validateMaterial(enabled) {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveMaterial, adaptiveForeground, pixelRatio,
-  maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout,
+  maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout, eager = false,
   foregroundTimeoutMs = defaultForegroundTimeout, foregroundHistory = false,
   opaque = () => false, webgpu = true, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
@@ -1023,6 +1023,18 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   present(false, isDark(), isIncreased());
   syncActivity();
   schedule();
+  // A newly interactive page may wait several hundred ms for its first
+  // animation callback. Let a small, ready backdrop start in this turn
+  // after the caller has mounted the controls and can revoke or suspend.
+  // Consume only the original request. Resume and redraw stay frame-paced.
+  if (eager && frame) {
+    const initial = frame;
+    win.queueMicrotask(() => {
+      if (frame !== initial || paused || backdropLost || events.signal.aborted) return;
+      win.cancelAnimationFrame(initial);
+      paint();
+    });
+  }
   return {
     invalidate: schedule,
     invalidateLayout: scheduleGeometry,

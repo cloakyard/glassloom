@@ -49,6 +49,8 @@ export function useEditorGlass(options: {
   pixelRatio?: number;
   /** Maximum backdrop pixels, independent of the CSS size. Defaults to 4096 × 4096. */
   maxBackdropPixels?: number;
+  /** Start the first paint after mount in a microtask. Later paints remain frame-paced. */
+  eager?: boolean;
   /** Per-backend startup deadline for the next attempt. Default 15000 ms. Zero disables the deadline. */
   startupTimeoutMs?: number;
   /** Solid controls can still paint artwork. Use revoke() before entering a protected tool. */

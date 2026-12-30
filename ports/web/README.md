@@ -652,6 +652,12 @@ The test compares the first restored frame with a full repaint, checks canvas di
 
 ### Reduce shader startup work
 
+By default, `mountSurface` and React’s `useEditorGlass` wait for an animation frame to paint the first backdrop. If you already have a small, ready backdrop, pass `eager: true` at mount. [Coastline](example/explore.mjs) uses this option to start setup in a microtask, after the current code finishes mounting the controls. You can still suspend the surface or revoke the image in the same turn. Changes after the first paint use animation frames as usual.
+
+An eager paint can read layout and run your painter before the browser next updates the screen. Keep the default when the painter is expensive or the layout is changing. The flag does not wait for the driver or guarantee glass on the first visible frame.
+
+WebGL 2 compiles a single vertex shader per renderer. The glass, backdrop copy and foreground artwork programs share it, even when a control first needs its artwork during a press. Each fragment shader is still linked and checked separately.
+
 Choose the initial shader in `mountSurface` based on the materials you actually use. Leave the default for joined groups and inactive appearances. Set `preferStandalone: true` for active individual panels or lenses, as in Volume and Field Notes. The React editor hook enables it. For active surfaces that also need button finishes, use `preferStandalone: "controls"` as in Coastline.
 
 | Compiler input | Default | `true` | `"controls"` |

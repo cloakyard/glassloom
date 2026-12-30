@@ -34,20 +34,29 @@ void main() {
   color = texelFetch(source, p, 0);
 }`;
 
-function link(gl, source) {
+function compile(gl, type, code) {
+  const shader = gl.createShader(type);
+  if (!shader) throw new Error("Cannot allocate WebGL shader");
+  try {
+    gl.shaderSource(shader, code);
+    gl.compileShader(shader);
+    return shader;
+  } catch (error) {
+    gl.deleteShader(shader);
+    throw error;
+  }
+}
+
+function link(gl, sharedVertex, source) {
   const result = gl.createProgram();
   if (!result) throw new Error("Cannot allocate WebGL program");
   try {
-    for (const [type, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, source]]) {
-      const shader = gl.createShader(type);
-      if (!shader) throw new Error("Cannot allocate WebGL shader");
-      try {
-        gl.shaderSource(shader, code);
-        gl.compileShader(shader);
-        gl.attachShader(result, shader);
-      } finally {
-        gl.deleteShader(shader); // Attached shaders live until their program is freed.
-      }
+    gl.attachShader(result, sharedVertex);
+    const fragment = compile(gl, gl.FRAGMENT_SHADER, source);
+    try {
+      gl.attachShader(result, fragment);
+    } finally {
+      gl.deleteShader(fragment); // Attached stages live until their program is freed.
     }
     gl.linkProgram(result);
     return result;
@@ -159,7 +168,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   const images = new Map();
   const releaseImage = entry => gl.deleteTexture(entry.handle);
   let capacity = 0, bound = -1, pass = 0;
-  let glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
+  let sharedVertex, glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
   let tile, tileSide, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
   let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
@@ -228,6 +237,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     gl.deleteProgram(glass);
     gl.deleteProgram(ink);
     gl.deleteProgram(copy);
+    if (sharedVertex) gl.deleteShader(sharedVertex);
     releaseFrames();
   }
   function check(stage = "glass pass", Unsupported = UnsupportedPass) {
@@ -480,7 +490,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     for (const {layers, lensCount} of batches) {
       count += lensCount;
       if (!ink && layers.some(layer => layer.image)) {
-        ink = link(gl, foreground);
+        ink = link(gl, sharedVertex, foreground);
         bindInk();
       }
     }
@@ -725,13 +735,13 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   }
   async function install(compact, request) {
     const extension = gl.getExtension("KHR_parallel_shader_compile");
-    glass = link(gl, glassFragment(compact));
+    glass = link(gl, sharedVertex, glassFragment(compact));
     const warmCopy = !overlay && !copy;
-    if (warmCopy) copy = link(gl, backdrop);
+    if (warmCopy) copy = link(gl, sharedVertex, backdrop);
     // Start known artwork alongside the glass. A synchronous LINK_STATUS
     // on first draw can otherwise stall input for hundreds of milliseconds.
     const warmInk = warmArtwork && !ink;
-    if (warmInk) ink = link(gl, foreground);
+    if (warmInk) ink = link(gl, sharedVertex, foreground);
     await waitForLink(gl, glass, extension, request);
     if (warmCopy && extension) await waitForLink(gl, copy, extension, request);
     if (warmInk && extension) await waitForLink(gl, ink, extension, request);
@@ -751,6 +761,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     gl.uniformBlockBinding(glass, index, 0);
   }
   try {
+    // Every pass draws the same triangle. Keep one compiled vertex stage
+    // per renderer for initial links, late artwork and material upgrades.
+    sharedVertex = compile(gl, gl.VERTEX_SHADER, vertex);
     await install(standalone, signal);
     signal?.throwIfAborted();
     gl.disable(gl.DITHER);

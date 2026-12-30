@@ -26,7 +26,7 @@ function editorLayers(view) {
 }
 
 export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
-  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,startupTimeoutMs,
+  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,startupTimeoutMs,eager = false,
   appearance,increaseContrast = false,adaptiveMaterial,adaptiveForeground = false,foregroundTimeoutMs,foregroundHistory = false,onState}) {
   const active = useRef(null), authorized = useRef(null);
   const [revoked] = useState(() => new WeakSet());
@@ -74,7 +74,7 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
         pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast,adaptiveMaterial,labels,foregroundTimeoutMs,foregroundHistory};
       view.surface = mountSurface({
         art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,preferStandalone:true,
-        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance:() => view.appearance,
+        pixelRatio,maxBackdropPixels,startupTimeoutMs,eager,appearance:() => view.appearance,
         adaptiveMaterial,adaptiveForeground:labels,foregroundTimeoutMs,foregroundHistory,
         increaseContrast:() => view.increaseContrast,
         layers:editorLayers(view),
