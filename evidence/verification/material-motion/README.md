@@ -8,6 +8,8 @@ The [Metal](metal/README.md), [Ubuntu ARM64](linux/README.md) and [Windows ARM64
 
 [Held Web replacements](../material-preferences/replacement/README.md) and [live Windows theme changes](../material-preferences/windows/README.md) check appearance updates independently of contrast. The [wider blur experiment](../material-twelve/README.md) still misses the fine stripe and 2× performance targets.
 
+The [individual stripe comparison](../material-bars/README.md) checks local contrast and both ends of a color transition. The [moving background replay](../material-oblique/README.md) covers diagonal stripes and three photographs. All 132 WebGPU and WebGL 2 sequences matched across the sampled regions.
+
 ## What changed on screen
 
 A 15 px title and 13 px subtitle stay fixed over an animated crop of each of [four photographs](../../../reference/groups/) and a moving black-and-white boundary. The study uses the package's standard material layers, label colors and per-layer `protectText` option. An animation-frame callback invalidates the surface throughout the run, including while preferences change. Each backend visits the following sequence in light and then dark appearance.

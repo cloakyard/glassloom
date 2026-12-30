@@ -2,6 +2,8 @@
 
 **Partial.** On December 30, 2026, the Windows ARM app passed all 96 settled lens comparisons, but the compact dark gray rim still missed its SwiftUI target. The [light](shapes-light/results.json) and [dark](shapes-dark/results.json) reports retain the individual pixel scores and open differences.
 
+The [fractional movement test](../fractional/README.md) adds 128 tagged changes in both appearances. The first matching frames agreed with independent settled reads. On the dark gray lens, all 16 half-point changes stayed closer to zero than to SwiftUI. The [reflection experiment](../coarse-rim/incident-light/fractional/README.md) made this movement less accurate.
+
 ## Setup and input
 
 - Windows 11 ARM64 build 26300 ran in UTM at 96 DPI with the Red Hat VirtIO GPU 3D controller. The [app log](shapes-dark/app.log) records Neptune initialization. The Windows glass feature used a native ARM64 debug build of the shapes example, cross-compiled for aarch64-pc-windows-gnullvm. The stripped binary had SHA-256 `1f34db422342d28852184cdf2d5a86246ba3e3cff0ad9f89d81f9d5865f25d23`.

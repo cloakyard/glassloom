@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+WebGPU now skips the unused area between [distant glass controls](evidence/performance/live-bands/README.md) on changing backgrounds. The toolbar and dock kept identical pixels while their 2× glass snapshot shrank from 1,154,400 to 266,778 pixels. The full artwork stays visible.
+
+Run [the fractional movement comparison](evidence/verification/shapes/fractional/README.md) to inspect the same default lens in SwiftUI, Metal and Windows. New [material checks](evidence/verification/material-bars/README.md) report individual stripes and color transitions.
+
 On Mac, the [Metal scheduler](evidence/performance/metal/ordered-grace/README.md) waits one extra refresh before drawing a speculative copy of a pending input frame. An edit or confirmed skip can still proceed on the previous schedule.
 
 [Web tabs and pickers](evidence/performance/dock-pressure/README.md) share one spring calculation while both axes move together. Throwing the lens or catching it mid-flight still lets the two axes settle independently.
