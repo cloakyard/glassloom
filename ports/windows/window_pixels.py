@@ -90,6 +90,15 @@ def frame_ready(image, backgrounds, witnesses=(), *, multicolor=False):
     area = image.width * image.height
     colors = image.getcolors(area)
     if multicolor:
+        # The scroll fixture has only colored stripes and translucent
+        # lenses. A short missing row can cross a measurement line while
+        # passing both the general scanline and palette coverage checks.
+        # Tolerate clipped window corners. Other fixtures can have black ink.
+        if any(rgb == (0, 0, 0) for _, rgb in colors):
+            inset = min(6, image.width // 4, image.height // 4)
+            inside = image.crop((inset, inset, image.width - inset, image.height - inset))
+            if any(rgb == (0, 0, 0) for _, rgb in inside.getcolors(area)):
+                return False
         return sum(count for count, rgb in colors if rgb in backgrounds) > area * .80
     count, rgb = max(colors)
     return count > area * .35 and any(matches(rgb, color) for color in backgrounds)

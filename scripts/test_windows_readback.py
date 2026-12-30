@@ -64,6 +64,31 @@ class SurfaceReadback(unittest.TestCase):
                     surface(root)
 
 
+class ScrollReadback(unittest.TestCase):
+    def test_scroll_profile_retries_the_missing_tail_before_grading(self):
+        # Run 52682745719 lost x=246..519 of row 11. The regular scanline
+        # gate permits edge rules of this length in other windows.
+        with patch.object(sys, "path", [str(ROOT / "ports/windows"), *sys.path]):
+            from desktop import BACKGROUNDS
+        colors = BACKGROUNDS["Glass scroll views"]
+        root = ROOT / "evidence/interaction/scroll-glass/windows"
+        with Image.open(root / "readback/inner-overrun-incomplete.png") as image:
+            broken = image.convert("RGB")
+        self.assertFalse(missing_band(broken))
+        self.assertFalse(frame_ready(broken, colors, multicolor=True))
+        for page in ("vertical", "horizontal"):
+            for theme in ("light", "dark"):
+                frames = list((root / page / theme).glob("*.png"))
+                self.assertEqual(len(frames), 18)
+                for path in frames:
+                    with self.subTest(page=page, theme=theme, stage=path.stem), Image.open(path) as image:
+                        self.assertTrue(frame_ready(image.convert("RGB"), colors, multicolor=True))
+        with Image.open(root / "vertical/dark/inner-overrun.png") as image:
+            clipped = image.convert("RGB")
+        clipped.paste((0, 0, 0), (0, 0, 4, 4))
+        self.assertTrue(frame_ready(clipped, colors, multicolor=True))
+
+
 class PartialScanline(unittest.TestCase):
     def test_single_partial_scanline_retries_even_with_a_matching_witness(self):
         # Run 52489807409 lost x=64..703 of row 15 on Daybreak's return trip.

@@ -10,6 +10,7 @@ on:
       - 'ports/windows/**'
       - 'scripts/test_windows_field_ranges.py'
       - 'scripts/test_windows_readback.py'
+      - 'evidence/interaction/scroll-glass/windows/**'
       - 'evidence/verification/search-comparison/mac/*/plain-initial.png'
       - 'evidence/verification/search-comparison/mac/*/plain-focus.png'
       - 'evidence/verification/settings-link/mac/light/swiftui/**'
@@ -201,6 +202,7 @@ jobs:
             /crates/glassloom/
             /patches/
             /ports/windows/
+            /evidence/interaction/scroll-glass/windows/
             /scripts/
             /src/
             /reference/interaction/toolbar-motion.json
@@ -276,8 +278,13 @@ jobs:
           } | ConvertTo-Json -Depth 3 | Set-Content target/windows-study/environment.json
       - name: Install image tools
         run: python -m pip install -r ports/windows/requirements.txt
-      - name: Check search and material captures and partial scanline detection
-        run: python -m unittest scripts.test_windows_readback.SearchReadback scripts.test_windows_readback.PartialScanline scripts.test_windows_readback.MaterialMotionReadback
+      - name: Check search, scroll and material captures and partial scanline detection
+        run: >-
+          python -m unittest
+          scripts.test_windows_readback.SearchReadback
+          scripts.test_windows_readback.ScrollReadback
+          scripts.test_windows_readback.PartialScanline
+          scripts.test_windows_readback.MaterialMotionReadback
       - name: Build native tests and library
         id: build
         run: cargo build --locked -p glassloom --features windows-glass --test d3d11 --example calibration --example library --example fields --example surface --example forms --example sidebar --example button_sizes --example stacks --example navigation --example search --example scroll_glass --example menu --example sheet --example images --example gradients --example shapes --example material_motion --example indicators --example toolbar
