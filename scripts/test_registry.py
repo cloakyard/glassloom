@@ -99,8 +99,9 @@ class RegistryTests(unittest.TestCase):
             root = Path(temp)
             (root / "src").mkdir()
             (root / "src/lib.rs").touch()
+            # Keep the consumer independent when TMPDIR is under target/.
             (root / "Cargo.toml").write_text(
-                '[package]\nname = "consumer"\nversion = "0.1.0"\nedition = "2021"\n'
+                '[workspace]\n[package]\nname = "consumer"\nversion = "0.1.0"\nedition = "2021"\n'
                 '[dependencies]\nlens = "1"\n')
             # Use a local directory registry so real Cargo resolution runs offline.
             (root / ".cargo").mkdir()
@@ -245,7 +246,7 @@ class RegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             app = Path(temp)
             (app / "src").mkdir()
-            (app / "Cargo.toml").write_text('[package]\nname="app"\nversion="0.3.0"\nedition="2024"\n')
+            (app / "Cargo.toml").write_text('[workspace]\n[package]\nname="app"\nversion="0.3.0"\nedition="2024"\n')
             current, starter = app / "current.md", app / "current.rs"
             current.write_text("```rust\nassert!(true);\n```\n")
             starter.write_text("fn main() {}")
