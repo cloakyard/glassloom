@@ -288,6 +288,17 @@ async function verify(page,profile) {
   const field = dialog.getByRole("textbox",{name:"Profile"});
   const routing = requests[profile.colorScheme].swiftui.profile_routing;
   const frame = await page.locator("[data-settings]").elementHandle();
+  // Native Escape can finish after Playwright returns from keyup.
+  // Wait only for dismissal. Capture focus in the very first closed
+  // sample so a delayed redirect cannot rescue the wrong requester.
+  async function checkReturn(expected) {
+    const closed = await page.waitForFunction(element=>!element.open && ({
+      connected:element.isConnected, active:document.activeElement?.id,
+    }),frame);
+    assert.deepEqual(await closed.jsonValue(),{connected:true, active:expected},
+      [page.context().browser().browserType().name(),profile.device,profile.colorScheme,"Settings focus"].join(" "));
+    await closed.dispose();
+  }
   const trigger = page.locator("#two");
   await trigger.press("Enter");
   const second = await dialog.isVisible();
@@ -300,7 +311,7 @@ async function verify(page,profile) {
     await page.keyboard.press("Control+,");
     assert(await dialog.evaluate((element,first)=>element===first,frame));
     await page.keyboard.press("Escape");
-    assert(await trigger.evaluate(f=>f===document.activeElement));
+    await checkReturn("two");
   }
   const primary = page.locator("#one");
   await primary.tap();
@@ -309,7 +320,7 @@ async function verify(page,profile) {
   const profileText = await field.inputValue();
   if (!baseline) assert.equal(profileText,routing.restored);
   await dialog.getByRole("button",{name:"Done"}).tap();
-  assert(await primary.evaluate(f=>f===document.activeElement));
+  await checkReturn("one");
   const states = settings[profile.colorScheme].swiftui.states;
   const results = page.getByRole("option");
   const find = page.locator("#find");
