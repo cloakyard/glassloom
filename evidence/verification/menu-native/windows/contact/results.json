@@ -1,0 +1,80 @@
+{
+  "cow": {
+    "style": 18.5,
+    "weight": 18.5,
+    "tint": [
+      22.0,
+      13.0,
+      11.0
+    ],
+    "ms10": 433,
+    "ms90": 483,
+    "intermediate": 2,
+    "three_levels": false,
+    "styleContact": [
+      -22.0,
+      -4.0,
+      47.5
+    ],
+    "styleOriginalMask": [
+      [
+        96.0,
+        158.0,
+        144.0,
+        24.0
+      ]
+    ],
+    "weightContact": [
+      -22.0,
+      -4.0,
+      47.0
+    ],
+    "weightOriginalMask": [
+      [
+        244.0,
+        217.0,
+        96.0,
+        24.0
+      ]
+    ]
+  },
+  "opaque": {
+    "style": 18.5,
+    "weight": 18.5,
+    "tint": [
+      74.0,
+      50.0,
+      45.0
+    ],
+    "ms10": 297,
+    "ms90": 380,
+    "intermediate": 5,
+    "three_levels": true,
+    "styleContact": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "styleOriginalMask": [
+      [
+        96.0,
+        158.0,
+        143.0,
+        24.0
+      ]
+    ],
+    "weightContact": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "weightOriginalMask": [
+      [
+        244.0,
+        217.0,
+        95.0,
+        24.0
+      ]
+    ]
+  }
+}
