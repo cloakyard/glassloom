@@ -297,6 +297,8 @@ If a slider or switch flashes while the outline looks stable, check `failures` f
 
 The [matrix test](../site/scripts/test-inspect-matrix.mjs) injects a single switch frame with missing opacity on the detailed background and excess zoom on the dark background. With synthetic touch at 60 Hz in headless Chromium 161 on macOS 27.3.1, both errors appeared at 33.333 ms, between the initial and pickup screenshots. The bounds and lift still matched. For geometry changes, `centerSpeed` and `widthSpeed` use the same delivered boxes as `center` and `width` before rounding. A layout change during a paint request now appears in the speed at that tick.
 
+In a paired Chromium 161 run, the inspector reused measured boxes across bounds, motion and trace output. The WebGL 2 software replay used 8,849 calls to `getBoundingClientRect()` across 1,575 simulated ticks, down from 10,748. The runs captured a slider stretch and three taps at 120 Hz and a switch drag at 60 Hz, each on three backgrounds. States and event counts matched. Of 66 screenshot pairs, 65 matched byte for byte on the first run. The light slider’s final frame differed once and matched on repeat. These counts measure layout queries, not frame rate.
+
 ## Register your own app
 
 1. Copy [Dispatch](../examples/inspect/dispatch/app.mjs) to `examples/inspect/my-app` in a trusted workspace. The CLI reads only regular `index.html` and `app.mjs` files there. Choose a lowercase name starting with a letter and up to 48 letters, digits or hyphens. Use `app/my-app` as the scene.

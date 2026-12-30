@@ -23,3 +23,29 @@ python3 -m unittest scripts.test_inspect_macos.Inspection.test_nested_menu_owner
 ```
 
 The first command needs macOS. The second checks the saved runs. At `late-up`, both panels should remain visible with zero callbacks. At `row-release`, the new press should produce exactly one callback.
+
+## Full Mac replay
+
+With the menu changes and the new [diffusion settings](../diffusion/README.md), the full hidden-window suite passed all 451 scenarios on December 30. The M2 Max ran macOS 27.3.1 in Light appearance at 2× with four workers. These are simulated controls and inputs. The suite checks state and rendering offscreen and cannot measure presentation on the display.
+
+| Scene | Passed scenarios | Checkpoints | Passed checks |
+| --- | ---: | ---: | ---: |
+| `native/check` | 31 | 176 | 1,848 |
+| `native/command` | 35 | 287 | 3,004 |
+| `native/context` | 22 | 168 | 1,710 |
+| `native/library` | 3 | 31 | 338 |
+| `native/menu` | 38 | 371 | 2,816 |
+| `native/range` | 72 | 533 | 5,050 |
+| `native/scroll` | 4 | 43 | 446 |
+| `native/soundings` | 55 | 402 | 3,110 |
+| `native/split` | 21 | 137 | 1,191 |
+| `native/stepper` | 31 | 238 | 2,230 |
+| `native/strength` | 31 | 266 | 3,391 |
+| `native/studio` | 12 | 125 | 1,583 |
+| `native/tabs` | 18 | 136 | 1,099 |
+| `native/timeline` | 30 | 233 | 2,076 |
+| `native/toggle` | 16 | 59 | 470 |
+| `native/views` | 32 | 279 | 2,694 |
+| Total | 451 | 3,484 | 33,056 |
+
+Run `python3 scripts/inspect-macos.py suite --jobs 4 --capture failure --json` on macOS. Check that the top-level `phase` is `suite` and `status` is `passed`. For each scene in `results`, count passing entries, sum the lengths of `observations.checkpoints` and sum `checked`. This run used input `c4dcb7981a0a2c4308d2f8f2b1c4fa00abb775afad3bc147bc276f8ce8a314e7`.
