@@ -176,11 +176,75 @@ def record_video(device, out):
         raise SystemExit(f"Video capture failed, see {out / 'movie.log'}")
 
 
+def ordered(values):
+    return (all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values)
+            and all(a <= b for a, b in zip(values, values[1:])))
+
+
+def program_observations(trace):
+    """Separate observed polling spans from waits before the first poll.
+
+    WebGL issues links together, then polls in sequence. A later program
+    can already be ready on its first poll. None of these spans measures
+    GPU execution time. Older profiles only recorded aggregate calls.
+    """
+    if "programs" not in trace:
+        return []
+    rows, calls = trace["programs"], trace["calls"]
+    if not isinstance(rows, list) or len(rows) != calls["linkProgram"]["count"]:
+        raise ValueError("Expected one observation per WebGL program")
+
+    def check_calls(name, spans, count, busy):
+        call = calls[name]
+        if (not ordered(spans) or spans[0] != call["first"] or spans[-1] != call["last"]
+                or count != call["count"] or abs(busy - call["busy"]) > 1e-6):
+            raise ValueError(f"Program observations disagree with {name}")
+
+    for field, name in (("link", "linkProgram"), ("status", "linkStatus")):
+        spans = []
+        for row in rows:
+            pair = row.get(field) if isinstance(row, dict) else None
+            if (not isinstance(pair, list) or len(pair) != (3 if field == "status" else 2)
+                    or not ordered(pair[:2]) or (field == "status" and pair[2] is not True)):
+                raise ValueError(f"Invalid WebGL program {field} observation")
+            spans.extend(pair[:2])
+        check_calls(name, spans, len(rows), sum(b-a for a, b in zip(spans[::2], spans[1::2])))
+
+    summary = []
+    spans, count, busy = [], 0, 0
+    for row in rows:
+        start, end, _ = row["status"]
+        summary.append(dict(statusBusy=end-start))
+        if not trace["parallel"]:
+            if "poll" in row:
+                raise ValueError("Program poll reported without the extension")
+            continue
+        poll = row.get("poll")
+        if not isinstance(poll, dict) or type(poll.get("count")) is not int or poll["count"] < 1:
+            raise ValueError("Missing WebGL program polls")
+        first, ready, pending = poll.get("first"), poll.get("ready"), poll.get("lastPending", [])
+        if (not isinstance(ready, list) or len(ready) != 2 or not isinstance(pending, list)
+                or len(pending) != (2 if poll["count"] > 1 else 0)
+                or not ordered([first, *pending, *ready])
+                or (poll["count"] <= 2 and first != (pending or ready)[0])
+                or not ordered([poll.get("busy"), ready[1]-first+1e-6])):
+            raise ValueError("Invalid WebGL program poll interval")
+        observed = ready[1]-ready[0] + (pending[1]-pending[0] if pending else 0)
+        if observed > poll["busy"]+1e-6 or (poll["count"] <= 2 and poll["busy"] > observed+1e-6):
+            raise ValueError("Poll durations disagree with WebGL calls")
+        spans.extend([first, ready[1]])
+        count += poll["count"]
+        busy += poll["busy"]
+        summary[-1].update(polls=poll["count"], linkToFirstPoll=first-row["link"][1],
+                           firstPollToReady=ready[1]-first, pollBusy=poll["busy"],
+                           readyToStatus=start-ready[1])
+    if trace["parallel"]:
+        check_calls("linkPoll", spans, count, busy)
+    return summary
+
+
 def startup_metrics(trace):
     """Check page-clock evidence. Let input arrive before glass on a slow launch."""
-    def ordered(values):
-        return (all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values)
-                and all(a <= b for a, b in zip(values, values[1:])))
 
     if not ordered([trace.get("origin")]):
         raise ValueError("Missing navigation origin")
@@ -208,9 +272,13 @@ def startup_metrics(trace):
     if required - calls.keys() or type(trace.get("parallel")) is not bool:
         raise ValueError("Incomplete WebGL 2 setup")
     links, status, draw = calls["linkProgram"], calls["linkStatus"], calls["drawArrays"]
-    if (not ordered([callbacks[0], calls["artContext"]["first"], calls["webgl2"]["first"], calls["webgl2"]["last"],
-                     calls["compileShader"]["first"], links["first"], links["last"],
-                     status["first"], status["last"], draw["first"], draw["last"], calls["getError"]["last"]])
+    # Earlier hosts always started work from a frame callback. A profiled
+    # microtask may even finish a warm link before that callback. Keep
+    # the draw bracket below and never count callbacks we did not see.
+    if (("programs" not in trace and callbacks[0] > calls["artContext"]["first"])
+            or not ordered([calls["artContext"]["first"], calls["webgl2"]["first"], calls["webgl2"]["last"],
+                            calls["compileShader"]["first"], links["first"], links["last"], status["first"],
+                            status["last"], draw["first"], draw["last"], calls["getError"]["last"]])
             or status["count"] != links["count"]):
         raise ValueError("Expected the dock programs to link and be checked before the first draw")
     checks = calls["getError"]
@@ -242,6 +310,7 @@ def startup_metrics(trace):
             raise ValueError("Incomplete parallel link polling")
     elif "linkPoll" in calls:
         raise ValueError("Unexpected parallel link polls without the extension")
+    program_observations(trace)
     # Count callbacks strictly within the link interval. Equal clock readings
     # can be different JS tasks rounded to the same millisecond.
     during = [t for t in callbacks if links["last"] < t < status["first"]]
@@ -405,6 +474,8 @@ def replay(package, kind, source, port, out, video, profile=False, rotate=False)
             (out / "startup.json").write_text(json.dumps(startup, indent=2) + "\n")
             for test in ("expansion", "submission"):
                 print(test, "startup intervals (ms) and callback count", startup[test]["intervals"])
+                for i, program in enumerate(program_observations(startup[test]["trace"]), 1):
+                    print(test, "program", i, "poll count and observed intervals (ms)", program)
         print("Verified", kind, version, len(frames), "screens")
     finally:
         subprocess.run(["xcrun", "simctl", "shutdown", device], check=False)

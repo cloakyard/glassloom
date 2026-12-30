@@ -263,6 +263,66 @@ class WebKitSearchStartupTests(unittest.TestCase):
         self.assertLess(self.trace["calls"]["linkPoll"]["busy"], result["lastLinkToFirstStatus"])
         self.assertEqual(result["drawCallbackGap"], 331)
 
+    def program_rows(self):
+        # Synthetic per-program observations for an archived aggregate.
+        return [
+            dict(link=[2883, 2883], status=[4611, 4611, True],
+                 poll=dict(first=2883, count=105, busy=2, lastPending=[4591, 4591], ready=[4610, 4610])),
+            dict(link=[2883, 2883], status=[4611, 4611, True],
+                 poll=dict(first=4610, count=1, busy=0, ready=[4610, 4610])),
+        ]
+
+    def test_early_context_still_needs_a_callback_bracketing_the_draw(self):
+        # A microtask can start both contexts and finish a warm link
+        # before the first animation callback. The draw is at 4643 ms.
+        calls = dict(self.trace["calls"], linkPoll=dict(first=2883, last=2883, count=2, busy=0))
+        trace = dict(self.trace, callbacks=[4620, 4941], calls=calls)
+        with self.assertRaises(ValueError):
+            check["startup_metrics"](trace)
+        trace["programs"] = self.program_rows()
+        for row in trace["programs"]:
+            row["poll"] = dict(first=2883, count=1, busy=0, ready=[2883, 2883])
+        result = check["startup_metrics"](trace)
+        self.assertEqual(result["callbacksDuringLink"], 0)
+        self.assertEqual(result["drawCallbackGap"], 321)
+        with self.assertRaisesRegex(ValueError, "bracket"):
+            check["startup_metrics"](dict(trace, callbacks=[4644, 4941]))
+        for stamp in (2584, 2853):
+            art = dict(self.trace["calls"]["artContext"], first=stamp, last=stamp)
+            with self.assertRaises(ValueError):
+                check["startup_metrics"](dict(trace, calls=dict(calls, artContext=art)))
+
+    def test_serial_polls_do_not_charge_the_first_wait_to_the_second_program(self):
+        aggregate = check["startup_metrics"](self.trace)
+        self.assertEqual(check["program_observations"](self.trace), [])
+        rows = self.program_rows()
+        trace = dict(self.trace, programs=rows)
+        self.assertEqual(check["startup_metrics"](trace), aggregate)
+        glass, ink = check["program_observations"](trace)
+        self.assertEqual(glass, dict(polls=105, linkToFirstPoll=0, firstPollToReady=1727,
+                                     pollBusy=2, readyToStatus=1, statusBusy=0))
+        self.assertEqual(ink, dict(polls=1, linkToFirstPoll=1727, firstPollToReady=0,
+                                   pollBusy=0, readyToStatus=1, statusBusy=0))
+        for broken in (None, [], rows[:1], [rows[0], rows[0]], list(reversed(rows)),
+                       [rows[0], {**rows[1], "status": [4611, 4611, False]}]):
+            with self.subTest(broken=broken), self.assertRaises(ValueError):
+                check["startup_metrics"](dict(trace, programs=broken))
+        for change in (dict(count=104), dict(busy=0), dict(first=True), dict(ready=None), dict(ready=[4606, 4610]),
+                       dict(lastPending=[4612, 4612]), dict(ready=[4608, 4612])):
+            first = dict(rows[0], poll={**rows[0]["poll"], **change})
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check["startup_metrics"](dict(trace, programs=[first, rows[1]]))
+
+        # A fence is shared. Without KHR there are no per-program polls.
+        calls = {k: v for k, v in self.trace["calls"].items() if k != "linkPoll"}
+        trace.update(parallel=False, calls=calls)
+        with self.assertRaises(ValueError):
+            check["startup_metrics"](trace)
+        for row in rows:
+            del row["poll"]
+        self.assertEqual(check["program_observations"](trace), [dict(statusBusy=0), dict(statusBusy=0)])
+        self.assertEqual(check["startup_metrics"](trace), aggregate)
+
     def test_validation_waits_and_control_bounds(self):
         for device in ("phone", "pad"):
             original = json.loads((archive / f"{device}.json").read_bytes())

@@ -51,7 +51,7 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
 
     static let script = WKUserScript(source: """
     (() => {
-      const marks = {script:performance.now()}, callbacks = [], calls = {};
+      const marks = {script:performance.now()}, callbacks = [], calls = {}, programs = [];
       let live, parallel;
       document.addEventListener("readystatechange", () => {
         if (document.readyState !== "interactive") return;
@@ -77,7 +77,7 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
             // Keep the setup check separate from validation after drawing.
             // Both calls can wait for earlier driver work.
             if (op === "getError") (row.samples ??= []).push([start,end,result]);
-            after?.(args, result);
+            after?.(args, result, start, end);
             return result;
           };
           restore.push(() => delete object[name]);
@@ -88,8 +88,30 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
           watch(gl, "getExtension", () => "getExtension", ([key], result) => {
             if (key === "KHR_parallel_shader_compile") parallel = !!result;
           });
-          watch(gl, "getProgramParameter", (_, key) => key === gl.LINK_STATUS ? "linkStatus" : "linkPoll");
-          for (const name of ["getParameter","compileShader","linkProgram","clientWaitSync",
+          // Preserve link order without retaining WebGL objects in the trace.
+          // The renderer polls programs in sequence. An immediate success on
+          // a later program only gives an upper bound on its completion time.
+          const linked = new WeakMap();
+          watch(gl, "linkProgram", undefined, ([program], _, start, end) => {
+            const row = {link:[start,end]};
+            programs.push(row);
+            linked.set(program,row);
+          });
+          watch(gl, "getProgramParameter", (_, key) => key === gl.LINK_STATUS ? "linkStatus" : "linkPoll",
+            ([program,key], result, start, end) => {
+              const row = linked.get(program);
+              if (!row) return;
+              if (key === gl.LINK_STATUS) {
+                row.status = [start,end,result];
+                return;
+              }
+              const poll = row.poll ??= {first:start,count:0,busy:0};
+              poll.count++;
+              poll.busy += end-start;
+              if (result) poll.ready ??= [start,end];
+              else poll.lastPending = [start,end];
+            });
+          for (const name of ["getParameter","compileShader","clientWaitSync",
               "getUniformLocation","getActiveUniformBlockParameter","texSubImage2D",
               "generateMipmap","drawArrays","blitFramebuffer","getError","fenceSync"]) watch(gl, name);
         });
@@ -143,7 +165,7 @@ private final class StartupTrace: NSObject, WKScriptMessageHandler {
           const shader = interval(".wgsl"), module = interval("/webgl.mjs"), glsl = interval("/glass-glsl.mjs");
           const origin = performance.timeOrigin;
           window.webkit.messageHandlers.startup.postMessage(JSON.stringify({
-            origin, marks, callbacks, calls, live, parallel, shader, module, glsl
+            origin, marks, callbacks, calls, programs, live, parallel, shader, module, glsl
           }));
         }
       });
