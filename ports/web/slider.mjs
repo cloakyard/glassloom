@@ -105,7 +105,12 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   const notify = name => field.dispatchEvent(new win.Event(name, {bubbles:true}));
   function write(value) {
     const previous = field.value;
-    field.value = String(value);
+    const next = String(value);
+    // Beyond the stops the rail still stretches, but the binding stays
+    // put. Keep the first write (the browser marks the range dirty) and
+    // let it sanitize every fractional or stepped request as usual.
+    if (track?.edited && next===previous && previous===preview) return;
+    field.value = next;
     preview = field.value;
     if (preview !== previous) {
       if (track) track.edited = true;

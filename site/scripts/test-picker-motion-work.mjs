@@ -31,7 +31,9 @@ function probe({rtl,cancel,hz,reduce}) {
   window.cancelAnimationFrame=key=>frames.delete(key);
   Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
 
-  const writes={index:0,lift:0,stretch:0,duplicates:0};
+  const writes={index:0,lift:0,stretch:0,duplicates:0,exponentials:0};
+  const exp=Math.exp;
+  Math.exp=x=>{writes.exponentials++;return exp(x)};
   const original=group.style.setProperty;
   group.style.setProperty=function(name,value,...args) {
     if(name==="--gl-index" || name==="--gl-lift" || name==="--gl-picker-stretch") {
@@ -99,6 +101,7 @@ function probe({rtl,cancel,hz,reduce}) {
   }
   if(index()!=="1" || lift()!=="0" || frames.size || lens.enabled()) throw Error("Stale binding");
   const host=Object.fromEntries(Object.entries(writes).map(([k,v])=>[k,v-drag[k]]));
+  Math.exp=exp;
   picker.destroy();
   if(index() || lift() || group.style.getPropertyValue("--gl-picker-stretch")) throw Error("Leaked inline selection");
   group.remove();
@@ -131,6 +134,7 @@ for(const engine of [chromium,webkit,firefox]) {
           if(prior) {
             const old=prior.work[phase];
             assert.equal(after[phase].index+after[phase].lift,old.index+old.lift-old.duplicates);
+            assert(after[phase].exponentials<=old.exponentials);
           }
         }
         assert.equal(after.host.lift,0);

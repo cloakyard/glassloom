@@ -45,8 +45,15 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
   function advance(now,target,still) {
     const response = grip == null ? travel : follow;
     const dt = now-sampledAt;
-    const point = still ? {value:target,velocity:0} :
-      response.sample(position,target,velocity,dt);
+    // Lift and rail tint can outlast travel. Keep both clocks running,
+    // but don't integrate a stationary face. A reversal can pass through
+    // its destination with speed still to shed.
+    if (position===target && velocity===0) {
+      track?.(grip==null ? target : Number(target>=.5),dt,still);
+      sampledAt = now;
+      return;
+    }
+    const point = still ? {value:target,velocity:0} : response.sample(position,target,velocity,dt);
     if (track) {
       // A binding changes the rail immediately. Under direct contact,
       // split the interval at the thumb's crossing instead of tinting

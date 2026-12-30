@@ -37,7 +37,19 @@ function probe({slider,rtl,cancel,reduce}) {
   const {thumb,rail,layers}=ctrl;
   const railPath=[], exp=Math.exp;
   const work={css:0,flags:0,duplicateCSS:0,duplicateFlags:0,exponentials:0};
-  if(!slider) {
+  const range={writes:0,repeats:0,inputs:0,first:null};
+  if(slider) {
+    // The first assignment marks a pristine native input dirty, even
+    // when the thumb is still inside its pickup threshold.
+    const value=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+    field.oninput=()=>range.inputs++;
+    Object.defineProperty(field,"value",{...value,set(next) {
+      range.first??=String(next);
+      range.writes++;
+      if(range.inputs && value.get.call(this)===String(next)) range.repeats++;
+      value.set.call(this,next);
+    }});
+  } else {
     // Count calls including idempotent operations, which a DOM mutation
     // observer would miss. The switch uses exp for its spring envelopes.
     Math.exp=x=>{work.exponentials++;return exp(x)};
@@ -88,7 +100,9 @@ function probe({slider,rtl,cancel,reduce}) {
     const cssLift=thumb.style.getPropertyValue("--gl-lift");
     if(!slider && cssLift!==(lift??"")) throw Error("Switch transform lost its lift");
     const rect=thumb.getBoundingClientRect();
-    const sample=[rect.x,rect.y,rect.width,rect.height,lift,rail.style.cssText,value(),changes,invalidations,layers[1].enabled()];
+    const sample=[rect.x,rect.y,rect.width,rect.height,lift,rail.style.cssText,value(),changes,invalidations];
+    if(slider) sample.push(range.inputs,layers[1].needsFrame(),frames.size);
+    sample.push(layers[1].enabled());
     if(!binding) path.push(sample);
     if(!slider) railPath.push([rail.hasAttribute("data-gl-on"),rail.hasAttribute("data-gl-mixing"),
       getComputedStyle(rail).backgroundColor,layers[1].needsFrame(),frames.size,...(binding?sample:[])]);
@@ -117,6 +131,7 @@ function probe({slider,rtl,cancel,reduce}) {
   for(let i=0;i<100;i++) tick();
   if(frames.size || thumb.hasAttribute("data-lift") || layers[1].enabled()) throw Error("Thumb still active");
   const counts={writes,during,duplicates,cssWrites,duringCSS};
+  if(slider) counts.range=range;
   const result={held,counts,changes,value:value(),invalidations,path,railPath};
   if(!slider) {
     // Host binding changes can reverse the tint while the thumb is moving,
@@ -176,6 +191,12 @@ for(const engine of [chromium,webkit,firefox]) {
         const trace=createHash("sha256").update(JSON.stringify(path)).digest("hex");
         const railTrace=slider?undefined:createHash("sha256").update(JSON.stringify(railPath)).digest("hex");
         console.log(JSON.stringify({browser:engine.name(),version:browser.version(),...args,...result,before,after,trace,railTrace}));
+        if(slider) {
+          assert.equal(after.range.first,"50","Missing initial write during pickup");
+          assert(after.range.inputs>0 && after.range.writes>=after.range.inputs);
+          assert.equal(after.range.repeats,0);
+          if(before) assert.equal(after.range.writes,before.range.writes-before.range.repeats);
+        }
         if(!slider) for(const stage of ["drag","binding"]) {
           const work=after[stage];
           assert.equal(work.duplicateCSS+work.duplicateFlags,0);
