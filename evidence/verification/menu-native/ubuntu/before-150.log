@@ -1,0 +1,18 @@
+clear light 1
+invoked [] [] Heavy / 3
+RuntimeError: missing Medium
+clear dark 1
+invoked [] [] Heavy / 3
+RuntimeError: missing Medium
+clear light 2
+invoked [] [] Heavy / 3
+outside [] [] Heavy / 3
+clear dark 2
+invoked [] [] Heavy / 3
+RuntimeError: missing Medium
+solid light 1
+invoked [] [] Heavy / 3
+RuntimeError: missing Medium
+solid dark 1
+invoked [] [] Heavy / 3
+RuntimeError: missing Medium
