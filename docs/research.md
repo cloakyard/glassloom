@@ -4252,18 +4252,18 @@ The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigg
 
 #### Web menu return timing
 
-The [menu replay](../site/scripts/test-menu-handoff.mjs) compares fast and settled returns to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`. Add `--baseline` to measure the earlier build from `000d48122`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-4e0df440c8627aaf`. The largest reversal jump was under 0.001 CSS px.
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares quick and settled returns with SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. [Restore the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed --light` and repeat with `--dark`. Add `--baseline` to measure `b3d8b6b0f` with the same script. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-83ac559ef8b4b544`. The largest reversal jump was under 0.001 CSS px.
 
-A drop returning to an elongated button stretches more while the sides move and less at maximum contraction. Light and dark use the same curve. Opening, row bounds and the last interval into rest stay unchanged. The Web implementation reuses the timing curve for fully opened menus and formats equal corner radii once per frame. Counting `toFixed` calls while preparing the opening and settled return for an elongated button gave 332 calls instead of 542. This counts work before the browser paints.
+During a return to an elongated button, the menu keeps more width as the sides move. A quick reversal stretches the menu toward the button as the near edge closes. Both appearances use the same curve. The implementation computes the extra width factor once per animation sample and reuses it across menus. Opening, row bounds and the final interval of the shape curve stay unchanged. Preparing a fully opened menu and its return still took 332 calls to `toFixed` with a warm timing cache.
 
 | Mean absolute error | Earlier Web build | Current Web build |
 | --- | ---: | ---: |
-| Height over 169 samples per engine, measured from peak width | 6.50 pt | 6.05 pt |
-| Width over the same samples | 5.56 pt | 5.56 pt |
-| Height at minimum width, eight paths weighted equally | 3.66 pt | 2.76 pt |
-| Width at each path’s minimum | 2.45 pt | 2.45 pt |
+| Width over 169 samples per engine, measured from peak width | 5.56 pt | 4.97 pt |
+| Height over the same samples | 6.05 pt | 5.82 pt |
+| Width at minimum width, eight paths weighted equally | 2.45 pt | 2.46 pt |
+| Height at each path’s minimum width | 2.76 pt | 2.70 pt |
 
-The quick light iPad return reached minimum width 8 ms early. Height error at that point fell from 6.05 to 3.93 pt, but mean height error over the whole path rose from 3.81 to 4.05 pt. The quick dark iPad return reached minimum width 16 ms late. Its mean width and height errors were 11.64 and 15.31 pt from peak width, 3.79 and 3.28 pt from the blue input marker 27 ms earlier, and 3.97 and 6.07 pt after aligning the minima. Mean width remaining one simulated frame before rest stayed at 3.51 pt at 60 Hz and 1.76 pt at 120 Hz. Physical display timing remains unverified.
+The quick light iPad return reached minimum width 9 ms early. Mean height error fell from 4.05 to 3.77 pt. The quick dark iPad return reached minimum width 15 ms late relative to peak width. Its mean width and height errors were 11.54 and 15.29 pt. Measuring from the blue input marker 27 ms earlier gave 3.81 and 2.78 pt. The settled light iPad path gained 0.13 pt of mean width error. Mean width remaining one simulated frame before rest fell to 3.44 pt at 60 Hz and 1.72 pt at 120 Hz. Physical display timing remains unverified.
 
 ### Desktop glass menu
 
