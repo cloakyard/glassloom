@@ -60,7 +60,7 @@ private struct Host {
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = args
         process.environment = ProcessInfo.processInfo.environment.merging([
-            "GLASS_LIGHTBOX_REPORT": out.appendingPathComponent("actions.tsv").path
+            "GLASS_LIGHTBOX_REPORT": out.appendingPathComponent(kind == "panel-owner" ? "panel-owner.tsv" : "actions.tsv").path
         ]) { _, new in new }
         let log = out.appendingPathComponent("\(kind).log")
         FileManager.default.createFile(atPath: log.path, contents: nil)
@@ -74,9 +74,10 @@ private struct Host {
         wait(0.25)
     }
 
-    func click(_ node: AXUIElement?, right: Bool = false) throws {
+    func click(_ node: AXUIElement?, right: Bool = false, titleBar: Bool = false) throws {
         guard let node, !frame(node).isEmpty else { throw Failure("Missing target") }
-        let p = CGPoint(x: frame(node).midX, y: frame(node).midY)
+        let bounds = frame(node)
+        let p = CGPoint(x: bounds.midX, y: titleBar ? bounds.minY + 14 : bounds.midY)
         var hit: AXUIElement?
         var owner: pid_t = -1
         AXUIElementCopyElementAtPosition(AXUIElementCreateSystemWide(), Float(p.x), Float(p.y), &hit)
@@ -120,12 +121,27 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         switch action {
         case "click": try host.click(host.item)
         case "right": try host.click(host.item, right: true)
+        case "owner": try host.click(host.windows.first { name($0) == "Lightbox" }, titleBar: true)
         case "peer": try peer.click(peer.windows.first { name($0) == "Reference" })
         case "escape": try host.key(53, direct: native || !host.front)
-        case "down": try host.key(125, direct: native)
-        case "enter": try host.key(36, direct: native)
+        case "down": try host.key(125, direct: native || !host.front)
+        case "enter": try host.key(36, direct: native || !host.front)
         case "tab": try host.key(48, direct: native || !host.front)
         case "v": try host.key(9, direct: native)
+        case "Inspector", "Capture":
+            guard let button = host.windows.flatMap(tree).first(where: {
+                role($0) == "AXButton" && name($0) == action
+            }), AXUIElementSetAttributeValue(button, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success
+            else { throw Failure("Cannot move focus in owner") }
+        case "Offline", "Camera":
+            // Change the source while its status menu retains keyboard input.
+            guard let button = host.windows.flatMap(tree).first(where: {
+                role($0) == "AXRadioButton" && name($0) == action
+            }), AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
+            else { throw Failure("Cannot change the capture source") }
+        case "sketch": try host.click(host.windows.flatMap(tree).first {
+            role($0) == "AXMenuItem" && name($0) == "Add Sketch"
+        })
         case "space": try host.key(49, direct: false)
         case "cycle": try host.click(host.windows.flatMap(tree).first { name($0) == "Next device" })
         case "done": try host.click(host.windows.flatMap(tree).first { name($0) == "Done" })
@@ -180,6 +196,12 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         try record("deactivate-menu", "peer")
         try record("return-menu", "click")
         try record("leave-menu", "escape")
+        try record("activate-lightbox", "owner")
+        try record("active-menu", "click")
+        try record("active-leave", "escape")
+        try record("inline-menu", "space")
+        try record("inline-scan", "down")
+        try record("inline-leave", "escape")
         try record("panel-mode", "v")
         try record("active-panel", "click")
         try record("active-cancel", "escape")
@@ -202,6 +224,52 @@ private func replay(_ kind: String, _ host: Host, _ peer: Host, _ out: URL) thro
         try record("outside", "click")
         try record("deactivate-panel", "peer")
     }
+    if !native {
+        try record("back-to-owner", "owner")
+        try record("menu-mode", "v")
+        try record("leave-owner", "peer")
+        try record("tablet-menu", "click")
+        try record("tablet-photo", "down")
+        try record("tablet-sketch", "down")
+        try record("sketched", "sketch")
+        try record("stale-menu", "click")
+        try record("stale-photo", "down")
+        try record("offline", "Offline")
+        try record("stale-enter", "enter")
+        try record("offline-menu", "click")
+        try record("offline-down", "down")
+        try record("offline-enter", "enter")
+        try record("offline-cancel", "escape")
+        try record("online", "Camera")
+        try record("handoff-menu", "click")
+        try record("handoff-photo", "down")
+        try record("handoff", "Inspector")
+        try record("handoff-enter", "enter")
+        try record("restore", "Capture")
+        try record("camera-menu", "click")
+        try record("camera-photo", "down")
+        try closeOwner(host, peer, out, "menu")
+    }
+}
+
+// Closing the main window via AX avoids a pointer event that would first
+// dismiss the detached popup. Require the app to respond after teardown.
+private func closeOwner(_ host: Host, _ peer: Host, _ out: URL, _ kind: String) throws {
+    let windows = host.windows
+    guard windows.count == 2, let owner = windows.first(where: { name($0) == "Lightbox" }),
+          let popup = windows.first(where: { name($0) != "Lightbox" }),
+          let item = host.item, peer.front, let button = attr(owner, "AXCloseButton")
+    else { throw Failure("Missing window before teardown") }
+    let before = rect(popup), anchor = rect(item)
+    guard AXUIElementPerformAction(button as! AXUIElement, kAXPressAction as CFString) == .success
+    else { throw Failure("Cannot close owning window") }
+    wait(0.40)
+    guard host.process.isRunning, let after = attr(host.app, "AXWindows") as? [AXUIElement]
+    else { throw Failure("Lost application during teardown") }
+    let row: [String: Any] = ["detached": before, "status": anchor, "windowsAfter": after.count,
+        "itemAfter": host.item != nil, "peerFrontAfter": peer.front]
+    try JSONSerialization.data(withJSONObject: row, options: [.prettyPrinted, .sortedKeys])
+        .write(to: out.appendingPathComponent("\(kind)-close.json"))
 }
 
 private func run() throws {
@@ -218,6 +286,24 @@ private func run() throws {
         defer { host.stop() }
         try replay(kind, host, peer, out)
     }
+
+    // A fresh owner also checks that the previous registration was removed.
+    let panel = try Host(args[2], [], out, "panel-owner")
+    defer { panel.stop() }
+    for _ in 0..<80 {
+        wait(0.10)
+        if panel.item != nil && panel.front && !panel.windows.isEmpty { break }
+    }
+    wait(0.40)
+    try panel.key(9, direct: false)
+    wait(0.40)
+    try peer.click(peer.windows.first { name($0) == "Reference" })
+    wait(0.40)
+    try panel.click(panel.item)
+    wait(0.40)
+    guard panel.windows.flatMap(tree).contains(where: { name($0) == "Done" })
+    else { throw Failure("No detached panel to close") }
+    try closeOwner(panel, peer, out, "panel")
 }
 
 do { try run() }

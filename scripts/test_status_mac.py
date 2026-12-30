@@ -37,7 +37,16 @@ class StatusReplay(unittest.TestCase):
         text = path.read_text()
         for step, key, wrong in (
             ("cancel", "focus", ["AXWindow", "Lightbox"]),
-            ("return-menu", "front", "peer"),
+            ("return-menu", "front", "owner"),
+            ("import", "front", "owner"),
+            ("active-menu", "front", "peer"),
+            ("inline-scan", "detached", [1084, 34, 129, 82]),
+            ("skip", "detached", [1084, 37, 129, 82]),
+            ("tablet-sketch", "selected", ["Take Photo"]),
+            ("tablet-menu", "enabled", [False, True, False]),
+            ("offline-enter", "selected", ["Take Photo"]),
+            ("handoff-enter", "focus", ["AXButton", "Capture"]),
+            ("camera-photo", "enabled", [True, False, True]),
             ("deactivate-panel", "Done", [0, 0, 88, 28]),
             ("advance", "focus", ["AXButton", "Next device"]),
             ("panel", "front", "owner"),
@@ -54,6 +63,24 @@ class StatusReplay(unittest.TestCase):
             next(r for r in rows if r["step"] == step)[key] = wrong
             path.write_text(json.dumps(rows))
             with self.subTest(step=step), self.assertRaises(AssertionError):
+                STUDY["verify"](self.folder)
+
+    def test_owner_must_release_each_status_window_and_registration(self):
+        for kind in ("menu", "panel"):
+            path = self.folder / f"{kind}-close.json"
+            text = path.read_text()
+            for key, value in (("windowsAfter", 1), ("itemAfter", True), ("peerFrontAfter", False)):
+                path.write_text(json.dumps({**json.loads(text), key: value}))
+                with self.subTest(kind=kind, key=key), self.assertRaises(AssertionError):
+                    STUDY["verify"](self.folder)
+            path.write_text(text)
+
+    def test_unavailable_or_retargeted_command_must_not_commit(self):
+        path = self.folder / "actions.tsv"
+        before = path.read_text()
+        for source in ("Offline", "Camera"):
+            path.write_text(before + f"Delta survey\t{source}\tStandard\t3\n")
+            with self.subTest(source=source), self.assertRaises(AssertionError):
                 STUDY["verify"](self.folder)
 
     def test_double_action(self):

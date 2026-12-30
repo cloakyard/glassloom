@@ -2,3 +2,7 @@ registered	Scanner	Standard	0
 Field record	Scanner	Standard	1
 style	Scanner	Standard	1
 device	Tablet	Standard	1
+style	Tablet	Standard	1
+Contour study	Tablet	Standard	2
+device	Offline	Standard	2
+device	Camera	Standard	2

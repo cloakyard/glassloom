@@ -1,4 +1,5 @@
 use super::{GlassMenuBarExtra, GlassMenuBarStyle, GlassStatusItem};
+use crate::GlassMenu;
 use async_channel::Sender;
 use gpui::{
     AnyElement, App, Bounds, Context, KeyDownEvent, Task, Window, WindowBackgroundAppearance,
@@ -23,7 +24,7 @@ unsafe extern "C" {
         context: *const c_void,
         press: extern "C" fn(*const c_void, Anchor),
     ) -> *mut c_void;
-    fn glass_status_position(view: *mut c_void, anchor: Anchor) -> bool;
+    fn glass_status_position(view: *mut c_void, anchor: Anchor, menu: bool) -> bool;
     fn glass_status_remove(item: *mut c_void);
 }
 
@@ -107,19 +108,26 @@ pub(super) fn when_key(
 
 type Builder = Rc<dyn Fn(&mut App) -> AnyElement>;
 
-struct Panel {
+enum Content {
+    Menu(Box<GlassMenu>),
+    Panel {
+        scope: gpui::FocusHandle,
+        build: Builder,
+    },
+}
+
+struct StatusWindow {
     // The owner can outlive many status presses. Unsubscribe on each close.
     _owner: [gpui::Subscription; 2],
-    scope: gpui::FocusHandle,
     extra: GlassMenuBarExtra,
-    build: Builder,
+    content: Content,
 }
 
 impl GlassMenuBarExtra {
-    /// Present Panel-style status activations under the macOS status item,
-    /// without activating the owning application. The builder should be the
-    /// same one used by the toolbar overlay. It follows owner notifications.
-    /// Menus and toolbar activations continue to use the owning window.
+    /// Present status menus and panels under the macOS status item without
+    /// activating the owning application. Commands still use the focus path
+    /// of the owning window. Reuse the toolbar overlay builder for the panel.
+    /// Both presentations fall back to the toolbar if no status window fits.
     pub fn install_with_panel<T: 'static, E: IntoElement + 'static>(
         &self,
         w: &mut Window,
@@ -135,9 +143,6 @@ impl GlassMenuBarExtra {
         });
         let extra = self.clone();
         let intercept = move |anchor, w: &mut Window, cx: &mut App| {
-            if extra.style() != GlassMenuBarStyle::Panel {
-                return false;
-            }
             if extra.is_presented(cx) {
                 extra.dismiss(w, cx);
                 return true;
@@ -145,13 +150,33 @@ impl GlassMenuBarExtra {
             let Some(owner) = owner.upgrade() else {
                 return true;
             };
+            let (menu, extent) = match extra.style() {
+                GlassMenuBarStyle::Panel => (None, extra.panel.extent()),
+                GlassMenuBarStyle::Menu => {
+                    let Some((menu, size)) = extra
+                        .commands
+                        .trigger("extra-commands")
+                        .strength(extra.strength)
+                        .opaque(extra.opaque)
+                        .status_window(w, cx)
+                    else {
+                        return true;
+                    };
+                    (Some(menu), size)
+                }
+            };
+            let commands = menu.is_some();
             let options = WindowOptions {
                 kind: WindowKind::PopUp,
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
                     Default::default(),
-                    extra.panel.extent(),
+                    extent,
                 ))),
-                window_background: WindowBackgroundAppearance::Blurred,
+                window_background: if commands {
+                    WindowBackgroundAppearance::Transparent
+                } else {
+                    WindowBackgroundAppearance::Blurred
+                },
                 titlebar: None,
                 focus: false,
                 show: false,
@@ -161,30 +186,21 @@ impl GlassMenuBarExtra {
                 ..Default::default()
             };
             let Ok(handle) = cx.open_window(options, |w, cx| {
-                // A status click is a pointer action. With Keyboard Navigation
-                // off, give Escape to the panel without painting a button ring.
-                let scope = cx.focus_handle();
-                w.focus(&scope);
-                crate::GlassButton::focus_for_navigation(extra.panel_focus(), w, cx);
-                cx.new(|cx| {
-                    let changed = cx.observe(&owner, |_, _, cx| cx.notify());
-                    let released =
-                        cx.observe_release_in(&owner, w, |panel: &mut Panel, _, w, _| {
-                            panel.close(w)
-                        });
-                    cx.observe_window_activation(w, |panel, w, _| {
-                        if !w.is_window_active() {
-                            panel.close(w);
+                let content = match menu {
+                    Some(menu) => Content::Menu(Box::new(menu)),
+                    None => {
+                        // A pointer action shouldn't paint a focus ring when
+                        // Keyboard Navigation is off. Escape still needs a scope.
+                        let scope = cx.focus_handle();
+                        w.focus(&scope);
+                        crate::GlassButton::focus_for_navigation(extra.panel_focus(), w, cx);
+                        Content::Panel {
+                            scope,
+                            build: build.clone(),
                         }
-                    })
-                    .detach();
-                    Panel {
-                        _owner: [changed, released],
-                        scope,
-                        extra: extra.clone(),
-                        build: build.clone(),
                     }
-                })
+                };
+                cx.new(|cx| StatusWindow::new(extra.clone(), content, &owner, w, cx))
             }) else {
                 return false;
             };
@@ -194,7 +210,7 @@ impl GlassMenuBarExtra {
                         raw_window_handle::HasWindowHandle::window_handle(w)
                             .ok()
                             .map(|h| h.as_raw())
-                        && unsafe { glass_status_position(host.ns_view.as_ptr(), anchor) }
+                        && unsafe { glass_status_position(host.ns_view.as_ptr(), anchor, commands) }
                     {
                         panel.extra.detached.set(Some(w.window_handle()));
                         true
@@ -214,28 +230,66 @@ impl GlassMenuBarExtra {
             Some(Box::new(intercept)),
         )
     }
-}
 
-impl Panel {
-    fn close(&self, w: &mut Window) {
-        if self.extra.detached.get() == Some(w.window_handle()) {
-            self.extra.detached.set(None);
+    fn close_status(&self, w: &mut Window) {
+        if self.detached.get() == Some(w.window_handle()) {
+            self.detached.set(None);
         }
         w.remove_window();
     }
 }
 
-impl Render for Panel {
+impl StatusWindow {
+    fn new<T: 'static>(
+        extra: GlassMenuBarExtra,
+        content: Content,
+        owner: &gpui::Entity<T>,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let changed = cx.observe(owner, |_, _, cx| cx.notify());
+        let released =
+            cx.observe_release_in(owner, w, |panel, _, w, _| panel.extra.close_status(w));
+        cx.observe_window_activation(w, |panel, w, cx| {
+            if !w.is_window_active() {
+                panel.extra.close_status(w);
+            } else if let Content::Menu(menu) = &mut panel.content {
+                // The shared popup releases focus on an inactive window.
+                // Wait for AppKit to make the nonactivating panel key.
+                let extra = panel.extra.clone();
+                menu.open_status(w, cx, move |w| extra.close_status(w));
+                cx.notify();
+            }
+        })
+        .detach();
+        Self {
+            _owner: [changed, released],
+            content,
+            extra,
+        }
+    }
+}
+
+impl Render for StatusWindow {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (scope, build) = match &self.content {
+            Content::Menu(menu) => {
+                return div()
+                    .size_full()
+                    .children(menu.is_popup_open(cx).then(|| menu.as_ref().clone()))
+                    .into_any_element();
+            }
+            Content::Panel { scope, build } => (scope, build),
+        };
         let (material, ink) = self.extra.panel.material(w);
         let extra = self.extra.clone();
         div()
             .relative()
             .size_full()
-            .track_focus(&self.scope)
+            .track_focus(scope)
             .text_color(ink)
             .child(material)
-            .child((self.build)(cx))
+            .child(build(cx))
             .on_key_down(move |event: &KeyDownEvent, w, cx| {
                 let key = &event.keystroke;
                 if key.key == "escape" && key.modifiers == Default::default() {
@@ -246,5 +300,6 @@ impl Render for Panel {
                     crate::GlassButton::handle_tab(event, w, cx);
                 }
             })
+            .into_any_element()
     }
 }

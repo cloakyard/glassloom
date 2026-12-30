@@ -9,6 +9,7 @@ pub(super) struct Panels {
     pub state: Entity<State>,
     pub width: Pixels,
     pub trigger_height: Pixels,
+    pub window_margin: f32,
     pub position: Option<Point<Pixels>>,
     pub dark: bool,
     pub opaque: bool,
@@ -28,7 +29,22 @@ fn submenu_description(expanded: bool) -> &'static str {
 // Panels can meet across their 5 pt padding. Their interactive rows should
 // remain distinct even when the window is narrower than the two labels.
 const OVERLAP: f32 = 5.;
-const MARGIN: f32 = 4.;
+pub(super) const MARGIN: f32 = 4.;
+
+fn panel_height(items: &[Item], row_height: Pixels) -> Pixels {
+    px(10.)
+        + row_height * items.len() as f32
+        + px(11.) * items.iter().filter(|item| item.divider).count() as f32
+}
+
+// Fit the status window to the same measured list as the in-window popup.
+#[cfg(target_os = "macos")]
+pub(super) fn status_extent(window: &Window, items: &[Item]) -> gpui::Size<Pixels> {
+    gpui::size(
+        intrinsic_width(window, items).panel,
+        panel_height(items, px(DESKTOP_ROW)),
+    )
+}
 
 fn hint_width(window: &Window, item: &Item) -> Pixels {
     item.hint
@@ -81,8 +97,14 @@ fn intrinsic_width(window: &Window, items: &[Item]) -> Widths {
     widths
 }
 
-fn panel_width(window: &Window, items: &[Item], minimum: Pixels, viewport: Pixels) -> Widths {
-    let available = (viewport - px(2. * MARGIN)).max(px(1.));
+fn panel_width(
+    window: &Window,
+    items: &[Item],
+    minimum: Pixels,
+    viewport: Pixels,
+    margin: f32,
+) -> Widths {
+    let available = (viewport - px(2. * margin)).max(px(1.));
     let mut widths = intrinsic_width(window, items);
     widths.panel = widths.panel.max(minimum).min(available);
     let pair = available + px(OVERLAP);
@@ -148,7 +170,7 @@ impl Panels {
         for depth in 0..=tracking.path.len() {
             let scroll = state.read(cx).scrolls[depth].clone();
             let minimum = if depth == 0 { self.width } else { px(0.) };
-            let widths = panel_width(window, items, minimum, viewport.width);
+            let widths = panel_width(window, items, minimum, viewport.width, self.window_margin);
             let preferred = widths.panel;
             let (position, panel_width) = if depth == 0 {
                 (self.position, preferred)
@@ -180,13 +202,11 @@ impl Panels {
             let release = state.clone();
             let drop_outside = state.clone();
             let top = position.map_or(state.read(cx).trigger.top(), |point| point.y);
-            let height = px(10.)
-                + row_height * items.len() as f32
-                + px(11.) * items.iter().filter(|item| item.divider).count() as f32;
+            let height = panel_height(items, row_height);
             let below = viewport.height
                 - top
                 - if position.is_some() {
-                    px(4.)
+                    px(self.window_margin)
                 } else {
                     self.trigger_height + px(7.)
                 };
@@ -690,7 +710,7 @@ impl Panels {
                     (true, false) => Anchor::TopRight,
                     (true, true) => Anchor::BottomRight,
                 })
-                .snap_to_window_with_margin(px(MARGIN));
+                .snap_to_window_with_margin(px(self.window_margin));
             let popup = match position {
                 Some(point) => popup.position(point),
                 None => popup.offset(point(
@@ -735,6 +755,20 @@ impl Panels {
 mod tests {
     use super::*;
     use gpui::size;
+
+    #[test]
+    fn grouped_window_and_popup_heights_include_only_visible_separators() {
+        let commands = GlassMenuItems::default()
+            .separator()
+            .item("Scan", |_, _| {})
+            .disabled_item("Paste")
+            .separator()
+            .separator()
+            .item("Import", |_, _| {})
+            .separator();
+        assert_eq!(panel_height(&commands.items, px(DESKTOP_ROW)), px(93.));
+        assert_eq!(panel_height(&commands.items, px(44.)), px(153.));
+    }
 
     #[test]
     fn a_caption_that_fits_skips_reshaping_even_when_a_shorter_row_sets_panel_width() {

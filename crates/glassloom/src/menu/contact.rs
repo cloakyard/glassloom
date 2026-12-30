@@ -82,7 +82,11 @@ impl State {
     }
 
     pub(super) fn row_height(&self) -> Pixels {
-        px(if self.touch_rows { 44. } else { 24. })
+        px(if self.touch_rows {
+            44.
+        } else {
+            super::DESKTOP_ROW
+        })
     }
 
     pub(super) fn held(&self, depth: usize, index: usize) -> bool {

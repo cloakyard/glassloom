@@ -44,7 +44,7 @@ void glass_status_remove(void *handle) {
 
 // AppKit screen coordinates keep each display's origin and scale. The
 // NSPanel itself is GPUI's nonactivating PopUp, including its event loop.
-bool glass_status_position(void *view, GlassStatusAnchor anchor) {
+bool glass_status_position(void *view, GlassStatusAnchor anchor, bool menu) {
     NSWindow *panel = ((__bridge NSView *)view).window;
     if (![panel isKindOfClass:NSPanel.class]) return false;
     for (NSScreen *screen in NSScreen.screens) {
@@ -52,14 +52,18 @@ bool glass_status_position(void *view, GlassStatusAnchor anchor) {
         NSRect visible = screen.visibleFrame;
         NSRect frame = panel.frame;
         if (frame.size.width > visible.size.width) return false;
-        frame.origin.x = MAX(NSMinX(visible), MIN(anchor.x, NSMaxX(visible) - frame.size.width));
-        frame.origin.y = MIN(anchor.y, NSMaxY(visible)) - frame.size.height - 2;
+        // SwiftUI status menus extend 5 pt to the leading side and start
+        // 1 pt below the menu bar. A custom panel starts flush, 2 pt below.
+        frame.origin.x = MAX(NSMinX(visible), MIN(anchor.x - (menu ? 5 : 0), NSMaxX(visible) - frame.size.width));
+        frame.origin.y = MIN(anchor.y, NSMaxY(visible)) - frame.size.height - (menu ? 1 : 2);
         if (NSMinY(frame) < NSMinY(visible)) return false;
         panel.hidesOnDeactivate = NO;
         panel.hasShadow = YES;
         [panel setFrame:frame display:YES];
         [panel makeKeyAndOrderFront:nil];
-        return true;
+        // A denied key request must not leave an empty floating panel.
+        if (!panel.isKeyWindow) [panel orderOut:nil];
+        return panel.isKeyWindow;
     }
     return false;
 }

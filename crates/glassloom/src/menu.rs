@@ -24,6 +24,8 @@ use model::{Command, Tracking};
 use std::{rc::Rc, time::Duration};
 pub use surface::GlassMenuSurface;
 
+const DESKTOP_ROW: f32 = 24.;
+
 #[cfg(target_os = "windows")]
 struct MenuIds {
     panel: crate::windows_access::NodeId,
@@ -365,6 +367,7 @@ pub struct GlassMenu {
     accent: Option<Hsla>,
     preview_delay: Option<Duration>,
     popup: Option<(Entity<State>, gpui::Point<gpui::Pixels>)>,
+    window_margin: f32,
 }
 
 impl GlassMenu {
@@ -384,6 +387,7 @@ impl GlassMenu {
             accent: None,
             preview_delay: Some(Duration::from_millis(200)),
             popup: None,
+            window_margin: panel::MARGIN,
         }
     }
     /// A content toolbar title and disclosure chevron sharing one glass
@@ -431,6 +435,55 @@ impl GlassMenu {
         self
     }
 
+    /// Capture command availability on the owner before opening a nonactivating
+    /// status window. Each existing callback rechecks availability at dispatch.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn status_window(
+        mut self,
+        w: &Window,
+        cx: &mut App,
+    ) -> Option<(Self, gpui::Size<gpui::Pixels>)> {
+        let commands = self.app_menu.take()?;
+        commands.commands().next()?;
+        let owner = w.window_handle();
+        let focus = w.focused(cx).map(|handle| handle.downgrade());
+        self.commands = commands.items_with(w, cx, move |action, _, cx| {
+            // Never redirect a pending action into another field or another
+            // window after a focus handoff, or after the original owner closes.
+            let _ = owner.update(cx, |_, w, cx| {
+                if w.focused(cx).map(|handle| handle.downgrade()) == focus {
+                    crate::commands::dispatch_if_available(action, w, cx);
+                }
+            });
+        });
+        // The nonactivating window itself fits the visible display. Keeping
+        // the in-window margin would push rows away from the system item.
+        self.window_margin = 0.;
+        let size = panel::status_extent(w, &self.commands.items);
+        Some((self, size))
+    }
+
+    #[cfg(target_os = "macos")]
+    pub(crate) fn open_status(
+        &mut self,
+        w: &mut Window,
+        cx: &mut App,
+        close: impl Fn(&mut Window) + 'static,
+    ) {
+        if self.popup.is_some() {
+            return;
+        }
+        self.present_at(Default::default(), w, cx);
+        if let Some((state, _)) = &self.popup {
+            w.observe(state, cx, move |state, w, cx| {
+                if !state.read(cx).tracking.open {
+                    close(w);
+                }
+            })
+            .detach();
+        }
+    }
+
     /// Present commands at a window-relative point. Keep the returned menu in the view
     /// and render it as an overlay. Escape or activation restores the previous focus.
     pub fn open_at(
@@ -439,6 +492,11 @@ impl GlassMenu {
         w: &mut Window,
         cx: &mut App,
     ) -> Self {
+        self.present_at(position, w, cx);
+        self
+    }
+
+    fn present_at(&mut self, position: gpui::Point<gpui::Pixels>, w: &mut Window, cx: &mut App) {
         let restore = w.focused(cx);
         let state = cx.new(|cx| State::new(cx.focus_handle(), restore, w, cx));
         w.observe(&state, cx, |_, w, _| w.refresh()).detach();
@@ -454,7 +512,6 @@ impl GlassMenu {
             open(&state, false, w, cx);
         }
         self.popup = Some((state, position));
-        self
     }
 
     /// Whether a retained point popup still owns its menu. Inline triggers
@@ -1022,6 +1079,7 @@ impl RenderOnce for GlassMenu {
                 state: state.clone(),
                 width,
                 trigger_height,
+                window_margin: self.window_margin,
                 position,
                 dark,
                 surface,

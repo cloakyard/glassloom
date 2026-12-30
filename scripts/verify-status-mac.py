@@ -6,6 +6,24 @@ from pathlib import Path
 
 ARCHIVE = Path(__file__).resolve().parents[1] / "evidence/verification/status-mac"
 MENU = ("menu", "skip", "again", "scan", "toggle")
+SCANNER = MENU + ("right-menu", "return-menu", "active-menu")
+TABLET = ("tablet-menu", "tablet-photo", "tablet-sketch", "stale-menu", "stale-photo", "offline")
+OFFLINE = ("offline-menu", "offline-down", "offline-enter")
+CAMERA = ("handoff-menu", "handoff-photo", "handoff", "camera-menu", "camera-photo")
+STATUS_MENUS = SCANNER + TABLET + OFFLINE + CAMERA
+INLINE_MENUS = ("inline-menu", "inline-scan")
+SELECTIONS = {
+    "skip": "Scan Document",
+    "scan": "Scan Document",
+    "inline-scan": "Scan Document",
+    "tablet-photo": "Take Photo",
+    "tablet-sketch": "Add Sketch",
+    "stale-photo": "Take Photo",
+    "offline": "Take Photo",
+    "handoff-photo": "Take Photo",
+    "handoff": "Take Photo",
+    "camera-photo": "Take Photo",
+}
 PANEL = ("panel", "advance", "reopen", "toggle-panel", "outside")
 DETACHED = PANEL + ("active-panel", "wrap", "refreshed")
 INLINE = ("inline-panel", "inline-advance", "inline-wrap")
@@ -25,6 +43,12 @@ SWITCH = [
     ("deactivate-menu", "peer"),
     ("return-menu", "click"),
     ("leave-menu", "escape"),
+    ("activate-lightbox", "owner"),
+    ("active-menu", "click"),
+    ("active-leave", "escape"),
+    ("inline-menu", "space"),
+    ("inline-scan", "down"),
+    ("inline-leave", "escape"),
     ("panel-mode", "v"),
     ("active-panel", "click"),
     ("active-cancel", "escape"),
@@ -44,6 +68,31 @@ DETAILS = [
     ("close-panel", "click"),
     ("outside", "click"),
     ("deactivate-panel", "peer"),
+]
+SOURCES = [
+    ("back-to-owner", "owner"),
+    ("menu-mode", "v"),
+    ("leave-owner", "peer"),
+    ("tablet-menu", "click"),
+    ("tablet-photo", "down"),
+    ("tablet-sketch", "down"),
+    ("sketched", "sketch"),
+    ("stale-menu", "click"),
+    ("stale-photo", "down"),
+    ("offline", "Offline"),
+    ("stale-enter", "enter"),
+    ("offline-menu", "click"),
+    ("offline-down", "down"),
+    ("offline-enter", "enter"),
+    ("offline-cancel", "escape"),
+    ("online", "Camera"),
+    ("handoff-menu", "click"),
+    ("handoff-photo", "down"),
+    ("handoff", "Inspector"),
+    ("handoff-enter", "enter"),
+    ("restore", "Capture"),
+    ("camera-menu", "click"),
+    ("camera-photo", "down"),
 ]
 
 
@@ -74,6 +123,7 @@ def verify(folder):
         + DETAILS[2:4]
         + [("refreshed", "cycle")]
         + DETAILS[4:]
+        + SOURCES
     )
     glass = rows(folder / "glassloom.json", plan)
     status, trigger = glass["initial"]["status"], glass["initial"]["Capture"]
@@ -85,17 +135,18 @@ def verify(folder):
     )
     for group in (menu, panel):
         assert all(row["front"] == "peer" for row in group.values())
-    peer = False
+    foreground = None
     for name, row in glass.items():
-        peer = name == "switch" or peer
-        assert row["front"] == ("peer" if peer or row["input"] == "peer" else "owner"), name
-        assert ("detached" in row) == (name in DETACHED), name
+        if row["input"] in ("peer", "owner"):
+            foreground = row["input"]
+        assert row["front"] == foreground, name
+        assert ("detached" in row) == (name in DETACHED + STATUS_MENUS), name
         assert row["Capture"] == trigger and row["window"] == glass["initial"]["window"]
-        focus = ["AXButton", "Capture"]
-        if name in MENU + ("right-menu", "return-menu"):
+        focus = ["AXButton", "Inspector" if name == "handoff-enter" else "Capture"]
+        if name in STATUS_MENUS + INLINE_MENUS:
             focus = (
-                ["AXMenuItem", "Scan Document"]
-                if name in ("skip", "scan")
+                ["AXMenuItem", SELECTIONS[name]]
+                if name in SELECTIONS
                 else ["AXMenu", "Capture"]
             )
         if name in DETACHED:
@@ -104,18 +155,28 @@ def verify(folder):
         if name in INLINE:
             focus = ["AXButton", "Done" if name == "inline-advance" else "Next device"]
         assert row["focus"] == focus, (name, row)
-    for group, wanted in ((menu, MENU), (glass, MENU + ("right-menu", "return-menu"))):
+    for group, wanted in ((menu, MENU), (glass, STATUS_MENUS + INLINE_MENUS)):
         for name, row in group.items():
             assert ("menu" in row) == (name in wanted), name
             if name not in wanted:
                 continue
             assert row["commands"] == ["Take Photo", "Scan Document", "Add Sketch"]
-            assert row["enabled"] == [False, True, False]
-            assert row["selected"] == (
-                ["Scan Document"] if name in ("skip", "scan") else []
-            )
+            enabled = [False, True, False]
+            if name in TABLET:
+                enabled = [True, False, True]
+            if name in OFFLINE:
+                enabled = [False, False, False]
+            if name in CAMERA:
+                enabled = [True, False, False]
+            assert row["enabled"] == enabled, name
+            assert row["selected"] == ([SELECTIONS[name]] if name in SELECTIONS else []), name
             assert row["menu"][2:] == menu["menu"]["menu"][2:]
-            assert row["menu"] == group["menu"]["menu"]
+            if name in INLINE_MENUS:
+                assert row["menu"] == glass["inline-menu"]["menu"]
+            else:
+                assert row["menu"] == menu["menu"]["menu"], name
+                if group is glass:
+                    assert row["detached"] == row["menu"], name
     for group, wanted in ((panel, PANEL), (glass, DETACHED + INLINE)):
         for name, row in group.items():
             assert ("Done" in row) == ("Next device" in row) == (name in wanted), name
@@ -145,9 +206,22 @@ def verify(folder):
         "Field record\tScanner\tStandard\t1",
         "style\tScanner\tStandard\t1",
         "device\tTablet\tStandard\t1",
+        "style\tTablet\tStandard\t1",
+        "Contour study\tTablet\tStandard\t2",
+        "device\tOffline\tStandard\t2",
+        "device\tCamera\tStandard\t2",
     ]
+    assert (folder / "panel-owner.tsv").read_text().splitlines() == [
+        "registered\tScanner\tStandard\t0",
+        "style\tScanner\tStandard\t0",
+    ]
+    for kind in ("menu", "panel"):
+        closed = json.loads((folder / f"{kind}-close.json").read_text())
+        assert closed["detached"] == glass[kind]["detached"] and closed["status"] == status
+        assert closed["windowsAfter"] == 0 and closed["itemAfter"] is False
+        assert closed["peerFrontAfter"] is True
     native = below(status, menu["menu"]["menu"])
-    owned = below(trigger, glass["menu"]["menu"])
+    owned = below(trigger, glass["inline-menu"]["menu"])
     return len(glass), len(menu) + len(panel), native, owned
 
 
@@ -157,5 +231,6 @@ if __name__ == "__main__":
     count, reference, status_gap, trigger_gap = verify(parser.parse_args().folder)
     print(
         f"Passed {count} Lightbox and {reference} SwiftUI states. "
-        f"Menu gap {status_gap} pt below native status item, {trigger_gap} pt below toolbar trigger."
+        f"Both status menus open {status_gap} pt below Capture. Toolbar gap {trigger_gap} pt. "
+        "Both owner teardowns passed."
     )

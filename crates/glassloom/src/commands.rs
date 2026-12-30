@@ -258,14 +258,26 @@ impl GlassCommandMenu {
     }
 
     pub(crate) fn items(&self, w: &Window, cx: &mut App) -> GlassMenuItems {
+        self.items_with(w, cx, dispatch_if_available)
+    }
+
+    // Keep a single availability snapshot, group layout and key-equivalent
+    // label path for both owner-hosted and detached command menus.
+    pub(crate) fn items_with(
+        &self,
+        w: &Window,
+        cx: &mut App,
+        dispatch: impl Fn(&dyn Action, &mut Window, &mut App) + Clone + 'static,
+    ) -> GlassMenuItems {
         let mut items = GlassMenuItems::default();
         for g in self.groups.iter() {
             items = items.separator();
             for cmd in &g.commands {
                 items = if w.is_action_available(cmd.action.as_ref(), cx) {
                     let action = cmd.action.clone();
+                    let dispatch = dispatch.clone();
                     items.item(cmd.title.clone(), move |w, cx| {
-                        dispatch_if_available(action.as_ref(), w, cx);
+                        dispatch(action.as_ref(), w, cx);
                     })
                 } else {
                     items.disabled_item(cmd.title.clone())
