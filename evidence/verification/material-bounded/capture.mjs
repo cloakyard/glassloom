@@ -9,6 +9,9 @@ import {stripTypeScriptTypes} from "node:module";
 import {launch,installAdapterProbe,verifyAdapter} from "../../../site/scripts/inspect/adapter.mjs";
 
 const [folder,dest] = process.argv.slice(2);
+const study = process.argv.includes("--stratified") ? await import("../material-stratified/filter.mjs") : null;
+const names = study ? ["base","stratified","prefiltered"] : ["base","compact","balanced","windowed"];
+const widths = study ? [8,4,5,11,13,7,17] : [8,4,5,11,13];
 const modules = (await readdir(folder)).filter(s=>/^glassloom-[0-9a-f]{16}$/.test(s));
 assert.equal(modules.length,1);
 const [version] = modules;
@@ -70,8 +73,10 @@ for (const adapter of ["hardware"]) {
   try {
     const session = await browser.newBrowserCDPSession();
     const {gpu} = await session.send("SystemInfo.getInfo");
-    for (const name of ["base","compact","balanced","windowed"]) {
-      const shader = variant(name);
+    for (const name of names) {
+      const shader = study && name !== "base" ? study.filter(wgsl, name) : variant(name);
+      const paint = study && await readFile(join(folder, version, "material.mjs"), "utf8");
+      const finish = study && name !== "base" ? study.finish(paint, name) : paint;
       assert.equal(shader===wgsl,name==="base");
       const module=stripTypeScriptTypes(`
         import {mountTouchSlider, materialLayer, mountSurface, thicknesses} from "/${version}/index.mjs";
@@ -94,6 +99,9 @@ for (const adapter of ["hardware"]) {
         await page.route("**/*",async route=>{
           const path=new URL(route.request().url()).pathname;
           if(path.startsWith("/_astro/materials.")) return route.fulfill({body:module,contentType:"text/javascript"});
+          if (study && path === "/"+version+"/material.mjs") {
+            return route.fulfill({body:finish, contentType:"text/javascript"});
+          }
           if(path.startsWith("/"+version+"/")) return route.fulfill({path:join(folder,path)});
           return route.fulfill({path:join("site/dist",path.endsWith("/")?path+"index.html":path)});
         });
@@ -119,13 +127,13 @@ for (const adapter of ["hardware"]) {
           }
         }
         await page.locator("#swap").uncheck();
-        for (const width of [8,4,5,11,13]) for (let i=0;i<=2*width;i++) {
+        for (const width of widths) for (let i=0;i<=2*width;i++) {
           await page.evaluate(args=>window.change(args),[width,i%(2*width)]);
           await settle();
           await page.screenshot({clip:{x:512,y:0,width:128,height:480},path:join(dir,(width===8?"phase":"phase"+width)+"-"+scale+"-"+i+".png")});
         }
         assert.deepEqual(await page.pageErrors(),[]);
-        report.observations.push({name,adapter,scale,bounds,shader:hash(shader),device,gpu:gpu.devices[0].deviceString,browser:browser.version()});
+        report.observations.push({name,adapter,scale,bounds,shader:hash(shader),...(study ? {finish:hash(finish)} : {}),device,gpu:gpu.devices[0].deviceString,browser:browser.version()});
         console.log(adapter,name,scale,bounds);
         await page.close();
       }

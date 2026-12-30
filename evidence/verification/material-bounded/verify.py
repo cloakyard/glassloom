@@ -31,38 +31,38 @@ def motion(folder, source, name, scale, width):
     return float(changes.mean())
 
 
-def verify(folder, source=None):
+def verify(folder, source=None, *, variants=VARIANTS, widths=WIDTHS):
     if source:
         folder.mkdir(exist_ok=True, parents=True)
         (folder / "capture.json").write_bytes((source / "capture.json").read_bytes())
     runs = json.loads((folder / "capture.json").read_text())["observations"]
-    assert len(runs) == len(VARIANTS) * len(SCALES)
+    assert len(runs) == len(variants) * len(SCALES)
     assert len({(r["gpu"], r["browser"]) for r in runs}) == 1
     bounds, shaders = {}, {}
     for run in runs:
         assert run["adapter"] == "hardware" and run["device"]["vendor"] == "apple"
         assert run["device"]["isFallbackAdapter"] is False and "ANGLE Metal Renderer: Apple M" in run["gpu"]
         name, scale = run["name"], run["scale"]
-        assert name in VARIANTS and scale in SCALES
+        assert name in variants and scale in SCALES
         assert shaders.setdefault(name, run["shader"]) == run["shader"]
         assert (name, scale) not in bounds
         bounds[name, scale] = run["bounds"]
-    assert len(set(shaders.values())) == len(VARIANTS)
+    assert len(set(shaders.values())) == len(variants)
     for scale in SCALES:
-        assert all(bounds[name, scale] == bounds["base", scale] for name in VARIANTS)
+        assert all(bounds[name, scale] == bounds["base", scale] for name in variants)
 
     native = study["references"]()
     before = study["before"](native)
     results = {}
     baseline = None
-    for name in VARIANTS:
+    for name in variants:
         scores, minimum, motion_by_scale = [], [], {}
         for scale in SCALES:
             charts, ink, delta, failed = split["replay"](folder, source, name, scale, native, before)
             assert not failed
             scores.extend(charts)
             minimum.append(ink)
-            phases = {w: motion(folder, source, name, scale, w) for w in WIDTHS}
+            phases = {w: motion(folder, source, name, scale, w) for w in widths}
             phases[8] = delta
             motion_by_scale[str(scale)] = {str(w): round(float(phases[w]), 5) for w in sorted(phases)}
         if baseline is None:
