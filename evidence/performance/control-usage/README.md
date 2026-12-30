@@ -67,9 +67,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After share input validation, glassloom-67ec106dc39ec3c7 | 58 | 942,374 |
 | After guide links and status panel focus, glassloom-a629ee335e17194d | 58 | 946,517 |
 | After open Help controls and paused material updates, glassloom-23db107b5bb4811d | 58 | 948,877 |
+| After embedded status panel fixes, glassloom-9d303716b3d15f56 | 58 | 950,356 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 396,445 |
 
-The default entry now loads 36,041 more bytes of JavaScript than before removal. Direct imports save 552,432 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 37,520 more bytes of JavaScript than before removal. Direct imports save 553,911 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
