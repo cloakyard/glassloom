@@ -44,6 +44,7 @@ node site/scripts/test-window-visibility.mjs
 "$python" scripts/verify-share-linux.py
 "$python" scripts/verify-share-windows.py
 "$python" evidence/verification/shapes/coarse-rim/verify.py > /dev/null
+"$python" evidence/verification/shapes/coarse-rim/sampling.py
 "$python" -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
 "$python" scripts/verify-library-settings-link.py --check-recorded
 "$python" scripts/verify-postcard-preview.py

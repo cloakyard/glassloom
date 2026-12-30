@@ -240,6 +240,7 @@ on:
       - 'scripts/verify-status-mac.py'
       - 'scripts/verify-status-web.py'
       - 'site/scripts/test-status-web.mjs'
+      - 'site/scripts/check-status-panels.mjs'
       - 'site/scripts/test-help-web.mjs'
       - 'site/scripts/help-geometry.mjs'
       - 'evidence/verification/status-web/**'
@@ -468,6 +469,8 @@ on:
       - 'crates/glassloom/tests/share-items.json'
       - 'crates/glassloom/tests/share_items.rs'
       - 'scripts/verify-help-routing.py'
+      - 'scripts/check-guides-linux'
+      - 'ports/linux/guide_input.py'
       - 'scripts/check-webkit-help'
       - 'scripts/check-webkit-help-markup'
       - 'scripts/test_webkit_help.py'
@@ -491,6 +494,7 @@ on:
       - 'site/scripts/test-help-routing.mjs'
       - 'reference/interaction/HelpReplay.swift'
       - 'reference/interaction/HelpReference.swift'
+      - 'reference/interaction/GuideReference.swift'
       - 'evidence/verification/help-routing/**'
       - 'evidence/verification/shapes/coarse-rim/**'
       - 'scripts/test_share_preview.py'
@@ -1343,6 +1347,7 @@ jobs:
           /usr/bin/python3 scripts/verify-share-linux.py
           /usr/bin/python3 scripts/verify-share-windows.py
           /usr/bin/python3 evidence/verification/shapes/coarse-rim/verify.py > /dev/null
+          /usr/bin/python3 evidence/verification/shapes/coarse-rim/sampling.py
           /usr/bin/python3 -m unittest scripts.test_library_settings_link scripts.test_postcard scripts.test_postcard_preview
           /usr/bin/python3 scripts/verify-library-settings-link.py --check-recorded
           /usr/bin/python3 scripts/verify-postcard-preview.py
