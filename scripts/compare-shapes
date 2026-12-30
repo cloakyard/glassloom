@@ -1,13 +1,23 @@
 #!/bin/sh
 # Shape fills, tall mirrored corners, inside borders and restoration in each active appearance.
+# Use --fractional [built-probe] on a 2× Mac with the left side of the display free.
+# This mode records the settled quarter-point poses only. It does not grade timing.
 set -eu
 cd "$(dirname "$0")/.."
 motion=0
-if [ "${1:-}" = --motion ]; then motion=1; shift; fi
+fractional=0
+case "${1:-}" in
+    --motion) motion=1; shift ;;
+    --fractional) fractional=1; shift ;;
+esac
 buffers=0
 if [ "$motion" = 1 ] && [ "${1:-}" = --buffers ]; then buffers=1; shift; fi
-if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 probe=${1:-${CARGO_TARGET_DIR:-target}/debug/glassloom-probe}
+if [ "$#" -gt 1 ] || [ "${probe#--}" != "$probe" ]; then
+    echo "Usage: scripts/compare-shapes [--motion [--buffers] | --fractional] [built-probe]" >&2
+    exit 2
+fi
+if [ "$#" = 0 ]; then ./scripts/prepare; cargo build --locked -p glassloom-probe; fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/shape-comparison.XXXXXX")
 echo "Shape captures: $run"
@@ -31,6 +41,15 @@ fi
 xcrun swift reference/interaction/ContinuousCorners.swift
 xcrun swiftc reference/interaction/ControlRecording.swift reference/interaction/ShapeMotion.swift reference/interaction/ShapeReference.swift \
     -target "$(uname -m)-apple-macos26.0" -o "$run/native"
+if [ "$fractional" = 1 ]; then
+    # Each folder holds step-0.png through step-32.png and conditions.json.
+    for theme in light dark; do
+        mkdir -p "$run/apple/$theme" "$run/metal/$theme"
+        "$run/native" "$run/apple/$theme" "$theme" --fractional
+        "$probe" --capture-shape-fractional "$run/metal/$theme" "$theme"
+    done
+    exit 0
+fi
 for theme in light dark; do
     mkdir -p "$run/$theme/swiftui" "$run/$theme/gpui"
     if [ "$motion" = 1 ]; then

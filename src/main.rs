@@ -410,16 +410,14 @@ fn main() {
     if let [flag, path, appearance] = args.as_slice()
         && matches!(
             flag.as_str(),
-            "--capture-shapes" | "--capture-shape-motion" | "--capture-shape-motion-double"
+            "--capture-shapes"
+                | "--capture-shape-motion"
+                | "--capture-shape-motion-double"
+                | "--capture-shape-fractional"
         )
         && matches!(appearance.as_str(), "light" | "dark")
     {
-        shape_study::run(
-            path.into(),
-            appearance == "dark",
-            flag != "--capture-shapes",
-            flag == "--capture-shape-motion-double",
-        );
+        shape_study::run(path.into(), appearance == "dark", flag);
         return;
     }
     #[cfg(target_os = "macos")]

@@ -1,4 +1,5 @@
 //! Press C to rotate the frames, show borders and compare corners over a moving backdrop.
+//! In --fractional, press C to move the three compact lenses by quarter points.
 //! Click the upper six contours to print the target in the terminal.
 //! In --motion, use the arrow keys to reverse at any backdrop position.
 #[path = "shapes/inherited.rs"]
@@ -16,11 +17,14 @@ struct Example {
     root: FocusHandle,
     state: usize,
     motion: bool,
+    fractional: bool,
     strokes: bool,
 }
 impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let board = if self.strokes {
+        let board = if self.fractional {
+            scene::fractional(self.state)
+        } else if self.strokes {
             scene::tiles(2, self.state == 1)
         } else if self.motion {
             scene::motion(self.state)
@@ -32,7 +36,9 @@ impl Render for Example {
                 if event.is_held {
                     return;
                 }
-                let count = if view.strokes {
+                let count = if view.fractional {
+                    scene::FRACTIONAL_STATES
+                } else if view.strokes {
                     2
                 } else if view.motion {
                     scene::SHIFTS.len() - 1 // Last sample repeats the first.
@@ -83,6 +89,7 @@ fn main() {
                     state: 0,
                     root,
                     strokes: std::env::args().any(|arg| arg == "--stroke-study"),
+                    fractional: std::env::args().any(|arg| arg == "--fractional"),
                     motion: std::env::args().any(|arg| arg == "--motion"),
                 })
             },

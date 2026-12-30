@@ -1,7 +1,8 @@
 use glassloom::{
-    GlassMaterial, GlassShape, GlassSurface,
+    GlassCalibration, GlassMaterial, GlassShape, GlassSurface,
     gpui::{
-        Bounds, Div, MouseButton, Window, WindowAppearance, div, point, prelude::*, px, rgb, size,
+        Bounds, Div, MouseButton, Window, WindowAppearance, canvas, div, point, prelude::*, px,
+        rgb, size,
     },
 };
 
@@ -10,10 +11,32 @@ pub const SHIFTS: [i32; 6] = [-40, -20, 0, 20, 40, -40];
 pub const STATES: usize = 5 + 2 * SHIFTS.len();
 
 pub fn motion(step: usize) -> Div {
-    curves(true, Some(SHIFTS[step]), true)
+    curves(true, Some(SHIFTS[step]), true, None)
 }
 
-fn curves(continuous: bool, shift: Option<i32>, clipped: bool) -> Div {
+pub const FRACTIONAL_STATES: usize = 33;
+
+/// Move the default lens itself, keeping the stepped artwork and clipping fixed.
+pub fn fractional(step: usize) -> Div {
+    let quarter = match step {
+        0..=8 => step as i32,
+        9..=24 => 16 - step as i32,
+        _ => step as i32 - 32,
+    };
+    let offset = quarter as f32 / 4.;
+    curves(true, Some(0), true, Some(offset))
+        // A unique client pixel identifies the presented step even on the return leg.
+        .child(
+            div()
+                .absolute()
+                .left(px(8.))
+                .top(px(240.))
+                .size(px(12.))
+                .bg(rgb(0x4000c0 | ((step as u32 * 6 + 16) << 8))),
+        )
+}
+
+fn curves(continuous: bool, shift: Option<i32>, clipped: bool, offset: Option<f32>) -> Div {
     let mut board = div().relative().size_full();
     for (i, (left, width, color)) in [
         (0., 180., 0x666666),
@@ -71,6 +94,31 @@ fn curves(continuous: bool, shift: Option<i32>, clipped: bool) -> Div {
             ),
         ] {
             let surface = surface.continuous_corners(continuous);
+            if y == 172.
+                && let Some(delta) = offset
+            {
+                // A layout box rounds the origin to a device pixel. Give the
+                // renderer the actual subpixel bounds used by a moving lens.
+                let dx = if i == 1 { 0. } else { delta };
+                let dy = if i == 0 { 0. } else { delta };
+                let origin = point(
+                    px(100. + 160. * i as f32 - w / 2. + dx),
+                    px(y - h / 2. + dy),
+                );
+                board = board.child(
+                    canvas(
+                        |_, _, _| (),
+                        move |b, _, window, cx| {
+                            let frame = Bounds::new(b.origin + origin, size(px(w), px(h)));
+                            let profile = GlassCalibration::for_window(window, cx);
+                            surface.paint_with_calibration(frame, window, &profile);
+                        },
+                    )
+                    .absolute()
+                    .size_full(),
+                );
+                continue;
+            }
             if clipped && y == 64. {
                 // Clip the trailing 24 points while preserving the full lens geometry.
                 board = board.child(
@@ -120,10 +168,11 @@ pub fn study(window: &Window, state: usize) -> Div {
             step < SHIFTS.len(),
             Some(SHIFTS[step % SHIFTS.len()]),
             false,
+            None,
         );
     }
     if state >= 3 {
-        return curves(state == 3, None, false);
+        return curves(state == 3, None, false, None);
     }
     let dark = matches!(
         window.appearance(),

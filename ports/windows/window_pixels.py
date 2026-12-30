@@ -12,7 +12,39 @@ class BitmapInfo(ctypes.Structure):
                 ("colors", wintypes.DWORD), ("important_colors", wintypes.DWORD)]
 
 
-def client_image(hwnd, width, height):
+def _copy_visible(user, gdi, hwnd, dc, width, height):
+    """Copy just the visible client. PrintWindow would request another paint."""
+    user.GetForegroundWindow.restype = wintypes.HWND
+    user.ClientToScreen.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.POINT)]
+    user.GetClientRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+    user.WindowFromPoint.argtypes = [wintypes.POINT]
+    user.WindowFromPoint.restype = wintypes.HWND
+    user.GetDC.argtypes = [wintypes.HWND]
+    user.GetDC.restype = wintypes.HDC
+    user.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+    gdi.BitBlt.argtypes = [wintypes.HDC, *([ctypes.c_int] * 4), wintypes.HDC,
+                           ctypes.c_int, ctypes.c_int, wintypes.DWORD]
+    origin, rect = wintypes.POINT(), wintypes.RECT()
+    if (user.GetForegroundWindow() != hwnd or not user.GetClientRect(hwnd, ctypes.byref(rect))
+            or (rect.right, rect.bottom) != (width, height)
+            or not user.ClientToScreen(hwnd, ctypes.byref(origin))):
+        raise RuntimeError("The foreground client changed during measurement")
+    for x in (2, width // 2, width - 3):
+        for y in (2, height // 2, height - 3):
+            if user.WindowFromPoint(wintypes.POINT(origin.x + x, origin.y + y)) != hwnd:
+                raise RuntimeError("Client obscured during measurement")
+    screen = user.GetDC(None)
+    if not screen:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        # SRCCOPY | CAPTUREBLT includes layered windows.
+        if not gdi.BitBlt(dc, 0, 0, width, height, screen, origin.x, origin.y, 0x40CC0020):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        user.ReleaseDC(None, screen)
+
+
+def client_image(hwnd, width, height, *, visible=False):
     user = ctypes.WinDLL("user32", use_last_error=True)
     gdi = ctypes.WinDLL("gdi32", use_last_error=True)
     handle = wintypes.HANDLE
@@ -37,9 +69,11 @@ def client_image(hwnd, width, height):
         if not bitmap or not bits.value:
             raise ctypes.WinError(ctypes.get_last_error())
         old = gdi.SelectObject(dc, bitmap)
-        # PW_CLIENTONLY | PW_RENDERFULLCONTENT. The source is this window, even
-        # if DWM is still presenting the previous foreground window on the desktop.
-        if not old or not user.PrintWindow(hwnd, dc, 3):
+        if not old:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if visible:
+            _copy_visible(user, gdi, hwnd, dc, width, height)
+        elif not user.PrintWindow(hwnd, dc, 3):  # PW_CLIENTONLY | PW_RENDERFULLCONTENT
             raise ctypes.WinError(ctypes.get_last_error())
         gdi.GdiFlush()
         data = ctypes.string_at(bits, width * height * 4)

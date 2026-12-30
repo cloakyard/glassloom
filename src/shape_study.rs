@@ -10,29 +10,47 @@ use std::{path::PathBuf, time::Duration};
 struct Example {
     step: usize,
     motion_focus: Option<FocusHandle>,
+    fractional: bool,
 }
 unsafe extern "C" {
-    fn probe_start_shape_motion(view: *mut std::ffi::c_void, path: *const std::ffi::c_char);
+    fn probe_start_shape_motion(
+        view: *mut std::ffi::c_void,
+        path: *const std::ffi::c_char,
+        fractional: bool,
+    );
 }
 
 impl Render for Example {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(focus) = &self.motion_focus {
-            scene::motion(self.step)
-                .track_focus(focus)
-                .on_key_down(cx.listener(|view, event: &KeyDownEvent, _, cx| {
-                    if let Ok(step @ 0..=4) = event.keystroke.key.parse::<usize>() {
+            let board = if self.fractional {
+                scene::fractional(self.step)
+            } else {
+                scene::motion(self.step)
+            };
+            board.track_focus(focus).on_key_down(cx.listener(
+                |view, event: &KeyDownEvent, _, cx| {
+                    if view.fractional {
+                        if event.keystroke.key == "right" && !event.is_held {
+                            view.step = (view.step + 1) % scene::FRACTIONAL_STATES;
+                            cx.notify();
+                        }
+                    } else if let Ok(step @ 0..=4) = event.keystroke.key.parse::<usize>() {
                         view.step = step;
                         cx.notify();
                     }
-                }))
+                },
+            ))
         } else {
             scene::study(w, self.step)
         }
     }
 }
 
-pub fn run(dir: PathBuf, dark: bool, motion: bool, double_buffered: bool) {
+pub fn run(dir: PathBuf, dark: bool, flag: &str) {
+    let motion = flag != "--capture-shapes";
+    let double_buffered = flag == "--capture-shape-motion-double";
+    let fractional = flag == "--capture-shape-fractional";
     Application::new().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let handle = cx
@@ -55,6 +73,7 @@ pub fn run(dir: PathBuf, dark: bool, motion: bool, double_buffered: bool) {
                         Example {
                             step: 0,
                             motion_focus,
+                            fractional,
                         }
                     })
                 },
@@ -65,7 +84,7 @@ pub fn run(dir: PathBuf, dark: bool, motion: bool, double_buffered: bool) {
             let path = std::ffi::CString::new(dir.as_os_str().as_encoded_bytes()).unwrap();
             handle
                 .update(cx, |_, w, _| unsafe {
-                    probe_start_shape_motion(crate::mac::host(w), path.as_ptr());
+                    probe_start_shape_motion(crate::mac::host(w), path.as_ptr(), fractional);
                 })
                 .unwrap();
             return;

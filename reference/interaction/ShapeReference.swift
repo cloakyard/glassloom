@@ -4,6 +4,7 @@ import SwiftUI
 private struct Shapes: View {
     let state: String
     var motion = false
+    var displacement: CGFloat = 0
     let hit: (String) -> Void
     @Environment(\.colorScheme) var scheme
     var tall: Bool { state == "tall" }
@@ -49,7 +50,11 @@ private struct Shapes: View {
                 lens.frame(width: 104, alignment: .leading).clipped()
                     .position(x: center - 12, y: 64)
             } else {
-                lens.position(x: center, y: [64, 172, 288][row])
+                // Translate only the compact default lenses. Keep their
+                // backdrops, the clipped top row and solid dividers fixed.
+                let delta = row == 1 ? displacement : 0
+                lens.position(x: center + (col == 1 ? 0 : delta),
+                              y: [64, 172, 288][row] + (col == 0 ? 0 : delta))
             }
         }
     }
@@ -167,6 +172,32 @@ private final class StudyWindow: NSWindow {
         Task { @MainActor in
             do {
                 let out = URL(fileURLWithPath: CommandLine.arguments[1])
+                if CommandLine.arguments[3] == "--fractional" {
+                    view.rootView = Shapes(state: "shift-2", motion: true, hit: hit)
+                    try await ControlRecording.prepareWindow(window, control: "Default glass")
+                    let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
+                    guard window.backingScaleFactor == 2, recorder.config.width == 1040, recorder.config.height == 704
+                    else { throw ReplayError(message: "Expected a 520 × 352 pt shape board at 2×") }
+                    let steps = Array(0...8) + Array((-8...7).reversed()) + Array(-7...0)
+                    // An idle wait alone left changes of up to two RGB levels
+                    // in the fixed rows. Warm up with a complete outward and return leg.
+                    let warmup = steps.prefix(17)
+                    for step in warmup {
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, hit: hit)
+                        try await Task.sleep(for: .milliseconds(400))
+                    }
+                    for (index, step) in steps.enumerated() {
+                        view.rootView = Shapes(state: "shift-2", motion: true, displacement: CGFloat(step) / 4, hit: hit)
+                        try await Task.sleep(for: .milliseconds(400))
+                        try ControlRecording.checkWindow(window, control: "Default glass", phase: "before step \(index)")
+                        guard app.isActive else { throw ReplayError(message: "Inactive shape reference") }
+                        try await recorder.capture(to: out.appendingPathComponent("step-\(index).png"))
+                        try ControlRecording.checkWindow(window, control: "Default glass", phase: "after step \(index)")
+                    }
+                    try conditions(window, out, extra: ["input": "scripted", "quarterSteps": steps,
+                                                        "axes": ["x", "y", "xy"], "warmupQuarterSteps": Array(warmup), "settleMs": 400])
+                    exit(0)
+                }
                 try await Task.sleep(for: .milliseconds(400))
                 let recorder = try await ControlRecording(windowID: window.windowNumber, scale: window.backingScaleFactor)
                 let shifts = (0..<6).map { "shift-" + String($0) }
@@ -195,17 +226,22 @@ private final class StudyWindow: NSWindow {
                 }
                 try JSONSerialization.data(withJSONObject: paths, options: [.prettyPrinted, .sortedKeys])
                     .write(to: out.appendingPathComponent("paths.json"))
-                let workspace = NSWorkspace.shared
-                let details: [String: Any] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,
-                    "scale": window.backingScaleFactor, "appearance": window.effectiveAppearance.name.rawValue,
-                    "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
-                    "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
-                    "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion, "keyWindow": window.isKeyWindow]
-                try JSONSerialization.data(withJSONObject: details, options: [.prettyPrinted, .sortedKeys])
-                    .write(to: out.appendingPathComponent("conditions.json"))
+                try conditions(window, out)
                 exit(0)
             } catch { print(error); exit(1) }
         }
         app.run()
+    }
+
+    @MainActor static func conditions(_ window: NSWindow, _ out: URL, extra: [String: Any] = [:]) throws {
+        let workspace = NSWorkspace.shared
+        let details: [String: Any] = ["os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "scale": window.backingScaleFactor, "appearance": window.effectiveAppearance.name.rawValue,
+            "reduceTransparency": workspace.accessibilityDisplayShouldReduceTransparency,
+            "increaseContrast": workspace.accessibilityDisplayShouldIncreaseContrast,
+            "reduceMotion": workspace.accessibilityDisplayShouldReduceMotion, "keyWindow": window.isKeyWindow]
+        try JSONSerialization.data(withJSONObject: details.merging(extra) { current, _ in current },
+                                   options: [.prettyPrinted, .sortedKeys])
+            .write(to: out.appendingPathComponent("conditions.json"))
     }
 }
