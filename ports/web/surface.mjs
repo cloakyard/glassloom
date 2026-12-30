@@ -371,7 +371,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (followsScheme) shownDark = dark.matches;
     shownContrast = contrast.matches || requestedContrast;
   }
-  function present(live, dark, increased, omitted, fallbackScale) {
+  // Keep the tone actually submitted for each layer. Later layers can
+  // change the same target's appearance before its ink is presented.
+  const submittedTones = [];
+  function present(live, dark, increased, fallbackScale) {
     const current = revision;
     if (dark === undefined) {
       syncSolidPreferences();
@@ -395,10 +398,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     }
     showing = live;
     if (canvas.hidden !== !live) canvas.hidden = !live;
+    let index = 0;
     for (const anchor of layers) {
-      const mode = tones?.dark(anchor.toneSource ?? anchor.target,dark) ?? dark;
+      const tone = live ? submittedTones[index++] : undefined;
+      const mode = tone ?? tones?.dark(anchor.toneSource ?? anchor.target,dark) ?? dark;
       if (fallbackScale && anchor[fallbackMotion]) anchor[fallbackMotion](fallbackScale);
-      else anchor.present?.({live:live && !omitted?.has(anchor), dark:mode, contrast:increased});
+      else anchor.present?.({live:live && (tone!==undefined || !anchor[coverMaterial]), dark:mode, contrast:increased});
       // A layer can synchronously revoke the artwork or suspend the view.
       if (current !== revision) return;
     }
@@ -752,7 +757,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     return solid;
   }
   function drawGlass(current, backdrop, scale, dark, increased, solid, reuseOutput) {
-    let visible = true, followSample = false, omitted;
+    let visible = true, followSample = false;
     if (!solid && renderer) {
       try {
         const stack = [];
@@ -765,6 +770,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         const boxes = labels ? new Map() : undefined;
         const isActive = typeof active === "function" ? active() : active ?? true;
         if (current !== revision) return;
+        let index = 0;
         for (const anchor of layers) {
           // A control can advance before this paint. Its invalidation then
           // joins this frame, so book the next geometry check after the
@@ -787,7 +793,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
           const box = enabled && !anchor.target.closest("[data-gl-fit] > [inert]") &&
             anchor.target.getBoundingClientRect();
           if (!box || !box.width || !box.height) {
-            if (anchor[coverMaterial]) (omitted ??= new Set()).add(anchor);
+            submittedTones[index++] = undefined;
             continue;
           }
           // Read the underlying artwork before drawing any glass. A lifted
@@ -799,6 +805,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
             tones ??= trackMaterial(art);
             layerDark = tones.resolve(anchor.target,box,backdrop.frame,painting,dark);
           } else tones?.restore(anchor.target);
+          submittedTones[index++] = layerDark;
           if (current !== revision) return;
           const finish = anchor.material(box, scale, layerDark);
           if (current !== revision) return;
@@ -853,7 +860,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // A finger may already be holding a tab while the pipeline links.
     // Carry the projection through the first live frame, but never
     // override explicit opaque mode or accessibility settings.
-    present(visible && !solid && !!renderer, dark, increased, omitted,
+    present(visible && !solid && !!renderer, dark, increased,
       !solid && (pending || failure) ? scale : undefined);
     if (current !== revision) return;
     const backend = webgpuReason ? "WebGL 2" : "WebGPU";
@@ -1038,6 +1045,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (stack !== layers) {
       const old = layers;
       layers = stack;
+      submittedTones.length = 0;
       solidLayers = undefined;
       observeLayers(stack);
       foreground?.clear();

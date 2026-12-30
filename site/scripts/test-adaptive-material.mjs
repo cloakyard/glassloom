@@ -409,6 +409,30 @@ async function replay(folder, backend, engine = chromium) {
       },visible);
       assert.deepEqual(await page.evaluate(()=>test.pairs[0]),[visible,visible]);
     }
+    // A source painted later cannot change a submitted lens. Two layers
+    // sharing its target can also disagree about following the artwork.
+    for (const first of [false,true]) {
+      await change(first => {
+        const [lens,plate] = test.layers;
+        test.pairs = [];
+        const track = layer => {
+          let submitted;
+          return {...layer,material(box,scale,dark) {
+            submitted = dark;
+            return layer.material(box,scale,dark);
+          },present({live,dark}) {
+            if (live) test.pairs.push([submitted,dark]);
+          }};
+        };
+        test.surface.setLayout({layers:[
+          track({...lens,toneSource:plate.target}),
+          track({...plate,adaptiveMaterial:first}),
+          track({...plate,adaptiveMaterial:!first}),
+        ]});
+      },first);
+      assert.deepEqual(await page.evaluate(()=>test.pairs.slice(0,3)),
+        [[false,false],[first,first],[!first,!first]]);
+    }
     await page.evaluate(() => test.surface.destroy());
     assert.equal(await page.locator("[data-gl-tone]").count(),0);
     assert.deepEqual(errors,[]);
