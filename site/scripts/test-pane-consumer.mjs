@@ -314,7 +314,7 @@ export async function checkPaneConsumer(page, src) {
 
 export async function checkDockConsumer(page, src) {
   const result = await page.evaluate(async src => {
-    const {mountTabDock} = await import(src);
+    const {mountTabs, mountTabDock} = await import(src);
     const root = document.body.appendChild(document.createElement("div"));
     root.innerHTML = '<div data-gl-accessory><button>Next</button></div>' +
       [["log", ["a", "b", "c"]], ["more", ["d"]]].map(([key, ids]) =>
@@ -323,6 +323,27 @@ export async function checkDockConsumer(page, src) {
         '</div>').join("");
     const panels = document.body.appendChild(document.createElement("div"));
     panels.innerHTML = [..."abcd"].map(id => '<div role="tabpanel" id="panel-' + id + '"></div>').join("");
+    // Reopening a disabled tab or section under a held pointer must not
+    // activate it. A fresh click still belongs to the browser.
+    const section = root.querySelector('[role="tablist"]');
+    for (const flat of [true, false]) {
+      const tabs = flat ? mountTabs(section) : mountTabDock(root);
+      const tab = section.querySelector(flat ? "#b" : "#c");
+      const press = type => tab.dispatchEvent(new PointerEvent(type, {pointerType:"mouse",pointerId:1,
+        isPrimary:true,bubbles:true,cancelable:true,detail:type==="click" ? 1 : 0}));
+      const before = tabs.value;
+      if (flat) tab.disabled = true;
+      else section.setAttribute("aria-disabled","true");
+      press("pointerdown");
+      tab.disabled = false;
+      section.removeAttribute("aria-disabled");
+      press("pointerup");
+      press("click");
+      if (tabs.value!==before) throw Error("Reopened tab took an old click");
+      for (const type of ["pointerdown","pointerup","click"]) press(type);
+      if (tabs.value!==tab.id) throw Error("Fresh tab click lost");
+      tabs.destroy();
+    }
     const changes = [];
     const dock = mountTabDock(root, {selection: "d", onChange: key => changes.push(key)});
     const focus = () => document.activeElement.id;

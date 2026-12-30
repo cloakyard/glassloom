@@ -2,7 +2,7 @@ import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider, focusPane, paneSpan} from "./panes.mjs";
-import {disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
+import {bindContact, disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -28,7 +28,7 @@ function canRestoreFocus(group, previous) {
   return group.getRootNode().activeElement===previous || !doc.activeElement || doc.activeElement===doc.body;
 }
 
-function bindTabs(group, onChange, showTogether, accessory) {
+function bindTabs(group, onChange, showTogether, accessory, adaptive) {
   const events = new AbortController();
   const {signal} = events;
   const composing = trackComposition(group, signal);
@@ -84,6 +84,12 @@ function bindTabs(group, onChange, showTogether, accessory) {
     throw new Error("Tabs need unique IDs and an enabled choice");
   }
   activate(initial);
+  // A tab can become available between pointerdown and the native click.
+  // Adaptive docks already revoke that press in their drag recognizer.
+  if (!adaptive) bindContact(group, {signal, begin(event) {
+    const tab = event.target.closest('button[role="tab"]');
+    return known.has(tab) && !availableTab(tab) ? "disabled" : false;
+  }});
   for (const tab of tabs) tab.addEventListener("click", event => {
     if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
     tabNavigation.set(event, group);
@@ -154,7 +160,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     editor?.sync();
     onChange(key);
   }
-  const tabs = bindTabs(root, select, () => joined, accessory);
+  const tabs = bindTabs(root, select, () => joined, accessory, adaptive);
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     if (event.defaultPrevented || tabNavigation.get(event) !== root) return;
