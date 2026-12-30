@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Touching a native stack or grid now [stops a smooth jump immediately](evidence/verification/stack-reader/mac/README.md#stopping-on-touch-down). Keep dragging to pan. On the Web, a [held tab lens](evidence/verification/dock-occlusion/motion/README.md) keeps its correct width and resistance when Reduce Motion changes.
+
+[Windows contrast themes](evidence/verification/material-preferences/windows/display/README.md) now supply the background and text colors for all five standard materials. Disabling overlapped content switches them to opaque fills.
+
 When a Web app replaces panels during a drag, [both panels](evidence/verification/material-preferences/replacement/README.md) now reflect the current appearance and contrast immediately. Explicit app preferences stay in effect. In the [native material chart](evidence/verification/material-preferences/windows/README.md), press A to follow the system or pin the current appearance. Press D to switch and pin it.
 
 [Regular menus](evidence/verification/menu-native/diffusion/README.md) soften fine background detail between commands. The Web Almanac title picker now uses the live glass shader over the calendar artwork. Changing a [parent menu](evidence/verification/menu-native/ownership/README.md) during a press disarms the old command, even if it returns before release.

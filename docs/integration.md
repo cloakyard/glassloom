@@ -1402,6 +1402,8 @@ Windows uses opaque surfaces by default. Use the MSVC Rust toolchain with Visual
 
 ### Validate on Windows 11 ARM64
 
+Windows contrast themes override standard material fills and both text roles with the system window and text colors. Read `window.increased_contrast()` and `window.reduced_transparency()` for the active preferences. When Windows disables overlapped content, Glassloom uses solid faces even in a D3D11 build. The [Windows display replay](../evidence/verification/material-preferences/windows/display/README.md) covers notifications, reactivation and startup.
+
 For 0.3 we use Windows 11 ARM64 in UTM as the Windows validation target. The [desktop build guide](../ports/windows/arm64.md) produces standalone GPUI apps on macOS. With LLVM-MinGW on the Mac's path, run the following commands.
 
 ```sh
