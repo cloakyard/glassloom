@@ -62,6 +62,9 @@ private struct HelpContent: View {
 enum Reference {
     static func main() {
         let app = NSApplication.shared
+        if ProcessInfo.processInfo.environment["GLASS_HELP_REFERENCE_DARK"] == "1" {
+            app.appearance = NSAppearance(named: .darkAqua)
+        }
         app.setActivationPolicy(.regular)
         let window = NSWindow(contentViewController: NSHostingController(rootView: HelpContent()))
         window.title = "Almanac"

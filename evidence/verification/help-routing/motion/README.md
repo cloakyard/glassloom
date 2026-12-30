@@ -6,11 +6,12 @@ The [Windows ARM comparison](windows/README.md) samples a single client column t
 
 ## Observations
 
-Each appearance strip shows the button under the pointer, during a held press and after release. SwiftUI's resting face was darker than Glassloom's over the two different toolbar backgrounds. All four current layouts darkened the face while held and opened only on release. The measured changed region stayed within 2 pt of each accessible diameter.
+Each appearance strip shows the button under the pointer, during a held press and after release. SwiftUI's resting face was darker than Glassloom's over the two different toolbar backgrounds. In light appearance, the face darkened while held. A second SwiftUI process with `GLASS_HELP_REFERENCE_DARK=1` used Dark Aqua without changing desktop preferences. Its face brightened on press, changing 462 pixels on a 24 pt disk. Both references opened only on release. The measured changed region stayed within 2 pt of each accessible diameter.
 
 | Layout and frames | Face during press | AX diameter | First entry | Escape | AXPress entry | Done |
 | --- | --- | --- | --- | --- | --- | --- |
 | [SwiftUI](swiftui/events.json) | ![SwiftUI](swiftui/faces.png) | 24 pt | 117 ms | 75 ms | 108 ms | 75 ms |
+| [SwiftUI Dark Aqua](dark/events.json) | ![Dark SwiftUI](dark/faces.png) | 24 pt | 125 ms | 75 ms | 133 ms | 75 ms |
 | [Earlier desktop](before/events.json) | ![Earlier desktop](before/faces.png) | 24 pt | 0 ms | 0 ms | 0 ms | 0 ms |
 | [Desktop](desktop/events.json) | ![Desktop](desktop/faces.png) | 24 pt | 117 ms | 83 ms | 142 ms | 0 ms |
 | [Touch layout](touch/events.json) | ![Touch layout](touch/faces.png) | 44 pt | 117 ms | 92 ms | 108 ms | 0 ms |

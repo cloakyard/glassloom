@@ -2,6 +2,7 @@
 """Regrade HelpLink feedback and popover motion from application-only Mac captures."""
 import argparse
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -51,10 +52,12 @@ def capture(program, out):
                         "-o", swift], check=True)
         subprocess.run(["swiftc", "-O", "-parse-as-library", native / "ControlRecording.swift",
                         native / "HelpMotion.swift", "-o", driver], check=True)
-        for profile in PROFILES:
+        for profile in PROFILES + ("dark",):
             raw = stage / profile
-            exe = swift if profile == "swiftui" else program.resolve()
-            subprocess.run([driver, exe, profile, raw], check=True)
+            role = "swiftui" if profile == "dark" else profile
+            exe = swift if role == "swiftui" else program.resolve()
+            env = dict(os.environ, GLASS_HELP_REFERENCE_DARK="1" if profile == "dark" else "0")
+            subprocess.run([driver, exe, role, raw], check=True, env=env)
             compact(raw, out / profile)
 
 
@@ -82,11 +85,11 @@ def project(samples, times, start, stop):
 
 
 def check(profile, report, times, pixels, faces):
-    native = profile == "swiftui"
+    native = profile in ("swiftui", "dark")
     resume = profile in ("desktop", "touch")
     before = profile == "before"
     diameter = 44 if profile == "touch" else 24
-    require(report["profile"] == ("desktop" if before else profile)
+    require(report["profile"] == ("swiftui" if native else "desktop" if before else profile)
             and report["diameter"] == [diameter, diameter] and report["scale"] == 2,
             profile, "opener or scale")
     require(not any(report[k] for k in ("reduceMotion", "increaseContrast", "reduceTransparency")),
@@ -134,7 +137,9 @@ def check(profile, report, times, pixels, faces):
     require(interval(panel, "down", "lift")[1].max() < 0.08, profile, "opened before lift")
     resting, pressed, _ = np.split(faces.astype(np.int16), 3, axis=1)
     y, x = np.where(abs(resting - pressed).max(axis=2) > 6)
-    require(len(x) and resting.mean() > pressed.mean(), profile, "missing press darkening")
+    change = pressed.mean() - resting.mean()
+    require(len(x) and (change > 0 if profile == "dark" else change < 0),
+            profile, "wrong direction of press feedback")
     extent = [int(np.ptp(v)) + 1 for v in (x, y)]
     require(all(abs(side - diameter) <= 2 for side in extent), profile, "press bounds", extent)
     require(abs(len(x) / (np.pi * (diameter / 2) ** 2) - 1) < 0.12, profile, "press area")
@@ -166,7 +171,7 @@ def check(profile, report, times, pixels, faces):
 
 
 def grade(directory):
-    profiles = PROFILES + (("before",) if directory.resolve() == ARCHIVE.resolve() else ())
+    profiles = PROFILES + ("dark",) + (("before",) if directory.resolve() == ARCHIVE.resolve() else ())
     results = {name: check(name, *load(directory / name)) for name in profiles}
     for name in ("desktop", "touch"):
         for action in ("lift", "escape", "again"):
