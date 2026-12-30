@@ -19,7 +19,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   const available = node => root.contains(node) && !node.matches(":disabled") &&
     !node.closest("[hidden]") && !disabledRegion(node);
   let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));
-  let composing = false, cursor, results = [], serial = 0, revision = 0;
+  let composing = false, cursor, results = [], serial = 0, revision = 0, request = 0;
   // Keep the displayed record with its own option. A host may reorder
   // results or insert a stale node while the popup is still visible.
   const items = new Map();
@@ -57,8 +57,9 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
 
   function close() {
     revision++;
-    highlight();
     replaceOptions();
+    // onHighlight(null) may mount a new search on this same list.
+    highlight();
   }
 
   function suggest() {
@@ -92,9 +93,16 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   }
 
   function refresh(open = true) {
-    results = matches(query, scope);
+    if (events.signal.aborted) return;
+    // Focus can close the popup without replacing the results. Only a newer
+    // request or teardown supersedes the host's pending edit or submission.
+    const run = ++request;
+    const next = matches(query, scope);
+    if (run !== request) return;
+    results = next;
     if (open) suggest();
     else close();
+    if (run !== request) return;
     if (empty) {
       const hidden = results.length !== 0;
       if (empty.hidden !== hidden) empty.hidden = hidden;
@@ -102,6 +110,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
       if (term && term.textContent !== query) term.textContent = query;
     }
     onChange({query, scope, results});
+    return run === request;
   }
 
   function selectScope(index) {
@@ -134,8 +143,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     const item = items.get(node);
     if (item) input.value = query = item.name;
     input.select();
-    refresh(false);
-    if (!events.signal.aborted) onSubmit({query, scope, item});
+    if (refresh(false)) onSubmit({query, scope, item});
   }
 
   function restoreEditor(before, outer) {
@@ -150,8 +158,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     if (events.signal.aborted || composing) return;
     const before = active(), outer = input.ownerDocument.activeElement;
     input.value = query = "";
-    refresh();
-    restoreEditor(before, outer);
+    if (refresh()) restoreEditor(before, outer);
   }
 
   function refreshResults() {
@@ -159,8 +166,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     // Keep it on that action through repeated misses, then return to Search.
     const before = active(), outer = input.ownerDocument.activeElement;
     const recovering = empty && !empty.hidden && empty.contains(before);
-    refresh();
-    if (recovering && empty.hidden) restoreEditor(before, outer);
+    if (refresh() && recovering && empty.hidden) restoreEditor(before, outer);
   }
 
   const editing = node => node === input || group?.contains(node) || node?.matches?.("[data-clear]");
@@ -170,7 +176,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   });
   listen(root, "focusout", event => {
     close();
-    if (!group || editing(event.relatedTarget)) return;
+    if (events.signal.aborted || !group || editing(event.relatedTarget)) return;
     // Firefox can send a null relatedTarget while moving between radios.
     // Removing the destination here would send focus back to the document.
     if (!event.relatedTarget && group.contains(event.target)) {
@@ -213,7 +219,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
       else if (!event.repeat) submit(cursor);
     } else if (key === "Escape") {
       if (!list.hidden) close();
-      else { clear(); input.blur(); }
+      else { clear(); if (!events.signal.aborted) input.blur(); }
     } else return;
     event.preventDefault();
   });
@@ -261,8 +267,10 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   if (group) group.hidden = !editing(active());
   refresh();
   return {refresh: refreshResults, clear, destroy() {
+    if (events.signal.aborted) return;
+    request++;
     events.abort();
-    close();
     if (group) group.hidden = true;
+    close();
   }};
 }

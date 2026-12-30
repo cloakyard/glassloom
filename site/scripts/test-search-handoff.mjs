@@ -24,6 +24,45 @@ async function setup({mode,scenario}) {
   const results = [], previews = [];
   let submits = 0;
   form.onsubmit = event=>{ event.preventDefault(); submits++; };
+  // A host may reuse the field during a callback, or edit the query before
+  // a provider, suggestion renderer or completion returns.
+  if (scenario.startsWith("during-")) {
+    const cause = scenario.slice(7), changes = [];
+    let ready = false, replacement;
+    function replace() {
+      control.destroy();
+      replacement = mountSearch(form,{matches:()=>[data[1]]});
+    }
+    function edit() {
+      input.value = "Lag";
+      input.dispatchEvent(new InputEvent("input",{bubbles:true}));
+    }
+    const control = mountSearch(form,{
+      matches(query) {
+        if (ready && cause==="provider" && query==="La") edit();
+        return [query==="Lag" ? data[1] : data[0]];
+      },
+      renderSuggestion(item) {
+        if (ready && cause==="renderer" && !item.id) edit();
+      },
+      onHighlight(item) { if (!item && cause==="preview") replace(); },
+      onChange({query,results}) {
+        if (ready) changes.push([query,results[0].id]);
+        if (cause==="completion" && query==="Lake") edit();
+      },
+      onSubmit:({item})=>results.push(item?.id),
+    });
+    input.focus();
+    ready = true;
+    if (cause==="refresh" || cause==="destroy") { replace(); control[cause](); }
+    if (cause==="provider" || cause==="renderer") control.refresh();
+    window.test = {
+      destroy() { (replacement ?? control).destroy(); host.remove(); },
+      state:()=>({changes,results,visible:list.hidden ? "" : list.textContent,
+        expanded:input.getAttribute("aria-expanded")}),
+    };
+    return;
+  }
   const control = mountSearch(form,{matches:()=>data,
     onHighlight:item=>previews.push(item?.id ?? null),
     onSubmit:({item})=>results.push(item?.id ?? null),
@@ -88,8 +127,15 @@ async function setup({mode,scenario}) {
 
 const invalid = ["remove","revoke","lockList","replace","enterMove","submitDestroy"];
 const scenarios = [...invalid,"skip","reverse","allDisabled","reorder","touch","movedData",
-  "stale","disabledClick","hiddenClick","nested","clearRedirect","clearDestroy","clearHide","plain"];
+  "stale","disabledClick","hiddenClick","nested","clearRedirect","clearDestroy","clearHide","plain",
+  "during-refresh","during-destroy","during-preview","during-provider","during-renderer","during-completion"];
 function expected(scenario) {
+  if (scenario.startsWith("during-")) {
+    const changes = [];
+    if (scenario==="during-completion") changes.push(["Lake",0]);
+    if (["during-provider","during-renderer","during-completion"].includes(scenario)) changes.push(["Lag",1]);
+    return {changes,results:[],visible:"Lagoon",expanded:"true"};
+  }
   const state = {query:"La",results:[],previews:[],submits:0,focus:"search",text:"",selected:[],active:false};
   if (invalid.includes(scenario)) state.previews = [0,null];
   if (["enterMove","submitDestroy"].includes(scenario)) {
@@ -122,6 +168,10 @@ for (const engine of [chromium,firefox,webkit]) {
     await page.goto("http://localhost/");
     for (const mode of ["light","open","closed"]) for (const scenario of scenarios) {
       await page.evaluate(setup,{mode,scenario});
+      if (scenario==="during-preview" || scenario==="during-completion") {
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press(scenario==="during-preview" ? "Escape" : "Enter");
+      }
       if (invalid.includes(scenario) || ["skip","reverse","allDisabled","plain"].includes(scenario)) {
         await page.keyboard.press(scenario==="reverse"?"ArrowUp":"ArrowDown");
         await page.evaluate(()=>test.change());
