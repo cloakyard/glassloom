@@ -26,9 +26,13 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
                 }
                 try await Task.sleep(for: .milliseconds(10))
             }
+        }
+        if !motion && (tree || previous != nil) {
             // On macOS 27 an AppKit menu adds child windows to this filter.
             // ScreenCaptureKit otherwise scales the whole window group into
             // the host's bounds, shrinking each nested level differently.
+            // Color and texture sweeps also need the unscaled edge pixels,
+            // even when no previous-frame comparison was requested.
             // With no child, the independent window uses local coordinates.
             if #available(macOS 27, *) {
                 let popup = await MainActor.run {
@@ -68,9 +72,18 @@ private func recordMenu(windowID: Int, scale: CGFloat, directory: URL, command: 
                       color.colorSpace.colorSpaceModel == .rgb else {
                     throw ReplayError(message: "Cannot read menu backdrop")
                 }
-                let channels = [color.redComponent, color.greenComponent, color.blueComponent]
-                return zip(channels, [16, 8, 0]).allSatisfy { value, shift in
-                    abs(Int((value * 255).rounded()) - Int((backdrop >> shift) & 255)) <= 1
+                // The palette is specified in sRGB. ScreenCaptureKit can
+                // store Display P3 samples even when colorAt returns a
+                // generic RGB wrapper. Compare in the bitmap's own space.
+                let channel = { (shift: Int) in CGFloat((backdrop >> shift) & 255) / 255 }
+                let swatch = NSColor(srgbRed: channel(16), green: channel(8), blue: channel(0), alpha: 1)
+                guard let expected = swatch.usingColorSpace(bitmap.colorSpace) else {
+                    throw ReplayError(message: "Cannot convert menu backdrop")
+                }
+                let actual = [color.redComponent, color.greenComponent, color.blueComponent]
+                let target = [expected.redComponent, expected.greenComponent, expected.blueComponent]
+                return zip(actual, target).allSatisfy { a, b in
+                    abs(Int((a * 255).rounded()) - Int((b * 255).rounded())) <= 1
                 }
             }
             for attempt in 1...3 {
