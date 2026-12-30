@@ -1,0 +1,800 @@
+{
+  "platform": "darwin 27.3.0",
+  "version": "glassloom-9d303716b3d15f56",
+  "runs": [
+    {
+      "engine": "chromium",
+      "build": "161.0.8219.4",
+      "touch": false,
+      "width": 24,
+      "backend": "WebGPU",
+      "faces": [
+        {
+          "radius": 12,
+          "role": "button"
+        },
+        {
+          "radius": 12,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "mouse",
+        "middle"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": false,
+          "focused": true
+        },
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": false,
+          "focused": true
+        }
+      ],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "build": "161.0.8219.4",
+      "touch": true,
+      "width": 44,
+      "backend": "WebGL 2",
+      "faces": [
+        {
+          "radius": 22,
+          "role": "button"
+        },
+        {
+          "radius": 22,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "tap"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": false,
+          "focused": true
+        },
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": true,
+          "focused": false
+        },
+        {
+          "role": "link",
+          "name": "Calendar guide",
+          "disabled": false,
+          "focused": true
+        }
+      ],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "build": "27.2",
+      "touch": false,
+      "width": 24,
+      "backend": "Opaque",
+      "faces": [
+        {
+          "radius": 12,
+          "role": "button"
+        },
+        {
+          "radius": 12,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "mouse",
+        "modified"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "build": "27.2",
+      "touch": true,
+      "width": 44,
+      "backend": "Opaque",
+      "faces": [
+        {
+          "radius": 22,
+          "role": "button"
+        },
+        {
+          "radius": 22,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "tap"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "build": "162.0.1",
+      "touch": false,
+      "width": 24,
+      "backend": "Opaque",
+      "faces": [
+        {
+          "radius": 12,
+          "role": "button"
+        },
+        {
+          "radius": 12,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "mouse",
+        "middle"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "build": "162.0.1",
+      "touch": true,
+      "width": 44,
+      "backend": "Opaque",
+      "faces": [
+        {
+          "radius": 22,
+          "role": "button"
+        },
+        {
+          "radius": 22,
+          "role": "button"
+        }
+      ],
+      "actions": [
+        "Enter",
+        "tap"
+      ],
+      "visits": [
+        "/calendar?term=winter",
+        "/calendar?term=winter"
+      ],
+      "name": "- link \"Calendar guide\":\n  - /url: [local help]/calendar?term=winter#arrival",
+      "disabled": "- link \"Calendar guide\" [disabled]",
+      "accessibility": [],
+      "interrupted": {
+        "guide": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        },
+        "text": {
+          "retainedPressure": true,
+          "replace": [
+            "/calendar?term=spring#departure"
+          ],
+          "restore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "disable": [],
+          "repaint": [
+            "/calendar?term=winter#arrival"
+          ],
+          "absolute": [
+            "/calendar?term=winter#arrival"
+          ],
+          "middle": [
+            "/calendar?term=spring#departure"
+          ],
+          "middleRestore": [
+            "/calendar?term=winter#arrival"
+          ],
+          "target": [
+            "/calendar?term=winter#arrival"
+          ],
+          "release": [
+            "/calendar?term=spring#departure"
+          ],
+          "keyboard": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "programmatic": [
+            "/calendar?term=winter#arrival",
+            "/calendar?term=winter#arrival"
+          ],
+          "tapReplace": [
+            "/calendar?term=spring#departure"
+          ],
+          "heldEnter": [
+            "/calendar?term=winter#arrival"
+          ],
+          "freshEnter": [
+            "/calendar?term=spring#departure"
+          ],
+          "space": [],
+          "freshPress": [
+            "/calendar?term=spring#departure"
+          ]
+        }
+      }
+    }
+  ]
+}

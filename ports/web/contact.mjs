@@ -85,6 +85,10 @@ export function controlFocus(field,signal) {
   };
 }
 
+// Firefox gives Enter on a link detail 1 with an empty pointerType.
+// Older MouseEvents have no pointerType at all and still carry a count.
+export const indirectLinkClick = event => !event.detail || event.pointerType==="";
+
 // A click can be a MouseEvent even when it follows a touch. Keep the last
 // pointer source on this opener only. Keyboard and programmatic opens reset it.
 export function touchActivation(opener, signal) {
@@ -752,7 +756,8 @@ export function bindContact(element, {signal, begin, move, end, cancel, capture 
     // lifted. Consume its own ID without clearing the other handoff.
     const old = interrupted?.get(event.pointerType);
     const blocked = old && old.id===event.pointerId ? old : suppress;
-    if ((!blocked || event.detail === 0) && !disabledRegion(element)) return;
+    const indirect = element.localName==="a" ? indirectLinkClick(event) : event.detail===0;
+    if ((!blocked || indirect) && !disabledRegion(element)) return;
     event.preventDefault();
     if (event.currentTarget===element) event.stopImmediatePropagation();
     if (event.detail && blocked) {

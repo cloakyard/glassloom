@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
+import {bindActivation,bindContact,indirectLinkClick,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
 import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -132,6 +132,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     end({touch},event) { finish(false,touch ? event.timeStamp : undefined); },
     cancel(stamp) { finish(true,stamp); },
   });
+  if (link) bindLinkPress(button,signal,release);
   button.addEventListener("keydown",preventReturnRepeat,{signal});
   // Space scrolls the page on a link. Keep its native keyboard semantics
   // while sharing Enter, pointer pressure and cancellation with buttons.
@@ -178,4 +179,73 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     layer.destroy();
     invalidate();
   }};
+}
+
+// A guide can keep its label and bounds while its destination changes.
+// Cover primary and middle clicks through the browser's default action,
+// including edits in pointerup after the pressed face has been released.
+function bindLinkPress(anchor,signal,cancel) {
+  const win = anchor.ownerDocument.defaultView;
+  const options = {capture:true,signal};
+  let press;
+  function clear() {
+    press?.events.abort();
+    press?.observer.disconnect();
+    press = undefined;
+  }
+  function revoke() {
+    if (!press || press.revoked) return;
+    press.revoked = true;
+    press.observer.disconnect();
+    cancel();
+  }
+  function check(records) {
+    if (!press || press.revoked) return;
+    if (!anchor.hasAttribute("href") || anchor.href!==press.url) return revoke();
+    for (const {attributeName,oldValue} of records) {
+      if (anchor.getAttribute(attributeName)===oldValue) continue;
+      // A render may write the absolute form of the same relative URL.
+      if (attributeName==="href" && oldValue!==null) {
+        try { if (new URL(oldValue,anchor.baseURI).href===press.url) continue; }
+        catch { /* A previous unresolvable URL cannot own this click. */ }
+      }
+      return revoke();
+    }
+  }
+  anchor.addEventListener("pointerdown",event=>{
+    if (!event.isPrimary || (event.button!==0 && event.button!==1)) return;
+    clear();
+    const events = new AbortController(), observer = new win.MutationObserver(check);
+    const opts = {capture:true,signal:events.signal};
+    const {pointerId,button} = event;
+    const revoked = !anchor.hasAttribute("href") || (button===1 && disabledRegion(anchor));
+    const owner = press = {events,observer,button,url:anchor.href,revoked};
+    observer.observe(anchor,{attributeOldValue:true,attributeFilter:["href","target","download"]});
+    win.addEventListener("pointercancel",e=>{if (e.pointerId===pointerId) clear();},opts);
+    win.addEventListener("blur",clear,{signal:events.signal});
+    win.addEventListener("pagehide",clear,{signal:events.signal});
+    win.addEventListener("pointerup",e=>{
+      if (e.pointerId!==pointerId) return;
+      events.abort();
+      // A release outside the link may never produce a click. Stop observing
+      // after dispatch while retaining the verdict for a delayed touch click.
+      win.setTimeout(()=>{if (owner===press) observer.disconnect();},0);
+    },opts);
+  },options);
+  function activate(event) {
+    if (!press) return;
+    // Enter, assistive activation and explicit click() own their activation.
+    // They must not also commit the held pointer.
+    if (event.type==="click" && indirectLinkClick(event)) return revoke();
+    if (event.button!==press.button) return;
+    check(press.observer.takeRecords());
+    if (press.revoked || (event.type==="auxclick" && disabledRegion(anchor))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    clear();
+  }
+  anchor.addEventListener("click",activate,options);
+  anchor.addEventListener("auxclick",activate,options);
+  signal.addEventListener("abort",clear,{once:true});
 }

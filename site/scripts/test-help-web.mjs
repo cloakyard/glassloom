@@ -1,6 +1,7 @@
 // Real browser navigation to a second origin. Only the test server on the
 // loopback interface accepts requests. Serve the package in the page route.
 import assert from "node:assert/strict";
+import {guidePresses} from "./help-press.mjs";
 import {helpSize} from "./help-geometry.mjs";
 import {readdir,writeFile} from "node:fs/promises";
 import {resolve,join} from "node:path";
@@ -186,11 +187,12 @@ for (const engine of [chromium,webkit,firefox]) {
       await page.keyboard.press("Escape");
       assert.equal(await active(),"local");
       assert.equal(await page.evaluate(()=>window.submits),0);
+      const interrupted=await guidePresses(page,touch,process.argv.includes("--before"));
       assert.equal(await page.evaluate(()=>window.unmount()),true);
       assert.equal(await page.getByRole("link",{name:"Guide",exact:true}).count(),1);
       assert.equal(context.pages().length,1);
       assert.deepEqual(await page.pageErrors(),[]);
-      const result={engine:engine.name(),build:browser.version(),touch,width,backend,faces,actions,visits:[...visits],name,disabled,accessibility};
+      const result={engine:engine.name(),build:browser.version(),touch,width,backend,faces,actions,visits:[...visits],name,disabled,accessibility,interrupted};
       report.runs.push(result);
       console.log(result.engine,touch,actions);
       await context.close();

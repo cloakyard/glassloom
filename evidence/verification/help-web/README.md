@@ -45,7 +45,29 @@ On December 30, 2026, Playwright ran `glassloom-f7635d37512fe8e2` on macOS 27.3.
 - All three engines exposed the expected link name and disabled state in Playwright's ARIA snapshot. The decorative question mark is absent from the accessible content in both states. Chromium's accessibility tree additionally reported the link role, name, disabled state and focus before removal, during removal and after reactivation. The dialog button never submitted its containing form. Destroying both controllers restored the original content and accessible name.
 - The [SwiftUI comparison](../help-routing/README.md) uses a 24 pt Mac help button. The previous desktop Web control measured 28 px. These checks do not measure spoken output, physical taps, native Help Book routing or the visual accuracy of a moving glass rim.
 
-The [earlier desktop size check](desktop-size.json) and [earlier dialog run](local.json) used different module revisions. The current measurements use one build for all four input environments. The [size check](../../../site/scripts/help-geometry.mjs) requires the exact layout diameter and checks the visible box independently within 0.0001 CSS px. This covers the Linux Firefox [rounding observation](https://github.com/cloakyard/glassloom/actions/runs/52638514927/job/162894161455) of 27.99999237060547 for the previous 28 px target. A visible change of 0.001 px still fails.
+The [earlier desktop size check](desktop-size.json) and [earlier dialog run](local.json) used different module revisions. Those paired measurements used one build for all four input environments. The [size check](../../../site/scripts/help-geometry.mjs) requires the exact layout diameter and checks the visible box independently within 0.0001 CSS px. This covers the Linux Firefox [rounding observation](https://github.com/cloakyard/glassloom/actions/runs/52638514927/job/162894161455) of 27.99999237060547 for the previous 28 px target. A visible change of 0.001 px still fails.
+
+## Interrupted presses and nested help
+
+On December 30, 2026 the [Web replay](../../../site/scripts/help-press.mjs) compared [the previous module](interruptions-before.json) with [the updated module](interruptions.json). Playwright ran headless Chromium 161.0.8219.4, WebKit 27.2 and Firefox 162.0.1 on macOS 27.3.1 (26C91). Each browser used the same two viewport and input profiles as the earlier browser test. Each profile tested both a circular `mountHelpLink` guide and a text anchor mounted with `mountGlassButton`. The pointer sequences used the mouse on both profiles. The narrow profile also exercised a direct emulated tap.
+
+| Gesture | Previously | Updated |
+| --- | --- | --- |
+| Replace the URL, change and restore it, change and restore the target, or replace the URL on pointer release | 48 stale activations | 0 |
+| Replace the URL or replace and restore it during a middle click | 24 stale activations | 0 |
+| Replace the URL during a tap | 6 stale activations | 0 |
+| Press Enter or call `click()` while the pointer is down | 48 activations in 24 trials | 24 activations in 24 trials |
+| Rewrite the same URL, including its equivalent absolute form | 24 activations | 24 activations |
+| Hold Enter through a destination change and three repeat keydowns | 12 first destinations | 12 first destinations |
+| Press Enter again after key-up | 12 replacement destinations | 12 replacement destinations |
+
+The control checks the destination through release, even if it changes twice in one task. In all 12 held replacement tests, the face now lost its pressed tint before the mouse lifted. Firefox reported a click count of one and an empty pointer type for keyboard activation. The [shared contact guard](../../../ports/web/contact.mjs) uses both fields to preserve that Enter while discarding the previous pointer release. Space retains the browser's native link behavior.
+
+The interruption tests intercepted clicks at the anchor and compared the entire path, query and fragment. The separate navigation check made 15 real requests to a loopback guide, verified the new tab and returned to the original page. The interruption guard covers mounted Glassloom anchors. A plain HTML anchor that only uses `setLinkDestination` retains the browser's native activation behavior.
+
+The [nested dialog replay](nested.json) used the same updated build. Six outer panels each opened the child twice. Held Enter left the newly focused Back button alone. Forward and reverse Tab stayed in the child. Escape dismissed only that child and returned focus to its launcher. On the next opening a click or tap on the launcher followed by held Enter dismissed the child once. Escape then closed the parent and restored the top-level Help button. The three earlier single-panel sequences still passed on all six profiles.
+
+The updated tests did not run on the simulators. They do not measure physical touch, assistive speech or the system Help viewer. A scripted `click()` does not establish screen reader behavior.
 
 ## Almanac
 
@@ -79,6 +101,8 @@ node site/scripts/test-help-routing.mjs "$WEB" target/help-dialog.json
 python3 scripts/verify-help-routing.py --web target/help-dialog.json
 node site/scripts/test-button-ownership.mjs "$WEB"/glassloom-* > target/help-buttons.json
 ```
+
+Use the earlier `glassloom-9d303716b3d15f56` module and append `--before` to the `test-help-web.mjs` command to reproduce the stale activations. The updated module was `glassloom-b470fae4aa66bc37`.
 
 Grade the archived touch traces and run the negative tests with Python. The last two commands repeat the touch runs and the isolated markup comparison using Xcode 27.3, XcodeGen and the iOS 27.3 runtime. Stop both VMs first. Use a new output directory. The runner removes each disposable simulator before starting the next one.
 
