@@ -70,9 +70,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After embedded status panel fixes, glassloom-9d303716b3d15f56 | 58 | 950,356 |
 | After Help and link contact cancellation, glassloom-b470fae4aa66bc37 | 58 | 953,796 |
 | After foreground reads and covered selection handling, glassloom-46b566800928947a | 58 | 955,713 |
-| Surface, shader loader, button, slider, switch and picker | 20 | 401,802 |
+| After editor focus, command cancellation and drag updates, glassloom-c6b4c8e9c84a6de4 | 58 | 958,199 |
+| Surface, shader loader, button, slider, switch and picker | 20 | 402,454 |
 
-The default entry now loads 42,877 more bytes of JavaScript than before removal. Direct imports save 553,911 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 45,363 more bytes of JavaScript than before removal. Direct imports save 555,745 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -141,6 +142,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three preview builds with [editor focus](../../verification/status-web/README.md), [command cancellation](../../verification/device-import/reconnect/README.md) and [drag updates](../selection-rest/README.md) produced identical 508,653-byte ZIPs. SHA-256 was `2968a4aa879278e88ce8e0acc19b25c0c3b61b964e34370d8226148997ea23b7`. All 86 checksums passed. The ZIP grew by 617 bytes over the previous 508,036-byte build.
 
 Three builds with [guide links](../../verification/help-web/README.md) and [status panel focus](../../verification/status-web/README.md) produced identical 505,091-byte ZIPs with SHA-256 `45243e268b163e5d71aec04b434e8c0cdcbcdaa78b2010c0b2166fc4550f7915`. All 86 checksums and the 90-export inventory passed. The [standalone consumer](../../web/consumer.json) passed on macOS 27.3.1 across Chromium, Firefox and WebKit. Every distributed runtime file matched the tested build byte for byte. The ZIP passed 15 guide navigations, 18 local help sequences, six status profiles, six caption handoffs, 18 window profiles, 144 window handoffs and six visibility checks. The React example, device import replay, share comparisons and Aperture checks also passed. The module matched the one tested with Files on iPhone and iPad.
 
