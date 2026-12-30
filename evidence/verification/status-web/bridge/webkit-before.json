@@ -1,0 +1,293 @@
+{
+  "module": "glassloom-bb3c45027b4ebce3",
+  "suspendCaption": false,
+  "platform": "darwin",
+  "release": "27.3.0",
+  "input": "Brief exit uses focus() for 20 ms. Sustained exit uses mouse or emulated touch and browser keyboard.",
+  "runs": [
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "width": 500,
+      "nested": false,
+      "disabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "disabledBrief": {
+        "returned": true,
+        "open": true,
+        "focus": "iframe",
+        "ms": 23
+      },
+      "wrongOrigin": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "enabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": true
+          }
+        ],
+        "focus": "opener"
+      },
+      "staleIgnored": true,
+      "enabledBrief": {
+        "returned": true,
+        "open": false,
+        "focus": "iframe",
+        "ms": 25,
+        "hiddenEdit": true,
+        "outside": ""
+      },
+      "unrelatedIgnored": true,
+      "sustainedOpen": false,
+      "outside": "ab",
+      "actions": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": false,
+      "width": 500,
+      "nested": true,
+      "disabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "disabledBrief": {
+        "returned": true,
+        "open": true,
+        "focus": "iframe",
+        "ms": 25
+      },
+      "wrongOrigin": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "enabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": true
+          }
+        ],
+        "focus": "help"
+      },
+      "staleIgnored": true,
+      "enabledBrief": {
+        "returned": true,
+        "open": false,
+        "focus": "iframe",
+        "ms": 24,
+        "hiddenEdit": true,
+        "outside": ""
+      },
+      "unrelatedIgnored": true,
+      "sustainedOpen": false,
+      "outside": "ab",
+      "actions": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "width": 390,
+      "nested": false,
+      "disabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "disabledBrief": {
+        "returned": true,
+        "open": true,
+        "focus": "iframe",
+        "ms": 24
+      },
+      "wrongOrigin": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "enabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": true
+          }
+        ],
+        "focus": "opener"
+      },
+      "staleIgnored": true,
+      "enabledBrief": {
+        "returned": true,
+        "open": false,
+        "focus": "iframe",
+        "ms": 25,
+        "hiddenEdit": true,
+        "outside": ""
+      },
+      "unrelatedIgnored": true,
+      "sustainedOpen": false,
+      "outside": "ab",
+      "actions": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "touch": true,
+      "width": 390,
+      "nested": true,
+      "disabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "disabledBrief": {
+        "returned": true,
+        "open": true,
+        "focus": "iframe",
+        "ms": 22
+      },
+      "wrongOrigin": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": false
+          }
+        ],
+        "focus": "iframe"
+      },
+      "enabledEscape": {
+        "keys": [
+          {
+            "trusted": true,
+            "consumed": true,
+            "offered": false
+          },
+          {
+            "trusted": true,
+            "consumed": false,
+            "offered": true
+          }
+        ],
+        "focus": "help"
+      },
+      "staleIgnored": true,
+      "enabledBrief": {
+        "returned": true,
+        "open": false,
+        "focus": "iframe",
+        "ms": 22,
+        "hiddenEdit": true,
+        "outside": ""
+      },
+      "unrelatedIgnored": true,
+      "sustainedOpen": false,
+      "outside": "ab",
+      "actions": 0
+    }
+  ]
+}
