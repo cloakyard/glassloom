@@ -63,7 +63,7 @@ SITE_URL=http://127.0.0.1:4357 npm --prefix site run test:showcase
 
 The browser checks cover both appearances, desktop and compact navigation, enlarged text, keyboard entry, saved strength, preset comparisons and operation without JavaScript. Inspect the resting hero and actual captures visually in both appearances after changing the artwork or crop. Refresh family assets together from one source revision, update the manifest, and rerun the checks.
 
-For an optional replay of the Web demos against the original desktop controls, use `npm --prefix site run restore:web` before `npm --prefix site run test:web`. The [input list](scripts/restore-web.mjs) selects only the measurements those demos read. The [restore tool](../scripts/restore-study.py) uses local history when available and fetches missing inputs from GitHub for shallow checkouts. See the [archive guide](../docs/integration.md#recheck-the-archived-comparisons) for individual studies.
+For an optional replay of the Web demos against the original desktop controls, use `npm --prefix site run restore:web` before `npm --prefix site run test:web`. The [input list](scripts/restore-web.mjs) includes the measurements and reference images used by the demo checks and their Python image comparisons. The [restore tool](../scripts/restore-study.py) uses local history when available and fetches missing inputs from GitHub for shallow checkouts. See the [archive guide](../docs/integration.md#recheck-the-archived-comparisons) for individual studies.
 
 ## Documentation
 
