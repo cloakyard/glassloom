@@ -29,6 +29,7 @@ fn submenu_description(expanded: bool) -> &'static str {
 // Panels can meet across their 5 pt padding. Their interactive rows should
 // remain distinct even when the window is narrower than the two labels.
 const OVERLAP: f32 = 5.;
+pub(super) const ROW_RADIUS: f32 = 7.;
 pub(super) const MARGIN: f32 = 4.;
 
 fn panel_height(items: &[Item], row_height: Pixels) -> Pixels {
@@ -145,7 +146,7 @@ fn child_position(
     } else {
         parent.right() - overlap
     };
-    (point(x, top - px(5.)), width, use_left)
+    (point(x, top - px(OVERLAP)), width, use_left)
 }
 
 // A parent remains visible as a tint over the glass after its child
@@ -178,6 +179,16 @@ impl Panels {
         #[cfg(any(target_os = "windows", target_os = "macos", gpui_accesskit))]
         let focus = state.read(cx).input().clone();
         let row_height = state.read(cx).row_height();
+        let regular_glass =
+            crate::can_sample_material(opaque) && crate::button::standard_contrast(window);
+        // Align caption and shortcut baselines without moving the hit region,
+        // keyboard selection or scroll geometry. Keep integral pixel origins.
+        let scale = window.scale_factor();
+        let baseline = if regular_glass {
+            px((0.5 * scale).floor() / scale)
+        } else {
+            px(0.)
+        };
         for depth in 0..=tracking.path.len() {
             let scroll = state.read(cx).scrolls[depth].clone();
             let minimum = if depth == 0 { self.width } else { px(0.) };
@@ -242,7 +253,7 @@ impl Panels {
                     })
                 } else {
                     let parent = &s.scrolls[depth - 1];
-                    let y = position.unwrap().y + px(5.);
+                    let y = position.unwrap().y + px(OVERLAP);
                     let x = if left {
                         parent.bounds().left()
                     } else {
@@ -279,7 +290,28 @@ impl Panels {
                     window.request_animation_frame();
                 }
             }
-            let (panel, ink) = self.surface.panel(window, cx, reveal, move |w| {
+            let light = (regular_glass
+                && depth > 0
+                && tracking.focus_depth() == depth - 1
+                && state.read(cx).contact.is_none())
+            .then(|| {
+                let parent = state.read(cx).scrolls[depth - 1].bounds();
+                let x = if left {
+                    parent.left() + px(OVERLAP)
+                } else {
+                    parent.right() - px(OVERLAP)
+                };
+                let edge = if dark { 0.66 } else { 0.18 };
+                let transmission = 1. - self.surface.strength.clamp(0., 1.);
+                let gain = list_reveal.map_or(1., |(_, _, ink)| ink);
+                surface::EdgeLight {
+                    at: point(x, top + px(OVERLAP)),
+                    height: row_height,
+                    left,
+                    tint: accent.opacity(edge * (transmission * 2.).min(1.) * gain),
+                }
+            });
+            let (panel, ink) = self.surface.panel(window, cx, reveal, light, move |w| {
                 if let Some((list, i, bounds, offset, row)) = anchor
                     && (list.bounds() != bounds
                         || list.offset() != offset
@@ -295,6 +327,10 @@ impl Panels {
             let [foreground, disabled, divider] = match (opaque, white_ink) {
                 (true, true) => [216, 63, 36],
                 (true, false) => [216, 66, 27],
+                // Preserve full contrast for active commands. The standard
+                // glass panel separates unavailable text from dividers.
+                (false, true) if regular_glass => [255, 63, 36],
+                (false, false) if regular_glass => [255, 66, 27],
                 (false, true) => [255, 102, 40],
                 (false, false) => [255, 77, 35],
             }
@@ -408,7 +444,7 @@ impl Panels {
                 .id("menu-list")
                 .flex()
                 .flex_col()
-                .p(px(5.))
+                .p(px(OVERLAP))
                 .w_full()
                 .overflow_y_scroll()
                 .track_scroll(&scroll);
@@ -486,7 +522,7 @@ impl Panels {
                     .w_full()
                     .h(row_height)
                     .flex_none()
-                    .rounded(px(7.))
+                    .rounded(px(ROW_RADIUS))
                     .pl(start)
                     .pr(end)
                     .when(rtl, |el| el.text_right())
@@ -548,12 +584,17 @@ impl Panels {
                             canvas(
                                 |_, _, _| (),
                                 move |bounds, _, w, _| {
-                                    let c = bounds.center();
-                                    let mut arrow = PathBuilder::stroke(px(1.5));
-                                    let tip = px(if rtl { -1.7 } else { 1.7 });
-                                    arrow.move_to(c + point(-tip, px(-3.5)));
+                                    let c = bounds.center() + point(px(0.), baseline);
+                                    let (width, half_width, half_height) = if regular_glass {
+                                        (1.7, 2., 4.1)
+                                    } else {
+                                        (1.5, 1.7, 3.5)
+                                    };
+                                    let mut arrow = PathBuilder::stroke(px(width));
+                                    let tip = px(if rtl { -half_width } else { half_width });
+                                    arrow.move_to(c + point(-tip, px(-half_height)));
                                     arrow.line_to(c + point(tip, px(0.)));
-                                    arrow.line_to(c + point(-tip, px(3.5)));
+                                    arrow.line_to(c + point(-tip, px(half_height)));
                                     if let Ok(path) = arrow.build() {
                                         w.paint_path(path, color);
                                     }
@@ -576,7 +617,7 @@ impl Panels {
                         el.child(
                             div()
                                 .absolute()
-                                .top_0()
+                                .top(baseline)
                                 .map(|d| {
                                     if rtl {
                                         d.left(px(10.))
@@ -588,7 +629,14 @@ impl Panels {
                                 .child(hint),
                         )
                     })
-                    .child(div().overflow_hidden().whitespace_nowrap().child(caption))
+                    .child(
+                        div()
+                            .relative()
+                            .top(baseline)
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .child(caption),
+                    )
                     .on_mouse_move(move |event, w, cx| {
                         if !rows_visible || on_move.read(cx).contact.is_some() {
                             return;
