@@ -102,6 +102,33 @@ class SearchRestingPixels(unittest.TestCase):
                 self.assertFalse(result["samples"]["returned"]["fallbackColor"])
                 self.assertFalse(result["matched"])
 
+    def test_search_interruption_builds_preserve_layout_across_cold_launches(self):
+        # The earlier phone run must remain distinguishable from the
+        # successful repeat even though every control rectangle is equal.
+        for run in ("cold", "repeat", "phone", "pad"):
+            with self.subTest(run=run):
+                folder = archive / "interruptions" / run
+                reference = archive / "rotation" / ("pad" if run == "pad" else "phone")
+                report = json.loads((folder / "frames.json").read_bytes())
+                check["compare_native"](report)
+                self.assertEqual(report["submitted"], "Lake Cove")
+                self.assertEqual(report["frames"], json.loads((reference / "frames.json").read_bytes())["frames"])
+                rest = check["resting_search"](folder, report, from_strip=True)
+                self.assertEqual(rest, json.loads((folder / "rest.json").read_bytes()))
+                self.assertFalse(rest["samples"]["returned"]["fallbackColor"])
+                if run == "cold":
+                    self.assertTrue(rest["samples"]["start"]["fallbackColor"])
+                    self.assertFalse(rest["matched"])
+                    continue
+                self.assertTrue(rest["matched"])
+                startup = json.loads((folder / "startup.json").read_bytes())
+                for key in ("package", "sha256", "model", "runtime", "submitted"):
+                    self.assertEqual(startup[key], report[key])
+                for launch in ("expansion", "submission"):
+                    trace = startup[launch]
+                    marks = trace["trace"]["marks"]
+                    self.assertEqual(marks["live"] - marks["interactive"], trace["intervals"]["interactiveToLive"])
+
     def test_same_bounds_can_hide_fallback_or_a_changed_surface(self):
         sample = check["resting_search"]
         for model, scale in (("iPhone-17", 3), ("iPad-A16", 2)):

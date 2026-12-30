@@ -6,6 +6,10 @@ The [XCTest](../../../../reference/search-web/SearchWebTests.swift) opens `explo
 
 A separate `testSubmit` launches a fresh copy of the app on North Pier, types `Lake` and taps the software keyboard’s Search key. It checks that the list filters to Lake Cove, the keyboard and field disappear, and the destination reads Lake Cove in Lake district. This guards against the same Return key reopening Search when focus returns to the dock. Each report records the destination under `submitted`, separately from the eleven captured states.
 
+## Search after motion refinements
+
+The [December 30 recheck](compact/interruptions/README.md) compares 49 rectangles across 11 states and grades the opening and returned Search pixels separately. Both simulators passed on `glassloom-a76b965ed64a379d`. One earlier phone launch caught an opaque face and kept matching geometry. The profiler still measured over a second of WebGL linking on each fresh simulator.
+
 ## Compact Search contrast and keyboard return
 
 On December 28, 2026, Xcode 27.3 (27C47) on macOS 27.3.1 ran `Glassloom-Web-dev-abd460e5f2b9.zip` in portrait WKWebView. Both the [iPhone 17](compact/phone.json) and [iPad A16](compact/pad.json) on iOS and iPadOS 27.3 (24C64) passed expansion and software keyboard submission using XCTest touch. Both reached **Lake Cove**. All 25 phone and 24 tablet accessibility rectangles across 11 states matched the [previous phone](caps/phone.json) and [tablet](caps/pad.json) reports. Both passed the [SwiftUI geometry checks](../../../../scripts/check-webkit-search), including the keyboard accessory adjustment. The two reports record the HTML and script hashes from the extracted ZIP.
