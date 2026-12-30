@@ -105,15 +105,30 @@ fn quantize(color: Rgba) -> Rgba {
 
 // Relative luminance uses linear light. Keep it separate from the measured
 // tint response, which interpolates the encoded sRGB components directly.
-pub(crate) fn luminance(color: Rgba) -> f32 {
-    let [r, g, b] = [color.r, color.g, color.b].map(|v| {
-        if v <= 0.04045 {
-            v / 12.92
-        } else {
-            ((v + 0.055) / 1.055).powf(2.4)
-        }
-    });
+fn linear_srgb(channel: f32) -> f32 {
+    if channel <= 0.04045 {
+        channel / 12.92
+    } else {
+        ((channel + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+fn relative_luminance(color: Rgba, decode: impl Fn(f32) -> f32) -> f32 {
+    let [r, g, b] = [color.r, color.g, color.b].map(decode);
     0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+pub(crate) fn luminance(color: Rgba) -> f32 {
+    relative_luminance(color, linear_srgb)
+}
+
+// surface_response already rounds the face to 8-bit sRGB. Decode those
+// exact levels once. Raw host samples and adaptive thresholds stay at f32.
+fn quantized_luminance(color: Rgba) -> f32 {
+    static LINEAR: std::sync::LazyLock<[f32; 256]> =
+        std::sync::LazyLock::new(|| std::array::from_fn(|i| linear_srgb(i as f32 / 255.)));
+    let table = &*LINEAR;
+    relative_luminance(color, |v| table[usize::from((v * 255.) as u8)])
 }
 
 pub(crate) fn contrasting_ink(fill: Rgba, alpha: f32) -> Rgba {
@@ -612,7 +627,8 @@ impl GlassCalibration {
             contrast,
             adaptive,
         } = light;
-        let &first = samples.first()?;
+        // Validate every point before any opacity trial can exit early.
+        let first = solid_host(samples.first().copied())?;
         // Blurring saturated colors can make the mixture darker than
         // either end (e.g. red and green in encoded sRGB). Include the
         // component-wise bounds before applying the material response.
@@ -627,11 +643,6 @@ impl GlassCalibration {
             ends[1].b = ends[1].b.max(c.b);
         }
         let mixed = ends[0] != ends[1];
-        let extra = if mixed && (!samples.contains(&ends[0]) || !samples.contains(&ends[1])) {
-            &ends[..]
-        } else {
-            &[]
-        };
         // A backing ends at the outline, so the optical footprint near
         // its edge includes some unbacked content. Reserve a margin when
         // inferring a variable field. Ordinary uniform colors stay exact.
@@ -645,44 +656,72 @@ impl GlassCalibration {
                 a: opacity,
                 ..backing
             };
+            let measure = |sample| {
+                quantized_luminance(
+                    self.surface_response(sample, base, strength, dark, active, contrast),
+                )
+            };
+            let pick = |low: f32, high: f32| {
+                let black = (low + 0.05) / 0.05;
+                let white = 1.05 / (high + 0.05);
+                let white_ink = if paired { dark } else { white >= black };
+                if white_ink {
+                    (rgb(0xffffff), white)
+                } else {
+                    (rgb(0), black)
+                }
+            };
+            // An opaque backing completely replaces the sampled color.
+            if !mixed || opacity == 1. {
+                let y = measure(first);
+                return pick(y, y);
+            }
+            // Component bounds must participate even when absent from the
+            // original artwork. Try them first. Extra samples can only lower
+            // the worst contrast of either ink, never rescue a failed trial.
+            // Only passing trials and full opacity need the final ink.
             let mut low = 1_f32;
             let mut high = 0_f32;
-            for &sample in samples.iter().chain(extra) {
-                let y = self.surface_luminance(sample, base, strength, dark, active, contrast)?;
+            for sample in ends {
+                let y = measure(sample);
                 low = low.min(y);
                 high = high.max(y);
+                let candidate = pick(low, high);
+                if candidate.1 < target {
+                    return candidate;
+                }
             }
-            let black = (low + 0.05) / 0.05;
-            let white = 1.05 / (high + 0.05);
-            let white_ink = if paired { dark } else { white >= black };
-            Some(if white_ink {
-                (rgb(0xffffff), white)
-            } else {
-                (rgb(0), black)
-            })
+            for &sample in samples {
+                if sample != ends[0] && sample != ends[1] {
+                    let y = measure(sample);
+                    low = low.min(y);
+                    high = high.max(y);
+                }
+            }
+            pick(low, high)
         };
-        let (ink, ratio) = evaluate(backing.a, adaptive)?;
+        let (ink, ratio) = evaluate(backing.a, adaptive);
         if ratio >= target {
             return Some((ink, backing.a));
         }
         // Keep full backing as the fallback if a custom profile cannot
         // reach the extra margin. Six divisions resolve opacity to 1/64.
         let (mut lo, mut hi) = (backing.a, 1.);
-        let (mut best, full_ratio) = evaluate(hi, adaptive)?;
+        let (mut best, full_ratio) = evaluate(hi, adaptive);
         // Increased contrast can force Clear dark even over white. If a
         // complete backing cannot sustain the intended ink, prioritize
         // legibility and retain the original least-backing search.
         let paired = adaptive && full_ratio >= 4.5;
         if adaptive && !paired {
-            let (ink, ratio) = evaluate(lo, false)?;
+            let (ink, ratio) = evaluate(lo, false);
             if ratio >= target {
                 return Some((ink, lo));
             }
-            best = evaluate(hi, false)?.0;
+            best = evaluate(hi, false).0;
         }
         for _ in 0..6 {
             let mid = (lo + hi) * 0.5;
-            let (ink, ratio) = evaluate(mid, paired)?;
+            let (ink, ratio) = evaluate(mid, paired);
             if ratio >= target {
                 hi = mid;
                 best = ink;
@@ -693,9 +732,9 @@ impl GlassCalibration {
         Some((best, hi))
     }
 
-    // Interior response of shaders/glass.wgsl on a flat patch: both detail
-    // and blur sample the same sRGB value. Omit refraction and the outer rim.
-    // Apply the optical fit in encoded space, then choose ink in linear light.
+    // Contrast checks use the continuous transfer function independently
+    // of the solver's 8-bit lookup table.
+    #[cfg(test)]
     fn surface_luminance(
         &self,
         backdrop: Rgba,
@@ -751,6 +790,9 @@ impl GlassCalibration {
         }
     }
 
+    // Interior response of shaders/glass.wgsl on a flat patch. Both detail
+    // and blur sample the same sRGB value. Omit refraction and the outer rim.
+    // Apply the optical fit in encoded space, then choose ink in linear light.
     fn surface_response(
         &self,
         host: Rgba,
@@ -1279,6 +1321,50 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn every_rendered_channel_decodes_exactly() {
+        for value in 0..=255 {
+            for multiplier in [1, 0x100, 0x10000, 0x10101] {
+                let color = rgb(value * multiplier);
+                assert_eq!(
+                    quantized_luminance(color).to_bits(),
+                    luminance(color).to_bits()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn passing_component_bounds_still_require_the_actual_artwork() {
+        let profile = GlassCalibration::default();
+        let samples = [rgb(0x0c14ed), rgb(0x66c8bd), rgb(0xf1edc5)];
+        let ends = [rgb(0x0c14bd), rgb(0xf1eded)];
+        let light = SurfaceLight {
+            dark: false,
+            active: true,
+            contrast: false,
+            adaptive: true,
+        };
+        let resolve = |samples: &[Rgba], a| {
+            profile.surface_pair_in(samples, Rgba { a, ..rgb(0xf8f8fa) }, 0.5, light)
+        };
+        assert_eq!(resolve(&ends, 0.), Some((rgb(0), 0.)));
+        let expected = Some((rgb(0), 1. / 64.));
+        assert_eq!(resolve(&samples, 0.), expected);
+        assert_eq!(resolve(&[samples[2], samples[0], samples[1]], 0.), expected);
+        assert_eq!(
+            resolve(&[ends[1], samples[1], ends[0], samples[0], samples[2]], 0.),
+            expected
+        );
+
+        // Even a completely opaque backing must reject an unknown sample.
+        for i in 0..samples.len() {
+            let mut invalid = samples;
+            invalid[i].a = 0.9;
+            assert_eq!(resolve(&invalid, 1.), None);
         }
     }
 
