@@ -93,6 +93,33 @@ function replay({dir,reduced}) {
       old.click();
     });
   }
+  // Opening a command menu moves focus synchronously, inside the
+  // trigger's drag. A late lift must never reach a replacement menu.
+  for (const cause of ["pointercancel","lostpointercapture","withdrawn","replacement"]) {
+    play(cause,({editor,button,menu,panel,point,select})=>{
+      editor.focus();
+      const send=(type,{x,y}=point(button))=>button.dispatchEvent(new PointerEvent(type,{
+        pointerType:cause==="lostpointercapture"?"pen":"touch",pointerId:7,isPrimary:true,
+        clientX:x,clientY:y,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true}));
+      let focused=false;
+      panel.addEventListener("focus",()=>{
+        focused=true;
+        if (cause==="pointercancel" || cause==="lostpointercapture") return send(cause);
+        menu.close();
+        if (cause==="withdrawn") return;
+        select();
+        button.click();
+      },{once:true});
+      const {x,y}=point(button);
+      send("pointerdown");
+      send("pointermove",{x,y:y+18});
+      if (!focused) throw Error("Missing focus transfer");
+      send("pointermove",{x,y:y+24});
+      panel.getAnimations().forEach(a=>a.finish());
+      send("pointerup",point(panel.children[1] ?? button));
+      button.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+    });
+  }
   for (const name of ["disabled","inert","hidden","removed"]) play("focus-"+name,({show,editor,menu})=>{
     show();
     if (name==="removed") editor.remove();
@@ -242,7 +269,8 @@ if (!baseline) for (const {rows,mouse,touch,engine,width,dir,reduced} of runs) {
   }
   for (const [name,state] of Object.entries(rows)) {
     const command=["valid","keyboard"].includes(name);
-    const closed=name.startsWith("focus-") || ["dismissed","disabled-trigger"].includes(name) || command;
+    const closed=name.startsWith("focus-") || command ||
+      ["dismissed","disabled-trigger","pointercancel","lostpointercapture","withdrawn"].includes(name);
     assert.deepEqual(state,{open:!closed,focus:name.startsWith("focus-")?"trigger":closed?"editor":"panel",
       actions:command?[["Lake","Relief"]]:[]},id+" "+name);
   }

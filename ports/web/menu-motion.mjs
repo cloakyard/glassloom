@@ -268,7 +268,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   const row = node => node?.closest?.('button[role^="menuitem"]');
   const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, direction, active, owner, point, frame, choices, light, handoff;
+  let start, bounds, direction, active, owner, point, frame, choices, light, handoff, opening;
   function measurePress() {
     bounds = panel.getBoundingClientRect();
     direction = win.getComputedStyle(panel).direction;
@@ -390,6 +390,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   }
   function interrupt(keep) {
     settleLift(keep);
+    if (opening?.opener!==keep) opening = undefined;
     if (!owner && !start) return;
     // A keyboard handoff or a new branch owns the menu now. Disarm the
     // previous opener before cancelling its contact so its cancellation
@@ -456,15 +457,19 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     }
     function show() {
       win.clearTimeout(timer);
-      if (!menuPress || !isMenu()) return;
+      if (owner!==grip || !menuPress || !isMenu()) return;
       const lift = raised();
       settle();
       if (shown || expanded() || opener.matches(':disabled,[aria-disabled="true"]') || !anchored()) return;
-      // Opening resets the previous menu. Preserve this same gesture
-      // across that reset only when it initiated the opening itself.
+      // Focus moves synchronously inside open(). The same button may
+      // already own a replacement menu by the time focus returns.
       owner = undefined;
+      const transfer = opening = {opener};
       open();
-      if (signal.aborted || !expanded()) return;
+      if (opening!==transfer) return;
+      opening = undefined;
+      if (signal.aborted || owner || !expanded()) return;
+      if (transfer.cancelled) return close();
       shown = true;
       owner = grip;
       choices = watchChoices(panel,cancelOpener);
@@ -545,6 +550,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         return false;
       },
       cancel(_stamp,interruption) {
+        if (opening?.opener===opener) opening.cancelled = true;
         if (owner!==grip) return;
         owner = undefined;
         if (!shown) {
