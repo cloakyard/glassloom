@@ -24,6 +24,8 @@ We tapped Name and typed **7** with the software keyboard visible. Tab skipped a
 
 An initial phone run missed Close immediately after Shift-Tab. On replay the visual viewport offset changed from 379 to 283 CSS px while its height stayed at 478. The Close center moved from y = 95 to 191. The test now waits for eight consecutive animation frames with stable geometry, focus on Name and a successful hit test. The delivered tap landed on the measured center on the phone and 1 px to its right on the tablet. Tapping during keyboard movement and using a system input method to convert marked text on the simulators remain unverified.
 
+In [two more iPhone launches](mobile/coordinates.json), XCTest addressed the screen coordinates directly after Shift-Tab. The tap at (201, 95) arrived after 584 ms, when the button had moved away. It hit the dialog background and dismissed the sheet without clicking Close. The tap at (201, 191) arrived after 998 ms and delivered a trusted click to Close. Both returned focus to Show notes. The viewport had moved by 183 and 200 ms respectively, so neither run measures a tap in flight. A test that checks dismissal alone would miss this distinction.
+
 The [runner](../../../../scripts/check-webkit-sheet-editing) checks saved traces offline. A fresh replay needs Xcode, XcodeGen and the iOS 27.3 runtime, and runs one simulator at a time.
 
 ```sh
