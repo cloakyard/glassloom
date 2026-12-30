@@ -198,6 +198,12 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
     // Compare silhouettes at maximum contraction separately from timing.
     // Keep the original marker and peak comparisons as the pass criteria.
     const aligned = timed && compare(pinch-nativePinch);
+    // Remaining clip travel one virtual frame before rest. Sampling the
+    // actual endpoint would just measure the hard-coded trigger bounds.
+    const landing = timed && [60,120].map(hz=>{
+      const [width,height] = bounds(duration-1000/hz);
+      return {hz,width:Math.abs(119-width),height:Math.abs(h-height)};
+    });
     // Re-grip at maximum contraction, where the opener and the
     // translucent return are both visible. Neither can flash on reopen.
     const before = bounds(pinch);
@@ -211,7 +217,7 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
     seek(panel,0);
     menu.close();
     return {duration,pinch,count:samples.length,...peak,lead,marker,
-      ...(timed && {aligned,atPinch:[before[0]-nativeWidth,before[1]-nativeHeight]})};
+      ...(timed && {aligned,landing,atPinch:[before[0]-nativeWidth,before[1]-nativeHeight]})};
   }
   function press(pointerType) {
     const send = (phase,dy=0) => button.dispatchEvent(new PointerEvent("pointer"+phase,
@@ -464,6 +470,8 @@ for (const engine of [chromium,firefox,webkit]) {
         checkPath(result.return,limit.quick,"Fast return");
         checkPath({...result.return,...result.return.marker},limit.marker,"Fast return from blue marker");
         checkPath(result.settled,limit.upward,"Settled return");
+        for (const path of [result.return,result.settled]) for (const frame of path.landing??[])
+          assert(frame.width*frame.hz<240 && frame.height*frame.hz<120,"Abrupt last frame of menu return");
         const [normal,mirrored,round] = result.grips;
         assert(result.grips.every(r=>r.maxShift<.1 && r.maxFade<.002),"Re-grip changed the return");
         assert(normal.shoulder.every((size,i)=>Math.abs(size-mirrored.shoulder[i])<.1));

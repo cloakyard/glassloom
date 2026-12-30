@@ -4252,9 +4252,11 @@ The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigg
 
 #### Web menu return timing
 
-The [menu replay](../site/scripts/test-menu-handoff.mjs) compares the return to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 pointer reversals in light and dark appearances. The largest jump was under 0.001 CSS px. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`.
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares fast and settled returns to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`. Use `--baseline` for the older package from `14f904f30`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 pointer reversals and 48 timed holds with `glassloom-309e4de9acd005b7`. The largest reversal jump was under 0.001 CSS px.
 
-On a quick dark iPad return, Web reached minimum width 17 ms later when measured from peak width. Mean absolute width and height errors were 11.86 and 15.44 pt. Measuring from the blue input marker 27 ms earlier gave 4.00 and 3.53 pt. The new `aligned` diagnostic matches the minima and gives 4.12 and 6.36 pt. At minimum width alone (`atPinch`), Web was 1.76 pt wider and 4.73 pt taller. The light iPad return narrowed 8 ms early, so we kept the shared timing and both original checks. Physical display timing remains open.
+The return gives the final expansion about 16 ms more time. A panel wider than twice its trigger retains more width during contraction. Both appearances use the same curve. Across 169 reference samples per engine, mean absolute width and height errors measured from peak width fell from 5.90 and 7.21 pt to 5.56 and 6.50 pt. One virtual frame before rest, mean remaining width fell from 4.77 to 3.51 pt at 60 Hz and from 2.39 to 1.76 pt at 120 Hz. These are animation samples. Display timing still needs a physical device.
+
+The quick dark iPad return reached minimum width 16 ms late relative to peak width. The light return reached it 8 ms early. On the dark path, width and height errors were 11.64 and 15.40 pt from peak width, 3.79 and 2.99 pt from the blue input marker 27 ms earlier, and 3.97 and 6.22 pt after aligning the minima. Across all eight paths, mean absolute error at the minimum alone (`atPinch`) improved from 4.25 to 2.57 pt in width and grew from 3.24 to 3.66 pt in height.
 
 ### Desktop glass menu
 
