@@ -944,8 +944,7 @@ function attachTabs(tabs, editor, options) {
   const dock = mountTabDock(tabs, {
     adaptive: {
       container: editor,
-      invalidate: () => surface?.invalidate(),
-      spring: {followDuration: 215, widthDuration: 300}
+      invalidate: () => surface?.invalidate()
     }
   })
   surface = mountSurface({
@@ -962,7 +961,7 @@ function attachTabs(tabs, editor, options) {
 
 Pass the tab bar, the editor container and the surface options (`art`, `canvas`, `shader`, `paintBackdrop` and any lower `layers`). Call the returned cleanup function before removing the view. [Field Notes](../ports/web/example/editor.mjs) also supplies a painter for its icons.
 
-- **Drag across unequal labels.** `followDuration` controls touch tracking and `widthDuration` controls resizing, both in milliseconds. An explicit `widthTransition` uses distance instead of the resize spring.
+- **Drag across unequal labels.** The touch spring uses a 190 ms period on phone and short bars and 215 ms on tablet and wide bars. Set `adaptive.spring.followDuration` to use one period on both layouts, or zero for direct tracking. `widthDuration` controls resizing in milliseconds. An explicit `widthTransition` uses distance instead of the resize spring.
 - **Press another tab.** The lens widens on a fresh press in either direction. On phone and short layouts, a brief compression fades during the opening. Set `switchCompression: 0` to remove that contraction. An explicit `elasticity` replaces both effects.
 - **Hold a distant tab.** On a tablet or wide layout, keep a finger on the first tab for 300 ms while Search is selected. The live lens expands as it slows, then contracts around the label. The same response applies when changing ordinary tabs. Set `overhangX` to override the automatic margin or `elasticity` to replace the automatic stretch. The opaque selection has a smaller highlight.
 - **Release between a tap and a hold.** The dock and segmented picker gradually blend between their short and long returns. With the default spring, the transition spans about 171–284 ms of contact. Selection commits on lift. [Check the release motion](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/dock-feedback/release/README.md) when changing the spring.
