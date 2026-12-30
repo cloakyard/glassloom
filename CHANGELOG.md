@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+With Reduce Motion on, pressing a tab while Search is selected now shows a stationary preview under your finger. Dragging moves it between destinations and cancelling restores Search. The [same interaction](site/scripts/test-search-reduced.mjs) works in both reading directions.
+
+WebGL 2 surfaces mounted with [`eager: true`](ports/web/README.md#reduce-shader-startup-work) can draw as soon as the shader is ready. Input, resizing and backdrop changes still take priority.
+
 [Coastline](evidence/interaction/convergence/search-mobile/compact/dock/README.md) starts with a smaller WebGL 2 shader for tabs and buttons. Use `preferStandalone: "dock"` in [mountSurface](ports/web/README.md) to opt in. The renderer switches to the full program if a new layer needs it. The offline Search viewer and its JSON report now show opening and return colors separately, including any solid fallback.
 
 [Web status panels](evidence/verification/status-web/README.md#when-focus-leaves-and-returns-immediately) now close when focus briefly moves to a field in the embedding page on the same origin. Typing in that field keeps focus there. Closing and immediately reopening a panel cancels the earlier dismissal.

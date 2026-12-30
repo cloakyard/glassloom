@@ -160,6 +160,7 @@ async function interrupt(browser,folder,backend,reducedMotion) {
         selected:dock.querySelector("[aria-selected=true]").id,
         hidden:document.querySelector(".story").hidden,focus:active.id || active.ariaLabel,
         pressed:flag("pressed"),tracking:flag("tracking"),grip:flag("accessory-grip"),
+        opacity:Number(getComputedStyle(marker).opacity),
         animating:!!marker.getAnimations().length,x:rect.x+rect.width/2,width:rect.width};
     });
     await withTouch(page,async touch=>{
@@ -179,7 +180,8 @@ async function interrupt(browser,folder,backend,reducedMotion) {
           for (const [id,x,y,w,h,hit] of s.slots)
             assert.deepEqual([x,y,w,h,hit],[...points[id],81,44,id],"Tab target changed during motion");
           assert(s.stage==="selected" && s.selected==="guide" && s.focus==="Back to tabs" && s.hidden);
-          assert(s.pressed && s.tracking===(target!=="guide") && s.grip===!reduce);
+          assert(s.pressed && s.tracking===(target!=="guide") && s.grip);
+          if (reduce) assert.equal(s.opacity,1,"Reduced motion still needs a visible preview");
           if (reduce) assert(!s.animating && Math.abs(s.x-points[target][0])<.1 && Math.abs(s.width-81)<.1);
         }
         await touch[finish]();
@@ -187,7 +189,10 @@ async function interrupt(browser,folder,backend,reducedMotion) {
         assert(!s.pressed && !s.tracking);
         if (finish==="cancel") {
           assert(s.stage==="selected" && s.selected==="guide" && s.focus==="Back to tabs" && s.hidden);
-          if (!reduce) assert(s.grip && s.animating,"Missed the return to Search");
+          if (reduce) {
+            assert(!s.grip && !s.animating,"Cancel must return immediately to Search");
+            assert.equal(s.opacity,0,"Cancel left a second selection in the row");
+          } else assert(s.grip && s.animating,"Missed the return to Search");
         }
       }
     });
