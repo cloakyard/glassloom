@@ -69,9 +69,9 @@ async function mount() {
   const {mountTabDock,mountTabSearch} = await import("/index.mjs");
   const root=document.querySelector("main"), bar=document.querySelector("nav");
   const changes=[], destinations=[];
-  // This fixture measures the bar itself. Its short height should not
-  // trigger the landscape phone layout at tablet widths.
-  const dock=mountTabDock(bar,{selection:"trips",adaptive:{container:root,breakpoints:{shortHeight:1}},
+  // Deliberately use a short host. Search owns its dock layout until
+  // detached, independent of the surrounding editor's height.
+  const dock=mountTabDock(bar,{selection:"trips",adaptive:{container:root},
     onChange:id=>destinations.push(id)});
   const view=mountTabSearch(root,dock,{onChange:stage=>changes.push(stage)});
   const rect=selector=>{
@@ -261,6 +261,7 @@ async function exercise(page,width) {
   };
   const sizes=[width===402?820:402,width];
   const tabs=await settle(page,"tabs");
+  assert.equal(await page.locator("nav").getAttribute("data-gl-space"),width===820?"tablet":"phone");
   verify(tabs,"tabs",width);
 
   // Hold Search with Space, then interrupt a Space press on Back using
@@ -517,6 +518,8 @@ async function exercise(page,width) {
     view.focus();
     view.destroy();
     view.destroy();
+    if (root.clientWidth===820 && window.test.bar.dataset.glSpace!=="short")
+      throw Error("Search retained the dock layout after detaching");
     const before=changes.length;
     root.querySelector("#find").click();
     view.select();

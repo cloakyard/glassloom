@@ -131,6 +131,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     slot.current = ()=>wide && stage==="selected" && value===1 ? back : null;
     signal.addEventListener("abort",()=>{
       delete slot.current;
+      slot.setWide(undefined);
       slot.cancel();
     },{once:true});
     // The tab list already interrupts holds on its own keyboard input.
@@ -356,6 +357,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   win.navigator.virtualKeyboard?.addEventListener("geometrychange",fit,{signal});
   function resize() {
     const next = layout==="automatic" && root.clientWidth>=700;
+    slot?.setWide(next);
     if (next!==wide) {
       // A split pane can hide the current keyboard target. Only move
       // focus when that specific control becomes unavailable.

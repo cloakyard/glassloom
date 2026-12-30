@@ -778,7 +778,21 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   root.classList.add("gl-destinations");
   root.prepend(marker);
   let joined = false, drag, last, motion, frame = 0, landing;
-  const slot = {cancel(stamp) {
+  // When Search shares the plate, use its actual layout for both the
+  // CSS type scale and the lift curve. A short window can still have a
+  // wide rail, and a compact split pane can live in a desktop window.
+  let hostSpace, wideSearch;
+  function syncSpace() {
+    if (signal.aborted) return;
+    const spacious = hostSpace==="tablet" || hostSpace==="wide";
+    const space = wideSearch==null || wideSearch===spacious ? hostSpace : wideSearch ? "tablet" : "phone";
+    if (space && root.dataset.glSpace!==space) root.dataset.glSpace = space;
+  }
+  const slot = {setWide(value) {
+    if (wideSearch===value) return;
+    wideSearch = value;
+    syncSpace();
+  },cancel(stamp) {
     if (drag) cancel(stamp);
     // Keydown may already have sent the marker back to Search. If
     // keyup leaves Search, redirect that flight to the real selection.
@@ -1459,7 +1473,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     // If both panels were visible, keep the one being edited when splitting.
     const current = joined ? panels.findIndex(panel => panel.contains(focus)) : -1;
     joined = showTogether && space === "wide";
-    root.dataset.glSpace = space;
+    hostSpace = space;
+    syncSpace();
     if (!joined && !original && root.hidden) root.hidden = false;
     // Reveal both panels before transferring focus. The configured field
     // can belong to the pane that was hidden a moment ago.
