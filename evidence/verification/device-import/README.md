@@ -1,6 +1,10 @@
-# Camera commands with a live browser stream
+# Device import commands on the Web
 
-**Partial.** In 13 [command checkpoints](results.json), the Web application imported two photographs from generated video. The keyboard and pointer each committed exactly one photograph. Both imports contained the expected four gray levels. After cancellation, permission loss, retry and unmount, all eight acquired video tracks had ended.
+The latest [browser comparison](commands/README.md) covers the three SwiftUI command labels, selection appearance, motion, focus, file transfers and interruptions while the app changes devices. The [focus replay](reconnect/README.md) covers device changes during dismissal. These checks exercise the public command group. Pairing, permissions and transfer ownership belong to the application.
+
+## Earlier camera replay
+
+In 13 [command checkpoints](results.json), the Web application imported two photographs from generated video. The keyboard and pointer each committed exactly one photograph. Both imports contained the expected four gray levels. After cancellation, permission loss, retry and unmount, all eight acquired video tracks had ended.
 
 On December 30, 2026, Playwright drove full Chromium 161.0.8219.4 in headless mode on macOS 27.3.1 (26C91). The current Web build was `glassloom-67ec106dc39ec3c7`. The earlier extracted preview `glassloom-0739c9e97c467abf` produced the same report apart from its package identifier.
 
@@ -33,4 +37,4 @@ node site/scripts/test-device-import.mjs > target/device-import.json
 diff -u evidence/verification/device-import/reconnect/camera.json target/device-import.json
 ```
 
-For another package or browser build, compare the action records separately from the version identifiers. This fixture tests application-level source removal and simulated camera permission changes. Physical disconnection, OS prompt interaction, scanner and tablet imports, spoken announcements and matched SwiftUI appearance remain open.
+For another package or browser build, compare the action records separately from the version identifiers. This fixture tests application-level source removal and simulated camera permission changes. Physical disconnection, OS prompt interaction, paired scanner and tablet transfers and spoken announcements remain open.

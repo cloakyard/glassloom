@@ -1,0 +1,71 @@
+# Import commands during device changes
+
+A provider change could run Scan Document on the previous scanner or redirect it to a replacement. The [shared Web command menu](../../../../ports/web/commands.mjs) now cancels an interrupted command before handing it to the app. It also abandons partially built menus and keeps one valid target for a fresh action.
+
+Call `commands.close()` on every device change, including reconnection while the menu is closed. Call `commands.close(false)` to leave focus elsewhere. A host using the [Capture item](../../status-web/motion/README.md) calls `extra.invalidateCommands()`. Once `run()` starts, the application owns the transfer. It must discard late results and close resources.
+
+## Interruptions and recovery
+
+The [same browser driver](../../../../site/scripts/test-device-commands.mjs) exercised the [previous package](before.json) and [current package](results.json) with Chromium, Firefox and WebKit. Each replacement offered Scan Document with the same command ID. The test revoked it synchronously while reading the active menu, context or availability. It also changed the provider during label generation and inside the browser's `beforetoggle` event.
+
+| Observation | Before | Current |
+| --- | ---: | ---: |
+| Interrupted shortcut or invocation ran on the previous provider | 12/18 | 0/18 |
+| Interrupted shortcut or invocation ran on the replacement | 6/18 | 0/18 |
+| Interrupted availability query returned true | 9/9 | 0/9 |
+| Interrupted opening left stale rows, incorrect expansion or an exception | 30/30 | 0/30 |
+| Native popover exceptions during host destruction or replacement | 9 | 0 |
+
+Of the 57 interruptions, six destroyed the menu. On the other 51 retries, 42 fresh actions ran exactly once and nine fresh availability queries returned true. A veto leaves the original provider intact. A switch to Edit exposes only Copy. The earlier [focus-return replay](../reconnect/README.md) also covers revocation during dismissal.
+
+The [callback comparison](dispatch.jsonl) repeated 1,000 direct invocations and 1,000 closed-menu shortcuts per engine and build. Every successful action still used one context read, one availability check and one callback. The [driver](../../../../site/scripts/measure-command-dispatch.mjs) counts calls rather than measuring latency.
+
+## What the user sees
+
+The [SwiftUI fixture](../../../../reference/interaction/StatusReference.swift) presents the same three commands on macOS. The [accessibility trace](../../status-mac/menu.json) starts with nothing selected. Only Scan Document is enabled. Down selects that row, skipping Take Photo. All nine Web runs matched the command names, order, enabled states and selection. Each [browser accessibility snapshot](results.json) contains a named Capture menu. Escape and successful activation restore focus to Capture. In the offline case all three commands are disabled, Enter leaves the menu open and Escape dismisses it.
+
+| Input profile | Open | Down arrow |
+| --- | --- | --- |
+| SwiftUI status item | ![Mac open](../../status-mac/motion/swiftui-menu/open.png) | ![Mac selection](../../status-mac/motion/swiftui-menu/skip.png) |
+| Chromium, dark desktop | ![Desktop open](results/desktop-open.png) | ![Desktop selection](results/desktop-skip.png) |
+| Chromium, light phone | ![Phone open](results/phone-open.png) | ![Phone selection](results/phone-skip.png) |
+| Chromium, light tablet | ![Tablet open](results/tablet-open.png) | ![Tablet selection](results/tablet-skip.png) |
+
+The Mac system menu was 129 × 82 pt with a 119 × 24 pt selected row. The Web in-page menu was 302 × 134 CSS px on desktop, 250 × 146 on phone and 224 × 144 on tablet. Rows were 40 px on desktop and 44 px for touch. Web uses larger corners, keeps the keyboard focus outline and adapts the background to the page. The Mac capture excludes the desktop behind the menu. These differences remain visible.
+
+The [Mac recording](../../status-mac/motion/README.md) reaches 90% coverage in 62 ms from pointer down. The menu is visible during the hold. The in-page desktop menu opens at full opacity on release. A phone tap begins the shared 400 ms reveal. Scan Document crossed 10–90% opacity in 56–59 ms on the three phone runs, using linear interpolation between samples. The tablet with Reduce Motion opens immediately. The [separate touch comparison](../../status-web/motion/README.md) measures the shared lift against SwiftUI on iOS and iPadOS 27.3 simulators. Browser opacity samples measure computed styles. Hardware frame delivery and identical system-menu timing remain open.
+
+### Selection contrast
+
+The previous default paired white text with the browser's system highlight. Its rendered fill varied by browser and background. The [stylesheet](../../../../ports/web/commands.css) now uses the same sRGB blue as the [Rust menu](../../../../crates/glassloom/src/menu.rs). The SwiftUI crop's most frequent selected blue is RGB (52, 120, 246). The crop lacks an embedded profile. Interpreting those values with the [Mac display profile](../../status-mac/menu-dark-skip.png) yields sRGB (0, 122, 255). This is a color-space assumption. It does not establish a calibrated display match.
+
+| Chromium selected row | Earlier fill and contrast with white | Current standard | Increased contrast |
+| --- | --- | --- | --- |
+| [Light phone](before/phone-skip.png) and [tablet](before/tablet-skip.png) | `#add5fe` at 1.53:1 | `#007aff` at 4.02:1 | `#0064e1` at 5.37:1 |
+| [Dark desktop](before/desktop-skip.png) | `#365373` at 7.95:1 | `#007aff` at 4.02:1 | `#0052d2` at 6.69:1 |
+
+**White on the standard accent falls short of 4.5:1 for small text.** Light contrast improved and dark contrast decreased. The [developer guide](../../../../ports/web/README.md) shows how to set `--selected` and `--gl-command-ink` together for stronger contrast throughout. The grader samples the selected row of each Chromium crop and checks computed standard colors across all engines. Chromium also checks the increased contrast setting, a custom pair and the system Highlight and HighlightText pair in forced colors.
+
+## Transfers and cleanup
+
+The app generated 48 × 32 PNG files for each provider. The browser decoded the files, drew the committed image and read back two pixels. Every run imported Field record from Scanner, Contour study from Tablet and Delta survey from Camera. A corrupt file preserved the last image. The app then accepted a fresh sketch before a delayed scan reached it. All nine late scans were discarded. All 45 decoded bitmaps were closed, including those discarded.
+
+The [full Chromium camera replay](camera.json) repeated the [17 camera states](../reconnect/README.md), including permission loss, reconnection and navigation during a request. The driver used generated video and an isolated permission setting. No physical camera or microphone was requested. Tests cover the command group and application-owned transfers. Device discovery, paired hardware transfers, OS prompts, physical touch and screen-reader speech remain unverified.
+
+## Repeat
+
+The archived replay ran on December 30, 2026 on macOS 27.3.1 (26C91), headless Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. Playwright drove keyboard, mouse and emulated taps. Profiles were 740 × 520 at 2×, 402 × 874 at 3× and 820 × 1180 at 2× respectively. The [SwiftUI reference](../../status-mac/README.md) used Xcode 27.3, Quartz mouse and keyboard input and macOS accessibility with Keyboard Navigation off.
+
+Use Python with Pillow and the site's Playwright browsers. The camera command additionally requires full Chromium. From the repository root, set `WEB` to an extracted `glassloom-web` package. The module in preview `08b0432520e1` was `glassloom-f7242e2eebd368ca`. The earlier module was `glassloom-f756fcd0b6ca4471`.
+
+```sh
+check=evidence/verification/device-import/commands/verify.py
+python3 "$check"
+out=$(mktemp -d)
+node site/scripts/test-device-commands.mjs "$WEB" --shots "$out/shots" > "$out/run.json"
+python3 "$check" --web "$out/run.json" --shots "$out/shots"
+GLASSLOOM_WEB_PACKAGE="$WEB" node site/scripts/test-device-import.mjs > "$out/camera.json"
+python3 "$check" --web "$out/run.json" --camera "$out/camera.json"
+```
+
+For a local source build, run `node ports/web/build.mjs "$out/app"`, set `WEB="$out/app"` and repeat with a fresh output directory. Omit both `--shots` options to check live interactions and computed colors alongside only the archived pixels.

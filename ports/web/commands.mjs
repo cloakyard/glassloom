@@ -156,9 +156,18 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     return !!binding && !events.signal.aborted && !disabledRegion(root) &&
       (!binding.menu.active || binding.menu.active());
   }
-  function enabled(id) {
-    const binding = commands.get(id);
-    return active(binding) && (!binding.item.enabled || binding.item.enabled(trigger ? target : context()));
+  // beforetoggle runs synchronously. A second native show/hide inside
+  // that event throws, and destroying the host can abort the first show.
+  let toggling = false;
+  function present(show) {
+    if (toggling || !popup.isConnected) return;
+    toggling = true;
+    try {
+      if (show) popup.showPopover();
+      else popup.hidePopover();
+    } catch (error) {
+      if (error.name!=="InvalidStateError" || popup.isConnected) throw error;
+    } finally { toggling = false; }
   }
   function close(restore = true, next) {
     if (!trigger) return;
@@ -168,7 +177,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     entries.clear();
     opener.setAttribute("aria-expanded", "false");
     motion.stop(undefined,next);
-    popup.hidePopover();
+    present(false);
     if (visit!==presentation || events.signal.aborted) return;
     popup.replaceChildren();
     // Resolve the current focus target after dismissal. A disabled or
@@ -193,16 +202,24 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     dismissals++;
     close(restore);
   }
-  function dispatch(id, event) {
-    const visit = presentation, opener = trigger;
+  // A host can change devices inside a context, label or availability
+  // callback. Even a shortcut with no open menu must honor that withdrawal.
+  function currentVisit(visit, before, opener) {
+    return !events.signal.aborted && visit===presentation && before===dismissals && opener===trigger;
+  }
+  function dispatch(id, event, checkOnly = false) {
+    const visit = presentation, before = dismissals, opener = trigger;
     const binding = commands.get(id);
-    if (!active(binding)) return false;
+    if (!active(binding) || !currentVisit(visit,before,opener)) return false;
     const command = binding.item;
+    if (checkOnly && !command.enabled) return true;
     // A live context may change on every read. Validate and run against
     // the same object for shortcuts, toolbar actions and menu clicks.
     const value = opener ? target : context();
+    if (!opener && !currentVisit(visit,before,null)) return false;
     if (command.enabled && !command.enabled(value)) return false;
-    if (events.signal.aborted || visit!==presentation || opener!==trigger) return false;
+    if (!currentVisit(visit,before,opener)) return false;
+    if (checkOnly) return true;
     if (event) {
       event.preventDefault();
       event.stopPropagation();
@@ -211,11 +228,10 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     if (opener) {
       // Focus restoration can revoke this command or open and dismiss
       // another menu in the same task. Revalidate the original target.
-      const before = dismissals;
       close();
-      if (before!==dismissals || visit!==presentation || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
+      if (!currentVisit(visit,before,null) || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
       if (!active(binding) || (command.enabled && !command.enabled(value))) return false;
-      if (events.signal.aborted || before!==dismissals || visit!==presentation) return false;
+      if (!currentVisit(visit,before,null)) return false;
     }
     command.run(value);
     return true;
@@ -243,26 +259,41 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       Math.min(box.top-popup.offsetHeight-5,innerHeight-popup.offsetHeight-6)) + "px";
   }
   function open(i, touch = false) {
+    if (toggling) {
+      // Revoke the old selection now. Only the last requested replacement
+      // survives and it must still be current when the native toggle ends.
+      dismiss(false);
+      const visit = presentation, before = dismissals;
+      queueMicrotask(() => {
+        if (currentVisit(visit,before,null)) open(i,touch);
+      });
+      return;
+    }
     const menu = menus[i], button = buttons[i];
+    const previous = trigger, before = dismissals, start = presentation;
     const available = () => popup.isConnected && bar.contains(button) && !disabled(button) &&
       !button.closest("[hidden]") && button.getClientRects().length &&
       getComputedStyle(button).visibility==="visible" && (!menu.active || menu.active());
-    if (!available()) return;
+    if (!available() || !currentVisit(start,before,previous)) return;
     if (trigger === button) return close();
     if (trigger) {
-      const visit = presentation;
       close(true,button);
       // Restoring focus can remove the next opener or change which
       // menus are active. Check again before binding the new target.
-      if (events.signal.aborted || visit!==presentation || !available()) return;
+      if (!currentVisit(start,before,null) || !available() || !currentVisit(start,before,null)) return;
     }
-    presentation++;
-    target = context();
+    const visit = ++presentation;
+    const value = context();
+    if (!currentVisit(visit,before,null)) return;
     const focused = root.getRootNode().activeElement;
-    owner = target?.element ?? (focused && root.contains(focused) ? focused : button);
+    const restore = value?.element ?? (focused && root.contains(focused) ? focused : button);
+    const title = menu.label;
+    if (!currentVisit(visit,before,null)) return;
+    owner = restore;
+    target = value;
     trigger = button;
     button.setAttribute("aria-expanded", "true");
-    popup.setAttribute("aria-label", menu.label);
+    popup.setAttribute("aria-label", title);
     for (const group of menu.groups) {
       if (!group.items.length) continue;
       if (popup.childElementCount) {
@@ -278,9 +309,11 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
         // A dynamic label can depend on the selection. Announce exactly
         // what we display, with one read for both representations.
         const label = item.label;
+        if (!currentVisit(visit,before,button)) return;
         entry.setAttribute("aria-label",label);
         entry.textContent = label;
         entry.disabled = !!item.enabled && !item.enabled(target);
+        if (!currentVisit(visit,before,button)) return;
         const binding = bindings.get(item.id);
         if (binding) {
           entry.setAttribute("aria-keyshortcuts", binding.replace("Ctrl+", "Control+"));
@@ -293,10 +326,17 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       }
     }
     popup.toggleAttribute("data-touch",touch);
-    popup.showPopover();
+    present(true);
+    // beforetoggle can veto opening, close it, or install a replacement.
+    if (!currentVisit(visit,before,button)) {
+      if (!trigger && popup.matches(":popover-open")) present(false);
+      return;
+    }
+    if (!popup.matches(":popover-open")) return close(false);
     const detached = position();
     motion.open(menuAnchor(button),button,detached);
     popup.focus({preventScroll:true});
+    return currentVisit(visit,before,button);
   }
   // Delegate to the active presentation. A detached command, even if
   // reinserted later, must never run against a different editor.
@@ -320,8 +360,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     listen(button,"keydown",e => {
       if (e.key === "ArrowDown" && !e.defaultPrevented && !composing(e)) {
         e.preventDefault();
-        open(index);
-        choices()[0]?.focus();
+        if (open(index)) choices()[0]?.focus();
       }
     });
     buttons.push(button);
@@ -366,7 +405,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
   listen(window,"resize",position);
   listen(window,"scroll",position,true);
-  return {invoke:id => dispatch(id), enabled, close:dismiss, triggers:buttons, shortcut: id => bindings.get(id),
+  return {invoke:id => dispatch(id), enabled:id => dispatch(id,undefined,true),
+    close:dismiss, triggers:buttons, shortcut: id => bindings.get(id),
     destroy() {
       close(false);
       events.abort();

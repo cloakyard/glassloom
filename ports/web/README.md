@@ -1440,7 +1440,18 @@ Pass `context` to return the active target. Each command can define `enabled(tar
 
 You can share one Edit menu between a title input and a note textarea. Pasting into a title replaces each line break and tab with a space. The private clipboard retains the original text for the next paste into a note. The editor exposes `editor.singleLine` for commands that need the same distinction. While the input method owns the marked text, the menu leaves keyboard shortcuts to it.
 
-When a device disconnects or a provider changes, call `commands.close()` even if the next provider is already available. This cancels an action still waiting for focus to return. Use `commands.close(false)` if focus is moving elsewhere. Your app owns permissions and stream cleanup. The [camera example](../../evidence/verification/device-import/reconnect/README.md) handles a pending request when the page closes.
+When a device disconnects or a provider changes, call `commands.close()` even if the menu is closed or the replacement offers the same commands. A change during `context()`, availability checks, menu construction or focus restoration cancels the pending action. This includes shortcuts and `commands.invoke(id)`. An interrupted `commands.enabled(id)` returns `false`. Use `commands.close(false)` if focus is moving elsewhere.
+
+Once `run` starts, your app owns the request. Invalidate it on device changes, ignore late results and release any resources they carry. The [camera example](../../site/scripts/device-import-fixture.mjs) stops every stream it receives, including one that arrives after cancellation. The [device replay](../../evidence/verification/device-import/README.md) covers revocation and interrupted transfers.
+
+Selected command rows use white on the shared `#007aff` accent. This gives 4.02:1 contrast, below 4.5:1 for small text. Increased contrast darkens the fill automatically. To exceed 4.5:1 at standard contrast, set both colors on the menu. The pair below gives 5.37:1. Forced colors use the system’s `Highlight` and `HighlightText` pair.
+
+```css
+.gl-command-popup {
+  --selected: #0064e1;
+  --gl-command-ink: white;
+}
+```
 
 ### Switch between commands and a panel
 

@@ -18,7 +18,21 @@
   background: transparent; border: none; border-radius: 10px; cursor: pointer;
 }
 .gl-command-popup kbd { font: .75rem/1.35 system-ui, sans-serif; margin-inline-start: auto; opacity: .8; }
-.gl-command-popup button:enabled:is(:hover, :focus) { color: white; background: var(--selected, Highlight); outline-offset: -3px; }
+/* Match the shared menu accent in sRGB. System Highlight alone can be
+   a pale selection color intended for dark text on light backgrounds. */
+.gl-command-popup button:enabled:is(:hover, :focus) {
+  color: var(--gl-command-ink, white); background: var(--selected, #007aff); outline-offset: -3px;
+}
+@media (prefers-contrast: more) {
+  .gl-command-popup button:enabled:is(:hover, :focus) {
+    background: var(--selected, light-dark(#0064e1, #0052d2));
+  }
+}
+@media (forced-colors: active) {
+  .gl-command-popup button:enabled:is(:hover, :focus) {
+    forced-color-adjust: none; color: HighlightText; background: Highlight;
+  }
+}
 @property --gl-menu-ink { syntax: "<number>"; inherits: true; initial-value: 1; }
 .gl-command-popup[data-touch] > :is(button,hr) { opacity: var(--gl-menu-ink,1); }
 .gl-command-popup button:disabled { opacity: calc(.52 * var(--gl-menu-ink,1)); cursor: default; }
