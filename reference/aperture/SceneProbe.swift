@@ -24,16 +24,18 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
                 if (!gl) return;
                 const start = performance.now();
                 window.sceneWork.size = [gl.drawingBufferWidth,gl.drawingBufferHeight];
+                window.sceneWork.overlay = gl.getContextAttributes().alpha;
                 let frame;
                 function wrap(key,index) {
                   const original = gl[key];
                   gl[key] = function(...args) {
                     if (!frame || frame[0] !== document.timeline.currentTime) {
-                      frame = [document.timeline.currentTime,0,0,0,0,0];
+                      frame = [document.timeline.currentTime,0,0,0,0,0,0];
                       frames.push(frame);
                     }
                     frame[index]++;
                     if (index===2) frame[3] += args[6]*args[7];
+                    if (index===6) frame[3] += Math.abs((args[2]-args[0])*(args[3]-args[1]));
                     return original.apply(this,args);
                   };
                 }
@@ -42,6 +44,7 @@ final class SceneProbe: NSObject, WKScriptMessageHandler {
                 wrap("copyTexSubImage2D",2);
                 wrap("generateMipmap",4);
                 wrap("texSubImage2D",5);
+                wrap("blitFramebuffer",6);
               }, {capture:true,once:true,passive:true});
             })();
             """, injectionTime:.atDocumentStart, forMainFrameOnly:true))

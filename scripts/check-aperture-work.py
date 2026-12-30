@@ -37,12 +37,18 @@ def grade(report, model):
     check(report["before"] != report["after"] and all(re.fullmatch(r"[a-f0-9]{64}", report[k])
           for k in ["before", "after"]), "Expected distinct HTML builds")
     totals = {}
+    # Earlier captures compared 128 and 512 px copy tiles. The new
+    # comparison starts with 512 px tiles and ends with direct blits.
+    overlay_pair = "overlay" in report["runs"][0]["page"]["work"]
     for trial, build in zip(report["runs"], ORDER, strict=True):
         scene["contact_path"](trial, pad, True)
         page = trial["page"]
         scene["validate_web"](page, trial["ax"], pad)
         check(trial["ax"] == report["runs"][0]["ax"], "Accessible targets changed")
         work = page["work"]
+        overlay = overlay_pair and build == "Web"
+        if overlay_pair:
+            check(work["overlay"] is overlay, "Expected the opaque baseline and transparent overlay")
         w, h, scale = page["viewport"]
         check(work["previous"] is (build == "Previous") and work["size"] == [w*scale,h*scale],
               "Wrong trial or render scale")
@@ -53,21 +59,30 @@ def grade(report, model):
         last = -1
         for row in frames:
             check(all(type(v) is int for v in row), "Invalid counters")
-            stamp, draws, copies, pixels, filters, uploads = row
-            check(stamp > last and draws > copies > 0 and copies <= pixels <= copies*(128 if build=="Previous" else 512)**2
-                  and 0 < filters <= draws-copies and 0 < uploads <= draws, "Invalid WebGL work")
+            stamp, draws, copies, pixels, filters, uploads, blits = row if overlay_pair else [*row, 0]
+            if overlay:
+                check(copies == 0 and 0 < blits <= pixels <= blits*w*h*scale**2, "Invalid blit area")
+            else:
+                side = 512 if overlay_pair or build == "Web" else 128
+                check(blits == 0 and 0 < copies <= pixels <= copies*side**2, "Invalid copy area")
+            check(stamp > last and 0 < filters <= draws-copies and 0 < uploads <= draws, "Invalid WebGL work")
             last = stamp
         sweep = [f for f in frames if start+325 <= f[0] < start+625]
         check(len(sweep) >= 3, "Missing sweep")
         counts = dict(steps=len(frames), sweep=len(sweep), events=len(page["events"]),
                       draws=median(f[1] for f in frames), copies=median(f[2] for f in frames),
                       pixels=round(mean(f[3] for f in frames)))
+        if overlay_pair:
+            counts["blits"] = median(f[6] for f in frames)
         totals.setdefault(build, []).append(counts)
         print(model, build, counts)
     before, after = totals.values()
     for a,b in zip(before, reversed(after), strict=True):
-        check(abs(b["pixels"]/a["pixels"]-1)<.05, "Different copy area")
+        check(abs(b["pixels"]/a["pixels"]-1)<.05, "Different transfer area")
         check(b["copies"] <= a["copies"]/2 and b["draws"] < a["draws"], "Copy regression")
+        if overlay_pair:
+            check(b["blits"] < a["copies"], "Transfer count regression")
+    return overlay_pair
 
 
 def grade_tiles(path):
@@ -109,13 +124,15 @@ def main():
     parser.add_argument("--output", type=Path, default=DEFAULT)
     args = parser.parse_args()
     files = {}
+    comparisons = set()
     for model in MODELS:
         dest = args.output / f"{model}.json"
         data = capture(args.capture / model) if args.capture else json.loads(dest.read_bytes())
-        grade(data, model)
+        comparisons.add(grade(data, model))
         files[dest] = data
     check(len({(d["before"],d["after"]) for d in files.values()}) == 1, "Mismatched build pair")
-    if not args.capture:
+    check(len(comparisons) == 1, "Mismatched comparison modes")
+    if not args.capture and comparisons == {False}:
         grade_tiles(args.output / "tiles.json")
     if args.capture:
         args.output.mkdir(parents=True,exist_ok=True)

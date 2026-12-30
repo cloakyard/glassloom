@@ -28,6 +28,18 @@ async function render(browser, options, test, renderer = "webgl") {
     assert.deepEqual(errors, []);
     assert.equal(await page.locator("#aperture").getAttribute("data-renderer"),
       renderer === "webgl" ? "WebGL 2" : "Opaque");
+    if (renderer==="webgl") {
+      const overlay = await page.locator("#lens").evaluate(canvas => {
+        const art = document.getElementById("art");
+        const box = el => el.getBoundingClientRect().toJSON();
+        return {alpha:canvas.getContext("webgl2").getContextAttributes().alpha,
+          movie:!!document.getElementById("whitewater"), visible:art.checkVisibility(),
+          source:box(art), glass:box(canvas)};
+      });
+      assert.equal(overlay.alpha,!overlay.movie);
+      assert(overlay.visible);
+      assert.deepEqual(overlay.source,overlay.glass);
+    }
     assert.equal(await page.locator("#fallback").isVisible(), renderer === "opaque");
     assert.equal(await page.locator("#caption img").evaluateAll(images =>
       images.filter(img => img.src.startsWith("data:") && img.naturalWidth > 0).length), 3);

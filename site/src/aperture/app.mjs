@@ -475,6 +475,9 @@ Promise.all(photos).then(results => {
   let lastReport;
   surface = mountSurface({
     art:get("art"),canvas:get("lens"),shader,preferStandalone:"controls",
+    // The JPEG scene already fills the aligned canvas under the glass.
+    // Keep the composited path for video, which can contain alpha.
+    overlay:!surf,
     // Keep the moving, full-screen video upload near one megapixel on
     // touch devices. DOM labels and input stay at native resolution.
     maxBackdropPixels:surf && touch.matches ? 1024*1024 : undefined,
