@@ -68,7 +68,7 @@ import "../../../../ports/web/layout.css";
   import {mountDatePicker, mountMultiDatePicker} from "../../../../ports/web/calendar.mjs";
   import {mountHelpLink} from "../../../../ports/web/popover.mjs";
   import {mountToolbarTitleMenu} from "../../../../ports/web/toolbar.mjs";
-  import {mountSurface} from "../../../../ports/web/surface.mjs";
+  import {mountSurface, shapeLayer} from "../../../../ports/web/surface.mjs";
   import shader from "../../../../shaders/glass.wgsl?raw";
 
   const get = (id: string) => document.getElementById(id)!;
@@ -125,12 +125,66 @@ import "../../../../ports/web/layout.css";
       get("renderer").textContent = mode;
       strength.disabled = !available || opaque.checked;
     }});
+  // The title menu lives in the browser's top layer. Sample the board's
+  // artwork in menu coordinates, leaving its radio buttons and focus intact.
+  const dialog = board.querySelector<HTMLDialogElement>("dialog.gl-title-menu")!;
+  function paintMenu() {
+    const source = document.createElement("canvas"), output = document.createElement("canvas");
+    for (const el of [source, output]) {
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;z-index:-1";
+    }
+    source.style.visibility = "hidden";
+    output.hidden = true;
+    dialog.prepend(source, output);
+    let covered = false;
+    return mountSurface({art: source, canvas: output, shader, preferStandalone: true,
+      layers: [shapeLayer(source, () => ({role: "menu", ...profile()}))],
+      opaque: () => opaque.checked || !covered || canvas.hidden,
+      paintBackdrop(el: HTMLCanvasElement) {
+        const box = el.getBoundingClientRect(), base = art.getBoundingClientRect();
+        // A flipped panel or a scrollable dialog may leave the supplied art.
+        // Retain the solid system palette there instead of stretching a crop.
+        covered = base.width > 0 && base.height > 0 && box.top >= base.top && box.bottom <= base.bottom &&
+          box.left >= base.left && box.right <= base.right && dialog.scrollHeight <= dialog.clientHeight;
+        if (!covered) return;
+        const sx = art.width / base.width, sy = art.height / base.height;
+        el.getContext("2d")!.drawImage(art, (box.left-base.left)*sx, (box.top-base.top)*sy,
+          box.width*sx, box.height*sy, 0, 0, el.width, el.height);
+      }});
+  }
+  let menu: ReturnType<typeof paintMenu> | undefined;
+  let position = "";
+  const placement = new MutationObserver(changes => {
+    if (!dialog.open) {
+      menu?.setSuspended(true);
+      position = "";
+      return;
+    }
+    const next = dialog.style.left + "/" + dialog.style.top;
+    // Touch reveal updates the clip every tick without moving the panel.
+    if (next === position && !changes.some(change => change.target === canvas)) return;
+    position = next;
+    menu ??= paintMenu();
+    menu.setSuspended(false);
+    menu.invalidate();
+  });
+  placement.observe(dialog, {attributes: true, attributeFilter: ["open", "style"]});
+  // Keep the picker in step with late startup or loss of the board renderer.
+  placement.observe(canvas, {attributes: true, attributeFilter: ["hidden"]});
+  window.addEventListener("pagehide", event => {
+    if (event.persisted) return;
+    placement.disconnect();
+    menu?.destroy();
+    surface.destroy();
+  });
   const press = (id: string, active: boolean) => get(id).setAttribute("aria-pressed", String(active));
   function finish() {
     press("clear", strength.value === "0");
     press("frost", strength.value === "100");
     get("percent").textContent = strength.value + "%";
     surface.invalidate();
+    if (dialog.open) menu?.invalidate();
   }
   function refresh() {
     press("density", desktop);

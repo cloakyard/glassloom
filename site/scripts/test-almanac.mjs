@@ -36,7 +36,7 @@ async function replay(page, folder, scale, live) {
   const board = page.locator("#board");
   await page.goto(url.href);
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").textContent));
-  assert.equal(await board.locator("canvas").last().isVisible(), live);
+  assert.equal(await board.locator(":scope > canvas").last().isVisible(), live);
   const renderer = await page.locator("#renderer").innerText();
   await board.evaluate(el => {
     const {x, y} = el.getBoundingClientRect();
@@ -57,6 +57,22 @@ async function replay(page, folder, scale, live) {
          "clear", "frost", "reset", "desktop", "expand"].includes(state)) {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     }
+    // Two frames can still leave Help transparent during entry or
+    // covering selected dates during return. Compare the settled images.
+    if (state === "help" || state === "keyboard") {
+      await page.waitForFunction(() => {
+        const panel = document.querySelector("#instructions");
+        return panel.open && getComputedStyle(panel).opacity === "1";
+      });
+    } else if (state === "dismiss" || state === "outside") {
+      await board.locator("#instructions").waitFor({state: "hidden"});
+    }
+    if (state === "menu" || state === "reopen") {
+      const output = board.locator("dialog.gl-title-menu canvas").last();
+      await output.waitFor({state: "attached"});
+      if (live) await output.waitFor({state: "visible"});
+      assert.equal(await output.isVisible(), live);
+    }
     states.push(await board.evaluate(observe, state));
     await page.screenshot({clip, path: join(folder, state + ".png")});
   }
@@ -65,7 +81,7 @@ async function replay(page, folder, scale, live) {
     [grader, "--web", folder, String(scale), live ? "webgpu" : "opaque"], {encoding: "utf8"}));
   if (live) {
     await page.locator("#opaque").check();
-    await board.locator("canvas").last().waitFor({state: "hidden"});
+    await board.locator(":scope > canvas").last().waitFor({state: "hidden"});
     assert.equal(await board.locator("[data-live]").count(), 0);
     assert.equal(await board.locator('[aria-pressed="true"].gl-calendar-day').count(), 2);
   }

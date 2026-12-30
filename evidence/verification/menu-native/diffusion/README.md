@@ -33,6 +33,18 @@ Each value below is the mean absolute RGB error against SwiftUI. Each appearance
 
 Every panel, rim, corner and inter-row comparison improved. One local regression remains in the original strip. On the unshifted light stripes its error rose from 9.13 to 10.17. The [per-scene scores](results.json) keep this difference visible alongside the photograph and raster text.
 
+## What changes outside the texture test
+
+The active Regular menu uses the broad sample already available to the shader in place of a separate detail read. Reducing the frost footprint below eight points or moving from Regular toward Frosted brings the detail contribution back gradually. The change keeps the existing uniform size. Counting one fewer explicit texture read at Regular does not establish a GPU timing improvement.
+
+A repeat of the [flat palette sweep](../palette/README.md) retained the caption, arrow and panel improvements over the original build at all 32 stops. Compared with the intervening palette build, mean whole-panel error rose from 9.844 to 9.849 in light mode and from 9.008 to 9.020 in dark mode. The host samples and side rims were identical. Blank glass changed by at most one code per channel, so the earlier exact blank-glass equality does not hold across this change.
+
+## Browser comparison
+
+Run `node site/scripts/test-menu-diffusion.mjs` with the site's dependencies and Chromium installed. Add `--apple-gpu` for hardware on a Mac and `--swiftui PATH` to use the live 2× textures directory described below. The [browser probe](../../../../site/scripts/test-menu-diffusion.mjs) compares an isolated 157 × 165 pt menu against an ordinary surface with matching tint. It excludes commands, the window shadow and input timing.
+
+On an M2 Max with Chromium 161, WebGPU and WebGL 2 improved all eight face comparisons in both the hardware and software runs. Their outputs differed by at most one code per channel. On hardware the signed stripe-change error fell from 22.27 to 9.48 in light mode and 12.89 to 4.72 in dark mode. The light strip still responded too little at 6.67 against 14.48 in SwiftUI. Clear, Frosted and inactive controls were unchanged.
+
 ## Recheck
 
 Run `python3 evidence/verification/menu-native/diffusion/verify.py` with NumPy and Pillow. The [light](light.rgb.xz) and [dark](dark.rgb.xz) archives each hold 15 lossless RGB crops in SwiftUI, before and after order. Within each run they follow the five backgrounds above. The [verifier](verify.py) recomputes scores from the open frames and checks each archive against its digest.
