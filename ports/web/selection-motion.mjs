@@ -13,7 +13,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
   let frame = 0, position = goal(), displayed = position, velocity = 0, grip;
   let destination = position;
   const clock = motionClock(win);
-  let sampledAt = 0, activation, opticalMotion = false;
+  let sampledAt = 0, activation, travelStart, opticalMotion = false;
   const instant = () => !timing.duration || reduced.matches || contrast.matches;
   // Only the two-stop rail has elastic overtravel. Keep its solid
   // thumb inside the stops both on a preference change and on new input.
@@ -117,10 +117,12 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
         track(Number(target>=.5),0,still);
       position = target;
       velocity = 0;
+      travelStart = undefined;
     }
     displayed = position;
     opticalMotion = !!sample.lift || sample.moving;
-    const pending = paint(position,sample.lift,moving || grip != null,velocity);
+    const phase = travelStart===undefined ? Infinity : (now-travelStart)/timing.duration;
+    const pending = paint(position,sample.lift,moving || grip != null,velocity,phase);
     if (!signal.aborted && (moving || sample.moving || pending)) frame = clock.request(draw);
   }
   function snap(now) {
@@ -150,6 +152,7 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
       else if (track) track(destination,Math.max(0,now-sampledAt),instant());
       grip = position = displayed;
       velocity = 0;
+      travelStart = undefined;
       sampledAt = now;
       pressure.press(now);
       schedule(now,true);
@@ -160,13 +163,16 @@ export function selectionMotion(win,signal,goal,paint,spring,track,wake) {
       // surface. An in-flight spring already owns its next frame.
       value = limit(value);
       if (grip===value) return;
-      retarget(value,clock.input(time));
+      const now = clock.input(time);
+      if (!track) travelStart ??= now;
+      retarget(value,now);
     },
     settle(from,next) {
       if (from<0 || next<0) {
         // An empty picker has no segment to travel to or from.
         clock.cancel(frame);
         frame = velocity = 0;
+        travelStart = undefined;
         pressure.reset();
         opticalMotion = false;
         displayed = position = destination = next;

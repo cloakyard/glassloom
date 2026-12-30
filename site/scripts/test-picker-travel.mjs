@@ -50,7 +50,7 @@ function replay({runs,hz}) {
     const [lens]=picker.layers;
     const box=group.getBoundingClientRect(),origin=now;
     const byIndex=new Map(frames.map(([i,c,w])=>[i,[c,w]]));
-    let tick=1;
+    let tick=1, previousCenter;
     for(const [i,[ms,x]] of samples.entries()) {
       while(tick*1000/hz<ms-.0001) draw(origin+tick++*1000/hz);
       now=origin+ms;
@@ -73,7 +73,8 @@ function replay({runs,hz}) {
       const [c,w]=byIndex.get(i);
       // The native width scan is 7 points above the center of the capsule.
       const width=b.width-b.height+2*Math.sqrt((b.height/2)**2-7**2);
-      errors.push([speed,start,Math.abs(c-center),Math.abs(w-width)]);
+      errors.push([speed,start,Math.abs(c-center),Math.abs(w-width),i,c,center,previousCenter]);
+      previousCenter=c;
     }
     for(let i=0;i<hz;i++) draw(now+1000/hz);
     if(edits.join()!==String(2-start) || pending.size || lens.enabled() ||
@@ -90,7 +91,11 @@ function summary(rows) {
     const a=rows.map(row=>row[k]).sort((a,b)=>a-b);
     return [a.reduce((s,v)=>s+v,0)/a.length,a[Math.ceil(.95*a.length)-1],a.at(-1)].map(n=>+n.toFixed(4));
   });
-  return {samples:rows.length,center:metrics[0],width:metrics[1]};
+  // Keep every stamp in the score. A repeated native position during
+  // a fast drag can dominate the peak even when the Web lens moves.
+  const [speed,start,,,index,native,web,previousNative]=rows.reduce((a,b)=>a[2]>=b[2]?a:b);
+  return {samples:rows.length,center:metrics[0],width:metrics[1],
+    peakCenter:{speed,start,index,native,web,previousNative}};
 }
 
 for(const engine of [chromium,firefox,webkit]) {
@@ -118,8 +123,8 @@ for(const engine of [chromium,firefox,webkit]) {
       if(!previous) {
         // Keep score on both the full trace and the fastest drags.
         assert(all.center[0]<1.5 && all.center[1]<4.5, "Excess travel lag");
-        assert(all.width[0]<1.6 && all.width[1]<4, "Excess width error");
-        assert(bySpeed.every(s=>s.center[0]<3 && s.width[0]<2.5));
+        assert(all.width[0]<.85 && all.width[1]<2.1 && all.width[2]<3.2, "Excess width error");
+        assert(bySpeed.every(s=>s.center[0]<3 && s.width[0]<1.25));
       }
     }
   } finally {await browser.close();}

@@ -17,7 +17,7 @@
 .gl-segmented::before, .gl-segmented::after {
   content: ""; position: absolute; pointer-events: none; border-radius: 999px; z-index: -1;
 }
-.gl-segmented::before { inset: 6px 0; background: light-dark(#0000000d,#ffffff16); }
+.gl-segmented::before { inset: 6px 0; background: light-dark(#7676801a,#ffffff16); }
 .gl-segmented::after {
   --step: calc(100% / var(--gl-count,1));
   inset-block: calc(8px - 8px * var(--gl-lift));
@@ -35,11 +35,11 @@
 .gl-segmented > button[role=radio] {
   position: relative; display: block; margin: 0; min-width: 0; min-height: 44px; padding: 8px;
   border: 0; border-radius: 0; color: inherit; background: transparent;
-  font: 500 .8125rem/1.2 system-ui,sans-serif; box-shadow: none;
+  font: 400 .8125rem/1.2 system-ui,sans-serif; box-shadow: none;
   cursor: pointer; overflow-wrap: anywhere; touch-action: pan-y pinch-zoom;
 }
 .gl-segmented:not(:has(> [data-gl-emphasis])) > button[role=radio][aria-checked=true],
-.gl-segmented > button[role=radio][data-gl-emphasis] { font-weight: 600; }
+.gl-segmented > button[role=radio][data-gl-emphasis] { font-weight: 500; }
 .gl-segmented > button[role=radio]:is(:disabled,[aria-disabled="true" i]) { opacity: .45; cursor: default; }
 .gl-segmented > button[role=radio]:focus-visible { outline: none; }
 .gl-segmented:not([data-gl-focus=direct]) > button[role=radio]:focus-visible::after,

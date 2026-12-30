@@ -122,7 +122,7 @@ def web(folder):
                                   original=folder.resolve() == (PROOF / "web").resolve()))
     assert len(versions) == 1
     print(next(iter(versions)), len(errors), "WebGL frames. Max center, width and RGB mean errors",
-          np.max(errors, axis=0).round(2).tolist())
+          np.max(errors, axis=0).round(2).tolist(), "Average RGB error", round(float(np.mean(errors, axis=0)[2]), 3))
 
 
 def accent(path, scale, x, y):
@@ -208,5 +208,8 @@ if __name__ == "__main__":
         raise SystemExit("Run without Python optimization so the comparisons are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", type=Path, default=PROOF / "web")
-    web(parser.parse_args().web)
-    desktop()
+    parser.add_argument("--web-only", action="store_true", help="Skip the desktop archives for a browser replay")
+    args = parser.parse_args()
+    web(args.web)
+    if not args.web_only:
+        desktop()

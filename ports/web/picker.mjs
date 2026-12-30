@@ -4,6 +4,19 @@ import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,ta
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
 import {usesArtwork} from "./surface.mjs";
 
+// SwiftUI's raised picker widens over the first part of a drag. Applying
+// the full speed response immediately makes a quick swipe jump to maximum
+// width. Blend into sustained travel on the same clock as the centre.
+function pickerStretch(speed,phase) {
+  const steady = Math.min(8,speed*speed/18000);
+  if (phase>=2.5) return steady;
+  const peak = Math.min(8,speed/50);
+  const rising = phase<1;
+  const t = rising ? phase : (phase-1)/1.5;
+  const from = rising ? Math.min(1,speed/75) : peak;
+  return from+((rising ? peak : steady)-from)*t*t*(3-2*t);
+}
+
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
 function pickerLayers(group,choices,state,options,needsFrame) {
@@ -84,7 +97,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
           applyLabelFont(ctx,font);
           ctx.fillStyle = color;
           ctx.globalAlpha = disabled ? .45 : 1;
-          ctx.fillText(text,step*((rtl ? choices.length-1-i : i)+.5),h/2);
+          ctx.fillText(text,step*((rtl ? choices.length-1-i : i)+.5),h/2+.5);
         });
       });
       rendered = fits;
@@ -129,7 +142,7 @@ export function mountPicker(group, onChange, optics = {}) {
   // who already use a custom duration for both phases.
   const spring = {...optics.spring};
   spring.followDuration ??= spring.duration ?? 190;
-  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift,_,velocity=0)=>{
+  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift,_,velocity=0,phase)=>{
     const wasRaised = state.lift>0;
     // A hold can raise a stationary face, then drag it at constant lift.
     // Set both properties on mount, including an initial zero selection.
@@ -139,8 +152,7 @@ export function mountPicker(group, onChange, optics = {}) {
     // Both directions broaden the moving face. Use the spring's velocity
     // in px/s so the lens relaxes even if the finger stops sending events.
     // Quantize only the extra width, leaving the center free to travel.
-    const speed = velocity*step;
-    const stretch = Math.round(lift*Math.min(8,speed*speed/18000)*8)/8;
+    const stretch = lift && velocity ? Math.round(lift*pickerStretch(Math.abs(velocity*step),phase)*4)/4 : 0;
     if (stretch!==state.stretch) {
       group.style.setProperty("--gl-picker-stretch",stretch+"px");
       state.stretch = stretch;

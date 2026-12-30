@@ -86,6 +86,12 @@ function probe({rtl,cancel,hz,reduce}) {
   for(let i=1;i<=3*duration;i++) {
     send("move",(i<=duration?i:i<=2*duration?2*duration-i:i-2*duration)*200/duration);
     tick();
+    // A long press must not consume the widening phase before travel starts.
+    if(!reduce && (i===hz/10 || i===hz/4)) {
+      const stretch=parseFloat(group.style.getPropertyValue("--gl-picker-stretch"));
+      if(!(i===hz/10 ? stretch>0 && stretch<4 : stretch>7 && stretch<=8))
+        throw Error(`Unexpected stretch ${stretch}px at ${i*1000/hz}ms of travel`);
+    }
   }
   if(edits.length || (!reduce && Number(index())<1.4)) throw Error("Unexpected preview");
   send(cancel?"cancel":"up",200);
