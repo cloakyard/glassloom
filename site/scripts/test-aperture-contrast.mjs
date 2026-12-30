@@ -66,7 +66,9 @@ async function checkPixels(page,regions,minima,state,monochrome) {
 export async function dockContrast(page) {
   const input = await page.context().newCDPSession(page);
   const minima = {};
-  for (const [width,height] of [[390,844],[844,390],[820,1180],[1180,820]]) {
+  // The first spacious layout crops the bright sky differently from a
+  // full-width tablet. Include that boundary with both orientations.
+  for (const [width,height] of [[390,844],[844,390],[760,501],[820,1180],[1180,820]]) {
     await page.setViewportSize({width,height});
     for (const scene of ["1","2","3"]) {
       await page.keyboard.press(scene);

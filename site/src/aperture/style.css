@@ -197,6 +197,9 @@ h2 {font-size:1.25rem;line-height:1.25;margin:0;font-weight:600}
    A finger can still start a drag anywhere in the full 44 px row. */
 @media (min-width:760px) and (min-height:501px) {
   :is(#film,#finish,#shapes) {
+    --gl-tab-selection:#00152c66;
+    --gl-tab-wash:#0e1b3e3d;
+    --gl-tab-pressed-wash:#20475ee3;
     --gl-tab-face-inset:4;
     --gl-dock-radius:22px;
     --gl-tab-radius:22px;

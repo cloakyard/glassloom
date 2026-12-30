@@ -162,7 +162,15 @@ def grade(trace, pad, web):
         raise ValueError(("Unexpected scene sequence", order, ms[changes]))
     result = dict(frames=len(ms), clock=quality, contacts=len(received), liftMs=round(float(received[-1, 0]), 1),
                   transitionMs=ms[changes].round(1).tolist(), minimumAccent=int(scores.max(axis=1).min()))
-    return result, ms
+    # Compare each observed handoff to the first delivered contact across
+    # that divider. Event coalescing can shift the crossings between runs.
+    _, _, left, _, width, *_ = trace["ax"][1]
+    slots = np.searchsorted([left, left+width], received[:, 1], side="right")
+    crossings = np.flatnonzero(np.diff(slots)) + 1
+    windows = np.column_stack((ms[changes-1], ms[changes]))
+    # A sparse path can skip a slot. Never pair a later contact with it.
+    relative = windows - received[crossings, 0, None] if slots[np.r_[0, crossings]].tolist() == order else None
+    return result, ms, windows, relative
 
 
 def sweep_samples(ms, scores, frames):
@@ -216,6 +224,16 @@ def plate_error(strips, pad):
     return round(float(np.abs(colors[0]-colors[1]).mean()), 2)
 
 
+def resting_selection_error(strips):
+    """Compare the iPad selection above and below Blue hour after lift."""
+    colors = []
+    for strip, y in zip(strips, (32, 46), strict=True):
+        frame = strip[-88:, 178:230]
+        area = np.vstack((frame[y-13:y-10], frame[y+10:y+13]))
+        colors.append(np.median(area, axis=(0, 1)))
+    return round(float(np.abs(colors[0]-colors[1]).mean()), 2)
+
+
 def check(folder, pad, raw=None):
     name = "ipad" if pad else "iphone"
     path = folder / (name+".json")
@@ -235,15 +253,14 @@ def check(folder, pad, raw=None):
         if raw is not None:
             data[engine], frames = record(raw / engine, pad, web)
         trace = data[engine]
-        result, ms = grade(trace, pad, web)
+        result, ms, windows, relative = grade(trace, pad, web)
         ids = [0] + [int(np.argmin(abs(ms-t))) for t in SAMPLES[1:]]
         result["sampleMs"] = ms[ids].round(1).tolist()
         # First observed is an upper bound. A missing frame can make
         # two changes look ordered even when their intervals overlap.
-        active = np.argmax(trace["accent"], axis=1)
-        edges = np.flatnonzero(np.diff(active))
-        intervals = np.column_stack((ms[edges], ms[edges+1])).round(1).tolist()
-        print(name, engine, result, "transition windows (ms)", intervals)
+        print(name, engine, result, "transition windows (ms)", windows.round(1).tolist())
+        if relative is not None:
+            print(name, engine, "tint windows relative to contact crossing (ms)", relative.round(1).tolist())
         if raw is not None:
             print(name, engine, "sweeps", sweep_samples(ms, trace["accent"], frames))
             strips.append(np.vstack(frames[ids]))
@@ -262,6 +279,8 @@ def check(folder, pad, raw=None):
     if hashlib.sha256(strip.read_bytes()).hexdigest() != data["stripSha256"]:
         raise ValueError("Scene strip changed")
     print(name, "held plate mean absolute RGB difference / 255", plate_error(strips, pad))
+    if pad:
+        print(name, "resting selection mean absolute RGB difference / 255", resting_selection_error(strips))
     return data["html"]
 
 
