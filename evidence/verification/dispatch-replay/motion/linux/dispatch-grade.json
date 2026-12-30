@@ -1,0 +1,11 @@
+{
+  "states": 68,
+  "sheetFrames": 32,
+  "coverFrames": 5,
+  "maxHeightErrorPt": 0.0,
+  "swipeTrays": 5,
+  "frostChangedPt2": {
+    "rows": 80762.0,
+    "sheet": 73215.0
+  }
+}
