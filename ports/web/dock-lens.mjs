@@ -285,7 +285,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     return Math.max(0,Math.min(selectionOutset*px,b.left-box.left-4*px,box.right-b.right-4*px));
   }
   function fallback(scale) {
-    if (!face.style.transform || picker || reduced.matches ||
+    // Tabs and dock pickers share a grip. Preserve its projection while
+    // the renderer is starting or unavailable, without hiding DOM labels.
+    if (!face.style.transform || reduced.matches ||
         !face.hasAttribute("data-gl-direct")) return false;
     const box = bar.getBoundingClientRect(), grip = marker.getBoundingClientRect();
     if (!box.width || !box.height || !grip.width || !grip.height) return false;

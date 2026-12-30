@@ -2029,20 +2029,30 @@ Load `layout.css` before `editor.css`. Give each group one wrapper with a direct
 </div>
 ```
 
+Measure both bars against the same container. If one measures a narrow gallery and the other measures the viewport, they can choose different springs and lens sizes in landscape or a split window. [Aperture](../../site/src/aperture/app.mjs) uses these settings for a full-window scene.
+
 ```js
+let surface;
+const adaptive = {
+  container: document.documentElement,
+  breakpoints: {tablet: 760, shortHeight: 500},
+  invalidate: () => surface?.invalidate(),
+};
+const rail = {plateInset: 0, selectionOutset: 0};
+const dock = mountTabDock(tabs, {adaptive});
 const group = document.querySelector("#finish [role=radiogroup]");
 const picker = mountPicker(group, index => {
   picker.update(index);
   setMaterial(index);
-}, {
-  dock: {invalidate: () => surface?.invalidate()},
-  plateInset: 0,
-  selectionOutset: 0,
-});
+}, {...rail, dock: adaptive});
 picker.update(0);
+surface = mountSurface({
+  ...options,
+  layers: [...tabDockLayers(dock, rail), ...picker.layers],
+});
 ```
 
-Provide your own `setMaterial` and declare `let surface` before mounting. Include `...picker.layers` once in the layers passed to `mountSurface`. Those layers supply the glass for the entire group. The two zeroes keep the visible plate flush with the hit area and the inset constant across input types. Use the same values for the neighboring `tabDockLayers`. For icons, give each button an accessible name and a visible SVG, then supply `paintIcon(context, button, selected)` as in [Aperture](../../site/src/aperture/app.mjs). Call `picker.destroy()` when removing the control.
+Supply your tab wrapper, surface options and `setMaterial` callback. The zero insets keep the plate flush and the selection padding consistent. Leave `--gl-tab-wash` unset on both wrappers for the same pressure response. During renderer startup or failure a held picker keeps its lifted bounds. Explicit opaque mode and Reduce Motion still apply. For icons, supply an accessible name, visible SVG and `paintIcon(context, button, selected)`. Destroy the surface, picker and dock when removing the view.
 
 ## Navigate Settings
 

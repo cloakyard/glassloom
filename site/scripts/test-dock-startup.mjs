@@ -559,16 +559,42 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
 
   // Hold the actual pointer through the first live paint. A settled
   // drag isolates the renderer change from movement in the spring.
-  for (const width of [402,820]) for (const reduced of [false,true]) {
-    await t.test("held tab across first WebGL frame, width "+width+(reduced?" reduced":""),async t=>{
+  for (const width of [402,820]) for (const reduced of [false,true]) for (const picker of [false,true]) {
+    const kind=picker ? "dock picker" : "tab";
+    await t.test("held "+kind+" across first WebGL frame, width "+width+(reduced?" reduced":""),async t=>{
       const page=await browser.newPage({viewport:{width,height:width===402?874:1180},deviceScaleFactor:2,
         isMobile:true,hasTouch:true,reducedMotion:reduced?"reduce":"no-preference"});
       t.after(()=>page.close());
       page.setDefaultTimeout(12000);
       await page.addInitScript(delayArtwork,false);
       await serve(page);
-      await page.goto("http://localhost/explore.html");
-      await page.waitForFunction(()=>window.probe.polls>=2);
+      if (picker) {
+        // Keep one contact across a denied context, retry, delayed link
+        // and live paint. Only explicit opaque mode should drop projection.
+        await page.route("**/picker.html",route=>route.fulfill({contentType:"text/html",body:`<!doctype html>
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <link rel="stylesheet" href="/${versions[0]}/layout.css"><link rel="stylesheet" href="/${versions[0]}/editor.css">
+          <style>canvas{position:absolute;inset:0;width:360px;height:160px;pointer-events:none}section{margin:48px}</style>
+          <canvas></canvas><canvas hidden></canvas><section><div role="radiogroup" data-gl-section="places">
+          <button id="guide" role="radio">Guide</button><button id="route" role="radio">Route</button>
+          <button id="saved" role="radio">Saved</button></div></section>`}));
+        await page.goto("http://localhost/picker.html");
+        await page.evaluate(async version=>{
+          const {mountSurface,mountPicker,loadShader}=await import("/"+version+"/index.mjs");
+          const [art,canvas]=document.querySelectorAll("canvas");
+          canvas.getContext=()=>null;
+          const control=mountPicker(document.querySelector("[role=radiogroup]"),i=>control.update(i),
+            {dock:{invalidate:()=>window.surface?.invalidate()}});
+          control.update(0);
+          window.surface=mountSurface({art,canvas,shader:loadShader,layers:control.layers,
+            paintBackdrop(){},opaque:()=>window.solid,onState:state=>window.statusInfo=state});
+          window.retry=()=>{delete canvas.getContext;return window.surface.retry();};
+        },versions[0]);
+        await page.waitForFunction(()=>window.statusInfo?.reason==="webgl-context");
+      } else {
+        await page.goto("http://localhost/explore.html");
+        await page.waitForFunction(()=>window.probe.polls>=2);
+      }
       const points=await page.evaluate(()=>{
         const face=document.querySelector(".gl-selection-face");
         const dock=face.closest(".gl-destinations");
@@ -577,8 +603,8 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
         window.readGrip=()=>{
           const r=face.getBoundingClientRect(),button=slot("saved");
           return {bounds:[...center(r),r.width,r.height],slot:[...center(button),button.width,button.height],
-            target:document.elementFromPoint(...center(button))?.closest("[role=tab]")?.id,
-            active:dock.querySelector("[aria-selected=true]").id,
+            target:document.elementFromPoint(...center(button))?.closest("[role=tab],[role=radio]")?.id,
+            active:dock.querySelector("[aria-selected=true],[aria-checked=true]").id,
             held:dock.hasAttribute("data-gl-pressed"),ink:dock.hasAttribute("data-gl-tab-ink")};
         };
         const observer=new MutationObserver(()=>{
@@ -606,6 +632,12 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
           window.stableGrips=stable ? (window.stableGrips ?? 0)+1 : 0;
           return window.stableGrips>=4;
         });
+        let unavailable;
+        if (picker) {
+          unavailable=await page.evaluate(()=>window.readGrip());
+          assert(await page.evaluate(()=>window.retry()));
+          await page.waitForFunction(()=>window.probe.polls>=2);
+        }
         const before=await page.evaluate(()=>{
           const grip=window.readGrip();
           window.probe.hold=false;
@@ -613,13 +645,23 @@ test("packaged WebGPU and WebGL 2 startup",async t=>{
         });
         await page.waitForFunction(()=>window.firstGrip);
         const after=await page.evaluate(()=>window.firstGrip);
-        assert.deepEqual(before,{...after,bounds:before.bounds,ink:false});
         assert(after.ink && after.held && after.active==="guide" && after.target==="saved");
         assert(after.slot[2]>=44 && after.slot[3]>=44);
         assert.equal(after.bounds[2]>after.slot[2]+10,!reduced);
-        t.diagnostic(JSON.stringify({before:before.bounds,after:after.bounds,slot:after.slot}));
-        for (const [index,value] of before.bounds.entries())
-          assert(Math.abs(value-after.bounds[index])<.05,"First live frame displaced the held tab");
+        t.diagnostic(JSON.stringify({unavailable:unavailable?.bounds,before:before.bounds,after:after.bounds,slot:after.slot}));
+        for (const grip of [before,unavailable].filter(Boolean)) {
+          assert.deepEqual(grip,{...after,bounds:grip.bounds,ink:false});
+          for (const [index,value] of grip.bounds.entries())
+            assert(Math.abs(value-after.bounds[index])<.05,"First live frame displaced the held "+kind);
+        }
+        if (picker) {
+          await page.evaluate(()=>{window.solid=true;window.surface.invalidate();});
+          await page.waitForFunction(()=>window.statusInfo.mode==="Opaque");
+          assert(await page.evaluate(()=>{
+            const {held,ink}=window.readGrip(),{scale,translate}=document.querySelector(".gl-selection-face").style;
+            return held && !ink && !scale && !translate;
+          }));
+        }
         await touch.cancel();
         await page.waitForFunction(()=>!window.readGrip().held && !document.querySelector(".gl-selection-face").style.scale);
         assert.equal(await page.evaluate(()=>window.readGrip().active),"guide");
