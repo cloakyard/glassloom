@@ -34,6 +34,10 @@ async function mount(dir) {
   const edits=[];
   const dock=mountTabDock(bar,{selection:"trips",adaptive:{container:root},onChange:id=>edits.push(id)});
   const view=mountTabSearch(root,dock);
+  // A fresh WebKit query can report the new preference one frame
+  // before the mounted controls receive it. Observe both transitions.
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  motion.addEventListener("change",event=>{window.reduced=event.matches});
   const box=id=>document.getElementById(id).getBoundingClientRect();
   // Dispatch where implicit touch capture would deliver the contact.
   window.contact=(type,id="map")=>{
@@ -104,10 +108,13 @@ async function run(engine,folder) {
       // Turn off motion while a finger is still on an uncommitted tab.
       // There has been no pointermove and thus no drag target yet.
       await page.emulateMedia({reducedMotion:"no-preference"});
-      await page.waitForFunction(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches);
-      await contact("pointerdown");
+      await page.waitForFunction(()=>window.reduced===false);
+      assert.equal(await page.evaluate(()=>{
+        window.contact("pointerdown");
+        return document.querySelector(".gl-selection").getAnimations().length;
+      }),1,"The press must start a glide before Reduce Motion interrupts it");
       await page.emulateMedia({reducedMotion:"reduce"});
-      await page.waitForFunction(()=>matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      await page.waitForFunction(()=>window.reduced===true &&
         document.querySelector(".gl-selection").getAnimations().length===0);
       await check("map");
       await contact("pointerup");
