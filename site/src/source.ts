@@ -1,4 +1,5 @@
 export const sources = [
+  { path: "evidence/performance/menu-copy/README.md", file: "menu-copy", label: "Sharing a menu during a repaint" },
   { path: "evidence/performance/control-usage/README.md", file: "control-usage", label: "Where desktop and Web controls are used" },
   { path: "evidence/performance/overlay-repair/README.md", file: "overlay-repair", label: "Reusing the backdrop during search and tab motion" },
   { path: "evidence/performance/selection-rest/README.md", file: "selection-rest", label: "Slider end stops and resting selections" },

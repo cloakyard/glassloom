@@ -301,6 +301,7 @@ tones=evidence/interaction/menu/tones
 for run in before after; do
     "$python" scripts/verify-menu-native-tree.py "$tones/macos/$run" --reduced --check-recorded
 done
+"$python" evidence/performance/menu-copy/verify.py
 "$python" evidence/verification/menu-native/retina/verify.py
 menus=evidence/interaction/menu/tree/previews
 "$python" scripts/verify-menu-native-tree.py "$menus/macos/before" --reduced --baseline --check-recorded
