@@ -72,11 +72,12 @@ const standard = menuTiming();
 const smooth = u => u<=0 ? 0 : u>=1 ? 1 : u*u*(3-2*u);
 
 // In the fast Layers slide on both 27.3 devices the shoulder spends
-// about 170 ms returning to its pinch, then another 100 ms widening
+// about 170 ms returning to its pinch, then another 115 ms widening
 // into the trigger. Give the most time to the moving shoulder. The
 // almost stationary tail of the reveal contributes little, so releasing
 // a few frames earlier barely changes when the waist reaches the button.
-const returnTime = ms => -.9*period*Math.expm1(-Math.pow(ms/(period/4),1.25));
+const returnPeriod = .95*period;
+const returnTime = ms => -returnPeriod*Math.expm1(-Math.pow(4*ms/returnPeriod,1.175));
 function triggerReturn(win,end) {
   const duration = returnTime(end*stepMs);
   if (!win.CSS.supports("animation-timing-function",standard.easing))
@@ -176,6 +177,9 @@ function reveal(panel,box,source) {
   const depth = (vertical ? box.height : box.width)-start[near]-start[(near+2)%4];
   const pinchWidth = Math.min(48,travel*1.25,length*.4,Math.max(0,length-depth)*.7);
   const share = room ? .5+(start[opposite]-start[cross])/(3*room) : .5;
+  // When the panel spans more than two triggers, more of its width
+  // survives the return. Bound the extra stretch for very small buttons.
+  const spread = room>length ? Math.min(.1,(room-length)/(room+length)) : 0;
   phases ??= samples();
   const frame = ({carry,pinch,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink},pull=0)=>{
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
@@ -183,8 +187,8 @@ function reveal(panel,box,source) {
     // The returning drop is taller and less pinched than the opening
     // drop. Let the far edge trail the near corner as it rounds off.
     // Limit this stretch to the same elongated triggers as the pinch.
-    edges[(near+2)%4] -= pull*Math.min(travel,pinchWidth)*Math.max(0,tip-round)/2;
-    pinch *= 1-pull/5;
+    edges[(near+2)%4] -= pull*Math.min(travel,pinchWidth)*Math.max(0,tip-round)*(.5+spread);
+    pinch *= 1-pull*(.2+1.5*spread);
     edges[cross] += pinch*pinchWidth*share;
     edges[opposite] += pinch*pinchWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");

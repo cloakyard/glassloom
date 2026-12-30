@@ -41,12 +41,12 @@ const markers = (await read("dark/markers.json"))[appearance];
 // mean absolute errors in width and height, then peak-aligned timing error in ms.
 const limits = {
   light:{
-    402:{lift:[44,1.25,.5],quick:[21,6,5,10],marker:[21,7.5,10,5],upward:[22,7,8,15]},
-    820:{lift:[43,1.15,.41],quick:[22,6,5,10],marker:[22,8.5,6.5,23],upward:[24,7,8,15]},
+    402:{lift:[44,1.25,.5],quick:[21,6,4.7,10],marker:[21,6.8,9,5],upward:[22,3.7,3.6,13]},
+    820:{lift:[43,1.15,.41],quick:[22,4.7,4.2,10],marker:[22,8.5,6.5,23],upward:[24,6.6,7.5,12]},
   },
   dark:{
-    402:{lift:[42,1.17,.43],quick:[20,5.2,6.7,10],marker:[20,9,12.5,18],upward:[20,7,8,15]},
-    820:{lift:[48,1.86,1.16],quick:[21,12,15.6,20],marker:[21,4.5,4,13],upward:[19,3.6,7.6,15]},
+    402:{lift:[42,1.17,.43],quick:[20,4.9,6,10],marker:[20,8.6,11.5,18],upward:[20,5.7,6.6,10]},
+    820:{lift:[48,1.86,1.16],quick:[21,12,15.6,18],marker:[21,4.2,3.4,13],upward:[19,3.6,7.1,10]},
   },
 };
 function checkPath(path,[count,width,height,timing],name) {
