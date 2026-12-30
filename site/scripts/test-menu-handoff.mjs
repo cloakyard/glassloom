@@ -181,19 +181,23 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
       seek(shell,time);
       return size(shell);
     };
-    const narrowest = data => data.reduce((a,b)=>a[1]<=b[1]?a:b)[0];
+    const narrowest = data => data.reduce((a,b)=>a[1]<=b[1]?a:b);
+    const [nativePinch,nativeWidth,nativeHeight] = narrowest(samples);
     const compare = offset => {
       let width=0, height=0;
       for (const [ms,w,h] of samples) {
-        const [cw,ch] = bounds(ms+offset);
+        const [cw,ch] = bounds(Math.max(0,ms+offset));
         width += Math.abs(cw-w);
         height += Math.abs(ch-h);
       }
-      return {nativePinch:narrowest(samples)+offset,width:width/samples.length,height:height/samples.length};
+      return {nativePinch:nativePinch+offset,width:width/samples.length,height:height/samples.length};
     };
     const peak = compare(0);
     const marker = lead ? compare(lead) : peak;
-    const pinch = narrowest(Array.from({length:Math.ceil(duration)},(_,t)=>[t,...bounds(t)]));
+    const [pinch] = narrowest(Array.from({length:Math.ceil(duration)},(_,t)=>[t,...bounds(t)]));
+    // Compare silhouettes at maximum contraction separately from timing.
+    // Keep the original marker and peak comparisons as the pass criteria.
+    const aligned = timed && compare(pinch-nativePinch);
     // Re-grip at maximum contraction, where the opener and the
     // translucent return are both visible. Neither can flash on reopen.
     const before = bounds(pinch);
@@ -206,7 +210,8 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
       throw Error("Return jumped at its narrowest point");
     seek(panel,0);
     menu.close();
-    return {duration,pinch,count:samples.length,...peak,lead,marker};
+    return {duration,pinch,count:samples.length,...peak,lead,marker,
+      ...(timed && {aligned,atPinch:[before[0]-nativeWidth,before[1]-nativeHeight]})};
   }
   function press(pointerType) {
     const send = (phase,dy=0) => button.dispatchEvent(new PointerEvent("pointer"+phase,
