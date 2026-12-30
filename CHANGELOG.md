@@ -295,6 +295,11 @@ The [Aperture browser app](docs/aperture.md) now uses the same glass capsule and
 
 ### Fixed
 
+- Rounded table rows and the ring around today’s date stay stable when Chromium repaints them.
+- Web switches and media sliders now follow the finger when a control and its surroundings use different text directions. Mirroring a rail during a drag cancels the preview.
+- Calling `search.close()` after a blur inside a shadow root returns focus to Search if no other control has taken focus.
+- [Web menus](docs/research.md#web-menu-return-timing) contract closer to the button’s height during a quick return. Fully opened menus reuse their closing timing curve.
+
 - [Switches, checkboxes and toggle buttons](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/queued-toggles/README.md) keep rapid requests in order across mouse, touch and keyboard input, even before the host redraws.
 - [Web command menus](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/menu/shadow/README.md) inside open, closed and nested shadow roots stay open on touch and invoke the keyboard-selected item.
 

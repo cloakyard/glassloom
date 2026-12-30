@@ -4252,11 +4252,18 @@ The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigg
 
 #### Web menu return timing
 
-The [menu replay](../site/scripts/test-menu-handoff.mjs) compares fast and settled returns to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`. Use `--baseline` for the older package from `14f904f30`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 pointer reversals and 48 timed holds with `glassloom-309e4de9acd005b7`. The largest reversal jump was under 0.001 CSS px.
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares fast and settled returns to SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. After [restoring the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed` and repeat with `--dark`. Add `--baseline` to measure the earlier build from `000d48122`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-4e0df440c8627aaf`. The largest reversal jump was under 0.001 CSS px.
 
-The return gives the final expansion about 16 ms more time. A panel wider than twice its trigger retains more width during contraction. Both appearances use the same curve. Across 169 reference samples per engine, mean absolute width and height errors measured from peak width fell from 5.90 and 7.21 pt to 5.56 and 6.50 pt. One virtual frame before rest, mean remaining width fell from 4.77 to 3.51 pt at 60 Hz and from 2.39 to 1.76 pt at 120 Hz. These are animation samples. Display timing still needs a physical device.
+A drop returning to an elongated button stretches more while the sides move and less at maximum contraction. Light and dark use the same curve. Opening, row bounds and the last interval into rest stay unchanged. The Web implementation reuses the timing curve for fully opened menus and formats equal corner radii once per frame. Counting `toFixed` calls while preparing the opening and settled return for an elongated button gave 332 calls instead of 542. This counts work before the browser paints.
 
-The quick dark iPad return reached minimum width 16 ms late relative to peak width. The light return reached it 8 ms early. On the dark path, width and height errors were 11.64 and 15.40 pt from peak width, 3.79 and 2.99 pt from the blue input marker 27 ms earlier, and 3.97 and 6.22 pt after aligning the minima. Across all eight paths, mean absolute error at the minimum alone (`atPinch`) improved from 4.25 to 2.57 pt in width and grew from 3.24 to 3.66 pt in height.
+| Mean absolute error | Earlier Web build | Current Web build |
+| --- | ---: | ---: |
+| Height over 169 samples per engine, measured from peak width | 6.50 pt | 6.05 pt |
+| Width over the same samples | 5.56 pt | 5.56 pt |
+| Height at minimum width, eight paths weighted equally | 3.66 pt | 2.76 pt |
+| Width at each path’s minimum | 2.45 pt | 2.45 pt |
+
+The quick light iPad return reached minimum width 8 ms early. Height error at that point fell from 6.05 to 3.93 pt, but mean height error over the whole path rose from 3.81 to 4.05 pt. The quick dark iPad return reached minimum width 16 ms late. Its mean width and height errors were 11.64 and 15.31 pt from peak width, 3.79 and 3.28 pt from the blue input marker 27 ms earlier, and 3.97 and 6.07 pt after aligning the minima. Mean width remaining one simulated frame before rest stayed at 3.51 pt at 60 Hz and 1.76 pt at 120 Hz. Physical display timing remains unverified.
 
 ### Desktop glass menu
 
