@@ -104,7 +104,8 @@ def check_geometry(items, count, name, opens_left, previews=False):
         assert abs(y-b) <= 1 and abs(gap - (5 if previews else 10)) <= 1, ("branch placement", name, gap, y-b)
 
 
-def check_paint(frame, items, selected, name, scale, theme=None, focus=None, opaque=False):
+def check_paint(frame, items, selected, name, scale, theme=None, focus=None, opaque=False,
+                underlays=None):
     blue = (0, 122, 255)
     if opaque:
         blue = (0, 100, 225) if theme == "light" else (0, 82, 210)
@@ -112,6 +113,10 @@ def check_paint(frame, items, selected, name, scale, theme=None, focus=None, opa
     for label, item in items.items():
         x, y, w, h = [round(v*scale) for v in item["rect"]]
         crop = frame[y:y+h, x:x+w]
+        if underlays is not None and label in PANELS[1:] and label not in selected:
+            # Compare the same branch before and after opening its submenu.
+            # Style and Weight are both recorded unselected on each desktop.
+            underlays[label] = (item["rect"], crop)
         highlight = np.all(crop == blue, axis=2)
         if opaque and label not in selected:
             # Use the whole row because a child can cast a shadow on its parent.
@@ -119,6 +124,18 @@ def check_paint(frame, items, selected, name, scale, theme=None, focus=None, opa
         accent = label in selected if theme is None else label == focus
         assert (highlight.mean() > .35) == accent, ("paint", name, label)
         if theme is not None and label in selected and not accent:
+            if underlays is not None and not opaque:
+                assert label in underlays, ("missing untinted branch", name, label)
+                rect, base = underlays[label]
+                assert rect == item["rect"], ("branch moved", name, label)
+                ink, alpha = (0, 26) if theme == "light" else (255, 28)
+                expected = base + (ink - base.astype(np.float32)) * (alpha / 255)
+                # Exclude pixels where the tint is indistinguishable from the
+                # original. Allow rounded corners, text and the child shadow.
+                visible = np.abs(expected - base).max(axis=2) > 8
+                matches = np.abs(crop - expected).max(axis=2) <= 5
+                assert (visible & matches).mean() > .50, ("ancestor tint", name, label)
+                continue
             # The edge shadow of a left-opening child can dim its parent.
             tone = 215 if theme == "light" else 75
             neutral = np.abs(crop.astype(np.int16)-tone).max(axis=2) <= 8
@@ -137,7 +154,10 @@ def check_trigger(frame, x, scale, theme, opened):
     assert abs(label-expected).max() > 80, ("missing trigger label", theme, opened)
 
 
-def grade(folder, desktop, theme, row, previews=False, opaque=False, solid_trigger=False):
+def grade(folder, desktop, theme, row, previews=False, opaque=False, solid_trigger=False,
+          tinted=False):
+    assert not tinted or (previews and not opaque), "tints require transparent previews"
+    underlays = {} if tinted else None
     images = PREVIEW_IMAGES if previews else IMAGES
     scale = int(desktop[-1])
     trace = row["trace"]
@@ -167,7 +187,7 @@ def grade(folder, desktop, theme, row, previews=False, opaque=False, solid_trigg
             check_trigger(frame, trigger_x, scale, theme, bool(steps[name]["menus"]))
         items = steps[name]["items"]
         check_paint(frame, items, {label for label, item in items.items() if item["selected"]},
-                    name, scale, theme if previews else None, PREVIEWS[name][1], opaque)
+                    name, scale, theme if previews else None, PREVIEWS[name][1], opaque, underlays)
         if not steps[name]["menus"]:
             changed = np.any(frame != frames["rest"], axis=2)
             if name == "drag" and desktop.startswith("wayland"):
@@ -225,7 +245,9 @@ def panel_visible(frame, initial, tree, name):
     return bool(visible)
 
 
-def grade_windows(folder, theme, previews=False):
+def grade_windows(folder, theme, previews=False, tinted=False):
+    assert not tinted or previews, "tints require previews"
+    underlays = {} if tinted else None
     rows = json.loads((folder/"observations.json").read_text())["states"]
     states = json.loads((folder/"states.json").read_text())
     assert list(states) == list(WINDOWS)
@@ -243,7 +265,8 @@ def grade_windows(folder, theme, previews=False):
         items, selected = check_automation(r["automation"], name, previews)
         frame = read(folder/f"{name}.png")
         assert frame.shape == initial.shape
-        check_paint(frame, items, selected, name, 1, theme if previews else None, WINDOWS[name][2])
+        check_paint(frame, items, selected, name, 1, theme if previews else None, WINDOWS[name][2],
+                    underlays=underlays)
         if name == "return":
             assert np.array_equal(frame[111:294], initial[111:294]), "panel remained after Return"
         else:
@@ -270,6 +293,8 @@ if __name__ == "__main__":
     parser.add_argument("--windows", action="store_true", help="read a menu-tree-THEME UI Automation capture")
     parser.add_argument("--before-windows", type=Path, help="check against the closed first-frame regression")
     parser.add_argument("--previews", action="store_true", help="regrade the keyboard preview study")
+    parser.add_argument("--tinted-ancestors", action="store_true",
+                        help="regrade transparent previews with live parent tints (default for new captures)")
     parser.add_argument("--opaque", action="store_true", help="Linux solid menu panels on teal")
     parser.add_argument("--solid-trigger", action="store_true", help="verify the calibrated opaque trigger")
     group = parser.add_mutually_exclusive_group()
@@ -280,7 +305,11 @@ if __name__ == "__main__":
         parser.error("--solid-trigger requires --opaque")
     if args.opaque and (args.windows or args.before_windows):
         parser.error("--opaque requires a Linux capture")
-    previews = args.previews or args.opaque or not (args.check_recorded or args.before_windows)
+    if args.tinted_ancestors and args.opaque:
+        parser.error("--tinted-ancestors requires transparent panels")
+    fresh = not (args.check_recorded or args.before_windows)
+    tinted = args.tinted_ancestors or (fresh and not args.opaque)
+    previews = args.previews or args.opaque or tinted
     if args.before_windows and previews:
         parser.error("--before-windows compares the original startup study")
     if args.before_windows and not args.windows:
@@ -288,7 +317,7 @@ if __name__ == "__main__":
     if args.windows:
         if args.output:
             parser.error("Windows captures are checked in place")
-        first_visible = grade_windows(args.folder, args.theme, previews)
+        first_visible = grade_windows(args.folder, args.theme, previews, tinted)
         if args.before_windows:
             assert not grade_windows(args.before_windows, args.theme), "expected the original closed first frame"
             assert first_visible, "first root still closed"
@@ -301,7 +330,7 @@ if __name__ == "__main__":
     for desktop in DESKTOPS:
         path = root/f"{desktop}.json"
         row = json.loads(path.read_text()) if args.check_recorded else collect(args.folder, root, desktop, PREVIEW_IMAGES, args.opaque)
-        early = grade(root, desktop, args.theme, row, previews, args.opaque, solid_trigger)
+        early = grade(root, desktop, args.theme, row, previews, args.opaque, solid_trigger, tinted)
         if not args.check_recorded:
             path.write_text(json.dumps(row, ensure_ascii=False)+"\n")
         print(args.theme, desktop, len(row["steps"]), "menu states passed, earlier tree samples", early)

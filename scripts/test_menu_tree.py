@@ -5,6 +5,8 @@ from pathlib import Path
 import runpy
 import unittest
 
+import numpy as np
+
 
 ROOT = Path(__file__).resolve().parents[1]
 MENU = ROOT/"evidence/interaction/menu"
@@ -99,6 +101,57 @@ class PreviewTests(unittest.TestCase):
         crop[y:y+height, x:x+width] = (255, 255, 255)
         with self.assertRaisesRegex(AssertionError, "ancestor paint"):
             grade()
+
+
+class AncestorTintTests(unittest.TestCase):
+    def test_live_tint_follows_the_previous_branch_in_both_themes(self):
+        for theme in ("light", "dark"):
+            for scale in (1, 2):
+                with self.subTest(theme=theme, scale=scale):
+                    items = {"Style": {"rect": [0, 0, 100, 24]}}
+                    panel = np.empty((24*scale, 100*scale, 3), dtype=np.uint8)
+                    panel[:, :50*scale] = (120, 196, 213)
+                    panel[:, 50*scale:] = (53, 134, 153)
+                    underlays = {}
+                    TREE["check_paint"](panel, items, set(), "past", scale, theme,
+                                        underlays=underlays)
+
+                    def grade(frame, refs=underlays):
+                        TREE["check_paint"](frame, items, {"Style"}, "child", scale, theme,
+                                            "Ink", underlays=refs)
+
+                    light = np.rint(panel * .90).astype(np.uint8)
+                    dark = np.rint(panel * .89 + 255 * .11).astype(np.uint8)
+                    tinted, opposite = (light, dark) if theme == "light" else (dark, light)
+                    grade(tinted)
+                    with self.assertRaisesRegex(AssertionError, "missing untinted branch"):
+                        grade(tinted, {})
+                    with self.assertRaisesRegex(AssertionError, "ancestor paint"):
+                        grade(tinted, None)
+                    for bad in (panel, opposite, tinted[:, ::-1], np.full_like(panel, 215),
+                                np.full_like(panel, 75), np.broadcast_to(tinted[0, 0], panel.shape)):
+                        with self.assertRaisesRegex(AssertionError, "ancestor tint"):
+                            grade(bad)
+
+    def test_legacy_linux_and_windows_previews_cannot_pass_as_live_tints(self):
+        for theme in ("light", "dark"):
+            folder = MENU/"tree/previews/linux"/theme
+            row = json.loads((folder/"x11-2.json").read_text())
+            with self.assertRaisesRegex(AssertionError, "ancestor tint"):
+                TREE["grade"](folder, "x11-2", theme, row, previews=True, tinted=True)
+            with self.assertRaisesRegex(AssertionError, "ancestor tint"):
+                TREE["grade_windows"](MENU/"tree/previews/windows"/theme, theme,
+                                      previews=True, tinted=True)
+
+    def test_reduced_transparency_still_requires_the_solid_ancestor(self):
+        items = {"Style": {"rect": [0, 0, 100, 24]}}
+        for theme, tone, tint in (("light", 215, (108, 176, 191)), ("dark", 75, (75, 147, 164))):
+            with self.subTest(theme=theme):
+                frame = np.full((24, 100, 3), tone, dtype=np.uint8)
+                TREE["check_paint"](frame, items, {"Style"}, "child", 1, theme, "Ink", opaque=True)
+                frame[:] = tint
+                with self.assertRaisesRegex(AssertionError, "ancestor paint"):
+                    TREE["check_paint"](frame, items, {"Style"}, "child", 1, theme, "Ink", opaque=True)
 
 
 class WindowsTreeTests(unittest.TestCase):
