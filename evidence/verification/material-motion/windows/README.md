@@ -11,6 +11,8 @@
 | Opaque | 16 | 160 | 7.3539∶1 | 4.5823∶1 |
 | Both | 16 | 160 | 13.8896∶1 | 7.9321∶1 |
 
+The [Windows appearance replay](../../material-preferences/windows/README.md) also checks automatic and pinned values while the operating system changes appearance.
+
 ## What the capture measures
 
 On December 30, 2026, Windows 11 ARM64 build 26300 ran in UTM 5 on an M2 Max with macOS 27.3.1. GPUI reported the Red Hat VirtIO GPU 3D controller and driver 100.6.101.58000. The D3D11 window started at 96 DPI and simulated 2× rendering in a 1,600 × 320 client area. A script advanced the frames without touch, keyboard or pointer input.

@@ -11,6 +11,7 @@ pub struct Chart {
     shifted: bool,
     bare: bool,
     pub dark: bool,
+    follow_system: bool,
     opaque: bool,
     contrast: bool,
     protect_text: bool,
@@ -29,6 +30,7 @@ impl Chart {
             shifted: false,
             bare: false,
             dark: false,
+            follow_system: false,
             opaque: false,
             contrast: false,
             protect_text: false,
@@ -39,6 +41,9 @@ impl Chart {
     pub fn snapshot(&self) -> serde_json::Value {
         let mut state = serde_json::json!({"shifted": self.shifted, "bare": self.bare, "dark": self.dark,
             "opaque": self.opaque, "contrast": self.contrast});
+        if self.follow_system {
+            state["followSystem"] = true.into();
+        }
         if self.protect_text {
             state["protectText"] = true.into();
         }
@@ -54,7 +59,11 @@ impl Chart {
             "h" => self.contrast = !self.contrast,
             "g" => self.protect_text = !self.protect_text,
             "b" => self.bare = !self.bare,
-            "d" => self.dark = !self.dark,
+            "a" => self.follow_system = !self.follow_system,
+            "d" => {
+                self.follow_system = false;
+                self.dark = !self.dark;
+            }
             "o" => self.opaque = !self.opaque,
             "r" => GlassProfiles::default().apply(cx),
             key => {
@@ -84,6 +93,14 @@ impl Chart {
 
 impl Render for Chart {
     fn render(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Keep the displayed profile available for the calibration keys.
+        // The surface itself reads the live window when the override is off.
+        if self.follow_system {
+            self.dark = matches!(
+                w.appearance(),
+                WindowAppearance::Dark | WindowAppearance::VibrantDark
+            );
+        }
         if self.trace {
             println!("material state {}", self.snapshot());
         }
@@ -126,10 +143,14 @@ impl Render for Chart {
         let names = ["Ultra thin", "Thin", "Regular", "Thick", "Ultra thick"];
         for (i, thickness) in GlassMaterialThickness::ALL.into_iter().enumerate() {
             let surface = GlassMaterialSurface::new(thickness, px(16.))
-                .appearance(appearance)
                 .protect_text(self.protect_text)
                 .increased_contrast(self.contrast)
                 .opaque(self.opaque);
+            let surface = if self.follow_system {
+                surface
+            } else {
+                surface.appearance(appearance)
+            };
             let ink = surface.foreground(w);
             let swatch = |top, color| {
                 div()
