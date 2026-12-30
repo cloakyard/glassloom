@@ -231,6 +231,8 @@ static void advance(size_t index) {
     static size_t tapDown, tapLift = SIZE_MAX;
     static NSTimeInterval tapStart;
     static NSTimeInterval lastInput;
+    static NSTimeInterval holdStart;
+    static size_t holdDown = SIZE_MAX;
     NSView *view = findView(NSApp.keyWindow.contentView);
     if (!view && !index) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4),
@@ -247,11 +249,17 @@ static void advance(size_t index) {
     // input turn. A synchronous drawable wait between down and up can
     // itself cross the hold threshold. Still query every live peer and
     // check every callback, then flush the committed state after lift.
-    if (index && !measureScroll && tapLift == SIZE_MAX) {
+    BOOL startingHold = holdDown != SIZE_MAX && index == holdDown + 1;
+    if (index && !measureScroll && tapLift == SIZE_MAX && !startingHold) {
         [view.layer setNeedsDisplay];
         [view.layer displayIfNeeded];
     }
     record(view);
+    if (holdDown != SIZE_MAX) {
+        double elapsed = (NSProcessInfo.processInfo.systemUptime - holdStart) * 1000;
+        printf("hold %zu %s %.3f ms\n", holdDown, startingHold ? "down" : "held", elapsed);
+        if (!startingHold) holdDown = SIZE_MAX;
+    }
     if (index == steps.count) {
         puts("replay complete");
         exit(0);
@@ -278,7 +286,18 @@ static void advance(size_t index) {
     }
     perform(view, steps[index], now);
     NSString *action = steps[index][0];
+    // Sample the initial contact before yielding to a drawable wait or
+    // long-press timer. Preserve the original 200 + 600 ms before
+    // the settled AX read so the revealed menu has time to paint its items.
+    if (!measureScroll && [action isEqual:@"down"] && index + 1 < steps.count &&
+        [steps[index + 1][0] isEqual:@"hold"]) {
+        holdDown = index;
+        holdStart = now;
+        advance(index + 1);
+        return;
+    }
     int64_t delay = [action isEqual:@"hold"] || [action isEqual:@"still"] ? 600 : 200;
+    if (startingHold) delay += 200;
     if ([action isEqual:@"fling"]) delay = 1400;
     // A fifth field requests a timed AX reading before the next event.
     if (measureScroll && [steps[index] count] == 5) delay = [steps[index][4] longLongValue];

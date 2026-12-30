@@ -6,7 +6,8 @@ from pathlib import Path
 import runpy
 import unittest
 
-VERIFY = runpy.run_path(str(Path(__file__).with_name("compare-touch-appkit")))["verify_tap_times"]
+REPLAY = runpy.run_path(str(Path(__file__).with_name("compare-touch-appkit")))
+VERIFY = REPLAY["verify_tap_times"]
 
 
 class AppKitTaps(unittest.TestCase):
@@ -20,6 +21,19 @@ class AppKitTaps(unittest.TestCase):
     ]
     STILL = "stationary tap 0 duration 0.123 ms"
     DRIFT = "drifting tap 2 duration 499.999 ms"
+
+    def test_hold_straddles_deadline(self):
+        check = REPLAY["verify_hold_times"]
+        start = "hold 8 down 1.024 ms"
+        end = "hold 8 held 602.156 ms"
+        check("rows", self.ACTIONS, [start, "sample 9", end])
+        for lines in ([start], [end, start], [start, start, end],
+                      [start.replace("1.024", "500"), end],
+                      [start, end.replace("602.156", "499.999")],
+                      [start, end.replace("602.156", "inf")],
+                      [start, end.replace("8 held", "9 held")]):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                check("rows", self.ACTIONS, lines)
 
     def test_expected_contacts(self):
         with contextlib.redirect_stdout(io.StringIO()):
