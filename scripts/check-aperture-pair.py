@@ -224,11 +224,11 @@ def plate_error(strips, pad):
     return round(float(np.abs(colors[0]-colors[1]).mean()), 2)
 
 
-def resting_selection_error(strips):
-    """Compare the iPad selection above and below Blue hour after lift."""
+def resting_selection_error(strips, index, center):
+    """Compare equal bands above and below the resting iPad label."""
     colors = []
     for strip, y in zip(strips, (32, 46), strict=True):
-        frame = strip[-88:, 178:230]
+        frame = strip.reshape(len(SAMPLES), 88, -1, 3)[index, :, center-26:center+26]
         area = np.vstack((frame[y-13:y-10], frame[y+10:y+13]))
         colors.append(np.median(area, axis=(0, 1)))
     return round(float(np.abs(colors[0]-colors[1]).mean()), 2)
@@ -280,7 +280,9 @@ def check(folder, pad, raw=None):
         raise ValueError("Scene strip changed")
     print(name, "held plate mean absolute RGB difference / 255", plate_error(strips, pad))
     if pad:
-        print(name, "resting selection mean absolute RGB difference / 255", resting_selection_error(strips))
+        for label, index, center in [("Whitewater", 0, 92), ("Blue hour", -1, 204)]:
+            print(name, label, "resting selection mean absolute RGB difference / 255",
+                  resting_selection_error(strips, index, center))
     return data["html"]
 
 
