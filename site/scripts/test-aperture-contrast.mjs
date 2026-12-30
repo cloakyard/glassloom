@@ -39,12 +39,16 @@ async function measure(page, minima, state, panel = false) {
     if (width===390 || width===1180) expected.push("play");
     assert.deepEqual([...new Set(regions.map(r => r.role))].sort(),expected);
   }
+  await checkPixels(page,regions,minima,state,!panel);
+}
+
+async function checkPixels(page,regions,minima,state,monochrome) {
   const {data,info} = await sharp(await page.screenshot({scale:"css"}))
     .removeAlpha().raw().toBuffer({resolveWithObject:true});
   for (const {role,left,top,right,bottom,ink,opacity} of regions) {
     assert.equal(opacity,"1");
     assert.match(ink,/^rgb\(\d+, \d+, \d+\)$/);
-    if (!panel) assert(["rgb(255, 255, 255)","rgb(0, 0, 0)"].includes(ink));
+    if (monochrome) assert(["rgb(255, 255, 255)","rgb(0, 0, 0)"].includes(ink));
     const light = luminance(...ink.match(/\d+/g).map(Number));
     let ratio = Infinity;
     for (let y=Math.floor(top);y<bottom;y++) for (let x=Math.floor(left);x<right;x++) {
@@ -55,6 +59,43 @@ async function measure(page, minima, state, panel = false) {
     assert(Number.isFinite(ratio) && ratio>=4.5, `${state} ${key} reached ${ratio.toFixed(2)}∶1`);
     minima[key] = Math.min(minima[key] ?? Infinity,ratio);
   }
+}
+
+// Check the nominal ink against the pixels behind each label. The resting
+// selection disappears during a hold, exposing more of the photograph.
+export async function dockContrast(page) {
+  const input = await page.context().newCDPSession(page);
+  const minima = {};
+  for (const [width,height] of [[390,844],[844,390],[820,1180],[1180,820]]) {
+    await page.setViewportSize({width,height});
+    for (const scene of ["1","2","3"]) {
+      await page.keyboard.press(scene);
+      const tab = page.locator("#scene-"+scene+'[aria-selected=true]');
+      await tab.waitFor();
+      await page.waitForFunction(() => !document.querySelector("#film .gl-selection-face").style.transform);
+      await frames(page);
+      const {x,y,width:w,height:h} = await tab.boundingBox();
+      for (const held of [false,true]) {
+        if (held) {
+          await input.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x+w/2,y:y+h/2}]});
+          await page.locator("#film[data-gl-pressed]").waitFor();
+          await page.waitForTimeout(500); // Sample full lift after the press spring settles.
+        }
+        const regions = await page.locator("#scenes button, #materials button").evaluateAll(buttons =>
+          buttons.map(button => {
+            const range = document.createRange();
+            range.selectNodeContents(button.querySelector("span"));
+            const {left,top,right,bottom} = range.getBoundingClientRect();
+            const style = getComputedStyle(button);
+            return {left,top,right,bottom,role:button.id,ink:style.color,opacity:style.opacity};
+          }));
+        assert.equal(regions.length,6);
+        await checkPixels(page,regions,minima,`Scene ${scene} at ${width}, held=${held}`,false);
+      }
+      await input.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    }
+  }
+  console.log("Minimum dock contrast",minima);
 }
 
 export async function captionContrast(page) {

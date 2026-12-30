@@ -5,7 +5,7 @@ import {pathToFileURL} from "node:url";
 import {parseArgs} from "node:util";
 import {chromium, firefox, webkit} from "playwright";
 import sharp from "sharp";
-import {captionContrast,surfContrast} from "./test-aperture-contrast.mjs";
+import {captionContrast,dockContrast,surfContrast} from "./test-aperture-contrast.mjs";
 
 const {values:options} = parseArgs({options:{surf:{type:"string"}, contrast:{type:"boolean"}, "chromium-only":{type:"boolean"}}});
 assert(!options.contrast || options.surf,"Use --contrast with --surf path/to/Waves.html");
@@ -23,6 +23,10 @@ async function render(browser, options, test, renderer = "webgl") {
     }
   });
   try {
+    // Glass labels live in the ink textures. Leave the plate and optics intact.
+    if (test===dockContrast) await page.addInitScript(() => {
+      CanvasRenderingContext2D.prototype.fillText = CanvasRenderingContext2D.prototype.strokeText = () => {};
+    });
     await page.goto(file.href + "?renderer=" + renderer);
     await page.locator("#aperture:not([aria-busy])").waitFor();
     assert.deepEqual(errors, []);
@@ -101,7 +105,8 @@ async function layout(page) {
         return b.width<44 || b.height<44 || [b.y+1,b.bottom-1].some(y=>
           !button.contains(document.elementFromPoint(b.x+b.width/2,y)));
       }).map(button=>button.id),
-      wash:style.getPropertyValue("--gl-tab-wash"), fill:style.getPropertyValue("--gl-tab-selection"),
+      wash:style.getPropertyValue("--gl-tab-wash"), pressed:style.getPropertyValue("--gl-tab-pressed-wash"),
+      fill:style.getPropertyValue("--gl-tab-selection"),
       tracks:plate.querySelectorAll(".gl-segmented,.gl-selection").length,
       clipped:[...plate.querySelectorAll("button")].some(b=>b.scrollWidth>b.clientWidth+1)};
   }));
@@ -114,7 +119,7 @@ async function layout(page) {
     assert.deepEqual(row.inset,[4,4],id);
     assert.equal(row.tracks,1,id);
     assert(!row.clipped,id);
-    for (const name of ["color","wash","fill"]) assert.equal(row[name],rows[0][name],id);
+    for (const name of ["color","wash","pressed","fill"]) assert.equal(row[name],rows[0][name],id);
   }
 }
 
@@ -617,6 +622,7 @@ for (const engine of engines) {
     if (engine === chromium) {
       await render(browser,{...type,colorScheme:"dark"},typography,"opaque");
       await render(browser,{...type,colorScheme:"dark"},captionContrast);
+      await render(browser,{...phone,deviceScaleFactor:2},dockContrast);
       await render(browser,wide,selectors,"opaque");
       await render(browser,wide,desktop);
       await render(browser,{...wide,reducedMotion:"reduce"},reducedMotion);
