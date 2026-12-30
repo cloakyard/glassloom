@@ -37,6 +37,8 @@ pub struct ButtonGrid {
     prominent: bool,
     variants: bool,
     links: bool,
+    #[cfg(target_os = "macos")]
+    help_book: Option<glassloom::gpui::SharedString>,
     detail: Option<usize>,
     scroll_offset: Option<usize>,
     pub on_scroll_render: Option<fn(usize)>,
@@ -56,6 +58,12 @@ impl ButtonGrid {
                 || std::env::args_os().any(|arg| arg == "--links"),
             variants: std::env::var("GLASS_BUTTON_VARIANTS").as_deref() == Ok("1")
                 || std::env::args_os().any(|arg| arg == "--variants"),
+            #[cfg(target_os = "macos")]
+            help_book: std::env::args_os()
+                .skip_while(|arg| arg != "--help-book")
+                .nth(1)
+                .and_then(|s| s.into_string().ok())
+                .map(Into::into),
             prominent: std::env::var("GLASS_BUTTON_PROMINENT").as_deref() == Ok("1")
                 || std::env::args_os().any(|arg| arg == "--prominent"),
             detail: None,
@@ -303,6 +311,42 @@ impl Render for ButtonGrid {
                 window.appearance(),
                 WindowAppearance::Dark | WindowAppearance::VibrantDark
             );
+            let row = |y: f32| {
+                div()
+                    .absolute()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .top(px(y - 25.))
+                    .w_full()
+                    .h(px(50.))
+            };
+            #[cfg(target_os = "macos")]
+            if let Some(book) = &self.help_book {
+                use glassloom::GlassHelpLink;
+                // Number keys change or disable the first topic during a press.
+                let first = match self.backdrop {
+                    0xa3617a => ("session", None),
+                    0x252830 => ("arrival", Some(book.clone())),
+                    _ => ("arrival", None),
+                };
+                root = root.bg(rgb(if dark { 0x1f2126 } else { 0xf5f5f7 }));
+                for (i, (id, label, (anchor, name))) in [
+                    ("arrival", "Arrival help", first),
+                    ("session", "Session help", ("session", Some(book.clone()))),
+                    ("hidden", "Hidden help", ("index", None)),
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    let button = GlassHelpLink::anchor(id, label, anchor, name)
+                        .expect("valid Help Book name and topic")
+                        .track_focus(&self.stops[i])
+                        .disabled(i == 2 || (i == 0 && self.disable_all));
+                    root = root.child(row(100. + i as f32 * 70.).child(button));
+                }
+                return root;
+            }
             let destination = if self.backdrop == 0xa3617a {
                 SECOND
             } else {
@@ -338,16 +382,6 @@ impl Render for ButtonGrid {
                 notes.into_help().into_any_element()
             } else {
                 notes.into_any_element()
-            };
-            let row = |y: f32| {
-                div()
-                    .absolute()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .top(px(y - 25.))
-                    .w_full()
-                    .h(px(50.))
             };
             root = root
                 .bg(rgb(if dark { 0x1f2126 } else { 0xf5f5f7 }))

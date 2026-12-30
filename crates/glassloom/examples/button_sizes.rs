@@ -1,5 +1,6 @@
 //! Pass --links for a locally intercepted link and the three label layouts.
 //! Add --guide to show the link as a Help button and --touch for its larger layout.
+//! On macOS, --links --help-book BOOK_ID uses a packaged Help Book.
 //! Pass --variants for bordered, plain, destructive and default actions.
 //! Pass --prominent for the accented action style.
 //! Tab through two labels at each of the five desktop button sizes.

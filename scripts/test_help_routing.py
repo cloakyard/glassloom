@@ -10,6 +10,24 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-help-routing.py")))
 
 
 class OpenHelp(unittest.TestCase):
+    def test_require_indexed_help_page_and_cancelled_presses(self):
+        book = runpy.run_path(str(Path(__file__).with_name("verify-help-book.py")))
+        saved = book["ARCHIVE"].read_bytes()
+        book["verify"](json.loads(saved))
+        for profile, mutation in [
+            ("swiftui", lambda r: r["buttons"][2].update(enabled=True)),
+            ("swiftui", lambda r: r["visits"][0].update(body="Select a topic.")),
+            ("desktop", lambda r: r["visits"][1].update(heading="Almanac arrival")),
+            ("desktop", lambda r: r["cancelled"].remove("book")),
+            ("touch", lambda r: r["buttons"][0].update(size=[24, 24])),
+            ("touch", lambda r: r["changes"].pop()),
+            ("touch", lambda r: r["visits"].pop()),
+        ]:
+            report = json.loads(saved)
+            mutation(next(r for r in report["runs"] if r["profile"] == profile))
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                book["verify"](report)
+
     def test_reject_stale_or_swallowed_link_activation(self):
         for host in ("guide-link", "guide-desktop", "guide-touch"):
             report = json.loads((study["ARCHIVE"] / f"{host}.json").read_text())

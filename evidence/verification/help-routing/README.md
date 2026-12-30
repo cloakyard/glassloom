@@ -55,7 +55,7 @@ Each layout uses one control ID and records 18 steps after the initial inspectio
 
 On December 30, 2026, the same Linux ARM64 binary passed all 54 transitions on each of two private displays at 1×. A repeat with the [Linux font fix](../material-motion/linux/README.md) preserved the callbacks, targets and focus. The saved reports use the updated build. Xwayland was disabled. Sway reported a focused 360 × 340 px `xdg_shell` client. Both displays exposed the same AT-SPI frames of 65 × 16 px for the link, 24 × 24 px for desktop Help and 44 × 44 px for touch-sized Help. The text link reported each destination, while the two Help buttons kept the URL private. In all six runs Field notes remained focused at the first Space, through the hold and replacement, and at the next independent press. Each trace contains six opens and eight sample events.
 
-The [verifier](../../../scripts/verify-help-routing.py) checks both event logs, the binary digest, native Wayland shell, AT-SPI focus and accessible frames. The comparison covers local routing with synthetic input. It does not establish SwiftUI URL dispatch or repeat policy, visual parity, physical touch, spoken feedback, native nested panels or Help Book behavior.
+The [verifier](../../../scripts/verify-help-routing.py) checks both event logs, the binary digest, native Wayland shell, AT-SPI focus and accessible frames. The comparison covers local routing with synthetic input. It does not establish SwiftUI URL dispatch or repeat policy, visual parity, physical touch, spoken feedback or native nested panels. The [macOS Help Book study](book/README.md) separately checks default and explicit book routing in the system viewer.
 
 ### Replay guide input
 

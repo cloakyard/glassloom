@@ -87,6 +87,17 @@ bool gpg_button_app_active(void) {
     return NSApp.isActive;
 }
 
+// NSString copies the UTF-8 slices here, before the Rust borrow ends.
+// A null book asks AppKit for the main bundle's Help Book.
+void gpg_open_help_anchor(const uint8_t *anchor, size_t length,
+                          const uint8_t *book, size_t bookLength) {
+    if (!NSThread.isMainThread) return;
+    NSString *topic = [[NSString alloc] initWithBytes:anchor length:length encoding:NSUTF8StringEncoding];
+    NSString *name = book ? [[NSString alloc] initWithBytes:book length:bookLength encoding:NSUTF8StringEncoding] : nil;
+    if (!topic.length || (book && !name.length)) return;
+    [NSHelpManager.sharedHelpManager openHelpAnchor:topic inBook:name];
+}
+
 bool gpg_keyboard_navigation(void) {
     return NSApp.isFullKeyboardAccessEnabled;
 }

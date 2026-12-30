@@ -1,4 +1,6 @@
 //! A desktop push button with a live glass face and one action shared by its input paths.
+#[cfg(target_os = "macos")]
+mod help;
 mod pressure;
 mod touch_lift;
 
@@ -440,6 +442,8 @@ fn default_key(key: &str, modifiers: gpui::Modifiers) -> bool {
 enum Destination {
     Link(SharedString),
     Guide(SharedString),
+    #[cfg(target_os = "macos")]
+    Topic(Rc<help::Topic>),
 }
 
 impl Destination {
@@ -1246,7 +1250,7 @@ impl RenderOnce for GlassButton {
             && self.toggle != Some(CheckState::On)
             && crate::GlassAdaptiveMaterial::enabled(self.adaptive_material, cx);
         let material_dark = state.update(cx, |s, cx| {
-            // A release must never follow a replacement URL, including
+            // A release must never follow a replacement route, including
             // when the host has already restored the original one.
             if Destination::interrupted(&mut s.destination, self.link.as_ref(), disabled) {
                 if self.link.is_none() {
