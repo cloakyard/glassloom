@@ -35,6 +35,7 @@ python=${PYTHON:-python3}
 "$python" scripts/verify-material-motion.py --windows
 "$python" evidence/verification/material-preferences/handoff/verify.py
 "$python" evidence/verification/material-preferences/replacement/verify.py
+"$python" evidence/verification/material-preferences/windows/verify.py
 "$python" evidence/verification/material-footprint/verify.py > /dev/null
 "$python" evidence/performance/material-solver/run.py
 "$python" evidence/performance/material-solver/history.py
@@ -51,6 +52,8 @@ python=${PYTHON:-python3}
 "$python" scripts/test_status_mac.py
 "$python" scripts/verify-default-windows.py --check-recorded
 "$python" -m unittest scripts.test_default_windows scripts.test_default_coverage
+"$python" evidence/verification/shapes/scroll/windows/verify.py
+"$python" evidence/verification/shapes/scroll/windows/test_replay.py
 "$python" scripts/verify-notebook-layout.py | diff -u evidence/verification/notebook-layout/results.json -
 node site/scripts/test-profiles.mjs
 node site/scripts/test-window-visibility.mjs

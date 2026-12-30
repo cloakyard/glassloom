@@ -301,6 +301,8 @@ on:
       - 'crates/glassloom/examples/material/motion.rs'
       - 'crates/glassloom/examples/material_motion.rs'
       - 'ports/windows/material_motion.py'
+      - 'ports/windows/material_appearance.py'
+      - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
       - 'ports/linux/material_motion.py'
       - 'scripts/capture-material-linux'
@@ -716,6 +718,7 @@ on:
       - 'site/scripts/check-material-preferences.mjs'
       - 'evidence/verification/material-preferences/handoff/**'
       - 'evidence/verification/material-preferences/replacement/**'
+      - 'evidence/verification/material-preferences/windows/**'
       - 'site/scripts/test-adaptive-material.mjs'
       - 'site/scripts/test-luminance-preview.mjs'
       - 'site/scripts/test-luminance-photos.mjs'
@@ -810,6 +813,10 @@ on:
       - 'crates/glassloom/src/adaptive.rs'
       - 'crates/glassloom/examples/adaptive/**'
       - 'evidence/verification/shapes/scroll/**'
+      - 'ports/windows/shape_scroll.py'
+      - 'ports/windows/touch_input.py'
+      - 'crates/glassloom/examples/scroll_glass.rs'
+      - 'crates/glassloom/examples/scroll_glass/**'
       - 'scripts/test_webkit_swipe_speed.py'
       - 'scripts/check-webkit-refresh'
       - 'scripts/check-webkit-lazy-grid'
@@ -1343,6 +1350,7 @@ jobs:
             evidence/verification/material-footprint
             evidence/verification/material-preferences/handoff
             evidence/verification/material-preferences/replacement
+            evidence/verification/material-preferences/windows
             evidence/verification/menu-native
             evidence/interaction/menu/tree/previews/linux
             evidence/performance/menu-copy
@@ -1458,6 +1466,7 @@ jobs:
           /usr/bin/python3 evidence/verification/menu-native/ubuntu/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/handoff/verify.py
           /usr/bin/python3 evidence/verification/material-preferences/replacement/verify.py
+          /usr/bin/python3 evidence/verification/material-preferences/windows/verify.py
           /usr/bin/python3 evidence/performance/menu-copy/verify.py
           /usr/bin/python3 evidence/performance/material-solver/run.py
           /usr/bin/python3 evidence/performance/material-solver/history.py
@@ -1639,6 +1648,8 @@ jobs:
           /usr/bin/python3 scripts/verify-default-sweep.py --check-recorded
           /usr/bin/python3 evidence/verification/shapes/scroll/verify.py
           /usr/bin/python3 evidence/verification/shapes/scroll/test_replay.py
+          /usr/bin/python3 evidence/verification/shapes/scroll/windows/verify.py
+          /usr/bin/python3 evidence/verification/shapes/scroll/windows/test_replay.py
           /usr/bin/python3 scripts/verify-swipe-appearance.py
           /usr/bin/python3 scripts/check-webkit-menu-focus --check-recorded
           /usr/bin/python3 scripts/check-swiftui-menu-pair --check-recorded
