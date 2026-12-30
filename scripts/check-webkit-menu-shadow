@@ -56,6 +56,28 @@ def contact_groups(sample, count=6):
     return groups
 
 
+def live_clicks(report):
+    # WebKit can dispatch a row click between the second down and up,
+    # or suppress it entirely. Require one command per delivered click.
+    counts = {}
+    for name in ("Document", "Closed"):
+        sample = report["events"][name]
+        groups = contact_groups(sample)
+        clicks = [[e[2] for e in group if e[0] == "click"] for group in groups]
+        if clicks[:2] != [[name, "Lake", name]] * 2 or clicks[-1]:
+            raise ValueError(f"Unexpected reopen or hold in {name}")
+        pairs = clicks[2:5]
+        for group, targets in zip(groups[2:5], pairs):
+            down = [e[2] for e in group if e[0] == "pointerdown"]
+            if down != [name, "Coast", "Coast"] or targets not in ([name], [name, "Coast"]):
+                raise ValueError(f"Unexpected double-tap target in {name}")
+        counts[name] = pairs.count([name, "Coast"])
+        expected = ["Lake", "Lake"] + ["Coast"] * counts[name] + ["Lake"]
+        if sample["commands"] != expected or sample["changes"] != ["open", "close"] * 8:
+            raise ValueError(f"Menu actions disagree with delivered clicks in {name}")
+    return counts
+
+
 def rapid_contacts(report):
     reopens = []
     for name in ("Document", "Closed"):
@@ -278,7 +300,10 @@ def replay(model, source, out, packages, traces, args):
         report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
     (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     if args.rapid:
-        print("Captured", model, rows, flush=True)
+        if args.compare_actions or args.probe_release:
+            print("Captured", model, rows, flush=True)
+        else:
+            print(model, "row clicks from three double taps per menu", live_clicks(report), flush=True)
         return
     check(report)
     print("Verified", model, rows, flush=True)
