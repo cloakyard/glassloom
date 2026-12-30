@@ -1,5 +1,7 @@
 # Choosing ink and backing over moving artwork
 
+For the most recent measurements, see [repeated colors and press feedback](#repeated-colors-and-press-feedback).
+
 On an Apple M2 Max, the [shared Rust solver](../../../crates/glassloom/src/calibration.rs) took **6.76 µs per 64-point photograph sample set**, down from 21.30 µs. An independent run measured 6.80 µs and 21.15 µs. Both runs matched the previous foreground and backing opacity bit for bit in 311,440 cases each.
 
 ## What changed
@@ -61,3 +63,23 @@ Use [history.py](history.py) to check both saved runs or capture a new pair with
 python3 evidence/performance/material-solver/history.py
 python3 evidence/performance/material-solver/history.py --capture target/history.csv
 ```
+
+## Repeated colors and press feedback
+
+On December 30, 2026 the [foreground solver](../../../crates/glassloom/src/calibration.rs) in `e3bb4c46f` took **0.86 µs to choose ink and backing over 64 alternating samples of two colors**, down from 3.95 µs in `2de405779`. Over photographs, the same decision took 12–14% less CPU time. These are isolated Rust timings from an M2 Max, macOS 27.3.1 (26C91), using Rust 1.101.0 with optimizations.
+
+The solver prepares one response curve per decision. Clear and Frosted each contribute on one side of Regular, so only the relevant curve runs. An already opaque backing skips the opacity search. In a field with exactly two colors, the solver scores each color once per opacity trial and still checks the component bounds. It validates every sample, including the last. Adaptive appearance continues to count every pixel in the mean.
+
+The [probe](compare.rs) alternated execution order over 16 pairs. Times below are median nanoseconds per decision with the feedback overlay absent or at the [shared press opacity](../../../crates/glassloom/src/button.rs) of 34/255. The held trials use that opacity on the same sample sets as the rest trials. A button can ask for this protection before the press starts.
+
+| Input | [Rest A](feedback.csv) | [Rest B](feedback-repeat.csv) | [Held A](feedback.held.csv) | [Held B](feedback-repeat.held.csv) |
+| --- | ---: | ---: | ---: | ---: |
+| 64 alternating samples, two colors | 3,948 → 855 | 3,950 → 859 | 3,622 → 943 | 3,673 → 949 |
+| 64 photograph samples | 5,936 → 5,098 | 5,827 → 5,116 | 6,912 → 6,252 | 6,932 → 6,202 |
+| 64 generated colors | 5,155 → 5,009 | 5,139 → 4,919 | 5,458 → 5,082 | 5,437 → 5,076 |
+| One gray point | 96 → 92 | 96 → 91 | 154 → 146 | 155 → 145 |
+| Two points on an opaque backing | 60 → 58 | 61 → 58 | 80 → 65 | 79 → 65 |
+
+Each binary checked 311,530 inputs, including 90 alternating sets. Foreground channels and backing opacity matched bit for bit. A second build also compared the predicted RGB values for every valid sample before timing the solver. Those [rest](feedback.faces.csv) and [held](feedback.faces.held.csv) builds and their [rest repeat](feedback-repeat.faces.csv) and [held repeat](feedback-repeat.faces.held.csv) matched as well. Adding the extra call site changed timings. The alternating sets still ran 3.8–4.5× faster, but one gray point took 9–10 ns longer at rest and 23 ns longer with feedback. Cold calls showed no consistent improvement. Timing here excludes rendering, input events, GPU work and presentation.
+
+Regrade the saved pairs with `python3 evidence/performance/material-solver/run.py --feedback`. Add `--capture target/probe.csv` to write four fresh reports. The capture needs the baseline commit, the prepared GPUI source, Rust and Pillow. The [capture driver](run.py) also supports both the original and private solver signatures so the historical comparisons above can run again.

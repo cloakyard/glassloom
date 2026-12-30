@@ -14,6 +14,17 @@ struct Case {
 
 type Solve = fn(&GlassCalibration, &[Rgba], Rgba, f32, SurfaceLight) -> Option<(Rgba, f32)>;
 
+#[cfg(not(held))]
+const BEFORE: Solve = GlassCalibration::baseline;
+#[cfg(not(held))]
+const AFTER: Solve = GlassCalibration::surface_pair_in;
+#[cfg(held)]
+const BEFORE: Solve =
+    |p, s, b, t, light| p.baseline_with_feedback(s, b, t, light, black_box(SHARED_PRESS));
+#[cfg(held)]
+const AFTER: Solve =
+    |p, s, b, t, light| p.surface_pair_with_feedback(s, b, t, light, black_box(SHARED_PRESS));
+
 fn run(f: Solve, c: &Case) -> Option<(Rgba, f32)> {
     f(&c.profile, &c.samples, c.backing, c.strength, c.light)
 }
@@ -21,10 +32,30 @@ fn run(f: Solve, c: &Case) -> Option<(Rgba, f32)> {
 fn verify(c: &Case) {
     let result =
         |f: Solve| run(f, c).map(|(a, opacity)| [a.r, a.g, a.b, a.a, opacity].map(f32::to_bits));
-    assert_eq!(
-        result(GlassCalibration::baseline),
-        result(GlassCalibration::surface_pair_in)
-    );
+    assert_eq!(result(BEFORE), result(AFTER));
+    // The same choice of ink could conceal a change to the predicted face.
+    #[cfg(check_faces)]
+    for &host in &c.samples {
+        if solid_host(Some(host)).is_none() {
+            continue;
+        }
+        let SurfaceLight {
+            dark,
+            active,
+            contrast,
+            ..
+        } = c.light;
+        let before = c
+            .profile
+            .baseline_response(host, c.backing, c.strength, dark, active, contrast);
+        let after = c
+            .profile
+            .surface_response(host, c.backing, c.strength, dark, active, contrast);
+        assert_eq!(
+            [before.r, before.g, before.b].map(f32::to_bits),
+            [after.r, after.g, after.b].map(f32::to_bits)
+        );
+    }
 }
 
 fn timed(f: Solve, cases: &[Case], repeats: usize) -> u128 {
@@ -38,8 +69,8 @@ fn timed(f: Solve, cases: &[Case], repeats: usize) -> u128 {
 }
 
 fn pair(round: usize, cases: &[Case], repeats: usize) -> (u128, u128) {
-    let before = || timed(GlassCalibration::baseline, cases, repeats);
-    let after = || timed(GlassCalibration::surface_pair_in, cases, repeats);
+    let before = || timed(BEFORE, cases, repeats);
+    let after = || timed(AFTER, cases, repeats);
     if round % 2 == 0 {
         (before(), after())
     } else {
@@ -110,6 +141,8 @@ fn main() {
                 .collect()
         })
         .collect();
+    #[cfg(extended)]
+    let mut stripes = Vec::new();
     let mut artwork = Vec::new();
     let mut plain = Vec::new();
     let mut mixed = Vec::new();
@@ -152,6 +185,13 @@ fn main() {
                         ..base.clone()
                     };
                     check(&case);
+                    #[cfg(extended)]
+                    if a == 0. && light.active && !light.contrast && light.adaptive {
+                        let mut stripe = case.clone();
+                        stripe.samples = colors.into_iter().cycle().take(64).map(rgb).collect();
+                        check(&stripe);
+                        stripes.push(stripe);
+                    }
                     if a == 1. {
                         occluded.push(case);
                     } else {
@@ -216,6 +256,8 @@ fn main() {
     }
     println!("case,round,checked,calls,before_ns,after_ns");
     for (name, cases) in [
+        #[cfg(extended)]
+        ("stripes", stripes),
         ("single", plain),
         ("split", mixed),
         ("covered", occluded),
