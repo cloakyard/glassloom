@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -25,19 +26,22 @@ def sim(*args, timeout=60):
 def select(devices, family):
     # Use the installed device types as templates. Never boot or erase the
     # image's existing devices. Both families use the iOS runtime identifier.
-    preferred = {"iPhone": "iPhone 17", "iPad": "iPad (A16)"}[family]
+    preferred = {"iPhone": "iPhone-17", "iPad": "iPad-A16"}[family]
     candidates = []
     for runtime, rows in devices.items():
         suffix = runtime.partition(".SimRuntime.iOS-")[2]
-        if suffix.split("-")[0] not in ("26", "27"):
+        # Match the general iOS 27 runtimes accepted by ci-xcode.py. Hosted
+        # images also list device-specific builds such as iOS-27-2-iPhone19-4.
+        if not re.fullmatch(r"27(?:-[0-9]+)+", suffix):
             continue
         version = tuple(map(int, suffix.split("-")))
         for row in rows:
             kind = row.get("deviceTypeIdentifier", "")
-            if row.get("isAvailable", True) and ".SimDeviceType." + family + "-" in kind:
-                candidates.append((version, row["name"] == preferred, runtime, kind))
+            model = kind.partition(".SimDeviceType.")[2]
+            if row.get("isAvailable", True) and model.startswith(family + "-"):
+                candidates.append((version, model == preferred, runtime, kind))
     if not candidates:
-        raise RuntimeError(f"No available {family} simulator on this image")
+        raise RuntimeError(f"No available {family} simulator on iOS 27")
     return max(candidates)[2:]
 
 

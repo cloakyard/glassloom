@@ -15,6 +15,34 @@ replay = runpy.run_path(str(proof.parents[2] / "reference/Orbit/WebKit/replay.py
 verify = replay["verify"]
 
 
+class OrbitSimulator(unittest.TestCase):
+    runtime = "com.apple.CoreSimulator.SimRuntime.iOS-"
+    kind = "com.apple.CoreSimulator.SimDeviceType."
+
+    def template(self, model, available=True):
+        return dict(name="Renamed simulator", deviceTypeIdentifier=self.kind + model, isAvailable=available)
+
+    def test_hardware_suffix_does_not_break_either_family(self):
+        devices = {
+            self.runtime + "27-2-iPhone19-4": [self.template("iPhone-17")],
+            self.runtime + "27-2": [self.template(model) for model in
+                                    ("iPhone-17", "iPad-A16", "iPhone-18", "iPad-Pro")],
+        }
+        for family, model in (("iPhone", "iPhone-17"), ("iPad", "iPad-A16")):
+            self.assertEqual(replay["select"](devices, family), (self.runtime + "27-2", self.kind + model))
+
+    def test_eligible_versions_sort_numerically_and_unavailable_templates_fail(self):
+        devices = {
+            self.runtime + "26-4": [self.template("iPad-A16")],
+            self.runtime + "27-9": [self.template("iPhone-17")],
+            self.runtime + "27-10": [self.template("iPhone-18"), self.template("iPad-A16", False)],
+            self.runtime + "27-11-beta": [self.template("iPad-A16")],
+        }
+        self.assertEqual(replay["select"](devices, "iPhone"), (self.runtime + "27-10", self.kind + "iPhone-18"))
+        with self.assertRaisesRegex(RuntimeError, "iPad"):
+            replay["select"](devices, "iPad")
+
+
 class OrbitReplay(unittest.TestCase):
     def test_upload_order_preserves_the_full_inventory(self):
         report = json.loads((proof / "metal.json").read_bytes())
