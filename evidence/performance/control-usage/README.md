@@ -86,9 +86,10 @@ On December 29 and 30, 2026 we traced the files loaded during a clean ES module 
 | After guarding transformed dialog exits, glassloom-787111effd5d1257 | 58 | 976,252 |
 | After status input and command invalidation fixes, glassloom-f756fcd0b6ca4471 | 58 | 976,812 |
 | After interrupted Web command handling, glassloom-f7242e2eebd368ca | 58 | 978,655 |
+| After live Web menu navigation and shortcut contrast, glassloom-84a05e662ce0ac94 | 58 | 979,054 |
 | Surface, shader loader, button, slider, switch and picker | 20 | 412,218 |
 
-The default entry now loads 65,819 more bytes of JavaScript than before removal. Direct imports save 566,437 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
+The default entry now loads 66,218 more bytes of JavaScript than before removal. Direct imports save 566,836 bytes for the illustrated form. These measurements exclude compression, CSS, shaders, lazy loading, bundler optimizations and runtime timing.
 
 ## Checks after removing the presets
 
@@ -157,6 +158,8 @@ Regrading edited copies rejected all 70 invalid cases. We moved each of the 14 r
 On macOS the [inspector suite](../../../scripts/test_inspect_macos.py) passed 57 tests, including the 447 scripted scenarios across 16 scenes with frame capture. The Web inspector passed 45 tests. These exercises use simulated contacts and clocks for motion studies. They do not measure physical touch latency.
 
 ### Web
+
+Three builds of `glassloom-84a05e662ce0ac94` produced the same 515,829-byte preview ZIP with SHA-256 `cf50bac1c9e78d2c67adc4f50980c2fd76b6aa160e51cd62a8152c4508074c31`. All 86 checksums passed and all 85 runtime and example files matched the build. [Live menu navigation and shortcut contrast](../../verification/device-import/commands/README.md) added 399 bytes to the entry and 181 bytes to the ZIP. The direct imports stayed the same size. The extracted package passed 720 slider handoffs, 18 window profiles and the React consumer.
 
 The [device command fixes](../../verification/device-import/commands/README.md) added 1,843 bytes to the entry and 634 bytes to the ZIP. Three builds of `glassloom-f7242e2eebd368ca` produced identical 515,648-byte ZIPs with SHA-256 `08b0432520e1df5767458c138a20e703f774bc3213fdf142eacf2744e608b191`. All 86 checksums passed. All 85 runtime and example files matched the copies in the extracted package.
 

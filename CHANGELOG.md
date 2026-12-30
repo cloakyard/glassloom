@@ -10,7 +10,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 [Windows](evidence/verification/status-windows/motion/README.md) and [Linux](evidence/verification/status-linux/README.md) status menus show their commands immediately on activation. Linux also restores a status item when the tray watcher changes. For a provider change in Rust, call `extra.invalidate_commands(cx)` before updating the owner. A held command stays cancelled even if the same scanner returns before release.
 
-[Web device commands](evidence/verification/device-import/commands/README.md) now cancel pending activation when a provider changes during a callback. The selection uses the shared menu accent. Set `--selected` and `--gl-command-ink` together to customize its contrast.
+[Web device commands](evidence/verification/device-import/commands/README.md) now cancel pending activation when a provider changes during a callback. Arrow keys follow the live row order without scanning the whole panel. Selected labels and shortcuts now have 4.58∶1 contrast in both appearances. Set `--selected` and `--gl-command-ink` together to customize its contrast.
 
 [Mac status menus](evidence/verification/status-mac/motion/README.md) now support dragging directly from a held status item onto a command. The detached menu shows its rows on the first visible frame. On [Web](evidence/verification/status-web/motion/README.md), a held touch opens the panel on release and `invalidateCommands()` cancels stale device actions.
 
