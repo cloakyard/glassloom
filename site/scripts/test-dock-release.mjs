@@ -18,7 +18,7 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
   bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await Promise.all(["layout","editor"].map(file=>readFile(join(root,file+".css"),"utf8")));
 
-function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,drift}) {
+function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,drift,dx=0}) {
   const bar=document.createElement("nav");
   document.body.prepend(bar);
   const group=bar.appendChild(document.createElement("div"));
@@ -92,8 +92,15 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
   if(events.length) throw Error("Selection changed before lift");
   const raised=skip ? null : frame(hold);
   now=1000+hold;
-  contact(cancel?"pointercancel":"pointerup");
-  const path=Array.from({length:73},(_,i)=>frame(hold+1000*i/120));
+  if(dx) contact("pointermove",dx);
+  const tracking=bar.hasAttribute("data-gl-tracking");
+  contact(cancel?"pointercancel":"pointerup",dx);
+  let landed;
+  const path=Array.from({length:73},(_,i)=>{
+    const t=1000*i/120, point=frame(hold+t);
+    if(ctrl.lift===0) landed??=t;
+    return point;
+  });
   if(drift) {
     // Stay inside the selected button but give the two shoulders
     // different return curves. Catch them in flight and after rest.
@@ -132,7 +139,7 @@ function probe({picker,mirror,slot,spring,hold,skip,selected,cancel,reduce,work,
   delete performance.now;
   delete timeline.currentTime;
   if(work) Math.exp=exp;
-  return {events,active,path,raised,exponentials};
+  return {events,active,path,raised,exponentials,tracking,landed};
 }
 
 function difference(before,after) {
@@ -155,6 +162,15 @@ for(const engine of [chromium,webkit,firefox]) {
     }
     for(const width of [390,820]) {
       await page.setViewportSize({width,height:844});
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      // At lift a slight drift may just meet the 6 pt drag threshold.
+      // With no time to build strain, both land like the stationary hold.
+      if(!baseline) for(const dx of [0,-5,-6]) for(const releaseDuration of [undefined,120]) {
+        const {tracking,landed}=await run({hold:300,slot:81,dx,spring:{releaseDuration}});
+        assert.equal(tracking,dx===-6);
+        const expected=releaseDuration ? 70 : width===820 ? 348 : 193;
+        assert(Math.abs(landed-expected)<9,JSON.stringify({width,dx,releaseDuration,landed}));
+      }
       for(const picker of [false,true]) for(const mirror of [false,true]) {
         await page.emulateMedia({colorScheme:mirror?"dark":"light"});
         for(const [time,variant] of [

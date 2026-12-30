@@ -588,7 +588,10 @@ function checkTapInk({session,take,clock,lift},readings) {
     Math.round(ink.drawWidth)===rest.cols && ink.drawHeight===rest.rows &&
     plate?.opacity===1 && submissions[0]?.length===0);
   assert(compressed>=0 && draws[compressed].time>lift && handoff>compressed,name+" missing plate recovery");
-  if (take!==3) assert(draws[handoff].ink.drawWidth<rest.cols,name+" no subpixel return before rest");
+  // At full pressure the lens can trail the recovering plate by one
+  // sample. A longer gap leaves the letters on the enlarged grid.
+  if (take===3) assert(handoff<=compressed+2,name+" held lens missed plate recovery");
+  else assert(draws[handoff].ink.drawWidth<rest.cols,name+" no subpixel return before rest");
   assert(draws.every(({ink},i)=>ink.cols===(i<handoff ? 634 : rest.cols) && ink.rows===rest.rows),
     name+" expected a single return to native ink at +"+round(draws[handoff].time-lift)+" ms");
   let covered=false;
@@ -613,9 +616,9 @@ function checkTapInk({session,take,clock,lift},readings) {
 // descending side of the rebound, even with a shifted first frame.
 async function sampleGrid(browser,engine,folder,tap) {
   const samples=[];
-  for (const [lift,phase] of [[67,0],[67,5],[79.911,0],[69.421,0]]) for (const hz of [60,120]) {
+  for (const [lift,phase] of [[67,0],[67,5],[79.911,0],[69.421,0],[300,0],[300,5]]) for (const hz of [60,120]) {
     const points=Array.from({length:hz},(_,i)=>({time:phase+(i+1)*1000/hz}));
-    const flight={...tap,points,lift};
+    const flight={...tap,points,lift,take:lift===300 ? 3 : tap.take};
     const {readings}=await replay(browser,engine,flight,folder);
     if (!measureOnly) checkTapInk(flight,readings);
     const draws=readings.filter(p=>p.ink);

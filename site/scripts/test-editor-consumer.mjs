@@ -1924,7 +1924,8 @@ export async function checkPressMotion(page,src) {
           // The distance to the destination must never pin the lens at
           // full pressure. The fill taking over from the shader should
           // have the same two edges, even on the inset tablet plate.
-          const remaining = size===820 ? .72587 : .33725;
+          // Sample the 598.5 ms and 332.5 ms springs at 100 ms, then 200 ms.
+          const remaining = size===820 ? .67985 : .33725;
           if (!(raised>0 && Math.abs(dock.lift-remaining)<.001 && Math.abs(zoom()/raised-dock.lift)<.01))
             throw Error("Magnification did not follow the release "+[size,dir,zoom(),raised,dock.lift]);
           checkFill(1-remaining**2*(3-2*remaining));
@@ -1938,7 +1939,7 @@ export async function checkPressMotion(page,src) {
           if (view.getBoundingClientRect().height!==long.height)
             throw Error("Landing changed the touch target");
           if (size===820) {
-            if (!layers[1].enabled() || Math.abs(dock.lift-.33725)>.001 ||
+            if (!layers[1].enabled() || Math.abs(dock.lift-.26839)>.001 ||
                 Math.abs(zoom()/raised-dock.lift)>.01 || face.getBoundingClientRect().height<=height)
               throw Error("Backing compression cut off the held lens");
             checkFill();

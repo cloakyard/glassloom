@@ -308,7 +308,9 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       const load = rimReturn.dragAt===undefined ? fall : restraint;
       const bend = span*rise*load*Math.sqrt(Math.max(0,value));
       rimWidth = -bend*(1+free);
-      rimShift = reach*bend*(.375+free*.5);
+      // As the plate drops, keep the trailing shoulder in place. At
+      // full release the shift covers half the contracted width.
+      rimShift = reach*bend*(.375+free*.625);
       return;
     }
     // A quick lift carries the opening wave through the pressure fade.
@@ -612,13 +614,13 @@ function lensFeedback(face,win,spring,invalidate,advance,span,clock,deflection) 
       let verticalCurve;
       if (touch && !cancelled && curve?.omega) {
         const stretch = dragged ? stretchAt(now) : 0;
-        // Once at least half the switch energy is above the pressure
-        // response, a stationary hold takes twice as long to unload.
-        // Blend out of the hold over the first sixth of the speed range.
+        // On the iPad rail a settled hold lands as the plate returns to
+        // its native grid (~348 ms after lift). Fade that extra stretch
+        // over the first sixth of the speed range, even after a drag.
         const load = Math.min(1,2*spring.excess(spacious ? spring.tabletSwitch : spring.phoneSwitch));
         const pace = Math.min(1,6*Math.abs(stretch)*(1-pull));
         const energy = stretch**2*(1-pull)*(1+edge);
-        const extra = load*(1-pace)+(1-load)*edge*energy/2;
+        const extra = .8*load*(1-pace)+(1-load)*edge*energy/2;
         if (extra || hold<1) curve = spring.touchCurve(1+extra,hold);
         // At rest and at full recoil the transverse spring follows
         // its own period. Between them the two responses share load.

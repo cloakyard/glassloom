@@ -195,7 +195,7 @@ export async function sampleTabClock(page,src) {
         const events=[["down",0,0],["up",800,0]];
         const fast={phoneSwitchDuration:157.5,tabletSwitchDuration:157.5};
         for (const [name,spring,at,expected] of [
-          ["fast-hold",fast,900,.72587],
+          ["fast-hold",fast,900,.67985],
           ["slow-hold",{phoneSwitchDuration:315,tabletSwitchDuration:315},900,.33725],
           ["fixed-hold",{...fast,releaseDuration:332.5},900,.33725],
           ["hold-rest",fast,1300,0],
