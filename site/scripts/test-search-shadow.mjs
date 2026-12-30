@@ -156,6 +156,8 @@ async function run(engine) {
       await page.locator("#outside").click();
       await settle();
       assert.equal((await read()).stage,"selected");
+      await page.evaluate(()=>test.view.close());
+      await settle();
       assert.equal(await page.evaluate(()=>document.activeElement.id),"outside");
       // A window or script can blur the field before another element
       // takes focus. Keep the query active until a new owner is known.
@@ -164,6 +166,14 @@ async function run(engine) {
       assert.equal((await read()).stage,"editing");
       await focus("#term");
       assert.equal((await read()).focused,"term");
+      // A controller dismissal after plain blur has no outside owner.
+      // Return keyboard focus to Search, including inside a shadow tree.
+      await page.evaluate(()=>{ test.term.blur(); test.view.close(); });
+      await settle();
+      const closed = await read();
+      assert.deepEqual([closed.stage,closed.focused,closed.query],["tabs","find","Lake"]);
+      await page.evaluate(()=>test.view.focus());
+      await settle();
       await page.evaluate(()=>test.term.blur());
       await page.locator("#outside").focus();
       await settle();

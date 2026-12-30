@@ -311,6 +311,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   const disabled = ':disabled, [aria-disabled="true" i]';
   const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled) ||
     (stage!=="tabs" && input.inert) || input.closest("[hidden]");
+  // With no focus inside a shadow tree, distinguish a plain blur to
+  // the document body from focus moving to another editor.
+  const focusOwner = ()=>root.getRootNode().activeElement ?? doc.activeElement;
   function change(next, stamp, reason) {
     // Leaving a wide editor restores the destinations even when the app
     // disabled Search during the edit. Keep new entry points gated.
@@ -320,7 +323,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       if (next==="editing" && root.getRootNode().activeElement!==input) input.focus({preventScroll:true});
       return;
     }
-    const owner = root.getRootNode().activeElement;
+    const owner = focusOwner();
     const previousStage = stage, wasEditing = stage==="editing";
     if (wasEditing) doc.removeEventListener("focusin",resumeFocus,true);
     stage = next;
@@ -371,7 +374,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (next!==wide) {
       // A split pane can hide the current keyboard target. Only move
       // focus when that specific control becomes unavailable.
-      const owner = root.getRootNode().activeElement ?? doc.activeElement;
+      const owner = focusOwner();
       const wasTraveling = traveling();
       wide = next;
       root.toggleAttribute("data-gl-search-wide",wide);
