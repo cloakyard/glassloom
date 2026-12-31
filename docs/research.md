@@ -4158,6 +4158,27 @@ for pan in center quarter; do
 done
 ```
 
+**Repeat with wider sampling.** We ran the commands above on the same Mac with `glassloom-0500bc19b7568854` and `glassloom-197c58ab831edaf8`. Both builds used the same 160 fresh SwiftUI frames. We required identical stamped source images before reusing a reference and repeated a capture when the draw ID differed. Use this pair for the change in error. The earlier table used a separate capture.
+
+| Mean absolute error in RGB levels | Default before → after | Protected before → after |
+| --- | ---: | ---: |
+| 640 photo interiors | 11.590 → 11.574 | 12.789 → 12.775 |
+| 560 signed changes | 1.82 → 1.61 | 1.71 → 1.52 |
+| Light Ultra Thin over coffee, center crop | 36.912 → 36.991 | 42.801 → 42.875 |
+| Signed changes on the same crop | 4.135 → 3.629 | 3.910 → 3.456 |
+
+All 1,400 steps per policy moved, including both brickwork reversals. WebGPU and WebGL 2 agreed exactly. The lowest of 5,120 protected label ratios was 4.58∶1. After each reversal sequence the browser alternated light and dark appearance on each pan step without an explicit redraw. Across 160 switches the first submitted canvas and all ten text colors matched the next paint with the same source. This checks emulated preferences in Chromium, leaving native system changes and display timing open.
+
+#### Standard material stripes and transitions
+
+The Rust and Web defaults now use 11.5, 12, 12.5, 13 and 13.5 logical pixels of blur. They retain 16 samples. A wider trial reduced dark Ultra Thick brickwork movement from three levels to two on the center crop, so we kept its previous radius.
+
+On macOS 27.3.1 (26C91), Playwright drove Chromium 161 on M2 Max WebGPU at 1× and 2×. Compare `90cc2e082` and `0e7f14917` using the [chart recorder](../site/scripts/test-material.mjs). Apply the [archived grader](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/material-bars/verify.py) to the normal and swapped charts in both appearances using its 2× SwiftUI reference.
+
+Mean absolute error across 240 local stripe responses fell from 9.85 to 0.38 RGB levels. Of those, 192 improved and 48 tied. Both shoulders of the navy-to-cream transition improved in 32 of 40 cases and tied in eight. Mean width error fell from 99.90 to 95.85 pt. The transition remains too narrow. Twelve midpoint errors increased by up to 0.18 pt. WebGL 2 matched the revised WebGPU measurements.
+
+In the [333 × 247 overlay test](../site/scripts/test-overlay-consumer.mjs), the wider Regular filter raised the upload from 15,300 to 32,292 pixels with the previous padding. Computing the required parent texels at each mip reduced it to 16,171. This still costs 5.7% more pixels than the old radius. A separate check against forced full uploads matched 640 alternating frames across both GPU paths, five thicknesses and four odd canvas sizes at 1×, 1.25×, 1.5× and 2×.
+
 #### Standard material sampling cost
 
 A fully tinted standard material does not use the blurred color. At zero blur all 16 taps coincide. Both cases now skip the filter, preserving partial coverage at rounded edges. For ordinary Metal blur the shader computes four coordinates per axis once and reuses them across all 16 taps.

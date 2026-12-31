@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web menus stay in view when the keyboard opens or the page zooms. Resizing during reveal keeps the menu moving from its current size. Compact tabs stay closer to Search as they fold into Back on Web and Rust.
+
+Ultra Thin through Thick [soften moving stripes](docs/research.md#standard-material-stripes-and-transitions) more consistently. Ultra Thick retains its existing blur to preserve fine motion.
+
 A [shallow checkout](README.md#contributing) now includes the inputs needed by the calibration workbench and active tests. [Restore older studies](docs/integration.md#recheck-the-archived-comparisons) individually when needed.
 
 WebGPU now skips the unused area between [distant glass controls](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/live-bands/README.md) on changing backgrounds. The toolbar and dock kept identical pixels while their 2× glass snapshot shrank from 1,154,400 to 266,778 pixels. The full artwork stays visible.
