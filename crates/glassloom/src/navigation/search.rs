@@ -318,13 +318,15 @@ impl GlassTabSearch {
         // The rims close the gap during the first eighth of inward pull.
         // Release the extra width smoothly before the Back button settles.
         let slack = (1. - 8. * pull).max(0.);
-        // Mirror editor.css. Keep the rail near Search during the handoff
-        // to Back, with no velocity change at either end of the correction.
-        let handoff = (1. - ((f - 0.65) / 0.3).powi(2)).max(0.);
+        // Mirror editor.css. Follow the field through the middle third,
+        // then let the rim relax with the pull as Back becomes visible.
+        let handoff = (3. * f - 1.).max(0.);
+        let return_rim = (3. * f - 2.).max(0.);
         let bridge = 8.
             * (1. - slack * slack)
             * (1. - f).max(0.).powi(2)
-            * (1. + f + 1.4 * handoff * handoff);
+            * (1. + f + 3. * handoff * handoff)
+            - 1.5 * pull * return_rim * return_rim;
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
         let right = width - edge - 36. * e - tuck;
         let field = rect(left, y, (right - left).max(side), side);
@@ -708,9 +710,13 @@ mod tests {
                     last_gap = separation;
                 }
                 assert_eq!(frame.hit_test(frame.field.center()), Some(Target::Field));
-                if ms == 25 || ms == 50 {
+                if matches!(ms, 25 | 50 | 100) {
                     // Same logical widths as the 402 pt browser replay.
-                    let expected = if ms == 25 { 3.05 } else { 6.80 };
+                    let expected = match ms {
+                        25 => 3.05,
+                        50 => 5.95,
+                        _ => 10.89,
+                    };
                     assert!((gap(frame.rail, frame.field) - px(expected)).abs() < px(0.05));
                     let mut reverse = dock.clone();
                     let turn = reverse.sample(Tabs, phone(), now, false).unwrap();

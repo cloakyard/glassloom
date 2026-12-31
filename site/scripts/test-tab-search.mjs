@@ -306,7 +306,7 @@ async function earlyReversals(page,width) {
     if (width===402) {
       const frames=await page.evaluate(trace,{timestamps:[25,33,40,45,50,60,75,100]});
       const gaps=frames.map(([l,r,x,y])=>dir==="rtl" ? l-y : x-r);
-      assert(Math.abs(gaps[0]-3.05)<.05 && Math.abs(gaps[4]-6.80)<.05,
+      assert(Math.abs(gaps[0]-3.05)<.05 && Math.abs(gaps[4]-5.95)<.05 && Math.abs(gaps[7]-10.89)<.05,
         "Shared Rust/Web inner rim gap in "+dir+" "+gaps);
       assert(gaps.every((gap,i)=>!i || gap>=gaps[i-1]),"Search rims closed twice in "+dir);
     }
@@ -995,14 +995,14 @@ async function run(engine,dir) {
           // Each capture includes its own presentation timestamps. Keep
           // separate limits so a slower repeat cannot mask a regression.
           const limits=[
-            {max:[1,15,18,8],mae:[.5,2.65,2.5,2]},
-            {max:[1,32.8,28,10],mae:[.5,4.7,4.3,2.2]},
+            {max:[1,15,18,8],mae:[.5,2.42,2.5,2]},
+            {max:[1,31.9,28,10],mae:[.5,4.48,4.3,2.2]},
             {max:[1,15,18,8],mae:[.5,2.16,2.8,1.6]},
           ];
           for (const [trial,result] of [report.edges,...report.repeats].entries()) {
             const gap=report.gaps[trial];
             assert.equal(gap.count,captures[trial].length);
-            assert(gap.max<7 && gap.mae<[1.36,1.78,1.19][trial],
+            assert(gap.max<7 && gap.mae<[1.23,1.50,1.00][trial],
               `Search rim gap drift in take ${trial+1} (max ${gap.max}, mean ${gap.mae})`);
             for (const [i,name] of edges.entries()) {
               const {count,max,mae}=result[name];
