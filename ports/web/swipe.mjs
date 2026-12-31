@@ -579,10 +579,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             if (!full && catchup*release.velocity>0) release.velocity += catchup*pick*pick;
             // A brief flick may release before the face has acquired the
             // spring's speed. Restore carry from 33 to 50 ms after pickup or
-            // as travel beyond pickup grows from 1/8 to 1/4 of the row.
+            // ease it back in as travel grows from 1/8 to 1/4 of the row.
             if (!full && drag.track.widePickup && release.velocity) {
               const reach = Math.abs(drag.track.target-drag.from)/drag.width;
-              const early = Math.min(1,3-age*.06,2-8*reach);
+              const early = Math.min(1,3-age*.06,Math.max(0,2-8*reach)**3);
               if (early>0) {
                 const slow = early*drag.track.widePickup*(1-release.blend)**2;
                 release.velocity *= 1-slow;
