@@ -1,6 +1,6 @@
 import {badgeNotice, badgeText} from "./badge.mjs";
 import {rowMenu, rowTouch} from "./row-input.mjs";
-import {bindContact, disabledRegion, exposedAt, sameBox, trackComposition} from "./contact.mjs";
+import {bindContact, disabledRegion, exposedAt, preventReturnRepeat, sameBox, trackComposition} from "./contact.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 import {createSpring} from "./spring.mjs";
 
@@ -717,6 +717,7 @@ export function mountDisclosure(button, panel, {
     panel.setAttribute("data-gl-revealing", "");
     run.frame = win.requestAnimationFrame(time => paint(run,time));
   }
+  button.addEventListener("keydown", preventReturnRepeat, {signal});
   button.addEventListener("click", event => {
     if (event.defaultPrevented || disabledRegion(button) || button.matches(":disabled")) return;
     setExpanded(!open);
@@ -990,7 +991,9 @@ export function mountTree(root, {sections, selection, expanded = [], branchLabel
       case "End": choose(visible.at(-1)); break;
       case "ArrowUp": choose(visible[index - 1]); break;
       case "ArrowDown": choose(visible[index + 1]); break;
-      case " ": case "Enter": choose(cursor); break;
+      case " ": case "Enter":
+        if (!event.repeat) choose(cursor);
+        break;
       case rtl ? "ArrowLeft" : "ArrowRight":
         if (!cursor.expanded) toggle(cursor);
         break;

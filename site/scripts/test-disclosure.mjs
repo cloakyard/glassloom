@@ -251,7 +251,10 @@ async function interactive(page,theme) {
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.waitForFunction(()=>content.hidden);
   assert.equal(await input.count(),0);
-  await button.press("Enter");
+  // Holding Return must open the panel once, even without an animation.
+  await button.focus();
+  for (let i=0;i<4;i++) await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
   assert.equal(await input.inputValue(),"Keep me");
   assert.equal(await more.getAttribute("aria-expanded"),"true");
   assert.equal(await page.evaluate(()=>content.hasAttribute("data-gl-revealing")),false);

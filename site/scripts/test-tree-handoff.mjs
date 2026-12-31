@@ -115,6 +115,16 @@ for (const engine of [chromium,firefox,webkit]) {
       if (!baseline) assert(pass,JSON.stringify(row));
     }
     for (const mode of ["light","open","closed"]) for (const dir of ["ltr","rtl"]) {
+      for (const key of ["Enter","Space","ArrowDown"]) {
+        const params = {mode,dir,scenario:"repeat",key};
+        await page.evaluate(setup,params);
+        for (let i=0;i<4;i++) await page.keyboard.down(key);
+        await page.keyboard.up(key);
+        await page.keyboard.press(key);
+        const state = await page.evaluate(()=>test.state());
+        const expected = key==="ArrowDown" ? ["r1","r2","r3","r4","r5"] : ["r0","r0"];
+        record(params,state,state.changes.join()===expected.join() && state.focused===expected.at(-1));
+      }
       for (const [scale,zoom=false] of [[1],[.75],[1.5],[2],[.75,true],[1.25,true],[2,true]]) {
         const params = {mode,dir,scale,zoom,scenario:"reveal"};
         await page.evaluate(setup,params);
