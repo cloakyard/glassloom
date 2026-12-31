@@ -202,14 +202,21 @@ async function restoreMotion(browser,width) {
     // Both touch points lie outside the 308 px rail at x=30.
     for (const dir of ["ltr","rtl"]) for (const [x,opposite] of [[24,342],[342,24]]) {
       let reference;
-      for (const exit of ["cancel","outside","reenter"]) {
-        const entry=await page.evaluate(({dir,x})=>{
+      for (const exit of ["cancel","outside","reenter","scroll","translate"]) {
+        const entry=await page.evaluate(({dir,x,exit})=>{
           window.grip?.dock.destroy();
           document.body.innerHTML='<nav style="width:308px" dir="'+dir+'"><div data-gl-section="views" role="tablist">'+
             ["a","b","c"].map((id,i)=>'<button style="flex:0 0 '+[60,148,92][i]+'px" id="'+id+
               '" role="tab" aria-controls="p'+id+'">'+id+'</button>').join("")+
             '</div></nav><main id="pa"></main><main id="pb"></main><main id="pc"></main>';
           const bar=document.querySelector("nav"),changes=[];
+          if (exit==="scroll") {
+            const host=document.createElement("div");
+            bar.replaceWith(host);
+            host.append(bar);
+            host.attachShadow({mode:"open"}).innerHTML=
+              '<div style="height:90px;overflow:auto"><slot></slot><div style="height:100px"></div></div>';
+          }
           const dock=controls.mountTabDock(bar,{selection:"b",onChange:k=>changes.push(k),adaptive:{}});
           window.grip={dock,bar,changes};
           bar.addEventListener("pointermove",e=>{
@@ -220,7 +227,7 @@ async function restoreMotion(browser,width) {
             return {id:tab.id,center:left+width/2,width};
           }).sort((a,b)=>a.center-b.center);
           return {start:boxes[1],edge:boxes[x<boxes[1].center ? 0 : 2]};
-        },{dir,x});
+        },{dir,x,exit});
         const {start,edge}=entry;
         await touch("touchStart",start.center);
         await touch("touchMove",exit==="outside" ? opposite : x);
@@ -238,7 +245,19 @@ async function restoreMotion(browser,width) {
         const matched=reference.every((n,i)=>Math.abs(n-restored[i])<(i===2 ? .002 : .05));
         results.push({width,dir,x,exit,reference,restored,matched});
         if (!baseline) assert(matched,JSON.stringify(results.at(-1)));
-        if (exit==="reenter") await touch("touchMove",edge.center);
+        if (exit!=="outside" && exit!=="cancel") await touch("touchMove",edge.center);
+        // The same tab ends up under the finger, but the original grip
+        // must have ended as soon as the rail moved away.
+        if (exit==="scroll" || exit==="translate") await page.evaluate(async exit=>{
+          const {bar}=window.grip, pane=bar.parentElement.shadowRoot?.firstChild;
+          if (exit==="scroll") pane.scrollTop=45;
+          else bar.style.transform="translateY(24px)";
+          const paint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          await paint();
+          if (pane) pane.scrollTop=0;
+          else bar.style.transform="";
+          await paint();
+        },exit);
         await touch(exit==="cancel"?"touchCancel":"touchEnd");
         const state=await page.evaluate(()=>{
           const {dock,bar,changes}=window.grip;

@@ -1,4 +1,4 @@
-import {bindContact,canShowFocus,changedAttribute,choiceAt,claimTouch} from "./contact.mjs";
+import {bindContact,canShowFocus,changedAttribute,choiceAt,claimTouch,watchAncestorScroll} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
@@ -1216,7 +1216,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (delta) drag.moved = true;
     }
   }
-  const cancel = bindContact(root,{signal,capture:false,coalesced:true,
+  function displaced() {
+    return drag.rtl !== root.matches(":dir(rtl)") || !matches(root,drag.area.client);
+  }
+  function checkPosition() {
+    if (drag && displaced()) cancel();
+  }
+  const cancel = bindContact(root,{signal,capture:false,coalesced:true,onLayout:checkPosition,
     axisFor(dx,dy) {
       // Match the shared tab lens. A vertical departure must clear
       // the six-point allowance and dominate horizontal travel.
@@ -1264,6 +1270,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         face.toggleAttribute("data-gl-mouse",e.pointerType==="mouse");
         face.toggleAttribute("data-gl-direct",e.pointerType==="touch" || e.pointerType==="pen");
       }
+      watchAncestorScroll(root,lifetime,checkPosition);
       // Keep the switch glide through small movements on a new tab.
       // A grip on the current tab can start dragging at three pixels.
       const current = tab === selected();
@@ -1338,8 +1345,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // geometry for that frame, but always recheck the release synchronously.
       const time = doc.timeline.currentTime;
       const check = time == null || time !== drag.checked || e.type === "pointerup";
-      if (axis !== "x" || !usable(start.node) ||
-          (check && (drag.rtl !== root.matches(":dir(rtl)") || !matches(root,area.client)))) {
+      if (axis !== "x" || !usable(start.node) || (check && displaced())) {
         cancel(e.timeStamp);
         return;
       }

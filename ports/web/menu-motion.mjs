@@ -1,5 +1,5 @@
 import {createSpring,motionClock} from "./spring.mjs";
-import {bindContact,choiceAt,claimTouch,contactParent,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchAncestorScroll,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
 // Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
@@ -37,16 +37,9 @@ export function watchMenuExit(panel, launcher, signal, active, dismiss) {
   watch(panel.getRootNode());
 }
 
-// Element scroll events stay inside their tree. Watch each enclosing
-// shadow root as well as the page while following the launcher.
 export function watchMenuAnchor(button,signal,follow) {
-  const win = button.ownerDocument.defaultView;
-  const options = {capture:true,signal};
-  win.addEventListener("resize",follow,options);
-  win.addEventListener("scroll",follow,options);
-  // A slotted launcher can scroll inside a shadow tree it does not own.
-  for (let node=button;node;node=contactParent(node))
-    if (node.nodeType===11 && node.host) node.addEventListener("scroll",follow,options);
+  button.ownerDocument.defaultView.addEventListener("resize",follow,{capture:true,signal});
+  watchAncestorScroll(button,signal,follow);
 }
 
 // A menu follows its resting launcher, never the temporary press scale.

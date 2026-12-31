@@ -46,22 +46,32 @@ async function cancelDrag(page,kind,next) {
       ring.content!=="none" && ring.outlineStyle==="solid"];
   });
   try {
-    // A pane can briefly narrow the strip without any pointer event or
-    // window resize. Restoring the width must not revive the old grip.
-    await pointer("down","near");
-    await pointer("move","far");
-    const resize = await page.evaluate(async ()=>{
-      const {group,radios} = fixture;
-      const pressed = ()=>radios.findIndex(el=>el.hasAttribute("data-pressed"));
-      const before = pressed();
-      group.parentElement.style.width = "200px";
-      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-      const during = pressed();
-      group.parentElement.style.width = "300px";
-      return [before,during];
-    });
-    await pointer("up","far");
-    resize.push(...(await sample()).slice(2,5));
+    // Reversing a layout change before lift must not revive a stale grip.
+    const interrupted={};
+    for (const cause of ["resize","mirror","translate","scroll"]) {
+      await pointer("down","near");
+      await pointer("move","far");
+      const press = await page.evaluate(async cause=>{
+        const {group,radios} = fixture, pane=group.parentElement;
+        const pressed = ()=>radios.findIndex(el=>el.hasAttribute("data-pressed"));
+        const before = pressed(), dir=pane.dir;
+        const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        if (cause==="resize") pane.style.width="200px";
+        if (cause==="mirror") pane.dir=dir==="rtl"?"ltr":"rtl";
+        if (cause==="translate") pane.style.transform="translateY(48px)";
+        if (cause==="scroll") pane.scrollTop=90;
+        await paint();
+        const during = pressed();
+        pane.style.width="300px";
+        pane.dir=dir;
+        pane.style.transform="";
+        pane.scrollTop=0;
+        await paint();
+        return [before,during];
+      },cause);
+      await pointer("up","far");
+      interrupted[cause]=[...press,...(await sample()).slice(2,5)];
+    }
     await pointer("down","near");
     await pointer("move","far");
     const drag = await sample();
@@ -73,7 +83,7 @@ async function cancelDrag(page,kind,next) {
     await page.keyboard.press(next);
     const preview = await sample();
     await page.keyboard.press("Space");
-    return {resize,drag,escape,late,escaped,preview,commit:await sample()};
+    return {...interrupted,drag,escape,late,escaped,preview,commit:await sample()};
   } finally { await session?.detach(); }
 }
 
@@ -247,6 +257,11 @@ async function replay(page,dock,dir) {
   await page.mouse.up();
   results.recovery = (await read()).slice(2);
   if (!dock) {
+    await page.evaluate(()=>{
+      const pane=fixture.group.parentElement;
+      pane.style.cssText="width:300px;height:75px;overflow:auto";
+      pane.appendChild(document.createElement("div")).style.height="200px";
+    });
     results.touch = await cancelDrag(page,"touch",next);
     results.pen = await cancelDrag(page,"pen",next);
   }
@@ -256,7 +271,9 @@ async function replay(page,dock,dir) {
 
 const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
-const cancelled = {resize:[2,-1,0,[],-1],drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
+const reset = [2,-1,0,[],-1];
+const cancelled = {resize:reset,mirror:reset,translate:reset,scroll:reset,
+  drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
   preview:["far",[-1,-1,0],0,[],-1,true],commit:[...committed,-1,true]};
 const visible = ["far",[-1,-1,0],0,[]];
 const expected = {forward:visible,backward:visible,focus:visible,restored:home,

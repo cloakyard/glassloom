@@ -252,7 +252,16 @@ export function changedAttribute(record) {
 
 // A distributed control belongs to the panel around its slot too. Walk
 // through that panel before continuing at the shadow host.
-export const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+
+// Scroll does not bubble across a shadow boundary. A light DOM control
+// can move inside the shadow scroller that hosts its slot.
+export function watchAncestorScroll(element,signal,follow) {
+  const options = {capture:true,signal};
+  element.ownerDocument.defaultView.addEventListener("scroll",follow,options);
+  for (let node=element;node;node=contactParent(node))
+    if (node.nodeType===11 && node.host) node.addEventListener("scroll",follow,options);
+}
 
 // ARIA leaves activation to the application. Check the same ancestors
 // as the active contact observer, including hosts of nested shadow roots.

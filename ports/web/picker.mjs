@@ -1,4 +1,4 @@
-import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices,watchTabEntry} from "./contact.mjs";
+import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchAncestorScroll,watchChoices,watchTabEntry} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
@@ -278,9 +278,20 @@ export function mountPicker(group, onChange, optics = {}) {
     const offset = dx * drag.direction * choices.length / drag.box.width;
     motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)),time);
   }
+  function displaced() {
+    return !sameBox(drag.box,group.getBoundingClientRect()) ||
+      (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0);
+  }
+  function checkPosition() {
+    if (drag && displaced()) cancelContact();
+  }
   const cancelContact = dock ? dock.cancel : bindContact(group, {
     signal: controller.signal, coalesced: segmented,
     retainPan:segmented && heldVertical, onEscape:keyboardFocus,
+    onLayout(records) {
+      // The lens writes its own CSS variables on each frame.
+      if (records.some(r=>r.target!==group || r.attributeName!=="style")) checkPosition();
+    },
     begin(e,lifetime,scroll) {
       // A disabled option must leave keyboard focus on the current choice.
       e.preventDefault();
@@ -305,9 +316,8 @@ export function mountPicker(group, onChange, optics = {}) {
       // A sibling pane can shrink the strip and restore it between two
       // pointer samples. Retire this grip as soon as its slots move.
       const grip = drag;
-      const size = new win.ResizeObserver(()=>{
-        if (drag===grip && !sameBox(grip.box,group.getBoundingClientRect())) cancelContact();
-      });
+      watchAncestorScroll(group,lifetime,checkPosition);
+      const size = new win.ResizeObserver(checkPosition);
       size.observe(group,{box:"border-box"});
       lifetime.addEventListener("abort",()=>{
         size.disconnect();
@@ -336,8 +346,8 @@ export function mountPicker(group, onChange, optics = {}) {
       const {axis,dx,x} = contact;
       // A direction change can mirror every button without moving the
       // group. A held press must not commit the newly underlying option.
-      if (drag.choices.changed() || !available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
-          (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact(e.timeStamp);
+      if (drag.choices.changed() || !available(drag.origin) || displaced())
+        return cancelContact(e.timeStamp);
       // Once the selected face has taken a vertical drag, track the
       // finger's horizontal position along the original strip. Keep
       // normal hit testing for disabled options and the two outer ends.
