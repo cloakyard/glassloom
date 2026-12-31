@@ -11,10 +11,13 @@ const heldRamp = 1000/15;
 const heldReturn = sampleTiming(defaults,heldRamp);
 const pickupReturn = sampleTiming(defaults,1000/30);
 const omega = 2000*Math.PI/defaults.duration;
+// At k = 4 the split return meets the ordinary spring at 4ω/3.
+// Keep quarter steps so rounding cannot skip a whole frame of carry.
+const maxRate = Math.ceil(4*omega/3);
 const launches = [standard];
 function launch(rate) {
-  const slot = Math.min(13,Math.max(0,Math.round(rate)));
-  return launches[slot] ??= sampleTiming(defaults,0,slot);
+  const slot = Math.min(maxRate*4,Math.max(0,Math.round(rate*4)));
+  return launches[slot] ??= sampleTiming(defaults,0,slot/4);
 }
 
 // A short tray can still be moving when the finger passes its stop.
@@ -31,8 +34,15 @@ function excursion(from,to,velocity,width) {
   const x = Math.min(limit,Math.max(-limit,peak));
   if (Math.abs(x-from)<.5 || Math.abs(x-to)<.5) return;
   const ms = 1000*k/omega;
-  const slope = Math.min(3,Math.max(0,velocity*ms/(1000*(x-from))));
-  return {x,ms,easing:"cubic-bezier(.333,"+(slope/3).toFixed(3)+",.667,1)"};
+  // Sample the same critical spring up to the apex. A cubic with a
+  // capped slope slowed down abruptly when a pull just crossed the stop.
+  // Normalize by the peak so a constrained edge still lands at rest.
+  const span = k+Math.expm1(-k);
+  const stops = Array.from({length:21},(_,i)=>{
+    const t = k*i/20;
+    return +((t+(1-k+t)*Math.expm1(-t))/span).toFixed(4);
+  });
+  return {x,ms,easing:"linear("+stops.join(",")+")"};
 }
 // In the 27.3 phone and tablet traces a 60 pt drag moves the row 35 pt,
 // the reverse 56 pt drag moves it 31 pt and a 24 pt pull stays at rest.
@@ -202,10 +212,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     draw(opened*span(opened));
   }
-  function slide(to,{from,held,rest,velocity,blend,pickup,width,committed,full,edge = Math.sign(from)}) {
+  function slide(to,{from,held,rest=0,velocity,blend,pickup=0,width,committed,full,edge = Math.sign(from)}) {
     if (!timing.duration || reduced.matches || !button.animate) return draw(to);
     let curve = held && !spring ? heldReturn : timing, turn, rate = 0;
-    if (pickup) curve = pickupReturn;
+    if (pickup===1) curve = pickupReturn;
     else if (velocity) {
       const gap = to-from;
       let v = velocity;
@@ -217,15 +227,15 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         const carry = velocity*(.5+.73*free);
         v = speed+(carry-speed)*blend;
       }
-      if (rest) v *= 1-rest;
+      v *= (1-rest)*(1-pickup);
       if (v) turn = excursion(from,to,v,width);
       if (!turn && gap) rate = v/gap;
     }
     // Ease from the moving spring to the held return. A hard switch at
     // 100 ms kept the same launch point but could skip 27 pt by frame five.
-    if (rest!=null && !turn) {
-      const ramp = (pickup ? (1+rest)/2 : rest)*heldRamp;
-      curve = sampleTiming(defaults,ramp,Math.min(13,Math.max(0,rate)));
+    if (!turn && (rest || (pickup>0 && pickup<1))) {
+      const ramp = (rest+pickup*(1-rest)/2)*heldRamp;
+      curve = sampleTiming(defaults,ramp,Math.min(maxRate,Math.max(0,rate)));
     } else if (rate) curve = launch(rate);
     if (!turn && Math.abs(to-from)<.5) return draw(to);
     // Commit focus and actions immediately. During a return the last
@@ -240,12 +250,12 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
     };
-    const easing = win.CSS.supports("animation-timing-function",curve.easing)
-      ? curve.easing : "cubic-bezier(.2,.8,.25,1)";
+    const linear = win.CSS.supports("animation-timing-function",curve.easing);
+    const easing = linear ? curve.easing : "cubic-bezier(.2,.8,.25,1)";
     const duration = turn ? Math.min(670,turn.ms+curve.duration) : curve.duration;
     const options = {duration,easing:turn ? "linear" : easing,fill:"both"};
     const frames = (key,format) => turn ? [
-      {[key]:format(from),easing:turn.easing},
+      {[key]:format(from),easing:linear ? turn.easing : easing},
       {[key]:format(turn.x),offset:turn.ms/duration,easing},
       {[key]:format(to)}
     ] : {[key]:[format(from),format(to)]};
@@ -542,9 +552,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             if (pause>=50) release.rest = (pause-50)/50;
             release.width = drag.width;
             release.blend = Math.min(1,drag.track.blend*2);
-            release.pickup = Math.abs(value-drag.from)<.75 && Math.abs(velocity)<90;
-            // Suppress velocity acquired before the face became visible.
-            const pick = Math.min(1,Math.abs(value-drag.from)/16);
+            const age = Math.max(0,event.timeStamp-(drag.track.moving ?? event.timeStamp));
+            // Blend out the pickup ramp over the first 25 ms of a burst.
+            // Keep a slow face near rest on the ramp until it visibly moves.
+            const moved = Math.abs(value-drag.from);
+            const pick = Math.min(1,moved/16);
+            const resting = Math.max(0,1-moved/4);
+            release.pickup = Math.max(resting*Math.max(0,Math.min(1,3-Math.abs(velocity)/45)),
+              Math.max(0,1-age/25)*Math.max(0,1-Math.abs(drag.track.start-drag.from)/4));
             release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
             // Carry the pickup speed only in the direction of motion.
             // Fade it out quadratically while the face is barely visible.
@@ -553,12 +568,12 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             // spring's speed. Restore carry from 33 to 50 ms after pickup or
             // as travel beyond pickup grows from 1/8 to 1/4 of the row.
             if (!full && drag.track.widePickup && release.velocity) {
-              const age = event.timeStamp-drag.track.moving;
               const reach = Math.abs(drag.track.target-drag.from)/drag.width;
               const early = Math.min(1,3-age*.06,2-8*reach);
               if (early>0) {
-                release.velocity *= 1-early*drag.track.widePickup*(1-release.blend)**2;
-                if (Math.abs(release.velocity)<90) release.pickup = true;
+                const slow = early*drag.track.widePickup*(1-release.blend)**2;
+                release.velocity *= 1-slow;
+                release.pickup = Math.max(release.pickup,slow*Math.max(0,1-Math.abs(release.velocity)/360));
               }
             }
             if (full) {

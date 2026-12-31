@@ -96,14 +96,14 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     const peak = Math.max(...errors), mean = errors.reduce((a,b)=>a+b,0)/errors.length;
     // A short burst can leave the rendered row behind the finger even
     // after 100 ms. Crossing the hold threshold must not skip that gap.
-    let holdJump = 0, releaseJump = 0;
+    let holdJump = 0, releaseJump = 0, flickJump = 0;
     const pulls = wide ? [128] : single ? [91] : [100,154];
     for (const closing of [false,true]) for (const pull of pulls) {
       const dx = (closing ? 1 : -1)*pull;
       // Check the moving face as well as its origin. A one-millisecond
       // timing change must not select a visibly different release curve.
       let previous;
-      for (let hold=49;hold<=101;hold++) {
+      for (let hold=0;hold<=101;hold++) {
         if (closing) row.reveal("trailing");
         else row.close();
         send("down",0,0);
@@ -118,12 +118,15 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
         });
         if (previous) {
           if (hold>=100) holdJump = Math.max(holdJump,Math.abs(positions[0]-previous[0]));
-          releaseJump = Math.max(releaseJump,Math.abs(positions[1]-previous[1]));
+          const jump = Math.abs(positions[1]-previous[1]);
+          if (hold<50) flickJump = Math.max(flickJump,jump);
+          else releaseJump = Math.max(releaseJump,jump);
         }
         previous = positions;
       }
     }
     row.close();
+    if (!baseline) check(flickJump<5,"flick release jump "+flickJump);
     if (!baseline) check(holdJump<1.5,"hold threshold jump "+holdJump);
     if (!baseline) check(releaseJump<3,"hold release jump "+releaseJump);
     if (single) {
@@ -132,7 +135,7 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
         check(peak<20 && mean<1.25,variant+" motion "+mean+" peak "+peak);
         check(caughtOpen>0 && caughtClosed>0,"missing elastic return");
       }
-      return {count:errors.length,mean,peak,caughtOpen,caughtClosed,holdJump,releaseJump};
+      return {count:errors.length,mean,peak,caughtOpen,caughtClosed,holdJump,releaseJump,flickJump};
     }
     const holdPeak = Math.max(...holds);
     if (!baseline) check(holdPeak<6,"held pair "+holdPeak);
@@ -222,6 +225,6 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     row.destroy();
     await frame();
     check(!actions.length && !button.style.transform && !tray.isConnected,"late action or style after teardown");
-    return {count:errors.length,mean,peak,holdPeak,sweep,holdJump,releaseJump};
+    return {count:errors.length,mean,peak,holdPeak,sweep,holdJump,releaseJump,flickJump};
   },{trials,dir,baseline,variant});
 }
