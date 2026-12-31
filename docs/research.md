@@ -4342,6 +4342,18 @@ The [extended study](https://github.com/cloakyard/glassloom/actions/runs/5178273
 
 The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigger frame, viewport, appearance and contact coordinates. On a push to `dev` that changes the reader, include `[replay menus RUN_ID]` to compare a retained study. The input follows the recorded path while the reveal advances at sample times. The result measures selection and dismissal only.
 
+#### Web input after a long task
+
+Glassloom 0.3.0, `glassloom-72b65eb1e9918299`, M2 Max, macOS 27.3.1 (26C91). Compare the [previous build](https://github.com/cloakyard/glassloom/commit/8dfa1185b) with this one using `node site/scripts/compare-contact-motion.mjs <before> <after>` on standalone package folders. For tabs, place `--tabs` before the two paths. In each of Chromium 161, Firefox 162 and WebKit 27.2, synthetic mouse, pen and touch sequences matched on-time playback in 154/154 tab cases (previously 106) and 117/117 other cases (previously 62). The [slider test](../site/scripts/test-slider-handoff.mjs) found zero repeated lifts or missed glide deadlines across 720 cases, down from 72 and 12 respectively.
+
+Input time alone missed one case. After a 170 ms capture-phase stall on pointer down, Chromium sometimes delivered a frame timestamp from early in the stall. A single shared sample now limits that lag to one 60 Hz interval. With trusted browser mouse and pen input on a 390 × 844 page, three holds each on a tab, switch, picker and slider gave first-frame lift of 0 before and at least 0.98 after (24 trials per build). Physical display latency requires a separate measurement. Run `node site/scripts/test-control-cadence.mjs --hardware` for the shared clock and same-frame GPU submission checks.
+
+In WKWebView on iPhone 17 and iPad A16 simulators (27.3, 24C64), XCUITest held for 320 ms, dragged at 300 pt/s and released after another 280 ms. The first move of each return drag blocked JavaScript for 170 ms. Both devices completed switch off → on → off, picker 0 → 2 → 0 and slider 25 → 75 → 25. All 12 drags committed once and settled within 900 ms. WebKit callback timestamps were 0–2 ms old after the stall. Physical pen and touchscreen latency remain unmeasured.
+
+To check search with the keyboard open, run `scripts/check-webkit-search <package> iPhone-17 <new-directory> --rotate` and repeat with `iPad-A16`. Both simulators kept the query and opened Lake Cove. On the first iPhone run, accessibility reported field heights of 44 and 45.045 pt in opposite landscape orientations, outside the 1 pt tolerance. The top and bottom edges in the screenshots aligned at zero vertical shift (30 px strips, ±6 px search). A fresh iPhone simulator reported 44 pt both ways. That repeat and the iPad run passed all six screens. The first failure remains unexplained.
+
+The [picker replay](../site/scripts/test-picker-travel.mjs) with `--validation` compared 989 held-out positions per engine and cadence against SwiftUI 27.3 phone and tablet recordings. Center error averaged 1.34 pt, with 3.75 pt at p95 and a 10.53 pt peak during a 420 pt/s sweep. The native position repeated at that peak. Width error averaged 0.69 pt. The peak remains in the result.
+
 #### Web controls on scrolling pages
 
 Glassloom 0.3.0, `glassloom-067c6ce208584290`, M2 Max, macOS 27.3.1 (26C91). Build with `node ports/web/build.mjs target/web-study`. Pass the resulting module directory to each script below.

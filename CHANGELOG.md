@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web tabs, switches, pickers and sliders [recover from busy frames](docs/research.md#web-input-after-a-long-task) using the original input time. A delayed slider release uses the remaining glide time. When a narrower layout hides the selected tab, keyboard users can still reach the other tabs without changing the open panel.
+
 Web buttons keep their press and release timing when a busy frame delays input. The entire face of a glass link accepts taps. Arrow keys skip hidden tabs and picker choices in responsive layouts. Pages with several demos can [pause offscreen glass](docs/integration.md#pause-offscreen-web-demos) in JavaScript or React.
 
 Web menus count time already spent holding a finger or pen during a busy frame. The trigger lifts from contact time and the row highlight skips motion that has already settled. See the [loaded touch comparison](docs/research.md#web-menu-input-under-load).
