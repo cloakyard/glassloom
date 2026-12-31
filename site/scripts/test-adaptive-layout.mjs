@@ -92,6 +92,27 @@ async function mount({lang,text,css}) {
   };
 }
 
+async function hiddenSlots() {
+  const {mountViewThatFits}=await import("/adaptive.mjs");
+  const root=document.body.appendChild(document.createElement("div"));
+  root.style.cssText="width:180px;height:44px";
+  root.innerHTML=[160,200,90].map(w=>`<div><button style="width:${w}px">Save</button></div>`).join("");
+  const [wide,medium,small]=root.children;
+  wide.hidden=true;
+  const shifts=[];
+  const fit=mountViewThatFits(root,{axis:"horizontal",onChange:(_,i)=>shifts.push(i)});
+  const stops=[];
+  for(const toggle of [null,small.firstChild,medium,wide,small.firstChild]) {
+    if(toggle) toggle.hidden=!toggle.hidden;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    stops.push([...root.children].flatMap((el,i)=>el.inert?[]:[i]));
+  }
+  fit.destroy();
+  root.remove();
+  return {shifts,stops};
+}
+
 async function fallback(kind) {
   const {mountViewThatFits}=await import("/adaptive.mjs");
   const div=document.body.appendChild(document.createElement("div"));
@@ -238,6 +259,10 @@ for(const engine of [chromium,webkit,firefox]) {
         <style>${css}</style><style>body{margin:0;color-scheme:light dark}input{position:absolute;top:272px}</style>
         <input aria-label="Before"><main></main>`}));
     const ax=engine===chromium?await page.context().newCDPSession(page):null;
+    if (!baseline) {
+      await page.goto("https://adaptive.test/");
+      assert.deepEqual(await page.evaluate(hiddenSlots),{shifts:[2,1,-1,0],stops:[[2],[1],[],[0],[0]]});
+    }
     for(let i=0;i<native.states.length;i+=14) {
       const result=await run(page,native.states.slice(i,i+14),ax);
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),...result}));

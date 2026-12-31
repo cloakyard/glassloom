@@ -865,7 +865,7 @@ The optional `.gl-link` class matches [GlassLink’s neutral background colors a
 
 ## Fit controls and read geometry
 
-Open [Adaptive layout](../../site/src/pages/showcase/adaptive.astro) at `/showcase/adaptive/`. Give the container a bounded size. Each immediate child wraps one alternative. The first alternative that fits wins. The last can extend beyond the container when none fits.
+Open [Adaptive layout](../../site/src/pages/showcase/adaptive.astro) at `/showcase/adaptive/`. Give the container a bounded size. Each immediate child wraps one alternative. The first visible alternative that fits wins. If none fits, the last visible one can extend beyond the container. Use `hidden` on a wrapper or its child to exclude it. When all alternatives are hidden, `fit.selected` is `undefined` and the selected index is −1.
 
 ```html
 <div id="actions" style="width:100%;height:52px">

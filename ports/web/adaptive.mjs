@@ -106,28 +106,34 @@ export function mountViewThatFits(root, {axis = "both", onChange = () => {}} = {
     throw new TypeError("Expected one or more non-inert wrappers with one alternative each");
   }
   const choices = slots.map(slot => slot.firstElementChild);
-  let index = -1, destroyed = false;
+  let index, destroyed = false;
   function refresh() {
     if (destroyed || !root.getClientRects().length) return;
-    const bounds = slots[0].getBoundingClientRect();
-    const next = choices.findIndex((node, i) => {
-      if (i === choices.length - 1) return true;
-      const ideal = node.getBoundingClientRect();
-      return (axis === "vertical" || ideal.width <= bounds.width) &&
-        (axis === "horizontal" || ideal.height <= bounds.height);
-    });
+    // The last visible alternative is the fallback even when none fit.
+    let bounds, next = -1;
+    for (let i = 0; i < choices.length; i++) {
+      if (slots[i].hidden || choices[i].hasAttribute("hidden")) continue;
+      next = i;
+      if (i === choices.length - 1) break;
+      bounds ??= slots[i].getBoundingClientRect();
+      const ideal = choices[i].getBoundingClientRect();
+      if ((axis === "vertical" || ideal.width <= bounds.width) &&
+          (axis === "horizontal" || ideal.height <= bounds.height)) break;
+    }
     if (next === index) return;
-    const active = root.getRootNode().activeElement;
     const target = slots[next];
-    target.inert = false;
-    if (root.contains(active) && !target.contains(active)) transferFocus(active, target);
+    if (target) {
+      const active = root.getRootNode().activeElement;
+      target.inert = false;
+      if (root.contains(active) && !target.contains(active)) transferFocus(active, target);
+    }
     slots.forEach((slot, i) => { slot.inert = i !== next; });
     index = next;
     onChange(choices[index], index);
   }
   root.dataset.glFit = axis;
   const observer = new ResizeObserver(refresh);
-  for (const node of [slots[0], ...choices]) observer.observe(node, {box: "border-box"});
+  for (const node of [...slots, ...choices]) observer.observe(node, {box: "border-box"});
   refresh();
   return {
     get selected() { return choices[index]; },
