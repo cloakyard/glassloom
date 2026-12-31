@@ -54,7 +54,11 @@ async function install(css) {
     clipboard:{get:()=>mode==="missing" ? undefined : {writeText:copy}},
   });
   const control = mountShareLink(opener,{dialog,item:()=>item,onResult:value=>results.push(value)});
+  // Capture the reveal after the opener runs, before a slow tap round trip
+  // or image decode can outlive the dialog animation.
+  opener.addEventListener("click",()=>{ window.reveal = dialog.getAnimations().map(a=>a.finished); });
   window.prepare = ([scenario,title])=>{
+    window.reveal = null;
     window.mode = scenario;
     document.documentElement.dir = mode==="rtl" ? "rtl" : "ltr";
     document.documentElement.style.fontSize = mode==="rtl" ? "200%" : "";
@@ -83,8 +87,8 @@ async function replay(page,profile,motion) {
   const dialog = page.locator("dialog");
   await page.locator('[data-kind="'+kind+'"]').waitFor();
   const card = await dialog.evaluate(async el=>{
-    const motion = el.getAnimations();
-    await Promise.all(motion.map(a=>a.finished));
+    const motion = window.reveal;
+    await Promise.all(motion);
     const marker = el.querySelector("[data-kind]");
     if (marker.localName==="img") await marker.decode();
     const details = marker.nextElementSibling;
