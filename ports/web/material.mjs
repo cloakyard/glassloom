@@ -3,7 +3,7 @@
 // Glassloom's live tint opacity. Blur is in logical pixels (material.rs).
 export const thicknesses = Object.freeze(["ultraThin", "thin", "regular", "thick", "ultraThick"]);
 // A wider minimum span attenuates moving bars under the thin plates.
-const blur = [11.5, 12, 12.5, 13, 13.5];
+const blur = [12.25, 12.375, 12.5, 13, 13.5];
 // Match GlassMaterialThickness.live_ink. Thin plates need more contrast.
 const darkPrimary = [.92, .90, .90, .90, .90];
 const darkSecondary = [.82, .79, .76, .69, .64];

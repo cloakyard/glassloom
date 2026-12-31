@@ -139,8 +139,8 @@ assert.throws(()=>lensParameters({...box,group:{},lensOpacity:.5}),RangeError);
 // subtracts 12 tone levels in light appearance only.
 const finishes = [
   // thickness, logical blur, light tint, dark tint, light tone, dark tone
-  ["ultraThin",11.5, .77, .79, 180, 86],
-  ["thin",     12, .81, .82, 193, 77],
+  ["ultraThin",12.25, .77, .79, 180, 86],
+  ["thin",    12.375, .81, .82, 193, 77],
   ["regular",12.5, .85, .85, 205, 69],
   ["thick",    13, .89, .89, 215, 60],
   ["ultraThick", 13.5, .932, .93, 223, 54],
