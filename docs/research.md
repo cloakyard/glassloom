@@ -1336,15 +1336,15 @@ Each replay committed once. The contact logs are independent of movie timing. Th
 
 ### WebGL frame work on the M2 Max
 
-Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-199154a04da314af` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
+Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-34ca44b3124ea9eb` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
 
 | Browser and order | 1080p p95, individual → grouped | 4K p95, individual → grouped |
 | --- | --- | --- |
-| Chromium 161, individual first | 19.4 → 16.3 ms | 18.9 → 18.7 ms |
-| WebKit 27.2, individual first | 28 → 34 ms | 44 → 36 ms |
-| WebKit 27.2, grouped first | 29 → 35 ms | 40 → 36 ms |
+| Chromium 161, individual first | 18.3 → 16.8 ms | 16.6 → 16.8 ms |
+| WebKit 27.2, individual first | 34 → 34 ms | 44 → 37 ms |
+| WebKit 27.2, grouped first | 32 → 33 ms | 43 → 40 ms |
 
-These times include browser scheduling and waiting for JavaScript to observe GPU completion. In WebKit, grouping cost 6 ms at 1080p in both orders and saved 4–8 ms at 4K. The 1080p p95 frame interval stayed at 18–19 ms. The test cannot establish when a frame reached the display.
+These times include browser scheduling and waiting for JavaScript to observe GPU completion. In WebKit, grouping tied or added 1 ms at 1080p and saved 3–7 ms at 4K. The 1080p p95 frame interval stayed at 18–19 ms. The test cannot establish when a frame reached the display.
 
 For a moving photo under these fixed-depth lenses, [the package check](../site/scripts/check-apple-gpu.mjs) now limits the 95th percentile to one texture bind and zero parameter writes per frame. On WebKit, five grouped 1080p draws fell from ten binds and five parameter writes to five binds and no writes. Forced readback matched 192/192 WebGL frames across target resizes, foreground swaps, memory modes and material changes. Timing with forced readback was 5.69 ms before and 5.71 ms after.
 
@@ -1354,11 +1354,13 @@ On macOS 27.3.1 (26C91), Chromium 161 ran software WebGPU and WebGL 2 in light a
 
 To compare two passing builds, run `GLASSLOOM_WEB_PACKAGE="$WEB" node site/scripts/test-luminance-photos.mjs "$OUT"` once per extracted package with separate output directories. Use `python3 scripts/verify-luminance-photos.py --stable --compare "$BEFORE" "$AFTER" --folder "$CHECK"` to compare both preview and settled frames. The archived regression test still requires its original low-contrast baseline.
 
-Comparing `glassloom-1833c33c8ba88c84` with `glassloom-199154a04da314af`, 10 of 392 images differed by one color level outside the label crops. The same build varied between runs. Requesting full tile paints for screenshots preserved the normal motion path. All 392 pairs then matched byte for byte, including a repeat against the extracted ZIP. Run `node site/scripts/test-foreground-motion.mjs --pixels "$AFTER" "$CHECK"` to check the 1,176 label crops against the graded atlas.
+Two captures of the unchanged baseline `glassloom-199154a04da314af` differed by one color level outside the labels in a single settled frame. `glassloom-34ca44b3124ea9eb` matched all 392 frames of one baseline exactly and differed from the other only in that same frame. All 1,176 label crops matched. Run `node site/scripts/test-foreground-motion.mjs --pixels "$AFTER" "$CHECK"` to check the 1,176 label crops against the graded atlas.
 
-Add `--motion` to the capture command with a separate output folder, then run `node site/scripts/test-foreground-motion.mjs --live "$MOTION" "$CHECK"`. In two isolated runs and one concurrent run, no label reversed ink or lost its backing between draws across 4,284 intervals. Peak bytes per three-label read fell from 82,944 to 64,512 on WebGPU and 57,888 on WebGL 2. Both staging buffers fell from 128 to 64 KiB. Chromium’s software p95 draw intervals ranged from 17.2 to 24.1 ms in isolation and reached 47.2 ms under concurrent rendering. The prior build reached 44.1 ms under the same load. An earlier 12-second timeout remains a risk under heavier contention.
+Run `node --test site/scripts/test-foreground-history.mjs` to check a host redraw while a contrast read is pending or its sample key has already settled. Reapplying the recorded backing repaired all 48 mismatches. Teardown cleared all 24 stale attributes. Across 5,760 unchanged redraws the repair caused no DOM writes, new transfers or scheduled frames.
 
-For hardware motion checks add `--motion --apple chromium` or `--motion --apple webkit` to the capture command. On M2 Max, Chromium 161 and WebKit 27.2 verified the active Apple adapters for 960 updates in total, with no ink changes between draws. Their largest p95 submission intervals were 10.5 and 20 ms respectively. These are browser observations. Physical mobile display timing and visible flashes remain unverified.
+Add `--motion` to the capture command with a separate output folder, then run `node site/scripts/test-foreground-motion.mjs --live "$MOTION" "$CHECK"`. On the isolated 0.3.0 candidate, Chromium’s software p95 draw intervals ranged from 18.1 to 24.6 ms across WebGPU and WebGL 2. No label reversed ink or lost backing across 1,428 intervals. Under concurrent browser and simulator load, the earlier `glassloom-40e8fcd6e4def75a` run timed out at 12 seconds after 79 draws of the dark WebGL scene. The repeat completed all four sequences with zero reversals but reached 195.8 ms p95. These runs used the same foreground code. The two load conditions cannot establish a speedup. Three-label reads peaked at 64,512 bytes on WebGPU and 57,888 on WebGL 2, down from 82,944. Both staging buffers fell from 128 to 64 KiB.
+
+For hardware motion checks, capture with `--motion --apple chromium` or `--motion --apple webkit`. Then run `node site/scripts/test-foreground-motion.mjs --live "$MOTION" "$CHECK" --apple chromium` or substitute `webkit`. On M2 Max, Chromium 161 and WebKit 27.2 verified the active Apple adapters for 960 updates in total. All 2,856 label intervals matched the graded photo states, with no ink reversals or loss of backing. The largest p95 submission intervals were 10.1 and 19 ms respectively. Browser submission times do not establish mobile display timing or rule out visible flashes.
 
 ### Web slider presentation on the M2 Max
 
@@ -4407,6 +4409,8 @@ Run `python3 scripts/check-swipe-motion --contact-sweep "$WEB" "$OUT"` once per 
 
 At 900 pt/s the first sweep’s peak rose from 5.39 to 7.11 pt and the second fell from 7.40 to 5.48 pt. In the second sweep’s worst close (iPhone gesture 12, 128 pt at 2,000 pt/s), SwiftUI received moves at 167 and 200 ms. WKWebView also received one at 184 ms. The native row was still at rest 17 ms after lift. The candidate added 0.95 pt to an existing mismatch. The 60 and 120 Hz replay had no reversals across 576 paths on each of the archived and fresh candidate sweeps. Replay aligns to lift delivery. Live comparison uses touch timestamps.
 
+The same replay now reports input counts and timestamp skew. In a new 27.3 sweep, 29 of 48 pairs delivered equal move counts within 1 ms. Their mean errors were 3.58 pt for the first 100 ms and 0.98 pt later, with a 14.92 pt peak. For the other 19 pairs those figures were 5.36, 1.25 and 24.97 pt. At the largest gap, gesture 20 on iPhone, WebKit received two moves and SwiftUI received three. Replaying that sweep on `glassloom-199154a04da314af` and `glassloom-34ca44b3124ea9eb` gave the same results across 288 paths per build. The earlier 45.30 pt miss remains open.
+
 **Resting positions.** SwiftUI List on iPhone 17 and iPad A16 rested at 422 pixels (140.67 pt) and 282 pixels (141 pt) respectively across 18 archived open starts per device. Web uses 140.75 CSS px. The [checker](../scripts/check-swipe-motion) now grades each stop separately with the same 1 pt tolerance. It checks SwiftUI at the first frame at or after 620 ms and again at the end of the 680 ms recording. Two previous 1.02 pt iPhone misses were actually 0.94 pt. Conversely, gesture 5 in the archived iPad sweep was 1.07 pt short, so regrading that sweep fails.
 
 Both live sweeps passed all SwiftUI and WKWebView endpoints. Over 1,704 positions per simulator, the candidate averaged 2.76 pt on iPhone 17 (41.69 pt peak) and 1.62 pt on iPad A16 (20.60 pt peak). The prior sweep averaged 2.30 and 1.97 pt respectively. Physical touch and display timing remain open.
@@ -4541,6 +4545,8 @@ Scroll between the three [layout examples](../site/src/pages/showcase/layout.ast
 
 Run `node site/scripts/test-menu-interruptions.mjs <web-package> --load`. Repeat with `--baseline` and the package from `fe586f050`. On macOS 27.3.1 (26C91), the [replay](../site/scripts/test-menu-interruptions.mjs) improved from 384/600 to 600/600 across Chromium 161, Firefox 162 and WebKit 27.2. It covers synthetic touch and pen input at 402 and 820 CSS pixels, both text directions and both motion settings. A controlled clock checks that a late press inherits its lift, a cancellation can still stop a reveal and a row change delivered 520 ms late skips a settled glide.
 
+Use `node site/scripts/test-menu-ownership.mjs "$MODULE"` with a versioned module directory. In those three browsers, 660 simulated actions and 24 keyboard routes passed. Against the preceding build, hidden rows caused 72 late activations, 72 incorrect arrow skips and 48 selections during touch or pen slides. A hidden toolbar also broke focus return in 24 cases. All 216 failed cases now pass. The extended interruption suite passed 232 cases per browser.
+
 The additional Chromium run uses trusted CDP touch, 4× CPU throttling and capture-phase stalls. We timed pointer down to DOM expansion on an M2 Max. Each median covers two runs at both widths with and without Reduce Motion.
 
 | Stall | Before | 0.3.0 (`glassloom-61f3d92c4bac9481`) |
@@ -4552,7 +4558,7 @@ The additional Chromium run uses trusted CDP touch, 4× CPU throttling and captu
 
 Chromium deferred a zero-delay timer for about 100 ms after the longest stall. When less than 100 ms remains, the next paint checks the original deadline. Ordinary holds use a single timer. The same contacts passed focus, keyboard handoff, drag and single-activation checks. These timings exclude physical input and display latency.
 
-**Simulator holds.** On iPhone 17 and iPad A16 simulators running 27.3 (24C64), use `scripts/check-webkit-menu-shadow <extracted-web-package> <new-output> --load 0 100 160 260`. XCTest holds the trigger for 550 ms and slides to Lake. An outside tap separates trials. All 16 holds in the document and closed shadow tree each produced one pointer release, one selection and one dismissal. DOM expansion took 203–214 ms with up to 160 ms of blocked input and 263–281 ms with a 260 ms stall.
+**Simulator holds.** On iPhone 17 and iPad A16 simulators running 27.3 (24C64), use `scripts/check-webkit-menu-shadow <extracted-web-package> <new-output> --load 0 100 160 260`. XCTest holds the trigger for 550 ms and slides to Lake. An outside tap separates trials. All 16 holds in the document and closed shadow tree each produced one pointer release, one selection and one dismissal. DOM expansion took 203–217 ms with up to 160 ms of blocked input and 266–282 ms with a 260 ms stall.
 
 **Open issue with consecutive drags.** Add `--consecutive` to omit the outside taps. Both simulators lost pointer releases after the first drag, including with `--load 0 16 33 50`. On iPhone a separate zero-delay run also missed releases. A plain HTML button with no Glassloom handlers received only one of four releases in a control run. Keep this path open until the input sequence can be verified independently. Replaying a missing release could invoke the wrong command.
 
@@ -5006,7 +5012,7 @@ The three-label picker now reuses live computed styles. Across 120 material samp
 
 Under a scaled parent, the picker applied local lift and stretch distances directly to screen pixels. It now uses the same fractional scale calculation as the tab dock. On macOS 27.3.1 (26C91), compare the two package directories with `node site/scripts/test-picker-motion-work.mjs <current-module> <module-from-4a54d1ab1>`. Chromium 161, Firefox 162 and WebKit 27.2 passed all 48 half- and double-scale touch replays at virtual 60 and 120 Hz, including both text directions, reversals and cancellation. The raised face stayed within 0.08 CSS px of the lens. All 17,280 unscaled ticks matched the prior build.
 
-On iOS and iPadOS 27.3, the WebGL 2 fixture below passed eight XCTest drags per simulator. In the four scaled drags (½× and 1¼×), the maximum difference in center or size across 229 measured lens frames was 0.037 CSS px on iPhone 17 and 0.034 on iPad A16, rounded up. Each drag committed exactly once and the settled picker stopped requesting frames. This measures submitted geometry. Physical touch, display timing and the lighter raised rim still need comparison.
+On iOS and iPadOS 27.3, the WebGL 2 fixture below passed ten XCTest drags per simulator. In four scaled drags (½× and 1¼×), the largest difference in center or size across 229 lens frames was 0.038 CSS px on iPhone 17 and 0.035 on iPad A16, rounded up. With the middle radio hidden, all four drags stayed within 0.031 CSS px across 194 lens frames. The 60 WebGL frames against SwiftUI in standard and reduced motion had a maximum center error of 4.66 pt, a maximum width error of 1.34 pt and a mean RGB difference of 5.34 levels. Each drag committed exactly once and the settled picker stopped requesting frames. This measures submitted geometry. Physical touch, display timing and the lighter raised rim still need comparison.
 
 To repeat with the [archived inputs](integration.md#recheck-the-archived-comparisons), use a disposable checkout with site dependencies installed. For a baseline, build `534bb07ae` separately. Use the current travel scripts with `--baseline` and the older checkout’s motion work test.
 
