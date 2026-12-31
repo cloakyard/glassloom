@@ -3,7 +3,7 @@
 // neither tells us when a particular frame reached a physical display.
 import assert from "node:assert/strict";
 
-export async function measureFrames(page,{backend,overlay,frames,software,requireBackend=software,
+export async function measureFrames(page,{backend,overlay,frames,software,requireBackend=software,reverseLayouts=false,
   reportScene=scene=>console.log(JSON.stringify(scene))}) {
   await page.evaluate(installStudy,{backend,overlay,frames});
   for (const width of [1920,3840]) {
@@ -11,6 +11,7 @@ export async function measureFrames(page,{backend,overlay,frames,software,requir
     await page.setViewportSize({width:width/2,height:height/2});
     for (const count of [1,8,24]) {
       const layouts = backend === "Solid" ? ["opaque"] : count === 1 ? ["individual"] : ["individual","shared"];
+      if (reverseLayouts) layouts.reverse();
       for (const layout of layouts) {
         const scene = {width,height,count,layout};
         const report = await page.evaluate(scene => window.measureScene(scene),scene).catch(error => {
@@ -36,18 +37,24 @@ async function installStudy({backend,overlay,frames}) {
   const solid = backend === "Solid", webgl = backend === "WebGL 2";
   if (webgl) Object.defineProperty(navigator,"gpu",{value:undefined});
   const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
-  let queue, draws = 0;
+  const calls = {drawArrays:0,generateMipmap:0,blitFramebuffer:0};
+  const methods = Object.keys(calls);
+  let queue, submits = 0;
+  const draws = () => webgl ? calls.drawArrays : submits;
   if (webgl && window.WebGL2RenderingContext) {
-    const draw = WebGL2RenderingContext.prototype.drawArrays;
-    WebGL2RenderingContext.prototype.drawArrays = function(...args) {
-      draws++;
-      return draw.apply(this,args);
-    };
+    const proto = WebGL2RenderingContext.prototype;
+    for (const method of methods) {
+      const original = proto[method];
+      proto[method] = function(...args) {
+        calls[method]++;
+        return original.apply(this,args);
+      };
+    }
   } else if (!solid && window.GPUQueue) {
     const submit = GPUQueue.prototype.submit;
     GPUQueue.prototype.submit = function(...args) {
       queue = this;
-      draws++;
+      submits++;
       return submit.apply(this,args);
     };
   }
@@ -138,14 +145,18 @@ async function installStudy({backend,overlay,frames}) {
         const ready = performance.now();
         if (!solid && trace.length >= maxPending) await complete(trace[trace.length-maxPending]);
         offset = i;
-        const before = draws;
+        const before = draws(), prior = webgl && {...calls};
         sample = {ready,start:performance.now()};
         surface.invalidate();
         sample.animation = await tick();
         if (!sample.painted || !sample.encoded || !solid && (!sample.done || canvas.hidden)) throw Error("Missing frame " + i);
-        const work = draws-before;
+        const work = draws()-before;
         if (solid ? work !== 0 : webgl ? work < layers.length : work !== 1) {
           throw Error("Unexpected draw count " + work + " in frame " + i);
+        }
+        if (webgl) {
+          sample.calls = {};
+          for (const method of methods) sample.calls[method] = calls[method]-prior[method];
         }
         trace.push(sample);
         sample = null;
@@ -157,7 +168,7 @@ async function installStudy({backend,overlay,frames}) {
         s.interval = (trace[index+1]?.animation ?? end) - s.animation;
         if (!solid && s.completed === undefined) await complete(s);
       }
-      const lastDraw = draws, lastPaint = paints;
+      const lastDraw = draws(), lastPaint = paints;
       for (let i=0;i<32;i++) await tick();
       if (!solid && state.backend !== backend) throw Error(state.detail || state.mode);
       const stats = value => {
@@ -165,7 +176,8 @@ async function installStudy({backend,overlay,frames}) {
         const percentile = p => Number(sorted[Math.ceil(p*frames)-1].toFixed(2));
         return {median:percentile(.5),...(frames >= 20 && {p95:percentile(.95)})};
       };
-      return {paints,submissions,idleDraws:draws-lastDraw,idlePaints:paints-lastPaint,
+      return {paints,submissions,idleDraws:draws()-lastDraw,idlePaints:paints-lastPaint,
+        ...(webgl && {webglCallsPerFrame:Object.fromEntries(methods.map(m=>[m,stats(s=>s.calls[m])]))}),
         scheduleMs:stats(s => s.paint-s.start),paintMs:stats(s => s.painted-s.paint),
         encodeSubmitMs:stats(s => s.encoded-s.painted),intervalMs:stats(s => s.interval),
         ...(!solid && {maxPending,backpressureMs:stats(s => s.start-s.ready),

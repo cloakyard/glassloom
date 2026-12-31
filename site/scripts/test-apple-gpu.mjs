@@ -193,12 +193,13 @@ try {
     }
   } else {
     report.study = {frames:60,scale:2,overlay:true};
+    report.reverseLayouts = process.env.GLASSLOOM_REVERSE_LAYOUTS==="1";
     report.scenes = [];
     for (const backend of [...hardware,"Solid"]) {
       const page = await runner("timing",backend).newPage({deviceScaleFactor:2});
       await page.goto(origin);
       await measureFrames(page,{backend,overlay:true,frames:report.study.frames,requireBackend:true,
-        reportScene:scene=>report.scenes.push(scene)});
+        reverseLayouts:report.reverseLayouts,reportScene:scene=>report.scenes.push(scene)});
       await page.close();
     }
     assert.equal(report.scenes.length,26);
