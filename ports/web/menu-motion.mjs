@@ -812,7 +812,7 @@ export function menuMotion(panel,signal,keys=panel) {
     if (event.keyCode===229 || !dialogNavigation(event)) return;
     if (key==="Escape") return keyboard();
     if (key.length!==1 && !key.startsWith("Arrow") && !["Home","End","Enter","Tab"].includes(key)) return;
-    rows.interrupt();
+    rows.interrupt(key==="Tab" ? origin?.button : undefined);
     if (!panel.hasAttribute("data-gl-menu-direct")) return;
     // A keyboard handoff must expose the focused command immediately.
     // Tab can dismiss the menu from the current visible outline.
@@ -828,30 +828,35 @@ export function menuMotion(panel,signal,keys=panel) {
     hold:rows.hold,
     stop(reason,next) {
       keyboard();
-      rows.stop(next);
+      const from = origin;
+      // During the first 40 ms the trigger still carries the press.
+      // Let its existing contraction finish even if the returning panel
+      // has little or no distance left. Never carry it to a moved anchor.
+      const trigger = from?.button;
+      const canReturn = from && !next && !signal.aborted && !reduced.matches && panel.isConnected &&
+        reason!=="destroy" && reason!=="anchorHidden" && reason!=="error" &&
+        (!trigger || (trigger.isConnected && sameBox(menuAnchor(trigger),from.source)));
+      const keep = canReturn && lifts.has(trigger) ? trigger : next;
+      rows.stop(keep);
       // Switching commands reuses this panel immediately. Retire the
       // old reveal without cancelling the incoming button's contraction
       // or constructing a return shell that could never be presented.
       if (next) return stop(next);
-      const from = origin;
       const elapsed = running?.effect?.target===panel ?
         Math.min(standard.duration,running.currentTime ?? 0) : standard.duration;
       // Keep the painted outline between the sampled frames.
       // Read it before cancelling the reveal. A closed dialog may have
       // already discarded its mask, in which case use the nearest sample.
       let first;
-      if (from && elapsed>0 && elapsed%stepMs && !reduced.matches) {
+      if (canReturn && elapsed>0 && elapsed%stepMs) {
         const {clipPath,opacity,filter} = win.getComputedStyle(panel);
         if (clipPath!=="none") first = {clipPath,opacity,filter,offset:0};
       }
-      stop();
-      if (!from || signal.aborted || reduced.matches || elapsed<=0 ||
-          reason==="destroy" || reason==="anchorHidden" || reason==="error") return;
+      stop(keep);
+      if (!canReturn || elapsed<=0) return;
       const {button,box,source,path} = from;
       const end = first ? elapsed/stepMs : Math.round(elapsed/stepMs);
       if (!end) return;
-      if (!panel.isConnected ||
-          (button && (!button.isConnected || !sameBox(button.getBoundingClientRect(),source)))) return;
       const shell = panel.ownerDocument.createElement("div");
       if (!shell.showPopover) return;
       shell.className = "gl-menu-return";
@@ -894,7 +899,7 @@ export function menuMotion(panel,signal,keys=panel) {
         returning.events = followReturn(returning);
       }
       const animation = running;
-      animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
+      animation.onfinish = animation.oncancel = () => { if (running===animation) stop(button); };
       reduced.addEventListener("change",stop);
     },
     reposition,

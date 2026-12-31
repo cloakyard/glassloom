@@ -66,6 +66,7 @@ async function replay(slowFrame) {
       contact("up");
       activate();
       const target=bounds(panel);
+      sample(opener,40);
       reset();
       for(const held of [45,93,158,198]) for(const wait of [0,8.5,17,33.5,56]) {
         contact("down");
@@ -103,6 +104,51 @@ async function replay(slowFrame) {
       }
       contact("up",-35);
       reset();
+      // A gesture can be claimed after the reveal starts, while both
+      // the shrinking trigger and the expanding surface are visible.
+      row.revealJump=row.revealRegrip=row.continued=row.cancelled=0;
+      const exits=["cancel","lostpointercapture",kind==="commands"?"tab":"escape"];
+      for (const type of ["touch","pen"]) for (const phase of exits)
+        for (const ms of [0,8.5,17,33.5]) {
+          contact("down",0,type);
+          sample(opener,175);
+          contact("move",-35,type);
+          check(opened(),"No reveal to cancel");
+          const before=sample(opener,ms);
+          sample(panel,ms);
+          const [lift]=springs(opener);
+          check(reduced ? !lift && !panel.getAnimations().length : lift,"Incorrect lift before cancellation");
+          const alpha=getComputedStyle(opener).opacity;
+          if (phase==="tab" || phase==="escape") {
+            panel.dispatchEvent(phase==="tab" ? new KeyboardEvent("keydown",{key:"Tab",bubbles:true}) :
+              new Event("cancel",{cancelable:true}));
+            contact("up",-35,type);
+          } else contact(phase,-35,type);
+          check(!opened() && !commands && Math.abs(alpha-getComputedStyle(opener).opacity)<.002,
+            "Cancelled reveal changed trigger opacity or kept commands");
+          row.revealJump=Math.max(row.revealJump,change(before,bounds(opener)));
+          if (!reduced && ms===8.5 && phase==="cancel") {
+            // A short return can finish before the 40 ms contraction.
+            const shell=document.querySelector(".gl-menu-return");
+            shell.getAnimations()[0].finish();
+            await nextFrame();
+            await nextFrame();
+            check(!shell.isConnected,"A finished return remained visible");
+          }
+          if (lift && springs(opener)[0]===lift) {
+            lift.currentTime=ms+4;
+            if (bounds(opener).width<before.width) row.continued++;
+          }
+          const mid=bounds(opener);
+          contact("down",0,type);
+          row.revealRegrip=Math.max(row.revealRegrip,change(mid,bounds(opener)));
+          contact("move",-35,type);
+          check(opened(),"Re-grip failed to reveal");
+          check(change(sample(opener,40),rest)<.01,"Re-grip kept the trigger raised");
+          contact("up",-35,type);
+          reset();
+          row.cancelled++;
+        }
       if(kind==="title") {
         // Only the press scale is decorative. An ancestor transform
         // must still move the panel, even inside the contraction.
@@ -126,6 +172,7 @@ async function replay(slowFrame) {
         root.style.transform="";
         sample(panel,0);
         contact("cancel");
+        sample(opener,40);
         reset();
       }
       // The platform can claim a gesture before the hold fires. Also
@@ -256,8 +303,10 @@ for(const engine of [chromium,firefox,webkit]) {
       for(const row of Object.values(result)) {
         assert.equal(row.taps,20);
         if(!baseline) {
-          for(const key of ["releaseJump","clickJump","placement","repress","slideDrift","cancelJump","regripJump"])
+          for(const key of ["releaseJump","clickJump","placement","repress","slideDrift","cancelJump","regripJump","revealJump","revealRegrip"])
             assert(row[key]<.1,key+" changed the visible geometry");
+          assert.equal(row.cancelled,24);
+          assert.equal(row.continued,reduced?0:24);
           assert.equal(row.settling,reduced?0:16);
           assert.equal(row.interrupted,24);
           assert.equal(row.recovering,reduced?0:24);
