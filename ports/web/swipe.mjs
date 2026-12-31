@@ -582,9 +582,12 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             // ease it back in as travel grows from 1/8 to 1/4 of the row.
             if (!full && drag.track.widePickup && release.velocity) {
               const reach = Math.abs(drag.track.target-drag.from)/drag.width;
-              const early = Math.min(1,3-age*.06,Math.max(0,2-8*reach)**3);
+              const early = Math.min(1,3-age*.06,2-8*reach);
               if (early>0) {
-                const slow = early*drag.track.widePickup*(1-release.blend)**2;
+                // Restore carry sooner while the face is still at rest.
+                // Once it has travelled 4 pt, a late event must not give
+                // the already moving row that extra impulse.
+                const slow = early**(1+6*resting)*drag.track.widePickup*(1-release.blend)**2;
                 release.velocity *= 1-slow;
                 // A damped face still needs the full pickup ramp at low
                 // speed. Give it back continuously from 120 to 360 pt/s.

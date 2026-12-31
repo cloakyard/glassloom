@@ -97,9 +97,13 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     // A short burst can leave the rendered row behind the finger even
     // after 100 ms. Crossing the hold threshold must not skip that gap.
     let holdJump = 0, releaseJump = 0, flickJump = 0;
-    const pulls = wide ? [128] : single ? [91] : [100,154];
+    const pulls = (wide ? [128] : single ? [91] : [100,154]).map(dx=>[[10,8],[26,dx]]);
+    // A 100 pt flick sampled over three intervals crosses the initial
+    // pickup ramp while the row is only a few points from rest.
+    if (!single) pulls.push([[150,25+1/3],[167,55+2/3],[183,84+1/3],[200,100]]);
     for (const closing of [false,true]) for (const pull of pulls) {
-      const dx = (closing ? 1 : -1)*pull;
+      const toward = closing ? 1 : -1;
+      const [last,dx] = pull.at(-1);
       // Check the moving face as well as its origin. A one-millisecond
       // timing change must not select a visibly different release curve.
       let previous;
@@ -107,9 +111,8 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
         if (closing) row.reveal("trailing");
         else row.close();
         send("down",0,0);
-        send("move",Math.sign(dx)*8,10);
-        send("move",dx,26);
-        send("up",dx,26+hold);
+        for (const [time,distance] of pull) send("move",toward*distance,time);
+        send("up",toward*dx,last+hold);
         const pair = root.getAnimations({subtree:true});
         check(row.open!==closing && tray.inert===closing && pair.length===2,"hold stop");
         const positions = [0,80].map(time=>{
