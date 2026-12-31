@@ -76,6 +76,12 @@ python3 scripts/verify-default-sweeps.py --window target/fractional-warp
 
 Each of the 66 poses must match the visible 520 × 104 pixel strip within two levels per channel. The checker requires a matching DXGI presentation ID and an advancing refresh count for each pose. It reports the original 2× and matched 1× optical comparisons separately. The probe waits for confirmation between steps, so these results cannot establish continuous frame pacing.
 
+Schema 2 pauses for 400 ms at the origin and both reversals in each appearance. The present count must stay fixed while idle. After each pause, the first desktop read and first DXGI query must agree with the next pose. The printed time includes desktop readback.
+
+On Windows 11 ARM64 build 26300.10251 in UTM at 96 DPI, two VirtIO and three WARP runs passed all 30 resumptions. Every strip matched exactly, but DXGI confirmed only 323 of 330 poses. One more VirtIO launch failed before the first pose because no client samples were visible. Adding 1 ms between queries in four experimental runs still missed four of 264 confirmations. The probe retains its original retry timing.
+
+Against SwiftUI on macOS 27.3.1, each run passed 96 of 96 horizontal half-point changes at matched 1× and 32 at the original 2×. At 1× the right rim accounted for 51.7–51.8% of the light appearance error. Its motion gain was 1.405 in light appearance and 1.046–1.047 in dark appearance. Excess gain and intermittent DXGI confirmation remain open.
+
 ## Check continuous GPUI input
 
 Build `scripts/build-windows-arm64 -o target/shapes.zip shapes`. In a foreground Windows session at 96 DPI, run `python ports/windows/shape_fractional.py shapes.exe target/motion --matrix --ungated` for the visible-client check. For a separate swap-chain check, instrument a disposable build of `shapes.exe --fractional`. Record the pose on render, the ID from `GetLastPresentCount` after each successful present and the count and refresh from `GetFrameStatistics` on a separate 1 ms poll. Count a pose only if one of its submissions has a matching ID and an advancing refresh.

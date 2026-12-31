@@ -64,6 +64,19 @@ pub(super) fn run(driver: D3D_DRIVER_TYPE, dir: &Path) -> Result<Value> {
                 255,
             ]);
             let label = format!("{theme}-{step}");
+            // Stop at the origin and both turning points. The very next
+            // present must move the lenses without a preparatory redraw.
+            let pause = if matches!(step, 1 | 9 | 25) {
+                let before = unsafe { chain.GetLastPresentCount()? };
+                let idle = std::time::Instant::now();
+                std::thread::sleep(std::time::Duration::from_millis(400));
+                window.pump()?;
+                let after = unsafe { chain.GetLastPresentCount()? };
+                ensure!(before == after, "Unexpected idle present before {label}");
+                Some(json!({"id":after,"idleUs":idle.elapsed().as_micros() as u64}))
+            } else {
+                None
+            };
             let start = std::time::Instant::now();
             let pixels = frame.present(&label, &input, &draws)?;
             let id = unsafe { chain.GetLastPresentCount()? };
@@ -99,11 +112,11 @@ pub(super) fn run(driver: D3D_DRIVER_TYPE, dir: &Path) -> Result<Value> {
             let dxgi = samples.pop().unwrap();
             capture(&dir.join(format!("{label}.png")), &pixels, size)?;
             rows.push(json!({"theme":theme,"step":step,"submitted":id,
-                "observedUs":observed,"desktop":visible,"dxgi":dxgi,"earlier":samples}));
+                "observedUs":observed,"desktop":visible,"dxgi":dxgi,"earlier":samples,"pause":pause}));
         }
     }
     Ok(
-        json!({"schema":1,"mode":"fractional","adapter":renderer.adapter,"desktopVerified":true,
+        json!({"schema":2,"mode":"fractional","adapter":renderer.adapter,"desktopVerified":true,
         "windowDpi":unsafe{GetDpiForWindow(window.0)},"poses":rows}),
     )
 }

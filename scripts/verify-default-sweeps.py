@@ -211,6 +211,27 @@ def dxgi_receipts(rows):
     return dict(acknowledged=matches, distinct_refreshes=refreshes, rereads=rereads)
 
 
+def first_after_pause(rows):
+    """Require the first desktop observation and DXGI query to see each resumed pose."""
+    delays = []
+    for i, row in enumerate(rows):
+        pause = row["pause"]
+        if row["step"] not in (1, 9, 25):
+            assert pause is None
+            continue
+        previous = rows[i-1]
+        assert pause["idleUs"] >= 400_000
+        assert pause["id"] == previous["submitted"] == row["submitted"] - 1
+        assert not row["earlier"] and row["dxgi"].get("present") == row["submitted"], row
+        assert row["dxgi"]["refresh"] > previous["dxgi"]["refresh"], row
+        desktop = row["desktop"]
+        assert desktop["retries"] == 0 and len(desktop["attempts"]) == 1, row
+        first = desktop["attempts"][0]
+        assert first["verified"] and first["maxError"] <= 2 and first["withinTwo"] == 45
+        delays.append(row["observedUs"])
+    return delays
+
+
 def horizontal_rim(actual, native, mask):
     """Measure residual motion against a box-filtered reference at 96 DPI."""
     erode = BASE["MOTION"]["SHAPES"]["erode"]
@@ -241,6 +262,13 @@ def window_probe(folder):
     assert len(rows) == 66
     receipts = dxgi_receipts(rows)
     print(report["adapter"], "66 poses", receipts)
+    assert report["schema"] in (1, 2)
+    if report["schema"] == 2:
+        delays = first_after_pause(rows)
+        assert len(delays) == 6
+        print("First observation after pause (µs)", delays)
+    else:
+        print("Schema 1 did not test recovery after a pause.")
     motion = BASE["MOTION"]
     origin = json.loads((ORIGINAL / "capture.json").read_text())
     sweeps = json.loads((HERE / "capture.json").read_text())

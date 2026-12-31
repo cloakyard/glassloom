@@ -91,6 +91,23 @@ class VisibleSweep(unittest.TestCase):
         with self.assertRaises(AssertionError):
             receipts(rows)
 
+    def test_first_pose_after_pause_needs_uninterrupted_first_receipts(self):
+        check = study["first_after_pause"]
+        for step in (1, 9, 25):
+            previous = dict(step=step-1, submitted=8, pause=None, dxgi=dict(refresh=50))
+            first = dict(verified=True, maxError=0, withinTwo=45)
+            row = dict(step=step, submitted=9, pause=dict(id=8, idleUs=400000),
+                       dxgi=dict(present=9, refresh=51), earlier=[], observedUs=30000,
+                       desktop=dict(retries=0, attempts=[first]))
+            self.assertEqual(check([previous, row]), [30000])
+            for change in (dict(pause=dict(id=8, idleUs=399999)),
+                           dict(pause=dict(id=7, idleUs=400000)),
+                           dict(earlier=[previous["dxgi"]]),
+                           dict(dxgi=dict(present=9, refresh=50)),
+                           dict(desktop=dict(retries=1, attempts=[dict(verified=False), first]))):
+                with self.assertRaises(AssertionError):
+                    check([previous, row | change])
+
     def test_rim_motion_residual_uses_the_projected_native_grid(self):
         # An ideal 1× approximation can still differ on the original 2× grid.
         mask = np.zeros((40, 40), dtype=bool)
