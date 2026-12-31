@@ -143,8 +143,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     zoom = delta;
   }
   function liftFace(event) {
-    pressure(true,false,event?.pointerType==="touch" ? event.timeStamp : undefined,
-      event?.pointerType || "keyboard");
+    pressure(true,false,event?.timeStamp,event?.pointerType || "keyboard");
   }
 
   // A stale touch click can swallow a newer mouse or pen click before
@@ -168,15 +167,15 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       const across = touch ? event.clientX>=b.left-64 && event.clientX<=b.right+64
         : event.clientX>=b.left && event.clientX<b.right;
       pressure(across && event.clientY>=b.top-vertical && event.clientY<b.bottom+vertical,
-        true,touch ? event.timeStamp : undefined);
+        true,event.timeStamp);
     },
-    end({touch},event) {
+    end(_,event) {
       tapGuard?.abort();
-      finish(false,touch ? event.timeStamp : undefined);
+      finish(false,event.timeStamp);
     },
     cancel(stamp,cause) {
       if (cause?.pointerType!=="mouse" && cause?.pointerType!=="pen") tapGuard?.abort();
-      finish(true,stamp);
+      finish(true,stamp ?? cause?.timeStamp);
     },
   });
   if (link) bindLinkPress(button,signal,release);
@@ -187,9 +186,9 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     release(stamp);
     if (tracking) finish();
   };
-  const cancel = link ? reset : bindActivation(button,signal,reset,button,(down,cancelled)=>{
-    if (down) liftFace();
-    else finish(cancelled);
+  const cancel = link ? reset : bindActivation(button,signal,reset,button,(down,cancelled,stamp)=>{
+    if (down) pressure(true,false,stamp,"keyboard");
+    else finish(cancelled,stamp);
   },escapeOwner);
 
   // Return activates immediately. Only its visual feedback lasts until up.
@@ -200,8 +199,8 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     const opts = {capture:true,signal:tracking.signal};
     watchGesture(button,tracking.signal,finish);
     button.addEventListener("blur",finish,opts);
-    win.addEventListener("keyup",event=>{ if (event.key==="Enter") finish(false); },opts);
-    liftFace();
+    win.addEventListener("keyup",event=>{ if (event.key==="Enter") finish(false,event.timeStamp); },opts);
+    liftFace(e);
   },{signal});
   reduced.addEventListener("change",() => {
     clock.cancel(frame);

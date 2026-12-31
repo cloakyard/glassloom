@@ -502,11 +502,11 @@ export function bindActivation(element,signal,release,field=element,onSpace,esca
   // undefined is idle. false waits for a revoked Space to lift, without
   // retaining a detached button, observer or path if that lift is lost.
   let space;
-  function endSpace(cancelled) {
+  function endSpace(cancelled,stamp) {
     if (!space) return;
     space.events.abort();
     space = false;
-    onSpace?.(false,cancelled);
+    onSpace?.(false,cancelled,stamp);
   }
   const interrupt = () => endSpace(true);
   const cancel = stamp => { interrupt(); release?.(stamp); };
@@ -536,7 +536,7 @@ export function bindActivation(element,signal,release,field=element,onSpace,esca
     button.addEventListener("blur",interrupt,options);
     button.ownerDocument.defaultView.addEventListener("pointerdown",interrupt,options);
     // Keep the tint and Space activation on the same observer and lifetime.
-    onSpace?.(true,false);
+    onSpace?.(true,false,event.timeStamp);
   },{signal});
   element.addEventListener("keyup",event=>{
     if (event.key!==" " || space===undefined) return;
@@ -544,7 +544,7 @@ export function bindActivation(element,signal,release,field=element,onSpace,esca
     if (space) space.checkField?.();
     const button = event.target;
     const stale = !space || button!==space.button;
-    endSpace(stale || event.defaultPrevented);
+    endSpace(stale || event.defaultPrevented,event.timeStamp);
     space = undefined;
     if (!stale || event.defaultPrevented) return;
     // Preventing keyup leaves the browser armed for a later key, even

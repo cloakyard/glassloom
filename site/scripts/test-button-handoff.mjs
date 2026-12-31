@@ -12,7 +12,7 @@ const {outputFiles}=await build({entryPoints:[join(root,"button.mjs")],
   bundle:true,write:false,format:"iife",globalName:"glass",loader:{".wgsl":"text"}});
 const css=await readFile(join(root,"layout.css"),"utf8");
 
-function run({reduce,measure,sparse}) {
+function run({reduce,measure,sparse,queued}) {
   let now=1000, id=0;
   const pending=new Map();
   Object.defineProperty(performance,"now",{configurable:true,value:()=>now});
@@ -26,9 +26,10 @@ function run({reduce,measure,sparse}) {
   }
   const rows=[];
   for (const variant of ["button","navigation","custom","link"]) {
-    for (const [first,second] of [["touch","mouse"],["touch"," "],["pen","mouse"],
-      ["touch","pen"],["pen","touch"],["mouse","touch"],["touch","touch"]]) {
-      if (variant==="link" && second===" ") continue;
+    for (const [first,second,exit="up"] of [["touch","mouse"],["touch"," "],["pen","mouse"],
+      ["touch","pen"],["pen","touch"],["mouse","touch"],["touch","touch"],
+      ["Enter","touch"],[" ","touch"],["pen","touch","cancel"],["mouse","touch","move"]]) {
+      if (variant==="link" && (first===" " || second===" ")) continue;
       for (const gap of [0,48,100,184]) {
         const el=document.body.appendChild(document.createElement(variant==="link"?"a":"button"));
         if (variant==="link") el.href="#save";
@@ -37,21 +38,24 @@ function run({reduce,measure,sparse}) {
         face.style.cssText="width:132px;height:44px";
         const controller=glass.mountGlassButton(el,{navigation:variant==="navigation",
           ...(variant==="custom"?{pointerScale:1.06,touchScale:1.18}:{})});
-        function send(type,kind) {
+        function send(type,kind,stamp=now) {
           const box=el.getBoundingClientRect();
-          const e=kind===" " ? new KeyboardEvent("key"+type,{key:kind,bubbles:true})
+          const e=kind===" " || kind==="Enter" ? new KeyboardEvent("key"+type,{key:kind,bubbles:true})
             : new PointerEvent("pointer"+type,{pointerType:kind,pointerId:4,isPrimary:true,
-              bubbles:true,buttons:type==="down"?1:0,clientX:box.left+box.width/2,clientY:box.top+box.height/2});
-          Object.defineProperty(e,"timeStamp",{value:now});
+              bubbles:true,buttons:type==="down" || type==="move"?1:0,
+              clientX:type==="move"?box.right+80:box.left+box.width/2,clientY:box.top+box.height/2});
+          Object.defineProperty(e,"timeStamp",{value:stamp});
           el.dispatchEvent(e);
         }
         const tint=key=>+face.style.getPropertyValue("--gl-"+key);
         const start=now, up=start+150, turn=up+gap, h=.001;
-        send("down",first);
+        // A long task can queue the entire sequence before the first frame.
+        if (queued) now=turn;
+        send("down",first,start);
         // Include coalesced delivery and a relabel while the face returns.
         if (gap) {
-          now=up;
-          send("up",first);
+          if (!queued) now=up;
+          send(exit,first,up);
         }
         if (first===second) face.style.width="196px";
         if (!sparse) tick(turn-h);
@@ -60,7 +64,7 @@ function run({reduce,measure,sparse}) {
         else now=turn;
         const at=controller.scale, box=el.getBoundingClientRect(), width=face.getBoundingClientRect().width;
         const pressure=tint("pressure"), direct=tint("touch-pressure");
-        if (!gap) send("up",first);
+        if (!gap) send(exit,first);
         send("down",second);
         tick(turn);
         const caught=controller.scale;
@@ -91,7 +95,7 @@ function run({reduce,measure,sparse}) {
           throw Error("The return did not settle");
         controller.destroy();
         el.remove();
-        rows.push({variant,first,second,gap,jump,slope,tintJump,path});
+        rows.push({variant,first,second,exit,gap,jump,slope,tintJump,path});
       }
     }
   }
@@ -108,13 +112,18 @@ for (const engine of [chromium,firefox,webkit]) {
       const measure=process.argv.includes("--measure");
       const rows=await page.evaluate(run,{reduce,measure});
       const sparse=await page.evaluate(run,{reduce,measure,sparse:true});
-      for (const [i,row] of rows.entries())
-        assert.deepEqual(sparse[i].path,row.path,JSON.stringify([row.variant,row.first,row.second,row.gap]));
+      const queued=await page.evaluate(run,{reduce,measure,sparse:true,queued:true});
+      for (const [i,row] of rows.entries()) {
+        const label=JSON.stringify([row.variant,row.first,row.second,row.exit,row.gap]);
+        assert.deepEqual(sparse[i].path,row.path,label);
+        if (!measure) assert.deepEqual(queued[i].path,row.path,"Queued "+label);
+      }
       assert.deepEqual(await page.pageErrors(),[]);
       await page.close();
       const max=key=>Math.max(...rows.map(r=>r[key]));
       console.log(JSON.stringify({engine:engine.name(),version:browser.version(),reduce,
-        count:rows.length,jump:max("jump"),tintJump:max("tintJump"),slope:max("slope"),
+        count:rows.length,queuedMismatches:rows.filter((r,i)=>r.path.some((v,j)=>v!==queued[i].path[j])).length,
+        jump:max("jump"),tintJump:max("tintJump"),slope:max("slope"),
         jumps:rows.filter(r=>r.jump>.01).length}));
       if (!measure) for (const row of rows) {
         assert(row.jump<.01 && row.slope<.2 && row.tintJump<.001,JSON.stringify(row));
