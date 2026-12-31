@@ -468,7 +468,11 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         stop();
         draw(x,{from:x,edge,committed});
       }
-      drag = {box:root.getBoundingClientRect(),from:offset,caught,edge,committed};
+      const box = root.getBoundingClientRect(), width = root.offsetWidth;
+      // Input is in viewport pixels. Keep the pickup, spring and command
+      // threshold in row pixels, including coalesced samples and re-grips.
+      const scale = box.width && width && Math.round(box.width)!==width ? width/box.width : 1;
+      drag = {box,scale,from:offset,caught,edge,committed};
     },
     move({axis,x,dx,touch},event,history) {
       if (axis !== "x") return;
@@ -478,9 +482,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // one pointermove per sample or coalesces them into a packet.
       drag.width ??= root.clientWidth;
       if (history && touch && !drag.caught && !spring && !reduced.matches) {
-        for (const point of history) moveTo(point.clientX-x,true,point.timeStamp);
+        for (const point of history) moveTo((point.clientX-x)*drag.scale,true,point.timeStamp);
       }
-      moveTo(dx,touch,event.timeStamp,event.type==="pointerup");
+      moveTo(dx*drag.scale,touch,event.timeStamp,event.type==="pointerup");
     },
     end({axis,touch}, event) {
       const box = root.getBoundingClientRect();

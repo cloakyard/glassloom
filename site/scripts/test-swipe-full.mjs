@@ -176,6 +176,17 @@ async function replay({devices,dir,baseline,reduced,paired}) {
     probe(kind+"-short",220,"open",{kind});
     probe(kind+"-full",240,"leading",{kind});
   }
+  // A scaled list must arm the same command at the same local travel.
+  // Touch crosses at 25 + 189, while mouse and pen cross at 234.
+  for (const scale of [.5,2]) {
+    root.style.transform = "scaleX("+scale+")";
+    for (const kind of ["touch","mouse","pen"]) {
+      const trigger = kind==="touch" ? 214 : 234;
+      probe(kind+"-short-"+scale,(trigger-2)*scale,"open",{kind});
+      probe(kind+"-full-"+scale,-trigger*scale,"trailing",{kind});
+    }
+  }
+  root.style.transform = "";
   // Once a row is open the visible label still describes the old command.
   // A host refresh must not silently change what a click or Return runs.
   const second = {label:"Flag",color:"orange",run:run("flag")};
