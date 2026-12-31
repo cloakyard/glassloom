@@ -129,19 +129,30 @@ console.log("Verified", version, "install commands, D3D11 feature and standalone
 const fallback = querySelector(pages.get(preview).doc, 'a[href="/#film"]');
 assert(fallback, "Existing package links must lead to the homepage player");
 const landing = await page("/");
-const upgrade = "/docs/try-glassloom-02/";
-assert(querySelector(docs.doc, `main a[href="${upgrade}"]`), "Missing source starter");
+const development = "/docs/try-glassloom-03/";
+assert(querySelector(docs.doc, `main a[href="${development}"]`), "Missing development starter");
+const starterPage = (await page(development)).doc;
+const starterCommands = shellCommands(starterPage);
+for (const name of ["macos-03","windows-03","linux-03"]) {
+  assert(querySelector(docs.doc, `main a[href="${development}#${name}"]`) &&
+    querySelector(starterPage, "#"+name), "Unreachable setup for "+name);
+}
 if (!pending) {
   assert.doesNotMatch(landing.html, /release candidate|awaiting publication/i);
   assert(querySelector(landing.doc, `.release a[href="https://crates.io/crates/glassloom"]`),
     "The landing page must link to the published crate");
   assert(querySelector(landing.doc, `.closing a[href="${setup}"]`), "Missing first app link");
 }
-const sourceGuide = (await page(upgrade)).doc;
+// The published crate still links to its own setup guide.
+const sourceGuide = (await page("/docs/try-glassloom-02/")).doc;
 const browserSetup = "/docs/run-the-web-preview/";
 const desktopCommands = shellCommands(sourceGuide);
 const web = (await page(browserSetup)).doc;
 const webCommands = shellCommands(web);
+const npmSetup = "install-glassloom-web-with-npm";
+assert(querySelector(docs.doc, `main a[href="${browserSetup}#${npmSetup}"]`) &&
+  querySelector(web, "#"+npmSetup) && webCommands.includes("npm install @cloakyard/glassloom"),
+  "Missing npm setup or copyable command");
 if (published) {
   const name = `Glassloom-Web-${version}.zip`;
   const href = `https://github.com/cloakyard/glassloom/releases/download/v${version}/${name}`;
@@ -173,6 +184,10 @@ assert(querySelector(study, "#study button#compare") && querySelector(study, '#c
   "Motion demo is missing the Clear and Frosted comparison or its result");
 console.log("Verified the SwiftUI comparison, motion demo and performance guides");
 for (const python of ["python3", "python"]) {
+  const dev = [python + " scripts/install ../glassloom-slider", "cd ../glassloom-slider", "cargo run"];
+  if (python==="python") dev.push("cargo run --locked --features windows-glass");
+  assert.equal(starterCommands.filter(command=>command===dev.join("\n")).length, python==="python" ? 1 : 2,
+    "Unexpected development slider commands for "+python);
   const block = [python + " scripts/install ../glassloom-02", "cd ../glassloom-02", "cargo run"].join("\n");
   assert(desktopCommands.includes(block), "Missing standalone install sequence for " + python);
   assert(webCommands.includes("node ports/web/build.mjs ../glassloom-web\n" +
