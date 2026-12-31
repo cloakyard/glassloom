@@ -160,6 +160,29 @@ async function setup(mode) {
       cover.remove();
       if (preview || commands.length || !window.test.open()) throw Error("Covered row accepted a slide");
     },
+    prepareScroll() {
+      root.style.cssText="height:180px;overflow:auto";
+      bar.style.marginBlock="80px 200px";
+    },
+    async scroll() {
+      // Scroll does not bubble across a shadow boundary. Keep the menu
+      // over its button both before dismissal and during the contraction.
+      const shift=async (target,y)=>{
+        const top=target.getBoundingClientRect().top;
+        root.scrollTop=y;
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        if (root.scrollTop!==y || target.getBoundingClientRect().top!==top-24)
+          throw Error("Scroll left "+target.className+" behind");
+      };
+      await shift(panel,24);
+      menu.close();
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const shell=root.querySelector(".gl-menu-return");
+        const [animation]=shell.getAnimations();
+        animation.pause();
+        await shift(shell,48);
+      }
+    },
     focus:()=>button.focus(),other:()=>editor.focus(),
     openFromEditor:()=>{editor.focus();button.click();},sibling:()=>sibling.focus(),
     settled:()=>Promise.all(panel.getAnimations().map(a=>a.finished)),
@@ -250,6 +273,10 @@ async function run(engine,viewport) {
         assert.deepEqual(state.commands.slice(commands.length),[command]);
         assert.equal(state.open,false);
       }
+      await page.evaluate(()=>window.test.prepareScroll());
+      await tap();
+      await page.evaluate(()=>window.test.settled());
+      await page.evaluate(()=>window.test.scroll());
       assert.deepEqual(await page.pageErrors(),[]);
     }
   } finally { await browser.close(); }

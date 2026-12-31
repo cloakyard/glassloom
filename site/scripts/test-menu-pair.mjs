@@ -110,6 +110,25 @@ async function mount({bottom,rtl,mode}) {
       animation.currentTime=0;
       check(shell.getBoundingClientRect().top===box.top &&
         getComputedStyle(shell).clipPath===clip,"jump during return");
+      // A fling can keep moving the bar after dismissal. A re-grip
+      // should pick up the same outline at the new position.
+      const opener=buttons[0];
+      for (const a of [animation,...opener.getAnimations()]) {
+        a.pause();
+        a.currentTime=120;
+      }
+      const returning=getComputedStyle(shell).clipPath;
+      scrollTo(0,64);
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      check(shell.isConnected && shell.getBoundingClientRect().top===box.top-32 &&
+        animation.currentTime===120 && getComputedStyle(shell).clipPath===returning,"return lost opener");
+      opener.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",isPrimary:true}));
+      opener.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+      const outline=clip=>clip.match(/-?[\d.]+(?=px)/g)?.map(Number);
+      const resumed=outline(getComputedStyle(panel).clipPath), expected=outline(returning);
+      check(!shell.isConnected && expanded(0) && expected.length===resumed?.length &&
+        expected.every((v,i)=>Math.abs(v-resumed[i])<.01),
+        "scroll restarted reveal on re-grip");
     },
     row() {
       if (mode==="viewport") {

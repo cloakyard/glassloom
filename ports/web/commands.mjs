@@ -1,6 +1,6 @@
 import {disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
 import {availableArea,revealItem} from "./editing-viewport.mjs";
-import {menuAnchor,menuMotion,touchMenuPosition,watchMenuExit} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -439,9 +439,10 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     next?.focus();
   }, true);
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
-  for (const view of [window,window.visualViewport]) if (view) {
-    listen(view,"resize",position);
-    listen(view,"scroll",position,true);
+  watchMenuAnchor(bar,events.signal,position);
+  if (window.visualViewport) {
+    listen(window.visualViewport,"resize",position);
+    listen(window.visualViewport,"scroll",position,true);
   }
   if (navigator.virtualKeyboard) listen(navigator.virtualKeyboard,"geometrychange",position);
   return {invoke:id => dispatch(id), enabled:id => dispatch(id,undefined,true),

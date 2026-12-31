@@ -37,6 +37,17 @@ export function watchMenuExit(panel, launcher, signal, active, dismiss) {
   watch(panel.getRootNode());
 }
 
+// Element scroll events stay inside their tree. Watch each enclosing
+// shadow root as well as the page while following the launcher.
+export function watchMenuAnchor(button,signal,follow) {
+  const win = button.ownerDocument.defaultView;
+  const options = {capture:true,signal};
+  win.addEventListener("resize",follow,options);
+  win.addEventListener("scroll",follow,options);
+  for (let root=button.getRootNode();root.host;root=root.host.getRootNode())
+    root.addEventListener("scroll",follow,options);
+}
+
 // A menu follows its resting launcher, never the temporary press scale.
 // A popover can reposition on every frame, including the first 40 ms.
 // Detach only this effect so ancestor translation and zoom still apply.
@@ -653,6 +664,25 @@ export function menuMotion(panel,signal,keys=panel) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running, origin, returning;
+  // A fling can outlive the menu. The inert return is fixed in the top
+  // layer, so carry its outline with the button until the fade finishes.
+  function followReturn({button,shell,source,box}) {
+    const events = new AbortController();
+    function follow() {
+      const anchor = menuAnchor(button);
+      if (!button.isConnected || anchor.width!==source.width || anchor.height!==source.height) return stop();
+      if (sameBox(anchor,returning.source)) return;
+      const left = box.left+(anchor.left-source.left);
+      const top = box.top+(anchor.top-source.top);
+      shell.style.left = left+"px";
+      shell.style.top = top+"px";
+      // Re-grip compares both boxes before reversing the current phase.
+      returning.source = anchor;
+      returning.box = new DOMRect(left,top,box.width,box.height);
+    }
+    watchMenuAnchor(button,events.signal,follow);
+    return events;
+  }
   function reposition(source,detached=false) {
     if (!origin) return;
     const {source:anchor,box:before,button} = origin;
@@ -684,6 +714,7 @@ export function menuMotion(panel,signal,keys=panel) {
     rows.settleLift(keep);
     running?.cancel();
     running = undefined;
+    returning?.events?.abort();
     returning?.fade?.cancel();
     returning?.shell.remove();
     returning = undefined;
@@ -793,6 +824,7 @@ export function menuMotion(panel,signal,keys=panel) {
           [{opacity:Number(win.getComputedStyle(button).opacity)*(1-end*stepMs/55)},{offset:1}] :
           [{opacity:0,offset:0},{opacity:0,offset:1-55/(end*stepMs)},{offset:1}];
         returning.fade = button.animate?.(fade,timing);
+        returning.events = followReturn(returning);
       }
       const animation = running;
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
