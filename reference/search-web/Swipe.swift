@@ -107,7 +107,9 @@ final class Probe: UIView {
         let x = layer.convert(.zero as CGPoint, to: target).x
         samples.append([(t*100).rounded()/100,(x*100).rounded()/100])
         #if SWIPE_CONTACT
-        if let released, t >= released + 620 {
+        // Retain the 620 ms checkpoint and observe through the same
+        // 680 ms tail as WKWebView, even when delivery trails the touch.
+        if let released, t >= released + 680 {
             link?.isPaused = true
             let file = URL.documentsDirectory.appending(path: "swipe-\(count).json")
             let record = ["events": events, "frames": samples]

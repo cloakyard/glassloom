@@ -442,7 +442,12 @@ SWEEP = mirrored(((100, 900, 250), (80, 600, 267), (100, 1600, 200),
                   (120, 1100, 250), (76, 1250, 200), (128, 2000, 200)))
 
 
-def contact_trace(row, index, origin, web, pulls=CONTACT):
+# (closed origin, open travel) measured at the next touch down, after
+# the previous spring settled. SwiftUI snaps to 422 @3x or 282 @2x pixels.
+NATIVE_STOPS = {"iPhone-17": (16, 140.67), "iPad-A16": (20, 141)}
+
+
+def contact_trace(row, index, origin, web, pulls=CONTACT, *, span=140.75):
     """Validate input and observations separately. Use lift time as the common origin."""
     frames, events = row["frames"], row["events"]
     opening = index % 2 == 0
@@ -468,16 +473,23 @@ def contact_trace(row, index, origin, web, pulls=CONTACT):
             or not any(1 < (x-events[0][2])*direction < length-1 for _, _, x in events)
             or events[1][0] < 115 or abs(expected-up) > 20):
         raise ValueError("Unexpected travel or lift time")
-    samples = [(t-up, x-origin) for t, x in frames]
-    if (samples[0][0] > -100 or samples[-1][0] < 600 or
+    samples = [(round(t-up, 2), x-origin) for t, x in frames]
+    if (samples[0][0] > -100 or samples[-1][0] < (600 if web else 620) or
             any(b[0]-a[0] > 65 for a, b in zip(samples, samples[1:]))):
         raise ValueError("Missing contact or release frames")
-    start, stop = (0, -140.75) if opening else (-140.75, 0)
-    for (time, position), target in ((samples[0], start), (samples[-1], stop)):
+    start, stop = (0, -span) if opening else (-span, 0)
+    # Keep the original SwiftUI checkpoint even when a longer recording
+    # lets us distinguish a late landing from an incorrect destination.
+    checks = [(samples[0], start)]
+    if not web:
+        checks.append((next(p for p in samples if p[0] >= 620), stop))
+    checks.append((samples[-1], stop))
+    for (time, position), target in checks:
         if abs(position - target) > 1:
             side = "Web" if web else "SwiftUI"
             raise ValueError(f"{side} row at lift {time:+.2f} ms was {position:.2f} pt, "
-                             f"expected {target:.2f} ± 1 pt")
+                             f"expected {target:.2f} ± 1 pt. Lift delivery lag {events[-1][1]-up:.2f} ms, "
+                             f"last position {samples[-1][1]:.2f} pt at {samples[-1][0]:.2f} ms")
     if web:
         if (row["trusted"] is not True or row["actions"] or
                 row["buttons"] != (["Later", "Flag"] if opening else []) or
@@ -495,12 +507,12 @@ def compare_contact(native, web, model, pulls=CONTACT):
             or len(native["samples"]) != 2*len(pulls)
             or len(web["records"]) != len(native["samples"])):
         raise ValueError("Missing gestures or wrong simulator")
-    origin = {"iPhone-17": 16, "iPad-A16": 20}[model]
+    origin, span = NATIVE_STOPS[model]
     print(model, web["module"])
     groups = {}
     for i, (ref, row) in enumerate(zip(native["samples"], web["records"])):
         try:
-            a = contact_trace(ref, i, origin, False, pulls)
+            a = contact_trace(ref, i, origin, False, pulls, span=span)
             b = contact_trace(row, i, 0, True, pulls)
         except ValueError as exc:
             raise ValueError(f"{model} gesture {i+1}: {exc}") from exc

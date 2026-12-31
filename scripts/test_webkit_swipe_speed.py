@@ -173,6 +173,25 @@ class IntermediateHold(unittest.TestCase):
     def test_final_pause(self):
         self.check([(0, 195), (150, 170), (250, 95), (350, 95)])
 
+    def test_native_pixel_stops_at_original_checkpoint(self):
+        # The later frame is at rest. It must not rescue a late landing.
+        for model, position, passes in [("iPhone-17", -139.73, True), ("iPhone-17", -139.66, False),
+                                        ("iPad-A16", -139.93, False), ("iPad-A16", -140, True)]:
+            origin, span = grade["NATIVE_STOPS"][model]
+            row = dict(events=[[t, t, x] for t, x in [(0, 195), (150, 170), (250, 95), (350, 95)]],
+                       frames=[[t, origin-span*min(t/1030, 1)] for t in range(0, 1031, 10)])
+            row["frames"][97][1] = origin + position
+            with self.subTest(model=model, position=position):
+                args = (row, 2, origin, False, grade["HOLDS"])
+                if passes:
+                    grade["contact_trace"](*args, span=span)
+                else:
+                    with self.assertRaisesRegex(ValueError, r"lift \+620.00 ms"):
+                        grade["contact_trace"](*args, span=span)
+                row["frames"] = row["frames"][:97]
+                with self.assertRaisesRegex(ValueError, "Missing contact"):
+                    grade["contact_trace"](*args, span=span)
+
     def test_slow_drag_or_regrip_with_same_lift_time(self):
         for move in [[(330, 100)], [(250, 95), (315, 105), (330, 95)]]:
             with self.subTest(move=move), self.assertRaisesRegex(ValueError, "final hold"):
