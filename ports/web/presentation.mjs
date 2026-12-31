@@ -44,7 +44,8 @@ export function presentationMotion(dialog,signal,spring) {
     reduced.addEventListener("change",stop);
     running.onfinish = running.oncancel = stop;
   }
-  function slide(offset) {
+  function slide(offset,from) {
+    if (from) return play([from,{}]);
     if (Math.abs(offset)<.5) return stop();
     play([{translate:"0 "+offset+"px"},{translate:"0 0"}]);
   }
@@ -244,12 +245,22 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     const next = Math.min(sizes.length-1,index);
     grip.setAttribute("aria-valuemin",String(Math.round(sizes[0])));
     grip.setAttribute("aria-valuemax",String(Math.round(sizes.at(-1))));
-    // Commit the detent and accessible value once. Animate only the
-    // difference between the released top edge and the committed one.
-    const offset = pull + edge(sizes[next]) - edge(preview);
+    // Moving the committed box would open a gap beneath a shrinking
+    // sheet. Start at the released geometry and let the new detent supply
+    // the destination. Overscroll alone stays on the translation path.
+    const offset = pull;
+    let from;
+    if (settle && sheet && preview!==sizes[next] && motion.enabled()) {
+      from = {height:dialog.style.height};
+      if (expand && expansion(preview)!==expansion(sizes[next])) {
+        const style = win.getComputedStyle(dialog);
+        for (const key of ["bottom","width","paddingBottom","borderBottomLeftRadius","borderBottomRightRadius"])
+          from[key] = style[key];
+      }
+    }
     translate(0);
     resize(sizes[next]);
-    if (settle && sheet) motion.slide(offset);
+    if (settle && sheet) motion.slide(offset,from);
     else motion.stop();
     if (index !== selected) {
       selected = index;
@@ -279,14 +290,18 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
   function pickup() {
     // Catch the visible edge if a second press interrupts the return.
     const offset = sheet ? motion.catchSlide() : 0;
-    translate(offset);
     const sizes = stops();
     dragHeight = edge(preview)-offset;
     dragExpanded = expand;
     // Both viewport resize listeners cancel the gesture.
     dragMin = edge(sizes[0]);
     dragMax = edge(sizes.at(-1));
-    caught = clamp(dragHeight)-dragHeight;
+    const visible = clamp(dragHeight);
+    caught = visible-dragHeight;
+    // Keep the visible shape on re-grip. Only displacement outside
+    // the detents belongs to elastic translation.
+    if (visible!==edge(preview)) resize(heightAt(visible));
+    translate(caught);
   }
   function move(dy) {
     const raw = dragHeight-dy;

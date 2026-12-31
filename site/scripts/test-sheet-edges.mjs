@@ -21,14 +21,14 @@ function replay() {
     sheet.open(opener);
     for (const animation of dialog.getAnimations()) animation.finish();
   };
-  function sample() {
+  function sample(committed) {
     const rect=dialog.getBoundingClientRect(), css=getComputedStyle(dialog);
     if (document.activeElement!==grip || grip.getAttribute("role")!=="slider")
       throw Error("Lost accessible grip focus");
     const value=+grip.getAttribute("aria-valuenow");
-    if (value!==Math.round(rect.height) || value<+grip.getAttribute("aria-valuemin") ||
+    if (value!==Math.round(committed??rect.height) || value<+grip.getAttribute("aria-valuemin") ||
         value>+grip.getAttribute("aria-valuemax") || grip.getAttribute("aria-valuetext")!==value+" pixels")
-      throw Error("Accessible grip value disagrees with visible height");
+      throw Error("Accessible grip value disagrees with sheet height");
     return [rect.x,rect.y,rect.width,rect.height,parseFloat(css.paddingBottom),
       parseFloat(css.borderBottomLeftRadius),value];
   }
@@ -62,23 +62,39 @@ function replay() {
   states.reverse=sample();
   up("cancel");
   states.cancelled=sample();
-  const next=hold();
-  next("move",-264);
-  const before=sample()[1];
-  next("up",-264);
-  const [snap]=dialog.getAnimations();
-  if (snap) {
+  const jump=(a,b)=>Math.max(...a.slice(0,-1).map((value,i)=>Math.abs(value-b[i])));
+  function settle(dy,expected) {
+    const next=hold();
+    next("move",dy);
+    const before=sample();
+    next("up",dy);
+    const [snap]=dialog.getAnimations();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (snap) throw Error("Unexpected motion on release");
+      return;
+    }
+    if (!snap) throw Error("Missing detent motion");
     snap.pause();
     snap.currentTime=0;
-    states.snapJump=sample()[1]-before;
+    // The accessible value commits on lift. The box starts at the held
+    // shape and keeps equal side and bottom insets through the morph.
+    states.snapJump=Math.max(states.snapJump??0,jump(sample(expected),before));
+    const {duration}=snap.effect.getTiming();
+    for (let t=0;t<duration;t+=1000/120) {
+      snap.currentTime=t;
+      const [x,y,,height]=sample(expected);
+      if (Math.abs(innerHeight-y-height-x)>.1) throw Error("Sheet detached during snap");
+    }
     snap.currentTime=40;
-    const y=sample()[1];
+    const live=sample(expected);
     const second=hold();
-    states.pickup=sample()[1]-y;
+    states.pickup=Math.max(states.pickup??0,jump(sample(),live));
     second("move",12);
-    states.follow=sample()[1]-y;
+    states.followError=Math.max(states.followError??0,Math.abs(sample()[1]-live[1]-12));
     second("cancel");
   }
+  settle(-128,460);
+  settle(-264,812);
   states.committed=sample();
   const stale=hold();
   stale("move",172);
@@ -166,8 +182,8 @@ for (const engine of [chromium,firefox,webkit]) {
       assert.deepEqual(states.changes,[460,812,460]);
       if (reducedMotion==="reduce") assert.equal(states.snapJump,undefined);
       else {
-        assert(Math.abs(states.snapJump)<.1 && Math.abs(states.pickup)<.1,JSON.stringify(states));
-        assert(Math.abs(states.follow-12)<.2,JSON.stringify(states));
+        assert(states.snapJump<.1 && states.pickup<.1,JSON.stringify(states));
+        assert(states.followError<.2,JSON.stringify(states));
       }
       await page.keyboard.press("End");
       const resized=async (width,height,visible)=>{
