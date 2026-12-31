@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {isDeepStrictEqual} from "node:util";
 import {build} from "esbuild";
 import {chromium,firefox,webkit} from "playwright";
+import {tabKey} from "./tab-key.mjs";
 
 const root=process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url));
 const {outputFiles}=await build({entryPoints:[join(root,"navigation.mjs")],bundle:true,write:false,
@@ -44,10 +45,12 @@ function mount({scenario,flat,shadow,dir,style}) {
   let redirected=false;
   const redirect=()=>get("field-b").focus();
   const whenFocused=handler=>b.addEventListener("focus",handler,{once:true});
-  if (scenario==="compact-stop") {
+  if (scenario==="compact-stop" || scenario==="visibility-stop") {
     select("b");
     get("field-b").focus();
     a.disabled=true;
+  }
+  if (scenario==="compact-stop") {
     window.compact=async()=>{
       const sample=async display=>{
         b.style.display=display;
@@ -58,6 +61,11 @@ function mount({scenario,flat,shadow,dir,style}) {
       const expanded=await sample("");
       return [compact,expanded];
     };
+  } else if (scenario==="visibility-stop") {
+    dock.style.width="340px";
+    container.querySelector("style").textContent+=
+      "@media (min-width:400px){#dock #b{visibility:hidden}} #dock.compact #b{visibility:hidden}";
+    window.entry=()=>[scope.activeElement?.id,...[a,b,get("c")].filter(tab=>tab.tabIndex===0).map(tab=>tab.id)];
   } else if (scenario==="compact-arrow") b.style.display="none";
   else if (scenario.startsWith("replace")) whenFocused(()=>select("c"));
   else if (scenario.startsWith("destroy")) whenFocused(()=>tabs.destroy());
@@ -114,6 +122,7 @@ for (const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch();
   try {
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+    const forward=await tabKey(page), back=forward.replace("Tab","Shift+Tab");
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     await page.addScriptTag({content:outputFiles[0].text});
@@ -121,7 +130,7 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.emulateMedia({colorScheme:dir==="ltr"?"light":"dark",reducedMotion:dir==="ltr"?"no-preference":"reduce"});
       for (const shadow of [false,true]) for (const flat of [true,false]) {
         const states={};
-        for (const scenario of ["ordinary","host","click","arrow","compact-arrow","compact-stop","external-click","replace-click","replace-arrow",
+        for (const scenario of ["ordinary","host","click","arrow","compact-arrow","compact-stop","visibility-stop","external-click","replace-click","replace-arrow",
           "destroy-click","destroy-arrow",...(flat ? [] : ["disable","blur","drag","reorder"])]) {
           await page.evaluate(mount,{scenario,flat,shadow,dir,style:css.join("\n")});
           if (scenario.endsWith("arrow")) await page.keyboard.press(dir==="ltr"?"ArrowRight":"ArrowLeft");
@@ -129,13 +138,31 @@ for (const engine of [chromium,firefox,webkit]) {
             const stops=await page.evaluate(()=>compact());
             if (!isDeepStrictEqual(stops,[["c"],["b"]]))
               failures.push({engine:engine.name(),dir,shadow,flat,scenario,stops});
+          } else if (scenario==="visibility-stop") {
+            // Wait for the initial size notification. Every change below
+            // leaves the three buttons and the dock the same size.
+            await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+            const enter=async id=>{
+              await page.keyboard.press(back);
+              assert.deepEqual(await page.evaluate(()=>entry()),[id,id]);
+              await page.keyboard.press(forward);
+              assert.deepEqual(await page.evaluate(()=>entry()),["field-b",id]);
+            };
+            for (const width of [402,390]) {
+              await page.setViewportSize({width,height:844});
+              await enter(width===402?"c":"b");
+            }
+            for (const compact of [true,false]) {
+              await page.locator("#dock").evaluate((el,value)=>el.classList.toggle("compact",value),compact);
+              await enter(compact?"c":"b");
+            }
           } else await page.evaluate(()=>exercise());
           await page.keyboard.press("x");
           const observed=states[scenario]=await page.evaluate(()=>read());
           const value=scenario.startsWith("replace") || scenario==="compact-arrow"?"c":"b";
           const remembered=flat ? null : scenario==="disable" || scenario.startsWith("destroy")?"a":value;
           const handoff=["blur","external-click"].includes(scenario) || (scenario==="reorder" && observed[5]);
-          const focus=handoff ? "outside" : ["host","click","arrow","disable","drag","compact-stop"].includes(scenario) ? "field-b" : value;
+          const focus=handoff ? "outside" : ["host","click","arrow","disable","drag","compact-stop","visibility-stop"].includes(scenario) ? "field-b" : value;
           const edits=["click","arrow","compact-arrow","external-click"].includes(scenario)?[value]:[];
           const want=[value,remembered,focus,focus!==value?"x":"",edits];
           if (scenario==="reorder") want.push(observed[5]);

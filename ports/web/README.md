@@ -1339,7 +1339,7 @@ const layout = mountArrangement(chart, {
 
 The dock keeps `tabs.selection` when a section is hidden. If hiding every section would strand focus on a tab or its panel, the dock moves focus to the accessory when present. `tabs.value` gives the visible tab. An explicit choice replaces the remembered key. Ordering applies within each section. Unknown IDs are ignored and unlisted tabs keep their relative order. Use `order: []` to restore the original order. Arrow keys wrap across sections. The host controls minimization. Set `--gl-tab-height`, `--gl-tab-gap`, `--gl-header-height` and `--gl-accessory-height` on the dock to adjust spacing.
 
-If a compact layout hides the selected tab with `display: none`, the first visible enabled tab becomes reachable with the Tab key. The open panel and the host’s selection stay in place. When the layout expands, keyboard entry returns to the selected tab. Use `hiddenSections` when you also want to change the visible panel. Avoid relying on `visibility: hidden` alone to move keyboard entry because that change may leave every tab the same size.
+If a compact layout hides the selected tab with `display: none` or `visibility: hidden`, Tab and Shift+Tab enter the group at the first visible enabled tab. The open panel and the host’s selection stay in place. Keyboard entry returns to the selected tab when it reappears. Glassloom rechecks visibility on traversal, including when a media query leaves the tab’s size unchanged. Use `hiddenSections` to change the visible panel too.
 
 ### Update badges without moving focus
 

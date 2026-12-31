@@ -2,7 +2,7 @@ import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider, focusPane, paneSpan} from "./panes.mjs";
-import {bindContact, canShowFocus, disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
+import {bindContact, canShowFocus, dialogNavigation, disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -96,6 +96,11 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     throw new Error("Tabs need unique IDs and an enabled choice");
   }
   activate(initial);
+  // A visibility-only breakpoint can leave every box unchanged. Refresh
+  // before native Tab traversal, even when focus is outside the tab list.
+  group.ownerDocument.addEventListener("keydown", event => {
+    if (event.key === "Tab" && dialogNavigation(event) && group.isConnected) syncStop();
+  }, {signal,capture:true});
   if (!adaptive) {
     // Adaptive docks already observe each button for indicator placement.
     const sizes = new group.ownerDocument.defaultView.ResizeObserver(syncStop);
