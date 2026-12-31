@@ -10,6 +10,9 @@ const validationOnly = process.argv[3]==="--validation-only";
 const display = process.argv[3]==="--display";
 assert(process.argv.length<=4 && (!process.argv[3] || display || validationOnly));
 const gpu = ["WebGPU","WebGL 2"];
+// Only these archived ZIPs predate the two-ink material chart.
+const beforeColors = new Set(["glassloom-d5206039bab890fe","glassloom-399bcba0e46238ad",
+  "glassloom-fcdf8b319e714007","glassloom-10ab0f2a849e792b","glassloom-6c51160181dca8b9"]);
 let identity;
 for (const engine of [display ? "chrome" : "chromium","webkit"]) {
   async function load(phase) {
@@ -28,6 +31,19 @@ for (const engine of [display ? "chrome" : "chromium","webkit"]) {
     }
     const expected = phase!=="validation" ? {[phase]:[...gpu,"Solid"]}
       : {order:gpu,opaque:["Solid"],loss:gpu,budget:gpu,recovery:gpu};
+    if (phase==="validation" && (d.materialColors!==undefined || !beforeColors.has(d.version))) {
+      const cases = gpu.flatMap(backend=>["light","dark"].flatMap(colorScheme=>
+        [false,true].map(stress=>({backend,colorScheme,stress}))));
+      expected["material colors"] = cases.map(c=>c.backend);
+      assert.deepEqual(d.materialColors.map(({minima,...c})=>c),cases);
+      for (const {minima} of d.materialColors) {
+        assert.deepEqual(minima.map(m=>m.name),["ultraThin","thin","regular","thick","ultraThick"]);
+        for (const {primary,secondary} of minima) {
+          assert(Number.isFinite(primary) && Number.isFinite(secondary));
+          assert(secondary>=4.5 && primary>secondary && primary<=21,"Invalid protected ink contrast");
+        }
+      }
+    }
     assert.deepEqual(d.observed.map(x=>[x.stage,x.backend]),
       Object.entries(expected).flatMap(([stage,backends])=>backends.map(b=>[stage,b])));
     for (const row of d.observed) {
