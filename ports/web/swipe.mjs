@@ -574,9 +574,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
             release.pickup = Math.max(resting*Math.max(0,Math.min(1,3-Math.abs(velocity)/45)),
               Math.max(0,1-age/25)*Math.max(0,1-Math.abs(drag.track.start-drag.from)/4));
             release.velocity = velocity*(offset-drag.from)>0 ? velocity*(1-release.blend*(1-pick)*.7) : 0;
-            // Carry the pickup speed only in the direction of motion.
-            // Fade it out quadratically while the face is barely visible.
-            if (!full && catchup*release.velocity>0) release.velocity += catchup*pick*pick;
+            // Ease in the pickup speed without a velocity kink at 16 pt.
+            // Give a trailing face extra carry until half the pull is visible.
+            if (!full && catchup*release.velocity>0) {
+              const pull = Math.abs(drag.track.target-drag.from);
+              const lag = Math.max(0,.5-moved/Math.max(1,pull));
+              release.velocity += catchup*pick**3*(4-3*pick)*(1+lag);
+            }
             // A brief flick may release before the face has acquired the
             // spring's speed. Restore carry from 33 to 50 ms after pickup or
             // ease it back in as travel grows from 1/8 to 1/4 of the row.

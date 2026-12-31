@@ -96,11 +96,15 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     const peak = Math.max(...errors), mean = errors.reduce((a,b)=>a+b,0)/errors.length;
     // A short burst can leave the rendered row behind the finger even
     // after 100 ms. Crossing the hold threshold must not skip that gap.
-    let holdJump = 0, releaseJump = 0, flickJump = 0;
+    let holdJump = 0, releaseJump = 0, flickJump = 0, pickupJump = 0;
     const pulls = (wide ? [128] : single ? [91] : [100,154]).map(dx=>[[10,8],[26,dx]]);
     // A 100 pt flick sampled over three intervals crosses the initial
     // pickup ramp while the row is only a few points from rest.
     if (!single) pulls.push([[150,25+1/3],[167,55+2/3],[183,84+1/3],[200,100]]);
+    // Around 900 pt/s the row can catch up to half the pull just as the
+    // finger lifts. Check continuity on both sides of that crossover.
+    const pickup = [[150,13],[166,29],[183,46],[200,63],[216,79+1/3],[233,93+1/3],[250,100]];
+    if (!single) pulls.push(pickup);
     for (const closing of [false,true]) for (const pull of pulls) {
       const toward = closing ? 1 : -1;
       const [last,dx] = pull.at(-1);
@@ -120,8 +124,10 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
           return position();
         });
         if (previous) {
-          if (hold>=100) holdJump = Math.max(holdJump,Math.abs(positions[0]-previous[0]));
+          const launch = Math.abs(positions[0]-previous[0]);
+          if (hold>=100) holdJump = Math.max(holdJump,launch);
           const jump = Math.abs(positions[1]-previous[1]);
+          if (pull===pickup) pickupJump = Math.max(pickupJump,launch,jump);
           if (hold<50) flickJump = Math.max(flickJump,jump);
           else releaseJump = Math.max(releaseJump,jump);
         }
@@ -130,6 +136,7 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     }
     row.close();
     if (!baseline) check(flickJump<5,"flick release jump "+flickJump);
+    if (!baseline) check(pickupJump<1.5,"pickup release jump "+pickupJump);
     if (!baseline) check(holdJump<1.5,"hold threshold jump "+holdJump);
     if (!baseline) check(releaseJump<3,"hold release jump "+releaseJump);
     if (single) {
@@ -228,6 +235,6 @@ export async function checkSwipeSpeed(page,dir,baseline,variant="paired") {
     row.destroy();
     await frame();
     check(!actions.length && !button.style.transform && !tray.isConnected,"late action or style after teardown");
-    return {count:errors.length,mean,peak,holdPeak,sweep,holdJump,releaseJump,flickJump};
+    return {count:errors.length,mean,peak,holdPeak,sweep,holdJump,releaseJump,flickJump,pickupJump};
   },{trials,dir,baseline,variant});
 }
