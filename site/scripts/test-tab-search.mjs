@@ -396,6 +396,11 @@ async function exercise(page,width) {
       verify(await read(),"selected",span);
     }
   }
+  // WebKit keeps its tap overlay at the original bounds while the input
+  // grows. On iPad that leaves a dark disc over the expanding field.
+  const highlight=await page.locator("#term").evaluate(el=>
+    getComputedStyle(el).getPropertyValue("-webkit-tap-highlight-color"));
+  if (highlight) assert.equal(highlight,"rgba(0, 0, 0, 0)");
   await tap("term");
   const editing=await settle(page,"editing");
   verify(editing,"editing",width);

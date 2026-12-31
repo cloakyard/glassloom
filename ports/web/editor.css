@@ -584,6 +584,9 @@
 }
 [data-gl-search-field] input {
   appearance: none;
+  /* The keyboard and expanding field already confirm activation. WebKit's
+     tap overlay would stay behind on the original circular hit target. */
+  -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
   /* Keep the text and hit target inside the unraised field. */
   position: absolute;
