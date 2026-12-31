@@ -18,7 +18,7 @@ if (!files.includes("commands.mjs")) {
 async function setup(mode) {
   const {mountCommands}=await import("/commands.mjs");
   const host=document.querySelector("article");
-  let scope=mode==="light" ? host : host.attachShadow({mode:mode==="nested"?"closed":mode});
+  let scope=mode==="light" || mode==="slotted" ? host : host.attachShadow({mode:mode==="nested"?"closed":mode});
   let sibling;
   if (mode==="nested") {
     sibling=scope.appendChild(document.createElement("input"));
@@ -27,6 +27,12 @@ async function setup(mode) {
   scope.innerHTML='<link rel="stylesheet" href="/commands.css"><section><nav></nav><input id="editor"></section>';
   await new Promise(resolve=>scope.querySelector("link").onload=resolve);
   const root=scope.querySelector("section"),bar=root.querySelector("nav"),editor=root.querySelector("#editor");
+  // Light DOM with a scrolling wrapper in the host's shadow tree.
+  let pane=root;
+  if (mode==="slotted") {
+    pane=host.attachShadow({mode:"open"}).appendChild(document.createElement("div"));
+    pane.appendChild(document.createElement("slot"));
+  }
   const commands=[];
   const items=["Coast","Lake","River"].map(label=>({id:label,label,run:()=>commands.push(label)}));
   // A custom element can mount its children before it joins the document.
@@ -161,7 +167,7 @@ async function setup(mode) {
       if (preview || commands.length || !window.test.open()) throw Error("Covered row accepted a slide");
     },
     prepareScroll() {
-      root.style.cssText="height:180px;overflow:auto";
+      pane.style.cssText="height:180px;overflow:auto";
       bar.style.marginBlock="80px 200px";
     },
     async scroll() {
@@ -169,9 +175,9 @@ async function setup(mode) {
       // over its button both before dismissal and during the contraction.
       const shift=async (target,y)=>{
         const top=target.getBoundingClientRect().top;
-        root.scrollTop=y;
+        pane.scrollTop=y;
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-        if (root.scrollTop!==y || target.getBoundingClientRect().top!==top-24)
+        if (pane.scrollTop!==y || target.getBoundingClientRect().top!==top-24)
           throw Error("Scroll left "+target.className+" behind");
       };
       await shift(panel,24);
@@ -201,7 +207,7 @@ async function run(engine,viewport) {
         body:'<!doctype html><meta name="viewport" content="width=device-width">'+
           '<article></article><button id="outside" style="position:fixed;top:720px;height:56px">Outside</button>'});
     });
-    for (const reducedMotion of ["no-preference","reduce"]) for (const mode of ["light","open","closed","nested"]) {
+    for (const reducedMotion of ["no-preference","reduce"]) for (const mode of ["light","slotted","open","closed","nested"]) {
       await page.emulateMedia({reducedMotion});
       await page.goto("http://localhost/");
       await page.evaluate(setup,mode);
