@@ -223,8 +223,17 @@ export async function checkLayout(browser, accelerated) {
     if (!accelerated) await page.addInitScript(disableGlassAPIs);
     try {
       await page.goto(url.href);
-      await page.waitForFunction(() => document.querySelectorAll('[data-mode]:not([data-mode^="Checking"])').length === 3);
-      assert.equal(await page.locator("#study canvas:not([hidden])").count(), accelerated ? 6 : 3);
+      // Each example warms independently as it approaches the viewport.
+      for (const selector of [".scene","#stacks .backdrop","#shapes .backdrop"]) {
+        const host = page.locator(selector);
+        await host.scrollIntoViewIfNeeded();
+        await page.waitForFunction(({selector,accelerated}) => {
+          const el = document.querySelector(selector);
+          return el.dataset.mode && !el.dataset.mode.startsWith("Checking") &&
+            el.querySelector("canvas").width > 1 &&
+            el.querySelectorAll("canvas:not([hidden])").length === (accelerated ? 2 : 1);
+        },{selector,accelerated});
+      }
       const shapes = await compareShapes(page, colorScheme, accelerated);
       const geometry = await compareStacks(page, colorScheme);
       const labels = await checkLabels(page, colorScheme);

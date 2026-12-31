@@ -120,7 +120,7 @@ const labels = [
   const mode = root.querySelector("#renderer")!;
   function mount(host: Element, paintBackdrop: (canvas: HTMLCanvasElement, dark: boolean) => void) {
     const [art, canvas] = host.querySelectorAll("canvas");
-    return mountSurface({art, canvas, shader, paintBackdrop,
+    return mountSurface({art, canvas, shader, paintBackdrop, viewportMargin:240,
       layers: [...host.querySelectorAll(".surface")].map(el => shapeLayer(el, () => ({
         strength: .6, continuous: el.hasAttribute("data-continuous"),
       }))),
