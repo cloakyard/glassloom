@@ -230,7 +230,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
           for (const el of [first,second]) el.style.cssText = "position:fixed;left:31px;top:37px;width:110px;height:58px";
           let strength = .5, key = 0, visible = true, pair = false, dark = false, resolve, reject, frame = 0;
           if (trace) trace.frame = () => (cached ? "cached" : "reference")+" frame "+frame;
-          let top = 1, clip, foreground, overlay, revision, lost, increased = false;
+          let top = 1, clip, foreground, overlay, revision, lost, fault, increased = false;
           const presented = [];
           const layers = [
             {target:first, enabled:() => visible, present:state => presented[0] = state.contrast,
@@ -246,12 +246,16 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             layers, opaque:() => opaque,
             increaseContrast:() => increased,
             appearance:() => dark ? "dark" : "light",
-            backdropKey:cached ? () => key : undefined,
+            backdropKey:cached ? () => {
+              if (fault === "key") throw Error("Private key");
+              return fault ?? key;
+            } : undefined,
             paintBackdrop(el, dark) {
               if (work) work.paints++;
               const ctx = el.getContext("2d");
               ctx.fillStyle = dark ? "#241643" : "#4b90ce";
               ctx.fillRect(0,0,el.width,el.height);
+              if (fault) ctx.drawImage(fault,0,0);
               ctx.fillStyle = key ? "#ffffff" : "#ffb82f";
               for (let i=0;i<el.width;i+=17) ctx.fillRect(i,0,6,el.height);
               if (!layers.length) {
@@ -264,7 +268,7 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
               }
             },
             onState(state) {
-              if (state.reason === "backdrop-lost") { lost = state; return; }
+              if (state.reason === "backdrop-lost" || state.reason === "backdrop-error") { lost = state; return; }
               if (state.reason) reject(new Error(backend+" "+(cached?"cached":"reference")+
                 " frame "+frame+" ("+state.reason+") "+state.detail+(trace?.first ? " "+trace.first : "")));
               if (!state.backend) return;
@@ -728,6 +732,24 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             const expected = reference[frame-1];
             if (canvas.hidden || work.paints !== 1 || !work.uploads || pixels.length !== expected.length ||
                 pixels.some((v,i) => v !== expected[i])) throw new Error(backend + " stale frame after backdrop loss");
+            // The host can retire an image between a frame request and paint.
+            // Recover the original key without rebuilding the device.
+            const closed = await createImageBitmap(art);
+            closed.close();
+            for (fault of [closed,"key"]) {
+              lost = undefined;
+              work = {paints:0,uploads:0,draws:0,compiles:0};
+              surface.invalidate();
+              await new Promise(requestAnimationFrame);
+              if (!canvas.hidden || art.width !== 1 || canvas.width !== 1 || hasFrameData() ||
+                  lost?.reason !== "backdrop-error" || lost.backend || lost.available || lost.canRetry ||
+                  lost.detail.includes("Private") || work.uploads || work.draws || work.paints !== (fault === closed ? 1 : 0))
+                throw Error(backend + " retained a failed backdrop");
+              fault = undefined;
+              const recovered = await sample();
+              if (canvas.hidden || !work.uploads || work.compiles || recovered.length !== expected.length ||
+                  recovered.some((v,i) => v !== expected[i])) throw Error(backend + " failed to recover the original key");
+            }
             work = null;
           }
           key = undefined; await draw();

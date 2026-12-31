@@ -832,6 +832,7 @@ Music library, Almanac, Settings and the standalone example display the reason b
 | `webgl-context`, `webgl-pipeline`, `webgl-draw` | Check WebGL 2 availability, shader compilation and texture limits. Use a fresh output canvas for each surface. |
 | `webgl-source` | Rebuild the generated GLSL and ship it with its matching WGSL. A custom WGSL shader needs a matching translation. |
 | `backdrop-lost` | The source canvas lost its 2D context. Keep the controls usable. Glassloom pauses draws and repaints the artwork on restoration, even if its key is unchanged. |
+| `backdrop-error` | A backdrop key or paint callback failed. Glassloom clears the previous frame and shows opaque controls. Call `surface.invalidate()` once the artwork is ready or supply a new source with `surface.setBackdrop(...)`. |
 | `webgl-lost` | Continue using the opaque controls while the browser restores the context. |
 | `webgl-recovery-limit` | The context is back after a repeated loss. Offer a manual retry when `canRetry` is true. |
 

@@ -272,6 +272,7 @@ export function scrollEdgeLayer(target, viewport, {edge, axis = "vertical", prof
 // Keep device identifiers, paths and raw browser errors out of the UI.
 const explanations = {
   "backdrop-lost": "The backdrop canvas was lost. Waiting for the browser to restore it.",
+  "backdrop-error": "The background could not be painted. Controls are available without glass.",
   "insecure-context": "This page is not a secure context. Open it over HTTPS to use WebGPU.",
   "missing-api": "This page is secure, but the browser did not expose WebGPU.",
   "adapter-request": "The browser rejected the WebGPU adapter request.",
@@ -355,7 +356,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   validateResolution(pixelRatio, maxBackdropPixels, viewportMargin);
   validateTimeout(startupTimeoutMs);
   validateTimeout(foregroundTimeoutMs, "foreground");
-  let renderer = null, painting, backdropLost = false, showing = false;
+  let renderer = null, painting, backdropLost = false, backdropError = false, showing = false;
   let revision = 0;
   const disabled = !webgpu && !webgl;
   const initialReason = !webgpu && webgl ? "webgpu-disabled" : null;
@@ -666,6 +667,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const wasRevoked = !paintBackdrop;
     paintBackdrop = paint;
     backdropKey = key;
+    backdropError = false;
     stopFrames({keepSetup:!!paint});
     if (!paint) report("Opaque", null, "", null);
     // An onState handler may replace the source in response to a loss.
@@ -723,6 +725,19 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     let solid;
     try {
       solid = paintSource(current, dark, backdrop);
+      backdropError = false;
+    } catch (error) {
+      // The host can retire an image before the scheduled draw. Discard
+      // both partial artwork and the last lens, retaining a healthy device
+      // for the next invalidation. A replacement owns its own diagnostics.
+      if (current !== revision) return;
+      if (!backdropError) console.warn("Glassloom could not paint the backdrop", error);
+      backdropError = true;
+      cancelSetup();
+      if (current !== revision) return;
+      releaseCanvases();
+      if (current === revision) report("Opaque · Backdrop unavailable","backdrop-error",explanations["backdrop-error"],null);
+      return;
     } finally {
       // The painter or a scroll edge can revoke the source and then
       // continue drawing into the reset canvas before returning.
@@ -903,7 +918,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       diagnostic.textContent = detail;
       diagnostic.hidden = !detail;
     }
-    onState({mode, available: !disabled && !reduced.matches && !failure && !backdropLost, canRetry:canRetry(reason), reason, detail,
+    onState({mode, available: !disabled && !reduced.matches && !failure && !backdropLost && !backdropError, canRetry:canRetry(reason), reason, detail,
       backend, webgpuReason});
   }
   function canRetry(reason) {
