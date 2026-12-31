@@ -855,7 +855,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
         } else if (visible) {
           const targets = labels === true ? boxes.keys() : labels;
           if (targets) foreground ??= trackForeground(schedule, () => frame !== 0);
-          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs, foregroundHistory === true, tones);
+          const inspect = foreground?.inspect(targets, backdrop.frame, painting, boxes, foregroundTimeoutMs, foregroundHistory === true, tones, webglBound);
           visible = renderer.draw(art, stack, painting, inspect, reuseOutput, () => current === revision) !== false;
           if (current !== revision) {
             // A lazy label list may have started a read after revocation.

@@ -316,3 +316,30 @@ test("mixed point and box reads preserve channel order, byte offsets, alpha and 
   }
   clear();
 });
+
+test("three photo labels share aligned rows on WebGPU and pack tightly on WebGL",()=>{
+  const area={left:0,top:0,width:576,height:80};
+  const batches=[{layers:[{rect:{x:0,y:0,width:1152,height:160}}]}];
+  const targets=[0,1,2,1].map(i=>{
+    const el=label();
+    el.getBoundingClientRect=()=>({left:63+192*i,top:31,width:67,height:18});
+    return el;
+  });
+  for (const webgl of [false,true]) {
+    const tracker=trackForeground(()=>{});
+    const inspect=tracker.inspect(targets,area,undefined,undefined,25,false,undefined,webgl);
+    const read=inspect(batches,1152,160);
+    assert.equal(read.size,webgl ? 57888 : 64512);
+    assert.deepEqual(read.copies.map(c=>c.offset),webgl ? [0,19296,38592] : [0,536,1072]);
+    const data=new Uint8Array(read.size);
+    for (const [i,copy] of read.copies.entries()) {
+      if (!webgl) assert.equal(copy.stride,1792);
+      const stride=webgl ? 4*copy.width : copy.stride;
+      const last=copy.offset+(copy.height-1)*stride+4*(copy.width-1);
+      data.set(i===1 ? [255,255,255,255] : [0,0,0,255],last);
+    }
+    read.finish(data,false,webgl);
+    assert.deepEqual(targets.map(el=>el.style.color),["white","black","white","black"]);
+    tracker.clear();
+  }
+});

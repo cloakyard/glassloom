@@ -198,7 +198,7 @@ export function trackForeground(schedule, frameQueued) {
     }
     return storage;
   }
-  function inspect(targets, area, painting, boxes, timeout, remember, tones) {
+  function inspect(targets, area, painting, boxes, timeout, remember, tones, webgl=false) {
     if (!targets) { clear(); return; }
     return (batches, width, height, current) => {
       const layers = batches.flatMap(batch => batch.layers);
@@ -293,7 +293,7 @@ export function trackForeground(schedule, frameQueued) {
             return match;
           }
           const copy = {...pixels,offset:size};
-          size += stride*h;
+          size += (webgl ? 4*w : stride)*h;
           positions.set(key,copy);
           copies.push(copy);
           return copy;
@@ -308,6 +308,21 @@ export function trackForeground(schedule, frameQueued) {
           return positions.get(key);
         });
       });
+      // WebGL writes each box tightly. WebGPU aligns rows to 256 bytes,
+      // but offsets into RGBA8 buffers only need four-byte alignment.
+      // Lay equal-height labels side by side and pad the whole row once.
+      if (!webgl && copies.length>1 && copies.every(c=>c.stride && c.height===copies[0].height)) {
+        const stride = Math.ceil(copies.reduce((sum,c)=>sum+c.width,0)/64)*256;
+        if (stride*copies[0].height < size) {
+          let offset = 0;
+          for (const copy of copies) {
+            copy.offset = offset;
+            copy.stride = stride;
+            offset += copy.width*4;
+          }
+          size = stride*copies[0].height;
+        }
+      }
       // Start the deadline after submission. The first draw itself can
       // spend time in the driver. Expiration stops fence polling and
       // restores host styles without scheduling a retry loop.
