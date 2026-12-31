@@ -994,6 +994,18 @@ export async function checkBackdropReuse(browser, url, src, cycles = 12, instrum
             renderer.draw(source,row);
             if (work.filters !== 2 || read().some((v,i)=>v!==moved[i]))
               throw Error("Stale blur beside a glass rail");
+            // A following lens needs the new rail and tab. Moving the
+            // distant field ahead of the tab must give the same pixels.
+            const tip = {...field,x:12};
+            for (const x of [134,72]) {
+              field.x = x;
+              renderer.draw(source,[bar,field,tab,tip]);
+              const expected = read();
+              work = {filters:0};
+              renderer.draw(source,[bar,tab,field,tip]);
+              if (read().some((v,i)=>v!==expected[i])) throw Error("Stale intermediate glass");
+              if (work.filters !== (x===134 ? 2 : 3)) throw Error("Intermediate filters "+work.filters+" at "+x);
+            }
             work = null;
             renderer.destroy();
             if (live.size) throw Error("Leaked keyed overlay resources");

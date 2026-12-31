@@ -680,8 +680,9 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       }
       // A clear lens can read a freshly copied rail at level zero while
       // a distant frosted control still sees the original backdrop.
-      // Leave the cache invalid for a later frame that moves either lens.
-      if (depth > filteredDepth && (depth > ready || batch !== last ||
+      // updateSnapshot resets filteredDepth. If this batch skips the
+      // rebuild, the next filtered reader still sees zero ready levels.
+      if (depth > filteredDepth && (depth > ready ||
           layers.some(layer => layer.level && updates.some(rect => intersects(rect, layer.read))))) {
         gl.generateMipmap(tex);
         if (verifyRecovery) check("backdrop filtering");
