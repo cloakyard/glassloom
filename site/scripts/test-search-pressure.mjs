@@ -393,6 +393,20 @@ function backError({path},held) {
 // skipped callback must not change where the next contact takes over.
 async function checkReversals(dir,module) {
   const {searchTransition}=await import(pathToFileURL(join(dir,module,"tab-search.mjs")));
+  // The launch clock must hand off both edges without a step in
+  // acceleration, including when a developer changes the duration.
+  for (const duration of [250,400,800]) {
+    const fold=searchTransition({duration}), h=.0001;
+    fold.to(1,0);
+    for (let n=1;n<=100;n++) {
+      const t=n*duration/800;
+      const a=fold.sample(t-h), b=fold.sample(t), c=fold.sample(t+h);
+      for (const key of ["velocity","rate"]) {
+        const delta=(c[key]-b[key])-(b[key]-a[key]);
+        assert(Math.abs(delta)*1000/h<1,"Launch acceleration jump in "+key+" at "+t+" ms");
+      }
+    }
+  }
   function returning(back,spring) {
     const fold=searchTransition(spring);
     fold.to(1,0,true);

@@ -320,11 +320,11 @@ impl GlassTabSearch {
         let slack = (1. - 8. * pull).max(0.);
         // Mirror editor.css. Keep the rail near Search during the handoff
         // to Back, with no velocity change at either end of the correction.
-        let handoff = (1. - (5. * f - 3.).powi(2)).max(0.);
+        let handoff = (1. - ((f - 0.65) / 0.3).powi(2)).max(0.);
         let bridge = 8.
             * (1. - slack * slack)
             * (1. - f).max(0.).powi(2)
-            * (1. + f + 0.9 * handoff * handoff);
+            * (1. + f + 1.4 * handoff * handoff);
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
         let right = width - edge - 36. * e - tuck;
         let field = rect(left, y, (right - left).max(side), side);
@@ -435,10 +435,13 @@ impl Axis {
         if let Some(start) = self.start {
             let mut time = (now - start).as_secs_f64();
             let mut scale = 1.;
-            let u = time / (Self::PERIOD.as_secs_f64() / 10.);
+            // As in tab-search.mjs, join real time at unit speed with
+            // zero clock acceleration, so neither edge kicks at the join.
+            let u = time / 0.0425;
             if self.launch && u < 1. {
-                time *= u.powi(3) * (4. - 3. * u);
-                scale = u.powi(3) * (16. - 15. * u);
+                let rest = 1. - u;
+                time *= u.powi(4) * (1. + rest * (4. + 10. * rest));
+                scale = u.powi(4) * (1. + rest * (4. + 70. * rest));
             }
             // Close and the detached iPad field cross halfway near 90 ms.
             // Preserve the ordinary period on a mid-flight reversal.
@@ -707,7 +710,7 @@ mod tests {
                 assert_eq!(frame.hit_test(frame.field.center()), Some(Target::Field));
                 if ms == 25 || ms == 50 {
                     // Same logical widths as the 402 pt browser replay.
-                    let expected = if ms == 25 { 3.05 } else { 7.35 };
+                    let expected = if ms == 25 { 3.05 } else { 6.80 };
                     assert!((gap(frame.rail, frame.field) - px(expected)).abs() < px(0.05));
                     let mut reverse = dock.clone();
                     let turn = reverse.sample(Tabs, phone(), now, false).unwrap();
@@ -922,13 +925,20 @@ mod tests {
     #[test]
     fn both_edge_velocities_survive_reversal_during_launch_and_spring_travel() {
         let start = Instant::now();
-        for ms in [17, 33, 40, 90, 196] {
-            let t = start + Duration::from_millis(ms);
+        for us in [17000, 33000, 40000, 42500, 90000, 196000] {
+            let t = start + Duration::from_micros(us);
             let h = Duration::from_nanos(100);
             let mut axis = Axis::default();
             axis.sample(true, start, false);
             let before = axis.at(t - h);
             let at = axis.at(t);
+            let next = axis.at(t + h);
+            // Before a reversal, the ramp must join the spring without
+            // a step in acceleration on either edge.
+            for (a, b, c) in [(before.0, at.0, next.0), (before.1, at.1, next.1)] {
+                let delta = (c.velocity - b.velocity) - (b.velocity - a.velocity);
+                assert!(delta.abs() / h.as_secs_f64() < 1.);
+            }
             axis.sample(false, t, false);
             assert_eq!(axis.at(t), at);
             let after = axis.at(t + h);

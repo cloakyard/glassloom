@@ -526,11 +526,11 @@
   --slack: max(0, 1 - 8 * var(--gl-search-pull,0));
   --remaining: max(0, 1 - var(--fold));
   /* Keep the two rims close as the destinations fade into Back. The
-     squared pulse joins the ordinary rail at 40% and 80% with zero slope. */
-  --handoff-phase: calc(5 * var(--fold) - 3);
+     squared pulse joins the ordinary rail at 35% and 95% with zero slope. */
+  --handoff-phase: calc((var(--fold) - .65) / .3);
   --handoff: max(0, 1 - var(--handoff-phase) * var(--handoff-phase));
   --bridge: calc(8px * (1 - var(--slack) * var(--slack)) *
-    var(--remaining) * var(--remaining) * (1 + var(--fold) + .9 * var(--handoff) * var(--handoff)));
+    var(--remaining) * var(--remaining) * (1 + var(--fold) + 1.4 * var(--handoff) * var(--handoff)));
   --rail-width: max(44px,var(--bridge) + min(var(--span) * (1 - var(--fold)) + 48px * var(--fold),
     var(--field-start) - var(--edge) - 8px));
 }

@@ -22,20 +22,19 @@ export function searchTransition(spring) {
   let wave = opening, rebound = false, landing = Infinity;
   // On the compact bar, pressure launches the leading edge immediately.
   // The trailing edge tucks inward, then relaxes on a slower clock.
-  const peak = duration/4;
+  const peak = duration/4, ramp = duration*(42.5/400);
   let pull = 0, rate = 0, impulse = false;
   let start = 0, from = 0, speed = 0, target = 0, moving = false;
   function sample(time, reduce = false) {
     if (moving && !reduce) {
       let elapsed = Math.max(0,time-start);
-      // Blend the first tenth of a fresh launch from rest. The quartic
-      // time map starts with zero jerk and joins the spring at unit speed.
-      // Apply its derivative to both velocities before any retarget.
+      // Join the spring at unit speed and zero clock acceleration.
+      // Apply the time map's derivative to both edges before any reversal.
       let scale = 1;
-      if (impulse && elapsed < duration/10) {
-        const t = elapsed/(duration/10);
-        elapsed *= t*t*t*(4-3*t);
-        scale = t*t*t*(16-15*t);
+      if (impulse && elapsed < ramp) {
+        const t = elapsed/ramp, rest = 1-t, power = t*t*t*t;
+        elapsed *= power*(1+rest*(4+10*rest));
+        scale = power*(1+rest*(4+70*rest));
       }
       const state = wave.sample(from,target,speed,elapsed);
       const tail = wave.sample(pull,0,rate,elapsed);
