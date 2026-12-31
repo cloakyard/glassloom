@@ -27,6 +27,12 @@ def local_response(frame, scale, phase):
 def measure(image, scale, shifted):
     chart["CHART"]["check_backdrop"](image, shifted)
     bars = local_response(image, scale, 8 if shifted else 0)
+    # The stripe grid and the navy/cream edge can move independently.
+    # Check every exposed column used by transition(), before averaging.
+    colors = [[24, 54, 80], [243, 235, 224]]
+    expected = np.repeat(colors[::-1] if shifted else colors, [120 * scale, 86 * scale], axis=0)
+    exposed = image[4 * scale, 40 * scale:246 * scale]
+    assert abs(exposed - expected).max() <= 2, "navy/cream registration"
     left, center, right = transition(chart["scan"](image), shifted=shifted).T
     return dict(bars=bars, widthPt=right-left, midpointPt=center, leftPt=left, rightPt=right)
 

@@ -28,6 +28,18 @@ class MaterialBars(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "bar registration"):
             STUDY["local_response"](frame, 2, 0)
 
+    def test_transition_moves_one_pixel_without_shifting_the_stripes(self):
+        colors = [[24, 54, 80], [243, 235, 224], [3, 133, 102], [232, 81, 66]]
+        for scale in (1, 2):
+            for shifted in (False, True):
+                frame = fixture(scale, 8 if shifted else 0)
+                for i, (left, right) in enumerate(zip([0, 160, 288, 400], [160, 288, 400, 512])):
+                    frame[:, left * scale:right * scale] = colors[i ^ shifted]
+                STUDY["measure"](frame, scale, shifted)
+                frame[:, 160 * scale] = colors[shifted]
+                with self.assertRaisesRegex(AssertionError, "navy/cream registration"):
+                    STUDY["measure"](frame, scale, shifted)
+
     def test_linear_background_and_one_corrupted_bar(self):
         frame = fixture(1, 0)
         frame[8:, 536:600] = np.arange(64)[:, None]
