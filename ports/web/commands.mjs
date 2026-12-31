@@ -1,4 +1,4 @@
-import {disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
+import {canShowFocus,disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
 import {availableArea,revealItem} from "./editing-viewport.mjs";
 import {menuAnchor,menuMotion,menuRect,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
 
@@ -151,7 +151,10 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   const buttons = [];
   const entries = new Map();
   const disabled = node => node.matches(":disabled") || disabledRegion(node);
-  const current = entry => entries.has(entry) && entry.parentElement===popup && !disabled(entry);
+  // Keyboard traversal and delayed clicks must see the same live rows.
+  // During a reveal the ink can be transparent while focus is already valid.
+  const available = node => !disabled(node) && !node.closest("[hidden]") && canShowFocus(node);
+  const current = entry => entries.has(entry) && entry.parentElement===popup && available(entry);
   // Walk only as far as the next eligible row. Read siblings and disabled
   // state live so host changes between keystrokes take effect immediately.
   const eligible = row => current(row) && row.getAttribute("role")==="menuitem";
@@ -160,7 +163,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     for (let left = popup.childElementCount; left; left--) {
       row = backwards ? row?.previousElementSibling ?? popup.lastElementChild
                       : row?.nextElementSibling ?? popup.firstElementChild;
-      if (eligible(row) && (!match || row.getAttribute("aria-label").toLocaleLowerCase().startsWith(match))) return row;
+      if (match && !row.getAttribute("aria-label")?.toLocaleLowerCase().startsWith(match)) continue;
+      if (eligible(row)) return row;
     }
   }
   function active(binding) {
@@ -195,7 +199,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     // inert owner can still have bounds but cannot accept keyboard focus.
     if (restore) {
       for (const node of [previous,opener]) {
-        if (!node?.isConnected || disabled(node) || !node.getClientRects().length) continue;
+        if (!node?.isConnected || !available(node)) continue;
         const scope = node.getRootNode(), doc = node.ownerDocument;
         const before = scope.activeElement, outer = doc.activeElement;
         node.focus({preventScroll:true});
@@ -240,7 +244,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       // Focus restoration can revoke this command or open and dismiss
       // another menu in the same task. Revalidate the original target.
       close();
-      if (!currentVisit(visit,before,null) || !opener.isConnected || !bar.contains(opener) || disabled(opener)) return false;
+      if (!currentVisit(visit,before,null) || !opener.isConnected || !bar.contains(opener) || !available(opener)) return false;
       if (!active(binding) || (command.enabled && !command.enabled(value))) return false;
       if (!currentVisit(visit,before,null)) return false;
     }
@@ -299,9 +303,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     }
     const previous = trigger, before = dismissals, start = presentation;
     let menu, button;
-    const available = () => popup.isConnected && bar.contains(button) && !disabled(button) &&
-      !button.closest("[hidden]") && button.getClientRects().length &&
-      getComputedStyle(button).visibility==="visible" && (!menu.active || menu.active());
+    const canOpen = () => popup.isConnected && bar.contains(button) && available(button) &&
+      (!menu.active || menu.active());
     // Walk past unavailable openers without dismissing the current menu.
     // An active() callback can replace the presentation during the walk.
     for (let left=buttons.length;;) {
@@ -311,7 +314,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       }
       menu = menus[i];
       button = buttons[i];
-      const ready = available();
+      const ready = canOpen();
       if (!currentVisit(start,before,previous)) return;
       if (ready) break;
       if (!step) return;
@@ -321,7 +324,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       close(true,button);
       // Restoring focus can remove the next opener or change which
       // menus are active. Check again before binding the new target.
-      if (!currentVisit(start,before,null) || !available() || !currentVisit(start,before,null)) return;
+      if (!currentVisit(start,before,null) || !canOpen() || !currentVisit(start,before,null)) return;
     }
     const visit = ++presentation;
     const value = context();

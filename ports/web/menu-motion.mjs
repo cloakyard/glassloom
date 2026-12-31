@@ -1,5 +1,5 @@
 import {createSpring,motionClock} from "./spring.mjs";
-import {bindContact,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchAncestorScroll,watchChoices} from "./contact.mjs";
+import {bindContact,canShowFocus,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchAncestorScroll,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
 // Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
@@ -454,7 +454,10 @@ function trackRows(panel,signal,reduced,onResize,motion) {
     },
     end({axis,touch},event) {
       const item = active;
-      const valid = item && !choices.changed() && panel.contains(start) && !start.disabled && fits() && matchesPress();
+      // A stylesheet can hide the pressed row without moving the panel
+      // or changing an attribute watched by the command observer.
+      const valid = item && !choices.changed() && panel.contains(start) && !start.disabled &&
+        (item===start || canShowFocus(start)) && fits() && matchesPress();
       // WebKit can omit both clicks for two quick taps. Wait through the
       // second lift so a delayed first click, a scroll or cancellation
       // still wins. Only an unclaimed pair on the same row acts as a slide.

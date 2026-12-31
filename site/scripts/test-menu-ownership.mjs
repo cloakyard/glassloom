@@ -137,6 +137,41 @@ function replay({dir,reduced}) {
     panel.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true}));
     document.activeElement.click();
   });
+  // A responsive toolbar can withdraw the pressed command before the
+  // click arrives. The next key should reach the first remaining choice.
+  for (const mode of ["hidden","display","visibility"]) {
+    const hide=first=>{
+      if (mode==="hidden") first.hidden=true;
+      else if (mode==="display") first.style.display="none";
+      else first.style.visibility="hidden";
+    };
+    play("late-"+mode,({show})=>{
+      const [first]=show();
+      hide(first);
+      first.click();
+    });
+    play("skip-"+mode,({show,panel})=>{
+      const [first]=show();
+      hide(first);
+      panel.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true}));
+      document.activeElement.click();
+    });
+  }
+  play("hide-toolbar",({show,editor,button})=>{
+    const [first]=show();
+    editor.addEventListener("focus",()=>button.parentElement.hidden=true,{once:true});
+    first.click();
+  });
+  for (const pointerType of ["touch","pen"]) play("withdraw-"+pointerType,({show,point})=>{
+    const [first,next]=show();
+    const send=(type,{x,y})=>first.dispatchEvent(new PointerEvent(type,{
+      pointerType,pointerId:7,isPrimary:true,bubbles:true,cancelable:true,
+      buttons:type==="pointerup"?0:1,clientX:x,clientY:y}));
+    send("pointerdown",point(first));
+    first.style.visibility="hidden";
+    send("pointermove",point(next));
+    send("pointerup",point(next));
+  });
   play("disabled-trigger",({button,editor})=>{
     editor.focus();
     button.setAttribute("aria-disabled","true");
@@ -222,6 +257,11 @@ async function keyboardMenu(page,dir) {
     assert.equal(await popup.count(),0);
     assert.equal(await trigger.getAttribute("aria-expanded"),"false");
     assert.deepEqual(await page.evaluate(()=>keys.state().actions),[]);
+    await page.evaluate(()=>{keys.show()[0].hidden=true;});
+    assert.equal(await popup.getByRole("menuitem",{name:"Contours"}).count(),0);
+    await page.keyboard.press("Home");
+    assert.equal(await page.evaluate(()=>keys.state().focus),"Relief");
+    await page.keyboard.press("Escape");
     // Hold the reveal before the first label appears. A modifier, an
     // IME boundary or a key consumed by the host cannot transfer focus.
     await page.evaluate(()=>{
@@ -286,9 +326,9 @@ if (!baseline) for (const {rows,mouse,touch,engine,width,dir,reduced} of runs) {
     assert.deepEqual(sample.retry,{open:false,focus:"editor",actions:[["Lake","Contours"]]},id+" fresh tap");
   }
   for (const [name,state] of Object.entries(rows)) {
-    const command=["valid","keyboard"].includes(name);
+    const command=["valid","keyboard"].includes(name) || name.startsWith("skip-");
     const closed=name.startsWith("focus-") || command ||
-      ["dismissed","disabled-trigger","pointercancel","lostpointercapture","withdrawn"].includes(name);
+      ["dismissed","disabled-trigger","pointercancel","lostpointercapture","withdrawn","hide-toolbar"].includes(name);
     assert.deepEqual(state,{open:!closed,focus:name.startsWith("focus-")?"trigger":closed?"editor":"panel",
       actions:command?[["Lake","Relief"]]:[]},id+" "+name);
   }

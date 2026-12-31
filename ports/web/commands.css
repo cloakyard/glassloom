@@ -12,7 +12,7 @@
   font: .875rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere;
 }
 .gl-command-popup hr { border: 0; border-top: 1px solid var(--line, GrayText); margin: 5px; }
-.gl-command-popup button {
+.gl-command-popup button:where(:not([hidden])) {
   width: 100%; min-height: 40px; display: flex; align-items: center; justify-content: space-between;
   -webkit-hyphens: auto; hyphens: auto;
   font: inherit; overflow-wrap: anywhere; color: inherit; text-align: start; padding: 8px 12px; gap: 6px; flex-wrap: wrap;
