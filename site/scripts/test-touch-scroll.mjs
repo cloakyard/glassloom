@@ -1,4 +1,4 @@
-// Run with node site/scripts/test-touch-scroll.mjs [--origins|--distance|--load] [unpacked glassloom-web directory].
+// Run with node site/scripts/test-touch-scroll.mjs [--origins|--distance] [--load] [unpacked glassloom-web directory].
 // Trace the SwiftUI scrolling fixtures in CatalogTests with Chromium's own
 // scroll arbitration. Synthetic PointerEvents cannot start a native pan.
 import assert from "node:assert/strict";
@@ -330,9 +330,13 @@ async function run(unpacked,origins) {
   }
 }
 
-const origins = process.argv[2]==="--origins" ? "testScrollOrigins" : process.argv[2]==="--distance" ? "testScrollDistance" : null;
-const load = process.argv[2]==="--load" ? {cpuRate:4,stallMs:100} : null;
-const report = await run(process.argv[origins || load ? 3 : 2] ?? process.env.GLASSLOOM_WEB_PACKAGE,origins);
+const args = process.argv.slice(2);
+const load = args.includes("--load") ? {cpuRate:4,stallMs:100} : null;
+if (load) args.splice(args.indexOf("--load"),1);
+const origins = args[0]==="--origins" ? "testScrollOrigins" : args[0]==="--distance" ? "testScrollDistance" : null;
+if (origins) args.shift();
+assert(args.length<=1 && !args[0]?.startsWith("--"),"Expected one study and an optional Web directory");
+const report = await run(args[0] ?? process.env.GLASSLOOM_WEB_PACKAGE,origins);
 try { report.samples.forEach(origins ? verifyOrigin : verifyTracking); }
 catch (error) { console.error(JSON.stringify(report.samples)); throw error; }
 console.log(JSON.stringify(report,null,2));

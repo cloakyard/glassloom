@@ -131,10 +131,13 @@ def outcome(native, web):
 
 def touch(folder):
     versions = set()
+    loads = []
     distances = []
     for study, case in (("origins", "testScrollOrigins"), ("distance", "testScrollDistance"),
                         ("tracking", "testScrollTracking")):
         path = folder / f"{study}.json"
+        loads.append(load(path).get("load"))
+        assert loads[-1] == loads[0], "Mixed input-load conditions"
         tracking = study == "tracking"
         catalog_path = STUDY / "apple-27/catalog" / ("scroll-tracking" if tracking else "scroll-origins")
         for device, theme in product(("iPhone", "iPad"), THEMES):
@@ -171,9 +174,12 @@ if __name__ == "__main__":
         raise SystemExit("Run without Python optimization so the comparisons are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web", type=Path, default=PROOF)
-    parser.add_argument("--web-only", action="store_true")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--web-only", action="store_true")
+    scope.add_argument("--touch-only", action="store_true", help="Compare tracking, origins and distance with SwiftUI")
     args = parser.parse_args()
-    bars(load(args.web / "scroll.json"))
+    if not args.touch_only:
+        bars(load(args.web / "scroll.json"))
     touch(args.web)
-    if not args.web_only:
+    if not (args.web_only or args.touch_only):
         desktop()
