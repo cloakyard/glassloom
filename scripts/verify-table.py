@@ -80,7 +80,7 @@ def table_rgb(folder, name, scale, *, raw=False):
         return np.asarray(rgb, dtype=np.int16)
 
 
-def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None):
+def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, web=False, rows=None):
     image = table_rgb(folder, name, scale)
     # The GPUI Mac window includes a title bar. All probes use content coordinates.
     height, width = round(328 * scale), round(560 * scale)
@@ -117,8 +117,16 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None
     if name in POPUP - COMMANDS:
         # Keyboard menus open at the center of the row. Secondary clicks
         # open at the pointer. Sample inside the padding of each command.
-        x = 282 if name in {"keyboard", "first", "reopen", "show"} else 110
-        active = accent(image[[round(y * scale) for y in (150, 174)], round(x * scale)])
+        keyboard = name in {"keyboard", "first", "reopen", "show"}
+        x = 282 if keyboard else 110
+        command_y = [round(y * scale) for y in (150, 174)]
+        if web:
+            # Web reserves 14 pt on both sides. Check the clear margin
+            # and the ink 4 pt inside the command, before its label.
+            assert not accent(image[command_y, round(x * scale)]).any(), (
+                folder, name, "menu gutter")
+            x = 298 if keyboard else 118
+        active = accent(image[command_y, round(x * scale)])
         assert active.tolist() == [name in {"first", "show", "move-first"}, name == "move-command"], (
             folder, name, "menu highlight")
 
@@ -162,8 +170,10 @@ def pixels(folder, name, ref, scale, dark, selected, *, wayland=False, rows=None
             folder, name, "insertion line", lines)
         assert not ink[lines, :left-1].any() and not ink[lines, right+1:].any(), (folder, name, "insets")
     assert (blue[round(92*scale):] != expected_blue[round(92*scale):]).sum() <= 4, (folder, name, "highlight")
-    knob = image[:, round(551 * scale), 0]
-    thumb = np.flatnonzero((knob > 80) & (knob < 180) & (np.arange(height) >= 92*scale))
+    # The center of the Web indicator shifts from 554 to 551.5 pt as it
+    # widens on hover. Measure the cap over that band, away from the edge.
+    knob = image[:, round(551 * scale):round((554 if web else 551) * scale) + 1, 0]
+    thumb = np.flatnonzero(((knob > 80) & (knob < 180)).any(axis=1) & (np.arange(height) >= 92*scale))
     assert len(thumb), (folder, name, "scrollbar")
     return shown, [round(int(thumb[0])/scale, 2), round((int(thumb[-1])+1)/scale, 2)]
 
@@ -268,7 +278,7 @@ def verify_edits(folder, reference, backend, scale, dark):
         assert row["column"] == sort and not row["descending"], (name, "sort")
         assert np.allclose(row["widths"], widths, atol=.01, rtol=0), (name, row["widths"])
         shown, thumb = pixels(folder, name, layout, scale, dark, [] if name in POPUP else [selection],
-                              wayland=backend == "wayland")
+                              wayland=backend == "wayland", web=backend == "web")
         if name in native:
             reference_rows, reference_thumb = pixels(reference, name, layout, native_scale, dark, [selection])
             assert reference_rows == shown and np.max(np.abs(np.subtract(thumb, reference_thumb))) <= 2, name
@@ -388,7 +398,8 @@ def verify_groups(folder, reference, backend, scale, dark):
             # Bottom scroll limit includes the two expanded children.
             at_end = name in {"group-edge", "group-pending", "group-append"}
             ref = dict(layout, firstCenter=328 - 10 - (len(ids) - .5)*layout["pitch"]) if at_end else layout
-            shown, thumb = pixels(folder, name, ref, scale, dark, members, rows=ids, wayland=backend == "wayland")
+            shown, thumb = pixels(folder, name, ref, scale, dark, members, rows=ids,
+                                  wayland=backend == "wayland", web=backend == "web")
             if backend != "mac":
                 accessibility(row, shown, members, widths, scale, backend == "windows")
             result.update(visible=shown, thumb=thumb, insertion=HOLD.get(name))
@@ -457,7 +468,7 @@ def verify(folder, reference, backend, dark=False, scale=1):
         assert np.allclose(row["widths"], widths, atol=.01, rtol=0), (name, row["widths"], widths)
         geometry = dict(ref, firstCenter=109) if name == "thumb-top" else ref
         selected = [11, 12] if name == "range" else [expected]
-        shown, thumb = pixels(folder, name, geometry, scale, dark, selected)
+        shown, thumb = pixels(folder, name, geometry, scale, dark, selected, web=backend == "web")
         if name in STEPS:
             swift_rows, swift_thumb = pixels(reference, name, ref, native_scale, dark, selected)
             assert swift_rows == shown and np.max(np.abs(np.subtract(thumb, swift_thumb))) <= 2, (name, thumb, swift_thumb)

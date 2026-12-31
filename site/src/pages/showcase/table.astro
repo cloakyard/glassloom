@@ -112,6 +112,10 @@ import "../../../../ports/web/layout.css";
     {id: "tracks", label: "Tracks", sizeInput: get("tracks-width"), width: 109, min: 84, max: 194},
   ];
   const host = get("releases");
+  // Both the viewport and the minimum width of the visible columns can change.
+  const overflow = new ResizeObserver(() => {
+    host.toggleAttribute("data-overflow", host.scrollWidth > host.clientWidth);
+  });
   const names = new Map(catalog.flatMap(row => [row, ...(row.children ?? [])]).map(row => [row.id, row.label]));
   let items = catalog, table: ReturnType<typeof mountTable>;
   function report() {
@@ -165,6 +169,7 @@ import "../../../../ports/web/layout.css";
     return commands;
   }
   function reset() {
+    overflow.disconnect();
     table?.destroy();
     items = catalog;
     table = mountTable(host, {label: "Releases", columns, items, sort: {id: "title"}, multiple: true, reorderableColumns: true,
@@ -181,6 +186,8 @@ import "../../../../ports/web/layout.css";
         const detail = rows.length === 1 ? {row: rows[0], parent, before} : request;
         host.dispatchEvent(new CustomEvent("tablemove", {detail}));
       }});
+    overflow.observe(host);
+    overflow.observe(host.querySelector(".gl-table-grid")!);
     report();
   }
   get("reset").onclick = reset;
@@ -193,7 +200,8 @@ import "../../../../ports/web/layout.css";
   .viewport { flex: 0 1 560px; max-width: 100%; overflow: auto; border-radius: 14px 14px 7px 7px; box-shadow: 0 0 0 1px #8885, 0 10px 28px #0001; }
   #specimen { width: 100%; color-scheme: light dark; }
   /* Keep the grid's measured height when columns need horizontal scrolling. */
-  #releases { box-sizing: content-box; height: 264px; overflow-x: auto; padding-block-end: var(--site-scroll-inset); }
+  #releases { box-sizing: content-box; height: 264px; overflow-x: auto; }
+  #releases[data-overflow] { padding-block-end: var(--site-scroll-inset); }
   @media (any-pointer: coarse) {
     #releases { height: 360px; }
     .controls button, .controls label { min-height: 44px; }

@@ -12,6 +12,17 @@ export async function checkTableTouch(browser) {
     await page.addInitScript(disableGlassAPIs);
     await page.goto(url.href);
     const host = page.locator("#releases"), body = host.locator(".gl-table-body");
+    // Rotating a phone should reclaim the gutter when the columns fit.
+    for (const width of [390, 844, 390]) {
+      await page.setViewportSize({width, height: width === 390 ? 844 : 390});
+      await page.waitForFunction(narrow => {
+        const host = document.querySelector("#releases");
+        const style = getComputedStyle(host);
+        const inset = parseFloat(style.getPropertyValue("--site-scroll-inset"));
+        return inset > 0 && (host.scrollWidth > host.clientWidth) === narrow &&
+          parseFloat(style.paddingBlockEnd) === (narrow ? inset : 0);
+      }, width === 390);
+    }
     const row = id => body.locator('[data-key="'+id+'"]');
     const menu = page.getByRole("menu");
     async function tapCommand(item) {
