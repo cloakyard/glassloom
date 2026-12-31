@@ -8,6 +8,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
+On tablets, the Search glass stretches around the input during expansion and return. Web pickers and tabs stay keyboard accessible when the selected choice is hidden. Glass now follows controls as nested shadow panes scroll.
+
+Scaled lists use the same full-swipe threshold relative to the row. Pull to refresh preserves release speed when input arrives late and stops the return immediately if you turn on Reduce Motion.
+
 Adjustable Web sheets stay above the software keyboard. Search ignores a tap if its suggestion changes under your finger. Holding Escape preserves your draft. Pressing Shift during a menu reveal leaves the animation running, and Shift-Tab reverses it from the current position.
 
 Web tabs, switches, pickers and sliders [recover from busy frames](docs/research.md#web-input-after-a-long-task) using the original input time. A delayed slider release uses the remaining glide time. When a narrower layout hides the selected tab, keyboard users can still reach the other tabs without changing the open panel.
