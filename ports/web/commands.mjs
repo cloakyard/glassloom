@@ -1,6 +1,6 @@
 import {disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
 import {availableArea,revealItem} from "./editing-viewport.mjs";
-import {menuAnchor,menuMotion,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,menuRect,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -52,11 +52,11 @@ function chord(event) {
 
 // Keep the normal Menu origin until it would put an action on top of a
 // different opener. Work in viewport coordinates, including wrapped bars.
-function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar) {
+function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar,zoom) {
   let top = anchor.top, bottom = anchor.bottom, collision = false;
   for (const button of buttons) {
     if (trigger===button || !bar.contains(button)) continue;
-    const r = menuAnchor(button);
+    const r = menuRect(menuAnchor(button),zoom);
     if (!r.width || !r.height || r.right<=panel.left || r.left>=panel.left+width ||
         r.bottom<=box.top || r.top>=box.bottom || getComputedStyle(button).visibility!=="visible") continue;
     top = Math.min(top,r.top);
@@ -253,23 +253,25 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     // Pinch zoom and software keyboards can move the usable rectangle
     // without resizing the layout viewport. Cap the menu before placement
     // so long lists keep their first and last commands reachable.
-    const area = availableArea(window);
+    const zoom = popup.currentCSSZoom || 1;
+    const area = menuRect(availableArea(window),zoom);
     const bounds = {left:area.left+6,top:area.top+6,right:area.right-6,bottom:area.bottom-6};
     const w = Math.max(1,bounds.right-bounds.left), h = Math.max(1,bounds.bottom-bounds.top);
     popup.style.maxWidth = w<innerWidth-12 ? w+"px" : "";
     popup.style.maxHeight = h<innerHeight-12 ? h+"px" : "";
-    const box = menuAnchor(trigger);
+    const anchor = menuAnchor(trigger);
+    const box = menuRect(anchor,zoom);
     let detached;
     if (popup.hasAttribute("data-touch")) {
       const width = popup.offsetWidth, height = popup.offsetHeight;
       const panel = touchMenuPosition(box,width,height,bounds);
-      if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar);
+      if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar,zoom);
       if (panel.maxHeight) popup.style.maxHeight = panel.maxHeight+"px";
       popup.style.left = panel.left+"px";
       popup.style.top = panel.top+"px";
       detached = panel.detached || box.bottom<=bounds.top || box.top>=bounds.bottom ||
         box.right<=bounds.left || box.left>=bounds.right;
-      if (event) motion.reposition(box,detached);
+      if (event) motion.reposition(anchor,detached);
     } else {
       const top = box.bottom + 5;
       const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;

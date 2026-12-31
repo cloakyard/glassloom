@@ -1,7 +1,6 @@
 import {anyContactPoint,disabledRegion,exposedAt,sameBox,watchGesture} from "./contact.mjs";
-import {menuMotion} from "./menu-motion.mjs";
-
-const clamp = (min, value, max) => Math.max(min, Math.min(max, value));
+import {menuMotion,placePointMenu} from "./menu-motion.mjs";
+import {availableArea} from "./editing-viewport.mjs";
 
 // Defer touch selection until release. Leave native scrolling and pinch zoom
 // alone, even in manual order. A press belongs to one mounted row and key.
@@ -167,8 +166,7 @@ export function rowMenu(host, {body, selector, itemFor, actions, signal, exclude
     });
     anchor = {node, box: node.getBoundingClientRect(), guard, check};
     menu.showPopover();
-    menu.style.left = clamp(inset, x, doc.documentElement.clientWidth - menu.offsetWidth - inset) + "px";
-    menu.style.top = clamp(inset, y, doc.documentElement.clientHeight - menu.offsetHeight - inset) + "px";
+    placePointMenu(menu,x,y,inset,availableArea(doc.defaultView));
     motion.open({left:x,top:y});
     menu.focus({preventScroll: true});
     return true;

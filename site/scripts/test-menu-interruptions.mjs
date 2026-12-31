@@ -30,6 +30,11 @@ async function replay() {
     root.dir = dir;
     root.className = "gl-toolbar";
     root.style.cssText = "position:fixed;top:32px;left:30px;width:172px";
+    if (name==="zoom") {
+      root.style.zoom = innerWidth>500 ? 2 : 1.25;
+      root.style.top = "auto";
+      root.style.bottom = "28px";
+    }
     root.innerHTML = '<button data-toolbar-title>Map</button><div class="gl-control-group" aria-label="Layers">'+
       '<button>Terrain</button><button>Relief</button></div><button data-more>More</button>';
     document.body.append(root);
@@ -111,7 +116,13 @@ async function replay() {
         check(!dialog.open && clean(),"moved opener accepted a stale tap");
         return;
       }
+      const trigger = name==="zoom" && opener.getBoundingClientRect();
       slide();
+      if (name==="zoom") {
+        const box = dialog.getBoundingClientRect();
+        check(box.top>=0 && box.left>=0 && box.right<=innerWidth &&
+          Math.min(Math.abs(box.bottom-trigger.bottom),Math.abs(box.top-trigger.top))<1,"zoomed menu missed its anchor");
+      }
       if (name==="branch") {
         const prior = center(group());
         group().focus();
@@ -149,6 +160,7 @@ async function replay() {
         return;
       }
       release(opener,group());
+      if (name==="zoom") await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       finish(dialog);
       const [back,first,last] = dialog.querySelectorAll("button");
       check(back.hasAttribute("data-back") && dialog.open && !actions.length,"group release missed submenu");
@@ -167,13 +179,19 @@ async function replay() {
           check(last.hasAttribute("data-gl-preview") && !dialog.hasAttribute("data-gl-glide"),
             "a stalled frame replayed a settled highlight");
         } finally { delete performance.now; }
-      } else if (name==="reverse") {
+      } else if (name==="reverse" || name==="zoom") {
         for (const button of [last,first,last]) {
           send(first,"pointermove",button);
           check(button.hasAttribute("data-gl-preview"),"wrong direction-change preview");
+          if (name==="zoom") {
+            const [x,y] = dialog.style.getPropertyValue("--gl-menu-contact").match(/[.\d]+/g).map(Number);
+            const box = dialog.getBoundingClientRect(), z = Number(root.style.zoom);
+            check(Math.abs(x-(center(button).clientX-box.left)/z)<1 &&
+              Math.abs(y-(center(button).clientY-box.top)/z)<1,"contact light missed row");
+          }
         }
       }
-      const slid = name==="reverse" || name==="late-slide";
+      const slid = name==="zoom" || name==="reverse" || name==="late-slide";
       release(first,slid ? last : first);
       if (!slid) {
         check(dialog.open && clean() && !actions.length,"old press invoked a command after handoff");
@@ -188,7 +206,7 @@ async function replay() {
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
     for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel",
-      "queued","deadline","overdue","held","late-slide"]) {
+      "queued","deadline","overdue","held","late-slide","zoom"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
       try { await trial(name,dir,pointer); }

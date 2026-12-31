@@ -151,6 +151,9 @@ function overflowMenu(more, backLabel, signal) {
         add(slot.commands.length === 1 ? slot.commands[0] : slot);
       }
     }
+    // Place a taller branch before the next paint. Waiting for the
+    // size observer would leave its last row offscreen for a frame.
+    if (dialog.open) popup.reposition();
   }
   const popup = mountPopover({opener: more, dialog, adaptive:true, onOpen() {
     rows(null);
@@ -267,6 +270,8 @@ export function mountToolbar(root, {
     syncSize();
     refresh();
   },{signal:events.signal});
+  // Compare the bar with local slot widths even inside a zoomed editor.
+  const localWidth = width => width/(root.currentCSSZoom || 1);
   function refresh({live} = {}) {
     if (events.signal.aborted || !root.getClientRects().length) return;
     const slots = [], inlineGroups = [];
@@ -289,7 +294,7 @@ export function mountToolbar(root, {
       slots.push(slot);
       if (!node.hasAttribute("data-overflow-only")) inlineGroups.push(slot);
     }
-    const width = root.getBoundingClientRect().width;
+    const width = localWidth(root.getBoundingClientRect().width);
     if (mobile) {
       // Use the bar's own width. A split pane can become compact without
       // changing the viewport. Blend the outer insets during that resize.
@@ -341,7 +346,7 @@ export function mountToolbar(root, {
     onChange({inline, overflow: hidden.map(slot => slot.node)});
   }
   const reader = mountGeometryReader(root, ({frame}) => {
-    if (frame.width !== lastWidth) refresh();
+    if (localWidth(frame.width) !== lastWidth) refresh();
   });
   return {refresh, destroy() {
     events.abort();

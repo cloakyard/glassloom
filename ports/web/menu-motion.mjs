@@ -108,6 +108,24 @@ function triggerReturn(win,end) {
   return {duration,easing};
 }
 
+// A top-layer menu escapes transformed ancestors but inherits CSS zoom.
+// Measure hits in viewport coordinates, then map placement and paint back
+// to its local CSS pixels. Pinch zoom already affects the visual viewport.
+export function menuRect(rect,zoom) {
+  if (zoom===1) return rect;
+  return {left:rect.left/zoom,top:rect.top/zoom,right:(rect.right ?? rect.left)/zoom,bottom:(rect.bottom ?? rect.top)/zoom,
+    width:(rect.width ?? 0)/zoom,height:(rect.height ?? 0)/zoom};
+}
+
+export function placePointMenu(menu,x,y,inset,area) {
+  const zoom = menu.currentCSSZoom || 1;
+  const {left,top,right,bottom} = menuRect(area,zoom);
+  menu.style.maxWidth = Math.max(1,right-left-2*inset)+"px";
+  menu.style.maxHeight = Math.max(1,bottom-top-2*inset)+"px";
+  menu.style.left = Math.max(left+inset,Math.min(x/zoom,right-menu.offsetWidth-inset))+"px";
+  menu.style.top = Math.max(top+inset,Math.min(y/zoom,bottom-menu.offsetHeight-inset))+"px";
+}
+
 // A touch Menu takes the place of its trigger. On the right half of
 // the window the trailing edges coincide. Flip up when that fits better.
 // Only paint moves during reveal. Row coordinates are final from frame one.
@@ -165,6 +183,9 @@ export function menuCurves() {
 // menus that flipped above it or were pushed sideways by a viewport edge.
 // Clip the paint, never scale the hit targets or change layout measurements.
 function reveal(panel,box,source) {
+  const zoom = panel.currentCSSZoom || 1;
+  box = menuRect(box,zoom);
+  source = menuRect(source,zoom);
   const axis = (position,size,start,span) => {
     const extent = Math.min(span,Math.max(16,size));
     const offset = Math.min(span-extent,Math.max(0,position-start+(size-extent)/2));
@@ -283,14 +304,15 @@ function rowMotion(panel,reduced) {
     panel.style.setProperty("--gl-menu-shift",offset.toFixed(2)+"px");
     frame = win.requestAnimationFrame(paint);
   }
-  return (previous,next,bounds,stamp) => {
+  return (previous,next,bounds,stamp,zoom) => {
     if (!previous || !next || !bounds || reduced.matches) return stop();
     // Read geometry only on a change of row. Reversing during a slide
     // inherits the visible center and speed, including across a divider.
-    const rect = next.getBoundingClientRect();
+    bounds = menuRect(bounds,zoom);
+    const rect = menuRect(next.getBoundingClientRect(),zoom);
     const center = r => (r.top+r.bottom)/2;
     const start = clock.input(stamp);
-    const point = flight ? sample(start) : {value:center(previous.getBoundingClientRect()),velocity:0};
+    const point = flight ? sample(start) : {value:center(menuRect(previous.getBoundingClientRect(),zoom)),velocity:0};
     if (flight) win.cancelAnimationFrame(frame);
     flight = {start,from:point.value,velocity:point.velocity,to:center(rect)};
     const x = rect.left-bounds.left-panel.clientLeft;
@@ -307,15 +329,30 @@ function rowMotion(panel,reduced) {
 
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
-function trackRows(panel,signal,reduced,onResize,revealing) {
+function trackRows(panel,signal,reduced,onResize,motion) {
   const win = panel.ownerDocument.defaultView;
   const glide = rowMotion(panel,reduced);
   const row = node => node?.closest?.('button[role^="menuitem"]');
-  const fits = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
+  const revealing = () => {
+    const animation = motion();
+    return animation?.effect.target===panel && animation.playState!=="finished" ? animation : undefined;
+  };
+  const withinPanel = () => panel.clientHeight > 0 && panel.scrollHeight <= panel.clientHeight &&
     panel.scrollWidth <= panel.clientWidth;
-  let start, bounds, direction, active, owner, point, frame, choices, light, handoff, opening;
+  function fits() {
+    if (withinPanel()) return true;
+    // A sideways branch transition can inflate scrollWidth temporarily.
+    // ResizeObserver will not fire when that transform settles.
+    const effect = motion()?.effect, branch = effect?.target;
+    if (!branch || branch===panel || !panel.contains(branch)) return false;
+    effect.target = null;
+    try { return withinPanel(); }
+    finally { effect.target = branch; }
+  }
+  let start, bounds, zoom, direction, active, owner, point, frame, choices, light, handoff, opening;
   function measurePress() {
     bounds = panel.getBoundingClientRect();
+    zoom = panel.currentCSSZoom || 1;
     direction = win.getComputedStyle(panel).direction;
   }
   // Mirroring can change row contents without moving the outer rectangle.
@@ -332,7 +369,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   };
   function highlight(next) {
     if (next===active) return;
-    glide(active,next,bounds,point?.timeStamp);
+    glide(active,next,bounds,point?.timeStamp,zoom);
     active?.removeAttribute("data-gl-preview");
     active = next;
     active?.setAttribute("data-gl-preview","");
@@ -352,7 +389,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
     follow();
     // The soft light follows the contact across row boundaries. Reuse
     // the press bounds and avoid repainting for subpixel finger jitter.
-    const position = Math.round(event.clientX-bounds.left)+"px "+Math.round(event.clientY-bounds.top)+"px";
+    const position = Math.round((event.clientX-bounds.left)/zoom)+"px "+Math.round((event.clientY-bounds.top)/zoom)+"px";
     if (position!==light) {
       panel.style.setProperty("--gl-menu-contact",position);
       light = position;
@@ -698,8 +735,9 @@ export function menuMotion(panel,signal,keys=panel) {
       if (sameBox(anchor,returning.source)) return;
       const left = box.left+(anchor.left-source.left);
       const top = box.top+(anchor.top-source.top);
-      shell.style.left = left+"px";
-      shell.style.top = top+"px";
+      const zoom = shell.currentCSSZoom || 1;
+      shell.style.left = left/zoom+"px";
+      shell.style.top = top/zoom+"px";
       // Re-grip compares both boxes before reversing the current phase.
       returning.source = anchor;
       returning.box = new DOMRect(left,top,box.width,box.height);
@@ -732,7 +770,7 @@ export function menuMotion(panel,signal,keys=panel) {
     // A nested menu may be shorter than its parent. Save its outline
     // before dismissal even if the dialog closes before the return.
     if (origin) reposition(origin.source,origin.detached);
-  },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
+  },() => running);
   function stop(keep) {
     reduced.removeEventListener("change",stop);
     rows.settleLift(keep);
@@ -820,8 +858,9 @@ export function menuMotion(panel,signal,keys=panel) {
       shell.inert = true;
       shell.setAttribute("aria-hidden","true");
       shell.popover = "manual";
-      Object.assign(shell.style,{pointerEvents:"none",left:box.left+"px",top:box.top+"px",
-        width:box.width+"px",height:box.height+"px"});
+      const local = menuRect(box,panel.currentCSSZoom || 1);
+      Object.assign(shell.style,{pointerEvents:"none",left:local.left+"px",top:local.top+"px",
+        width:local.width+"px",height:local.height+"px"});
       panel.after(shell);
       returning = {shell,button,source,box,end,path};
       // Closing is unconditional, even if a beforetoggle listener

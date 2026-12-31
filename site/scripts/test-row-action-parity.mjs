@@ -155,17 +155,23 @@ async function hold(page) {
     clientX:Math.round(box.x+box.width*.25),clientY:Math.round(box.y+box.height*.5)};
   await row.dispatchEvent("pointerdown",contact);
   const menu=page.getByRole("menu",{name:"Pine"});
-  await menu.waitFor();
-  const reveal=await menu.evaluate(async el=>{
+  // Sample the first visible frame in the browser. Locator retries can
+  // outlast the entire reveal when several engines run concurrently.
+  const frame=await page.waitForFunction(()=>{
+    const el=document.querySelector('[role=menu]:not([hidden])');
+    if (!el) return;
     const effect=el.getAnimations().find(a=>a.effect.getKeyframes().some(f=>f.clipPath));
-    const data={
+    return {effect,
       duration:effect?.effect.getTiming().duration ?? 0,
       point:el.hasAttribute("data-touch"),
       heights:[...el.children].map(b=>b.getBoundingClientRect().height),
     };
+  });
+  const reveal=await frame.evaluate(async ({effect,...data})=>{
     await effect?.finished;
     return data;
   });
+  await frame.dispose();
   const item=await menu.getByRole("menuitem").last().boundingBox();
   const end={...contact,clientX:Math.round(item.x+item.width*.5),clientY:Math.round(item.y+item.height*.5)};
   await row.dispatchEvent("pointermove",end);

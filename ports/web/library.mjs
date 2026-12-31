@@ -1,6 +1,6 @@
 import {rowTouch} from "./row-input.mjs";
 import {preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
-import {menuAnchor,menuMotion,watchMenuExit} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,placePointMenu,watchMenuExit} from "./menu-motion.mjs";
 import {presentationMotion} from "./presentation.mjs";
 
 // A selected row and the target of an open context menu may be different.
@@ -118,12 +118,8 @@ export function mountLibrary(root, onSelection = () => {}) {
       trigger.focus({preventScroll: true});
       return;
     }
-    menu.style.maxWidth = Math.max(1, width - 16) + "px";
-    menu.style.maxHeight = Math.max(1, height - 16) + "px";
-    const x = box.left + anchor.dx;
-    const y = box.top + (anchor.dy ?? box.height);
-    menu.style.left = Math.max(left + 8, Math.min(x, left + width - menu.offsetWidth - 8)) + "px";
-    menu.style.top = Math.max(top + 8, Math.min(y, top + height - menu.offsetHeight - 8)) + "px";
+    placePointMenu(menu,box.left+anchor.dx,box.top+(anchor.dy ?? box.height),8,
+      {left,top,right:left+width,bottom:top+height});
   }
   function open(row, trigger, dx, dy, direct = false) {
     if (!matches.includes(row) || pending) return;

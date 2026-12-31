@@ -14,6 +14,7 @@ const baseline = process.argv.includes("--baseline");
 async function mount({bottom,rtl,mode}) {
   const {mountCommands} = await import("/commands.mjs");
   document.body.innerHTML = '<nav></nav><input readonly>';
+  if (mode==="zoom") document.body.style.zoom = innerWidth>500 ? 2 : 1.25;
   document.body.dir = rtl ? "rtl" : "ltr";
   const bar = document.querySelector("nav"), editor = document.querySelector("input");
   bar.style.cssText = "position:fixed;display:flex;gap:6px;inset-inline-start:12px;" +
@@ -198,6 +199,7 @@ async function mount({bottom,rtl,mode}) {
         document.body.style.minHeight="";
       }
       document.removeEventListener("pointerdown",observe,true);
+      if (mode==="zoom") document.body.style.zoom="";
       menu.destroy();
       delete window.trial;
     },
@@ -265,7 +267,7 @@ for (const engine of [chromium,firefox,webkit]) {
       });
       await page.goto("http://localhost/");
       const errors={}, passes={};
-      for (const mode of ["forward","reverse","scroll","viewport","native",...(reduced?[]:["mid","follow"]),...(width===820?["resize"]:[])]) {
+      for (const mode of ["forward","reverse","zoom","scroll","viewport","native",...(reduced?[]:["mid","follow"]),...(width===820?["resize"]:[])]) {
         passes[mode]=0;
         for (const bottom of [false,true]) for (const rtl of [false,true]) {
           try {

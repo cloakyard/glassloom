@@ -1,6 +1,6 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
-import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
+import {menuAnchor,menuRect,touchMenuPosition} from "./menu-motion.mjs";
 import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
 import {mountMediaSlider} from "./media-slider.mjs";
 import {mountGlassButton} from "./button.mjs";
@@ -364,7 +364,8 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
   function followAnchor() {
     if (!dialog.open || !dialog.isConnected) return dismiss("closed");
     const limit = boundary?.getBoundingClientRect();
-    const area = availableArea(win,limit,adaptive);
+    const zoom = dialog.currentCSSZoom || 1;
+    const area = menuRect(availableArea(win,limit,adaptive),zoom);
     const preferred = typeof edge === "function" ? edge() : edge;
     const centered = preferred === "center";
     watchSpace();
@@ -372,7 +373,7 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     const rect = centered ? null : menuAnchor(opener);
     if (rect) watchPosition(opener,rect);
     if (limit && boundary!==opener) watchPosition(boundary,limit);
-    let anchor = rect && intersect(area, rect);
+    let anchor = rect && intersect(area,menuRect(rect,zoom));
     if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) {
       // Zoom or a keyboard can cover the launcher without removing it.
       // Keep the live search and its selection until the rail reappears.
@@ -397,7 +398,7 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
       width = parseFloat(style.width);
       height = parseFloat(style.height);
     }
-    if (!width || !height) ({width,height} = dialog.getBoundingClientRect());
+    if (!width || !height) ({width,height} = menuRect(dialog.getBoundingClientRect(),zoom));
     const touchMenu = anchor && dialog.hasAttribute("data-gl-touch") && opener.hasAttribute("data-gl-menu-trigger");
     const panel = touchMenu ? touchMenuPosition(anchor,width,height,box) : anchor
       ? place(anchor, width, height, box, preferred, win.getComputedStyle(opener).direction === "rtl")
