@@ -100,12 +100,12 @@ function probe({rtl,cancel,hz,reduce,scale=1}) {
   const lift=()=>group.style.getPropertyValue("--gl-lift");
   if(index()!=="0" || lift()!=="0") throw Error("Missing initial selection");
   const box=group.getBoundingClientRect();
-  function send(type,step) {
+  function send(type,step,target=buttons[0]) {
     const event=new PointerEvent("pointer"+type,{pointerId:7,pointerType:"touch",isPrimary:true,button:0,
       buttons:type==="up" || type==="cancel"?0:1,bubbles:true,cancelable:true,
       clientX:box.x+(50+(rtl?200-step:step))*scale,clientY:box.y+22*scale});
     Object.defineProperty(event,"timeStamp",{value:now});
-    buttons[0].dispatchEvent(event);
+    target.dispatchEvent(event);
   }
   function tick() {
     now+=1000/hz;
@@ -159,6 +159,38 @@ function probe({rtl,cancel,hz,reduce,scale=1}) {
   if(index()!=="1" || lift()!=="0" || frames.size || lens.enabled()) throw Error("Stale binding");
   const host=Object.fromEntries(Object.entries(writes).map(([k,v])=>[k,v-drag[k]]));
   Math.exp=exp;
+  if(scale!==1) {
+    // Catch a moving face over the unselected middle radio. Underlying
+    // values change only on lift, even after a turn through the pickup.
+    edits.length=0;
+    picker.update(2);
+    for(let i=0;i<hz/20;i++) tick();
+    const caught=Number(index());
+    if(!(caught>1.3 && caught<1.5)) throw Error("Expected a straddling selection");
+    const touch=(type,x)=>send(type,x,buttons[1]);
+    touch("down",120);
+    tick();
+    if(Number(index())!==caught || !lens.enabled()) throw Error("Lost moving picker at pickup");
+    for(const dx of [-40,20,0]) {
+      touch("move",120+dx);
+      for(let i=0;i<hz/2;i++) tick();
+      if(edits.length || Math.abs(Number(index())-caught-dx/100)>.001)
+        throw Error("Picker lost its pickup offset after a reversal");
+    }
+    touch(cancel?"cancel":"up",120);
+    for(let i=0;i<hz;i++) tick();
+    if(edits.join()!==(cancel?"":"1") || index()!==(cancel?"2":"1") || lens.enabled() || frames.size)
+      throw Error("Re-gripped picker did not land once");
+    // The uncovered part of that same radio must still be a label press.
+    picker.update(1);
+    for(let i=0;i<hz;i++) tick();
+    picker.update(2);
+    for(let i=0;i<hz/20;i++) tick();
+    touch("down",60);
+    tick();
+    if(Number(index())<=caught || lens.enabled()) throw Error("A label caught a distant picker");
+    touch("cancel",60);
+  }
   picker.destroy();
   if(index() || lift() || group.style.getPropertyValue("--gl-picker-stretch")) throw Error("Leaked inline selection");
   group.remove();

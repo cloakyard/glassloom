@@ -284,7 +284,15 @@ export function mountPicker(group, onChange, optics = {}) {
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:style.direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
-      if (motion && origin===selected) {
+      // As in Slide::catch, a returning capsule can cover two radios.
+      // Test the last painted slot in client coordinates, independently
+      // of which radio owns the binding. Ignore the decorative overhang.
+      const slot = drag.direction<0 ? choices.length-1-state.index : state.index;
+      const x = (e.clientX-drag.box.left)*choices.length/drag.box.width;
+      const caught = motion && state.index!==selected && available(selected) &&
+        !reduced.matches && !motion.contrast && spring.duration!==0 && x>=slot && x<slot+1;
+      if (motion && (origin===selected || caught)) {
+        drag.pointing = false;
         step = drag.box.width/choices.length/controlScale(drag.box,style).sx;
         drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
         // SwiftUI keeps the selected face in place for a touch that starts
@@ -309,7 +317,7 @@ export function mountPicker(group, onChange, optics = {}) {
       // In a scrolling strip, a horizontal press can land on another
       // option. Only a grip on the selected face moves the lens. Otherwise
       // the label under the finger dims until the binding changes on lift.
-      const slide = held || (axis==="x" && drag.origin===selected);
+      const slide = held || (axis==="x" && (drag.origin===selected || drag.from!=null));
       const pointing = axis==="x" && drag.pointing;
       const over = drag.touch && !slide && !pointing && (axis || i!==drag.origin) ? -1 : i;
       if (segmented && slide && !(drag.deferTravel && reduced.matches)) {
