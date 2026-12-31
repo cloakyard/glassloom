@@ -264,6 +264,17 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     root.style.setProperty(vars[2],-shift+"px");
     invalidate();
   }
+  function crossesEditor(keys,rect) {
+    if (!keys.width || keys.left>=rect.right || keys.right<=rect.left) return false;
+    if (!wide) return true;
+    // Test the settled wide editor even during expansion. It occupies
+    // 280 px plus the optional Close and gap, inset 10 px from the end.
+    const unit = rect.width/root.clientWidth;
+    const reach = (10 + 280 + (wideClose ? 52 : 0))*unit;
+    return win.getComputedStyle(root).direction==="rtl"
+      ? keys.left<rect.left+reach && keys.right>rect.left+10*unit
+      : keys.right>rect.right-reach && keys.left<rect.right-10*unit;
+  }
   function fit() {
     if (!live()) return;
     // A panning WebKit viewport already supplies most of the travel.
@@ -273,7 +284,6 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (releaseFrom && !wide && unzoomed && stage!=="editing") return;
     let next = 0;
     if (stage==="editing" && unzoomed) {
-      const area = availableArea(win);
       const rect = root.getBoundingClientRect();
       // WebKit can pan client rects with the keyboard and still report a
       // visual offset. In client coordinates the top is pageTop - scrollY.
@@ -281,6 +291,14 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       const view = win.visualViewport;
       const pan = view?.pageTop == null ? 0 :
         Math.max(0,Math.min(view.offsetTop,view.offsetTop + win.scrollY - view.pageTop));
+      const keys = win.navigator.virtualKeyboard?.boundingRect;
+      const top = view?.offsetTop ?? 0, left = view?.offsetLeft ?? 0;
+      const end = top + (view?.height ?? win.innerHeight);
+      // A floating keyboard can leave the editor unobstructed even when
+      // it covers part of the tab rail. Fit the viewport first in that case.
+      const floating = keys?.height && (keys.bottom<end || keys.left>left ||
+        keys.right<left+(view?.width ?? win.innerWidth));
+      const area = floating ? {top,bottom:end} : availableArea(win);
       const bottom = area.bottom - pan;
       // Undo the previous translation in viewport pixels before finding
       // the new clearance. Otherwise repeated keyboard updates amplify it.
@@ -293,9 +311,19 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       // The compact field sits seven pixels inside the resting rail.
       const inset = wide ? 0 : 7*scale;
       next = Math.max(docked ? -pan : 0,Math.min(rect.top+offset-area.top+pan,railBottom-inset-bottom+8))/scale;
+      if (floating && crossesEditor(keys,rect)) {
+        // Take the shorter displacement that keeps the editor visible.
+        const lower = railBottom-inset-next*scale;
+        const upper = rect.top+offset+inset-next*scale;
+        const up = lower-keys.top+8, down = keys.bottom-upper+8;
+        if (up>0 && down>0) {
+          if (lower+down<=bottom && (down<up || upper-up<top-pan)) next -= down/scale;
+          else next += Math.min(up,Math.max(0,upper-top+pan))/scale;
+        }
+      }
       // Focus can return before the next keyboard geometry event. Keep
       // descending until an actual obstruction takes over.
-      if (departure && !wide && !pan && railBottom<=bottom+.1) {
+      if (departure && !wide && !pan && !floating && railBottom<=bottom+.1) {
         // A flush host still needs the last pixel of editing clearance.
         clearance = next;
         return;

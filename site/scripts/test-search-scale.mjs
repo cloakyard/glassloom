@@ -104,7 +104,7 @@ async function exercise(page,{x,y,dir,zoom}) {
     const host=get("main"), input=get("#term"), field=get("[data-gl-search-field]");
     const dock=api.mountTabDock(get("nav"),{adaptive:{container:host,breakpoints:{shortHeight:1}}});
     const changes=[];
-    const bar=api.mountTabSearch(host,dock,{onChange:state=>changes.push(state)});
+    const bar=api.mountTabSearch(host,dock,{wideClose:zoom,onChange:state=>changes.push(state)});
     // Step the spring independently of the browser's notification schedule.
     const request=window.requestAnimationFrame,cancel=window.cancelAnimationFrame;
     const pending=new Map();
@@ -117,7 +117,7 @@ async function exercise(page,{x,y,dir,zoom}) {
       pending.clear();
       for(const fn of run) fn(now);
     }
-    const gaps=[];
+    const gaps=[],floating=[];
     bar.focus();
     step(1200);
     input.setSelectionRange(1,6);
@@ -137,6 +137,27 @@ async function exercise(page,{x,y,dir,zoom}) {
       }
       if(document.activeElement!==input || input.selectionStart!==1 || input.selectionEnd!==6 ||
          input.value!=="Lake Cove" || bar.stage!=="editing") throw Error("Lost edit on resize");
+      if(width===820) {
+        // Keep the trailing field on screen even when a 2× zoomed pane
+        // extends beyond it. A floating keyboard may cover only the rail.
+        function move(box) {
+          keys.boundingRect=box;
+          for(let n=0;n<3;n++) keys.dispatchEvent(new Event("geometrychange"));
+          return field.getBoundingClientRect();
+        }
+        const rest=move(new DOMRect());
+        host.style.left=((innerWidth-rest.width)/2-rest.left)/(zoom?scale:x)+"px";
+        floating.push(move(new DOMRect(20,700,96,120)).bottom-rest.bottom);
+        const edge=(innerWidth-rest.width)/2-30*(zoom?scale:x);
+        const closeX=document.querySelector("footer").dir==="rtl" ? innerWidth-edge : edge;
+        floating.push(move(new DOMRect(closeX-8,700,16,120)).bottom-(zoom ? 692 : rest.bottom));
+        floating.push(700-move(new DOMRect(465,700,120,120)).bottom-8);
+        // At the top of a split pane there is room only below the keyboard.
+        host.style.top=(60-rest.top)/scale+"px";
+        floating.push(move(new DOMRect(465,0,120,180)).top-180-8);
+        floating.push(move(new DOMRect(20,0,96,180)).top-60);
+        host.style.left=host.style.top="";
+      }
     }
     // Interrupt a compact return, then press Escape while the simulated
     // keyboard is still present. Never commit a different tab or a new query.
@@ -160,7 +181,7 @@ async function exercise(page,{x,y,dir,zoom}) {
     window.cancelAnimationFrame=cancel;
     if(original) Object.defineProperty(navigator,"virtualKeyboard",original);
     else delete navigator.virtualKeyboard;
-    return {gaps,options,tools,clearance,reentry};
+    return {gaps,options,tools,clearance,reentry,floating};
   },{x,y,zoom});
 }
 const report={};
@@ -175,6 +196,7 @@ for(const engine of [chromium,webkit,firefox]) {
       for(const dir of ["ltr","rtl"]) for(const [x,y,zoom=false] of sizes) {
         const row={x,y,zoom,dir,reducedMotion,...await exercise(page,{x,y,dir,zoom})};
         if(!baseline) {
+          assert.ok(row.floating.every(e=>Math.abs(e)<.1),JSON.stringify(row));
           assert.ok([...row.gaps,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
           // Fractional CSS zoom rounds scroll offsets and the integer
           // clientTop/clientHeight independently of visible rects. Report
