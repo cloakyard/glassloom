@@ -429,6 +429,22 @@ test(`a moving ${layout} search lens submits every step and stops at rest`,async
         }
         const submits=[tick(1000/hz)];
         if (hold && field.getBoundingClientRect().height<=70) throw Error("Dropped the pressed face");
+        if (hold) {
+          // On the first phone frame the rail replaces the dock's canvas
+          // artwork. The DOM must keep its selection tint without painting
+          // a second background over the moving glass.
+          const rail=bar.querySelector("[data-gl-tab-rail]");
+          const dock=rail.querySelector(".gl-destinations");
+          const face=getComputedStyle(dock.querySelector(".gl-selection-face"));
+          const style=getComputedStyle(dock);
+          const colors=document.createElement("canvas").getContext("2d");
+          colors.fillStyle=style.getPropertyValue("--gl-tab-selection").trim();
+          const expected=colors.fillStyle;
+          colors.fillStyle=face.backgroundColor;
+          if (!rail.hasAttribute("data-gl-live") || style.backgroundColor!=="rgba(0, 0, 0, 0)" ||
+              style.boxShadow!=="none" || expected!==colors.fillStyle)
+            throw Error("Search changed the tab material at handoff");
+        }
         for (let i=2;i<=8;i++) submits.push(tick(i*1000/hz));
         tick(1500);
         // GL uses several draw calls to render one frame.

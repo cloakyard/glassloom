@@ -644,6 +644,22 @@
 [data-gl-tab-search][data-gl-search-travel] :is([data-gl-tab-rail],[data-gl-search-field])[data-gl-live] {
   background-color: var(--gl-editor-live-face,light-dark(#ffffff60,#15191770));
 }
+/* During a compact morph the rail owns the live glass. Fade the tab
+   artwork over it without a second wash or a white selection flash. */
+:where([data-gl-search-travel]:not([data-gl-search-wide])) > [data-gl-tab-rail][data-gl-live] > .gl-destinations {
+  background: none;
+  box-shadow: none;
+  --gl-morph-selection: light-dark(#ffffffa8,#00000070);
+}
+@media (any-pointer: coarse) {
+  :where([data-gl-search-travel]:not([data-gl-search-wide])) > [data-gl-tab-rail][data-gl-live] > .gl-destinations {
+    --gl-morph-selection: light-dark(#00000016,#ffffff1e);
+  }
+}
+:where([data-gl-search-travel]:not([data-gl-search-wide])) > [data-gl-tab-rail][data-gl-live] > .gl-destinations:not([data-gl-tab-ink]) .gl-selection-face {
+  background: var(--gl-tab-selection,var(--gl-morph-selection));
+  box-shadow: none;
+}
 [data-gl-tab-search][data-gl-search-travel] [data-gl-search-field] button.gl-button > span {
   background: none; box-shadow: none;
 }
