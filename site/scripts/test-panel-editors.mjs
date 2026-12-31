@@ -74,7 +74,12 @@ async function run(browser,touch) {
       await open();
       await press(inner.locator("#launch"));
       const field=inner.frameLocator("iframe").getByRole("textbox");
-      await field.focus();
+      if (baseline) await field.focus();
+      else {
+        await waitForPresentation(inner.locator("#details"));
+        await page.keyboard.press("Tab");
+        assert(await field.evaluate(el=>document.activeElement===el && document.hasFocus()));
+      }
       await page.keyboard.press("Escape");
       result.wrapper=await app.evaluate(()=>{
         const frame=document.querySelector("iframe").contentDocument;

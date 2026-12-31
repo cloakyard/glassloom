@@ -1,5 +1,5 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
-import {bindBackdropTap,dialogNavigation,disabledRegion,preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
+import {bindBackdropTap,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
 import {menuAnchor,touchMenuPosition} from "./menu-motion.mjs";
 import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
 import {mountMediaSlider} from "./media-slider.mjs";
@@ -480,16 +480,18 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     dismiss("escape");
   }, options);
   const resetBackdrop = bindBackdropTap(dialog,events.signal,() => dismiss("outside"));
+  const composing = trackComposition(dialog,events.signal);
   dialog.addEventListener("keydown", event => {
+    if (!dialog.open || event.target.closest("dialog") !== dialog || composing(event)) return;
     // Leave repeated line breaks in a text editor to the browser.
     if (event.target.localName==="button") preventReturnRepeat(event);
     if (event.key !== "Tab" || !dialogNavigation(event)) return;
-    const stops = [...dialog.querySelectorAll("button,input,select,textarea,a[href],[tabindex]")]
-      .filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") &&
-        el.getClientRects().length && getComputedStyle(el).visibility === "visible");
-    if (stops.length && event.target === stops.at(event.shiftKey ? 0 : -1)) {
+    // Let the browser traverse embedded documents and native radio groups.
+    if (dialog.querySelector('iframe,input[type="radio"]')) return;
+    const next = dialogTabTarget(dialog,event.shiftKey);
+    if (next) {
       event.preventDefault();
-      stops.at(event.shiftKey ? -1 : 0).focus();
+      next.focus();
     }
   }, options);
   return {open, dismiss, reposition:schedule, destroy() {

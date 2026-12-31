@@ -84,6 +84,26 @@ for (const engine of [chromium,webkit,firefox]) {
       await focus("back");
       await page.keyboard.press(tab.replace("Tab","Shift+Tab"));
       await focus("back");
+      // A nested guide can gain a disclosure and an editor after opening.
+      await inner.evaluate(el=>el.insertAdjacentHTML("beforeend",`
+        <details><summary id="tips">Tips</summary><button>Copy</button></details>
+        <section aria-disabled="true"><button>Send</button></section>
+        <div contenteditable="true" id="draft"><span contenteditable="true">Notes</span></div>`));
+      for (const [key,ids] of [[tab,["tips","draft","back"]],[tab.replace("Tab","Shift+Tab"),["draft","tips","back"]]]) {
+        for (const id of ids) {
+          await page.keyboard.press(key);
+          await focus(id);
+        }
+      }
+      await page.locator("#draft").focus();
+      const marked=await page.locator("#draft").evaluate(el=>{
+        el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+        const free=el.dispatchEvent(new KeyboardEvent("keydown",{key:"Tab",bubbles:true,cancelable:true}));
+        el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+        return free;
+      });
+      assert(marked);
+      await focus("draft");
       await page.keyboard.press("Escape");
       await inner.waitFor({state:"hidden",timeout:2500});
       await focus("more");
