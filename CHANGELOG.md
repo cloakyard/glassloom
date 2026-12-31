@@ -8,7 +8,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
-Quick Web swipes ease into the release spring even when the finger lifts before the row starts moving. Scrolling a pane keeps Search clear of the keyboard. Resizing a segmented picker during a drag cancels that selection.
+Quick Web swipes retain more momentum as the pull grows. A full swipe cancels if the row moves, its command changes or another surface covers the release point. Menus follow their buttons when a scrolling Web Component wraps them in a slot. Scrolling a pane keeps Search clear of the keyboard. Resizing a segmented picker during a drag cancels that selection.
 
 On Web, holding Return activates a swipe command once. Closing or replacing the tray restores keyboard focus to its row. Disabled rows keep their actions hidden.
 
@@ -100,7 +100,7 @@ On macOS, [Help buttons](docs/integration.md#add-links-and-labels) can open name
 
 With Reduce Motion on, pressing a tab while Search is selected now shows a stationary preview under your finger. Dragging moves it between destinations and cancelling restores Search. The [same interaction](site/scripts/test-search-reduced.mjs) works in both reading directions.
 
-WebGL 2 surfaces mounted with [`eager: true`](ports/web/README.md#reduce-shader-startup-work) can draw as soon as the shader is ready. Input, resizing and backdrop changes still take priority.
+WebGL 2 reuses texture bindings and mipmap settings for repeated draws. WebGL 2 surfaces mounted with [`eager: true`](ports/web/README.md#reduce-shader-startup-work) can draw as soon as the shader is ready. Input, resizing and backdrop changes still take priority.
 
 [Coastline](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/search-mobile/compact/dock/README.md) starts with a smaller WebGL 2 shader for tabs and buttons. Use `preferStandalone: "dock"` in [mountSurface](ports/web/README.md) to opt in. The renderer switches to the full program if a new layer needs it. The offline Search viewer and its JSON report now show opening and return colors separately, including any solid fallback.
 

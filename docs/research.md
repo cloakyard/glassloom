@@ -1336,15 +1336,25 @@ Each replay committed once. The contact logs are independent of movie timing. Th
 
 ### WebGL frame work on the M2 Max
 
-Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-ef5407a1cb6ec51f` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
+Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-1833c33c8ba88c84` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
 
 | Browser and order | 1080p p95, individual → grouped | 4K p95, individual → grouped |
 | --- | --- | --- |
-| Chromium 161, individual first | 18.6 → 15.8 ms | 19.1 → 16.6 ms |
-| WebKit 27.2, individual first | 32 → 34 ms | 42 → 37 ms |
-| WebKit 27.2, grouped first | 34 → 34 ms | 40 → 36 ms |
+| Chromium 161, individual first | 18.7 → 17.2 ms | 19.8 → 17.8 ms |
+| WebKit 27.2, individual first | 34 → 34 ms | 45 → 37 ms |
+| WebKit 27.2, grouped first | 34 → 33 ms | 37 → 38 ms |
 
-These times include browser scheduling and waiting for JavaScript to observe GPU completion. At 1080p, WebKit's p95 frame interval stayed at 19 ms in both layouts and both orders. The test cannot establish when a frame reached the display.
+These times include browser scheduling and waiting for JavaScript to observe GPU completion. WebKit's p95 frame interval at 1080p was 18–19 ms. At 4K, the faster layout changed when the order changed. The test cannot establish when a frame reached the display.
+
+For a moving photo under these fixed-depth lenses, [the package check](../site/scripts/check-apple-gpu.mjs) now limits the 95th percentile to one texture bind and zero parameter writes per frame. On WebKit, five grouped 1080p draws fell from ten binds and five parameter writes to five binds and no writes. Forced readback matched 192/192 WebGL frames across target resizes, foreground swaps, memory modes and material changes. Timing with forced readback was 5.69 ms before and 5.71 ms after.
+
+### Web photo contrast under delayed sampling
+
+On macOS 27.3.1 (26C91), Chromium 161 ran software WebGPU and WebGL 2 in light and dark appearance. The test holds a foreground read while the photo moves, then releases it. Four photos at six positions over Clear, Regular and Frosted produced 288 label observations per phase. All 184,896 icon and text core pixels per phase cleared 4.5∶1. The minimum was 5.17∶1 while waiting and 5.04∶1 after settling.
+
+To compare two passing builds, run `GLASSLOOM_WEB_PACKAGE="$WEB" node site/scripts/test-luminance-photos.mjs "$OUT"` once per extracted package with separate output directories. Use `python3 scripts/verify-luminance-photos.py --stable --compare "$BEFORE" "$AFTER" --folder "$CHECK"` to compare both preview and settled frames. The archived regression test still requires its original low-contrast baseline.
+
+The first comparison between `glassloom-ef5407a1cb6ec51f` and `glassloom-1833c33c8ba88c84` matched every visible frame and every label crop. Four hidden-label frames differed by one color level outside the crops. A repeat found two different frames. After the test waited a frame for the browser to paint each overlay change, all 392 image pairs matched byte for byte in both the build directory and the extracted ZIP. Separately, the same browser test with `--motion` timed out at 12 seconds on dark WebGPU under concurrent software rendering. Running it alone passed all four 120-update sequences, including rest checks. This leaves heavy contention and physical mobile presentation open.
 
 ### Web slider presentation on the M2 Max
 
@@ -4382,23 +4392,25 @@ The original 29 steps on each host included keyboard traversal in both direction
 
 ### Swipe tracking with fresh input
 
-**Short releases on Web.** On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed 4,896 synthetic releases across three tray widths in both directions. [The speed test](../site/scripts/test-swipe-speed.mjs) moves the lift by 1 ms and measures the row 80 ms later. For 0–49 ms pauses the largest change fell from 10.82 to 4.20 CSS px. For longer holds it fell from 2.42 to 1.33. Mean errors against the recorded SwiftUI frames decreased for all three widths. The paired and narrow worst cases rose from 9.75 to 10.39 pt and 18.15 to 18.63 pt. The wide peak fell from 18.97 to 17.41 pt.
+On macOS 27.3.1 (26C91), Chromium 161, Firefox 162 and WebKit 27.2 replayed 6,120 [synthetic releases](../site/scripts/test-swipe-speed.mjs) across three tray widths and both directions. The test varies the lift by 1 ms and measures the row 80 ms later. It includes a 100 pt pull with four move packets. The largest change was 4.20 CSS px below a 50 ms pause and 1.33 px thereafter.
 
-The [fixed sweep](../site/scripts/test-swipe-contact.mjs) at 60 and 120 Hz covered 576 paths. Mean error against SwiftUI fell from 6.68 to 6.61 pt through 100 ms after lift and from 1.52 to 1.50 pt afterward. With the recorded frame times from two 27.3 simulator runs, the first 100 ms improved from 5.36 to 5.16 pt and from 5.41 to 5.32 pt on the same touch packets. Each comparison covered 288 paths. These replays isolate the release curve. A fresh pull can still reach a different position before the finger lifts.
+A fast flick can leave the visible row near rest while its spring is already moving. The Web row now carries more of that velocity through release, fading the adjustment over its first 4 pt of visible movement. In three 27.3 simulator sweeps we replayed each set of touch packets and frame times in all three browsers. Each build reproduced the captured launch within 0.01 pt on each of the 288 paths per sweep.
 
-**Final 0.3.0 package.** With `glassloom-ef5407a1cb6ec51f`, XCUITest on the 27.3 simulators passed all 72 individual WKWebView traces, including a full iPhone repeat. The iPad A16 pair averaged 2.075 pt over 1,704 positions with a 17.05 pt peak. Both iPhone 17 pairs failed. SwiftUI was 1.02 pt short of rest on gesture 11 at 621.19 ms and gesture 9 at 620.56 ms on the repeat. The limit remains 1 pt.
+| Recorded sweep | First 100 ms, prior → new | Later, prior → new | Peak, prior → new |
+| --- | --- | --- | --- |
+| First | 4.97 → 4.69 pt | 1.44 → 1.32 pt | 32.67 → 32.67 pt |
+| Second | 5.30 → 5.01 pt | 1.56 → 1.44 pt | 29.93 → 29.93 pt |
+| Final | 5.65 → 5.45 pt | 1.35 → 1.26 pt | 20.22 → 22.46 pt |
 
-Separately, replaying the first sweep with recorded times reproduced each Web launch within 0.01 pt. On the same 288 paths the new spring cut first-100-ms mean error from 7.02 to 6.69 pt and later error from 2.02 to 1.90 pt. Both builds peaked at 54.98 pt on gesture 11, a 128 pt iPhone opening at 2,000 pt/s. The 576 synthetic paths landed without reversal but peaked at 57.11 pt. These diagnostics do not clear the failed comparison.
+The prior build was `glassloom-ef5407a1cb6ec51f`. An intermediate curve increased the second peak to 38.85 pt when the last movement of an iPhone close arrived late. The 4 pt cutoff fixed that regression. Peak error in the final replay increased by 2.24 pt even as both means fell. The archived 60 and 120 Hz sweep passed 576 paths without reversal. Mean error fell from 6.61 to 6.49 pt through 100 ms and 1.50 to 1.46 pt thereafter. Replay aligns to delivery of the lift. The live comparison aligns to the touch timestamp. These clocks can differ by a frame.
 
-**Earlier simulator runs.**
+**Resting positions.** SwiftUI List on iPhone 17 and iPad A16 rested at 422 pixels (140.67 pt) and 282 pixels (141 pt) respectively across 18 archived open starts per device. Web uses 140.75 CSS px. The [checker](../scripts/check-swipe-motion) now grades each stop separately with the same 1 pt tolerance. It checks SwiftUI at the first frame at or after 620 ms and again at the end of the 680 ms recording. Two previous 1.02 pt iPhone misses were actually 0.94 pt. Conversely, gesture 5 in the archived iPad sweep was 1.07 pt short, so regrading that sweep fails.
 
-The 0.3.0 ZIP (`glassloom-7184d373eeca7760`) ran alongside SwiftUI List on the iPhone 17 and iPad A16 simulators, both on 27.3. XCTest repeated each opening and closing pull in reverse test order. The first tablet comparison failed when the SwiftUI row was still 1.11 pt from rest 620 ms after lift on a 76 pt close. The Web endpoint passed. The entire 24-gesture pair was repeated on iPad. The same reference landed within 0.79 pt on repeat. Both runs used the same 1 pt limit.
+With XCUITest touch on the second sweep, all 48 WKWebView endpoints passed. The iPhone pair averaged 2.228 pt over 1,704 positions. SwiftUI on iPad missed by 1.11 pt at 629 ms on gesture 9 and was 0.56 pt short at 696 ms. The complete iPad repeat passed with 1.925 pt mean error and 36.27 pt peak.
 
-Across the phone and the full tablet repeat, 3,408 positions from 100 ms before lift to 600 ms after differed by 2.116 pt on average. The mean was 0.88 pt before lift, 5.15 pt for the first 100 ms and 1.76 pt thereafter. The 100 pt pull at 1,600 pt/s on iPhone averaged 4.02 pt and peaked at 21.08 pt. At 1,100 pt/s the 120 pt pull averaged 1.60 pt on iPhone and 1.85 pt on iPad.
+The final package (`glassloom-1833c33c8ba88c84`) passed both pairs on the first attempt. Across 1,704 positions per simulator, iPhone 17 averaged 2.182 pt with a 19.01 pt peak. iPad A16 averaged 1.808 pt with a 25.97 pt peak. The separate 576-path 60 and 120 Hz replay had no reversals. Physical touch and display timing remain open.
 
-On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed all 576 paths at 60 and 120 Hz without reversal or an incorrect landing. Mean error during the first 100 ms was 6.58 pt, then 1.48 pt. The fastest iPhone opening replay (128 pt at 2,000 pt/s, gesture 13) reached 47.53 pt error in Firefox at 60 Hz. The replay started 47.12 pt from rest, while the live WKWebView started 11.07 pt from rest. The recording omitted coalesced touch samples and the callback times at which the row actually painted.
-
-On a second sweep, all 48 WKWebView gestures passed the input and endpoint checks. SwiftUI missed the 1 pt resting limit on two 76 pt pulls. The iPhone was 1.02 pt short at 635 ms and the iPad 1.11 pt short at 621 ms. This sweep failed the paired check. We used the same inputs separately to measure how well the browsers reproduced WKWebView at lift.
+**Earlier replay measurements.** We used a separate set of inputs to measure how well the browsers reproduced WKWebView at lift.
 
 | Input replayed in both directions | Paths | Mean launch error vs WKWebView | Maximum |
 | --- | ---: | ---: | ---: |
@@ -4419,7 +4431,7 @@ python3 scripts/check-swipe-motion --contact-sweep "$WEB" "$study/paired" &&
   node site/scripts/test-swipe-contact.mjs "$WEB"/glassloom-* --sweep --capture "$study/paired" --recorded-frames
 ```
 
-The first command checks input, frame coverage and resting positions. The second replays the callbacks in delivery order and compares the launch to WKWebView. Add `--compare "$OTHER"/glassloom-*` to replay a different build against the same inputs. Each JSON line identifies the captured and replayed modules. Both must reproduce the live launch within 0.1 pt. Omit both flags for synthetic refresh rates. Replace `--contact-sweep` and `--sweep` with `--contact-holds` and `--holds` for 50, 100 and 150 ms pauses. These checks measure control motion. Physical display timing requires a separate device test.
+The first command checks input, frame coverage and resting positions. To repeat a single simulator, give that command a new output path and add `--contact-model iPad-A16` or `--contact-model iPhone-17`. The browser replay needs both devices. The second replays the callbacks in delivery order and compares the launch to WKWebView. Add `--compare "$OTHER"/glassloom-*` to replay a different build against the same inputs. Each JSON line identifies the captured and replayed modules. Both must reproduce the live launch within 0.1 pt. Omit both flags for synthetic refresh rates. Replace `--contact-sweep` and `--sweep` with `--contact-holds` and `--holds` for 50, 100 and 150 ms pauses. These checks measure control motion. Physical display timing requires a separate device test.
 
 ### Swipe actions and sheets in Dispatch
 
