@@ -175,6 +175,26 @@ The comparison script builds the app, captures both SwiftUI styles and writes la
 
 The [release probe](../src/frame_study.rs) moved one photograph a point per update under 1, 8 or 24 stationary 48 pt buttons. Opaque faces kept the same foreground controls. Individual Regular surfaces each sampled a backdrop. Shared rows used one horizontal group per eight buttons with 8 pt gaps and 32 pt spacing. Sharing changes the joins and the cost of sampling. It is appropriate when the buttons form a single toolbar.
 
+### December 31 presentation verification
+
+On macOS 27.3.1 (26C91), M2 Max, the built-in 3456 × 2234 display at 2×, both VMs stopped, we replayed 32 standard triple-buffered windows with scripted photo updates. The 3840 × 2160 drawable extends past the physical display. Test 1, 8 and 24 controls at both sizes with the release build.
+
+```sh
+out=$(mktemp -d target/presentation.XXXXXX)
+cargo build --locked --release -p glassloom-probe --features presentation-trace --target-dir "$out/rust"
+python3 scripts/frame_study.py "$out/frames" --capture "$out/rust/release/glassloom-probe" --require-budget
+python3 scripts/metal_deadlines.py matrix "$out/frames" --windows
+```
+
+The budget check failed in all 32 windows. After 24 warm-up updates per window, all 3,840 measured positions were presented with zero missing callbacks and zero idle submissions. Eight warm-up positions did not reach the display.
+
+| Requested rate | Window p95 to screen | Highest window GPU p95 | Updates where the wait after GPU completion alone exceeded the budget |
+| --- | ---: | ---: | ---: |
+| 60 Hz | 20.189–29.093 ms | 1.620 ms | 1,850 of 1,920 |
+| 120 Hz | 27.538–48.082 ms | 1.772 ms | 1,920 of 1,920 |
+
+None of the 3,840 GPU executions took a full interval. Even with execution time subtracted, every update exceeded its budget. Investigate scheduling and display delivery before changing the shader to address this delay.
+
 ### December 29 focus and presentation
 
 The [focus comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/focus/README.md) separates the cost of processing app updates from the time it takes to present a frame. With 1,000 live handles and 16 deferred callbacks, a release build spent 10.07 µs per update before the change and 0.32 µs after it. Releasing 24 handles together was slightly slower in small apps.
