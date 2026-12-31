@@ -174,6 +174,7 @@ async function checkMenuSlides(page,src) {
             throw Error("Opening used the enlarged button");
         }
         const before = opener.getBoundingClientRect().width;
+        const contraction = path==="slide" && pressure();
         if (path==="blur") window.dispatchEvent(new Event("blur"));
         else send(opener,"pointercancel",null);
         bar.style.translate = "";
@@ -181,9 +182,12 @@ async function checkMenuSlides(page,src) {
           throw Error("Press survived cancellation");
         // A cancelled pointer unwinds from its visible size. Losing the
         // window or anchor clears the effect synchronously instead.
-        if (path==="cancel" && lift) {
+        if ((path==="cancel" || path==="slide") && lift) {
           const release = pressure();
-          if (!release || release===lift || release.effect.getTiming().duration!==40 ||
+          // A slide starts contracting at reveal. Cancellation must
+          // finish that same animation without restarting the clock.
+          if (!release || release===lift || (path==="slide" && release!==contraction) ||
+              release.effect.getTiming().duration!==40 ||
               Math.abs(opener.getBoundingClientRect().width-before)>.1)
             throw Error("Cancelled press lost its contraction");
           await release.finished;
