@@ -19,7 +19,7 @@ async function checkThumb(page,dir) {
   const inset = await thumb.evaluate((el,rtl)=>getComputedStyle(el,"::before")[rtl?"left":"right"],rtl);
   assert.deepEqual([box.x,box.y,box.width,box.height,inset,await width()],
     [viewport.x+(rtl?0:viewport.width-17),viewport.y+3,17,coarse?36:24,"3px",coarse?"3px":"6px"]);
-  // Start in the transparent part of the track and move outside capture.
+  // Start on the transparent edge and drag outside the track.
   await page.mouse.move(box.x+(rtl?16:1),box.y+6);
   if (await page.evaluate(()=>matchMedia("(hover: hover)").matches)) assert.equal(await width(),"11px");
   await page.mouse.down();
@@ -106,6 +106,7 @@ for (const engine of [chromium,firefox,webkit]) {
         const probe = await browser.newPage({hasTouch,reducedMotion:"reduce",viewport:{width:390,height:844}});
         probe.on("pageerror",error=>errors.push(error.message));
         await probe.route("http://localhost/**",serve);
+        await probe.route("http://localhost/trace",route=>route.fulfill({status:204}));
         for (const dir of ["ltr","rtl"]) await checkThumb(probe,dir);
         await probe.close();
       }

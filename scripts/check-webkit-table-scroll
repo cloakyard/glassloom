@@ -3,6 +3,8 @@
 import math
 from webkit_fixture import RUNTIME, run_fixture
 
+ARCHIVED = "glassloom-08945b6ecbdc42c4"
+
 
 def verify(report, model):
     if report["model"] != model or report["runtime"] != RUNTIME:
@@ -12,6 +14,11 @@ def verify(report, model):
         if (trial["input"] != "touch" or trial["trusted"] is not True or trial["grip"] != "0"
                 or trial["hidden"] is not True):
             raise ValueError(f"{model} missing touch or uncleared marker")
+        if report["module"] != ARCHIVED:
+            bar = trial["indicator"]
+            if (bar["width"] != 3 or bar["height"] < 36 or bar["hit"] != 17
+                    or bar["inset"] != 3 or bar["top"] != 3 or bar["clearance"] < 0):
+                raise ValueError(f"{model} scroll indicator overlaps a control or moved off its inset: {bar}")
         release = trial["release"]
         if release["y"] != y or release["mounted"] is not False:
             raise ValueError(f"{model} wrong drop point or source still present")
@@ -35,4 +42,4 @@ def verify(report, model):
 
 if __name__ == "__main__":
     run_fixture(__doc__, "Table Scroll", "evidence/verification/table-scroll",
-                "glassloom-08945b6ecbdc42c4", verify)
+                ARCHIVED, verify)

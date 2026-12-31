@@ -23,6 +23,12 @@
   root.addEventListener("pointerdown",event=>{
     const grip = event.target.closest(".gl-table-move");
     trial = {input:event.pointerType,trusted:event.isTrusted,grip:grip?.closest("[data-key]").dataset.key,moves:[]};
+    const thumb = root.querySelector(".gl-table-thumb");
+    const bar = thumb.getBoundingClientRect(), port = body.getBoundingClientRect();
+    const face = getComputedStyle(thumb,"::before");
+    trial.indicator = {width:parseFloat(face.width), height:bar.height, hit:bar.width,
+      inset:port.right-bar.right+parseFloat(face.right), top:bar.top-port.top,
+      clearance:bar.left-grip?.getBoundingClientRect().right};
   });
   // A host scrolls by twenty and a half rows under a stationary finger.
   // Capture both the visible preview and the stable key sent on release.
