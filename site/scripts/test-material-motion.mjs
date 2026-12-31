@@ -67,7 +67,7 @@ async function mount({backend,photos,shader,challenge,reversal}) {
   const high=matchMedia("(prefers-contrast: more)");
   const solid=matchMedia("(prefers-reduced-transparency: reduce)");
   const draws=[];
-  let n=0,scene=photos[0],frame,state,position;
+  let n=0,scene=photos[0],frame,state,position,onSwitch,stamp;
   function paintBackdrop(el) {
     const ctx=el.getContext("2d");
     ctx.setTransform(2,0,0,2,0,0);
@@ -91,7 +91,7 @@ async function mount({backend,photos,shader,challenge,reversal}) {
     }
     // Stamp the source itself, outside all five rounded material bounds.
     for (let bit=0;bit<16;bit++) {
-      ctx.fillStyle=n & (1<<bit)?"white":"black";
+      ctx.fillStyle=(stamp ?? n) & (1<<bit)?"white":"black";
       ctx.fillRect(bit*4,0,4,4);
     }
     frame={n,scene,x,...(challenge||reversal?{y}:{}),dark:dark.matches,high:high.matches,solid:solid.matches};
@@ -104,6 +104,7 @@ async function mount({backend,photos,shader,challenge,reversal}) {
       mirror.drawImage(art,0,0);
       if (!canvas.hidden) mirror.drawImage(canvas,0,0);
       draws.push({...frame,mode:s.mode});
+      onSwitch?.();
     }});
 
   const start=performance.now();
@@ -122,7 +123,7 @@ async function mount({backend,photos,shader,challenge,reversal}) {
   };
   // Replay the same eight positions on all four variants. The short brick
   // reversal exposed a loss of detail during the first free-running test.
-  window.sample=async (index,protectText=true)=>{
+  function move(index,protectText) {
     // Replay the two smallest steps in reverse. The split follows a
     // different curve so it stays under the labels throughout.
     if (reversal) {
@@ -130,8 +131,40 @@ async function mount({backend,photos,shader,challenge,reversal}) {
       const step=index<=5 ? index : 10-index;
       position=scene==="split" ? 2*step : 75+3*step;
     } else position=scene==="brick" ? 75+3*index : 2+6*index;
+  }
+  window.sample=async (index,protectText=true)=>{
+    move(index,protectText);
     surface.invalidate();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  };
+  // Arm the next pan position without invalidating. Only the browser's
+  // appearance notification should produce the first paint at this position.
+  const ink=()=>Array.from(document.querySelectorAll("main span"),el=>getComputedStyle(el).color);
+  const faces=()=>mirror.getImageData(0,0,art.width,art.height).data;
+  window.armSwitch=({index,protect,night})=>{
+    const previous=ink();
+    // The changing source stamp can bleed through the upper left rim.
+    // Give the two paints identical input, keeping their draw IDs separate.
+    stamp=n+1;
+    move(index,protect);
+    let first;
+    onSwitch=()=>{
+      onSwitch=null;
+      first={...frame,backend:state.backend,ink:ink(),faces:faces()};
+    };
+    window.checkSwitch=async ()=>{
+      const start=performance.now();
+      while (!first && performance.now()-start<3000) await new Promise(requestAnimationFrame);
+      if (!first || first.backend!==backend || first.dark!==night || first.high || first.solid ||
+          first.protectText!==protect || first.ink.length!==2*thicknesses.length ||
+          first.ink.some((value,i)=>value===previous[i]))
+        throw Error("Appearance did not switch with both ink roles on the first paint");
+      await window.sample(index,protect);
+      stamp=undefined;
+      if (frame.n===first.n || frame.x!==first.x || frame.dark!==night ||
+          first.ink.join()!==ink().join() || faces().some((value,i)=>value!==first.faces[i]))
+        throw Error("First appearance paint differs from the settled material at "+scene+" "+index);
+    };
   };
   window.choose=photo=>{scene=photo};
   window.historyOfDraws=()=>draws;
@@ -241,6 +274,23 @@ for (const backend of trial?["WebGPU"]:["WebGPU","WebGL 2"]) {
     assert.deepEqual(await page.pageErrors(),[]);
     report.runs.push({stem,backend,adapter,renderer,thicknesses,draws,count});
     console.log(stem,count,draws.length);
+    if (reversal) {
+      // Last steady sample is dark. Cross both directions on each photo
+      // and the split, including the two small steps after reversal.
+      for (const scene of [...photos,"split"]) {
+        await page.evaluate(value=>window.choose(value),scene);
+        for (let i=0;i<8;i++) {
+          const night=i%2===1;
+          await page.evaluate(value=>window.armSwitch(value),{index:i,protect:i%4<2,night});
+          await client.send("Emulation.setEmulatedMedia",{features:[
+            {name:"prefers-color-scheme",value:night?"dark":"light"}
+          ]});
+          await page.evaluate(()=>window.checkSwitch());
+        }
+      }
+      assert.deepEqual(await page.pageErrors(),[]);
+      console.log(stem,"40 first appearance paints matched settled faces and ink");
+    }
     await page.close();
   } finally {await browser.close()}
 }
