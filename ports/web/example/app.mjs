@@ -11,15 +11,10 @@ const auto = document.querySelector("#auto");
 const labels = document.querySelectorAll("#name, output, #stops span");
 let adaptive = false, reverse = false;
 if (fader) {
-  for (const label of labels) label.classList.add("gl-legible");
-  document.querySelector("#contrast").hidden = false;
+  // Also support hosts whose policy blocks the inline setup.
+  document.documentElement.classList.add("fader");
   document.title = "Glassloom · Glass strength";
-  document.querySelector("section").classList.add("fader");
-  document.querySelector("section").setAttribute("aria-label", "Material");
-  document.querySelector("#name").textContent = "Glass strength";
-  const link = document.querySelector("a");
-  link.href = "./";
-  link.textContent = "Back to Volume";
+  for (const label of labels) label.classList.add("gl-legible");
 }
 mountTouchSlider(volume);
 function showValue() {

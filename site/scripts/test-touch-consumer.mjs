@@ -1667,9 +1667,14 @@ export async function checkSliderTracking(page,src) {
 // Use trusted browser input as well as the synthetic interruption cases.
 // Sample a strip of the panel clear of the thumb, readout and focus ring.
 export async function checkGlassFader(page,expected,gpu) {
+  // Aim before any module runs. A late renderer or its fallback message
+  // must not replace a horizontal slider or move the track under a finger.
+  await page.route("**/app.mjs",route => route.fulfill({contentType:"text/javascript",body:""}),{times:1});
   await page.getByRole("link",{name:"Try the glass fader"}).click();
-  await page.getByText(expected,{exact:true}).waitFor();
   const slider = page.getByRole("slider",{name:"Glass strength"});
+  const initial = await slider.evaluate(el => el.getBoundingClientRect().toJSON());
+  await page.reload();
+  await page.getByText(expected,{exact:true}).waitFor();
   assert.equal(await slider.getAttribute("aria-valuetext"),"50% Regular");
   await slider.press("ArrowUp");
   assert.equal(await slider.inputValue(),"51");
@@ -1680,6 +1685,8 @@ export async function checkGlassFader(page,expected,gpu) {
   // Measure the rendered CSS box directly, on this top-level page.
   const {x,y,width,height} = await slider.evaluate(el => el.getBoundingClientRect().toJSON());
   assert(height > width && width >= 44);
+  assert.deepEqual([x,y,width,height],[initial.x,initial.y,initial.width,initial.height],
+    "The fader moved during startup");
   const panel = await page.locator("label").boundingBox();
   const clip = {x:panel.x+12,y,width:28,height};
   let touchCommits;

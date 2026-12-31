@@ -3,18 +3,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Glassloom · Volume</title>
+<script>
+  // Pick the native control before CSS or the renderer modules arrive.
+  if (new URLSearchParams(location.search).has("glass")) document.documentElement.classList.add("fader");
+</script>
 <link rel="stylesheet" href="./glassloom/layout.css">
 <style>
   :root { color-scheme: light dark; font: 1rem system-ui,sans-serif; }
-  body { margin: 0; display: grid; place-items: center; min-height: 100svh; }
-  main { width: min(92vw, 36rem); text-align: center; }
-  section { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 19rem; border-radius: 24px; overflow: hidden; }
+  body { margin: 0; }
+  /* Center the initial controls. Renderer diagnostics can then grow
+     below them without moving the track under a finger. */
+  #demo { width: min(92vw, 36rem); margin-inline: auto; text-align: center; padding-top: max(0px, 50svh - 13rem); }
+  .fader #demo { padding-top: max(0px, 50svh - 20rem); }
+  :where(#demo) > section { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 19rem; border-radius: 24px; overflow: hidden; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
   label.gl-column { width: min(68%, 16rem); gap: 16px; padding: 24px; border-radius: 24px; background: Canvas; color: CanvasText; }
   .gl-row { width: 100%; }
   #lens:not([hidden]) + label { background: light-dark(#ffffff60, #13172280); }
-  .fader[data-auto] #lens:not([hidden]) + label { background: transparent; }
-  #contrast:not([hidden]) { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  [data-auto] #lens:not([hidden]) + label { background: transparent; }
+  .fader .volume-only, :root:not(.fader) .fader-only { display: none; }
+  .fader #contrast { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   #contrast button, #retry { min-height: 44px; padding-inline: 14px; color: inherit; font: inherit; background: Canvas;
     border: 1px solid ButtonBorder; border-radius: 24px; cursor: pointer; }
   #contrast [aria-pressed=true] { background: Highlight; color: HighlightText; }
@@ -22,33 +30,34 @@
   output { font-variant-numeric: tabular-nums; }
   .track { display: contents; }
   #stops { display: none; }
-  .fader { min-height: 24rem; }
+  .fader #demo > section { min-height: 24rem; }
   .fader label.gl-column { width: min(68%, 13rem); }
   .fader .track { display: flex; align-items: center; gap: 12px; }
   .fader input { writing-mode: vertical-lr; direction: rtl; width: 44px; height: 12rem; }
   .fader #stops { display: grid; align-content: space-between; text-align: start; height: 12rem; font-size: .875rem; }
   a { display: inline-block; padding: 12px; text-underline-offset: 3px; }
 </style>
-<main>
-  <section aria-label="Audio">
+<main id="demo">
+  <section aria-labelledby="name">
     <canvas id="art" aria-hidden="true"></canvas>
     <canvas id="lens" aria-hidden="true" hidden></canvas>
     <label class="gl-column" for="volume">
-      <span class="gl-row"><span class="gl-text" id="name">Volume</span><span class="gl-spacer"></span><output for="volume">50%</output></span>
+      <span class="gl-row"><span class="gl-text" id="name"><span class="volume-only">Volume</span><span class="fader-only">Glass strength</span></span><span class="gl-spacer"></span><output for="volume">50%</output></span>
       <span class="track">
         <input id="volume" aria-labelledby="name" type="range" value="50">
         <span id="stops" aria-hidden="true"><span>Frosted</span><span>Regular</span><span>Clear</span></span>
       </span>
     </label>
   </section>
-  <div id="contrast" hidden>
+  <div id="contrast" class="fader-only">
     <button id="auto" type="button" aria-pressed="false">Automatic text contrast</button>
     <button id="swap" type="button">Switch background</button>
   </div>
   <p role="status">Opaque</p>
   <p id="diagnostic" role="status" hidden></p>
   <button id="retry" aria-describedby="diagnostic" hidden>Retry glass</button>
-  <a href="?glass">Try the glass fader</a>
+  <a href="?glass" class="volume-only">Try the glass fader</a>
+  <a href="./" class="fader-only">Back to Volume</a>
 </main>
 <script type="module" src="./app.mjs"></script>
 </html>
