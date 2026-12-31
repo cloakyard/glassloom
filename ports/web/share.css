@@ -1,8 +1,8 @@
 .gl-share { font: .9375rem/1.4 system-ui,sans-serif; outline-offset: 6px; border-radius: 12px; }
-.gl-share-preview, .gl-share-actions { display: flex; align-items: center; gap: 16px; }
+.gl-share-preview:where(:not([hidden])), .gl-share-actions:where(:not([hidden])) { display: flex; align-items: center; gap: 16px; }
 .gl-share-preview div { min-width: 0; overflow-wrap: anywhere; }
 .gl-share-preview div > div { white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
-.gl-share-preview [data-kind] {
+.gl-share-preview [data-kind]:where(:not([hidden])) {
   flex: none; display: grid; place-items: center; width: 64px; height: 64px;
   background: #fff; color: #83848a;
   border-radius: 16px; corner-shape: squircle; object-fit: cover; box-shadow: 0 3px 14px #0001;
@@ -21,7 +21,7 @@
   min-height: 44px; max-width: 100%; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.gl-share-actions button.gl-button > span {
+.gl-share-actions button.gl-button > span:where(:not([hidden])) {
   display: flex; align-items: center; justify-content: center; box-sizing: border-box;
   min-height: 44px; min-width: 44px; padding: 8px 12px; border-radius: inherit;
   -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; pointer-events: none;

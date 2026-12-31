@@ -358,7 +358,7 @@ function trackRows(panel,signal,reduced,onResize,motion) {
     // Firefox can still hit the row inside a shadow root when a newer
     // popover covers the host. Check the full path for preview and lift.
     const item = choiceAt(panel,event.clientX,event.clientY);
-    if (!item?.matches('[role^="menuitem"]:enabled') || !panel.contains(item) || disabledRegion(item) || hiddenInk()) return;
+    if (!item?.matches('[role^="menuitem"]:enabled') || !panel.contains(item) || disabledRegion(item,true) || hiddenInk()) return;
     return item;
   };
   function highlight(next) {
@@ -429,7 +429,7 @@ function trackRows(panel,signal,reduced,onResize,motion) {
       // A stationary hold can outlive the reveal. A touch beginning on
       // invisible ink never owns a row, even when this short panel fits.
       // The separate drag from the opener still follows emerging labels.
-      if (hiddenInk() || item.matches(":disabled") || disabledRegion(item)) {
+      if (hiddenInk() || item.matches(":disabled") || disabledRegion(item,true)) {
         event.preventDefault(); // Also block compatibility mousedown from focusing the row.
         return cancel();
       }

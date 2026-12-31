@@ -18,6 +18,44 @@ const {outputFiles}=await build({stdin:{resolveDir:root,contents:`
 `},bundle:true,write:false,format:"iife",globalName:"controls",loader:{".wgsl":"text"}});
 const css=await readFile(join(root,"layout.css"),"utf8");
 
+// A component's display rule must not keep a hidden control in the
+// layout or let it retain focus. Exercise both initial and live hiding.
+const sheets=await Promise.all(["editor","presentation","share","commands","documents"]
+  .map(name=>readFile(join(root,name+".css"),"utf8")));
+async function visibility(page) {
+  await page.setContent(`<!doctype html><style>${[css,...sheets].join("\n")}</style>
+    <div class="gl-segmented"><button role="radio"></button></div>
+    <div class="gl-search-scopes"><label></label></div>
+    <div class="gl-swipe"><button></button></div>
+    <div class="gl-rail"><button></button></div>
+    <div class="gl-sheet"><button data-gl-grip></button></div>
+    <div class="gl-table-grid"><button></button></div>
+    <div class="gl-calendar-picker"><button class="gl-calendar-day"></button></div>
+    <div class="gl-overflow"><button role="menuitem"></button></div>
+    <div class="gl-command-popup"><button></button></div>
+    <div class="gl-precision"><label></label></div>
+    <div class="gl-share-actions"></div><div class="gl-switch"></div>
+    <div class="gl-stepper"></div><button class="gl-button gl-help-link"></button>
+    <div class="gl-tree"><button class="gl-disclosure"></button></div>
+    <div class="gl-confirmation"><footer></footer></div>
+    <div class="gl-documents"><div class="gl-launch-actions"></div></div>`);
+  return page.evaluate(()=>{
+    const leaks=[];
+    for(const el of document.querySelectorAll("body > :empty,body > * > :empty")) {
+      el.textContent="Test";
+      el.tabIndex=0;
+      for(const hidden of [true,false,true]) {
+        el.hidden=hidden;
+        el.focus();
+        if (!!el.getClientRects().length===hidden || (document.activeElement===el)===hidden)
+          leaks.push([el.parentNode.className,el.className,hidden]);
+        el.blur();
+      }
+    }
+    return leaks;
+  });
+}
+
 async function install(page,dir) {
   await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
   <style>${css} body{margin:24px;width:320px} #bar{margin:32px 0} :root{color-scheme:light dark}</style>
@@ -438,6 +476,8 @@ for(const engine of [chromium,webkit,firefox]){
       result.rings.standard=await handoff(page,engine);
       await remount(page);
       if(engine===chromium && !baseline) result.stepperTouch=await stepperTouch(page);
+      result.visibility=await visibility(page);
+      if(!baseline) assert.deepEqual(result.visibility,[],"Hidden control layout or focus");
       await page.close();
     }
   } finally {await browser.close()}

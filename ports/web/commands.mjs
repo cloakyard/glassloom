@@ -150,7 +150,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   let trigger = null, owner = null, target, prefix = "", typed = 0, presentation = 0;
   const buttons = [];
   const entries = new Map();
-  const disabled = node => node.matches(":disabled") || disabledRegion(node);
+  const disabled = node => node.matches(":disabled") || disabledRegion(node,true);
   // Keyboard traversal and delayed clicks must see the same live rows.
   // During a reveal the ink can be transparent while focus is already valid.
   const available = node => !disabled(node) && canShowFocus(node);
@@ -168,7 +168,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     }
   }
   function active(binding) {
-    return !!binding && !events.signal.aborted && !disabledRegion(root) &&
+    return !!binding && !events.signal.aborted && !disabledRegion(root,true) &&
       (!binding.menu.active || binding.menu.active());
   }
   // beforetoggle runs synchronously. A second native show/hide inside

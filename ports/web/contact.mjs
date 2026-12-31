@@ -50,7 +50,7 @@ function modalStop(el) {
   // editable spans belong to that host unless given their own tab stop.
   if (el.tabIndex < 0 && (el.hasAttribute("tabindex") || !el.isContentEditable ||
       el.parentElement?.isContentEditable)) return false;
-  if (el.matches(":disabled") || disabledRegion(el) || el.closest("[hidden]")) return false;
+  if (el.matches(":disabled") || disabledRegion(el,true)) return false;
   return canShowFocus(el);
 }
 
@@ -265,9 +265,12 @@ export function watchAncestorScroll(element,signal,follow) {
 
 // ARIA leaves activation to the application. Check the same ancestors
 // as the active contact observer, including hosts of nested shadow roots.
-export function disabledRegion(element) {
+// Hidden ancestors disqualify direct menu and focus targets. A visible
+// proxy may still operate a collapsed toolbar command or hidden form input.
+export function disabledRegion(element, checkHidden = false) {
+  const selector = checkHidden ? '[aria-disabled="true" i], [inert], [hidden]' : '[aria-disabled="true" i], [inert]';
   for (let node=element; node; node=contactParent(node)) {
-    if (node.nodeType===1 && node.matches('[aria-disabled="true" i], [inert]')) return true;
+    if (node.nodeType===1 && node.matches(selector)) return true;
   }
   return false;
 }

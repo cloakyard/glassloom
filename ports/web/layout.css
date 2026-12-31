@@ -14,7 +14,7 @@
 
 /* The optical rail is 32pt tall. Neighbouring hit regions meet above and
    below it too. Only the face moves, so hit testing never follows the lens. */
-.gl-segmented {
+.gl-segmented:where(:not([hidden])) {
   --gl-lift: 0;
   --gl-picker-stretch: 0px;
   position: relative; isolation: isolate; display: grid;
@@ -38,9 +38,9 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(.6 * var(--gl-lift))),
     0 4px 10px rgb(18 36 62 / calc(.14 * var(--gl-lift)));
 }
-.gl-segmented:not(:has(> [aria-checked=true]))::after { display: none; }
+.gl-segmented:not(:has(> [aria-checked=true]:not([hidden])))::after { display: none; }
 /* Rounded hit regions leave dead zones along shared corners. */
-.gl-segmented > button[role=radio] {
+.gl-segmented > button[role=radio]:where(:not([hidden])) {
   position: relative; display: block; margin: 0; min-width: 0; min-height: 44px; padding: 8px;
   border: 0; border-radius: 0; color: inherit; background: transparent;
   font: 400 .8125rem/1.2 system-ui,sans-serif; box-shadow: none;
@@ -79,7 +79,7 @@
 
 /* Keep the input above the optics. Its full hit region and label remain
    native even while the raised thumb extends beyond the rail. */
-.gl-switch {
+.gl-switch:where(:not([hidden])) {
   position: relative; display: inline-block; flex: none;
   width: 63px; height: 44px; vertical-align: middle;
   --gl-switch-on: light-dark(#34c759,#30d158);
@@ -197,7 +197,7 @@
   box-shadow: 0 6px 16px #0002;
 }
 .gl-popover::backdrop { background: transparent; }
-.gl-popover.gl-popover-return:not([open]) { display: block; pointer-events: none; }
+.gl-popover.gl-popover-return:not([open]):where(:not([hidden])) { display: block; pointer-events: none; }
 /* Draw the arrow behind the panel in its own top-layer backdrop. The arrow
    stays fixed while the content scrolls. Only the paint is masked so the
    complete backdrop still consumes outside taps. */
@@ -231,7 +231,7 @@
 .gl-color-picker label > span:last-child { text-align: end; font-variant-numeric: tabular-nums; }
 .gl-color-picker .gl-media-slider { min-width: 0; height: 24px; color: light-dark(#007aff,#0a84ff); }
 .gl-color-picker .gl-media-thumb { color: var(--gl-media-thumb,white); }
-.gl-color-picker > div { display: flex; justify-content: end; flex-wrap: wrap; gap: .5em; }
+.gl-color-picker > div:where(:not([hidden])) { display: flex; justify-content: end; flex-wrap: wrap; gap: .5em; }
 .gl-color-picker button.gl-button > span { min-height: 32px; padding: 6px 14px; }
 .gl-color-picker button.gl-button:last-child > span {
   color: white;
@@ -398,7 +398,7 @@ fieldset.gl-box > .gl-box-body {
   color: var(--gl-material-secondary, color-mix(in srgb, currentColor 72%, transparent));
 }
 
-.gl-disclosure-button {
+.gl-disclosure-button:where(:not([hidden])) {
   display: flex; align-items: center; gap: 5px; min-block-size: max(40px, 2em);
   max-inline-size: 100%; padding: 0; border: 0; background: transparent;
   text-align: start; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere;
@@ -459,7 +459,7 @@ fieldset.gl-box > .gl-box-body {
 .gl-tree [aria-selected="true"].gl-item { background: light-dark(#0000001a, #ffffff26); }
 .gl-tree:focus-within [aria-selected="true"].gl-item { color: white; background: var(--gl-accent); }
 .gl-tree .gl-item:focus-visible { outline-offset: -2px; }
-.gl-tree .gl-disclosure { flex: 0 0 15px; display: grid; place-items: center; align-self: stretch; }
+.gl-tree .gl-disclosure:where(:not([hidden])) { flex: 0 0 15px; display: grid; place-items: center; align-self: stretch; }
 .gl-tree [aria-expanded] > .gl-disclosure::before {
   content: "";
   inline-size: 6px;
@@ -473,7 +473,7 @@ fieldset.gl-box > .gl-box-body {
 .gl-tree [aria-expanded="true"]:dir(rtl) > .gl-disclosure::before { transform: rotate(-45deg); }
 .gl-tree .gl-badge { min-inline-size: 0; overflow-wrap: anywhere; margin-inline-start: auto; padding-inline-start: 8px; font-size: .9em; font-variant-numeric: tabular-nums; }
 
-.gl-ring {
+.gl-ring:where(:not([hidden])) {
   display: inline-grid;
   position: relative;
   inline-size: var(--gl-diameter, 32px);
@@ -570,7 +570,7 @@ fieldset.gl-box > .gl-box-body {
   padding: .5rem;
   font: 500 .6875rem/1.272727 system-ui, sans-serif;
 }
-.gl-search-scopes label {
+.gl-search-scopes label:where(:not([hidden])) {
   display: flex;
   position: relative;
   box-sizing: border-box;
@@ -659,7 +659,7 @@ fieldset.gl-box > .gl-box-body {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
-[data-gl-fit] > * {
+[data-gl-fit] > *:where(:not([hidden])) {
   grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
@@ -779,7 +779,7 @@ fieldset.gl-box > .gl-box-body {
   }
 }
 .gl-overflow.gl-popover { width: 15rem; max-width: calc(100vw - 12px); padding: 6px var(--gl-scroll-inset); border-radius: 14px; }
-.gl-overflow [role^=menuitem] {
+.gl-overflow [role^=menuitem]:where(:not([hidden])) {
   display: flex; gap: .5em; align-items: center; text-align: start; width: 100%; overflow-wrap: anywhere;
   padding: .5em .75em; border: none; border-radius: 9px; background: transparent;
   color: inherit; font: inherit; cursor: pointer;
@@ -799,7 +799,7 @@ fieldset.gl-box > .gl-box-body {
 .gl-overflow:dir(rtl) [aria-haspopup]::after { transform: rotate(-45deg); }
 .gl-overflow:dir(rtl) [data-back]::before { transform: rotate(135deg); }
 
-.gl-pane-size {
+.gl-pane-size:where(:not([hidden])) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1068,7 +1068,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
 
 /* The virtual grid uses a uniform track at each text size. Keep a full line
    of body text plus padding in the header even at accessibility sizes. */
-.gl-table-grid {
+.gl-table-grid:where(:not([hidden])) {
   --gl-table-accent: #0070f5;
   --gl-disclosure-width: 15px;
   --gl-table-header-height: 28px;
@@ -1093,7 +1093,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
 }
 .gl-table-grid:focus-visible { outline: none; }
 .gl-table-grid:focus-visible .gl-table-header { outline: 2px solid var(--gl-table-accent); outline-offset: -2px; }
-.gl-table-grid button, .gl-row-menu button {
+.gl-table-grid button:where(:not([hidden])), .gl-row-menu button:where(:not([hidden])) {
   display: block;
   appearance: none;
   border: 0;
@@ -1105,7 +1105,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   background: none;
   text-align: start;
 }
-.gl-table-header, .gl-table-row {
+.gl-table-header:where(:not([hidden])), .gl-table-row:where(:not([hidden])) {
   display: grid;
   grid-template-columns: var(--gl-table-columns);
   padding-inline: 10px 27px;
@@ -1130,7 +1130,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   width: 1px;
   background: light-dark(#bdbdbd, #606060);
 }
-.gl-table-heading .gl-table-title {
+.gl-table-heading .gl-table-title:where(:not([hidden])) {
   display: block;
   box-sizing: border-box;
   padding-inline: 8px;
@@ -1207,13 +1207,13 @@ button[role=tab] > .gl-badge[data-gl-text] {
   color: inherit;
   --gl-row-fill: light-dark(#ddd, #444);
 }
-.gl-table-cell { display: flex; align-items: center; padding-inline: 8px; overflow: hidden; }
+.gl-table-cell:where(:not([hidden])) { display: flex; align-items: center; padding-inline: 8px; overflow: hidden; }
 .gl-table-move { display: none; }
 .gl-table-grid[data-comfortable][data-grip-space] .gl-table-cell:has(> .gl-table-move) {
   position: relative;
   padding-inline-end: 52px;
 }
-.gl-table-grid[data-comfortable][data-grip-space] .gl-table-move {
+.gl-table-grid[data-comfortable][data-grip-space] .gl-table-move:where(:not([hidden])) {
   display: grid;
   place-items: center;
   position: absolute;
@@ -1332,9 +1332,9 @@ button[role=tab] > .gl-badge[data-gl-text] {
   border-radius: 6px;
   font-size: .625rem;
 }
-.gl-calendar-header { display: flex; align-items: center; min-height: 42px; }
+.gl-calendar-header:where(:not([hidden])) { display: flex; align-items: center; min-height: 42px; }
 .gl-calendar-heading { flex: 1; overflow-wrap: anywhere; padding-inline: 6px; font: 600 1.0625rem system-ui, sans-serif; }
-.gl-calendar-weekdays, .gl-calendar-days { display: grid; align-items: center; justify-items: center; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gl-calendar-weekdays:where(:not([hidden])), .gl-calendar-days:where(:not([hidden])) { display: grid; align-items: center; justify-items: center; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .gl-calendar-weekdays { min-height: max(30px, 1.25rem); font-size: .75rem; line-height: normal; opacity: .77; }
 .gl-calendar-weekday { text-align: center; }
 .gl-calendar-narrow { display: none; }
@@ -1343,7 +1343,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   .gl-calendar-picker[data-size="large"] .gl-calendar-header { flex-wrap: wrap; justify-content: space-between; }
   .gl-calendar-picker[data-size="large"] .gl-calendar-heading { flex-basis: 100%; text-align: center; }
   .gl-calendar-short { display: none; }
-  .gl-calendar-narrow { display: inline; }
+  .gl-calendar-narrow:where(:not([hidden])) { display: inline; }
 }
 .gl-calendar-days { grid-auto-rows: var(--gl-day-pitch); }
 .gl-calendar-context { opacity: .32; }
@@ -1374,7 +1374,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
 .gl-calendar-picker[data-size="desktop"] .gl-calendar-weekdays { font-size: .625rem; }
 .gl-calendar-picker[data-size="desktop"] .gl-calendar-header button { font-size: .75rem; }
 .gl-calendar-picker button:disabled { opacity: .4; cursor: default; }
-.gl-calendar-picker .gl-calendar-day {
+.gl-calendar-picker .gl-calendar-day:where(:not([hidden])) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
@@ -1382,7 +1382,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   height: 100%;
   border-radius: 0;
 }
-.gl-calendar-marker {
+.gl-calendar-marker:where(:not([hidden])) {
   display: grid;
   place-items: center;
   width: min(100%, var(--gl-day-size));
@@ -1447,7 +1447,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   border-radius: 16px;
   min-height: 28px;
 }
-.gl-title-button { display: inline-flex; align-items: center; gap: 14px; padding-inline: 12px; }
+.gl-title-button:where(:not([hidden])) { display: inline-flex; align-items: center; gap: 14px; padding-inline: 12px; }
 .gl-title-button::after { content: ""; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-1px) rotate(45deg); }
 .gl-title-menu.gl-popover { width: max-content; min-width: 138px; border-radius: 11px; padding: 4px; font: .8125rem/1.3 system-ui, sans-serif; }
 .gl-title-menu button[role="menuitemradio"] { padding: 4px 8px; min-height: 24px; border-radius: 6px; }
@@ -1578,7 +1578,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
 }
 /* An inline link otherwise only receives taps within its text line. */
 a.gl-button:where(:not([hidden])) { display: inline-flex; align-items: center; justify-content: center; }
-:is(button,a).gl-button > span {
+:is(button,a).gl-button > span:where(:not([hidden])) {
   display: inline-flex; align-items: center; justify-content: center; gap: .4em;
   min-height: 44px; min-width: 44px; box-sizing: border-box; padding: 0 20px;
   border-radius: inherit; pointer-events: none; user-select: none; -webkit-user-select: none;
@@ -1599,7 +1599,7 @@ a.gl-button:where(:not([hidden])) { display: inline-flex; align-items: center; j
 }
 
 /* A taller form row must not stretch the circular target or its lens. */
-:is(button,a).gl-button.gl-help-link {
+:is(button,a).gl-button.gl-help-link:where(:not([hidden])) {
   place-self: center; flex: none;
   display: inline-flex; text-decoration: none; font: 600 17px/1 system-ui, sans-serif;
 }
@@ -1611,7 +1611,7 @@ a.gl-button:where(:not([hidden])) { display: inline-flex; align-items: center; j
 }
 
 /* A continuous 93 × 32 face covers two independently focusable 47 × 44 targets. */
-.gl-stepper {
+.gl-stepper:where(:not([hidden])) {
   position: relative; display: inline-grid; grid-template-columns: repeat(2,minmax(47px,1fr));
   vertical-align: middle; user-select: none; -webkit-user-select: none; touch-action: manipulation;
 }
@@ -1664,7 +1664,7 @@ a.gl-button:where(:not([hidden])) { display: inline-flex; align-items: center; j
 }
 /* Let the browser own the range, fill direction and forced-colour rendering. */
 @media not (forced-colors: active) {
-  progress.gl-progress[value], meter.gl-gauge {
+  progress.gl-progress[value]:where(:not([hidden])), meter.gl-gauge:where(:not([hidden])) {
     appearance: none; display: block; height: var(--gl-progress-height,4px); padding: 0;
     border: none; border-radius: 99px; overflow: hidden;
     background: var(--gl-progress-track,light-dark(rgb(142 142 147 / 24%),rgb(120 120 128 / 36%)));
