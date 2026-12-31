@@ -4,7 +4,7 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 ## Unreleased
 
-**0.3.0-dev.1** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
+**0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
 Web controls [leave room for scroll indicators](ports/web/README.md#leave-room-for-scroll-indicators). Tables keep a wide drag target around a slim indicator. Filtering a grid restores the space freed by a disappearing scrollbar. Search keeps the full highlight on short lists and avoids floating keyboards. You can catch a moving segmented selection where it appears, and menus follow their buttons during scrolling and dismissal.
 

@@ -2,7 +2,7 @@
 
 Historical runs are available [on demand](#recheck-the-archived-comparisons). Restore the listed inputs before running examples that read from `evidence/`.
 
-For **0.3.0-dev.1**, [build from source](#try-glassloom-03). For the published **0.2** release, add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
+For **0.3.0**, [build from source](#try-glassloom-03). For the published **0.2** release, add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
 
 ```sh
 cargo add glassloom
@@ -12,7 +12,7 @@ For a new dependency, Cargo chooses the latest release compatible with your proj
 
 ## Try Glassloom 0.3
 
-**0.3.0-dev.1** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. Local commits appear in a fresh clone only after publication. APIs can change before the release. The [published crate](#start-a-standalone-app) and [release ZIP](#run-the-packaged-slider) provide 0.2.
+**0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. Local commits appear in a fresh clone only after publication. APIs can change before the release. The [published crate](#start-a-standalone-app) and [release ZIP](#run-the-packaged-slider) provide 0.2.
 
 | Platform | What to install | First run |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ cargo run
 
 To edit the lens showcase, run `python3 scripts/install --starter aperture ../aperture` from the checkout. Open `../aperture/src/main.rs` for the controls and `../aperture/src/aperture/symbols.rs` for the icons. Aperture, Estuary, Glass Studio, Fieldwork and Lightbox embed photos from `src/fieldwork/` at compile time. Aperture also embeds `src/aperture/prism.jpg`. Their manifests enable JPEG decoding.
 
-The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0-dev.1` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
+The installer copies the library into `vendor/glassloom`. Run `cargo tree -p glassloom --depth 0` inside the generated app and look for `glassloom v0.3.0` at that path. Save the lockfile after the first build. Run `cargo run --locked` to reopen the app.
 
 ### Build and export all starters
 

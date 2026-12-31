@@ -1966,7 +1966,7 @@ dependencies = [
 
 [[package]]
 name = "glassloom"
-version = "0.3.0-dev.1"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -1989,7 +1989,7 @@ dependencies = [
 
 [[package]]
 name = "glassloom-probe"
-version = "0.3.0-dev.1"
+version = "0.3.0"
 dependencies = [
  "cc",
  "dirs 7.0.0",

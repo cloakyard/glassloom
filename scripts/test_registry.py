@@ -10,6 +10,7 @@ import tempfile
 import tomllib
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 check = runpy.run_path(str(Path(__file__).with_name("check-registry")))
 desktop = check["RENDERER"]
@@ -38,7 +39,7 @@ class RegistryTests(unittest.TestCase):
         args = check["dependency_args"]
         self.assertEqual(args("0.2.0", True), ["glassloom@=0.2.0"])
         self.assertEqual(args("0.3.0", False), ["glassloom", "--registry", "rehearsal"])
-        self.assertEqual(args("0.3.0-dev.1", False), ["glassloom@=0.3.0-dev.1", "--registry", "rehearsal"])
+        self.assertEqual(args("1.2.3-rc.1", False), ["glassloom@=1.2.3-rc.1", "--registry", "rehearsal"])
 
     def test_prerelease_web_packages_are_always_content_addressed(self):
         package_web = runpy.run_path(str(Path(__file__).with_name("package-web")))["package"]
@@ -56,7 +57,7 @@ class RegistryTests(unittest.TestCase):
             (root / "reference/fixtures/web").mkdir(parents=True)
             (root / "reference/fixtures/web/consumer.json").write_text(json.dumps(
                 dict(version="glassloom-source", sha256=hashlib.sha256(b"fixture").hexdigest())))
-            for version, preview in [("0.3.0-dev.1", False), ("0.3.0", False), ("0.3.0", True)]:
+            for version, preview in [("1.2.3-rc.1", False), ("0.3.0", False), ("0.3.0", True)]:
                 (root / "crates/glassloom/Cargo.toml").write_text(f'[package]\nversion = "{version}"\n')
                 dest = root / f"{version}-{preview}"
                 package_web(dest, preview=preview)
@@ -64,6 +65,10 @@ class RegistryTests(unittest.TestCase):
                 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
                 expected = "0.3.0" if version == "0.3.0" and not preview else f"dev-{digest[:12]}"
                 self.assertEqual(archive.name, f"Glassloom-Web-{expected}.zip")
+                with ZipFile(archive) as bundle:
+                    heading = bundle.read("glassloom-web/README.md").decode().splitlines()[0]
+                    suffix = " development preview" if expected.startswith("dev-") else ""
+                    self.assertEqual(heading, f"# Glassloom Web {version}{suffix}")
 
     def graph(self, *deps, on_linux=False):
         app = dict(name="consumer", source=None, dependencies=[dict(name="glassloom")])

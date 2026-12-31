@@ -1646,7 +1646,7 @@ dependencies = [
 
 [[package]]
 name = "glassloom"
-version = "0.3.0-dev.1"
+version = "0.3.0"
 dependencies = [
  "ashpd 0.14.3",
  "async-channel",

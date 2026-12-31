@@ -8,7 +8,7 @@ The [native app](../crates/glassloom/examples/aperture.rs) uses the same Rust so
 
 If you already have `Aperture.html`, open it in a browser with JavaScript enabled. The file contains the scenes, controls and shaders. If a mobile file viewer only previews the HTML, open the site version in a browser.
 
-To build the offline file, use a full checkout of `dev` at version **0.3.0-dev.1**. Run the following commands from the repository root with the [project’s Node version](../site/.node-version) and npm.
+To build the offline file, use a full checkout of `dev` at version **0.3.0**. Run the following commands from the repository root with the [project’s Node version](../site/.node-version) and npm.
 
 ```sh
 npm --prefix site ci

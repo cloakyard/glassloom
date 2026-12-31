@@ -25,7 +25,7 @@ Applications can use the experimental surface on macOS Metal and on the separate
 
 [Try the development build](integration.md#try-glassloom-03) · [Preview changes](../CHANGELOG.md#unreleased)
 
-**0.3 is in development.** The current build identifies as `0.3.0-dev.1`. Prioritize complete interactions and fidelity to SwiftUI. Allow breaking changes when they improve shared behavior. Use the [0.2 release](../release/0.2.0/verification.md) as a comparison baseline. Exercise Library → Settings → Library on macOS, Windows, Linux and Web. Preserve edits through resize, an interrupted gesture or a renderer restart.
+**0.3 is in development.** The current build identifies as `0.3.0`. Prioritize complete interactions and fidelity to SwiftUI. Allow breaking changes when they improve shared behavior. Use the [0.2 release](../release/0.2.0/verification.md) as a comparison baseline. Exercise Library → Settings → Library on macOS, Windows, Linux and Web. Preserve edits through resize, an interrupted gesture or a renderer restart.
 
 **Verification target.** Aim to verify every existing [component and platform comparison](components.md) before 0.3. Use the original priority tiers to order the work, including comparisons marked Post-1.0. Adding new specialist features remains deferred. Record limitations alongside each comparison and keep the six open release checks separate.
 

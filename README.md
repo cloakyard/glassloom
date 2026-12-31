@@ -31,7 +31,7 @@
 
 Glassloom is a Rust UI library for GPUI. A glass surface samples the content behind it as you scroll or drag. Lines bend at the rim, the backdrop softens, and the text and controls above it stay sharp.
 
-**0.3.0-dev.1 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes [Coastline’s expanding Search](docs/integration.md#expand-search-from-the-tab-bar), Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
+**0.3.0 is the current development build.** [Try it from source](docs/integration.md#try-glassloom-03) for adaptive label contrast, field styling, touch menus, adjustable tab motion and [slider pickup and momentum](docs/integration.md#add-a-glass-slider). The [development Web package](docs/integration.md#get-the-development-web-package) includes [Coastline’s expanding Search](docs/integration.md#expand-search-from-the-tab-bar), Field Notes and a [React 19 starter](ports/web/README.md#try-the-react-editor).
 
 [Browse the controls](docs/controls.md) · [Compare materials](https://glassloom.cloakyard.com/#compare) · [Read the integration guide](docs/integration.md)
 

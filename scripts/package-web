@@ -30,7 +30,7 @@ def package(output, *, preview=False):
         files = {path.relative_to(app).as_posix(): path.read_bytes()
                  for path in app.rglob("*") if path.is_file()}
 
-    label = "development preview" if preview else version
+    label = f"{version} development preview" if preview else version
     files["README.md"] = f"""# Glassloom Web {label}
 
 Extract the ZIP. Open a terminal inside glassloom-web, next to this README.

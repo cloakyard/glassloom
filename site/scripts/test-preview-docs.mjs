@@ -18,7 +18,7 @@ const fixtures = {
 const check = pages => auditPages(Object.entries({...fixtures, ...pages}));
 
 test("accepts separate pages, headings and named sections, and preserves unrelated versions", () => {
-  const audit = check({"/guide/index.html": `<p>Glassloom 0.3.0-dev.1 uses GPUI 0.2.2.</p>
+  const audit = check({"/guide/index.html": `<p>Glassloom 0.3.0 uses GPUI 0.2.2.</p>
     <a href="/patches/gpui-0.2.2-metal.patch">Metal</a>
     <pre>cargo add image@0.25
     cargo add glassloom --path vendor/glassloom</pre>

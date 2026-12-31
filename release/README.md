@@ -2,7 +2,7 @@
 
 Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. Use a fresh output directory.
 
-**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0-dev.1`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The reviewed candidate commands below use 0.2.0 as an example and require a checkout with the matching release inputs.
+**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The reviewed candidate commands below use 0.2.0 as an example and require a checkout with the matching release inputs.
 
 Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published 0.2 copy. Windows runs both feature configurations.
 
