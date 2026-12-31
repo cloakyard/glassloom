@@ -5,7 +5,10 @@ import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const [mode,folder,reference]=process.argv.slice(2);
+const [mode,folder,reference,flag,apple,...extra]=process.argv.slice(2);
+if (flag!==undefined) assert(mode==="--live" && reference && flag==="--apple" &&
+  ["chromium","webkit"].includes(apple) && !extra.length,
+  "Use --live MOTION GRADED --apple chromium|webkit to compare hardware motion with graded poses");
 if (reference) assert(["--live","--pixels"].includes(mode),"Pass a fresh capture before its graded reference");
 const root=reference ?? fileURLToPath(new URL("../../evidence/verification/luminance-split/photos/",import.meta.url));
 const read=async file=>JSON.parse(await readFile(file,"utf8"));
@@ -29,7 +32,15 @@ async function verify(file,revised) {
   let intervals=0,reopens=0,reversals=0,changes=0,reads=0;
   for(const [index,run] of data.runs.entries()) {
     const source=graded.runs[index];
-    for(const key of ["stem","theme","backend","adapter"]) assert.equal(run[key],source[key]);
+    for(const key of ["stem","theme","backend"]) assert.equal(run[key],source[key]);
+    // A hardware replay must match the same ink states as the software
+    // atlas. Validate its actual adapter separately for each draw sequence.
+    if (!apple) assert.equal(run.adapter,source.adapter);
+    else if (run.backend==="WebGPU") {
+      assert.equal(run.adapter.vendor,"apple");
+      assert.equal(run.adapter.isFallbackAdapter,false);
+      assert.match(run.adapter.architecture,apple==="webkit" ? /^apple$/ : /^metal-/);
+    } else assert.match(run.adapter,apple==="webkit" ? /^Apple GPU$/ : /ANGLE Metal Renderer: Apple M\d/);
     assert.equal(run.keyed,run.theme==="light");
     assert(Number.isInteger(run.reads) && run.reads>=1 && run.reads<=121);
     assert(Number.isInteger(run.movingReads) && run.movingReads>=0 && run.movingReads<=run.reads);
