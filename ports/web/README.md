@@ -6,7 +6,7 @@ This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) 
 
 ## Build a standalone app
 
-This guide covers **0.3 development**. Get the [development ZIP or a minimal checkout](../../docs/integration.md#get-the-development-web-package) for the editors, React starter and automatic label contrast. The [published 0.2 ZIP](../../docs/integration.md#run-the-packaged-slider) contains the slider demos and GPU check.
+Use the [Glassloom 0.3.0 Web package or a minimal checkout](../../docs/integration.md#get-the-development-web-package) for the editors, React starter and automatic label contrast.
 
 From the repository root, choose a new output directory. Use the latest Node.js LTS release and Python 3 (`py -3` on Windows). The [builder](build.mjs) uses Node built-ins and writes HTML, CSS, ES modules, the untouched WGSL file and the MIT license. The plain Web demo needs no npm install.
 
@@ -34,7 +34,57 @@ import {mountSwitch} from "./glassloom/switch.mjs";
 import {mountPicker} from "./glassloom/picker.mjs";
 ```
 
-This combination loads [19 JavaScript modules](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/performance/control-usage/web.json) before interaction. Importing the full `index.mjs` loads 57. A bundler may eliminate unused exports. Keep the rest of the directory available for lazy loading, including the WebGL fallback.
+Importing individual modules keeps unrelated controls out of the initial request. Keep the full directory available for lazy loading, including the WebGL fallback.
+
+## Put a live demo in a scrolling page
+
+Use a real link for navigation. Wrap the label and any icon in one span. The link keeps its hit area as the glass moves. Load the generated stylesheet and size both canvases in CSS, independently of their pixel buffers.
+
+```html
+<link rel="stylesheet" href="./glassloom/layout.css">
+<style>
+  .demo { isolation: isolate; position: relative; display: grid; place-items: center; min-height: 240px; }
+  .demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+</style>
+<div class="demo">
+  <canvas aria-hidden="true"></canvas>
+  <canvas aria-hidden="true" hidden></canvas>
+  <a href="./explore.html" draggable="false"><span>Explore places</span></a>
+</div>
+```
+
+Use the same generated folder for all three imports. Put this code in a module loaded by the page.
+
+```js
+import {mountGlassButton} from "./glassloom/button.mjs";
+import {mountSurface} from "./glassloom/surface.mjs";
+import {loadShader} from "./glassloom/shader.mjs";
+
+function mountDemo(host) {
+  const [art, canvas] = host.querySelectorAll("canvas");
+  let surface;
+  const link = mountGlassButton(host.querySelector("a"), {
+    invalidate: () => surface?.invalidateLayout(),
+  });
+  surface = mountSurface({
+    art, canvas, shader: loadShader, layers: [link.layer],
+    viewportMargin: 240, backdropKey: () => true,
+    paintBackdrop(source) {
+      const ctx = source.getContext("2d");
+      const sky = ctx.createLinearGradient(0, 0, source.width, source.height);
+      sky.addColorStop(0, "#176e91");
+      sky.addColorStop(1, "#e4f5fa");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, source.width, source.height);
+    },
+  });
+  return () => { surface.destroy(); link.destroy(); };
+}
+
+const unmount = mountDemo(document.querySelector(".demo"));
+```
+
+Call `unmount()` when removing the demo. For several controls over the same artwork, share one surface and add their layers in drawing order. See [viewport scheduling](../../docs/integration.md#pause-offscreen-web-demos) for React, scrolling and changing artwork.
 
 ## Content-sized grids
 
@@ -106,7 +156,7 @@ For segmented pickers, use plain labels for optical magnification. Glassloom kee
 
 The [Web workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev) attaches a tested `Glassloom-Web-dev-<hash>.zip` to successful pushes. Extract it and serve the `glassloom-web` folder to try the editor without building from source.
 
-On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. The released 0.2 ZIP predates these controls. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
+On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
 
 ### Start with the sidebar
 
@@ -526,8 +576,6 @@ In the [browser replay](../../site/scripts/check-backdrop-reuse.mjs), a keyed ba
 Both renderers still present every frame. The [recorded counts](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/consumer.json) measure commands. Use a device trace to measure frame time.
 
 ### Tune a shared glass profile
-
-**Using 0.2 and 0.3 together?** Save a separate copy for 0.2. The development workbench reads 0.2 files and exports four additional keys that 0.2 rejects, even at their defaults. [Share a profile across versions](../../docs/integration.md#share-profiles-between-02-and-03).
 
 Run the showcase and open [Glass calibration](http://localhost:4321/showcase/calibration/) or open `calibration.html` from the offline build below. Start with Regular. Follow the orange line while you vary refraction. Use tonal steps to check the brightness change on neutral colors. For inactive windows the workbench selects the available SwiftUI backdrop automatically. It uses tonal steps at standard contrast and contours at increased contrast. Frosted compares against thick material over Regular glass.
 

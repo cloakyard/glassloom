@@ -78,6 +78,10 @@ controls from {module}/react.mjs. Only import react-glass.mjs for approved
 artwork. Call revoke() before switching files or entering a protected tool,
 then set the backdrop to null. Use a new object for newly approved artwork.
 
+For pages with several demos, pass viewportMargin: 240 to mountSurface
+or useEditorGlass. Size both canvases in CSS. Each demo starts drawing
+within 240 CSS pixels of the viewport and releases its frames outside it.
+
 For a phone, serve the same folder over HTTPS. Open /check-gpu.html to
 diagnose WebGPU and WebGL 2. Without either renderer, controls stay opaque.
 If a step times out, choose **Run again** to start with a clean report.

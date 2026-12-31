@@ -1120,6 +1120,14 @@ Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same dev
 2. Draw the backdrop into the input canvas. Keep the output canvas separate and give the foreground an opaque default style.
 3. Call `surface.invalidate()` after changing the backdrop or material. Call `surface.destroy()` when removing the view.
 
+### Pause offscreen Web demos
+
+For several independent demos on a page, set `viewportMargin: 240` in `mountSurface` or React’s `useEditorGlass`. The [layout showcase](../site/src/pages/showcase/layout.astro) uses this to begin drawing just before each section scrolls into view. See the [working link example](../ports/web/README.md#put-a-live-demo-in-a-scrolling-page).
+
+- Use a nonnegative whole number of CSS pixels. Zero waits for intersection. Omit the option for the usual immediate scheduling. Browsers without `IntersectionObserver` keep that default.
+- Give the artwork and output canvases the same CSS box. Leave the artwork in the layout. While outside the margin both buffers shrink to 1 × 1 and the HTML controls remain usable. On return the surface paints the current source even if its key is unchanged. Pause any separate video or animation loop you own.
+- Update the distance with `surface.setLayout({viewportMargin: 480})` or the React option. Pass `undefined` to stop observing. Returning to view respects an explicit suspension or revoked source. Use `setBackdrop(null)` or React’s `revoke()` before switching away from private artwork.
+
 ### Reuse a background while the glass moves
 
 Pass `backdropKey` to `mountSurface` when the renderer can reuse the artwork. Choose a key that changes whenever the pixels behind the glass change.

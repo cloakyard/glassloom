@@ -4342,6 +4342,21 @@ The [extended study](https://github.com/cloakyard/glassloom/actions/runs/5178273
 
 The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigger frame, viewport, appearance and contact coordinates. On a push to `dev` that changes the reader, include `[replay menus RUN_ID]` to compare a retained study. The input follows the recorded path while the reveal advances at sample times. The result measures selection and dismissal only.
 
+#### Web controls on scrolling pages
+
+Glassloom 0.3.0, `glassloom-067c6ce208584290`, M2 Max, macOS 27.3.1 (26C91). Build with `node ports/web/build.mjs target/web-study`. Pass the resulting module directory to each script below.
+
+| Recheck | Chromium 161, Firefox 162 and WebKit 27.2 |
+| --- | --- |
+| `node site/scripts/test-button-handoff.mjs` | Against `d787bee54` with `--measure`, delayed press and release mismatches dropped from 100/168 to 0/168 per engine. Synthetic mouse, pen, touch, Enter and Space sequences included delays up to 184 ms after release. Reduced motion stayed at zero. |
+| `node site/scripts/test-button-ownership.mjs` | Of 24 real browser clicks and taps 3 CSS px inside the link edges, 2 reached the link before and all 24 after. Adjacent form submissions fell from four to zero. |
+| `node site/scripts/test-tab-focus.mjs` and `test-picker-interruptions.mjs` | Arrows skipped 48 hidden destinations across both reading directions. Explicit host selection remains separate. |
+| `node site/scripts/test-surface-lifetime.mjs` with and without `--baseline` | One of four examples visible at 390 × 844. Over 32 frames the opaque fallback called the backdrop painters 128 times by default and 32 with `viewportMargin: 0`. The test counts calls. It does not measure frame rate. |
+
+On an iPhone 17 and iPad A16 simulator (27.3, 24C64), XCUITest tapped standalone and navigation links at 3 and 41 pt inside a 44 pt face in WKWebView. All eight taps activated once. XCTest reported 22 pt text bounds. VoiceOver, physical touch and hardware keyboard input remain unverified.
+
+Scroll between the three [layout examples](../site/src/pages/showcase/layout.astro) at 390, 820 and 1280 CSS px. Each retained one renderer through 20 section visits per browser and GPU backend in Chromium and WebKit. [Layout checks](../site/scripts/test-layout.mjs) compared mouse hits and masks against archived SwiftUI on macOS 27.2.1 (26B131) at 2×. All ten light and dark runs passed on WebGPU and the three opaque fallbacks. Stack edge error peaked at 0.5 pt. Minimum glass circle and capsule mask overlaps were 99.20% and 99.46%. The thin ellipse border reached 95.51%. These checks cover geometry. Moving highlights and refraction remain separate.
+
 #### Web menu input under load
 
 Run `node site/scripts/test-menu-interruptions.mjs <web-package> --load`. Repeat with `--baseline` and the package from `fe586f050`. On macOS 27.3.1 (26C91), the [replay](../site/scripts/test-menu-interruptions.mjs) improved from 384/600 to 600/600 across Chromium 161, Firefox 162 and WebKit 27.2. It covers synthetic touch and pen input at 402 and 820 CSS pixels, both text directions and both motion settings. A controlled clock checks that a late press inherits its lift, a cancellation can still stop a reveal and a row change delivered 520 ms late skips a settled glide.

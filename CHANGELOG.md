@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web buttons keep their press and release timing when a busy frame delays input. The entire face of a glass link accepts taps. Arrow keys skip hidden tabs and picker choices in responsive layouts. Pages with several demos can [pause offscreen glass](docs/integration.md#pause-offscreen-web-demos) in JavaScript or React.
+
 Web menus count time already spent holding a finger or pen during a busy frame. The trigger lifts from contact time and the row highlight skips motion that has already settled. See the [loaded touch comparison](docs/research.md#web-menu-input-under-load).
 
 Light Ultra Thick backgrounds use the same revised live tint in Rust and Web. The [SwiftUI photo comparison](docs/research.md#photo-reversals-on-web-and-swiftui) covers the center and curved edges as the backdrop reverses direction.
