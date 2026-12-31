@@ -26,7 +26,7 @@ function rect(left,top,width,height) {
 function element() {
   const attrs = new Map();
   return {getAttribute:key=>attrs.get(key) ?? null, removeAttribute:key=>attrs.delete(key),
-    setAttribute:(key,value)=>attrs.set(key,value)};
+    hasAttribute:key=>attrs.has(key), setAttribute:(key,value)=>attrs.set(key,value)};
 }
 
 let probes = 0, visits = 0, boundary = 32, blocked = false;
@@ -46,7 +46,7 @@ const tones = trackMaterial({ownerDocument:{createElement:()=>({
   }; }
 })}});
 const plates = [element(),element(),element()];
-const labels = plates.map(plate=>({closest:()=>plate}));
+const labels = plates.map(plate=>({parentNode:plate,closest:()=>plate}));
 const frame = rect(0,0,576,96);
 for (const mode of ["still","moving","unkeyed"]) {
   const painting = {};

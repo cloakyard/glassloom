@@ -88,10 +88,25 @@ async function replay() {
 
   check(["#0000ff","#ff0000"],normal);
   const prior = samples;
-  for (let n=0;n<60;n++) {
-    check(null,reversed,bounds.toReversed());
-    check(null,normal);
+  // The outer plate has the opposite tone. The slot paints on the inner
+  // plate, including text inside the slotted component's own shadow root.
+  const host = first.appendChild(document.createElement("span"));
+  host.attachShadow({mode:"open"}).append(second);
+  second.append(document.createElement("slot"));
+  const slotted = host.appendChild(document.createElement("span"));
+  const inner = slotted.attachShadow({mode:"closed"}).appendChild(document.createElement("span"));
+  const box = {x:24,y:24,width:16,height:12};
+  let wrongPreviews = 0;
+  for (let n=0;n<120;n++) {
+    const dark = n%2===0;
+    check(null,dark ? reversed : normal,dark ? bounds.toReversed() : bounds);
+    for (const label of [slotted,inner]) {
+      const ink = tracker.preview(label,box,64,64);
+      if (ink?.color!==(dark?"white":"black") || ink.face!==(dark?"dark":"light")) wrongPreviews++;
+    }
   }
+  slotted.dataset.glTone = "host";
+  if (tracker.preview(inner,box,64,64)) throw Error("Preview crossed a host-owned tone");
   const extraReads = samples-prior;
   // Keep the lifted selection in the frame, but stop resolving its plate.
   // A stale source tone here disagrees with the later present() callback.
@@ -104,7 +119,7 @@ async function replay() {
   check(["#000","#fff"],normal);
   first.setAttribute("data-gl-tone","changed-by-host");
   tracker.clear();
-  return {calls,policies,sweeps,extraReads,atDraw,atPresent,hidden,cleared:tones(),samples,checks};
+  return {calls,policies,sweeps,extraReads,wrongPreviews,atDraw,atPresent,hidden,cleared:tones(),samples,checks};
 }
 
 const report = {os:process.platform==="darwin" ?
@@ -127,7 +142,7 @@ for (const engine of [chromium,firefox,webkit]) {
         calls:[2,1,before ? 3 : 0],
         policies:[[false,false],[true,false],[false,true],[true,false]],
         sweeps:{samples:130,checks:260,restored:["host",null]},
-        extraReads:0, atDraw:before, atPresent:false, hidden:["host","light"],
+        extraReads:0, wrongPreviews:before?240:0, atDraw:before, atPresent:false, hidden:["host","light"],
         cleared:["changed-by-host",null],samples:132,checks:504,
       });
       assert.deepEqual(errors,[]);

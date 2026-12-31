@@ -9,8 +9,8 @@ function probe() {
   const tones=trackMaterial({ownerDocument:{createElement:()=>({
     getContext() {return {drawImage(){},getImageData(){reads++;return {data}}}}
   })}});
-  const plate={getAttribute:()=>null,setAttribute(){}};
-  const label={closest:()=>plate};
+  const plate={getAttribute:()=>null,setAttribute(){},hasAttribute:()=>true};
+  const label={parentNode:plate};
   const frame={left:0,top:0,width:64,height:64,right:64,bottom:64};
   const box={x:20,y:28,width:24,height:8};
   return (base,detail=base,index=29*64+21)=>{

@@ -173,7 +173,12 @@ export function trackMaterial(art) {
     // Bridge that gap using the same artwork grid, restricted to this label.
     // If a cell crosses the opposite threshold, protect the text locally.
     preview(label, box, width, height) {
-      const plate = managed.get(label.closest("[data-gl-tone]"));
+      // Follow the rendered ancestry. closest() misses a shadow host and
+      // can jump straight past a slot's plate to an opposite outer tone.
+      let owner = label;
+      while (owner && !owner.hasAttribute?.("data-gl-tone"))
+        owner = owner.assignedSlot ?? owner.parentNode ?? (owner.nodeType===11 && owner.host);
+      const plate = managed.get(owner);
       if (!plate || plate.generation!==generation || !pixels) return;
       const x = Math.floor(box.x*size/width), y = Math.floor(box.y*size/height);
       const right = Math.ceil((box.x+box.width)*size/width);
