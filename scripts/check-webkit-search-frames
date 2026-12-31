@@ -32,7 +32,7 @@ def edge_error(a, b):
     return max(abs(x-y) for x, y in zip(edges(a), edges(b), strict=True))
 
 
-def verify(report, model, *, isolate=False, require_all=False):
+def verify(report, model, *, isolate=False, require_all=False, check_pans=False):
     trial = report["records"]
     phone = model == MODELS[0]
     viewport = [402, 874, 3] if phone else [820, 1180, 2]
@@ -87,7 +87,10 @@ def verify(report, model, *, isolate=False, require_all=False):
             or trial["submit"]["value"] != "lake"):
         raise ValueError(f"{model} incorrect editing or submission")
     gaps = []
-    for row in [*trial["inputs"], trial["submit"]]:
+    pans = trial["pans"] if check_pans else []
+    if check_pans and [(p["offset"], p["caret"]) for p in pans] != [(80, 4), (0, 4)]:
+        raise ValueError(f"{model} missed pane scroll or moved the caret")
+    for row in [*trial["inputs"], *pans, trial["submit"]]:
         height, _, page, zoom, scroll = row["view"]
         bottom = height + page - scroll
         gap = bottom - edges(row["field"])[3]
@@ -152,7 +155,7 @@ def main():
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
                 reports.append(report)
         for report in reports:
-            verify(report, report["model"], isolate=args.isolate, require_all=not args.isolate)
+            verify(report, report["model"], isolate=args.isolate, require_all=not args.isolate, check_pans=True)
 
 
 if __name__ == "__main__":

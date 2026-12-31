@@ -1,5 +1,9 @@
 // Reuse the live dock and markup from the software keyboard fixture.
 const footer = main.parentNode;
+// Keep the host still during the drag away from Search. The scale
+// fixture also scrolls this pane by 80 pt while editing. Keep that
+// programmatic scroll available so we can check clearance on both legs.
+footer.parentElement.style.overflow = "hidden";
 const button = document.querySelector("#find");
 const span = button.querySelector("span");
 const phone = innerWidth < 700;

@@ -99,3 +99,19 @@ class SearchReturnTests(unittest.TestCase):
     def test_check_final_combined_host(self):
         self.report["frames"][-1][0] -= 50
         self.reject()
+
+    def test_check_both_legs_of_nested_scroll(self):
+        pans = self.trial["pans"] = [dict(self.trial["submit"], offset=y, caret=4) for y in (80, 0)]
+        with redirect_stdout(io.StringIO()):
+            def check():
+                grade["verify"](self.report, self.model, require_all=True, check_pans=True)
+            check()
+            for key, value in (("offset", 0), ("caret", 0), ("field", [0, 0, 100, 50])):
+                old = pans[0][key]
+                pans[0][key] = value
+                with self.assertRaises(ValueError):
+                    check()
+                pans[0][key] = old
+            pans.pop()
+            with self.assertRaises(ValueError):
+                check()
