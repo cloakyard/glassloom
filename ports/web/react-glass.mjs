@@ -26,7 +26,7 @@ function editorLayers(view) {
 }
 
 export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
-  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,startupTimeoutMs,eager = false,
+  strength,opaque = false,suspended = false,pixelRatio,maxBackdropPixels,viewportMargin,startupTimeoutMs,eager = false,
   appearance,increaseContrast = false,adaptiveMaterial,adaptiveForeground = false,foregroundTimeoutMs,foregroundHistory = false,onState}) {
   const active = useRef(null), authorized = useRef(null);
   const [revoked] = useState(() => new WeakSet());
@@ -71,10 +71,10 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
       : adaptiveForeground;
     if (!view) {
       view = {art:art.current,canvas:canvas.current,targets,scroll,strength,opaque,onState,source,
-        pixelRatio,maxBackdropPixels,startupTimeoutMs,appearance,increaseContrast,adaptiveMaterial,labels,foregroundTimeoutMs,foregroundHistory};
+        pixelRatio,maxBackdropPixels,viewportMargin,startupTimeoutMs,appearance,increaseContrast,adaptiveMaterial,labels,foregroundTimeoutMs,foregroundHistory};
       view.surface = mountSurface({
         art:view.art,canvas:view.canvas,scrollSource:scroll,shader:loadShader,overlay:true,preferStandalone:true,
-        pixelRatio,maxBackdropPixels,startupTimeoutMs,eager,appearance:() => view.appearance,
+        pixelRatio,maxBackdropPixels,viewportMargin,startupTimeoutMs,eager,appearance:() => view.appearance,
         adaptiveMaterial,adaptiveForeground:labels,foregroundTimeoutMs,foregroundHistory,
         increaseContrast:() => view.increaseContrast,
         layers:editorLayers(view),
@@ -96,20 +96,21 @@ export function useEditorGlass({art,canvas,layers,scrollSource,backdrop,
     view.surface.setSuspended(suspended);
     if (view.targets !== targets || view.scroll !== scroll ||
         view.pixelRatio !== pixelRatio || view.maxBackdropPixels !== maxBackdropPixels ||
-        view.startupTimeoutMs !== startupTimeoutMs || view.labels !== labels || view.adaptiveMaterial !== adaptiveMaterial ||
+        view.viewportMargin !== viewportMargin || view.startupTimeoutMs !== startupTimeoutMs || view.labels !== labels || view.adaptiveMaterial !== adaptiveMaterial ||
         view.foregroundTimeoutMs !== foregroundTimeoutMs || view.foregroundHistory !== foregroundHistory) {
       const replace = view.targets !== targets;
       view.targets = targets;
       view.scroll = scroll;
       view.pixelRatio = pixelRatio;
       view.maxBackdropPixels = maxBackdropPixels;
+      view.viewportMargin = viewportMargin;
       view.startupTimeoutMs = startupTimeoutMs;
       view.adaptiveMaterial = adaptiveMaterial;
       view.labels = labels;
       view.foregroundTimeoutMs = foregroundTimeoutMs;
       view.foregroundHistory = foregroundHistory;
       view.surface.setLayout({layers:replace ? editorLayers(view) : undefined,
-        scrollSource:scroll,pixelRatio,maxBackdropPixels,startupTimeoutMs,
+        scrollSource:scroll,pixelRatio,maxBackdropPixels,viewportMargin,startupTimeoutMs,
         adaptiveMaterial,adaptiveForeground:labels,foregroundTimeoutMs,foregroundHistory});
     }
     if (view.source !== source) {

@@ -18,6 +18,7 @@ function Host() {
   const [live,enable] = useState(false);
   const [revision,swap] = useState(0);
   const [small,limit] = useState(false);
+  const [margin,setMargin] = useState<number>();
   const [paused,pause] = useState(false);
   const [automatic,adapt] = useState(false);
   const [color,setColor] = useState("wheat");
@@ -27,7 +28,7 @@ function Host() {
   const label = useRef<HTMLSpanElement>(null);
   const glass = useEditorGlass({art,canvas,backdrop,layers:[panel],scrollSource:panel,
     adaptiveForeground:automatic && [label],foregroundTimeoutMs:3000,
-    maxBackdropPixels:small ? 4096 : 16384, suspended:paused,
+    maxBackdropPixels:small ? 4096 : 16384, suspended:paused, viewportMargin:margin,
     eager:true,startupTimeoutMs:timeout,opaque:!live,appearance:"dark",onState:({canRetry}) => {
       document.body.dataset.canRetry = String(canRetry);
       document.body.dataset.frames = String(Number(document.body.dataset.frames ?? 0)+1);
@@ -44,6 +45,7 @@ function Host() {
       <button onClick={() => limit(!small)}>Budget</button>
       <button onClick={glass.invalidateLayout}>Layout</button>
       <button onClick={() => pause(!paused)}>Pause</button>
+      <button onClick={() => setMargin(margin === undefined ? 0 : undefined)}>Viewport</button>
       <button onClick={() => adapt(!automatic)}>Contrast</button>
       <button onClick={() => setColor("navy")}>Recolor</button>
       <button onClick={() => setTimeoutMs(timeout === undefined ? 4000 : 0)}>Deadline</button>

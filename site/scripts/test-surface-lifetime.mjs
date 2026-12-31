@@ -23,7 +23,7 @@ async function replay(browser) {
     return route.fulfill({path:join(folder,name),contentType:"text/javascript"});
   });
   await page.goto("http://127.0.0.1/");
-  return page.evaluate(async () => {
+  const lifetime = await page.evaluate(async () => {
     const {defaultGlassLayer,mountSurface} = await import("/index.mjs");
     const main = document.querySelector("main"), [art,canvas] = main.children;
     const counts = {observe:0,unobserve:0,radiusWrites:0,paints:0};
@@ -137,6 +137,73 @@ async function replay(browser) {
     return {redraw,reorder,replacement,shared,retire,rejoin,retainedFocus,capsules,sharedCapsule,
       contentResized,borderResized,retiredPaints,cornersRestored,rejoined,replacementRestored,sharedBeforePaint,repaired};
   });
+
+  // Simulate a long article with four independent, animated examples.
+  await page.setViewportSize({width:390,height:844});
+  const work = await page.evaluate(async baseline => {
+    const {defaultGlassLayer,mountSurface} = await import("/index.mjs");
+    document.body.replaceChildren();
+    const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
+    const cards = Array.from({length:4}, () => {
+      const host = document.body.appendChild(document.createElement("section"));
+      host.style.cssText = "position:relative;height:1000px";
+      host.innerHTML = "<canvas></canvas><canvas hidden></canvas><button>Try</button>";
+      const [art,canvas,button] = host.children;
+      const card = {art,canvas,button,paints:0};
+      card.surface = mountSurface({art,canvas,layers:[defaultGlassLayer(button)],
+        viewportMargin:baseline ? undefined : 0,eager:true,webgl:false,webgpu:false,paintBackdrop(){card.paints++;}});
+      return card;
+    });
+    const wait = async test => {
+      for (let i=0;i<100;i++) { await tick(); if (test()) return; }
+      throw Error("Unexpected active surfaces " + cards.map(c => c.art.width));
+    };
+    const [first,next,third,tail] = cards;
+    const asleep = c => c.art.width === 1 && c.canvas.width === 1;
+    await wait(() => first.paints > 0);
+    const startup = cards.map(c => c.paints);
+    for (const c of cards) c.paints = 0;
+    for (let i=0;i<32;i++) {
+      for (const c of cards) c.surface.invalidate();
+      await tick();
+    }
+    const paints = cards.map(c => c.paints);
+    if (!baseline) {
+      for (const viewportMargin of [-1,0.5,Infinity]) {
+        try { next.surface.setLayout({viewportMargin}); }
+        catch (e) { if (e instanceof RangeError) continue; throw e; }
+        throw Error("Accepted an invalid viewport margin");
+      }
+      next.surface.setLayout({viewportMargin:200});
+      await wait(() => next.paints > 0);
+      next.surface.setSuspended(true);
+      next.button.focus();
+      await wait(() => asleep(first));
+      if (!asleep(next) || document.activeElement !== next.button) throw Error("Lost suspension or focus");
+      next.surface.setSuspended(false);
+      await wait(() => next.art.width > 1);
+      next.surface.setLayout({viewportMargin:0});
+      first.surface.setBackdrop({backdropKey:() => 1,paintBackdrop(){first.paints++;}});
+      third.surface.setLayout({viewportMargin:undefined});
+      await wait(() => third.paints > 0);
+      if (first.paints !== paints[0]) throw Error("Repainted hidden source");
+      third.surface.setLayout({viewportMargin:0});
+      third.surface.setBackdrop(null);
+      tail.surface.destroy();
+      scrollTo(0,0);
+      await wait(() => first.paints === paints[0]+1 && asleep(next));
+      scrollTo(0,2200);
+      await wait(() => asleep(first));
+      scrollTo(0,0);
+      await wait(() => first.paints === paints[0]+2);
+      if (!asleep(third) || tail.paints) throw Error("Revived inactive surface");
+    }
+    for (const c of cards) c.surface.destroy();
+    return {startup,paints};
+  },!!flag);
+  assert.deepEqual(work.paints,flag ? [32,32,32,32] : [32,0,0,0]);
+  if (!flag) assert.deepEqual(work.startup.slice(1),[0,0,0]);
+  return {...lifetime,work};
 }
 
 const runs = [];

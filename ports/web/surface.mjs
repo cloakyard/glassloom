@@ -303,12 +303,15 @@ function validateTimeout(ms, task = "startup") {
   }
 }
 
-function validateResolution(pixelRatio, maxBackdropPixels) {
+function validateResolution(pixelRatio, maxBackdropPixels, viewportMargin) {
   if (pixelRatio !== undefined && (!Number.isFinite(pixelRatio) || pixelRatio <= 0)) {
     throw new RangeError("Expected a positive pixel ratio");
   }
   if (!Number.isSafeInteger(maxBackdropPixels) || maxBackdropPixels < 1) {
     throw new RangeError("Expected a positive integer backdrop pixel budget");
+  }
+  if (viewportMargin !== undefined && (!Number.isSafeInteger(viewportMargin) || viewportMargin < 0)) {
+    throw new RangeError("Expected a nonnegative integer viewport margin");
   }
 }
 
@@ -321,7 +324,7 @@ function validateMaterial(enabled) {
 // The host owns the art and controls. Invalidate on content or position changes.
 export function mountSurface({art, canvas, target, shader, paintBackdrop, backdropKey, material,
   layers = [{target, material}], scrollSource, profiles, active, appearance, increaseContrast = false, adaptiveMaterial, adaptiveForeground, pixelRatio,
-  maxBackdropPixels = defaultPixelBudget, startupTimeoutMs = defaultStartupTimeout, eager = false,
+  maxBackdropPixels = defaultPixelBudget, viewportMargin, startupTimeoutMs = defaultStartupTimeout, eager = false,
   foregroundTimeoutMs = defaultForegroundTimeout, foregroundHistory = false,
   opaque = () => false, webgpu = true, webgl = true, overlay = false, preferStandalone = false, diagnostic, onState = () => {}}) {
   const doc = art.ownerDocument, win = doc.defaultView;
@@ -347,7 +350,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     return high || nextRequestedContrast;
   };
   validateMaterial(adaptiveMaterial);
-  validateResolution(pixelRatio, maxBackdropPixels);
+  validateResolution(pixelRatio, maxBackdropPixels, viewportMargin);
   validateTimeout(startupTimeoutMs);
   validateTimeout(foregroundTimeoutMs, "foreground");
   let renderer = null, painting, backdropLost = false, showing = false;
@@ -356,6 +359,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   const initialReason = !webgpu && webgl ? "webgpu-disabled" : null;
   let webgpuReason = initialReason, webgpuBound = false, webglBound = false;
   let pending = null, failure = null, compatibility = false, frame = 0, paused = false;
+  let viewport, outside = viewportMargin !== undefined;
   let suspended = false, pageHidden = false, frozen = false;
   let foreground, tones;
   function clearMaterial() {
@@ -999,6 +1003,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (events.signal.aborted) return;
     const ratio = "pixelRatio" in next ? next.pixelRatio : pixelRatio;
     const budget = "maxBackdropPixels" in next ? next.maxBackdropPixels ?? defaultPixelBudget : maxBackdropPixels;
+    const margin = "viewportMargin" in next ? next.viewportMargin : viewportMargin;
     const timeout = "startupTimeoutMs" in next ? next.startupTimeoutMs ?? defaultStartupTimeout : startupTimeoutMs;
     const readTimeout = "foregroundTimeoutMs" in next ? next.foregroundTimeoutMs ?? defaultForegroundTimeout : foregroundTimeoutMs;
     const remember = "foregroundHistory" in next ? next.foregroundHistory === true : foregroundHistory;
@@ -1007,7 +1012,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     const scroll = "scrollSource" in next ? next.scrollSource : scrollSource;
     const stack = next.layers ?? layers;
     validateMaterial(adapt);
-    validateResolution(ratio, budget);
+    validateResolution(ratio, budget, margin);
     validateTimeout(timeout);
     validateTimeout(readTimeout, "foreground");
     if (stack !== layers && (!Array.isArray(stack) || stack.some(layer => layer?.target?.nodeType !== 1))) {
@@ -1020,6 +1025,10 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     // repeatedly extend a pending driver's deadline.
     startupTimeoutMs = timeout;
     foregroundTimeoutMs = readTimeout;
+    if (margin !== viewportMargin) {
+      viewportMargin = margin;
+      watchViewport();
+    }
     if (stack === layers && scroll === scrollSource && ratio === pixelRatio && budget === maxBackdropPixels &&
         labels === adaptiveForeground && remember === foregroundHistory && adapt === adaptiveMaterial) return;
     revision++;
@@ -1078,7 +1087,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // pipelines for a short absence, but release the device on freeze or exit.
   // Each owner clears only its own reason for stopping.
   function syncActivity() {
-    const next = suspended || doc.hidden || pageHidden || frozen;
+    const next = suspended || outside || doc.hidden || pageHidden || frozen;
     if (pageHidden || frozen) {
       renderer?.destroy();
       renderer = null;
@@ -1088,13 +1097,29 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (paused) stopFrames();
     else schedule();
   }
+  // Observe the CSS-sized artwork. The output canvas is hidden until
+  // first presentation and could never wake itself. Keep a visible frame
+  // during a margin change until the new observer reports its first entry.
+  function watchViewport() {
+    viewport?.disconnect();
+    viewport = undefined;
+    if (viewportMargin !== undefined && typeof win.IntersectionObserver === "function") {
+      const observer = viewport = new win.IntersectionObserver(entries => {
+        if (observer !== viewport || events.signal.aborted) return;
+        outside = !entries[entries.length - 1].isIntersecting;
+        syncActivity();
+      }, {rootMargin:viewportMargin + "px"});
+      observer.observe(art);
+    } else outside = false;
+    syncActivity();
+  }
   doc.addEventListener("visibilitychange", syncActivity, options);
   doc.addEventListener("freeze", () => { frozen = true; syncActivity(); }, options);
   doc.addEventListener("resume", () => { frozen = false; syncActivity(); }, options);
   win.addEventListener("pagehide", () => { pageHidden = true; syncActivity(); }, options);
   win.addEventListener("pageshow", () => { pageHidden = false; syncActivity(); }, options);
   present(false, isDark(), isIncreased());
-  syncActivity();
+  watchViewport();
   schedule();
   // A newly interactive page may wait several hundred ms for its first
   // animation callback. Let a small, ready backdrop start in this turn
@@ -1127,6 +1152,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       paintBackdrop = backdropKey = undefined;
       events.abort();
       scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+      viewport?.disconnect();
       content.disconnect();
       borders.disconnect();
       observed.clear();

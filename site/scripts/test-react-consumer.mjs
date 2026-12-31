@@ -160,7 +160,21 @@ async function verifyReconfiguration(page,url,backend) {
   await label("white");
   await press("Contrast");
   await label("navy");
-  console.log(backend,"four panel swaps, budget change and protected resume",restored);
+  const initial = await state();
+  const move = top => page.locator("canvas,[data-panel]").evaluateAll((nodes,top) => {
+    for (const el of nodes) el.style.transform = "translateY("+top+"px)";
+  },top);
+  await move(900);
+  await press("Viewport");
+  await page.waitForFunction(() => [...document.querySelectorAll("canvas")].every(el => el.width === 1));
+  await press("Pause");
+  await move(0);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  assert.deepEqual(await state(),initial);
+  await press("Pause");
+  await page.waitForSelector("[data-panel='5'][data-gl-live]");
+  assert.deepEqual(await state(),{...initial,paints:initial.paints+1});
+  console.log(backend,"four panel swaps, budget change, protected and viewport resume",restored);
 }
 
 async function verifyPrivacy(page,url) {
