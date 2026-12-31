@@ -1,5 +1,5 @@
 import {bindActivation,bindContact,controlFocus,disabledRegion,preventReturnRepeat,sameBox} from "./contact.mjs";
-import {menuTiming,sampleTiming} from "./menu-motion.mjs";
+import {menuTiming,sampleTiming,watchMenuAnchor} from "./menu-motion.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
 // damped return. Share the sampled curve across the entire list.
@@ -307,6 +307,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   function valid(box) {
     return drag && available() && rtl === mirrored() && sameBox(box,drag.box);
   }
+  function checkPosition() {
+    if (drag && !valid(root.getBoundingClientRect())) cancel();
+  }
   function stopTracking() {
     if (drag?.frame!=null) win.cancelAnimationFrame(drag.frame);
     drag = null;
@@ -486,8 +489,17 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   }
   const releaseContact = bindContact(button, {
     signal, coalesced:true,
-    begin(event) {
+    onLayout(records) {
+      // The spring translates the face on every frame. Only the row and
+      // its ancestors can change the coordinate system for this grip.
+      if (records.some(record=>record.target!==button)) checkPosition();
+    },
+    begin(event,lifetime) {
       if (!available()) return false;
+      // A list can reuse a row before the finger crosses the full-swipe
+      // threshold. The preview at that point may already be a new command.
+      const lead = leading[0], trail = trailing[0];
+      const leadRun = lead?.run, trailRun = trail?.run;
       button.focus({preventScroll:true,focusVisible:false});
       if (!available() || button.getRootNode().activeElement !== button) return false;
       focusSource(event.pointerType);
@@ -505,7 +517,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       // Input is in viewport pixels. Keep the pickup, spring and command
       // threshold in row pixels, including coalesced samples and re-grips.
       const scale = box.width && width && Math.round(box.width)!==width ? width/box.width : 1;
-      drag = {box,scale,from:offset,caught,edge,committed};
+      drag = {box,scale,from:offset,caught,edge,committed,lead,trail,leadRun,trailRun};
+      watchMenuAnchor(root,lifetime,checkPosition);
     },
     move({axis,x,dx,touch},event,history) {
       if (axis !== "x") return;
@@ -605,7 +618,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (contact.committed && !contact.retry) return settle(0,release);
       if (armed && contact.preview) {
         const action = actions(sign)[0];
-        if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run)
+        const leadingEdge = isLeading(sign);
+        if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run ||
+            action!==(leadingEdge ? contact.lead : contact.trail) ||
+            action.run!==(leadingEdge ? contact.leadRun : contact.trailRun))
           return close();
         return perform(action,touch ? {...release,committed:true} : undefined,actions(sign),0,event.pointerType);
       }
@@ -645,7 +661,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     if (opened && event.relatedTarget && !root.contains(event.relatedTarget)) close();
   },{signal});
   const observer = new ResizeObserver(() => {
-    if (drag && !valid(root.getBoundingClientRect())) cancel();
+    checkPosition();
     if (!drag && opened) measureSlots();
     // The first delivery and height-only changes can arrive mid-release.
     // Keep both animations when their horizontal geometry is unchanged.

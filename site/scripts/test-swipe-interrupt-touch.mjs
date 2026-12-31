@@ -16,7 +16,8 @@ try {
       body:`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
         <link rel="stylesheet" href="/presentation.css">
         <style>body{margin:15px}.gl-swipe{width:360px}button{width:100%;height:82px}</style>
-        <div class="gl-swipe"><button>Message</button></div>`}) :
+        <main style="height:160px;overflow:auto"><div class="gl-swipe"><button>Message</button></div>
+          <div style="height:300px"></div></main>`}) :
       route.fulfill({path:join(folder,path)});
   });
   for (const dir of ["ltr","rtl"]) for (const side of ["leading","trailing"]) {
@@ -28,8 +29,8 @@ try {
       document.body.dir = dir;
       const root = document.querySelector(".gl-swipe"), button = root.firstChild;
       const calls = [], samples = [];
-      const row = mountSwipeActions(root,{button,actionWidth:70.375,activate:()=>calls.push("read"),
-        [side]:["Later","Flag"].map((label,i)=>({label,color:i?"orange":"blue",fullSwipe:!i,run:()=>calls.push(label)}))});
+      const actions = ["Later","Flag"].map((label,i)=>({label,color:i?"orange":"blue",fullSwipe:!i,run:()=>calls.push(label)}));
+      const row = mountSwipeActions(root,{button,actionWidth:70.375,activate:()=>calls.push("read"),[side]:actions});
       const tray = root.lastChild;
       for (const type of ["pointerdown","pointermove","pointerup","pointercancel","click"]) {
         window.addEventListener(type,e=>{
@@ -39,7 +40,7 @@ try {
             edge:+(sign*(button.getBoundingClientRect().x-15)).toFixed(2),effects:effects.length});
         });
       }
-      window.study = {samples,calls,row,root,button,tray};
+      window.study = {samples,calls,row,root,button,tray,actions};
     },{dir,side,sign});
     await withTouch(page, async touch=>{
       await touch.start(x(42),56);
@@ -59,7 +60,6 @@ try {
       return {samples,calls,restored:!row.open && tray.hidden && tray.inert && button.getBoundingClientRect().x===15 &&
         !root.getAnimations({subtree:true}).length && document.activeElement===button};
     });
-    console.log(JSON.stringify({module:basename(folder),version:browser.version(),dir,side,...result}));
     const downs = result.samples.filter(s=>s.type==="pointerdown");
     const ups = result.samples.filter(s=>s.type==="pointerup");
     assert.equal(downs.length,3);
@@ -71,6 +71,37 @@ try {
       assert(downs.slice(1).every(s=>s.labels==="Later"));
       assert.deepEqual(result.calls,["Later"]);
     }
+    // A recycled callback can change before the action is armed. A row
+    // can also leave and re-enter its old bounds without a pointer move.
+    const stale = [];
+    for (const cause of ["callback","replace","scroll","direction","translate"]) {
+      await page.evaluate(()=>{study.row.close();study.calls.length=0;});
+      await withTouch(page,async touch=>{
+        await touch.start(x(42),56);
+        await touch.move(x(88),56);
+        await page.evaluate(cause=>{
+          const {actions,calls}=study;
+          if (cause==="callback") actions[0].run=()=>calls.push("new");
+          if (cause==="replace") actions[0]={...actions[0]};
+        },cause);
+        await touch.move(x(281),56);
+        await page.waitForFunction(()=>study.tray.textContent==="Later",null,{timeout:2000});
+        await page.evaluate(async cause=>{
+          const pane=study.root.parentElement;
+          if (cause==="scroll") pane.scrollTop=100;
+          if (cause==="direction") pane.dir=document.body.dir==="rtl"?"ltr":"rtl";
+          if (cause==="translate") pane.style.transform="translateY(48px)";
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          pane.scrollTop=0;
+          pane.removeAttribute("dir");
+          pane.style.transform="";
+        },cause);
+        await touch.lift();
+      });
+      if (await page.evaluate(()=>study.calls.length)) stale.push(cause);
+    }
+    console.log(JSON.stringify({module:basename(folder),version:browser.version(),dir,side,...result,stale}));
+    if (!baseline) assert.deepEqual(stale,[]);
     assert.deepEqual(await page.pageErrors(),[]);
   }
 } finally {await browser.close();}

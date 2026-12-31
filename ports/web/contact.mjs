@@ -350,7 +350,7 @@ export function watchGesture(element,signal,interrupt,onLayout) {
     }
     // Inherited direction and transforms can change a stationary grip
     // without a resize. Check geometry once per batch on the active path.
-    if (layout) onLayout();
+    if (layout) onLayout(records);
   }
   const observer = new win.MutationObserver(interrupted);
   for (let node = element; node; node = contactParent(node)) {
