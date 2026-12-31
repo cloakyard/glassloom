@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
+Search now eases into its spring without a sudden change in acceleration. Web switches respond consistently when you drag the thumb halfway in either direction. Keyboard navigation in popovers skips disabled actions and reaches rich text and embedded editors. Adaptive labels follow their glass plate through slots and shadow roots.
+
 On tablets, the Search glass stretches around the input during expansion and return. Web pickers and tabs stay keyboard accessible when the selected choice is hidden. Glass now follows controls as nested shadow panes scroll.
 
 Scaled lists use the same full-swipe threshold relative to the row. Pull to refresh preserves release speed when input arrives late and stops the return immediately if you turn on Reduce Motion.
