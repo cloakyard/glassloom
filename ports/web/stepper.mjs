@@ -54,7 +54,10 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
     if (neighbours[i]===undefined) {
       probe.value = value;
       if (i) probe.stepUp(); else probe.stepDown();
-      neighbours[i] = probe.value;
+      // At a limit native stepping can rewrite "2.0" as "2" without
+      // advancing. Preserve the user's spelling and don't emit an edit.
+      const next = probe.value;
+      neighbours[i] = value && next && +next===+value ? value : next;
     }
     return neighbours[i]!==value;
   }
@@ -277,6 +280,12 @@ export function mountStepper(field,{decrement,increment,repeatDelay = 500,repeat
   });
   observer.observe(field,{attributeOldValue:true,attributeFilter:["min","max","step","type","value","disabled","readonly"]});
   observer.observe(group,{childList:true});
+  // Inherited :disabled changes without an attribute on the controls.
+  // Keep keyboard availability current even when the field lives elsewhere.
+  for (const node of [field,group]) {
+    for (let set=node.closest("fieldset"); set; set=set.parentElement?.closest("fieldset"))
+      observer.observe(set,{childList:set===group,attributeOldValue:true,attributeFilter:["disabled"]});
+  }
   for (const b of buttons) observer.observe(b,{
     attributeOldValue:true,attributeFilter:["disabled","hidden","inert"],
     childList:true,characterData:true,subtree:true,

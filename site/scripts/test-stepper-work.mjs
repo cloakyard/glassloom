@@ -47,6 +47,44 @@ async function checkAnyStep() {
   }
 }
 
+async function checkLimits(page) {
+  const form=await page.evaluateHandle(async()=>{
+    const {mountStepper}=await import("/stepper.mjs");
+    const form=document.body.appendChild(document.createElement("form"));
+    form.innerHTML='<fieldset disabled><input type="number" min="0" max="2" value="1"></fieldset>'+
+      '<fieldset><button type="button">−</button><button type="button">+</button></fieldset>';
+    const [source,group]=form.children, field=source.firstChild, [decrement,increment]=group.children;
+    const control=mountStepper(field,{decrement,increment,touchRepeat:true});
+    const edits=[];
+    field.oninput=field.onchange=e=>edits.push([e.type,field.value]);
+    return {source,group,field,increment,edits,control,destroy(){control.destroy();form.remove()}};
+  });
+  try {
+    for(const region of ["source","group"]) {
+      await form.evaluate((f,key)=>{f[key].disabled=false;f.increment.focus()},region);
+      await page.keyboard.press("Space");
+      assert.deepEqual(await form.evaluate(f=>f.edits.splice(0)),[["input","2"],["change","2"]]);
+      await form.evaluate(f=>{f.field.form.reset();f.group.disabled=true});
+      assert.deepEqual(await form.evaluate(f=>[...f.group.children].map(b=>b.ariaDisabled)),["true","true"]);
+    }
+    await form.evaluate(async({group,field,control,edits})=>{
+      group.disabled=false;
+      await Promise.resolve();
+      for(const value of ["02","2.0","2e0","0.0","-0"]) {
+        field.value=value;
+        control.refresh();
+        const button=group.children[+value ? 1 : 0];
+        button.click();
+        if(button.ariaDisabled!=="true" || field.value!==value || edits.length)
+          throw Error("Edited a formatted limit "+value);
+      }
+    });
+  } finally {
+    await form.evaluate(f=>f.destroy());
+    await form.dispose();
+  }
+}
+
 async function probe(rtl) {
   const {mountStepper}=await import("/stepper.mjs");
   const host=document.createElement("div");
@@ -148,6 +186,7 @@ for(const engine of [chromium,webkit,firefox]) {
     }
     const page=await open(root), baseline=previous && await open(previous);
     await page.evaluate(checkAnyStep);
+    await checkLimits(page);
     for(const rtl of [false,true]) {
       const {init,repeat,refresh,inputs,changes,cases}=await page.evaluate(probe,rtl);
       let before;
