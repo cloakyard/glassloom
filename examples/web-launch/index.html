@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CloakPDF · Glassloom</title>
+<link rel="icon" href="data:,">
+<body>
+  <canvas id="art" aria-hidden="true"></canvas>
+  <canvas id="glass" aria-hidden="true" hidden></canvas>
+  <header>
+    <strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 3 9v14l13 7 13-7V9zM3 9l13 7 13-7M16 16v14M9.5 5.5l13 7v7"/></svg><span id="brand">CloakPDF</span></strong>
+    <div id="apps">
+      <div data-gl-section="apps" role="tablist" aria-label="Applications">
+        <button id="pdf" role="tab" aria-controls="pages"><span>PDF</span></button>
+        <button id="img" role="tab" aria-controls="image"><span>Image</span></button>
+        <button id="resume" role="tab" aria-controls="profile"><span>Résumé</span></button>
+      </div>
+    </div>
+    <button id="reset" class="action" aria-label="Reset preview" title="Reset preview"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6m-6 0a9 9 0 1 1 2 8"/></svg></span></button>
+  </header>
+  <main>
+    <section id="pages" role="tabpanel" aria-labelledby="pdf">
+      <div class="copy">
+        <h1>Every page <br>in its place.</h1>
+        <p>Pick a page from the sample issue. Rotate it or move it to the front, then print your edition.</p>
+        <div class="choices">
+          <div role="radiogroup" aria-label="Page" data-gl-section="pages">
+            <button role="radio"><span>Cover</span></button>
+            <button role="radio"><span>Essay</span></button>
+            <button role="radio"><span>Map</span></button>
+          </div>
+        </div>
+        <div class="tools">
+          <button class="action" id="rotate"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3v6h-6m6 0a9 9 0 1 0-2 9"/></svg>Rotate</span></button>
+          <button class="action" id="first" disabled><span>Move to front</span></button>
+          <button class="action print" aria-label="Print pages" title="Print pages"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6z"/></svg></span></button>
+        </div>
+      </div>
+      <figure>
+        <div id="stack"><div class="paper"><article id="cover">
+          <small>Pacific coast &nbsp; / &nbsp; Vol. 01</small>
+          <h2>Tidelines</h2>
+          <div class="photo"></div>
+          <small>Field journal <span>Summer edition</span></small>
+        </article></div><div class="paper"><article id="essay">
+          <small>Field notes &nbsp; / &nbsp; 02</small><h2>River to sea</h2>
+          <div class="photo"></div><p>At dusk the water catches the last of the light. A hundred channels branch across the valley, then turn west to meet the sea.</p>
+        </article></div><div class="paper"><article id="map">
+          <small>Walking guide &nbsp; / &nbsp; 03</small><h2>Coast trail</h2>
+          <svg viewBox="0 0 200 180" aria-hidden="true"><path fill="#69ac9e" d="M68 0q-16 55 48 53t28 64-62 63H0V0Z"/><path fill="none" stroke="#b54122" stroke-width="2" stroke-dasharray="4" d="M91 17q6 23 42 23t37 67-47 54"/><circle cx="91" cy="17" r="5"/><circle cx="123" cy="161" r="5"/></svg>
+          <small>North Pier <span>6.4 km</span></small>
+        </article></div></div>
+        <figcaption aria-live="polite"></figcaption>
+      </figure>
+    </section>
+    <section id="image" role="tabpanel" aria-labelledby="img" hidden>
+      <div class="copy">
+        <h1>Frame the <br>landscape.</h1>
+        <p>Find the crop and light you like. Save the finished image straight to your device.</p>
+        <div class="choices">
+          <div role="radiogroup" aria-label="Aspect ratio" data-gl-section="crops">
+            <button role="radio"><span>Original</span></button>
+            <button role="radio"><span>Square</span></button>
+            <button role="radio"><span>Portrait</span></button>
+          </div>
+        </div>
+        <div class="setting"><label for="light">Brightness</label><output for="light"></output></div>
+        <div><input id="light" type="range" min="25" max="175" value="100"></div>
+        <div class="tools"><label for="mono">Mono</label><div><input id="mono" type="checkbox"></div>
+          <button class="action" id="save" disabled><span>Save PNG</span></button></div>
+      </div>
+      <figure><canvas id="crop" aria-label="A river winding through the mountains at sunset"></canvas><figcaption></figcaption></figure>
+    </section>
+    <section id="profile" role="tabpanel" aria-labelledby="resume" hidden>
+      <div class="copy">
+        <h1>Make a first <br>impression.</h1>
+        <p>Choose a résumé template and add your name. Your changes stay in this tab.</p>
+        <div class="choices">
+          <div role="radiogroup" aria-label="Template" data-gl-section="styles">
+            <button role="radio"><span>Classic</span></button>
+            <button role="radio"><span>Studio</span></button>
+            <button role="radio"><span>Minimal</span></button>
+          </div>
+        </div>
+        <div class="tools"><input id="name" dir="auto" aria-label="Full name" autocomplete="off" placeholder="Full name" maxlength="60">
+          <button class="action print"><span>Print résumé</span></button></div>
+      </div>
+      <figure><div class="paper"><article id="cv">
+        <h2 dir="auto">Maya Chen</h2><div>Editorial designer</div>
+        <h3>Profile</h3><p>I design books and digital collections for museums, small publishers and independent artists.</p>
+        <h3>Experience</h3>
+        <b>Art director · Bay Press</b><p>2022 – Present<br>Directed a series of twelve field guides to the Pacific coast.</p>
+        <b>Designer · Oak Studio</b><p>2018 – 2022<br>Created exhibition catalogues and type systems for galleries.</p>
+        <h3>Skills</h3>Art direction, typography, illustration
+      </article></div><figcaption></figcaption></figure>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
