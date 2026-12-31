@@ -24,6 +24,7 @@ async function setup({mode,kind,action}) {
   const get = selector=>scope.querySelector(selector);
   const dialog = get("dialog"), opener = get("#launch"), initial = get("#done"), editor = get("#editor");
   const notifications = [];
+  let shown = 0;
   const sheet = kind==="sheet";
   if (sheet) {
     scope.appendChild(document.createElement("style")).textContent = window.sheetCSS;
@@ -35,9 +36,15 @@ async function setup({mode,kind,action}) {
   }
   const control = sheet ? mountPresentation(dialog,{initial,closeButton:initial,grip:get("#grip"),detents:[280,460],
     onDismiss:()=>notifications.push("dismiss")}) : mountPopover({dialog,opener,initial,fallbackFocus:editor,
-    onClose:reason=>notifications.push(reason)});
+    onShow:()=>shown++,onClose:reason=>notifications.push(reason)});
   if (sheet) opener.addEventListener("click",()=>control.open(opener));
   else initial.addEventListener("click",()=>control.dismiss());
+  // A host update can dismiss a menu from the very first focus transfer,
+  // while showModal is still on the stack.
+  if (action==="focusDismiss" || action==="focusReopen") dialog.addEventListener("focusin",()=>{
+    control.dismiss();
+    if (action==="focusReopen") control.open();
+  },{once:true});
   opener.focus();
   window.test = {
     destroy:()=>{ control.destroy(); host.remove(); },
@@ -67,7 +74,7 @@ async function setup({mode,kind,action}) {
     state:()=>{
       const focused = opener.getRootNode().activeElement ?? document.activeElement;
       return {open:dialog.open,focus:focused?.id,expanded:opener.getAttribute("aria-expanded"),
-        typed:editor.value+document.querySelector("#notes").value,notifications};
+        typed:editor.value+document.querySelector("#notes").value,notifications,shown};
     },
   };
 }
@@ -98,18 +105,19 @@ async function run(engine) {
       await page.emulateMedia({reducedMotion:motion});
       for (const kind of ["sheet","popover"]) for (const mode of ["light","open","closed"]) {
         const fallback = kind==="popover" ? ["disabled","inert"] : [];
-        for (const action of ["escape","tap","backdrop","outside","native","reopen","redirectOpen","hold","plain","explicit",...fallback]) {
+        const interrupt = kind==="popover" ? ["focusDismiss","focusReopen"] : [];
+        for (const action of ["escape","tap","backdrop","outside","native","reopen","redirectOpen","hold","plain","explicit",...fallback,...interrupt]) {
           await page.evaluate(setup,{mode,kind,action});
           if (action==="explicit") await page.evaluate(()=>test.explicit());
           else await page.keyboard.down("Enter");
-          assert.equal((await state()).focus,"done");
+          if (!interrupt.includes(action)) assert.equal((await state()).focus,"done");
           if (action==="hold") await page.keyboard.down("Enter");
           if (action!=="explicit") await page.keyboard.up("Enter");
           if (action==="tap") await page.evaluate(()=>test.ready());
           await page.evaluate(()=>test.arm());
           if (action==="tap") await page.touchscreen.tap(...await page.evaluate(()=>test.point()));
           else if (action==="backdrop") await page.touchscreen.tap(800,580);
-          else if (!["hold","native","reopen"].includes(action)) await page.keyboard.press("Escape");
+          else if (!["hold","native","reopen",...interrupt].includes(action)) await page.keyboard.press("Escape");
           await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
           const writing = ["escape","tap","backdrop","outside","native","explicit",...fallback].includes(action);
           if (writing) await page.keyboard.type("Q");
@@ -117,13 +125,17 @@ async function run(engine) {
           const ax = await focusedAX();
           console.log(JSON.stringify({module:versions[0],engine:engine.name(),version:browser.version(),kind,mode,motion,action,...result,ax}));
           if (baseline) continue;
-          const open = ["hold","reopen","redirectOpen"].includes(action);
+          const open = ["hold","reopen","redirectOpen","focusReopen"].includes(action);
           assert.equal(result.open,open);
           assert.equal(result.focus,open?"done":action==="outside"?"notes":writing?"editor":"launch");
           assert.equal(result.typed,writing?"Q":"");
           if (client) assert.deepEqual(ax,writing ? ["textbox",action==="outside"?"Notes":"Title"] :
             ["button",open?"Close":"Details"]);
           assert.equal(result.notifications.length,action==="hold"?0:1);
+          if (interrupt.includes(action)) {
+            assert.equal(result.shown,Number(open));
+            assert.deepEqual(result.notifications,["action"]);
+          }
           if (kind==="popover") assert.equal(result.expanded,String(open));
           if (open) {
             await page.keyboard.press("Escape");

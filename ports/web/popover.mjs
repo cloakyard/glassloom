@@ -268,7 +268,7 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
-  let frame = 0, active = false, closing = false, reopen, source, returnFocus, tracking, motion, paintedSide;
+  let frame = 0, active = false, opening, closing = false, reopen, source, returnFocus, tracking, motion, paintedSide;
   const transition = feedback && !spring ? panelFeedback(dialog,events.signal) : null;
   const movement = new Map();
   function unwatch() {
@@ -276,6 +276,9 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     movement.clear();
   }
   function dismiss(reason = "action") {
+    // showModal dispatches focus synchronously. A host can replace the
+    // selection before it returns, while the dialog is still opening.
+    if (opening) { opening.reason ??= reason; return; }
     if (!active) return;
     active = false;
     resetBackdrop();
@@ -434,7 +437,8 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     if (event.button === 0 && editing()) event.preventDefault();
   },options);
   function open(event) {
-    if (closing) { reopen = () => open(event); return; }
+    if (closing || opening?.reason != null) { reopen = () => open(event); return; }
+    if (opening) return;
     // A native form can close the previous session before its queued
     // close event arrives. Finish it without losing the new activation.
     if (active && !dialog.open) dismiss("closed");
@@ -444,15 +448,22 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     if (active || events.signal.aborted || !commandAvailable(opener)) return;
     const current = transition?.resume();
     dialog.toggleAttribute("data-gl-touch",touched(event));
-    onOpen?.();
-    if (events.signal.aborted) return;
-    const returning = source;
-    returnFocus = modalFocusReturn(dialog);
-    if (returning) transfers.add(returning);
-    try { dialog.showModal(); }
-    finally { if (returning) transfers.delete(returning); }
+    const pending = opening = {};
+    try {
+      onOpen?.();
+      if (events.signal.aborted) return;
+      returnFocus = modalFocusReturn(dialog);
+      if (pending.reason == null) {
+        const returning = source;
+        if (returning) transfers.add(returning);
+        try { dialog.showModal(); }
+        finally { if (returning) transfers.delete(returning); }
+      }
+    } finally { opening = undefined; }
     if (events.signal.aborted) return dialog.close();
     active = true;
+    if (pending.reason != null) return dismiss(pending.reason);
+    if (!dialog.open) return dismiss("closed");
     opener.setAttribute("aria-expanded", "true");
     visibility.observe(opener);
     position();
