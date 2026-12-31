@@ -138,11 +138,12 @@ def box(frame):
     return frame.reshape(n, h//2, 2, w//2, 2, c).mean((2, 4))
 
 
-def check(folder, *, horizontal=False):
+def check(folder, *, horizontal=False, rim=False):
     records = json.loads((folder / "capture.json").read_text())
     archived = None if horizontal else json.loads((ORIGINAL / "capture.json").read_text())
     assert set(records) == set(AXES)
     first_win = records["x"]["light"]["windows"]["metadata"]
+    masks = {theme: rim_masks(theme) for theme in THEMES} if rim else {}
     centers = {}
     results = {}
     for first in AXES:
@@ -175,6 +176,8 @@ def check(folder, *, horizontal=False):
                     centers[theme, color] = np.array([x[0, 100:108, 116:124].mean() for x in (a, b)])
                 BASE["trajectory"](a, axis, False, horizontal=horizontal)
                 BASE["trajectory"](b, axis, True, horizontal=horizontal)
+                if rim and axis == "x":
+                    report_rim(theme, color, *horizontal_rim(a, b, masks[theme][color]))
                 result[color] = dict(axis=axis)
                 for grid, actual, reference in (("original", a, b), ("pixel", box(a), box(b))):
                     result[color][grid] = {str(s): BASE["response"](actual, reference, s) for s in (1, 2, 4)}
@@ -254,6 +257,21 @@ def horizontal_rim(actual, native, mask):
     return totals, error
 
 
+def rim_masks(theme):
+    motion = BASE["MOTION"]
+    image = motion["SHAPES"]["read"](motion["ROOT"] / theme / "swiftui/mask.png", 2)
+    masks = np.split(BASE["tiles"](image, 2)[:, :, 0] > 127, 3, axis=1)
+    return dict(zip(motion["COLORS"], masks, strict=True))
+
+
+def report_rim(theme, color, measured, error):
+    # A pooled gain can conceal an overshoot confined to one backdrop.
+    share = measured[:, 0] / error if error else np.zeros(3)
+    assert np.all(measured[:, 2] > 0), (theme, color, "missing reference motion")
+    print(theme, color, "1× left, right, whole rim · error share", np.round(share, 4),
+          "gain", np.round(measured[:, 1] / measured[:, 2], 4))
+
+
 def window_probe(folder):
     """Grade live_window --fractional against the archived horizontal paths."""
     report = json.loads((folder / "report.json").read_text())
@@ -281,8 +299,7 @@ def window_probe(folder):
             image = motion["SHAPES"]["read"](folder / f"{theme}-{step}.png", 1)
             assert list(image[2*(352*5//6), 520]) == [64*(1+t), 16+6*step, 192]
             frames.append(BASE["tiles"](image, 2))
-        masks = motion["SHAPES"]["read"](motion["ROOT"] / theme / "swiftui/mask.png", 2)
-        masks = np.split(BASE["tiles"](masks, 2)[:, :, 0] > 127, 3, axis=1)
+        masks = rim_masks(theme)
         measured = np.zeros((3, 3))
         error = 0.
         for i, actual in enumerate(np.split(np.stack(frames), 3, axis=2)):
@@ -295,12 +312,13 @@ def window_probe(folder):
             BASE["trajectory"](native, "x", True)
             original = BASE["response"](actual, native, 2)["closer_count"]
             pixel = BASE["response"](box(actual), box(native), 2)["closer_count"]
-            print(theme, motion["COLORS"][i], "½ pt out of 16, original", original, "matched 1×", pixel)
-            values, total = horizontal_rim(actual, native, masks[i])
+            color = motion["COLORS"][i]
+            print(theme, color, "½ pt out of 16, original", original, "matched 1×", pixel)
+            values, total = horizontal_rim(actual, native, masks[color])
+            report_rim(theme, color, values, total)
             measured += values
             error += total
-        print(theme, "left, right, whole rim · error share", np.round(measured[:, 0] / error, 4),
-              "gain", np.round(measured[:, 1] / measured[:, 2], 4))
+        report_rim(theme, "pooled", measured, error)
     assert receipts["distinct_refreshes"] == len(rows), "Missing per-window DXGI confirmation"
 
 
@@ -310,10 +328,12 @@ if __name__ == "__main__":
     parser.add_argument("--folder", type=Path)
     parser.add_argument("--horizontal-split", action="store_true",
                         help="Use all six fresh paired runs over a horizontal color boundary")
+    parser.add_argument("--rim", action="store_true",
+                        help="Compare horizontal rim travel by backdrop using the original SwiftUI masks")
     parser.add_argument("--window", type=Path, help="Grade a live_window --fractional directory")
     args = parser.parse_args()
     if args.window:
-        if not __debug__ or args.folder or args.pack or args.horizontal_split:
+        if not __debug__ or args.folder or args.pack or args.horizontal_split or args.rim:
             parser.error("Use --window alone with assertions enabled")
         window_probe(args.window)
         raise SystemExit
@@ -323,7 +343,7 @@ if __name__ == "__main__":
         parser.error("Enable assertions and use a fresh --folder when packing")
     if args.pack:
         pack(args.pack, args.folder, horizontal=args.horizontal_split)
-    results = check(args.folder, horizontal=args.horizontal_split)
+    results = check(args.folder, horizontal=args.horizontal_split, rim=args.rim)
     output = args.folder / "results.json"
     if args.pack:
         output.write_text(json.dumps(results, indent=2) + "\n")

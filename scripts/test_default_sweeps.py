@@ -120,6 +120,13 @@ class VisibleSweep(unittest.TestCase):
         bands, error = compare(2 * actual, native, mask)
         self.assertGreater(error, 0)
         np.testing.assert_array_equal(bands[:, 0], [0, error, error])
+        with self.assertRaisesRegex(AssertionError, "missing reference motion"):
+            study["report_rim"]("light", "gray", bands, error)
+        # Equal signed changes on both sides. Motion doubled on the right
+        # and absent on the left looks perfect if the ends are pooled.
+        native[2, 20, 10] = 8
+        bands, _ = compare(2 * actual, native, mask)
+        np.testing.assert_array_equal(bands[:, 1] / bands[:, 2], [0, 2, 1])
 
     def test_wrong_axis_fails_on_horizontal_split(self):
         # The first motion sequence must remain sensitive to direction when
