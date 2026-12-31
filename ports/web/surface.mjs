@@ -476,7 +476,9 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     renderer?.destroy();
     renderer = null;
     if (reason === "webgl-memory") resizeCanvas(canvas, 1, 1);
-    present(false);
+    // A device can fail while offscreen or after artwork was revoked.
+    // Stopped controls already show their solid face. Keep app hooks idle.
+    if (paintBackdrop && !paused && !backdropLost) present(false);
     failure = recover ? null : reason;
     schedule();
   }
@@ -644,6 +646,13 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     frame = 0;
     releaseCanvases();
   }
+  // The browser can lose the backdrop during a pause. There is no paint
+  // to report its status until restoration, so notify the returning owner.
+  function syncBackdrop() {
+    if (!paintBackdrop || paused) return;
+    if (backdropLost) report("Opaque · Backdrop unavailable","backdrop-lost",explanations["backdrop-lost"],null);
+    else schedule();
+  }
   // Opacity controls the lens, not permission to sample a document. Drop
   // both callbacks and all keyed pixels before a new source can be used.
   function setBackdrop(source) {
@@ -652,10 +661,14 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (source !== null && (typeof paint !== "function" || (key != null && typeof key !== "function"))) {
       throw new TypeError("Expected a backdrop painter and optional key, or null");
     }
+    const wasRevoked = !paintBackdrop;
     paintBackdrop = paint;
     backdropKey = key;
     stopFrames({keepSetup:!!paint});
     if (!paint) report("Opaque", null, "", null);
+    // An onState handler may replace the source in response to a loss.
+    // Do not recursively announce the same failure to that handler.
+    else if (wasRevoked) syncBackdrop();
     else schedule();
   }
   function needsGeneral(lens) {
@@ -944,8 +957,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     cancelSetup();
     win.cancelAnimationFrame(frame);
     frame = 0;
-    present(false);
-    if (!paused) report("Opaque · Backdrop unavailable","backdrop-lost",explanations["backdrop-lost"],null);
+    if (!paused && paintBackdrop) present(false);
+    syncBackdrop();
   }, options);
   art.addEventListener("contextrestored", () => {
     backdropLost = false;
@@ -1095,7 +1108,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     if (next === paused) return;
     paused = next;
     if (paused) stopFrames();
-    else schedule();
+    else syncBackdrop();
   }
   // Observe the CSS-sized artwork. The output canvas is hidden until
   // first presentation and could never wake itself. Keep a visible frame

@@ -151,6 +151,7 @@ async function replay(browser) {
       const [art,canvas,button] = host.children;
       const card = {art,canvas,button,paints:0};
       card.surface = mountSurface({art,canvas,layers:[defaultGlassLayer(button)],
+        onState({reason}) {card.reason = reason;},
         viewportMargin:baseline ? undefined : 0,eager:true,webgl:false,webgpu:false,paintBackdrop(){card.paints++;}});
       return card;
     });
@@ -183,7 +184,8 @@ async function replay(browser) {
       next.surface.setSuspended(false);
       await wait(() => next.art.width > 1);
       next.surface.setLayout({viewportMargin:0});
-      first.surface.setBackdrop({backdropKey:() => 1,paintBackdrop(){first.paints++;}});
+      const source = {backdropKey:() => 1,paintBackdrop(){first.paints++;}};
+      first.surface.setBackdrop(source);
       third.surface.setLayout({viewportMargin:undefined});
       await wait(() => third.paints > 0);
       if (first.paints !== paints[0]) throw Error("Repainted hidden source");
@@ -197,6 +199,30 @@ async function replay(browser) {
       scrollTo(0,0);
       await wait(() => first.paints === paints[0]+2);
       if (!asleep(third) || tail.paints) throw Error("Revived inactive surface");
+
+      // Losing the source while stopped must stay quiet. An owner that
+      // returns before restoration needs the loss reason, even without a frame.
+      let presents = 0;
+      first.surface.setLayout({layers:[{target:first.button,present(){presents++;}}]});
+      for (const suspend of [true,false]) {
+        if (suspend) first.surface.setSuspended(true);
+        else first.surface.setBackdrop(null);
+        const before = first.paints;
+        presents = 0;
+        first.reason = undefined;
+        first.art.dispatchEvent(new Event("contextlost"));
+        if (presents || first.reason !== undefined) throw Error("Notified a stopped surface");
+        if (suspend) first.surface.setSuspended(false);
+        else first.surface.setBackdrop(source);
+        await tick();
+        if (first.reason !== "backdrop-lost" || first.paints !== before || !asleep(first))
+          throw Error("Missing backdrop loss on return");
+        first.reason = undefined;
+        first.surface.setBackdrop(source);
+        if (first.reason !== undefined) throw Error("Repeated backdrop loss on replacement");
+        first.art.dispatchEvent(new Event("contextrestored"));
+        await wait(() => first.paints === before+1 && first.reason === null);
+      }
     }
     for (const c of cards) c.surface.destroy();
     return {startup,paints};
