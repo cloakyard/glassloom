@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {basename,join,resolve} from "node:path";
 import {readFile} from "node:fs/promises";
+import {isDeepStrictEqual} from "node:util";
 import {build} from "esbuild";
 import {chromium,firefox,webkit} from "playwright";
 import {withTouch} from "./inspect/contact.mjs";
@@ -24,6 +25,7 @@ async function exercise(page,engine,dir,input) {
     const face = document.querySelector("#face");
     const calls = [], contacts = [];
     const row = swipe.mountSwipeActions(face.parentElement,{button:face,actionWidth:70.375,
+      leading:[{label:"Pin",color:"#0765bc",run:()=>calls.push("pin")}],
       activate:()=>calls.push("read"),trailing:[{label:"Later",color:"#0765bc",run:()=>calls.push("later")}]});
     face.addEventListener("pointerdown",e=>{if (e.isTrusted) contacts.push(e.pointerType);});
     window.study = {face,row,calls,contacts};
@@ -41,9 +43,11 @@ async function exercise(page,engine,dir,input) {
       const style = getComputedStyle(active);
       return {focus:active.id || active.closest(".gl-swipe-actions") && "action" || active.localName,
         ring:style.outlineStyle!=="none" && parseFloat(style.outlineWidth)>0,
-        focusVisible:active.matches(":focus-visible"),source:face.dataset.glFocus ?? null,open:row.open};
+        focusVisible:active.matches(":focus-visible"),source:face.dataset.glFocus ?? null,open:row.open,
+        expanded:face.getAttribute("aria-expanded")};
     });
-    if (state.focus!==want || state.ring!==ring || state.open!==open || (want==="action" && state.source!==null))
+    if (state.focus!==want || state.ring!==ring || state.open!==open || state.expanded!==String(open) ||
+        (want==="action" && state.source!==null))
       misses.push(stage);
     observations.push({stage,...state});
   }
@@ -102,9 +106,15 @@ async function exercise(page,engine,dir,input) {
   await check("tab-action","action",true,true);
   await page.keyboard.press("Escape");
   await check("escape-return","face",true);
+  // The first keydown runs the command. Further keydowns before keyup
+  // now reach the primary button, which must not activate in turn.
+  const holdReturn = async()=>{
+    for (let i=0; i<3; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+  };
   await page.keyboard.press(open);
   await page.keyboard.press(tab);
-  await page.keyboard.press("Enter");
+  await holdReturn();
   await check("command-return","face",true);
 
   // Acting on an exposed command should restore focus without reusing
@@ -115,7 +125,7 @@ async function exercise(page,engine,dir,input) {
   else await action.click();
   await check("pointer-command-return","face",false);
   await page.keyboard.press(open);
-  await page.keyboard.press("Enter");
+  await holdReturn();
   await check("primary-return","face",true);
 
   // A new direct press on a keyboard-focused row must hide its old ring.
@@ -123,7 +133,32 @@ async function exercise(page,engine,dir,input) {
   await check("retap","face",false);
   await page.keyboard.press(open);
   await check("arrow-after-retap","face",true,true);
+  const tray = page.locator(".gl-swipe");
+  assert.equal(await tray.ariaSnapshot(),'- button "Message" [expanded]\n- button "Later"');
+  await page.keyboard.press(tab);
+  await page.evaluate(()=>study.row.reveal("trailing"));
+  await check("keep-action","action",true,true);
+  await page.evaluate(()=>study.row.reveal("leading"));
+  await check("replace-action","face",true,true);
+  assert.equal(await tray.ariaSnapshot(),'- button "Message" [expanded]\n- button "Pin"');
+  await page.focus("#face");
+  await page.keyboard.press(tab);
+  await page.evaluate(()=>study.row.close());
+  await check("host-close","face",true);
+  assert.equal(await tray.ariaSnapshot(),'- button "Message"');
+  await page.focus("#face");
+  await page.evaluate(()=>study.face.parentElement.setAttribute("aria-disabled","true"));
+  await page.keyboard.press(open);
+  await check("disabled-arrow","face",true);
+  await page.evaluate(()=>study.row.reveal("trailing"));
+  await check("disabled-api","face",true);
+  await page.evaluate(()=>study.face.parentElement.removeAttribute("aria-disabled"));
+  await page.evaluate(()=>study.row.close());
+  await page.keyboard.press(open);
+  await page.keyboard.press(tab);
+  await check("action-before-destroy","action",true,true);
   await page.evaluate(()=>study.row.destroy());
+  if (!await page.evaluate(()=>document.activeElement===study.face)) misses.push("destroy-return");
   await page.keyboard.press(open);
   const {contacts,calls,clean} = await page.evaluate(()=>{
     const {face,contacts,calls} = study;
@@ -132,8 +167,8 @@ async function exercise(page,engine,dir,input) {
   });
   const pointer = input==="swipe" ? "touch" : input==="mouse-drag" ? "mouse" : input;
   assert.deepEqual(contacts,[pointer,"touch"]);
-  assert.deepEqual(calls,drag ? ["later","later","later","read"] : ["read","later","later","later","read"],
-    engine+" "+dir+" "+input+" command sequence");
+  const expected = drag ? ["later","later","later","read"] : ["read","later","later","later","read"];
+  if (!isDeepStrictEqual(calls,expected)) misses.push("command-sequence");
   assert(clean,"Destroy must remove the focus listener, marker, tray and transform");
   if (misses.length) failures.push({engine,dir,input,misses});
   return {dir,input,tab,contacts,calls,clean,observations,misses};

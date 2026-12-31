@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,controlFocus,disabledRegion,sameBox} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,disabledRegion,preventReturnRepeat,sameBox} from "./contact.mjs";
 import {menuTiming,sampleTiming} from "./menu-motion.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
@@ -264,14 +264,28 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     rtl = mirrored();
     const sign = side === "leading" ? (rtl ? -1 : 1) : side === "trailing" ? (rtl ? 1 : -1) : 0;
     if (sign && !release) measureSlots();
-    opened = sign && span(sign) ? sign : 0;
+    opened = sign && (release || available()) && span(sign) ? sign : 0;
     button.setAttribute("aria-expanded",String(!!opened));
     const to = opened*span(opened);
     if (release) slide(to,release);
     else draw(to);
     if (opened) onReveal(side);
   }
-  function close() { reveal(null); }
+  function ownsFocus() {
+    return area.contains(area.getRootNode().activeElement);
+  }
+  function restoreFocus() {
+    // Removing the focused action can drop focus to the document. Keep
+    // any new destination chosen by the host during the same update.
+    const doc = root.ownerDocument;
+    if (doc.activeElement===doc.body) button.focus({preventScroll:true});
+  }
+  function show(side) {
+    const focused = opened && ownsFocus();
+    reveal(side);
+    if (focused && available()) restoreFocus();
+  }
+  function close() { show(null); }
   function settle(sign, release) {
     reveal(sign ? (sign > 0) !== rtl ? "leading" : "trailing" : null,release);
   }
@@ -592,12 +606,14 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   area.addEventListener("focusin",() => { if (flight) land(); },{signal});
   button.addEventListener("click",() => opened ? close() : run(),{signal});
   root.addEventListener("keydown",event => {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    // A command can return focus before Return lifts. Its repeats must
+    // never open the message underneath the dismissed tray.
+    if (event.target===button || area.contains(event.target)) preventReturnRepeat(event);
+    if (event.defaultPrevented || event.isComposing || event.keyCode===229 || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
     if (key === "Escape" && opened) {
       close();
-      button.focus();
-    } else if (event.target !== button) return;
+    } else if (event.target !== button || !available()) return;
     else if (key === "ArrowLeft" || key === "ArrowRight") {
       rtl = mirrored();
       settle(key === "ArrowLeft" ? 1 : -1);
@@ -625,7 +641,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   });
   observer.observe(root);
   close();
-  return {reveal:side=>reveal(side),close, get open() { return !!opened; }, destroy() {
+  return {reveal:show,close, get open() { return !!opened; }, destroy() {
+    const focused = ownsFocus() && available();
     observer.disconnect();
     stop();
     cancel();
@@ -635,5 +652,6 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     button.style.removeProperty("transform");
     if (original == null) button.removeAttribute("aria-expanded");
     else button.setAttribute("aria-expanded",original);
+    if (focused) restoreFocus();
   }};
 }
