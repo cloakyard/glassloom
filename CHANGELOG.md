@@ -12,6 +12,10 @@ Quick Web swipes carry more momentum into the release when the row trails the fi
 
 Web controls now respect `hidden` during layout, menu tracking and keyboard navigation. A segmented picker closes the gap without renumbering values. Hiding another choice preserves keyboard preview, while a change to the strip during a drag cancels the gesture. Responsive layouts skip hidden alternatives.
 
+Web menus cancel a held trigger or command if the host hides, suspends or disables it before release. Glass buttons also cancel when a form changes its destination or submit action. Switches and media sliders refresh on either `input` or `change`.
+
+If a backdrop image is no longer usable, the Web surface clears the previous image and lens, reports `backdrop-error` and shows an opaque control. Supply a working source to resume glass without spending the device recovery attempt.
+
 A Web swipe command cancels if its action or row becomes unavailable during a press, even when restored before release. Holding Return still activates once. Closing or replacing the tray restores focus to its row. On wide screens, removing a Search editor restores the tabs without taking focus from another control.
 
 WebGL 2 skips a blur rebuild when a clear lens reads an updated layer and nearby changes cannot affect the frosted controls.
