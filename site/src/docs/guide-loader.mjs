@@ -4,7 +4,7 @@ import { docsLoader } from "@astrojs/starlight/loaders";
 import GithubSlugger from "github-slugger";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
-import { groups } from "./sidebar.mjs";
+import { groups, includeChapter } from "./sidebar.mjs";
 import { readingLinks } from "./reading-links.mjs";
 
 const guide = new URL("../../../docs/integration.md", import.meta.url);
@@ -71,6 +71,10 @@ export function glassloomDocs() {
         const ids = [];
         for (const [i, chapter] of chapters.entries()) {
           const id = "docs/" + chapter.slug;
+          if (!includeChapter(chapter.slug)) {
+            context.store.delete(id);
+            continue;
+          }
           let body = source.slice(chapter.body, chapters[i + 1]?.start);
           // The chapter title becomes h1. Shift ATX subheadings before rendering
           // so Starlight generates its own permalinks and table of contents.

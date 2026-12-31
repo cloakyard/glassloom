@@ -4,6 +4,7 @@ description: Start Glassloom 0.3 on macOS, Windows, Linux or Web. Try 14 Rust ap
 ---
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { sourcePreview } from "../../../docs/sidebar.mjs";
 
 Build **Glassloom 0.3.0** from the `dev` branch. The [0.3 development guide](/docs/try-glassloom-03/) covers [14 desktop starters](/docs/try-glassloom-03/#choose-a-desktop-starter), [adding the library to an app](/docs/try-glassloom-03/#integrate-03-into-a-rust-app) and [React 19](/docs/run-the-web-preview/#try-the-react-editor-on-dev).
 
@@ -32,7 +33,7 @@ Desktop apps need stable Rust, Git, Python 3.11 or newer, curl and tar. The Web 
 - [Stacks](/docs/lay-out-a-glass-panel/), [sidebars](/docs/build-a-sidebar/) and [navigation](/docs/navigate-between-views/) organize a window.
 - [Adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/), [tables](/docs/build-a-table/) and [touch targets](/docs/size-controls-for-touch/) help your interface adapt to different screen sizes.
 
-Find a type in the [Rust API reference](/docs/rust-api/). If your app uses the published crate, follow its [Cargo setup](/docs/start-a-standalone-app/).
+Find a type in the [Rust API reference](/docs/rust-api/). Follow the <a href={sourcePreview ? "/docs/try-glassloom-03/#integrate-03-into-a-rust-app" : "/docs/start-a-standalone-app/"}>Cargo setup</a> for {sourcePreview ? "the 0.3 source preview" : "the published crate"}.
 
 ## Try the Web editor
 

@@ -118,7 +118,7 @@ The starter forwards `windows-glass` to the library. With D3D11 enabled, compare
 
 **Ubuntu ARM64 in UTM 5.0.9** — Start with [software Vulkan](#ubuntu-arm64-in-utm) before opening a window. The default graphics path failed in this guest.
 
-[Install headers and check Vulkan](#linux-setup). Run in a terminal inside your X11 or Wayland session.
+[Install headers and check Vulkan](#linux-setup). Run in a terminal inside your X11 or Wayland session. If the window stays opaque, [check the Vulkan adapter and session](#use-the-linux-wgpu-port).
 
 ```sh
 python3 scripts/install ../glassloom-slider
@@ -1073,7 +1073,7 @@ To repeat the [466 recorded states](https://github.com/cloakyard/glassloom/blob/
 
 ## Use the Linux wgpu port
 
-Glassloom uses wgpu on Linux. Run the [source starter](#linux-setup) or the [standalone app](#start-a-standalone-app) in an X11 or Wayland session with a working Vulkan driver.
+Glassloom uses wgpu on Linux. Run the [source starter](#linux-setup) or the [standalone app](#run-the-development-slider) in an X11 or Wayland session with a working Vulkan driver.
 
 ### Linux build packages
 
@@ -1095,7 +1095,7 @@ vulkaninfo --summary
 
 For other distributions, match the development packages in the [Debian build environment](https://github.com/cloakyard/glassloom/blob/main/ports/linux/Dockerfile). If the app builds but no window opens, check `echo "$WAYLAND_DISPLAY $DISPLAY"` from the launching shell. If both values are empty, start it from a graphical session. If Vulkan lists no device, check the installed driver before changing the app.
 
-Next, [check the Linux session](#linux-setup) or [build the standalone slider](#start-a-standalone-app).
+Next, [check the Linux session](#linux-setup) or [build the standalone slider](#run-the-development-slider).
 
 ### Ubuntu ARM64 in UTM
 
@@ -1274,10 +1274,10 @@ Drag the slider to Clear and compare the backdrop with the same position in `car
 
 ### Enable D3D11 in a Cargo app
 
-Enable the dependency feature in the [standalone app](#start-a-standalone-app).
+After [installing the 0.3 library](#integrate-03-into-a-rust-app) under `vendor/glassloom`, run these commands from the directory containing your app’s `Cargo.toml`.
 
 ```sh
-cargo add glassloom --features windows-glass
+cargo add --path vendor/glassloom --features windows-glass
 cargo run
 ```
 
@@ -4412,7 +4412,7 @@ cargo run --locked --manifest-path ports/linux/Cargo.toml --example stepper
 
 [Complete example](../crates/glassloom/examples/stepper.rs) · [Native comparison](research.md#desktop-stepper)
 
-When copying the entire example into a standalone app, replace each `gpui_accesskit` condition with `target_os = "linux"`. The repository sets that flag in its Linux build script. Follow [Install into an existing app](#install-into-an-existing-app) for the Linux platform dependency.
+When copying the entire example into a standalone app, replace each `gpui_accesskit` condition with `target_os = "linux"`. The repository sets that flag in its Linux build script. Follow [Integrate 0.3 into a Rust app](#integrate-03-into-a-rust-app) for the Linux platform dependency.
 
 To reproduce the comparison on a 2× Mac with Screen Recording and Accessibility access, run `./scripts/compare-stepper` with standard contrast, transparency and motion. For Linux use `./scripts/compare-linux --stepper`, then repeat with `GLASS_APPEARANCE=dark`.
 
@@ -5677,7 +5677,7 @@ For 0.3.0, [run the development slider](#run-the-development-slider). The steps 
 Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation.
 
 - **macOS** — [Check Xcode and the SDK](#prepare-the-macos-metal-preview).
-- **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-in-a-cargo-app) after the first run.
+- **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-for-the-published-crate) after the first run.
 - **Linux** — Install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port).
 
 Create a binary project. The slider moves the material from Clear through Regular to Frosted.
@@ -5694,7 +5694,16 @@ Save the [standalone slider](https://glassloom.cloakyard.com/source/registry-sli
 cargo run
 ```
 
-Focus **Glass strength** and press Right to change 50% to 55%. Windows starts opaque. To enable refraction, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
+Focus **Glass strength** and press Right to change 50% to 55%. Windows starts opaque. To enable refraction, follow the [published crate instructions](#enable-d3d11-for-the-published-crate). See [Try Windows D3D11](#try-windows-d3d11) for renderer checks. Commit the generated `Cargo.lock` with your app.
+
+### Enable D3D11 for the published crate
+
+Run these commands in `my-glassloom-app` on Windows.
+
+```sh
+cargo add glassloom --features windows-glass
+cargo run
+```
 
 ## Install into an existing app
 

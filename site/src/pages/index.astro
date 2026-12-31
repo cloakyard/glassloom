@@ -1,5 +1,6 @@
 ---
 import Motion from "../components/Motion.astro";
+import { sourcePreview } from "../docs/sidebar.mjs";
 import study from "../assets/glass-study.webp?url";
 import MetalTimings from "../components/MetalTimings.astro";
 import Platforms from "../components/Platforms.astro";
@@ -110,9 +111,11 @@ const references = [
 
   <section class="chapter closing" aria-labelledby="use-title">
     <div><h2 id="use-title">Add Glassloom to a GPUI window</h2>
-      <p class="release"><span>{series}</span><a href="https://crates.io/crates/glassloom">Get Glassloom on crates.io</a></p></div>
+      <p class="release">{sourcePreview
+        ? <><span>0.3.0</span><a href="/docs/try-glassloom-03/">Get the source preview</a></>
+        : <><span>{series}</span><a href="https://crates.io/crates/glassloom">Get Glassloom on crates.io</a></>}</p></div>
     <div class="site-actions">
-      <a class="site-button site-button--primary" href="/docs/start-a-standalone-app/">Build your first app <Icon name="link" size={16} /></a>
+      <a class="site-button site-button--primary" href={sourcePreview ? "/docs/try-glassloom-03/#run-the-development-slider" : "/docs/start-a-standalone-app/"}>Build your first app <Icon name="link" size={16} /></a>
       <a class="site-button site-button--quiet" href="/docs/">Read the documentation <Icon name="link" size={16} /></a>
     </div>
   </section>

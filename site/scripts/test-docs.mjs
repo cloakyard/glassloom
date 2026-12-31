@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
-import { groups } from "../src/docs/sidebar.mjs";
+import { groups, includeChapter, sourcePreview } from "../src/docs/sidebar.mjs";
 
 const origin = process.env.SITE_URL || "http://127.0.0.1:4321";
-const topics = groups.flatMap(([, entries]) => entries.map(([slug]) => `/docs/${slug}/`));
+const topics = groups.flatMap(([, entries]) => entries.filter(([slug]) => includeChapter(slug)).map(([slug]) => `/docs/${slug}/`));
 
 // Verify the archive revision and exact path linked for every platform.
 const root = new URL("../../", import.meta.url);
@@ -174,9 +174,15 @@ for (const engine of [chromium, webkit, firefox]) {
       await main.locator(url.hash).waitFor();
       assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
     }
-    await staticPage.goto("/docs/install-from-cratesio/");
-    const archived = main.locator('a[href="/docs/platform-support/#recheck-the-archived-comparisons"]');
-    await archived.click();
+    if (sourcePreview) {
+      await staticPage.goto("/");
+      await staticPage.getByRole("link", {name:"Build your first app"}).click();
+      await staticPage.waitForURL("**/docs/try-glassloom-03/#run-the-development-slider");
+      await staticPage.goto("/docs/platform-support/");
+    } else {
+      await staticPage.goto("/docs/install-from-cratesio/");
+      await main.locator('a[href="/docs/platform-support/#recheck-the-archived-comparisons"]').click();
+    }
     await main.locator("#recheck-the-archived-comparisons").waitFor();
     // Both source starters must select dev. A default clone gives readers the
     // published branch, which lacks the editor generator and new Rust APIs.
@@ -214,7 +220,8 @@ for (const engine of [chromium, webkit, firefox]) {
     await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
     await main.getByRole("link", { name: "Cargo setup", exact: true }).click();
-    assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
+    if (sourcePreview) await staticPage.waitForURL("**/docs/try-glassloom-03/#integrate-03-into-a-rust-app");
+    else assert.equal(await staticPage.locator("h1").innerText(), "Start a standalone app");
     await staticPage.locator('a[href="/docs/use-the-linux-wgpu-port/"]').filter({ hasText: "Vulkan" }).click();
     assert.equal(await staticPage.locator("h1").innerText(), "Use the Linux wgpu port");
     // Repository-relative paths would resolve on the documentation host.

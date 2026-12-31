@@ -2,10 +2,11 @@
 import ReadingSections from "../components/ReadingSections.astro";
 import Reading from "../layouts/Reading.astro";
 import {Content, getHeadings} from "../../../docs/integration.md";
-const headings = getHeadings().filter(h => h.depth === 2);
+import {includeChapter} from "../docs/sidebar.mjs";
+const headings = getHeadings().filter(h => h.depth === 2 && includeChapter(h.slug));
 ---
 <Reading title="Integration guide" lead="Add a glass surface to a GPUI window, connect its appearance setting, and compare it with native SwiftUI." headings={headings}>
   <p>Browse the <a href="/docs/">searchable documentation</a> or read the full integration guide below.</p>
-  <ReadingSections><Content /></ReadingSections>
+  <ReadingSections include={includeChapter}><Content /></ReadingSections>
   <p><a href="/source/surface.rs.txt">Read the complete Rust example</a></p>
 </Reading>

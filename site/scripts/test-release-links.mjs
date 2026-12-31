@@ -113,7 +113,8 @@ for (const [doc, command] of [
   [existing.doc, install],
   [existing.doc, "cargo add --package my-app glassloom"],
   [manifestPage.doc, "cargo update -p glassloom"],
-  [(await page(windows)).doc, install + " --features windows-glass"],
+  [starter.doc, install + " --features windows-glass"],
+  [(await page(windows)).doc, "cargo add --path vendor/glassloom --features windows-glass"],
 ]) {
   const commands = shellCommands(doc).flatMap(block => block.split("\n"));
   assert.doesNotMatch(commands.join("\n"), /cargo add\b[^\n]*\bglassloom@/);

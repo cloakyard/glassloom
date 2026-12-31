@@ -3,7 +3,11 @@ title: Rust API reference
 description: Find Glassloom’s public Rust types and generate searchable rustdoc for the version and features used by your app.
 ---
 
-Import controls from `glassloom` and renderer types from `glassloom::gpui`. Browse [the published API on docs.rs](https://docs.rs/glassloom/latest/glassloom/) or go straight to [GlassSurface](https://docs.rs/glassloom/latest/glassloom/struct.GlassSurface.html) and [GlassSlider](https://docs.rs/glassloom/latest/glassloom/struct.GlassSlider.html).
+import { sourcePreview } from "../../../docs/sidebar.mjs";
+
+Import controls from `glassloom` and renderer types from `glassloom::gpui`.
+
+{!sourcePreview && <p>Browse <a href="https://docs.rs/glassloom/latest/glassloom/">the published API on docs.rs</a> or go straight to <a href="https://docs.rs/glassloom/latest/glassloom/struct.GlassSurface.html">GlassSurface</a> and <a href="https://docs.rs/glassloom/latest/glassloom/struct.GlassSlider.html">GlassSlider</a>.</p>}
 
 For the [0.3 development build](/docs/try-glassloom-03/), generate rustdoc in the installed app. Run `cargo tree -p glassloom --depth 0` to confirm that Cargo uses the path to your local snapshot.
 
@@ -46,4 +50,4 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 - [Set menu reveal timing](/docs/add-a-glass-menu/) with `GlassMenuSurface::reveal_duration` or [animate determinate progress](/docs/show-progress-and-capacity/) with `GlassProgressView::animation_duration`.
 - [Draw a moving sheet](/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile) with `GlassSurface::pull_sheet`. [Share the profile with Web](/docs/try-glassloom-03/#share-a-glass-profile-between-rust-and-web) to match the bend and color separation.
 
-[Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Published exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Changes in 0.3](/docs/try-glassloom-03/#what-changed-for-existing-apps)
+[Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Changes in 0.3](/docs/try-glassloom-03/#what-changed-for-existing-apps)

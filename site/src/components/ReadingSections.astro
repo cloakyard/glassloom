@@ -24,6 +24,7 @@ const sections = html
   .split(/(?=<h2\b)/).map(part => {
   const heading = part.match(/^<h2\b[^>]*\bid="([^"]+)"/);
   if (!heading) return part;
+  if (Astro.props.include && !Astro.props.include(heading[1])) return "";
   const label = `aria-labelledby="${heading[1]}"`;
   const content = part.replace(/^<h2\b/, '<h2 tabindex="-1"')
     .replace(/<h3 id=/g, '<h3 tabindex="-1" id=')
