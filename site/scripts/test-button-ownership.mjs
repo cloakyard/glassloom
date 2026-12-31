@@ -219,6 +219,30 @@ async function trustedPen(page,[x,y]) {
   return results;
 }
 
+// In a plain line of text the anchor must own its whole painted face,
+// including the parts above and below the font's line box.
+async function linkEdges(page,navigation) {
+  await page.evaluate(navigation=>{
+    const row=document.body.appendChild(document.createElement("div"));
+    row.innerHTML='<a href="#try"><span>Try Glassloom</span></a>';
+    const link=row.firstElementChild;
+    glass.mountGlassButton(link,{navigation});
+    link.onclick=e=>{e.preventDefault(); if(e.isTrusted) fixture.events.push("link")};
+    fixture.events.length=0;
+  },navigation);
+  const {x,y,width,height}=await page.locator("a > span").boundingBox();
+  assert(height>=44);
+  const actions=[];
+  for(const at of [y+3,y+height-3]) {
+    await page.mouse.click(x+width/2,at);
+    actions.push(await page.evaluate(()=>fixture.events.splice(0)));
+    await page.touchscreen.tap(x+width/2,at);
+    actions.push(await page.evaluate(()=>fixture.events.splice(0)));
+  }
+  if(!baseline) assert.deepEqual(actions,[["link"],["link"],["link"],["link"]]);
+  return actions;
+}
+
 const report={};
 for(const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
@@ -245,6 +269,7 @@ for(const engine of [chromium,webkit,firefox]) {
         }
       }
       variant.handoff=await handoff(page,center);
+      variant.linkEdges=await linkEdges(page,navigation);
       await page.close();
     }
   } finally {await browser.close()}

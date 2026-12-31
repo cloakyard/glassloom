@@ -1576,6 +1576,8 @@ button[role=tab] > .gl-badge[data-gl-text] {
   color: inherit; font: inherit; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* An inline link otherwise only receives taps within its text line. */
+a.gl-button:where(:not([hidden])) { display: inline-flex; align-items: center; justify-content: center; }
 :is(button,a).gl-button > span {
   display: inline-flex; align-items: center; justify-content: center; gap: .4em;
   min-height: 44px; min-width: 44px; box-sizing: border-box; padding: 0 20px;
