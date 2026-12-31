@@ -1455,6 +1455,9 @@ button[role=tab] > .gl-badge[data-gl-text] {
 
 /* Preserve finger-sized targets when a tablet also has a fine pointer. */
 [data-gl-menu-trigger] {
+  /* Keep the WebKit text loupe out of consecutive hold-and-slide gestures. */
+  -webkit-user-select: none;
+  user-select: none;
   /* The trip from a corner trigger to the next row can be mostly
      horizontal. Let that finger finish selecting while retaining zoom. */
   touch-action: pinch-zoom;

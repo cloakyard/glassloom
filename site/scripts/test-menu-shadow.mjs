@@ -38,7 +38,12 @@ async function setup(mode) {
   // A custom element can mount its children before it joins the document.
   if (mode==="nested") host.remove();
   const menu=mountCommands(root,{bar,menus:[{label:"Places",groups:[{id:"maps",items}]}]});
-  if (mode==="nested") document.body.prepend(host);
+  if (mode==="nested") {
+    document.body.prepend(host);
+    // Reconnecting the host can cause the shadow stylesheet to reload.
+    const link=scope.querySelector("link");
+    if (!link.sheet) await new Promise(resolve=>link.onload=resolve);
+  }
   const panel=root.querySelector('[role="menu"]'),[button]=menu.triggers;
   button.style.cssText="height:48px;width:100px";
   const center=node=>{
@@ -61,6 +66,10 @@ async function setup(mode) {
   };
   window.test={
     open:()=>panel.matches(":popover-open"),
+    triggerStyle() {
+      const style=getComputedStyle(button);
+      return [style.userSelect || style.webkitUserSelect,style.touchAction];
+    },
     state:()=>{
       const focus=root.getRootNode().activeElement;
       return {open:window.test.open(),commands,focus:focus===button?"trigger":focus===panel?"panel":focus?.id||focus?.textContent};
@@ -211,6 +220,9 @@ async function run(engine,viewport) {
       await page.emulateMedia({reducedMotion});
       await page.goto("http://localhost/");
       await page.evaluate(setup,mode);
+      // Suppress the selection loupe without disabling two-finger zoom.
+      if (!baseline) assert.deepEqual(await page.evaluate(()=>window.test.triggerStyle()),
+        ["none","pinch-zoom"],engine.name()+" "+mode+" menu trigger");
       const read=()=>page.evaluate(()=>window.test.state());
       const tap=async()=>page.touchscreen.tap(...await page.evaluate(()=>window.test.button()));
       const key=name=>page.keyboard.press(name);

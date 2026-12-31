@@ -1,4 +1,8 @@
 [data-gl-menu-trigger] {
+  /* A long press owns the slide. WebKit's text loupe can otherwise
+     intercept the next drag before its pointer release reaches the menu. */
+  -webkit-user-select: none;
+  user-select: none;
   touch-action: pinch-zoom;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
