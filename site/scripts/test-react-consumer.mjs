@@ -1,15 +1,17 @@
-// Compile only the distributed files. An extracted ZIP is mandatory in CI.
+// Exercise an extracted ZIP, or install GLASSLOOM_NPM_TARBALL in an isolated app.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdtemp, readFile, readdir, rm, writeFile} from "node:fs/promises";
+import {createRequire} from "node:module";
+import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
-import {fileURLToPath} from "node:url";
-import {build,preview} from "vite";
+import {fileURLToPath,pathToFileURL} from "node:url";
 import {chromium,firefox,webkit} from "playwright";
 import {catalogs,checkDraftReturn} from "./test-editor-consumer.mjs";
 
 const site = fileURLToPath(new URL("../",import.meta.url));
-const scratch = await mkdtemp(join(site,".react-consumer-"));
+const tarball = process.env.GLASSLOOM_NPM_TARBALL;
+const scratch = await mkdtemp(join(tarball ? tmpdir() : site,".react-consumer-"));
 const root = join(scratch,"editor");
 const app = join(root,"src");
 const base = "/editor/";
@@ -380,12 +382,24 @@ async function verifyGlass(page,url,backend) {
 
 async function test(variant,main,development) {
   await writeFile(join(app,"main.tsx"),main);
-  execFileSync(join(site,"node_modules/.bin/tsc"),["-p",root],{stdio:"inherit"});
-  await build({...options,...(development ? {define:{"process.env.NODE_ENV":'"development"'}} : {})});
-  const assets = await readdir(join(root,"dist/assets"));
-  const glass = variant === "glass", privacy = variant === "privacy";
-  assert.equal(assets.filter(name => name.endsWith(".wgsl")).length,glass || privacy ? 1 : 0);
-  const server = await preview({...options,preview:{host:"127.0.0.1",port:0}});
+  // Vite sets NODE_ENV on first use. Keep the dev server and production builds independent.
+  process.env.NODE_ENV = development ? "development" : "production";
+  const fromApp = createRequire(join(root,"package.json"));
+  execFileSync(process.execPath,[join(tarball ? root : site,"node_modules/typescript/bin/tsc"),"-p",root],{stdio:"inherit"});
+  const vite = await import(pathToFileURL(fromApp.resolve("vite")));
+  const glass = variant === "glass" || variant === "glass dev", privacy = variant === "privacy";
+  const local = {host:"127.0.0.1",port:0};
+  let server;
+  if (variant === "glass dev") {
+    // Test Vite's dependency optimizer and the shader URL under a subpath.
+    server = await vite.createServer({...options,server:local});
+    await server.listen();
+  } else {
+    await vite.build(options);
+    const assets = await readdir(join(root,"dist/assets"));
+    assert.equal(assets.filter(name => name.endsWith(".wgsl")).length,glass || privacy ? 1 : 0);
+    server = await vite.preview({...options,preview:local});
+  }
   const url = "http://127.0.0.1:"+server.httpServer.address().port+base;
   try {
     for (const engine of development ? [chromium] : [chromium,firefox,webkit]) {
@@ -418,13 +432,26 @@ try {
   const packaged = process.env.GLASSLOOM_WEB_PACKAGE;
   const web = packaged ? resolve(packaged) : join(scratch,"web");
   if (!packaged) execFileSync(process.execPath,[join(site,"../ports/web/build.mjs"),web]);
-  execFileSync(process.execPath,[join(web,"create-react.mjs"),root]);
+  execFileSync(process.execPath,[join(web,"create-react.mjs"),root,...(tarball ? [] : ["--standalone"])]);
   const modules = (await readdir(app)).filter(name => /^glassloom-[a-f0-9]{16}$/.test(name));
-  assert.equal(modules.length,1);
+  assert.equal(modules.length,tarball ? 0 : 1);
+  if (tarball) {
+    const name = "@cloakyard/glassloom";
+    execFileSync("npm",["install","--no-save","--ignore-scripts","--no-fund","--no-audit",resolve(tarball)],
+      {cwd:root,stdio:"inherit"});
+    const manifest = async dir => JSON.parse(await readFile(join(dir,"package.json"),"utf8"));
+    const installed = await manifest(join(root,"node_modules",name));
+    assert.equal(installed.name,name);
+    assert.equal(installed.version,(await manifest(root)).dependencies[name]);
+  }
   const entry = await readFile(join(app,"main.tsx"),"utf8");
-  const fixture = async file => (await readFile(new URL(file,import.meta.url),"utf8"))
-    .replaceAll("./glassloom/","./"+modules[0]+"/");
+  const fixture = async file => {
+    const text = await readFile(new URL(file,import.meta.url),"utf8");
+    return tarball ? text.replaceAll(/\.\/glassloom\/(react(?:-glass)?|editor\.css)(?:\.mjs)?"/g,'@cloakyard/glassloom/$1"')
+      : text.replaceAll("./glassloom/","./"+modules[0]+"/");
+  };
   const host = await fixture("react-consumer.tsx");
+  if (tarball) await test("glass dev",entry,true);
   await test("strict development",host,true);
   await test("privacy",await fixture("react-privacy.tsx"),true);
   await test("solid production",host,false);

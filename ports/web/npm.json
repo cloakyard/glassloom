@@ -1,0 +1,55 @@
+{
+  "name": "@cloakyard/glassloom",
+  "version": "0.3.0",
+  "description": "Liquid Glass controls and surfaces for the Web with WebGPU, WebGL 2 and an opaque fallback.",
+  "license": "MIT",
+  "homepage": "https://glassloom.cloakyard.com/docs/run-the-web-preview/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cloakyard/glassloom.git",
+    "directory": "ports/web"
+  },
+  "bugs": "https://github.com/cloakyard/glassloom/issues",
+  "keywords": ["liquid-glass", "webgpu", "webgl", "controls", "react"],
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./button": "./button.mjs",
+    "./library": "./library.mjs",
+    "./library-settings": "./library-settings.mjs",
+    "./navigation": "./navigation.mjs",
+    "./picker": "./picker.mjs",
+    "./shader": "./shader.mjs",
+    "./slider": "./slider.mjs",
+    "./surface": "./surface.mjs",
+    "./switch": "./switch.mjs",
+    "./react": {
+      "types": "./react.d.mts",
+      "default": "./react.mjs"
+    },
+    "./react-glass": {
+      "types": "./react-glass.d.mts",
+      "default": "./react-glass.mjs"
+    },
+    "./commands.css": "./commands.css",
+    "./documents.css": "./documents.css",
+    "./editor.css": "./editor.css",
+    "./layout.css": "./layout.css",
+    "./presentation.css": "./presentation.css",
+    "./share.css": "./share.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {"optional": true},
+    "react-dom": {"optional": true}
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

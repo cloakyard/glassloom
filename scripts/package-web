@@ -5,7 +5,9 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+from shutil import which
 import subprocess
+import tarfile
 from tempfile import TemporaryDirectory
 import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -13,7 +15,39 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def package(output, *, preview=False):
+def pack_npm(runtime, output, version):
+    """Pack only the verified modules. Never run hooks or publish from this script."""
+    npm = which("npm")
+    if not npm:
+        raise SystemExit("Install npm to build the Web tarball.")
+    manifest = (ROOT / "ports/web/npm.json").read_bytes()
+    metadata = json.loads(manifest)
+    if metadata["name"] != "@cloakyard/glassloom" or metadata["version"] != version:
+        raise SystemExit(f"Expected @cloakyard/glassloom@{version} in ports/web/npm.json.")
+    (runtime / "package.json").write_bytes(manifest)
+    (runtime / "README.md").write_bytes((ROOT / "ports/web/npm.md").read_bytes())
+    # npm packs from a fresh module directory, never from the checkout.
+    subprocess.run([npm, "pack", "--ignore-scripts", "--silent", "--pack-destination", ".."],
+                   cwd=runtime, check=True, stdout=subprocess.DEVNULL)
+    name = f"cloakyard-glassloom-{version}.tgz"
+    archive = runtime.parent / name
+    remaining = {"package/" + f.name: f for f in runtime.iterdir()}
+    with tarfile.open(archive, "r:gz") as packed:
+        for member in packed:
+            source = remaining.pop(member.name, None)
+            if not source or not member.isfile() or packed.extractfile(member).read() != source.read_bytes():
+                raise SystemExit(f"Unexpected npm archive entry or bytes: {member.name}")
+    if remaining:
+        raise SystemExit(f"Missing npm archive entries: {sorted(remaining)}")
+    output.mkdir(parents=True, exist_ok=True)
+    destination = output / name
+    data = archive.read_bytes()
+    with destination.open("xb") as stream:
+        stream.write(data)
+    print(f"{sha256(data).hexdigest()}  {destination}")
+
+
+def package(output, *, preview=False, npm=False):
     version = tomllib.loads((ROOT / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
     # Prerelease checkouts always use the content-addressed preview path.
     preview = preview or "-" in version
@@ -27,6 +61,8 @@ def package(output, *, preview=False):
         shader, = (app / module).glob("*.wgsl")
         if sha256(shader.read_bytes()).hexdigest() != tested["sha256"]:
             raise SystemExit("Shader differs from the tested browser build.")
+        if npm:
+            return pack_npm(app / module, output, version)
         files = {path.relative_to(app).as_posix(): path.read_bytes()
                  for path in app.rglob("*") if path.is_file()}
 
@@ -62,10 +98,11 @@ layout.css before editor.css. Keep both in the matching module folder.
 To change tools without closing search, keep their IDs stable and pass
 a new array to the sidebar's setItems method or the React items prop.
 
-For the optional React 19 example, stop the server with Ctrl+C. From the
-same glassloom-web folder, use Node.js LTS and a new sibling directory.
+For a React 19 app, install @cloakyard/glassloom with npm once {version} is
+published. To use this ZIP before publication, run the following commands
+from glassloom-web with Node.js LTS and a new sibling directory.
 
-    node create-react.mjs ../tone-editor
+    node create-react.mjs ../tone-editor --standalone
     cd ../tone-editor
     npm install
     npm run build
@@ -73,8 +110,9 @@ same glassloom-web folder, use Node.js LTS and a new sibling directory.
 
 Open the URL printed by Vite. Change Exposure, press Enter and choose Undo.
 Choose Hide artwork and check that the controls still respond.
-For an existing app, see react-editor.tsx and react-editor.css. Import the
-controls from {module}/react.mjs. Only import react-glass.mjs for approved
+Omit --standalone to generate an npm project pinned to {version}. Import
+controls from @cloakyard/glassloom/react and styles from
+@cloakyard/glassloom/editor.css. Use @cloakyard/glassloom/react-glass for approved
 artwork. Call revoke() before switching files or entering a protected tool,
 then set the backdrop to null. Use a new object for newly approved artwork.
 
@@ -95,9 +133,9 @@ For active surfaces with buttons, use preferStandalone: "controls" as in
 explore.mjs. Joined groups and inactive glass switch to the full shader.
 To test only WebGL 2, pass webgpu: false when mounting a fresh canvas.
 
-To use the module in your app, copy the entire {module} folder.
-Follow the import in app.mjs and the stylesheet link in index.html.
-Keep the WGSL file beside index.mjs. See {module}/LICENSE for the MIT license.
+For bundled apps use the @cloakyard/glassloom npm package. For standalone
+HTML, keep {module} intact, including the WGSL file. Follow app.mjs and
+index.html. See {module}/LICENSE for the MIT license.
 
 https://glassloom.cloakyard.com/docs/run-the-web-preview/
 """.encode()
@@ -125,7 +163,9 @@ https://glassloom.cloakyard.com/docs/run-the-web-preview/
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--preview", action="store_true", help="Label a development ZIP by its content hash")
-    parser.add_argument("output", type=Path, help="directory for the new release ZIP")
+    form = parser.add_mutually_exclusive_group()
+    form.add_argument("--preview", action="store_true", help="Label a development ZIP by its content hash")
+    form.add_argument("--npm", action="store_true", help="Build the scoped npm tarball without publishing")
+    parser.add_argument("output", type=Path, help="directory for the new archive")
     args = parser.parse_args()
-    package(args.output, preview=args.preview)
+    package(args.output, preview=args.preview, npm=args.npm)

@@ -554,6 +554,20 @@ jobs:
         env:
           GLASSLOOM_WEB_PACKAGE: ${{ runner.temp }}/unpacked/glassloom-web
         run: node site/scripts/test-react-consumer.mjs
+      - name: Rehearse the scoped npm package in JavaScript and React
+        run: |
+          python3 scripts/package-web --npm "$RUNNER_TEMP/npm"
+          archives=("$RUNNER_TEMP"/npm/cloakyard-glassloom-*.tgz)
+          test "${#archives[@]}" -eq 1
+          node site/scripts/test-npm-consumer.mjs "${archives[0]}"
+          GLASSLOOM_NPM_TARBALL="${archives[0]}" node site/scripts/test-react-consumer.mjs
+          npm publish "${archives[0]}" --dry-run --ignore-scripts --access public
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ runner.temp }}/npm/cloakyard-glassloom-*.tgz
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
       - name: Exercise the self-contained editor without a server
         working-directory: site
         run: node scripts/test-offline.mjs --editor

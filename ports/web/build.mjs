@@ -79,6 +79,7 @@ const hash = createHash("sha256");
 for (const [name, contents] of files) hash.update(name).update("\0").update(contents).update("\0");
 const version = "glassloom-" + hash.digest("hex").slice(0, 16);
 const consumer = async file => (await read("example/" + file)).toString().replaceAll("./glassloom/", "./" + version + "/");
+const npm = JSON.parse(await read("npm.json"));
 const app = await consumer("app.mjs");
 const html = await consumer("index.html");
 // A downloaded check must work without module imports, fetch or a server.
@@ -92,7 +93,9 @@ await writeFile(join(output,"explore.html"),await consumer("explore.html"));
 const explore = (await consumer("explore.mjs")).replaceAll('from "../','from "./'+version+'/');
 await writeFile(join(output,"explore.mjs"),explore);
 for (const file of ["editor.html","editor.mjs","react-editor.tsx","react-editor.css","create-react.mjs"]) {
-  await writeFile(join(output,file), await consumer(file));
+  const source = await consumer(file);
+  await writeFile(join(output,file), file === "create-react.mjs"
+    ? source.replace("__GLASSLOOM_VERSION__",npm.version) : source);
 }
 await writeFile(join(output, "index.html"), html);
 await writeFile(join(output, "check-gpu.html"), check);

@@ -16,7 +16,7 @@ const inputs = {
   ".": /^LICENSE$/,
   shaders: /^glass\.wgsl$/,
   "crates/glassloom/src": /^calibration\.rs$/,
-  "ports/web": /^(?:[\w.-]+\.(?:mjs|mts|css)|grid-core\.wasm)$/,
+  "ports/web": /^(?:[\w.-]+\.(?:mjs|mts|css)|grid-core\.wasm|npm\.json)$/,
   "ports/web/example": /^[\w.-]+\.(?:html|mjs|css|tsx)$/,
 };
 // Only Aperture uses the built-in photographs. Include their bytes in the

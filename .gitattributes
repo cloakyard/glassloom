@@ -17,3 +17,5 @@
 /ports/web/**/*.css text eol=lf
 /ports/web/**/*.html text eol=lf
 /ports/web/*.wasm binary
+/ports/web/npm.json text eol=lf
+/ports/web/npm.md text eol=lf

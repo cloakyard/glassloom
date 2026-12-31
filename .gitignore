@@ -1,5 +1,6 @@
 /.deps/
 /target/
+cloakyard-glassloom-*.tgz
 __pycache__/
 /site/node_modules/
 /site/.react-consumer-*/

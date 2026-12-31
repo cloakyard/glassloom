@@ -69,7 +69,8 @@ jobs:
           # Resolve the starter's own ranges without site/node_modules or
           # the site's lockfile. Catch new majors even if the old build works.
           node ports/web/build.mjs "$RUNNER_TEMP/web"
-          node "$RUNNER_TEMP/web/create-react.mjs" "$RUNNER_TEMP/tone-editor"
+          # The external dependency audit also runs before Glassloom is published.
+          node "$RUNNER_TEMP/web/create-react.mjs" "$RUNNER_TEMP/tone-editor" --standalone
           cd "$RUNNER_TEMP/tone-editor"
           npm install --ignore-scripts --no-fund --no-audit
           npm run build
