@@ -1,5 +1,6 @@
 import {bindActivation,bindBackdropTap,bindContact,claimTouch,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,trackComposition,watchGesture} from "./contact.mjs";
 import {menuTiming} from "./menu-motion.mjs";
+import {availableArea} from "./editing-viewport.mjs";
 
 const standard = menuTiming();
 
@@ -203,7 +204,23 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     else dialog.style.removeProperty("--gl-sheet-pull");
   }
   const stops = () => {
-    const limit = Math.max(1, (win.visualViewport?.height ?? win.innerHeight) - 2*margin);
+    // A fixed dialog is anchored to the layout viewport. Shrinking its
+    // height alone leaves the grip behind an overlay keyboard. Follow
+    // the exposed area in layout coordinates, but never chase pinch zoom.
+    const view = win.visualViewport;
+    const area = sheet && (!view || view.scale===1) ? availableArea(win) : null;
+    const gap = area ? win.innerHeight-area.bottom : 0;
+    let limit;
+    if (area && (gap>1 || area.top>1)) {
+      // Keep the grip clear of the status bar even at the tallest stop.
+      const safe = parseFloat(win.getComputedStyle(dialog).getPropertyValue("--gl-sheet-safe-top")) || 0;
+      limit = area.bottom - margin - Math.max(area.top+margin,safe);
+      dialog.style.setProperty("--gl-sheet-keyboard-bottom",Math.max(0,gap)+margin+"px");
+    } else {
+      if (sheet) dialog.style.removeProperty("--gl-sheet-keyboard-bottom");
+      limit = (view?.height ?? win.innerHeight) - 2*margin;
+    }
+    limit = Math.max(1,limit);
     // A stop clipped by the keyboard is still a floating sheet. Read
     // viewport geometry only at pickup, resize and commit, never per move.
     expand = compact && compact.matches && last<=limit && last-start>margin;
@@ -374,6 +391,10 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     };
     win.addEventListener("resize",adjust,{signal});
     win.visualViewport?.addEventListener("resize",adjust,{signal});
+    if (sheet) {
+      win.visualViewport?.addEventListener("scroll",adjust,{signal});
+      win.navigator.virtualKeyboard?.addEventListener("geometrychange",adjust,{signal});
+    }
     // WebKit can deliver both resize events before updating the query.
     if (compact) compact.addEventListener("change",adjust,{signal});
     dialog.addEventListener("wheel",event => {
@@ -427,6 +448,7 @@ export function mountPresentation(dialog, {initial, closeButton, grip, scroller,
     if (sheet) {
       dialog.style.removeProperty("--gl-sheet-margin");
       dialog.style.removeProperty("--gl-sheet-tallest");
+      dialog.style.removeProperty("--gl-sheet-keyboard-bottom");
       if (compact) dialog.style.removeProperty("--gl-sheet-expansion");
       grip.removeAttribute("data-gl-grip");
     }

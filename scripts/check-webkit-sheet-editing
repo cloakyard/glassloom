@@ -4,6 +4,8 @@ import math
 
 from webkit_fixture import MODELS, RUNTIME, run_fixture
 
+ARCHIVE = "glassloom-3404ebfe8d5762c0"
+
 
 def verify(report, model):
     assert report["model"] == model and report["runtime"] == RUNTIME
@@ -16,8 +18,22 @@ def verify(report, model):
     assert r["tabs"] == [["name", "caption", False, True, True], ["caption", "name", True, True, True]], r
     assert r["edits"] == [["name", "name", True, "7"], ["caption", "caption", True, "8"]], r
     settled, press = r["layout"][-1], r["closePress"]
+    if report["module"] == ARCHIVE:
+        assert all(press[key] == value for key, value in settled.items()), r
+    else:
+        # The keyboard can move between the accessibility query and touch.
+        # Grade each sheet against its own viewport and require the same
+        # hit target at the original coordinates through the whole change.
+        assert press["viewport"][1] < viewport[1], r
+        for frame in [*r["layout"], press]:
+            offset, visible = frame["viewport"]
+            top, bottom = frame["bounds"]
+            assert frame["hit"] == "close" and frame["focus"] == "name", r
+            assert frame["center"] == r["beforeKeyboard"], r
+            assert top >= (62 if model == MODELS[0] else 24), r
+            if visible < viewport[1]:
+                assert math.isclose(bottom, offset + visible - 8, abs_tol=1), r
     assert settled["hit"] == "close" and settled["focus"] == "name", r
-    assert all(press[key] == value for key, value in settled.items()), r
     assert math.dist(press["point"], settled["center"]) <= 1, r
     assert r["values"] == ["7", "8"] and r["restored"] == "show", r
     print(model, "passed sheet expansion, two edits, Tab, Shift-Tab and opener recovery")
@@ -27,4 +43,4 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to check every edit")
     run_fixture(__doc__, "Sheet Editing", "evidence/verification/sheet-web/editing/mobile",
-                "glassloom-3404ebfe8d5762c0", verify)
+                ARCHIVE, verify)

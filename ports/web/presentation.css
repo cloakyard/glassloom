@@ -39,6 +39,7 @@
 }
 .gl-sheet {
   --gl-sheet-margin: 8px;
+  --gl-sheet-safe-top: env(safe-area-inset-top,0px);
   position: fixed; inset: auto 0 var(--gl-sheet-margin); margin: 0 auto; overflow: auto;
   width: min(var(--gl-sheet-width,580px),100vw - 2 * var(--gl-sheet-margin));
   max-width: none; max-height: calc(100dvh - 2 * var(--gl-sheet-margin));
@@ -54,7 +55,7 @@
     --gl-sheet-inset: calc(var(--gl-sheet-margin) * var(--gl-sheet-floating));
     --gl-sheet-clearance: max(0px, var(--gl-sheet-safe-bottom,env(safe-area-inset-bottom,0px)) - var(--gl-sheet-inset));
     --gl-sheet-bottom-radius: calc(min(54px,36px + var(--gl-sheet-clearance)) * var(--gl-sheet-floating));
-    bottom: var(--gl-sheet-inset);
+    bottom: var(--gl-sheet-keyboard-bottom,var(--gl-sheet-inset));
     width: min(var(--gl-sheet-width,580px),100vw - 2 * var(--gl-sheet-inset));
     padding-bottom: var(--gl-sheet-clearance);
     border-radius: var(--gl-sheet-radius,36px 36px var(--gl-sheet-bottom-radius) var(--gl-sheet-bottom-radius));
@@ -64,7 +65,7 @@
    Preserve an explicit centred extent and make room for taller stops. */
 @media (min-width: 700px) {
   .gl-sheet:has([data-gl-grip]) {
-    bottom: max(var(--gl-sheet-margin), (100dvh - max(var(--gl-sheet-extent,calc(100dvh - 40px)),var(--gl-sheet-tallest))) / 2);
+    bottom: var(--gl-sheet-keyboard-bottom,max(var(--gl-sheet-margin), (100dvh - max(var(--gl-sheet-extent,calc(100dvh - 40px)),var(--gl-sheet-tallest))) / 2));
   }
 }
 .gl-cover { inset: 0; max-width: none; max-height: none; width: 100%; height: 100dvh; overflow: auto; margin: 0; }

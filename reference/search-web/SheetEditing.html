@@ -31,8 +31,9 @@ let index=0;
 const save=()=>fetch("/trace",{method:"POST",body:JSON.stringify({index:++index,records})});
 function geometry() {
   const {x,y,width,height}=get("close").getBoundingClientRect();
+  const {top,bottom}=dialog.getBoundingClientRect();
   const cx=x+width/2, cy=y+height/2;
-  return {viewport:[visualViewport.offsetTop,visualViewport.height],center:[cx,cy],
+  return {viewport:[visualViewport.offsetTop,visualViewport.height],bounds:[top,bottom],center:[cx,cy],
     hit:document.elementFromPoint(cx,cy)?.id,focus:focus()};
 }
 // The software keyboard can resize the sheet while WebKit scrolls the
@@ -48,7 +49,9 @@ function awaitCloseTarget() {
       last=current;
       save();
     }
-    if (current.hit==="close" && current.focus==="name" && ++count>=8) {
+    // The keyboard can briefly retract between the two editing surfaces.
+    // A stable full-height viewport is not the final editing position.
+    if (current.viewport[1]<innerHeight && current.hit==="close" && current.focus==="name" && ++count>=8) {
       get("close").setAttribute("aria-label","Close edited notes");
       return;
     }
@@ -60,7 +63,10 @@ document.addEventListener("pointerdown",e=>{
   if (!e.isTrusted || !e.isPrimary || e.pointerType!=="touch") return;
   records.touches.push(e.target.id);
   if (e.target===grip) records.start=e.clientY;
-  if (e.target===get("name")) records.expanded=Number(grip.getAttribute("aria-valuenow"));
+  if (e.target===get("name")) {
+    records.expanded=Number(grip.getAttribute("aria-valuenow"));
+    records.beforeKeyboard=geometry().center;
+  }
   if (records.tabs.length===2) {
     records.closePress={...geometry(),point:[e.clientX,e.clientY]};
     save();
@@ -78,6 +84,7 @@ dialog.addEventListener("input",e=>{
 dialog.addEventListener("keydown",e=>{
   if (e.key!=="Tab") return;
   records.tabs.push([e.target.id,focus(),e.shiftKey,e.isTrusted,e.defaultPrevented]);
+  if (!e.shiftKey && focus()==="caption") get("caption").setAttribute("aria-label","Active caption");
   save();
   if (e.shiftKey) awaitCloseTarget();
 });

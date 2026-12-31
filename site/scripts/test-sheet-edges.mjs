@@ -42,6 +42,12 @@ function replay() {
     return send;
   }
   const states={};
+  const keyboard=new EventTarget();
+  Object.defineProperty(navigator,"virtualKeyboard",{configurable:true,value:keyboard});
+  const overlay=top=>{
+    keyboard.boundingRect=new DOMRect(0,top,innerWidth,innerHeight-top);
+    keyboard.dispatchEvent(new Event("geometrychange"));
+  };
   const sheet=mount({expandToEdges:true});
   open(sheet);
   states.small=sample();
@@ -79,11 +85,27 @@ function replay() {
   key("Escape");
   stale("up",172);
   states.escape=sample();
+  // With an overlay the layout viewport can stay full height. A second
+  // notification for the same keyboard must not subtract its height twice.
+  dialog.style.setProperty("--gl-sheet-safe-top","62px");
+  overlay(478);
+  states.overlay=sample();
+  Object.defineProperty(visualViewport,"height",{configurable:true,value:478});
+  visualViewport.dispatchEvent(new Event("resize"));
+  states.both=sample();
+  overlay(innerHeight);
+  states.uncovered=sample();
+  dialog.style.removeProperty("--gl-sheet-safe-top");
   // Simulate a keyboard shrinking only the visual viewport, then a
   // release before the resize notification on return to full size.
   Object.defineProperty(visualViewport,"height",{configurable:true,value:380});
   visualViewport.dispatchEvent(new Event("resize"));
   states.keyboard=sample();
+  Object.defineProperty(visualViewport,"offsetTop",{configurable:true,value:96});
+  visualViewport.dispatchEvent(new Event("scroll"));
+  states.pan=sample();
+  delete visualViewport.offsetTop;
+  visualViewport.dispatchEvent(new Event("scroll"));
   const late=hold();
   late("move",48);
   delete visualViewport.height;
@@ -91,6 +113,8 @@ function replay() {
   states.earlyRelease=sample();
   visualViewport.dispatchEvent(new Event("resize"));
   states.restored=sample();
+  if (dialog.style.getPropertyValue("--gl-sheet-keyboard-bottom"))
+    throw Error("Keyboard inset survived dismissal");
   key("ArrowDown");
   states.lower=sample();
   sheet.destroy();
@@ -112,6 +136,8 @@ function replay() {
   const live=mount({expandToEdges:true});
   open(live);
   window.inspectSheet=()=>({box:sample(),changes:changes.slice()});
+  window.openSheet=()=>open(live);
+  window.overlay=overlay;
   return states;
 }
 
@@ -133,7 +159,10 @@ for (const engine of [chromium,firefox,webkit]) {
       for (const name of ["top","committed","escape","earlyRelease","restored","custom"])
         assert.deepEqual(states[name],expanded,name);
       for (const name of ["default","nearby"]) assert.deepEqual(states[name],[8,54,386,812,26,54,812],name);
-      assert.deepEqual(states.keyboard,[8,502,386,364,26,54,364]);
+      assert.deepEqual(states.keyboard,[8,8,386,364,26,54,364]);
+      assert.deepEqual(states.pan,[8,104,386,364,26,54,364]);
+      for (const name of ["overlay","both","uncovered"])
+        assert.deepEqual(states[name],[8,62,386,408,26,54,408],name);
       assert.deepEqual(states.changes,[460,812,460]);
       if (reducedMotion==="reduce") assert.equal(states.snapJump,undefined);
       else {
@@ -185,6 +214,23 @@ for (const engine of [chromium,firefox,webkit]) {
       assert.deepEqual(states.contact,{ends:[true],clicks:0});
       assert.deepEqual(await page.evaluate(()=>window.inspectSheet()),{box:expanded,changes:[812]});
       await page.keyboard.press("Escape");
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"opener");
+      // Move the keyboard between touch down and the compatibility click.
+      // The lower edge should rise without moving Close off the finger.
+      await page.evaluate(()=>window.openSheet());
+      await page.keyboard.press("End");
+      await page.evaluate(()=>{
+        const dialog=document.querySelector("dialog"),close=dialog.lastElementChild;
+        dialog.style.setProperty("--gl-sheet-safe-top","62px");
+        window.overlay(620);
+        close.addEventListener("pointerdown",event=>{
+          window.overlay(478);
+          const {top,bottom}=dialog.getBoundingClientRect();
+          window.contact.after=[event.pointerType,top,bottom,document.elementFromPoint(event.clientX,event.clientY)===close];
+        },{once:true});
+      });
+      await page.getByRole("button",{name:"Close"}).tap();
+      assert.deepEqual(await page.evaluate(()=>window.contact.after),["touch",62,470,true]);
       assert.equal(await page.evaluate(()=>document.activeElement.id),"opener");
       assert.deepEqual(await page.pageErrors(),[]);
       results.push({engine:engine.name(),version:browser.version(),reducedMotion,states});

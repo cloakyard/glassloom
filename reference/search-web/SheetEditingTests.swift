@@ -34,8 +34,17 @@ final class SheetEditingTests: XCTestCase {
             XCTAssertTrue(tips.firstMatch.waitForNonExistence(timeout: 4))
         }
         app.typeText("7")
+        // A new simulator may offer a detected keyboard language after
+        // the first character. Do not send Tab to that system prompt.
+        let later = app.buttons["Not Now"].firstMatch
+        if later.waitForExistence(timeout: 1.5) {
+            later.tap()
+            XCTAssertTrue(later.waitForNonExistence(timeout: 4))
+        }
+        XCTAssertEqual(name.value as? String, "7")
         app.typeKey(.tab, modifierFlags: [])
         // No tap or programmatic focus between edits. Tab must reach Caption.
+        XCTAssertTrue(web.textViews["Active caption"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         app.typeText("8")
         app.typeKey(.tab, modifierFlags: .shift)
         let close = web.buttons["Close edited notes"].firstMatch
