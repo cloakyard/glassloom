@@ -35,6 +35,33 @@ async function compare() {
   const {loadShader} = await import("/shader.mjs");
   const rows = [], devices = new Set();
   function check(ok,why) { if (!ok) throw Error(why); }
+  // A live foreground can become unavailable after the lens sets its
+  // scissor. The next owner must replace even pixels outside that lens.
+  async function retryArtwork() {
+    const canvas=document.createElement("canvas");
+    const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,depth:false,stencil:false});
+    const open=async()=> (await openWebGLRenderer(canvas,loadShader,undefined,false,gl)).renderer;
+    const lens={x:50,y:50,width:70,height:45,radius:10,strength:.5};
+    const first=await open();
+    ctx.fillStyle="red";
+    ctx.fillRect(0,0,art.width,art.height);
+    first.draw(art,[lens]);
+    const fault=new Error("Artwork revoked");
+    gl.texImage2D=()=>{throw fault;};
+    try {
+      first.draw(art,[{...lens,foreground:art}]);
+      throw Error("Missing foreground upload");
+    } catch (error) { if (error!==fault) throw error; }
+    finally { delete gl.texImage2D; first.destroy(); }
+    const next=await open();
+    ctx.fillStyle="blue";
+    ctx.fillRect(0,0,art.width,art.height);
+    next.draw(art,[lens]);
+    const pixel=new Uint8Array(4);
+    gl.readPixels(3,3,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    next.destroy();
+    check(pixel[2]===255 && pixel[0]===0,"Stale first frame after rejected artwork");
+  }
   async function open(alpha,lowMemory) {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2",{alpha,antialias:false,depth:false,stencil:false});
@@ -83,6 +110,7 @@ async function compare() {
     };
   }
   const art=document.createElement("canvas"), ctx=art.getContext("2d");
+  await retryArtwork();
   for (const alpha of [false,true]) {
     const pair = [await open(alpha,true),await open(alpha,false)];
     // Odd dimensions, partial tiles on both axes, back-to-back growth in

@@ -292,17 +292,16 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     }
   }
   function bindSnapshot(binding = gl.READ_FRAMEBUFFER) {
-    // Set the pair explicitly in both directions. In particular, switch
-    // one side away from the snapshot even when the destination is the
-    // default framebuffer. A stale binding makes a blit feed back on itself.
+    // The direct pass binds both sides to the canvas after each image
+    // transfer. Keep its read side through the intervening layer copies.
+    // Snapshot reads can also happen before the pass, during a resize.
     if (!snapshotFrame) {
       snapshotFrame = gl.createFramebuffer();
       if (!snapshotFrame) throw new Error("Cannot allocate backdrop framebuffer");
-      gl.bindFramebuffer(gl.FRAMEBUFFER, snapshotFrame);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
-    } else gl.bindFramebuffer(gl.FRAMEBUFFER, snapshotFrame);
-    const other = binding === gl.READ_FRAMEBUFFER ? gl.DRAW_FRAMEBUFFER : gl.READ_FRAMEBUFFER;
-    gl.bindFramebuffer(other, frame ?? null);
+      gl.bindFramebuffer(binding, snapshotFrame);
+      gl.framebufferTexture2D(binding, gl.COLOR_ATTACHMENT0, tex, snapshot, 0);
+    } else gl.bindFramebuffer(binding, snapshotFrame);
+    if (binding === gl.READ_FRAMEBUFFER) gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, frame ?? null);
   }
   function resize(w, h) {
     if (!w || !h || Math.max(w, h) > limit) throw new RangeError("Unsupported backdrop dimensions");
@@ -501,6 +500,10 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     try {
       render(source, batches, depth, count, painting, reuseOutput, request);
     } catch (error) {
+      // An artwork upload can throw between enabling the lens clip and
+      // restoring the pass. A retry can reuse this exact canvas context.
+      gl.disable(gl.SCISSOR_TEST);
+      gl.disable(gl.BLEND);
       // A linked program doesn't guarantee that the driver supports
       // subrect canvas transfers and reading the default framebuffer.
       // Replay once on this context, before sampling labels or presenting.
@@ -513,9 +516,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       if (error instanceof UnsupportedLayerCopy) {
         // The snapshot can contain a partial batch. Repaint it from
         // the source, retaining its storage, checked uniforms and ink.
-        // Leave the failed batch's scissor before clearing the target.
         retained = undefined;
-        gl.disable(gl.SCISSOR_TEST);
       } else releaseFrames();
       console.warn("Glassloom retrying a full WebGL overlay", error.message);
       render(source, batches, depth, count, painting, false, request);
