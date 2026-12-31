@@ -234,7 +234,7 @@ export function mountPicker(group, onChange, optics = {}) {
   }
   function hit(e,y=e.clientY) {
     const i = choices.indexOf(choiceAt(group,e.clientX,y,e.type==="pointerup"));
-    return available(i) ? i : -1;
+    return available(i) && (!drag || drag.visible[i]) ? i : -1;
   }
   // Firefox can keep :focus-visible off when a key cancels the press
   // without changing the focused radio. Scope the override to this visit.
@@ -294,6 +294,8 @@ export function mountPicker(group, onChange, optics = {}) {
       const style = win.getComputedStyle(group);
       drag = {origin, over: origin, touch: e.pointerType === "touch",
         pointing:segmented && origin!==selected && scroll?.y,
+        // A breakpoint can reveal another radio without resizing the strip.
+        visible:choices.map(canShowFocus),
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:style.direction==="rtl" ? -1 : 1};
       lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});

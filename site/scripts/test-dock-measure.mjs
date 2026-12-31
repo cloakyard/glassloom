@@ -129,6 +129,14 @@ function probe({picker,rtl}) {
     if(draw().foregroundKey===key) throw Error("Stale dock ink after "+apply);
   }
   const title=buttons[1].textContent;
+  // Keep the slot's dimensions but remove its ink. Changing a hidden
+  // title must not change the texture until the slot becomes visible.
+  buttons[1].style.visibility="hidden";
+  const concealed=snapshot();
+  buttons[1].textContent="Updated";
+  const hiddenInk=concealed===original || snapshot()!==concealed;
+  buttons[1].textContent=title;
+  buttons[1].style.visibility="";
   change(()=>buttons[1].textContent="A:/|B");
   change(()=>buttons[1].textContent=title);
   change(()=>buttons[0].style.letterSpacing="1px");
@@ -161,7 +169,7 @@ function probe({picker,rtl}) {
   if(!picker) layers.forEach(layer=>layer.destroy?.());
   ctrl.destroy();
   host.remove();
-  return {idle,drag,moved:original!==fresh,correct:cached===fresh,restored,tracking,events};
+  return {idle,drag,moved:original!==fresh,correct:cached===fresh,restored,hiddenInk,tracking,events};
 }
 
 for(const engine of [chromium,webkit,firefox]) {
@@ -181,6 +189,7 @@ for(const engine of [chromium,webkit,firefox]) {
         assert.deepEqual(result.events,[2]);
         assert.equal(result.idle.repaints,1);
         if(!baseline) {
+          assert(!result.hiddenInk,"A CSS-hidden slot leaked into the dock artwork");
           assert(result.correct && result.restored);
           for(const stage of [result.idle,result.drag]) {
             assert(stage.serializations<=1,"Unchanged ink was repeatedly serialized");

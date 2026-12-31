@@ -1,5 +1,6 @@
 import {editorLayer,fallbackMotion,styledEditorLayer,usesArtwork} from "./surface.mjs";
 import {tabTitle} from "./badge.mjs";
+import {canShowFocus} from "./contact.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
 import {availableTab,dockScale,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
@@ -314,7 +315,9 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const highlight = bar.querySelector("[data-gl-highlight]");
     const active = highlight ?? bar.querySelector(selectedItem);
     if (!active) { reset(); return material; }
-    const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > '+items+':not([hidden])')];
+    // A responsive layout can reserve a slot with visibility:hidden.
+    // Its box still measures at full size, but it has no ink to sample.
+    const tabs = [...bar.querySelectorAll('[data-gl-section]:not([hidden]) > '+items+':not([hidden])')].filter(canShowFocus);
     // Pickers bind by index. Their radio buttons don't need DOM IDs.
     const activeIndex = tabs.indexOf(active);
     const activeKey = picker ? activeIndex : active.id;

@@ -94,20 +94,22 @@ function probe() {
   return totals;
 }
 // Confirm the dispatch matrix with browser-routed mouse drags and
-// Chromium touch. The overlay arrives after crossing the first divider.
+// Chromium touch. Cover a visible slot or reveal a hidden one after
+// crossing the first divider. Neither can own the original press.
 async function routed(page,input) {
   const session=input==="touch" ? await page.context().newCDPSession(page) : null;
   const result={lifts:0,wrong:0,disabled:0,revived:0};
   try {
-    for (const kind of ["tab","radio","segment"]) for (const shadow of [false,true]) {
-      const [start,end]=await page.evaluate(async ({kind,shadow})=>{
+    for (const kind of ["tab","radio","segment"]) for (const shadow of [false,true]) for (const reveal of [false,true]) {
+      const [start,end]=await page.evaluate(async ({kind,shadow,reveal})=>{
         const test=window.test=window.mount({kind,shadow,dir:"ltr",focused:false});
+        if(reveal) test.b.style.visibility="hidden";
         await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
         return [test.a,test.b].map(node=>{
           const r=node.getBoundingClientRect();
           return {x:r.left+r.width/4,y:r.top+r.height/2};
         });
-      },{kind,shadow});
+      },{kind,shadow,reveal});
       if (session) {
         await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[start]});
         await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[end]});
@@ -116,11 +118,12 @@ async function routed(page,input) {
         await page.mouse.down();
         await page.mouse.move(end.x,end.y,{steps:3});
       }
-      const active=await page.evaluate(()=>{
-        const active=!test.clean() && test.value()==="a" && !test.changes.length;
-        test.cover("solid");
+      const active=await page.evaluate(reveal=>{
+        const active=(reveal || !test.clean()) && test.value()==="a" && !test.changes.length;
+        if(reveal) test.b.style.visibility="";
+        else test.cover("solid");
         return active;
-      });
+      },reveal);
       assert.ok(active,"Expected a live "+input+" grip on "+kind+" shadow="+shadow);
       if (session) await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
       else await page.mouse.up();
@@ -280,8 +283,8 @@ for (const type of [chromium,firefox,webkit]) {
       assert.deepEqual(errors,[]);
       if (!baseline) {
         assert.deepEqual(result,{blocked:96,wrong:0,clear:288,missed:0,dirty:0,retry:96});
-        assert.deepEqual(mouse,{lifts:6,wrong:0,disabled:6,revived:0});
-        if (touch) assert.deepEqual(touch,{lifts:6,wrong:0,disabled:6,revived:0});
+        assert.deepEqual(mouse,{lifts:12,wrong:0,disabled:6,revived:0});
+        if (touch) assert.deepEqual(touch,{lifts:12,wrong:0,disabled:6,revived:0});
         if (mixed) assert.deepEqual(mixed,{lifts:128,wrong:0});
         assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4,returns:8});
       }

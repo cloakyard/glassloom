@@ -1,4 +1,4 @@
-import {bindContact,changedAttribute,choiceAt,claimTouch} from "./contact.mjs";
+import {bindContact,canShowFocus,changedAttribute,choiceAt,claimTouch} from "./contact.mjs";
 import {createLift,createSpring,dragSpeed,motionClock} from "./spring.mjs";
 import {availableTab, dockScale, editorBreakpoints, editorDefaults, spaciousDock, tabAccessory, tabGlideLift, tabTransit, watchEditorSpace} from "./editor-space.mjs";
 
@@ -1243,7 +1243,9 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       let leftEnd = Infinity, rightEnd = -Infinity;
       const items = [];
       for (const node of tabs) {
-        const enabled = usable(node);
+        // A CSS-hidden slot can reappear at exactly the same bounds
+        // before release. Only offer destinations visible at touch-down.
+        const enabled = usable(node) && canShowFocus(node);
         if (!enabled && !extend) continue;
         const client = node.getBoundingClientRect();
         if (enabled) items.push({node,client,box:local(client,area)});
@@ -1253,6 +1255,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
         }
       }
       const start = items.find(item => item.node === tab);
+      if (!start) return "disabled";
       // A second device can catch a raised lens. Keep that silhouette
       // through landing. Swapping to the other overhang and plate inset
       // here would move both edges without a single tick of the spring.
