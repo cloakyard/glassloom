@@ -132,9 +132,27 @@ async function replay(browser) {
     surface.invalidateLayout();
     await frames(3);
     const repaired = current();
+    // Only scrolls under the requested source can move this surface.
+    // Switching the source or retiring a layer must release its shadow root.
+    const host = main.appendChild(document.createElement("div"));
+    const root = host.attachShadow({mode:"closed"});
+    root.innerHTML = '<div style="height:44px;overflow:auto"><button style="height:200px"></button></div>';
+    const pane = root.firstChild;
+    const scrolls = [];
+    for (const next of [
+      {scrollSource:window,layers:[...layers,defaultGlassLayer(pane.firstChild)]},
+      {scrollSource:targets[0]}, {scrollSource:host}, {scrollSource:null}, {scrollSource:document}, {layers},
+    ]) {
+      surface.setLayout(next);
+      await frames(4);
+      reset();
+      pane.scrollTop += 8;
+      await frames(4);
+      scrolls.push(reset().paints);
+    }
     surface.destroy();
     const replacementRestored = targets[0].style.borderRadius === "7px" && targets[0].style.width === "73px";
-    return {redraw,reorder,replacement,shared,retire,rejoin,retainedFocus,capsules,sharedCapsule,
+    return {redraw,reorder,replacement,shared,retire,rejoin,retainedFocus,capsules,sharedCapsule,scrolls,
       contentResized,borderResized,retiredPaints,cornersRestored,rejoined,replacementRestored,sharedBeforePaint,repaired};
   });
 
@@ -242,6 +260,7 @@ for (const engine of [chromium,firefox,webkit]) {
     assert.equal(r.redraw.paints,32);
     assert(r.reorder.paints >= 24);
     if (!flag) {
+      assert.deepEqual(r.scrolls,[1,0,1,0,1,0]);
       for (const key of ["redraw","reorder","replacement","shared"]) {
         assert.equal(r[key].observe,0);
         assert.equal(r[key].unobserve,0);

@@ -1013,6 +1013,29 @@ export async function checkOverlay(page, src, backend) {
         if (!expected.every((v,i) => v === actual[i])) throw Error(backend+" missed a pane update");
         previous = expected;
       }
+      // Scroll stays inside a shadow tree. A nested pane can move both
+      // a private layer and a light-DOM control assigned to its slot.
+      const shell = host.appendChild(document.createElement("section"));
+      const root = shell.attachShadow({mode:"closed"});
+      const inner = root.appendChild(document.createElement("section"));
+      inner.attachShadow({mode:"open"}).append(pane);
+      for (const slotted of [false,true]) {
+        if (slotted) {
+          target.replaceWith(document.createElement("slot"));
+          inner.append(target);
+        }
+        // Only the moving layer participates. Do not rely on the pane
+        // itself being a glass target to discover the scroll source.
+        const moving = layers.slice(1);
+        reference.surface.setLayout({layers:moving});
+        candidate.surface.setLayout({layers:moving});
+        for (let i=0;i<4;i++) await new Promise(requestAnimationFrame);
+        const before = await reference.draw();
+        const actual = await candidate.draw(() => { pane.scrollTop = slotted ? 0 : 30; });
+        const expected = await reference.draw();
+        if (expected.every((v,i) => v === before[i]) || !expected.every((v,i) => v === actual[i]))
+          throw Error(backend+" missed a shadow scroll");
+      }
       candidate.surface.setBackdrop(null);
       if (candidate.art.width !== 1 || candidate.art.height !== 1) throw Error("Retained revoked art");
       return {frames,full,partial,regularCopy,deeperCopy,motionUploads,motionPixels,diagonalUploads,diagonalPixels,

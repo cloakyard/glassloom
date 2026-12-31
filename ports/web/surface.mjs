@@ -1006,10 +1006,37 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   win.visualViewport?.addEventListener("resize", scheduleGeometry, options);
   win.visualViewport?.addEventListener("scroll", scheduleGeometry, options);
   win.navigator.virtualKeyboard?.addEventListener("geometrychange", scheduleGeometry, options);
-  // Element scroll events do not bubble. Capture inside the registered
-  // viewport so nested panes can move lenses without moving the viewport.
+  // Element scroll events do not bubble or cross shadow boundaries. Follow
+  // only the roots on the path from a measured box to the registered source.
   const scrollOptions = {passive:true,capture:true};
-  scrollSource?.addEventListener("scroll", scheduleGeometry, scrollOptions);
+  let scrollScopes = new Set();
+  function observeScroll() {
+    const next = new Set();
+    if (scrollSource) next.add(scrollSource);
+    const boundary = scrollSource === win ? doc : scrollSource;
+    if (boundary?.nodeType) {
+      const roots = [];
+      for (let node of observed) {
+        roots.length = 0;
+        while (node && node !== boundary) {
+          if (node.nodeType === 11 && node.host) {
+            if (next.has(node)) break;
+            roots.push(node);
+            node = node.host;
+          } else node = node.assignedSlot || node.parentNode;
+        }
+        if (node) for (const root of roots) next.add(root);
+      }
+    }
+    for (const scope of scrollScopes) {
+      if (!next.has(scope)) scope.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+    }
+    for (const scope of next) {
+      if (!scrollScopes.has(scope)) scope.addEventListener("scroll",scheduleGeometry,scrollOptions);
+    }
+    scrollScopes = next;
+  }
+  observeScroll();
   // A panel replacement or budget change doesn't change the canvas context.
   // Keep the renderer, its pending setup, and any valid keyed artwork alive.
   function setLayout(next) {
@@ -1059,17 +1086,16 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
     pixelRatio = ratio;
     followDisplay();
     maxBackdropPixels = budget;
-    if (scroll !== scrollSource) {
-      scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+    if (scroll !== scrollSource || stack !== layers) {
+      if (stack !== layers) observeLayers(stack);
       scrollSource = scroll;
-      scrollSource?.addEventListener("scroll",scheduleGeometry,scrollOptions);
+      observeScroll();
     }
     if (stack !== layers) {
       const old = layers;
       layers = stack;
       submittedTones.length = 0;
       solidLayers = undefined;
-      observeLayers(stack);
       foreground?.clear();
       // Don't leave a stale lens over a detached tool. The next paint
       // decides whether to reuse or release the current frame textures.
@@ -1164,7 +1190,8 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       if (events.signal.aborted) return;
       paintBackdrop = backdropKey = undefined;
       events.abort();
-      scrollSource?.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+      for (const scope of scrollScopes) scope.removeEventListener("scroll",scheduleGeometry,scrollOptions);
+      scrollScopes.clear();
       viewport?.disconnect();
       content.disconnect();
       borders.disconnect();
