@@ -11,6 +11,26 @@ study = runpy.run_path(str(Path(__file__).with_name("verify-material-oblique.py"
 folder = study["HERE"]
 
 
+class PackagedMotion(unittest.TestCase):
+    def test_frozen_glass_over_a_moving_photo(self):
+        scene = dict(photo="brick", frames=3)
+        samples = np.full((3, 4, 12, 32, 4), 255, np.uint8)
+        samples[:, :, 0, :, :3] = np.array([30, 60, 30])[:, None, None, None]
+        samples[1, :, 1:6, :, :3] = 210
+        study["check_pixels"](samples, scene)
+        samples[1, :, 3] = samples[0, :, 3]
+        with self.assertRaisesRegex(AssertionError, "Frozen material"):
+            study["check_pixels"](samples, scene)
+
+    def test_fractional_copy_includes_ultra_thick_outer_texel(self):
+        areas = [study["copy_area"](r, 1.5, 4) for r in study["BLUR"]]
+        self.assertEqual(areas, [56448] * 4 + [62720])
+
+    def test_missing_webgl_run(self):
+        with self.assertRaisesRegex(AssertionError, "Missing renderer"):
+            study["archived"]({"runs":[{"name":"webgpu"}]})
+
+
 class ObliqueTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

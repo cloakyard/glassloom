@@ -1,4 +1,4 @@
-// Compare the published standard materials with the isolated deep-filter trial.
+// Compare the two packaged renderers on diagonal stripes and moving photos.
 // Each draw has one fresh source and one material. Never reuse a neighboring
 // material's blurred output as the next source.
 import assert from "node:assert/strict";
@@ -8,7 +8,6 @@ import {mkdir, readdir, readFile, writeFile} from "node:fs/promises";
 import {join, resolve} from "node:path";
 import {gzipSync} from "node:zlib";
 import {launch, installAdapterProbe, verifyAdapter} from "./inspect/adapter.mjs";
-import {filter, finish, planner} from "../../evidence/verification/material-deep/filter.mjs";
 
 const [input, output, action] = process.argv.slice(2);
 assert([undefined, "--time", "--read-often"].includes(action));
@@ -160,14 +159,8 @@ const browser = await launch("hardware");
 try {
   report.browser = browser.version();
   report.adapter = (await (await browser.newBrowserCDPSession()).send("SystemInfo.getInfo")).gpu.devices[0].deviceString;
-  const pages = {};
-  for (const name of timing ? ["base","deep"] : ["base","deep","webgl"]) {
-    const trial = name === "deep";
-    const changed = {
-      "glass.mjs": trial ? planner(glass) : glass,
-      "material.mjs": trial ? finish(material,name) : material
-    };
-    const code = trial ? filter(shader,name) : shader;
+  let timingPage;
+  for (const name of timing ? ["webgpu"] : ["webgpu","webgl"]) {
     const page = await browser.newPage({viewport:{width:640,height:480}});
     if (name !== "webgl") await installAdapterProbe(page,"hardware");
     await page.route("**/*", route => {
@@ -176,19 +169,18 @@ try {
       if (photos.some(photo => photo + ".png" === file))
         return route.fulfill({path:join("reference/groups",file),contentType:"image/png"});
       if (!files.includes(file) || !file.endsWith(".mjs")) return route.abort();
-      const src = Object.hasOwn(changed,file) ? {body:changed[file]} : {path:join(dir,file)};
-      return route.fulfill({...src,contentType:"text/javascript"});
+      return route.fulfill({path:join(dir,file),contentType:"text/javascript"});
     });
     await page.goto("http://127.0.0.1/");
-    const {thicknesses,gpu} = await page.evaluate(mount,{name,code,photos,readOften});
+    const {thicknesses,gpu} = await page.evaluate(mount,{name,code:shader,photos,readOften});
     const adapter = gpu ?? await verifyAdapter(page, "hardware");
     if (gpu) assert.match(adapter,/ANGLE Metal Renderer: Apple M/);
     else assert.equal(adapter.vendor,"apple");
-    const info = {name,thicknesses,adapter,shader:hash(code),glass:hash(changed["glass.mjs"]),
-      material:hash(changed["material.mjs"]), captures:[]};
+    const info = {name,thicknesses,adapter,shader:hash(shader),glass:hash(glass),
+      material:hash(material), captures:[]};
     report.runs.push(info);
     if (timing) {
-      pages[name] = page;
+      timingPage = page;
       continue;
     }
     for (const scale of [1,1.5,2]) for (const dark of [false,true]) {
@@ -212,12 +204,9 @@ try {
     report.readOften = readOften;
     report.timing = [];
     for (const scale of [1,1.5,2]) for (let pair=0; pair<8; pair++) {
-      for (const name of pair % 2 ? ["deep","base"] : ["base","deep"]) {
-        const page = pages[name];
-        const result = await page.evaluate(s => window.time(s), scale);
-        assert.deepEqual(await page.pageErrors(),[]);
-        report.timing.push({scale, pair, name,...result});
-      }
+      const result = await timingPage.evaluate(s => window.time(s), scale);
+      assert.deepEqual(await timingPage.pageErrors(),[]);
+      report.timing.push({scale,pair,name:"webgpu",...result});
     }
   }
   await writeFile(join(output, timing ? "timing.json" : "capture.json"),JSON.stringify(report,null,2)+"\n");

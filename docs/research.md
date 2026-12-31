@@ -4270,6 +4270,31 @@ Across 17 positions of a moving one-point bar, mean peak-to-peak variation fell 
 
 In the [333 × 247 overlay test](../site/scripts/test-overlay-consumer.mjs), the wider Regular filter raised the upload from 15,300 to 32,292 pixels with the previous padding. Computing the required parent texels at each mip reduced it to 16,171. This still costs 5.7% more pixels than the old radius. A separate check against forced full uploads matched 640 alternating frames across both GPU paths, five thicknesses and four odd canvas sizes at 1×, 1.25×, 1.5× and 2×.
 
+#### Diagonal stripes and moving photographs on Web
+
+On December 31, Chromium 161 on macOS 27.3.1 (26C91, M2 Max) drew the five materials in `glassloom-7184d373eeca7760` over two diagonal stripe directions and three reversing photographs. The test used scripted movement, two panel sizes, both appearances and 1×, 1.5× and 2× scale. WebGPU and WebGL 2 matched byte for byte in the sampled regions across 132 sequences, 4,596 positions and 22,980 material draws per renderer. Every material showed movement on every photo and reproduced its earlier pixels on return.
+
+The exposed and center source samples matched the [December 30 baseline](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/material-oblique/README.md). Mean absolute RGB change per step fell from 0.402 to 0.140 levels on stripes and from 1.016 to 0.720 on photos. It rose in 20 of 480 stripe cases and four of 180 photo cases. Lower variation can also indicate lost detail. This test measures renderer agreement and motion transfer. SwiftUI color and transition width still require separate comparisons.
+
+For a 160 × 80 pt material over a changing 1,024 × 600 pt canvas, WebGPU p95 was 2.1, 1.6 and 1.6 ms at the three scales. With `willReadFrequently: true` on the source it was 7.3, 7.8 and 10.7 ms. Each figure covers 240 draws from renderer entry through queue completion, including upload and mip generation. It excludes source painting and display latency.
+
+A separate Chromium 161 SwiftShader pass checked five crop positions over four photographs and a split background. With default ink, 14 of 500 primary labels and 40 of 500 secondary labels fell below 4.5∶1. With `protectText`, all 1,000 passed. The minimum was 4.63∶1. Use this flag for small labels over moving content.
+
+Run from the checkout with the site dependencies, Playwright Chromium, NumPy and Pillow installed.
+
+```sh
+mkdir -p target
+run=$(mktemp -d target/material.XXXXXX) || exit 1
+node ports/web/build.mjs "$run/web"
+node site/scripts/test-material-oblique.mjs "$run/web" "$run/frames"
+node site/scripts/test-material-oblique.mjs "$run/web" "$run/default" --time
+node site/scripts/test-material-oblique.mjs "$run/web" "$run/read" --read-often
+python3 scripts/verify-material-oblique.py --pack "$run/frames" --folder "$run/check" \
+  --timings "$run/default/timing.json" "$run/read/timing.json"
+GLASSLOOM_WEB_PACKAGE="$run/web" node site/scripts/test-material-photos.mjs "$run/photos"
+python3 scripts/verify-material-photos.py --pack "$run/photos" --folder "$run/labels"
+```
+
 #### Standard material sampling cost
 
 A fully tinted standard material does not use the blurred color. At zero blur all 16 taps coincide. Both cases now skip the filter, preserving partial coverage at rounded edges. For ordinary Metal blur the shader computes four coordinates per axis once and reuses them across all 16 taps.
