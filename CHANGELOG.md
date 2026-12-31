@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
+Quick Web swipes ease into the release spring even when the finger lifts before the row starts moving. Scrolling a pane keeps Search clear of the keyboard. Resizing a segmented picker during a drag cancels that selection.
+
 On Web, holding Return activates a swipe command once. Closing or replacing the tray restores keyboard focus to its row. Disabled rows keep their actions hidden.
 
 Web toolbar menus stay attached to their button if the layout shifts while the menu opens or closes. Holding an activation key selects a tree item or toggles a disclosure once. Holding an arrow key still moves through the tree.
