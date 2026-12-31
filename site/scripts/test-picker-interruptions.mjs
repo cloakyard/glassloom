@@ -319,6 +319,16 @@ async function hiddenChoices(page,dir,reduced) {
   await page.keyboard.press("Enter");
   await page.waitForFunction(()=>strip.group.style.getPropertyValue("--gl-index")==="1");
   assert.deepEqual(await read(),[1,150,2,1,"true",[0,2]]);
+  await page.evaluate(()=>strip.picker.focus());
+  await page.keyboard.press(dir==="rtl"?"ArrowRight":"ArrowLeft");
+  const cursor=()=>page.evaluate(()=>[document.activeElement.textContent,
+    ...Array.from(strip.group.children,el=>el.tabIndex),strip.changes]);
+  for (const hidden of [false,true]) {
+    await page.evaluate(value=>strip.first.hidden=value,hidden);
+    assert.deepEqual(await cursor(),["Week",-1,0,-1,[0,2]]);
+  }
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await cursor(),["Year",-1,-1,0,[0,2]]);
   await page.evaluate(()=>{strip.picker.destroy();strip.first.hidden=false;});
   assert.equal(await page.evaluate(()=>strip.group.style.getPropertyValue("--gl-count")),"");
 }

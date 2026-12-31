@@ -204,7 +204,8 @@ export function mountPicker(group, onChange, optics = {}) {
       if (!records.some(r=>choices.includes(r.target))) return;
       const slots = visibleSlots();
       if (slots.length===state.slots.length && slots.every((el,i)=>el===state.slots[i])) return;
-      cancel();
+      // Geometry invalidates a drag, but not a still-visible keyboard preview.
+      if (drag || (preview!==null && !available(preview))) cancel();
       state.slots = slots;
       count();
       // A slot disappeared. Do not animate through its old coordinates.
