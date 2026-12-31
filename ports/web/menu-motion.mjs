@@ -653,15 +653,31 @@ export function menuMotion(panel,signal,keys=panel) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running, origin, returning;
-  const rows = trackRows(panel,signal,reduced,() => {
-    // A nested menu may be shorter than its parent. The dialog will
-    // already be closed when we need its last visible outline.
+  function reposition(source,detached=false) {
     if (!origin) return;
+    const {source:anchor,box:before,button} = origin;
     const box = panel.getBoundingClientRect();
-    if (!sameBox(box,origin.box)) {
-      origin.box = box;
-      origin.path = reveal(panel,box,origin.source);
+    origin.source = source;
+    origin.box = box;
+    // Scrolling usually translates the menu and trigger together. Keep
+    // the same clip and clock, but return to their new screen position.
+    if (origin.detached===detached && before.width===box.width && before.height===box.height &&
+        anchor.width===source.width && anchor.height===source.height &&
+        anchor.left-before.left===source.left-box.left && anchor.top-before.top===source.top-box.top) return;
+    if (origin.detached!==detached) {
+      origin.detached = detached;
+      origin.fade?.cancel();
+      button.toggleAttribute("data-gl-menu-covered",!detached);
     }
+    // An edge clamp or rotation changes the shoulder during the reveal.
+    // Replace its shape without skipping ahead to the settled commands.
+    origin.path = reveal(panel,box,source);
+    if (running?.effect.target===panel) running.effect.setKeyframes(origin.path.frames);
+  }
+  const rows = trackRows(panel,signal,reduced,() => {
+    // A nested menu may be shorter than its parent. Save its outline
+    // before dismissal even if the dialog closes before the return.
+    if (origin) reposition(origin.source,origin.detached);
   },() => running?.effect?.target===panel && running.playState!=="finished" ? running : undefined);
   function stop(keep) {
     reduced.removeEventListener("change",stop);
@@ -782,18 +798,7 @@ export function menuMotion(panel,signal,keys=panel) {
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(); };
       reduced.addEventListener("change",stop);
     },
-    reposition(source,detached=false) {
-      if (!origin) return;
-      const box = panel.getBoundingClientRect();
-      if (origin.detached===detached && sameBox(origin.source,source) && sameBox(origin.box,box)) return;
-      // Resize or scroll can put an open menu back on its button. Finish
-      // any stale reveal and start the eventual return from the new bounds.
-      running?.finish();
-      origin.fade?.cancel();
-      const {button} = origin;
-      button.toggleAttribute("data-gl-menu-covered",!detached);
-      origin = {button,source,box,detached,path:reveal(panel,box,source)};
-    },
+    reposition,
     open(source,button,detached=false) {
       // Reverse at the *painted* point of the return curve. A changed
       // command list is always rebuilt, even when the outline still fits.

@@ -1,4 +1,5 @@
 import {disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
+import {availableArea,revealItem} from "./editing-viewport.mjs";
 import {menuAnchor,menuMotion,touchMenuPosition,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
@@ -249,24 +250,38 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   function position(event) {
     if (!trigger) return;
     if (event?.type==="scroll" && event.composedPath().includes(popup)) return;
-    if (protect && popup.style.maxHeight) popup.style.maxHeight = "";
+    // Pinch zoom and software keyboards can move the usable rectangle
+    // without resizing the layout viewport. Cap the menu before placement
+    // so long lists keep their first and last commands reachable.
+    const area = availableArea(window);
+    const bounds = {left:area.left+6,top:area.top+6,right:area.right-6,bottom:area.bottom-6};
+    const w = Math.max(1,bounds.right-bounds.left), h = Math.max(1,bounds.bottom-bounds.top);
+    popup.style.maxWidth = w<innerWidth-12 ? w+"px" : "";
+    popup.style.maxHeight = h<innerHeight-12 ? h+"px" : "";
     const box = menuAnchor(trigger);
+    let detached;
     if (popup.hasAttribute("data-touch")) {
-      const bounds = {left:6,top:6,right:innerWidth-6,bottom:innerHeight-6};
       const width = popup.offsetWidth, height = popup.offsetHeight;
       const panel = touchMenuPosition(box,width,height,bounds);
       if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar);
       if (panel.maxHeight) popup.style.maxHeight = panel.maxHeight+"px";
       popup.style.left = panel.left+"px";
       popup.style.top = panel.top+"px";
-      if (event && protect) motion.reposition(box,panel.detached);
-      return panel.detached;
+      detached = panel.detached || box.bottom<=bounds.top || box.top>=bounds.bottom ||
+        box.right<=bounds.left || box.left>=bounds.right;
+      if (event) motion.reposition(box,detached);
+    } else {
+      const top = box.bottom + 5;
+      const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
+      popup.style.left = Math.max(bounds.left,Math.min(bounds.right-popup.offsetWidth,x)) + "px";
+      popup.style.top = Math.max(bounds.top,top + popup.offsetHeight <= bounds.bottom ? top :
+        Math.min(box.top-popup.offsetHeight-5,bounds.bottom-popup.offsetHeight)) + "px";
     }
-    const top = box.bottom + 5;
-    const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
-    popup.style.left = Math.max(6,Math.min(innerWidth-popup.offsetWidth-6,x)) + "px";
-    popup.style.top = Math.max(6,top + popup.offsetHeight <= innerHeight ? top :
-      Math.min(box.top-popup.offsetHeight-5,innerHeight-popup.offsetHeight-6)) + "px";
+    if (event && event.type!=="scroll") {
+      const focus = popup.getRootNode().activeElement;
+      if (entries.has(focus)) revealItem(popup,focus);
+    }
+    return detached;
   }
   function open(i, touch = false, step = 0) {
     if (toggling) {
@@ -424,8 +439,11 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     next?.focus();
   }, true);
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
-  listen(window,"resize",position);
-  listen(window,"scroll",position,true);
+  for (const view of [window,window.visualViewport]) if (view) {
+    listen(view,"resize",position);
+    listen(view,"scroll",position,true);
+  }
+  if (navigator.virtualKeyboard) listen(navigator.virtualKeyboard,"geometrychange",position);
   return {invoke:id => dispatch(id), enabled:id => dispatch(id,undefined,true),
     close:dismiss, triggers:buttons, shortcut: id => bindings.get(id),
     destroy() {

@@ -19,12 +19,21 @@ async function mount({bottom,rtl,mode}) {
   bar.style.cssText = "position:fixed;display:flex;gap:6px;inset-inline-start:12px;" +
     (bottom?"bottom":"top")+":84px";
   if (mode==="resize") bar.className = "responsive";
-  const count = mode==="scroll" ? 36 : 1;
+  if (mode==="follow") {
+    bar.style.position="absolute";
+    document.body.style.minHeight="150vh";
+  }
+  const count = mode==="scroll" || mode==="viewport" ? 36 : 1;
+  const originalView = Object.getOwnPropertyDescriptor(window,"visualViewport");
+  if (mode==="viewport") {
+    Object.defineProperty(window,"visualViewport",{value:new EventTarget(),configurable:true});
+    Object.defineProperty(navigator,"virtualKeyboard",{value:new EventTarget(),configurable:true});
+  }
   const actions = [], touches = [];
   const labels = ["Edit","View"];
   const menu = mountCommands(document.body,{
     bar,context:()=>({element:editor}),
-    ...(mode==="native" ? {} : {touchPlacement:"avoid-overlap"}),
+    ...(["native","follow"].includes(mode) ? {} : {touchPlacement:"avoid-overlap"}),
     menus:labels.map(label=>({label,groups:[{id:"actions",items:Array.from({length:count},(_,i)=>({
       label:"Apply "+label+(i?" "+i:""),id:label+i,run:()=>actions.push(label+i),
     }))}]})),
@@ -68,6 +77,7 @@ async function mount({bottom,rtl,mode}) {
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
           check(buttons[index].hasAttribute("data-gl-menu-covered"),"uncovered at rest");
       }
+      if (mode==="follow") return;
       if (mode==="native") {
         check(at(other)===panel.firstElementChild,"native overlap");
         return;
@@ -75,9 +85,52 @@ async function mount({bottom,rtl,mode}) {
       check(visible(other) && [[0,0],[-21,-21],[21,-21],[-21,21],[21,21]].every(
         ([x,y])=>at(other,x,y)===other),"covered target");
       if (at(buttons[index])===buttons[index]) check(visible(buttons[index]),"invisible opener");
-      if (mode==="scroll") check(panel.scrollHeight>panel.clientHeight && box.height>=44,"scroll range");
+      if (count>1) check(panel.scrollHeight>panel.clientHeight && box.height>=44,"scroll range");
+    },
+    revealing() {
+      const clip=getComputedStyle(panel).clipPath;
+      check(panel.getAnimations()[0]?.currentTime===130 && clip!=="none","reflow skipped reveal");
+      return clip;
+    },
+    async follow() {
+      // A scrolling opener must carry the revealing surface with it.
+      // Dismiss halfway and verify the return begins at the new bounds.
+      const before=panel.getBoundingClientRect();
+      const clip=this.revealing();
+      scrollTo(0,32);
+      await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+      const box=panel.getBoundingClientRect();
+      check(before.top-box.top===32,"panel lost opener");
+      check(this.revealing()===clip,"scroll changed reveal");
+      menu.close();
+      const shell=document.querySelector(".gl-menu-return");
+      check(shell && closed() && !actions.length,"scroll skipped return");
+      const [animation]=shell.getAnimations();
+      animation.pause();
+      animation.currentTime=0;
+      check(shell.getBoundingClientRect().top===box.top &&
+        getComputedStyle(shell).clipPath===clip,"jump during return");
     },
     row() {
+      if (mode==="viewport") {
+        // Simulate zoom, a pan, then a keyboard overlay while the same
+        // long menu is open. The browser still lays out and scrolls it.
+        const view=window.visualViewport, keys=navigator.virtualKeyboard;
+        const inside=height=>{
+          const b=panel.getBoundingClientRect();
+          return b.left>=view.offsetLeft+5 && b.right<=view.offsetLeft+view.width-5 &&
+            b.top>=view.offsetTop+5 && b.bottom<=view.offsetTop+height-5;
+        };
+        Object.assign(view,{width:190,height:320,offsetLeft:32,offsetTop:24});
+        view.dispatchEvent(new Event("resize"));
+        check(inside(320),"zoom clipped menu");
+        Object.assign(view,{offsetLeft:92,offsetTop:144});
+        view.dispatchEvent(new Event("scroll"));
+        check(inside(320),"pan clipped menu");
+        keys.boundingRect=new DOMRect(0,344,innerWidth,120);
+        keys.dispatchEvent(new Event("geometrychange"));
+        check(inside(200),"keyboard clipped menu");
+      }
       panel.scrollTop = panel.scrollHeight;
       const row = panel.lastElementChild;
       check(at(row)===row,"last row");
@@ -97,14 +150,34 @@ async function mount({bottom,rtl,mode}) {
       }
       finish();
       check(buttons.every(visible),"stale fade");
+      if (mode==="viewport") {
+        Object.assign(window.visualViewport,{width:innerWidth,height:innerHeight,offsetLeft:0,offsetTop:0});
+        navigator.virtualKeyboard.boundingRect=new DOMRect();
+      }
       buttons[first].focus();
     },
     keyboard(index) {
       check(expanded(index) && !panel.hasAttribute("data-touch") &&
         document.activeElement===panel.firstElementChild,"keyboard focus");
-      if (mode==="scroll") check(panel.offsetHeight>=innerHeight-13,"stale height cap");
+      if (count>1) check(panel.offsetHeight>=innerHeight-13,"stale height cap");
+      if (mode==="viewport") {
+        const row=panel.children[12], keys=navigator.virtualKeyboard;
+        row.focus();
+        keys.boundingRect=new DOMRect(0,300,innerWidth,innerHeight-300);
+        keys.dispatchEvent(new Event("geometrychange"));
+        const rect=row.getBoundingClientRect();
+        check(document.activeElement===row && rect.top>=6 && rect.bottom<=294,"keyboard hid focus");
+      }
     },
     cleanup() {
+      if (mode==="viewport") {
+        Object.defineProperty(window,"visualViewport",originalView);
+        delete navigator.virtualKeyboard;
+      }
+      if (mode==="follow") {
+        scrollTo(0,0);
+        document.body.style.minHeight="";
+      }
       document.removeEventListener("pointerdown",observe,true);
       menu.destroy();
       delete window.trial;
@@ -124,9 +197,14 @@ async function run(page,params) {
   await page.evaluate(mount,params);
   try {
     await tap(first);
+    if (mode==="follow") {
+      await page.evaluate(()=>trial.inspect(0,true));
+      return await page.evaluate(()=>trial.follow());
+    }
     if (mode==="resize") {
-      await page.evaluate(()=>trial.inspect(0,false));
+      await page.evaluate(mid=>trial.inspect(0,mid),!params.reduced);
       await resize(402,874);
+      if (!params.reduced) await page.evaluate(()=>trial.revealing());
       await page.evaluate(()=>trial.inspect(0,false));
       await resize(820,1180);
       await page.evaluate(()=>trial.inspect(0,false));
@@ -168,11 +246,11 @@ for (const engine of [chromium,firefox,webkit]) {
       });
       await page.goto("http://localhost/");
       const errors={}, passes={};
-      for (const mode of ["forward","reverse","scroll","native",...(reduced?[]:["mid"]),...(width===820?["resize"]:[])]) {
+      for (const mode of ["forward","reverse","scroll","viewport","native",...(reduced?[]:["mid","follow"]),...(width===820?["resize"]:[])]) {
         passes[mode]=0;
         for (const bottom of [false,true]) for (const rtl of [false,true]) {
           try {
-            await run(page,{bottom,rtl,mode});
+            await run(page,{bottom,rtl,mode,reduced});
             passes[mode]++;
           } catch(error) {
             failed++;
