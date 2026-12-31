@@ -8,6 +8,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
+Web calendars now cancel interrupted presses and use the visible grid width for swipes. Split dividers follow the pointer under zoom. Steppers preserve values such as `2.0` at a limit and regain keyboard access when a form is enabled. Search recovers after a field moves during text composition, and undo stays with the active, editable field.
+
 Try the [three interactive Web examples](examples/web-launch/README.md) to arrange a sample issue, crop and save a photo, or edit and print a résumé. Text-only tabs and pickers now share the same label size. Hidden choices leave the glass artwork and stop accepting drags. Sliders and switches cancel stale gestures when a panel changes direction or scale. Zoomed menus stay in view and retain the drag across submenus.
 
 Web tabs and dock pickers keep following your finger if you press an unrelated key. Returning to the selected tab with the keyboard restores focus without firing a second change. Thin and Ultra Thin materials soften moving stripes more consistently on Web and desktop.
