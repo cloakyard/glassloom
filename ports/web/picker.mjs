@@ -302,7 +302,17 @@ export function mountPicker(group, onChange, optics = {}) {
         visible:choices.map(canShowFocus),
         choices:watchChoices(group,cancelContact),
         box:group.getBoundingClientRect(), direction:style.direction==="rtl" ? -1 : 1};
-      lifetime.addEventListener("abort",drag.choices.disconnect,{once:true});
+      // A sibling pane can shrink the strip and restore it between two
+      // pointer samples. Retire this grip as soon as its slots move.
+      const grip = drag;
+      const size = new win.ResizeObserver(()=>{
+        if (drag===grip && !sameBox(grip.box,group.getBoundingClientRect())) cancelContact();
+      });
+      size.observe(group,{box:"border-box"});
+      lifetime.addEventListener("abort",()=>{
+        size.disconnect();
+        grip.choices.disconnect();
+      },{once:true});
       // As in Slide::catch, a returning capsule can cover two radios.
       // Test the last painted slot in client coordinates, independently
       // of which radio owns the binding. Ignore the decorative overhang.

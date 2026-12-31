@@ -46,6 +46,22 @@ async function cancelDrag(page,kind,next) {
       ring.content!=="none" && ring.outlineStyle==="solid"];
   });
   try {
+    // A pane can briefly narrow the strip without any pointer event or
+    // window resize. Restoring the width must not revive the old grip.
+    await pointer("down","near");
+    await pointer("move","far");
+    const resize = await page.evaluate(async ()=>{
+      const {group,radios} = fixture;
+      const pressed = ()=>radios.findIndex(el=>el.hasAttribute("data-pressed"));
+      const before = pressed();
+      group.parentElement.style.width = "200px";
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const during = pressed();
+      group.parentElement.style.width = "300px";
+      return [before,during];
+    });
+    await pointer("up","far");
+    resize.push(...(await sample()).slice(2,5));
     await pointer("down","near");
     await pointer("move","far");
     const drag = await sample();
@@ -57,7 +73,7 @@ async function cancelDrag(page,kind,next) {
     await page.keyboard.press(next);
     const preview = await sample();
     await page.keyboard.press("Space");
-    return {drag,escape,late,escaped,preview,commit:await sample()};
+    return {resize,drag,escape,late,escaped,preview,commit:await sample()};
   } finally { await session?.detach(); }
 }
 
@@ -240,7 +256,7 @@ async function replay(page,dock,dir) {
 
 const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
-const cancelled = {drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
+const cancelled = {resize:[2,-1,0,[],-1],drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
   preview:["far",[-1,-1,0],0,[],-1,true],commit:[...committed,-1,true]};
 const visible = ["far",[-1,-1,0],0,[]];
 const expected = {forward:visible,backward:visible,focus:visible,restored:home,
