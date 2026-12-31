@@ -10,7 +10,7 @@ const darkSecondary = [.82, .79, .76, .69, .64];
 const lightSecondary = [.70, .66, .63, .60, .58];
 const lightRows = [
   [222, 67, 95, .77], [228, 69, 101, .81], [234, 71, 107, .85],
-  [240, 72, 113, .89], [246, 74, 119, .93],
+  [240, 72, 113, .89], [246, 74, 119, .932],
 ];
 const darkRows = [
   [32, 232, 156, .79], [38, 233, 162, .82], [44, 233, 168, .85],
@@ -50,7 +50,7 @@ export function standardFinish({thickness, blurScale = 1, tintScale = 1, brightn
     return {blur: 0, tint: 1, tone: face / 255, saturation: 1};
   }
   const opacity = (dark ? darkRows : lightRows)[index][3] * tintScale;
-  const tone = (dark ? [86, 77, 69, 60, 54] : [180, 193, 205, 215, 222])[index] + brightness;
+  const tone = (dark ? [86, 77, 69, 60, 54] : [180, 193, 205, 215, 223])[index] + brightness;
   const finish = {blur: blur[index] * blurScale, tint: Math.min(1, opacity),
     tone: Math.max(0, Math.min(255, tone)) / 255,
     saturation: Math.min(2 - (2 - saturation) * (.15 / .7), saturation * (1.85 / 1.3))};

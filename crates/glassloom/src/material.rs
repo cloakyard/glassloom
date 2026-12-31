@@ -103,12 +103,12 @@ impl GlassMaterialThickness {
         let opacity = if dark {
             [0.79, 0.82, 0.85, 0.89, 0.93]
         } else {
-            [0.77, 0.81, 0.85, 0.89, 0.93]
+            [0.77, 0.81, 0.85, 0.89, 0.932]
         }[index];
         let tone = if dark {
             [86., 77., 69., 60., 54.]
         } else {
-            [180., 193., 205., 215., 222.]
+            [180., 193., 205., 215., 223.]
         }[index];
         // Map the profile's 1.3 default to the measured chroma boost without
         // flattening the remaining range. Zero stays monochrome and 2 stays 2.

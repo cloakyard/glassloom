@@ -4195,6 +4195,18 @@ All 1,400 steps per policy moved, including both brickwork reversals. WebGPU and
 
 WebGPU and WebGL 2 matched at every included pixel, including on return. Light Ultra Thin had the largest rim color error over coffee on the center pan (39.11 and 44.66 levels out of 255). The largest rim error in signed changes came from the astronaut quarter pan (8.05 and 7.38 levels). Check both scenes when changing edge sampling. This comparison measures image changes between prescribed positions, leaving frame pacing unverified.
 
+**Light Ultra Thick.** On the same M2 Max and OS, we repeated the two scripted reversals with Chromium 161 on WebGPU and WebGL 2. Rust and Web now pair a live tone of 223 with 0.932 tint opacity, up from 222 and 0.93. The sample count, solid palette and other thicknesses stay unchanged.
+
+| Default light Ultra Thick, eight photo crops | Mean RGB error before → after | Mean signed change error before → after |
+| --- | ---: | ---: |
+| Center | 6.220 → 5.606 | 0.735 → 0.709 |
+| Interior | 6.398 → 5.799 | 0.794 → 0.773 |
+| Inner 2 pt rim | 6.543 → 5.975 | 1.000 → 0.976 |
+
+Use the commands above on `fe586f050` and the current checkout. We compared `glassloom-371898b94e60f4b1` and `glassloom-5ec080d90389554f` against 160 SwiftUI frames. The frame counter differed in 56 backdrops. We verified each counter against its own capture, matched every source pixel outside the 128 × 8 px counter and checked that scores on the first four plates were unchanged. The fifth plate is over 1,100 px from the counter.
+
+Default RGB error fell on all 24 photo regions and six split regions. Individual signed change errors rose by up to 0.027 levels on the rocket rim. With small-text protection, mean photo color error rose by less than 0.002 levels in each region. The lowest of 5,120 label ratios was 4.5823∶1. Both renderers agreed on every measured return. This check covers the browser path. Native renderers still need matched motion captures.
+
 #### Standard material stripes and transitions
 
 The Rust and Web defaults now use 11.5, 12, 12.5, 13 and 13.5 logical pixels of blur. They retain 16 samples. A wider trial reduced dark Ultra Thick brickwork movement from three levels to two on the center crop, so we kept its previous radius.

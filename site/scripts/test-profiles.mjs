@@ -143,7 +143,7 @@ const finishes = [
   ["thin",     12, .81, .82, 193, 77],
   ["regular",12.5, .85, .85, 205, 69],
   ["thick",    13, .89, .89, 215, 60],
-  ["ultraThick", 13.5, .93, .93, 222, 54],
+  ["ultraThick", 13.5, .932, .93, 223, 54],
 ];
 // A neutral ramp plus saturated colors. The saturation multiplier
 // preserves the weighted mean, so test channels together in sRGB.
