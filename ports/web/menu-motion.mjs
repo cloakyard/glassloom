@@ -1,5 +1,5 @@
 import {createSpring,motionClock} from "./spring.mjs";
-import {bindContact,canShowFocus,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchAncestorScroll,watchChoices} from "./contact.mjs";
+import {bindActivation,bindContact,canShowFocus,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchAncestorScroll,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
 // Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
@@ -433,26 +433,33 @@ function trackRows(panel,signal,reduced,onResize,motion) {
         event.preventDefault(); // Also block compatibility mousedown from focusing the row.
         return cancel();
       }
+      start = item;
+      choices = watchChoices(panel,cancel);
+      // Mouse clicks and taps on a scrollable menu remain native, but
+      // disabling and restoring the command must still revoke the press.
       if ((event.pointerType!=="touch" && event.pointerType!=="pen") ||
           !panel.hasAttribute("data-gl-slide") || !fits()) {
         revoked?.delete(item);
-        return false;
+        return "native";
       }
       rowGuard = claimTouch(event,lifetime);
-      start = item;
-      choices = watchChoices(panel,cancel);
       measurePress();
       panel.setAttribute("data-gl-sliding","");
       preview(event);
     },
-    move({axis},event) {
-      if (!axis && event.type!=="pointerup") return;
+    move({axis,nativeClick},event) {
+      if (nativeClick || (!axis && event.type!=="pointerup")) return;
       // A second finger press on the same row can turn into a slide.
       // The first click loses ownership as soon as that happens.
       if (axis) revokeTap();
       preview(event);
     },
-    end({axis,touch},event) {
+    end({axis,touch,nativeClick},event) {
+      if (nativeClick) {
+        const valid = !choices.changed();
+        clear();
+        return valid;
+      }
       const item = active;
       // A stylesheet can hide the pressed row without moving the panel
       // or changing an attribute watched by the command observer.
@@ -477,7 +484,7 @@ function trackRows(panel,signal,reduced,onResize,motion) {
   });
   const measure = () => {
     const ready = fits();
-    if (!ready) cancel();
+    if (!ready && panel.hasAttribute("data-gl-sliding")) cancel();
     panel.toggleAttribute("data-gl-slide",ready);
     onResize();
   };
@@ -605,7 +612,8 @@ function trackRows(panel,signal,reduced,onResize,motion) {
     const cancelOpener = bindContact(opener,{
       signal,capture:false,
       begin(event,lifetime) {
-        if (!(event.buttons&1) || !["touch","pen"].includes(event.pointerType) || expanded()) return false;
+        if (!(event.buttons&1)) return false;
+        if (!["touch","pen"].includes(event.pointerType) || expanded()) return "native";
         // WKWebView can queue the second down before it clicks the row
         // and deliver it to the button exposed by that click. A press
         // begun after activation can re-grip the return immediately.
@@ -671,7 +679,8 @@ function trackRows(panel,signal,reduced,onResize,motion) {
         panel.setAttribute("data-gl-sliding","");
         preview(event);
       },
-      end({axis}) {
+      end({axis,nativeClick}) {
+        if (nativeClick) return true;
         if (owner!==grip) return false;
         const item = active;
         owner = undefined;
@@ -703,9 +712,11 @@ function trackRows(panel,signal,reduced,onResize,motion) {
         close();
       },
     });
+    bindActivation(opener,signal,cancelOpener);
     const grip = {cancel:cancelOpener};
   }
   signal.addEventListener("abort",stop,{once:true});
+  bindActivation(panel,signal,cancel);
   panel.addEventListener("keydown",preventReturnRepeat,{signal});
   return {stop,attach,hold,interrupt,settleLift,watch(keep) {
     interrupt(keep);

@@ -187,6 +187,20 @@ function replay({dir,reduced}) {
     first.dispatchEvent(new PointerEvent("pointerup",contact));
     first.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
   });
+  // Scrollable menus leave touch and pen taps to the browser. A same-task
+  // revoke and restore can precede both the observer and the native click.
+  for (const pointerType of ["touch","pen"]) play("scroll-"+pointerType,({show,point,panel})=>{
+    const [first]=show();
+    panel.style.maxHeight="84px";
+    if (panel.clientHeight>=panel.scrollHeight) throw Error("Expected a scrollable menu");
+    const {x,y}=point(first);
+    const contact={pointerType,pointerId:7,isPrimary:true,bubbles:true,cancelable:true,clientX:x,clientY:y};
+    first.dispatchEvent(new PointerEvent("pointerdown",{...contact,buttons:1}));
+    first.disabled=true;
+    first.disabled=false;
+    first.dispatchEvent(new PointerEvent("pointerup",contact));
+    first.dispatchEvent(new MouseEvent("click",{detail:1,bubbles:true,cancelable:true}));
+  });
   play("valid",({show})=>{show()[1].click();});
   return result;
 }
@@ -286,6 +300,47 @@ async function keyboardMenu(page,dir) {
   }
 }
 
+// Losing availability revokes a native button press even when the host
+// restores it before release. A fresh press must still work once.
+async function suspendedPress(page,dir) {
+  const missed=[];
+  for (const row of [false,true]) for (const key of [false,true]) {
+    for (const attr of ["aria-disabled","hidden","inert","disabled"]) {
+      const spot=await page.evaluate(({dir,row,key})=>{
+        const app=window.hold=window.trial(dir);
+        if (row) app.button.click();
+        app.target=row?app.panel.firstElementChild:app.button;
+        if (key) app.target.focus();
+        return app.point(app.target);
+      },{dir,row,key});
+      if (key) await page.keyboard.down("Space");
+      else {
+        await page.mouse.move(spot.x,spot.y);
+        await page.mouse.down();
+      }
+      await page.evaluate(attr=>{
+        hold.target.setAttribute(attr,"true");
+        hold.target.removeAttribute(attr);
+      },attr);
+      if (key) await page.keyboard.up("Space");
+      else await page.mouse.up();
+      const state=await page.evaluate(()=>hold.state());
+      if (state.open!==row || state.actions.length) missed.push([row?"row":"trigger",key?"Space":"mouse",attr]);
+      else {
+        if (key) {
+          await page.evaluate(()=>hold.target.focus());
+          await page.keyboard.press("Space");
+        } else await page.mouse.click(spot.x,spot.y);
+        const retry=await page.evaluate(()=>hold.state());
+        assert.equal(retry.open,!row);
+        assert.deepEqual(retry.actions,row?[["Lake","Contours"]]:[]);
+      }
+      await page.evaluate(()=>hold.destroy());
+    }
+  }
+  return missed;
+}
+
 const runs=[];
 for (const engine of [chromium,firefox,webkit]) {
   const browser=await engine.launch();
@@ -310,7 +365,9 @@ for (const engine of [chromium,firefox,webkit]) {
           const touch=!reduced && engine===chromium ? await trusted(page,dir,"touch") : undefined;
           const mouse=!reduced ? await trusted(page,dir,"mouse") : undefined;
           const keyboard=baseline ? undefined : await keyboardMenu(page,dir);
-          runs.push({engine:engine.name(),version:browser.version(),width,dir,reduced,rows,touch,mouse,keyboard});
+          const missed=await suspendedPress(page,dir);
+          if (!baseline) assert.deepEqual(missed,[]);
+          runs.push({missed,engine:engine.name(),version:browser.version(),width,dir,reduced,rows,touch,mouse,keyboard});
         }
       }
       assert.deepEqual(await page.pageErrors(),[]);
