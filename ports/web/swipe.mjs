@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,controlFocus,disabledRegion,exposedAt,preventReturnRepeat,sameBox} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,disabledRegion,exposedAt,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 import {menuTiming,sampleTiming,watchMenuAnchor} from "./menu-motion.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
@@ -101,7 +101,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   root.append(area);
   const original = button.getAttribute("aria-expanded");
   let drag, flight, opened = 0, offset = 0, armed = false, rtl = false;
-  let trayLength, slotWidth, trayState, preview, previewRun, primary;
+  let trayLength, slotWidth, trayState, preview, previewRun, primary, guardTray;
   const isLeading = sign => (sign > 0) !== rtl;
   const actions = sign => isLeading(sign) ? leading : trailing;
   // Leave room for enlarged action labels and their painted insets. Sample
@@ -117,7 +117,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     Math.max(size,width*(fullThreshold ?? (touch ? touchTrigger : .65)));
   const mirrored = () => getComputedStyle(root).direction === "rtl";
   const available = () => !signal.aborted && root.isConnected && root.contains(button) &&
-    !button.matches(":disabled") && !disabledRegion(button);
+    !button.matches(":disabled") && !disabledRegion(button,true);
   function perform(action,release,choices,index,pointerType) {
     const run = action.run;
     settle(0,release);
@@ -279,7 +279,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     const to = opened*span(opened);
     if (release) slide(to,release);
     else draw(to);
-    if (opened) onReveal(side);
+    if (opened) {
+      guardTray ??= bindTray();
+      onReveal(side);
+    }
   }
   function ownsFocus() {
     return area.contains(area.getRootNode().activeElement);
@@ -398,6 +401,25 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     sample(track,time,true);
     track.target = x;
     drag.frame ??= win.requestAnimationFrame(paint);
+  }
+  // A tray command belongs to one opening of an enabled row. A host can
+  // suspend the face, row or command and restore it before the same lift.
+  // Bind once on first reveal. Rows that never open need no listeners.
+  function bindTray() {
+    let pressed;
+    const release = bindContact(area,{
+      signal,capture:false,nativeClick:true,
+      unavailable:event=>!available() || event.target.matches(":disabled") || disabledRegion(event.target,true),
+      begin() { pressed = watchChoices(root,release); },
+      move(){},
+      end() {
+        const stale = pressed.changed();
+        pressed.disconnect();
+        return !stale;
+      },
+      cancel() { pressed.disconnect(); },
+    });
+    return bindActivation(area,signal,release,button);
   }
   // Establish touch focus on the actual action before WebKit synthesizes
   // its compatibility mouse events. Leave activation to the native click

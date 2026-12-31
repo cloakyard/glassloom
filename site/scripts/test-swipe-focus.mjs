@@ -154,6 +154,47 @@ async function exercise(page,engine,dir,input) {
   await check("disabled-api","face",true);
   await page.evaluate(()=>study.face.parentElement.removeAttribute("aria-disabled"));
   await page.evaluate(()=>study.row.close());
+  // Re-enabling a tray command or its row before lift must not revive a
+  // press. Keep each gesture browser-routed, including the delayed click.
+  const holds = input==="mouse" ? ["mouse","Space"] : input==="swipe" ? ["touch"] : [];
+  for (const kind of holds) {
+    for (const owner of ["command","face","row"]) for (const attr of ["aria-disabled","hidden","inert"]) {
+      await page.evaluate(()=>study.row.reveal("trailing"));
+      await action.focus();
+      const box=await action.boundingBox();
+      const point=[box.x+box.width/2,box.y+box.height/2];
+      const suspend=()=>action.evaluate((el,{owner,attr})=>{
+        const target=owner==="row" ? study.face.parentElement : owner==="face" ? study.face : el;
+        target.setAttribute(attr,"true");
+        target.removeAttribute(attr);
+      },{owner,attr});
+      if (kind==="touch") await withTouch(page,async touch=>{
+        await touch.start(...point);
+        await suspend();
+        await touch.lift();
+      });
+      else if (kind==="mouse") {
+        await page.mouse.move(...point);
+        await page.mouse.down();
+        await suspend();
+        await page.mouse.up();
+      } else {
+        await page.keyboard.down(kind);
+        await suspend();
+        await page.keyboard.up(kind);
+      }
+      if (!await page.evaluate(()=>study.row.open)) misses.push([kind,owner,attr].join("-"));
+    }
+    // A fresh press on the same command must still work exactly once.
+    await page.evaluate(()=>study.row.reveal("trailing"));
+    if (kind==="Space") {
+      await action.focus();
+      await page.keyboard.press(kind);
+    } else if (kind==="touch") await action.tap();
+    else await action.click();
+    await page.waitForFunction(()=>!study.row.open);
+  }
+  await page.focus("#face");
   await page.keyboard.press(open);
   await page.keyboard.press(tab);
   await check("action-before-destroy","action",true,true);
@@ -168,6 +209,7 @@ async function exercise(page,engine,dir,input) {
   const pointer = input==="swipe" ? "touch" : input==="mouse-drag" ? "mouse" : input;
   assert.deepEqual(contacts,[pointer,"touch"]);
   const expected = drag ? ["later","later","later","read"] : ["read","later","later","later","read"];
+  for (const kind of holds) expected.push("later");
   if (!isDeepStrictEqual(calls,expected)) misses.push("command-sequence");
   assert(clean,"Destroy must remove the focus listener, marker, tray and transform");
   if (misses.length) failures.push({engine,dir,input,misses});
