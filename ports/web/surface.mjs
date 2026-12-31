@@ -11,6 +11,8 @@ import {trackForeground} from "./foreground.mjs";
 export const usesArtwork = Symbol("usesArtwork");
 // Internal opt-in for layers that can project motion without a renderer.
 export const fallbackMotion = Symbol("fallbackMotion");
+// Internal layers may derive their size from a separately observed control.
+export const resizeSource = Symbol("resizeSource");
 
 // Resolve physical corners after layout, including logical radii mirrored
 // by CSS. Keep scalar radii on the common path. A 50% radius uses a
@@ -927,7 +929,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   let observed = new Set();
   function observeLayers(stack) {
     const targets = new Set([art]);
-    for (const {target} of stack) targets.add(target);
+    for (const layer of stack) targets.add(layer[resizeSource] ?? layer.target);
     for (const target of observed) {
       if (targets.has(target)) continue;
       content.unobserve(target);

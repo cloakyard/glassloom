@@ -793,7 +793,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     const space = wideSearch==null || wideSearch===spacious ? hostSpace : wideSearch ? "tablet" : "phone";
     if (space && root.dataset.glSpace!==space) root.dataset.glSpace = space;
   }
-  const slot = {setWide(value) {
+  const slot = {resizeSource:invalidate ? root : undefined, setWide(value) {
     if (wideSearch===value) return;
     wideSearch = value;
     syncSpace();

@@ -1,9 +1,9 @@
-import {editorLayer,fallbackMotion,styledEditorLayer,usesArtwork} from "./surface.mjs";
+import {editorLayer,fallbackMotion,resizeSource,styledEditorLayer,usesArtwork} from "./surface.mjs";
 import {tabTitle} from "./badge.mjs";
 import {canShowFocus} from "./contact.mjs";
 import {alternateInkWidth} from "./glass.mjs";
 import {GlassProfiles} from "./profiles.mjs";
-import {availableTab,dockScale,spaciousDock,tabGlideLift,tabTransit} from "./editor-space.mjs";
+import {availableTab,dockScale,spaciousDock,tabAccessory,tabGlideLift,tabTransit} from "./editor-space.mjs";
 
 // Keep text and the rail sharp. The raised lens samples a wider footprint
 // only at the bevel. Respect any custom profile, including its frost.
@@ -638,7 +638,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       reset();
       layer.destroy();
     },
-  },{...lens,toneSource:bar,enabled:()=>moving,
+  // The dock sizes its face inside its own ResizeObserver. Watching that
+  // output again can cause a same-depth delivery loop at fractional zoom.
+  // Share the plate watcher when the dock already invalidates on placement.
+  },{...lens,[resizeSource]:tabAccessory.get(marker)?.resizeSource,toneSource:bar,enabled:()=>moving,
     present({live}) { lens.present({live:live && enabled()}); },
   }];
 }
