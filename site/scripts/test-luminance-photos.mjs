@@ -4,10 +4,14 @@ import assert from "node:assert/strict";
 import {mkdir,readdir,writeFile} from "node:fs/promises";
 import {join,resolve} from "node:path";
 import {fileURLToPath} from "node:url";
-import {chromium} from "playwright";
+import {chromium,webkit} from "playwright";
+import {trackAppleGPU,checkAppleGPU} from "./apple-gpu.mjs";
 
 const folder=resolve(process.env.GLASSLOOM_WEB_PACKAGE);
 const motion=process.argv.includes("--motion");
+const flag=process.argv.indexOf("--apple");
+const apple=flag<0?null:process.argv[flag+1];
+if(flag>=0) assert(motion && ["chromium","webkit"].includes(apple),"Use --motion --apple chromium|webkit");
 const output=resolve(process.argv[2] || "target/luminance-photos");
 const versions=(await readdir(folder)).filter(name=>/^glassloom-[a-f0-9]{16}$/.test(name));
 assert.equal(versions.length,1);
@@ -44,7 +48,7 @@ async function mount({backend,theme,photos,keyed}) {
     const {layer}=mountGlassButton(button,{invalidate:()=>surface.invalidate()});
     return {...layer,material:(...args)=>({...layer.material(...args),strength})};
   });
-  let inspectPaint,inspectDraw;
+  let inspectPaint,inspectDraw,readBytes=0,capacity=0;
   let pose,painted,state,frames=0,reads=0,blocked=false,release;
   function paintBackdrop(el) {
     inspectPaint?.();
@@ -62,6 +66,8 @@ async function mount({backend,theme,photos,keyed}) {
       await map.apply(this,args);
       if (args[0]===GPUMapMode.READ) {
         if (blocked) await new Promise(resolve=>{release=resolve});
+        readBytes=Math.max(readBytes,args[2]);
+        capacity=Math.max(capacity,this.size);
         reads++;
       }
     };
@@ -74,7 +80,11 @@ async function mount({backend,theme,photos,keyed}) {
     };
     proto.getBufferSubData=function(...args) {
       const result=read.apply(this,args);
-      if (args[0]===this.PIXEL_PACK_BUFFER) reads++;
+      if (args[0]===this.PIXEL_PACK_BUFFER) {
+        readBytes=Math.max(readBytes,args[4]);
+        capacity=Math.max(capacity,args[2].byteLength);
+        reads++;
+      }
       return result;
     };
   }
@@ -87,7 +97,8 @@ async function mount({backend,theme,photos,keyed}) {
     const start=performance.now();
     while (!test()) {
       if (state?.reason || performance.now()-start>12000)
-        throw Error(JSON.stringify({reason:String(state?.reason),mode:state?.mode,reads,frames,pose}));
+        throw Error(JSON.stringify({backend,theme,reason:String(state?.reason),mode:state?.mode,
+          reads,frames,pose,elapsedMs:Math.round(performance.now()-start),readBytes,capacity}));
       await tick();
     }
     await tick();
@@ -108,7 +119,11 @@ async function mount({backend,theme,photos,keyed}) {
       for (const step of [0,1,2,3,4,5,4,3,2,1])
         poses.push({photo,step,id:poses.length});
     }
-    const start=reads,submitted=[],nextPaint=[];
+    const start=reads,submitted=[],nextPaint=[],intervals=[];
+    // Observe submission cadence separately from the asynchronous reads.
+    // Neither is a display timestamp.
+    const began=performance.now();
+    let last=began;
     function ink() {
       return labels.map(el=>{
         const color=el.style.color,backing=el.dataset.glContrastBacking;
@@ -120,6 +135,9 @@ async function mount({backend,theme,photos,keyed}) {
     inspectPaint=()=>{if(submitted.length) nextPaint.push(ink())};
     inspectDraw=()=>{
       if(painted!==poses[submitted.length]) throw Error("Unexpected backdrop");
+      const now=performance.now();
+      intervals.push(now-last);
+      last=now;
       submitted.push(ink());
       if(submitted.length<poses.length) {
         pose=poses[submitted.length];
@@ -136,7 +154,9 @@ async function mount({backend,theme,photos,keyed}) {
     const atRest=ink(),restReads=reads;
     for(let i=0;i<5;i++) await tick();
     if(ink()!==atRest || reads!==restReads) throw Error("Unstable rest");
-    return {submitted,nextPaint,atRest,movingReads,reads:reads-start};
+    intervals.sort((a,b)=>a-b);
+    return {submitted,nextPaint,atRest,movingReads,reads:reads-start,readBytes,capacity,
+      elapsedMs:Math.round(last-began),p95Ms:+intervals[Math.ceil(intervals.length*.95)-1].toFixed(2)};
   };
   window.movePhoto=async next=>{
     document.body.className="";
@@ -164,15 +184,22 @@ const report={package:versions[0],runs:[]};
 for (const backend of ["WebGPU","WebGL 2"]) {
   const args=backend==="WebGPU"?["--enable-unsafe-webgpu","--use-angle=swiftshader",
     "--enable-features=Vulkan","--use-vulkan=swiftshader"]:["--use-angle=swiftshader","--enable-unsafe-swiftshader"];
-  const browser=await chromium.launch({args});
+  // Partial tile repaints can round the same shadow differently by one
+  // color level. Request complete tiles only for bytewise comparisons.
+  if (!motion) args.push("--disable-partial-raster");
+  const browser=apple ? await ({chromium,webkit})[apple].launch({headless:false}) : await chromium.launch({args});
   try {
     report.browser=browser.version();
-    const session=await browser.newBrowserCDPSession();
-    const {gpu}=await session.send("SystemInfo.getInfo");
-    const adapter=gpu.devices[0].deviceString;
+    let adapter;
+    if (!apple) {
+      const session=await browser.newBrowserCDPSession();
+      const {gpu}=await session.send("SystemInfo.getInfo");
+      adapter=gpu.devices[0].deviceString;
+    }
     for (const theme of ["light","dark"]) {
       const stem=backend.replace(" ","").toLowerCase()+"-"+theme;
       const page=await browser.newPage({viewport:{width:576,height:80},deviceScaleFactor:2,colorScheme:theme});
+      if (apple) await page.addInitScript(trackAppleGPU,apple);
       await page.route("**/*",route=>{
         const file=new URL(route.request().url()).pathname.slice(1);
         if (!file) return route.fulfill({body:html,contentType:"text/html"});
@@ -188,8 +215,17 @@ for (const backend of ["WebGPU","WebGL 2"]) {
       if(motion) {
         const run=await page.evaluate(()=>window.runMotion());
         assert.deepEqual(await page.pageErrors(),[]);
+        if (apple) {
+          const info=await checkAppleGPU(page,backend,stem);
+          adapter=info.adapter ?? info.renderer;
+        }
+        assert.equal(run.submitted.length,120);
+        assert(new Set(run.submitted).size>1,"No ink changes across photos");
+        assert.deepEqual(run.nextPaint,run.submitted.slice(0,-1),"Ink changed before next draw");
         report.runs.push({stem,backend,theme,adapter,keyed,...run});
-        console.log(stem,run.reads,"reads",run.atRest);
+        assert(run.readBytes>0 && run.capacity>=run.readBytes);
+        console.log(stem,run.reads,"reads",run.readBytes,"bytes in",run.capacity,
+          "elapsed",run.elapsedMs,"ms, p95 interval",run.p95Ms,"ms",run.atRest);
         await writeFile(join(output,"motion.json"),JSON.stringify(report)+"\n");
         await page.close();
         continue;

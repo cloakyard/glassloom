@@ -5,7 +5,9 @@ import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const root=fileURLToPath(new URL("../../evidence/verification/luminance-split/photos/",import.meta.url));
+const [mode,folder,reference]=process.argv.slice(2);
+if (reference) assert(["--live","--pixels"].includes(mode),"Pass a fresh capture before its graded reference");
+const root=reference ?? fileURLToPath(new URL("../../evidence/verification/luminance-split/photos/",import.meta.url));
 const read=async file=>JSON.parse(await readFile(file,"utf8"));
 const graded=(await read(join(root,"captures.json"))).after;
 const stems=["webgpu-light","webgpu-dark","webgl2-light","webgl2-dark"];
@@ -22,6 +24,7 @@ function state(labels) {
 
 async function verify(file,revised) {
   const data=await read(file);
+  if (reference) assert.equal(data.package,graded.package);
   assert.deepEqual(data.runs.map(r=>r.stem),stems);
   let intervals=0,reopens=0,reversals=0,changes=0,reads=0;
   for(const [index,run] of data.runs.entries()) {
@@ -62,6 +65,7 @@ async function verify(file,revised) {
 async function compareCrops(folder) {
   const {default:sharp}=await import("sharp");
   const report=await read(join(folder,"capture.json"));
+  if (reference) assert.equal(report.package,graded.package);
   assert.deepEqual(report.runs.map(r=>r.stem),stems);
   const atlas=await sharp(join(root,"pixels.png")).removeAlpha().raw().toBuffer();
   const stride=152*3;
@@ -93,7 +97,6 @@ async function compareCrops(folder) {
   console.log(report.package,matches,"label crops matched");
 }
 
-const [mode,folder]=process.argv.slice(2);
 if(mode==="--pixels") await compareCrops(folder);
 else if(mode==="--live") await verify(join(folder,"motion.json"),true);
 else {
