@@ -241,13 +241,29 @@ export function mountPicker(group, onChange, optics = {}) {
     const position = entry();
     if (choices[position]?.tabIndex!==0) paint(false,position);
   });
-  let lockedByPicker = false;
+  // A host can assert its own lock while every choice is unavailable,
+  // even by writing "true" again. Watch only while we own the attribute.
+  let pickerLock;
+  function forgetLock() {
+    pickerLock?.disconnect();
+    pickerLock = undefined;
+  }
+  function ownsLock() {
+    // update() or destroy() may run before the observer callback.
+    if (pickerLock?.takeRecords().length) forgetLock();
+    return !!pickerLock;
+  }
   function syncEntry(position) {
-    // Never clear an explicit host lock when an option becomes usable.
-    if (lockedByPicker || !group.matches('[aria-disabled="true" i]')) {
-      lockedByPicker = position < 0;
-      const disabled = String(lockedByPicker);
-      if (group.getAttribute("aria-disabled")!==disabled) group.setAttribute("aria-disabled",disabled);
+    if (ownsLock() || !group.matches('[aria-disabled="true" i]')) {
+      const disabled = String(position < 0);
+      if (group.getAttribute("aria-disabled")!==disabled) {
+        forgetLock();
+        group.setAttribute("aria-disabled",disabled);
+        if (position < 0) {
+          pickerLock = new win.MutationObserver(forgetLock);
+          pickerLock.observe(group,{attributeFilter:["aria-disabled"]});
+        }
+      }
     }
     return paint(false,position);
   }
@@ -479,7 +495,10 @@ export function mountPicker(group, onChange, optics = {}) {
       if (controller.signal.aborted) return;
       reset();
       controller.abort();
-      if (lockedByPicker) group.removeAttribute("aria-disabled");
+      if (ownsLock()) {
+        forgetLock();
+        group.removeAttribute("aria-disabled");
+      }
       if (dock) {
         dock.destroy();
         delete plate.dataset.glDock;

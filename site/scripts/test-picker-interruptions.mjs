@@ -174,6 +174,22 @@ async function replay(page,dock,dir) {
     if (group.ariaDisabled!=="true" || fixture.read()[3].length) throw Error("Overrode host lock");
     group.removeAttribute("aria-disabled");
   });
+  await page.evaluate(async ()=>{
+    const {picker,group,radios}=fixture, panel=group.closest("fieldset");
+    for (const immediate of [false,true]) {
+      panel.disabled=true;
+      await Promise.resolve();
+      if (group.ariaDisabled!=="true") throw Error("Missing fieldset lock");
+      // The host takes ownership without changing the attribute value.
+      group.setAttribute("aria-disabled","true");
+      panel.disabled=false;
+      if (immediate) picker.update(0);
+      else await Promise.resolve();
+      radios[2].click();
+      if (group.ariaDisabled!=="true" || fixture.read()[3].length) throw Error("Lost overlapping host lock");
+      group.removeAttribute("aria-disabled");
+    }
+  });
   await page.evaluate(()=>{
     document.querySelector("#editor").focus();
     fixture.picker.update(0,[1]);
@@ -294,7 +310,13 @@ async function replay(page,dock,dir) {
     results.touch = await cancelDrag(page,"touch",next);
     results.pen = await cancelDrag(page,"pen",next);
   }
-  await page.evaluate(()=>fixture.picker.destroy());
+  await page.evaluate(()=>{
+    const {picker,group}=fixture;
+    picker.update(0,[0,1,2]);
+    group.setAttribute("aria-disabled","true");
+    picker.destroy();
+    if (group.ariaDisabled!=="true") throw Error("Lost host lock on destroy");
+  });
   return results;
 }
 
