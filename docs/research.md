@@ -4370,6 +4370,12 @@ The original 29 steps on each host included keyboard traversal in both direction
 
 ### Swipe tracking with fresh input
 
+**Short releases on Web.** On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed 4,896 synthetic releases across three tray widths in both directions. [The speed test](../site/scripts/test-swipe-speed.mjs) moves the lift by 1 ms and measures the row 80 ms later. For 0–49 ms pauses the largest change fell from 10.82 to 4.20 CSS px. For longer holds it fell from 2.42 to 1.33. Mean errors against the recorded SwiftUI frames decreased for all three widths. The paired and narrow worst cases rose from 9.75 to 10.39 pt and 18.15 to 18.63 pt. The wide peak fell from 18.97 to 17.41 pt.
+
+The [fixed sweep](../site/scripts/test-swipe-contact.mjs) at 60 and 120 Hz covered 576 paths. Mean error against SwiftUI fell from 6.68 to 6.61 pt through 100 ms after lift and from 1.52 to 1.50 pt afterward. With the recorded frame times from two 27.3 simulator runs, the first 100 ms improved from 5.36 to 5.16 pt and from 5.41 to 5.32 pt on the same touch packets. Each comparison covered 288 paths. These replays isolate the release curve. A fresh pull can still reach a different position before the finger lifts.
+
+**Earlier simulator runs.**
+
 The 0.3.0 ZIP (`glassloom-7184d373eeca7760`) ran alongside SwiftUI List on the iPhone 17 and iPad A16 simulators, both on 27.3. XCTest repeated each opening and closing pull in reverse test order. The first tablet comparison failed when the SwiftUI row was still 1.11 pt from rest 620 ms after lift on a 76 pt close. The Web endpoint passed. The entire 24-gesture pair was repeated on iPad. The same reference landed within 0.79 pt on repeat. Both runs used the same 1 pt limit.
 
 Across the phone and the full tablet repeat, 3,408 positions from 100 ms before lift to 600 ms after differed by 2.116 pt on average. The mean was 0.88 pt before lift, 5.15 pt for the first 100 ms and 1.76 pt thereafter. The 100 pt pull at 1,600 pt/s on iPhone averaged 4.02 pt and peaked at 21.08 pt. At 1,100 pt/s the 120 pt pull averaged 1.60 pt on iPhone and 1.85 pt on iPad.
@@ -4397,7 +4403,7 @@ python3 scripts/check-swipe-motion --contact-sweep "$WEB" "$study/paired" &&
   node site/scripts/test-swipe-contact.mjs "$WEB"/glassloom-* --sweep --capture "$study/paired" --recorded-frames
 ```
 
-The first command checks input, frame coverage and resting positions. The second replays the callbacks in delivery order and compares the launch to WKWebView. Omit `--recorded-frames` for synthetic refresh rates. Replace `--contact-sweep` and `--sweep` with `--contact-holds` and `--holds` for 50, 100 and 150 ms pauses. These checks measure control motion. Physical display timing requires a separate device test.
+The first command checks input, frame coverage and resting positions. The second replays the callbacks in delivery order and compares the launch to WKWebView. Add `--compare "$OTHER"/glassloom-*` to replay a different build against the same inputs. Each JSON line identifies the captured and replayed modules. Both must reproduce the live launch within 0.1 pt. Omit both flags for synthetic refresh rates. Replace `--contact-sweep` and `--sweep` with `--contact-holds` and `--holds` for 50, 100 and 150 ms pauses. These checks measure control motion. Physical display timing requires a separate device test.
 
 ### Swipe actions and sheets in Dispatch
 

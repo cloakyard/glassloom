@@ -573,7 +573,10 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
               if (early>0) {
                 const slow = early*drag.track.widePickup*(1-release.blend)**2;
                 release.velocity *= 1-slow;
-                release.pickup = Math.max(release.pickup,slow*Math.max(0,1-Math.abs(release.velocity)/360));
+                // A damped face still needs the full pickup ramp at low
+                // speed. Give it back continuously from 120 to 360 pt/s.
+                const ramp = Math.min(1,2*slow)*Math.max(0,Math.min(1,1.5-Math.abs(release.velocity)/240));
+                release.pickup = Math.max(release.pickup,ramp);
               }
             }
             if (full) {

@@ -16,6 +16,12 @@ const capture = option<0 ? null : process.argv[option+1];
 if (option>=0) assert(capture && !capture.startsWith("--") && !baseline,"Pass --capture DIR without --baseline");
 const recorded = process.argv.includes("--recorded-frames");
 if (recorded) assert(capture,"Recorded frames require --capture DIR");
+// Compare another release curve on the same input and frame clock. Always
+// replay the original capture first and check both against its live launch.
+const compare = process.argv.indexOf("--compare");
+const other = process.argv[compare+1];
+if (compare>=0) assert(recorded && other && !other.startsWith("--") && basename(other)!==basename(folder),
+  "Pass --compare OTHER_MODULE with --capture DIR --recorded-frames and distinct builds");
 const holds = process.argv.includes("--holds");
 if (holds) assert(capture && !sweep,"Use --holds with a fresh --contact-holds capture");
 const study = new URL("../../evidence/verification/swipe-motion/contact/",import.meta.url);
@@ -147,7 +153,7 @@ async function replay({trials,dir,hz,width}) {
 
 const reference = baseline || capture ? null : (await readFile(new URL(sweep ? "sweep/before.jsonl" : "replay/before.jsonl",study),"utf8"))
   .trim().split("\n").map(line=>JSON.parse(line));
-for (const engine of [chromium,firefox,webkit]) {
+for (const engine of [chromium,firefox,webkit]) for (const source of compare<0 ? [folder] : [folder,other]) {
   const browser = await engine.launch();
   try {
     const observed = [];
@@ -156,14 +162,15 @@ for (const engine of [chromium,firefox,webkit]) {
       const path = new URL(route.request().url()).pathname;
       return path==="/" ? route.fulfill({contentType:"text/html",
         body:'<!doctype html><link rel="stylesheet" href="/presentation.css"><body>'}) :
-        route.fulfill({path:join(folder,path)});
+        route.fulfill({path:join(source,path)});
     });
     await page.goto("http://localhost/");
     const rates = recorded ? [null] : [60,120];
     for (const {model,width,trials} of devices) for (const dir of ["ltr","rtl"]) for (const hz of rates) {
       const rows = await page.evaluate(replay,{trials,dir,hz,width});
       for (const row of rows) {
-        const result = {module:basename(folder),engine:engine.name(),version:browser.version(),model,dir,hz,...row};
+        const result = {module:basename(source),engine:engine.name(),version:browser.version(),model,dir,hz,...row};
+        if (compare>=0) result.captureModule = basename(folder);
         if (holds) result.holdMs = pulls[Math.floor(row.index/2)][2];
         if (sweep) {
           result.width = width;
