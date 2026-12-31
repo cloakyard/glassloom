@@ -4344,17 +4344,20 @@ The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigg
 
 #### Web menu input under load
 
-Run `node site/scripts/test-menu-interruptions.mjs <web-package> --load`. Repeat with `--baseline` and the package from `fe586f050`. On macOS 27.3.1 (26C91), the [replay](../site/scripts/test-menu-interruptions.mjs) improved from 384/552 to 552/552 across Chromium 161, Firefox 162 and WebKit 27.2. It covers synthetic touch and pen input at 402 and 820 CSS pixels, both text directions and both motion settings. A controlled clock checks that a late press inherits its lift, a cancellation can still stop a reveal and a row change delivered 520 ms late skips a settled glide.
+Run `node site/scripts/test-menu-interruptions.mjs <web-package> --load`. Repeat with `--baseline` and the package from `fe586f050`. On macOS 27.3.1 (26C91), the [replay](../site/scripts/test-menu-interruptions.mjs) improved from 384/600 to 600/600 across Chromium 161, Firefox 162 and WebKit 27.2. It covers synthetic touch and pen input at 402 and 820 CSS pixels, both text directions and both motion settings. A controlled clock checks that a late press inherits its lift, a cancellation can still stop a reveal and a row change delivered 520 ms late skips a settled glide.
 
 The additional Chromium run uses trusted CDP touch, 4× CPU throttling and capture-phase stalls. We timed pointer down to DOM expansion on an M2 Max. Each median covers two runs at both widths with and without Reduce Motion.
 
-| Stall | Before | 0.3.0 (`glassloom-9b4d0793d23ec97a`) |
+| Stall | Before | 0.3.0 (`glassloom-61f3d92c4bac9481`) |
 | --- | ---: | ---: |
-| None | 218.5 ms | 207.5 ms |
-| 100 ms | 315.5 ms | 216.5 ms |
-| 260 ms | 477 ms | 277.5 ms |
+| None | 215.5 ms | 204 ms |
+| 100 ms | 314.5 ms | 212 ms |
+| 160 ms | 378.5 ms | 215 ms |
+| 260 ms | 477 ms | 278 ms |
 
-After the longest stall a zero-delay timer still took about 100 ms to fire. Scheduling the overdue reveal on the next animation frame removed that wait. The same contacts passed focus, keyboard handoff, drag and single-activation checks. These timings exclude physical input and display latency.
+Chromium deferred a zero-delay timer for about 100 ms after the longest stall. When less than 100 ms remains, the next paint checks the original deadline. Ordinary holds use a single timer. The same contacts passed focus, keyboard handoff, drag and single-activation checks. These timings exclude physical input and display latency.
+
+**Recovery during builds.** With `node site/scripts/test-web-consumer.mjs --write`, two Chromium SwiftShader page restores took 5,285 and 6,211 ms on `glassloom-5ec080d90389554f` while Rust compilation and simulator checks ran concurrently. Two subsequent builds including the final package passed the unchanged 5,000 ms check. Load varied between runs. For `glassloom-61f3d92c4bac9481`, `node site/scripts/test-apple-gpu.mjs <web-package> chromium validation <result.json> --build --headless` and its WebKit equivalent passed 100 page, tab, panel and rotation cycles per renderer on the M2 Max. The minimum protected label contrast across the 4,096-color sweeps was 4.6299∶1. Isolate the software restore cost under repeatable contention before closing the performance check.
 
 #### Web menu return timing
 

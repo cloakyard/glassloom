@@ -606,9 +606,17 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         // A status panel borrows the button's lift but opens on click.
         // Keep its tap alive even past the command menu's hold deadline.
         if (menuPress) {
-          // Chromium can postpone even a zero-delay touch timer for 100 ms.
-          if (elapsed===menuHoldMs) holdFrame = win.requestAnimationFrame(show);
-          else timer = win.setTimeout(show,menuHoldMs-elapsed);
+          const remaining = menuHoldMs-elapsed;
+          // Chromium can defer timers for 100 ms after dispatching touch.
+          // Only poll during a late press, and never open before its deadline.
+          if (remaining>=100) timer = win.setTimeout(show,remaining);
+          else {
+            const deadline = remaining ? event.timeStamp+menuHoldMs : 0;
+            holdFrame = win.requestAnimationFrame(function check() {
+              if (win.performance.now()<deadline) holdFrame = win.requestAnimationFrame(check);
+              else show();
+            });
+          }
         }
         lifetime.addEventListener("abort",()=>{
           cancelHold();

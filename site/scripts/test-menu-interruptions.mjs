@@ -65,12 +65,12 @@ async function replay() {
       check(group().hasAttribute("data-gl-preview"),"missing group preview");
     };
     try {
-      if (name==="queued" || name==="overdue" || name==="held") {
+      if (name==="queued" || name==="deadline" || name==="overdue" || name==="held") {
         // Simulate input queued behind a long task, without sleeping or
         // letting a timer race a release already in the same event queue.
         const down = new PointerEvent("pointerdown",{pointerType,pointerId:7,button:0,isPrimary:true,
           buttons:1,bubbles:true,cancelable:true,...center(opener)});
-        const age = name==="queued" ? 100 : 260;
+        const age = name==="queued" ? 100 : name==="deadline" ? 160 : 260;
         const timeout = window.setTimeout;
         let wait;
         try {
@@ -84,10 +84,19 @@ async function replay() {
           delete performance.now;
           window.setTimeout = timeout;
         }
-        check(!dialog.open && wait===(age<200 ? 200-age : undefined),"hold restarted or opened synchronously");
+        check(!dialog.open && wait===(age===100 ? 100 : undefined),"hold restarted or opened synchronously");
         const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.scale));
         check(reduced ? !lift : Math.abs(lift?.currentTime-Math.min(200,age))<1,"pressure restarted");
-        if (name==="held") {
+        if (name==="deadline") {
+          try {
+            performance.now = ()=>down.timeStamp+199;
+            await new Promise(requestAnimationFrame);
+            check(!dialog.open,"opened before hold deadline");
+            performance.now = ()=>down.timeStamp+200;
+            await new Promise(requestAnimationFrame);
+            check(dialog.open && group(),"missed hold deadline");
+          } finally { delete performance.now; }
+        } else if (name==="held") {
           await new Promise(requestAnimationFrame);
           check(dialog.open && group(),"overdue hold did not reveal the menu");
         } else if (name==="overdue") send(opener,"pointercancel");
@@ -179,7 +188,7 @@ async function replay() {
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
     for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel",
-      "queued","overdue","held","late-slide"]) {
+      "queued","deadline","overdue","held","late-slide"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
       try { await trial(name,dir,pointer); }
@@ -223,10 +232,10 @@ async function trusted(page,reduced) {
     const origin = await point(opener);
     if (load) {
       await session.send("Emulation.setCPUThrottlingRate",{rate:4});
-      // Time the three real holds from contact to DOM expansion, including
+      // Time the real holds from contact to DOM expansion, including
       // a capture-phase stall. Do not count the two ordinary taps below.
       await opener.evaluate(button=>{
-        const stalls = [0,100,260];
+        const stalls = [0,100,260,160];
         study.holds = [];
         const capture = event=>{
           if (event.target!==button || !event.isTrusted) return;
@@ -287,13 +296,20 @@ async function trusted(page,reduced) {
     await panel.locator("[data-gl-preview]").waitFor();
     await send("touchEnd");
     await check("Layers","Terrain");
+    if (load) {
+      await send("touchStart",origin);
+      await panel.waitFor();
+      await send("touchEnd");
+      await check("Layers");
+      await page.keyboard.press("Escape");
+    }
     await opener.tap();
     await panel.evaluate(el=>el.getAnimations().forEach(a=>a.finish()));
     await page.getByRole("menuitem",{name:"Relief"}).tap();
     await check("Layers","Relief");
     if (load) {
       const holds = await page.evaluate(()=>study.holds);
-      assert.deepEqual(holds.map(h=>h.stall),[0,100,260]);
+      assert.deepEqual(holds.map(h=>h.stall),[0,100,260,160]);
       console.log(version,"hold ms",page.viewportSize().width,reduced,JSON.stringify(holds));
     }
   } finally {
