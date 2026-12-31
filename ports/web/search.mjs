@@ -25,7 +25,7 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     return 0;
   }
   let query = input.value, scope = checkedScope();
-  let composing = false, cursor, results = [], serial = 0, revision = 0, request = 0;
+  let composing = false, resumeList, cursor, results = [], serial = 0, revision = 0, request = 0;
   // Keep the displayed record with its own option. A host may reorder
   // results or insert a stale node while the popup is still visible.
   const items = new Map();
@@ -188,7 +188,14 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   const editing = node => node === input || group?.contains(node) || node?.matches?.("[data-clear]");
   listen(root, "focusin", () => {
     if (group) group.hidden = !editing(active());
-    if (active() === input) suggest();
+    if (active() !== input) return;
+    // A host can detach and reuse the native field mid-composition.
+    // Chromium then omits compositionend. Resume from its final value.
+    if (composing) {
+      composing = false;
+      if (query !== input.value) return edit();
+    }
+    suggest();
   });
   listen(root, "focusout", event => {
     close();
@@ -201,7 +208,11 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
       }, 0);
     } else group.hidden = true;
   });
-  listen(input, "compositionstart", () => { composing = true; close(); });
+  listen(input, "compositionstart", () => {
+    resumeList = !list.hidden;
+    composing = true;
+    close();
+  });
   // Native reset restores the defaults without input or change events.
   watchFormReset(input, events.signal, event => afterFormReset(input, events.signal, event, () => {
     composing = false;
@@ -214,7 +225,14 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     query = input.value;
     refresh();
   }
-  listen(input, "compositionend", () => { composing = false; edit(); });
+  listen(input, "compositionend", () => {
+    // Cancelling an IME candidate leaves the original query unchanged.
+    // Restore only the list the candidate covered, without another lookup.
+    const resume = composing && resumeList && query === input.value;
+    composing = false;
+    if (resume) suggest();
+    else edit();
+  });
   listen(input, "beforeinput", event => { if (!available(input)) event.preventDefault(); });
   listen(input, "input", event => { if (!composing && !event.isComposing) edit(); });
   listen(input, "pointerdown", event => {

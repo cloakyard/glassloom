@@ -1,4 +1,5 @@
 import {followEditingViewport} from "./editing-viewport.mjs";
+import {disabledRegion} from "./contact.mjs";
 
 // The native text area owns the caret, touch handles, wrapping, selection and
 // input method. A non-interactive mirror paints formatted runs in the same grid.
@@ -125,8 +126,11 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
     action(model);
     render();
   }
+  const editable = () => field.getRootNode().activeElement === field &&
+    !field.readOnly && !field.matches(":disabled") && !disabledRegion(field);
   listen(field, "beforeinput", event => {
-    if (composing) return;
+    if (event.defaultPrevented || composing) return;
+    if (!editable()) return event.preventDefault();
     if (event.cancelable && ["historyUndo","historyRedo"].includes(event.inputType)) {
       event.preventDefault();
       run(doc => event.inputType === "historyUndo" ? doc.undo() : doc.redo());
@@ -135,7 +139,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   listen(field, "compositionstart", () => {
     before = selection();
     composing = true;
-    host.removeAttribute("data-formatted");
+    if (!singleLine) host.removeAttribute("data-formatted");
   });
   listen(field, "compositionend", event => {
     // A document swap can end composition synchronously in blur, later,
@@ -150,13 +154,14 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
         event.altKey || !(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
     const style = {b:"bold", i:"italic", u:"underline"}[key];
-    if (key === "z" || key === "y") {
-      event.preventDefault();
-      run(doc => key === "y" || event.shiftKey ? doc.redo() : doc.undo());
-    } else if (style && !singleLine) {
-      event.preventDefault();
-      run(doc => doc.format(style));
-    }
+    const history = key === "z" || key === "y";
+    if (!history && (!style || singleLine)) return;
+    event.preventDefault();
+    // A capture handler may have locked the field or handed focus to
+    // another editor. The stale shortcut must not reclaim that focus.
+    if (!editable()) return;
+    if (history) run(doc => key === "y" || event.shiftKey ? doc.redo() : doc.undo());
+    else run(doc => doc.format(style));
   });
   for (const type of ["select","keyup","pointerup","blur"]) listen(field, type, read);
   function readFocused() {
@@ -165,8 +170,14 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
   // During menu dismissal WebKit reports a collapsed caret inside focus
   // and restores the range before focus() returns. Keep the last selection
   // intact for synchronous command validation, then read the settled field.
-  listen(field, "focus", () => {
-    if (!restoring && !composing) queueMicrotask(readFocused);
+  listen(field, "focus", event => {
+    if (restoring) return;
+    // Removing a focused field can drop compositionend. Reconcile the
+    // native value on return before accepting the next keystroke.
+    if (composing) {
+      composing = false;
+      input(event);
+    } else queueMicrotask(readFocused);
   });
   listen(document, "selectionchange", readFocused);
   listen(field, "scroll", scroll);
@@ -214,7 +225,7 @@ export function mountTextEditor(field, model, {onChange = () => {}} = {}) {
       observer.disconnect();
       direction?.disconnect();
       mirror.remove();
-      host.removeAttribute("data-formatted");
+      if (!singleLine) host.removeAttribute("data-formatted");
     },
   };
 }

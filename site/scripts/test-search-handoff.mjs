@@ -139,13 +139,24 @@ async function setup({mode,scenario}) {
     label.click();
   }
   if (scenario.startsWith("clear")) { clear.focus(); clear.click(); }
+  if (scenario==="imeCancel" || scenario==="imeResume") {
+    input.dispatchEvent(new CompositionEvent("compositionstart"));
+    if (scenario==="imeCancel") input.dispatchEvent(new CompositionEvent("compositionend"));
+    else {
+      // Reusing a field mid-composition can drop the final IME event.
+      input.value = "Laに";
+      input.remove();
+      form.prepend(input);
+      input.focus();
+    }
+  }
 }
 
 const invalid = ["remove","revoke","lockList","replace","enterMove","submitDestroy"];
 const editing = ["caret","Home","End","Meta+a","Escape","reset","resetVeto"];
 const scenarios = [...invalid,"skip","reverse","allDisabled","reorder","touch","movedData",
   ...editing,"holdMove","holdHide","holdDisabled","holdRefresh","holdLift",
-  "stale","disabledClick","hiddenClick","nested","clearRedirect","clearDestroy","clearHide","plain",
+  "stale","disabledClick","hiddenClick","nested","clearRedirect","clearDestroy","clearHide","plain","imeCancel","imeResume",
   "during-refresh","during-destroy","during-preview","during-provider","during-renderer","during-completion"];
 function expected(scenario) {
   if (scenario.startsWith("during-")) {
@@ -155,6 +166,7 @@ function expected(scenario) {
     return {changes,results:[],visible:"Lagoon",expanded:"true"};
   }
   const state = {query:"La",results:[],previews:[],submits:0,focus:"search",text:"",selected:[],active:false};
+  if (scenario==="imeResume") { state.query = "Laに"; state.results = [state.query]; }
   if (editing.includes(scenario)) {
     state.previews = [0,null];
     if (scenario==="resetVeto") {
@@ -195,6 +207,10 @@ for (const engine of [chromium,firefox,webkit]) {
     await page.goto("http://localhost/");
     for (const mode of ["light","open","closed"]) for (const scenario of scenarios) {
       await page.evaluate(setup,{mode,scenario});
+      // After cancelling a candidate Escape dismisses the restored list,
+      // and after a remount Return completes Search, not the native form.
+      if (scenario==="imeCancel") await page.keyboard.press("Escape");
+      if (scenario==="imeResume") await page.keyboard.press("Enter");
       if (scenario==="during-preview" || scenario==="during-completion") {
         await page.keyboard.press("ArrowDown");
         await page.keyboard.press(scenario==="during-preview" ? "Escape" : "Enter");

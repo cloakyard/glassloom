@@ -78,7 +78,7 @@ export async function checkDocumentConsumer(page, src) {
     host.remove();
     // Retarget the same DOM control while an IME owns the selection.
     // Some engines end composition inside blur, others can deliver it later.
-    const switched = [];
+    const switched = [], resumed = [];
     for (const tag of ["input","textarea"]) {
       for (const synchronous of [false,true]) {
         const node = document.body.appendChild(document.createElement("div"));
@@ -103,7 +103,38 @@ export async function checkDocumentConsumer(page, src) {
         node.remove();
       }
     }
-    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret, switched, unchanged};
+    for (const mode of ["input","textarea","open","closed"]) {
+      // Reinsert the same field while the IME owns it. Its final native
+      // value should be one undoable edit even without compositionend.
+      const node = document.body.appendChild(document.createElement("div"));
+      const root = mode==="open" || mode==="closed" ? node.attachShadow({mode}) : node;
+      const field = root.appendChild(document.createElement(mode==="textarea" ? mode : "input"));
+      const next = root.appendChild(document.createElement("input"));
+      if (mode!=="textarea") node.dataset.formatted="host";
+      const doc = createTextDocument("Old"), control = mountTextEditor(field,doc);
+      field.focus();
+      field.dispatchEvent(new CompositionEvent("compositionstart"));
+      field.value = "港";
+      field.remove();
+      root.append(field);
+      field.focus();
+      const undo = () => field.dispatchEvent(new KeyboardEvent("keydown",
+        {key:"z",ctrlKey:true,bubbles:true,cancelable:true}));
+      field.readOnly = true;
+      undo();
+      field.dispatchEvent(new InputEvent("beforeinput",{inputType:"historyUndo",cancelable:true}));
+      const locked = doc.text;
+      field.readOnly = false;
+      root.addEventListener("keydown",()=>next.focus(),{capture:true,once:true});
+      undo();
+      const handoff = field.getRootNode().activeElement===next && doc.text===locked && field.value===locked;
+      field.focus();
+      undo();
+      control.destroy();
+      resumed.push([mode,locked,handoff,field.value,doc.canRedo,node.dataset.formatted]);
+      node.remove();
+    }
+    return {rejected, files:library.files.map(file => [file.path, file.text]), refused, clean, same, replaced, redo, restored, caret, switched, resumed, unchanged};
   }, src);
   assert.deepEqual(result.rejected, ["normalized conflict","traversal","batch collision","size","cancel","move collision"]);
   assert.deepEqual(result.files, [["Shelf/Café.txt","North"],["Archive/Lake.txt","South"],["Shelf/Lake.txt","North"]]);
@@ -121,6 +152,9 @@ export async function checkDocumentConsumer(page, src) {
   }
   for (const [tag, synchronous, ...actual] of result.switched) {
     assert.deepEqual(actual, ["Old", false, "Green trail", "Blue trail", 0, 4], tag+" blur completion "+synchronous);
+  }
+  for (const [mode,...actual] of result.resumed) {
+    assert.deepEqual(actual,["港",true,"Old",true,mode==="textarea" ? undefined : "host"],mode+" refocus");
   }
   return {rejected:result.rejected, independentHistory:true, restoredFormatting:true,
     unchangedReplacements:result.unchanged.length,
