@@ -56,6 +56,7 @@ export function bindMoveForm(form, grid, signal, submit) {
 
 export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dragPlan, deferPick, move, open}) {
   const win = grid.ownerDocument.defaultView;
+  const coarse = win.matchMedia("(pointer: coarse)");
   const options = {signal};
   let drag, frame, revision = 0;
   function sync() {
@@ -64,7 +65,8 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     const hidden = limit <= 0 || track <= 24;
     if (thumb.hidden !== hidden) thumb.hidden = hidden;
     if (hidden) return;
-    const size = clamp(24, track * height / content + 5, track - 1);
+    // Keep travel positive even when a compact viewport clips the touch minimum.
+    const size = Math.min(track - 1, Math.max(coarse.matches ? 36 : 24, track * height / content + 5));
     const top = body.offsetTop + 3 + (track - size) * body.scrollTop / limit;
     thumb.style.height = size + "px";
     thumb.style.top = top + "px";
@@ -179,6 +181,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
       }
       const top = body.scrollTop;
       drag = {...data, id: event.pointerId, capture, start: event.clientY, top, offset: top, actual: top, events, box, rtl, checkRemoval};
+      if (data.ratio) thumb.setAttribute("data-dragging", "");
       win.addEventListener("scroll", e => {
         if (e.target !== body) currentBox();
       }, opts);
@@ -217,6 +220,7 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
   function finish(cancel, event) {
     if (!drag) return;
     const {capture, id, request, top, active, tap} = drag;
+    if (drag.ratio) thumb.removeAttribute("data-dragging");
     drag.events.abort();
     drag = undefined;
     win.cancelAnimationFrame(frame);
@@ -239,6 +243,10 @@ export function bindTableBody(grid, body, thumb, line, {signal, reader, pick, dr
     },row);
   },open,signal);
   const cancel = () => { revision++; touch.cancel(); finish(true); };
+  coarse.addEventListener("change", () => {
+    if (drag?.ratio) cancel();
+    sync();
+  }, options);
   thumb.addEventListener("pointerdown", event => {
     if (drag || !event.isPrimary || event.button || auxiliaryPen(event) || disabledRegion(thumb)) return;
     event.preventDefault();

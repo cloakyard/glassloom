@@ -1230,11 +1230,31 @@ button[role=tab] > .gl-badge[data-gl-text] {
 .gl-table-line, .gl-table-thumb { position: absolute; }
 .gl-table-line { height: 2px; inset-inline: 10px 27px; background: var(--gl-table-accent); pointer-events: none; }
 .gl-table-thumb {
-  width: 11px;
+  width: 17px;
+  inset-inline-end: 0;
+  touch-action: none;
+}
+.gl-table-thumb::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 3px;
+  width: 6px;
   border-radius: 6px;
   background: light-dark(#808080, #9b9b9b);
-  inset-inline-end: 3px;
-  touch-action: none;
+}
+@media (pointer: coarse) {
+  .gl-table-thumb::before { width: 3px; }
+}
+@media (hover: hover) {
+  .gl-table-thumb:hover::before { width: 11px; }
+}
+.gl-table-thumb[data-dragging]::before { width: 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .gl-table-thumb::before { transition: width 120ms ease-out; }
+}
+@media (forced-colors: active) {
+  .gl-table-thumb::before { background: ButtonText; }
 }
 .gl-row-menu {
   position: fixed;

@@ -7,6 +7,33 @@ import {chromium,firefox,webkit} from "playwright";
 const fixture = fileURLToPath(new URL("../../reference/search-web/TableScroll.html",import.meta.url));
 const module = process.argv[2] || fileURLToPath(new URL("../../ports/web",import.meta.url));
 const baseline = process.argv.includes("--baseline");
+async function checkThumb(page,dir) {
+  await page.goto("http://localhost/");
+  await page.evaluate(dir=>document.documentElement.dir=dir,dir);
+  const thumb = page.locator(".gl-table-thumb"), body = page.locator(".gl-table-body");
+  await thumb.waitFor();
+  const box = await thumb.boundingBox(), viewport = await body.boundingBox();
+  const rtl = dir==="rtl";
+  const coarse = await page.evaluate(()=>matchMedia("(pointer: coarse)").matches);
+  const width = ()=>thumb.evaluate(el=>getComputedStyle(el,"::before").width);
+  const inset = await thumb.evaluate((el,rtl)=>getComputedStyle(el,"::before")[rtl?"left":"right"],rtl);
+  assert.deepEqual([box.x,box.y,box.width,box.height,inset,await width()],
+    [viewport.x+(rtl?0:viewport.width-17),viewport.y+3,17,coarse?36:24,"3px",coarse?"3px":"6px"]);
+  // Start in the transparent part of the track and move outside capture.
+  await page.mouse.move(box.x+(rtl?16:1),box.y+6);
+  if (await page.evaluate(()=>matchMedia("(hover: hover)").matches)) assert.equal(await width(),"11px");
+  await page.mouse.down();
+  await page.mouse.move(175,box.y+45);
+  assert.equal(await width(),"11px");
+  assert.ok(await body.evaluate(el=>el.scrollTop>0));
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  assert.equal(await body.evaluate(el=>el.scrollTop),0);
+  assert.equal(await width(),coarse?"3px":"6px");
+  await page.keyboard.press("End");
+  const end = await thumb.boundingBox();
+  assert.equal(end.y+end.height,viewport.y+viewport.height-3);
+}
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   try {
@@ -14,7 +41,7 @@ for (const engine of [chromium,firefox,webkit]) {
     const errors = [], records = [], writes = [];
     page.setDefaultTimeout(6000);
     page.on("pageerror",error=>errors.push(error.message));
-    await page.route("http://localhost/**",route=>{
+    const serve = route=>{
       const path = new URL(route.request().url()).pathname;
       if (path==="/") return route.fulfill({path:fixture});
       if (path==="/trace") {
@@ -23,7 +50,8 @@ for (const engine of [chromium,firefox,webkit]) {
       }
       if (!path.startsWith("/current/")) return route.abort();
       return route.fulfill({path:join(module,path.slice(9))});
-    });
+    };
+    await page.route("http://localhost/**",serve);
     for (const action of ["hold","edge","cancel"]) {
       await page.goto("http://localhost/");
       const body = page.locator(".gl-table-body"), line = page.locator(".gl-table-line");
@@ -71,6 +99,15 @@ for (const engine of [chromium,firefox,webkit]) {
         assert.deepEqual(moves,[{row:"0",parent:null,before:String(index)}]);
         if (action==="hold") assert.equal(index,24);
         else if (!baseline) assert(index>=27);
+      }
+    }
+    if (!baseline) {
+      for (const hasTouch of [false,true]) {
+        const probe = await browser.newPage({hasTouch,reducedMotion:"reduce",viewport:{width:390,height:844}});
+        probe.on("pageerror",error=>errors.push(error.message));
+        await probe.route("http://localhost/**",serve);
+        for (const dir of ["ltr","rtl"]) await checkThumb(probe,dir);
+        await probe.close();
       }
     }
     assert.deepEqual(errors,[]);
