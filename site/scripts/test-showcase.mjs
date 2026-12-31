@@ -844,8 +844,9 @@ async function checkMaterials(page) {
   assert.deepEqual(await samples.locator("h3").allTextContents(),
     ["macOS Metal", "Windows D3D11", "Linux wgpu · Vulkan", "Web WebGPU · WebGL 2"]);
   const setup = await samples.locator("a").evaluateAll(links => links.map(link => link.getAttribute("href")));
-  assert.deepEqual(setup, ["macos", "windows", "linux"].map(os => "/docs/try-glassloom-02/#" + os + "-setup")
-    .concat("/showcase/web/"));
+  assert.deepEqual(setup, ["macos-03", "windows-03", "linux-03", "get-the-development-web-package"]
+    .map(section => "/docs/try-glassloom-03/#" + section));
+  assert(await page.locator('#platforms a[href="/showcase/web/"]').isVisible());
   assert(await page.locator('#platforms a[href="/check-gpu/"]').isVisible());
   const strength = page.locator("#strength");
   const amount = page.locator("#strength-value");

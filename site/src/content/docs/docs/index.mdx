@@ -5,7 +5,7 @@ description: Start Glassloom 0.3 on macOS, Windows, Linux or Web. Try 14 Rust ap
 
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 
-Build **Glassloom 0.3.0** from source. The [0.3 development guide](/docs/try-glassloom-03/) covers [14 desktop starters](/docs/try-glassloom-03/#choose-a-desktop-starter), [adding the library to an app](/docs/try-glassloom-03/#integrate-03-into-a-rust-app) and [React 19](/docs/run-the-web-preview/#try-the-react-editor-on-dev).
+Build **Glassloom 0.3.0** from the `dev` branch. The [0.3 development guide](/docs/try-glassloom-03/) covers [14 desktop starters](/docs/try-glassloom-03/#choose-a-desktop-starter), [adding the library to an app](/docs/try-glassloom-03/#integrate-03-into-a-rust-app) and [React 19](/docs/run-the-web-preview/#try-the-react-editor-on-dev).
 
 [Try Aperture in your browser](/showcase/aperture/) to drag a lens across three scenes. For an editable desktop app, run `python3 scripts/install --starter aperture ../aperture` from the development checkout. Use `python` in Git Bash on Windows.
 
@@ -20,11 +20,9 @@ Desktop apps need stable Rust, Git, Python 3.11 or newer, curl and tar. The Web 
   <LinkCard title="Web" href="/docs/try-glassloom-03/#get-the-development-web-package" description="Run Field Notes or build the React 19 editor." />
 </CardGrid>
 
-The published **0.2** release has its own [Cargo setup](/docs/start-a-standalone-app/), [source starter](/docs/try-glassloom-02/) and [Web ZIP](/docs/run-the-web-preview/). [Try the glass in your browser](/showcase/interaction/).
-
 ## Build a Rust app
 
-1. [Move the stripe behind the glass](/docs/try-glassloom-02/#make-your-first-edit) and watch the label stay sharp.
+1. [Run the development slider](/docs/try-glassloom-03/#run-the-development-slider) and drag it to see how the glass bends the orange stripe.
 2. [Place a glass surface](/docs/put-glass-behind-content/) between your background and foreground.
 3. [Add a slider](/docs/add-a-glass-slider/) and [connect the appearance setting](/docs/give-users-an-appearance-setting/) to your controls.
 
@@ -34,7 +32,7 @@ The published **0.2** release has its own [Cargo setup](/docs/start-a-standalone
 - [Stacks](/docs/lay-out-a-glass-panel/), [sidebars](/docs/build-a-sidebar/) and [navigation](/docs/navigate-between-views/) organize a window.
 - [Adaptive toolbars](/docs/adapt-a-toolbar-to-available-width/), [tables](/docs/build-a-table/) and [touch targets](/docs/size-controls-for-touch/) help your interface adapt to different screen sizes.
 
-Find a type in the [Rust API reference](/docs/rust-api/).
+Find a type in the [Rust API reference](/docs/rust-api/). If your app uses the published crate, follow its [Cargo setup](/docs/start-a-standalone-app/).
 
 ## Try the Web editor
 

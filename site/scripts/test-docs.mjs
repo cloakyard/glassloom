@@ -129,7 +129,10 @@ for (const engine of [chromium, webkit, firefox]) {
     await page.goto("/docs/");
     assert.equal(await page.getByText("Local Metal dependency", { exact: true }).count(), 0);
     const menu = page.getByRole("navigation", { name: "Main" });
-    for (const url of topics) assert.equal(await menu.locator(`a[href="${url}"]`).count(), 1, url);
+    for (const url of topics) {
+      const published = ["/docs/try-glassloom-02/", "/docs/install-from-cratesio/"].includes(url);
+      assert.equal(await menu.locator(`a[href="${url}"]`).count(), published ? 0 : 1, url);
+    }
 
     await page.keyboard.press("ControlOrMeta+k");
     const search = page.getByRole("dialog", { name: "Search" });
@@ -184,7 +187,7 @@ for (const engine of [chromium, webkit, firefox]) {
     assert(await main.locator(inspector).count());
     const clones = await main.locator("pre").filter({ hasText: "git clone" }).allTextContents();
     assert.equal(clones.length, 2);
-    assert.match(await main.innerText(), /0\.3\.0-dev\.1/);
+    assert.match(await main.innerText(), /\b0\.3\.0 is a source preview\b/);
     await main.locator("#integrate-03-into-a-rust-app").waitFor();
     for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets",
       "indicators", "scroll-glass", "glass-studio", "library", "fieldwork", "lightbox", "tab-search"]) {

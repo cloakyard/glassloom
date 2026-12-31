@@ -13,16 +13,16 @@ import darkWeb from "../../../reference/fixtures/web/glass/dark-standard-steps-b
 const platforms = [
   {name: "macOS", renderer: "Metal", light: mac, dark: darkMac, sample: "metal",
     detail: "GPUI renders with Metal. SwiftUI provides the visual reference.",
-    link: "Set up Metal", href: "/docs/try-glassloom-02/#macos-setup"},
+    link: "Set up Metal", href: "/docs/try-glassloom-03/#macos-03"},
   {name: "Windows", renderer: "D3D11", light: windows, dark: darkWindows, sample: "warp",
     detail: "Opt in with windows-glass. Controls default to opaque. Shown on WARP.",
-    link: "Enable D3D11", href: "/docs/try-glassloom-02/#windows-setup"},
+    link: "Enable D3D11", href: "/docs/try-glassloom-03/#windows-03"},
   {name: "Linux", renderer: "wgpu · Vulkan", light: linux, dark: darkLinux, sample: "linux-specimens",
     detail: "Runs on Wayland and X11. Shown on Wayland with Mesa software Vulkan.",
-    link: "Set up Vulkan", href: "/docs/try-glassloom-02/#linux-setup"},
+    link: "Set up Vulkan", href: "/docs/try-glassloom-03/#linux-03"},
   {name: "Web", renderer: "WebGPU · WebGL 2", light: web, dark: darkWeb, sample: "webgpu",
     detail: "The preview tries WebGPU, then WebGL 2, then opaque controls.",
-    link: "Try Web Settings", href: "/showcase/web/"},
+    link: "Set up Web", href: "/docs/try-glassloom-03/#get-the-development-web-package"},
 ];
 ---
 <section class="chapter platforms" id="platforms" tabindex="-1" aria-labelledby="platform-title">
@@ -46,6 +46,7 @@ const platforms = [
   </div>
   <p class="sources">
     <a class="text-link" href="/docs/platform-support/">Platform details</a>
+    <a class="text-link" href="/showcase/web/">Try Web Settings</a>
     <a class="text-link" href="/check-gpu/">Check this browser’s GPU</a>
   </p>
   <div id="film">
