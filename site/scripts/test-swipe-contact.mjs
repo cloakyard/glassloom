@@ -8,13 +8,20 @@ import {chromium,firefox,webkit} from "playwright";
 const sweep = process.argv.includes("--sweep");
 const folder = process.argv[2], baseline = process.argv.includes("--baseline");
 assert(folder,"Pass a versioned Web module directory");
+// Replay fresh check-swipe-motion output without mixing input schedules
+// with the archived before/after comparison.
+const option = process.argv.indexOf("--capture");
+const capture = option<0 ? null : process.argv[option+1];
+if (option>=0) assert(capture && !capture.startsWith("--") && !baseline,"Pass --capture DIR without --baseline");
 const study = new URL("../../evidence/verification/swipe-motion/contact/",import.meta.url);
 const half = sweep ? [[100,900],[80,600],[100,1600],[120,1100],[76,1250],[128,2000]]
   : [[100,500],[100,900],[100,1600]];
 const pulls = [...half,...half.toReversed()];
-const read = async path=>JSON.parse(await readFile(new URL((sweep ? "sweep/" : "")+path,study),"utf8"));
+const read = async path=>JSON.parse(await readFile(capture ? join(capture,path) :
+  new URL((sweep ? "sweep/" : "")+path,study),"utf8"));
 const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
-  const wk = await read("baseline/"+model+".json"), native = await read("swiftui/"+model+".json");
+  const wk = await read((capture ? "web/" : "baseline/")+model+".json"), native = await read("swiftui/"+model+".json");
+  if (capture) assert.equal(wk.module,basename(folder));
   assert.equal(wk.model,model);
   assert.equal(native.model,model);
   assert.equal(wk.runtime,native.runtime);
@@ -112,7 +119,7 @@ async function replay({trials,dir,hz,width}) {
   }
 }
 
-const reference = baseline ? [] : (await readFile(new URL(sweep ? "sweep/before.jsonl" : "replay/before.jsonl",study),"utf8"))
+const reference = baseline || capture ? null : (await readFile(new URL(sweep ? "sweep/before.jsonl" : "replay/before.jsonl",study),"utf8"))
   .trim().split("\n").map(line=>JSON.parse(line));
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
@@ -140,7 +147,7 @@ for (const engine of [chromium,firefox,webkit]) {
       }
     }
     assert.equal(observed.length,16*pulls.length);
-    if (!baseline) {
+    if (reference) {
       const previous = reference.filter(row=>row.engine===engine.name());
       assert.equal(previous.length,observed.length);
       for (const field of ["launchError","earlyError","lateError"]) {

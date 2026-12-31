@@ -4321,6 +4321,25 @@ In the [SwiftUI comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739
 
 The original 29 steps on each host included keyboard traversal in both directions, Escape, a click outside the sheet and a failed choice followed by a retry. On Linux, AT-SPI reported the Share button again after every completion. These recordings used a local test destination. A separate private D-Bus test checked the Linux portal request. The SwiftUI runs dismissed the share sheet without choosing a recipient. Installed destinations and recovery from a real service failure remain open.
 
+### Swipe tracking with fresh input
+
+The 0.3.0 ZIP (`glassloom-7184d373eeca7760`) ran alongside SwiftUI List on the iPhone 17 and iPad A16 simulators, both on 27.3. XCTest repeated each opening and closing pull in reverse test order. The first tablet comparison failed when the SwiftUI row was still 1.11 pt from rest 620 ms after lift on a 76 pt close. The Web endpoint passed. The entire 24-gesture pair was repeated on iPad. The same reference landed within 0.79 pt on repeat. Both runs used the same 1 pt limit.
+
+Across the phone and the full tablet repeat, 3,408 positions from 100 ms before lift to 600 ms after differed by 2.116 pt on average. The mean was 0.88 pt before lift, 5.15 pt for the first 100 ms and 1.76 pt thereafter. The 100 pt pull at 1,600 pt/s on iPhone averaged 4.02 pt and peaked at 21.08 pt. At 1,100 pt/s the 120 pt pull averaged 1.60 pt on iPhone and 1.85 pt on iPad.
+
+On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed all 576 paths at 60 and 120 Hz without reversal or an incorrect landing. Mean error during the first 100 ms was 6.58 pt, then 1.48 pt. The fastest iPhone opening replay (128 pt at 2,000 pt/s, gesture 13) reached 47.53 pt error in Firefox at 60 Hz. The replay started 47.12 pt from rest, while the live WKWebView started 11.07 pt from rest. Check frame scheduling and coalesced input before adjusting the spring. This replay does not measure physical display timing.
+
+From the checkout on macOS, set `WEB` to the extracted `glassloom-web` directory. With the 27.3 simulators, XcodeGen and the site's Playwright browsers installed, run both commands together. Use a new directory for each capture.
+
+```sh
+mkdir -p target
+study=$(mktemp -d target/swipes.XXXXXX) || exit 1
+python3 scripts/check-swipe-motion --contact-sweep "$WEB" "$study/paired" &&
+  node site/scripts/test-swipe-contact.mjs "$WEB"/glassloom-* --sweep --capture "$study/paired"
+```
+
+The first command checks input, frame coverage and resting positions. The second replays the captured pointer delivery times with synthetic frame clocks. It checks both directions, landing and activation, and reports position error against SwiftUI. The archived before/after comparison remains separate because it uses different inputs.
+
 ### Swipe actions and sheets in Dispatch
 
 The [Dispatch study](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/dispatch/README.md) follows the same four messages through 63 states. Dragging across 484 pt arms Archive. Moving back until only 16 pt of red remains cancels the action. A vertical drag and a release outside the row also leave all four senders in place. A full swipe released inside removes the first message. [Linux accessibility observations](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/dispatch/linux/results.json) place focus on the next message, A field guide to tide pools.
