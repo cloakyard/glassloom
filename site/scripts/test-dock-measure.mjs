@@ -33,6 +33,31 @@ function checkCallbacks() {
   element.remove();
 }
 
+// A text-only choice is the primary label. Only a stacked symbol needs
+// the smaller caption, including when the user enlarges the root font.
+function checkLabels() {
+  const bar=document.body.appendChild(document.createElement("div"));
+  bar.className="gl-destinations";
+  bar.dataset.glDock="expanded";
+  bar.innerHTML='<div data-gl-section="main"><button><span>Studio</span></button></div>';
+  const button=bar.querySelector("button");
+  for(const space of ["phone","short"]) for(const role of ["tab","radio"]) for(const size of [16,32]) {
+    bar.dataset.glSpace=space;
+    button.role=role;
+    document.documentElement.style.fontSize=size+"px";
+    if(getComputedStyle(button).fontSize!==getComputedStyle(bar).fontSize)
+      throw Error(space+" "+role+" shrank a text-only label");
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    button.prepend(svg);
+    const caption=matchMedia("(any-pointer: coarse)").matches ? Math.min(13,size*.6875) : size*.75;
+    if(parseFloat(getComputedStyle(button).fontSize)!==caption)
+      throw Error(space+" "+role+" lost its symbol caption");
+    svg.remove();
+  }
+  document.documentElement.style.removeProperty("font-size");
+  bar.remove();
+}
+
 function probe({picker,rtl}) {
   const host=document.body.appendChild(document.createElement("main"));
   host.style.cssText="transform-origin:0 0;transform:scale(1.125);padding:10px";
@@ -182,6 +207,7 @@ for(const engine of [chromium,webkit,firefox]) {
         '</style><div id="p0"></div><div id="p1"></div><div id="p2"></div>');
       await page.addScriptTag({content:outputFiles[0].text});
       await page.evaluate(checkCallbacks);
+      if(!baseline) await page.evaluate(checkLabels);
       for(const picker of [false,true]) for(const rtl of [false,true]) {
         const result=await page.evaluate(probe,{picker,rtl});
         console.log(JSON.stringify({browser:engine.name(),version:browser.version(),width,picker,rtl,...result}));

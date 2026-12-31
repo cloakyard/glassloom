@@ -378,9 +378,11 @@
   gap: 6px;
   line-height: 1.15;
 }
-/* Use a single floating bar. The active symbol and label carry the
+/* Only labels stacked under symbols use the compact caption size.
+   Text-only tabs and dock pickers inherit the same type as the bar.
+   Use a single floating bar. The active symbol and label carry the
    accent above a neutral inset selection. Keep the focus ring separate. */
-.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > :is([role=tab],[role=radio]) {
+.gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section]:where(:has(svg)) > :is([role=tab],[role=radio]) {
   flex-direction: column;
   gap: 2px;
   font-size: .75rem;
@@ -400,7 +402,7 @@
   .gl-destinations[data-gl-dock][data-gl-live] {
     background: var(--gl-editor-live-face, light-dark(rgb(247 248 250 / .82), rgb(32 36 44 / .82)));
   }
-  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section] > :is([role=tab],[role=radio]) {
+  .gl-destinations:is([data-gl-space=phone],[data-gl-space=short]) [data-gl-section]:where(:has(svg)) > :is([role=tab],[role=radio]) {
     gap: 4.5px;
     letter-spacing: -.02em;
     font-size: clamp(11px,.6875rem,13px);
