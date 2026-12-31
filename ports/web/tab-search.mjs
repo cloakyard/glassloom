@@ -306,7 +306,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       const railBottom = rect.bottom + offset;
       // Only a bottom dock may give back excess browser pan. An inline
       // field or a tablet toolbar should never chase the keyboard down.
-      const docked = !wide && railBottom >= bottom - rect.height;
+      // While compensating for WebKit's pan, the unshifted dock can
+      // scroll above that band. Keep its anchor until the pan recedes.
+      const docked = !wide && (railBottom >= bottom - rect.height || (pan>0 && shift<0));
       // The compact field sits seven pixels inside the resting rail.
       const inset = wide ? 0 : 7*scale;
       next = Math.max(docked ? -pan : 0,Math.min(rect.top+offset-area.top+pan,railBottom-inset-bottom+8))/scale;

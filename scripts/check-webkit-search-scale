@@ -21,7 +21,7 @@ def rect(box):
     return x, y, x + width, y + height
 
 
-def verify(report, model):
+def verify(report, model, *, archived=False):
     phone = model == MODELS[0]
     viewport = [402, 874, 3] if phone else [820, 1180, 2]
     scale = 1.25 if phone else 2
@@ -49,8 +49,11 @@ def verify(report, model):
             raise ValueError(f"{label} missing trusted input")
         if trial["submit"]["value"] != "lake":
             raise ValueError(f"{label} incorrect submission")
+        pans = [] if archived else trial["pans"]
+        if not archived and [(p["offset"], p["caret"]) for p in pans] != [(80, 4), (0, 4)]:
+            raise ValueError(f"{label} missing pane scroll or lost caret")
         gaps = []
-        for item in [*trial["inputs"], trial["submit"]]:
+        for item in [*trial["inputs"], *pans, trial["submit"]]:
             h, _, page, zoom, scroll = item["view"]
             box = rect(item["field"])
             if (item["stage"] != "editing" or item["focus"] != "term" or item["live"] is not True or
@@ -91,7 +94,7 @@ def main():
             report = json.loads((ARCHIVE / (model + ".json")).read_text())
             if report["packages"] != {"previous": "glassloom-bf13aa11951f6755", "current": "glassloom-066328ab721bf001"}:
                 raise ValueError(f"{model} unexpected archived package")
-            verify(report, model)
+            verify(report, model, archived=True)
         return
     if not args.previous or not args.current or not args.output:
         cli.error("Supply previous and current packages and a new output directory")

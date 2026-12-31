@@ -7,7 +7,9 @@
 <style>
   body { margin:0; overflow:hidden; font:17px system-ui }
   canvas { position:fixed; inset:0; width:100%; height:100%; z-index:-1 }
-  footer { position:fixed; left:50%; bottom:32px; width:304px;
+  #pane { position:fixed; inset:0; overflow:auto }
+  #pane::before { content:""; display:block; height:calc(100% + 80px) }
+  footer { position:absolute; left:50%; bottom:32px; width:304px;
     transform-origin:bottom left; transform:scale(1.25) translateX(-50%) }
   @media (min-width:700px) { footer { width:360px; transform:scale(2) translateX(-50%) } }
   #next { position:fixed; top:12%; left:50%; transform:translateX(-50%); min-height:44px; font:inherit }
@@ -15,7 +17,7 @@
 <body>
 <canvas aria-hidden="true"></canvas><canvas hidden aria-hidden="true"></canvas>
 <section id="map"></section><section id="trips"></section>
-<footer><main>
+<div id="pane"><footer><main>
   <div data-gl-tab-rail><nav class="gl-destinations"><div data-gl-section="places" role="tablist">
     <button role="tab" id="one" aria-controls="map">Map</button>
     <button role="tab" id="two" aria-controls="trips">Trips</button>
@@ -25,7 +27,7 @@
       autocapitalize="none" autocomplete="off" autocorrect="off" inert></div>
   <button type="button" data-gl-search-back inert><span>Back</span></button>
   <button type="button" data-gl-search-close inert><span>Close</span></button>
-</main></footer>
+</main></footer></div>
 <button id="next" hidden>Glass ready</button>
 <script type="module">
 import {loadShader,mountSurface,mountTabDock,mountTabSearch} from "./BUILD/index.mjs";
@@ -52,8 +54,19 @@ document.addEventListener("pointerdown",e=>{
 visualViewport.addEventListener("resize",()=>{
   if(bar.stage==="editing") trial.geometry.push(sample());
 });
-input.addEventListener("input",e=>{
-  if(e.isTrusted) trial.inputs.push({value:input.value,...sample()});
+input.addEventListener("input",async e=>{
+  if(!e.isTrusted) return;
+  trial.inputs.push({value:input.value,...sample()});
+  if(input.value!=="lake") return;
+  // Move the host after the last keystroke, without another tap or resize
+  // to correct the field before the next XCTest frame.
+  const pane=document.querySelector("#pane");
+  trial.pans=[];
+  for(const offset of [80,0]) {
+    pane.scrollTop=offset;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    trial.pans.push({offset:pane.scrollTop,caret:input.selectionStart,...sample()});
+  }
 });
 input.addEventListener("keydown",e=>{
   if(!e.isTrusted || e.key!=="Enter") return;

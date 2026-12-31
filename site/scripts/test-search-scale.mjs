@@ -172,6 +172,27 @@ async function exercise(page,{x,y,dir,zoom}) {
         host.style.left=host.style.top="";
       }
     }
+    // WKWebView on 27.3 can pan the client by the keyboard height while
+    // reporting the same offset on visualViewport. Scroll past one rail.
+    const view=visualViewport, pane=get("#pane"), keyboard=keys.boundingRect;
+    const pan=396, height=innerHeight-pan, panned=[];
+    keys.boundingRect=new DOMRect();
+    pane.style.bottom=pan+"px";
+    for(const [key,value] of Object.entries({height,offsetTop:pan,pageTop:scrollY}))
+      Object.defineProperty(view,key,{value,configurable:true});
+    view.dispatchEvent(new Event("resize"));
+    for(const offset of [80,0]) {
+      pane.scrollTop=offset;
+      await new Promise(request);
+      step(20);
+      if(pane.scrollTop!==offset || document.activeElement!==input ||
+          input.selectionStart!==1 || input.selectionEnd!==6) throw Error("Lost panned editor");
+      panned.push(+(height-field.getBoundingClientRect().bottom).toFixed(3));
+    }
+    for(const key of ["height","offsetTop","pageTop"]) delete view[key];
+    pane.style.bottom="";
+    keys.boundingRect=keyboard;
+    view.dispatchEvent(new Event("resize"));
     // Interrupt a compact return, then press Escape while the simulated
     // keyboard is still present. Never commit a different tab or a new query.
     bar.close();
@@ -194,7 +215,7 @@ async function exercise(page,{x,y,dir,zoom}) {
     window.cancelAnimationFrame=cancel;
     if(original) Object.defineProperty(navigator,"virtualKeyboard",original);
     else delete navigator.virtualKeyboard;
-    return {gaps,options,tools,clearance,reentry,floating,scrolled};
+    return {gaps,options,tools,clearance,reentry,floating,scrolled,panned};
   },{x,y,zoom});
 }
 const report={};
@@ -210,7 +231,7 @@ for(const engine of [chromium,webkit,firefox]) {
         const row={x,y,zoom,dir,reducedMotion,...await exercise(page,{x,y,dir,zoom})};
         if(!baseline) {
           assert.ok(row.floating.every(e=>Math.abs(e)<.1),JSON.stringify(row));
-          assert.ok([...row.gaps,...row.scrolled,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
+          assert.ok([...row.gaps,...row.scrolled,...row.panned,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
           // Fractional CSS zoom rounds scroll offsets and the integer
           // clientTop/clientHeight independently of visible rects. Report
           // the raw error and bound it separately from transformed hosts.
