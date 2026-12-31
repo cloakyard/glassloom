@@ -153,7 +153,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   const disabled = node => node.matches(":disabled") || disabledRegion(node);
   // Keyboard traversal and delayed clicks must see the same live rows.
   // During a reveal the ink can be transparent while focus is already valid.
-  const available = node => !disabled(node) && !node.closest("[hidden]") && canShowFocus(node);
+  const available = node => !disabled(node) && canShowFocus(node);
   const current = entry => entries.has(entry) && entry.parentElement===popup && available(entry);
   // Walk only as far as the next eligible row. Read siblings and disabled
   // state live so host changes between keystrokes take effect immediately.
