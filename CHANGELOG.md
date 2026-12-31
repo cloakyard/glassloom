@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web menus count time already spent holding a finger or pen during a busy frame. The trigger lifts from contact time and the row highlight skips motion that has already settled. See the [loaded touch comparison](docs/research.md#web-menu-input-under-load).
+
 Web controls [leave room for scroll indicators](ports/web/README.md#leave-room-for-scroll-indicators). Tables keep a wide drag target around a slim indicator. Filtering a grid restores the space freed by a disappearing scrollbar. Search keeps the full highlight on short lists and avoids floating keyboards. You can catch a moving segmented selection where it appears, and menus follow their buttons during scrolling and dismissal.
 
 Web menus stay in view when the keyboard opens or the page zooms. Resizing during reveal keeps the menu moving from its current size. Compact tabs stay closer to Search as they fold into Back on Web and Rust.

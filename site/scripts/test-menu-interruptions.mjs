@@ -9,6 +9,7 @@ const folder = process.argv.slice(2).find(arg=>!arg.startsWith("--")) || process
 assert(folder,"Pass a packaged Web directory");
 const [version] = (await readdir(folder)).filter(n=>/^glassloom-[a-f0-9]{16}$/.test(n));
 assert(version,"Missing Web module");
+const load = process.argv.includes("--load");
 
 async function replay() {
   const {mountToolbar} = await import("/index.mjs");
@@ -64,6 +65,36 @@ async function replay() {
       check(group().hasAttribute("data-gl-preview"),"missing group preview");
     };
     try {
+      if (name==="queued" || name==="overdue" || name==="held") {
+        // Simulate input queued behind a long task, without sleeping or
+        // letting a timer race a release already in the same event queue.
+        const down = new PointerEvent("pointerdown",{pointerType,pointerId:7,button:0,isPrimary:true,
+          buttons:1,bubbles:true,cancelable:true,...center(opener)});
+        const age = name==="queued" ? 100 : 260;
+        const timeout = window.setTimeout;
+        let wait;
+        try {
+          performance.now = ()=>down.timeStamp+age;
+          window.setTimeout = (fn,ms,...args)=>{
+            wait = ms;
+            return timeout(fn,ms,...args);
+          };
+          opener.dispatchEvent(down);
+        } finally {
+          delete performance.now;
+          window.setTimeout = timeout;
+        }
+        check(!dialog.open && wait===(age<200 ? 200-age : undefined),"hold restarted or opened synchronously");
+        const lift = opener.getAnimations().find(a=>a.effect.getKeyframes().some(k=>k.scale));
+        check(reduced ? !lift : Math.abs(lift?.currentTime-Math.min(200,age))<1,"pressure restarted");
+        if (name==="held") {
+          await new Promise(requestAnimationFrame);
+          check(dialog.open && group(),"overdue hold did not reveal the menu");
+        } else if (name==="overdue") send(opener,"pointercancel");
+        release(opener);
+        check(dialog.open===(name!=="overdue") && clean() && !actions.length,"queued contact leaked");
+        return;
+      }
       if (name==="shift") {
         const at = press();
         root.style.left = "33px";
@@ -119,14 +150,23 @@ async function replay() {
         check(document.activeElement===last,"failed to move keyboard focus");
       } else if (name==="mirror") {
         root.dir = dir==="rtl" ? "ltr" : "rtl";
+      } else if (name==="late-slide") {
+        const delayed = performance.now()+520;
+        try {
+          performance.now = ()=>delayed;
+          send(first,"pointermove",last);
+          check(last.hasAttribute("data-gl-preview") && !dialog.hasAttribute("data-gl-glide"),
+            "a stalled frame replayed a settled highlight");
+        } finally { delete performance.now; }
       } else if (name==="reverse") {
         for (const button of [last,first,last]) {
           send(first,"pointermove",button);
           check(button.hasAttribute("data-gl-preview"),"wrong direction-change preview");
         }
       }
-      release(first,name==="reverse" ? last : first);
-      if (name!=="reverse") {
+      const slid = name==="reverse" || name==="late-slide";
+      release(first,slid ? last : first);
+      if (!slid) {
         check(dialog.open && clean() && !actions.length,"old press invoked a command after handoff");
         send(last,"pointerdown");
         release(last);
@@ -138,7 +178,8 @@ async function replay() {
     }
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
-    for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel"]) {
+    for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel",
+      "queued","overdue","held","late-slide"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
       try { await trial(name,dir,pointer); }
@@ -180,6 +221,29 @@ async function trusted(page,reduced) {
   try {
     await opener.focus();
     const origin = await point(opener);
+    if (load) {
+      await session.send("Emulation.setCPUThrottlingRate",{rate:4});
+      // Time the three real holds from contact to DOM expansion, including
+      // a capture-phase stall. Do not count the two ordinary taps below.
+      await opener.evaluate(button=>{
+        const stalls = [0,100,260];
+        study.holds = [];
+        const capture = event=>{
+          if (event.target!==button || !event.isTrusted) return;
+          const stall = stalls.shift();
+          if (!stalls.length) window.removeEventListener("pointerdown",capture,true);
+          const end = performance.now()+stall;
+          while (performance.now()<end) {}
+          const observer = new MutationObserver(()=>{
+            if (button.getAttribute("aria-expanded")!=="true") return;
+            observer.disconnect();
+            study.holds.push({stall,elapsed:Math.round(performance.now()-event.timeStamp)});
+          });
+          observer.observe(button,{attributeFilter:["aria-expanded"]});
+        };
+        window.addEventListener("pointerdown",capture,true);
+      });
+    }
     // Pause on the opening task, before a busy runner could miss the fade.
     if (!reduced) await opener.evaluate(button=>{
       const observer = new MutationObserver(()=>{
@@ -227,6 +291,11 @@ async function trusted(page,reduced) {
     await panel.evaluate(el=>el.getAnimations().forEach(a=>a.finish()));
     await page.getByRole("menuitem",{name:"Relief"}).tap();
     await check("Layers","Relief");
+    if (load) {
+      const holds = await page.evaluate(()=>study.holds);
+      assert.deepEqual(holds.map(h=>h.stall),[0,100,260]);
+      console.log(version,"hold ms",page.viewportSize().width,reduced,JSON.stringify(holds));
+    }
   } finally {
     await session.detach();
     await page.evaluate(()=>{study.menu.destroy();study.bar.remove();delete window.study;});
@@ -250,7 +319,7 @@ async function run(engine) {
       for (const reducedMotion of ["no-preference","reduce"]) {
         await page.emulateMedia({reducedMotion});
         for (const result of await page.evaluate(replay)) rows.push({width:viewport.width,reducedMotion,...result});
-        if (engine===chromium && !process.argv.includes("--baseline")) {
+        if (engine===chromium && (load || !process.argv.includes("--baseline"))) {
           await trusted(page,reducedMotion==="reduce");
           console.log(version,"trusted touch",viewport.width,reducedMotion,"passed");
         }

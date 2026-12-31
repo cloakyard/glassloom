@@ -1,4 +1,4 @@
-// Run with node site/scripts/test-touch-scroll.mjs [--origins|--distance] [unpacked glassloom-web directory].
+// Run with node site/scripts/test-touch-scroll.mjs [--origins|--distance|--load] [unpacked glassloom-web directory].
 // Trace the SwiftUI scrolling fixtures in CatalogTests with Chromium's own
 // scroll arbitration. Synthetic PointerEvents cannot start a native pan.
 import assert from "node:assert/strict";
@@ -19,7 +19,7 @@ const original = [0,1,50];
 const needsReset = values => values.some((value,i)=>value!==original[i]);
 const movesUp = phase => phase==="up" || phase.startsWith("diagonal") || phase==="rail" || phase==="media-rail";
 
-async function fixture(origins) {
+async function fixture({origins,load}) {
   const {mountSwitch,mountPicker,mountMediaSlider,mountTouchSlider} = await import("/index.mjs");
   const host = document.body.appendChild(document.createElement("main"));
   host.style.cssText = "width:390px;height:610px;overflow:auto";
@@ -57,7 +57,8 @@ async function fixture(origins) {
     trace.prevented ||= e.defaultPrevented;
     trace.multi ||= e.touches.length>1;
   },{passive:true});
-  for (const type of ["pointerdown","pointermove","pointercancel","pointerup"]) host.addEventListener(type,e=>{
+  // Observe before the controls' document capture listeners.
+  for (const type of ["pointerdown","pointermove","pointercancel","pointerup"]) window.addEventListener(type,e=>{
     if (!e.isPrimary) return;
     trace.trusted &&= e.isTrusted && e.pointerType==="touch";
     if (type==="pointerdown") {
@@ -73,12 +74,19 @@ async function fixture(origins) {
         } else trace.hitZone = e.target.textContent;
       }
     } else if (type==="pointermove") {
+      // A long task in the capture phase delays the handler past the hold
+      // threshold. The finger can still cross 10 px in the short window.
+      if (load && trace.moveMs==null) {
+        const deadline = performance.now()+load.stallMs;
+        while (performance.now()<deadline) {}
+      }
       trace.moveMs ??= Math.round(e.timeStamp-start);
       // The first 8 px sample locks an axis. The 10 px pan decision
       // can occur in a later packet, including a coalesced sample.
       if (trace.panMs==null) {
         for (const point of [...e.getCoalescedEvents(),e]) {
           if (Math.max(Math.abs(point.clientX-x),Math.abs(point.clientY-y))<10) continue;
+          trace.handledMs = Math.round(performance.now()-start);
           trace.panMs = Math.round(1000*(point.timeStamp-start))/1000;
           break;
         }
@@ -167,7 +175,10 @@ function verify(row,before,expected) {
   if (phase!=="reset" && phase!=="tap") {
     assert(moveMs>=holdMs-2,label+" missing or premature first move");
     if (row.zone) assert(Number.isFinite(row.panMs),label+" missing 10 px crossing");
-    if (holdMs===80) assert(row.panMs<150,label+" short move reached 10 px late");
+    if (holdMs===80) {
+      assert(row.panMs<150,label+" short move reached 10 px late");
+      if (load) assert(row.handledMs>=150,label+" missing handler delay");
+    }
   }
   if (pinch) {
     // Chromium's range input can consume the gesture itself even without
@@ -238,8 +249,9 @@ async function run(unpacked,origins) {
       return route.fulfill({path:join(web,version,path)});
     });
     await page.goto("http://localhost/");
-    const panel = await page.evaluateHandle(fixture,origins);
+    const panel = await page.evaluateHandle(fixture,{origins,load});
     const session = await page.context().newCDPSession(page);
+    if (load) await session.send("Emulation.setCPUThrottlingRate",{rate:load.cpuRate});
     const send = (type,...touchPoints)=>session.send("Input.dispatchTouchEvent",{type,touchPoints});
     const samples = [];
     async function gesture(name,phase,holdMs,from,to=from,offset) {
@@ -265,12 +277,14 @@ async function run(unpacked,origins) {
       } else if (phase!=="reset" && phase!=="tap") {
         // Aim for the fixture's 300 pt/s and 550 ms hold at the destination.
         const distance = Math.hypot(dx,dy), steps = Math.ceil(distance/8);
+        // Queue on the finger's clock. Waiting for each browser acknowledgement
+        // would let a blocked main thread turn a short flick into a hold.
         const begin = performance.now();
-        for (let i=1;i<=steps;i++) {
-          const wait = begin+(i-1)*distance/steps/.3-performance.now();
+        await Promise.all(Array.from({length:steps},async (_,i)=>{
+          const wait = begin+i*distance/steps/.3-performance.now();
           if (wait>0) await page.waitForTimeout(wait);
-          await send("touchMove",{x:x+dx*i/steps,y:y+dy*i/steps,id:1});
-        }
+          await send("touchMove",{x:x+dx*(i+1)/steps,y:y+dy*(i+1)/steps,id:1});
+        }));
         await page.waitForTimeout(550);
       }
       // Range input previews are allowed. Activation and final change
@@ -280,6 +294,10 @@ async function run(unpacked,origins) {
       const earlyActions = held.changes.length + held.clicks.length;
       await send("touchEnd");
       await page.waitForTimeout(200);
+      // A cancelled gesture must also drop its raised face. Keep the
+      // same mounted controls for the following hold and scrub.
+      if (load) await page.waitForFunction(()=>!document.querySelector("[data-lift],[data-gl-emphasis]") &&
+        document.querySelector(".gl-segmented").style.getPropertyValue("--gl-lift")==="0",null,{timeout:1000});
       const row = {phase,holdMs,earlyActions,levels,...await panel.evaluate(p=>p.read())};
       if (origins) {
         assert(Math.abs(row.dx-dx)<1 && Math.abs(row.dy-dy)<1,name+" "+phase+" missed destination");
@@ -303,7 +321,7 @@ async function run(unpacked,origins) {
     assert.deepEqual(await page.pageErrors(),[]);
     return {version,chromium:browser.version(),platform:process.platform,
       os:process.platform==="darwin" ? execFileSync("sw_vers",["-productVersion"],{encoding:"utf8"}).trim() : undefined,
-      input:"Chromium Input.dispatchTouchEvent",viewport,
+      input:"Chromium Input.dispatchTouchEvent",viewport,load,
       scope:origins ? "CatalogTests."+origins+" in CSS pixels. Relative starts use Web hit geometry. Setup and reset taps use CDP. Only scroll offset resets programmatically." :
         "CatalogTests.testScrollTracking paths in CSS pixels. Web grip callbacks can precede a value edit. The range pinch checks permission and reports the observed zoom.",samples};
   } finally {
@@ -313,7 +331,8 @@ async function run(unpacked,origins) {
 }
 
 const origins = process.argv[2]==="--origins" ? "testScrollOrigins" : process.argv[2]==="--distance" ? "testScrollDistance" : null;
-const report = await run(process.argv[origins ? 3 : 2] ?? process.env.GLASSLOOM_WEB_PACKAGE,origins);
+const load = process.argv[2]==="--load" ? {cpuRate:4,stallMs:100} : null;
+const report = await run(process.argv[origins || load ? 3 : 2] ?? process.env.GLASSLOOM_WEB_PACKAGE,origins);
 try { report.samples.forEach(origins ? verifyOrigin : verifyTracking); }
 catch (error) { console.error(JSON.stringify(report.samples)); throw error; }
 console.log(JSON.stringify(report,null,2));

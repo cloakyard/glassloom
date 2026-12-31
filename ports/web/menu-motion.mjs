@@ -1,4 +1,4 @@
-import {createSpring} from "./spring.mjs";
+import {createSpring,motionClock} from "./spring.mjs";
 import {bindContact,choiceAt,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
@@ -263,10 +263,12 @@ const rowSpring = createSpring({duration:165});
 const menuHoldMs = 200;
 function rowMotion(panel,reduced) {
   const win = panel.ownerDocument.defaultView;
+  const clock = motionClock(win);
   let flight,frame;
   const sample = now => rowSpring.sample(flight.from,flight.to,flight.velocity,Math.max(0,now-flight.start));
   function stop() {
     if (!flight) return;
+    clock.reset();
     win.cancelAnimationFrame(frame);
     flight = undefined;
     panel.removeAttribute("data-gl-glide");
@@ -275,19 +277,19 @@ function rowMotion(panel,reduced) {
     panel.style.removeProperty("--gl-menu-shift");
   }
   function paint() {
-    const {value,velocity} = sample(win.performance.now());
+    const {value,velocity} = sample(clock.frame(win.performance.now()));
     const offset = value-flight.to;
     if (reduced.matches || (Math.abs(offset)<.1 && Math.abs(velocity)<4)) return stop();
     panel.style.setProperty("--gl-menu-shift",offset.toFixed(2)+"px");
     frame = win.requestAnimationFrame(paint);
   }
-  return (previous,next,bounds) => {
+  return (previous,next,bounds,stamp) => {
     if (!previous || !next || !bounds || reduced.matches) return stop();
     // Read geometry only on a change of row. Reversing during a slide
     // inherits the visible center and speed, including across a divider.
     const rect = next.getBoundingClientRect();
     const center = r => (r.top+r.bottom)/2;
-    const start = win.performance.now();
+    const start = clock.input(stamp);
     const point = flight ? sample(start) : {value:center(previous.getBoundingClientRect()),velocity:0};
     if (flight) win.cancelAnimationFrame(frame);
     flight = {start,from:point.value,velocity:point.velocity,to:center(rect)};
@@ -330,7 +332,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   };
   function highlight(next) {
     if (next===active) return;
-    glide(active,next,bounds);
+    glide(active,next,bounds,point?.timeStamp);
     active?.removeAttribute("data-gl-preview");
     active = next;
     active?.setAttribute("data-gl-preview","");
@@ -346,7 +348,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   }
   function preview(event) {
     if (frame!=null) win.cancelAnimationFrame(frame);
-    point = {clientX:event.clientX,clientY:event.clientY};
+    point = {clientX:event.clientX,clientY:event.clientY,timeStamp:event.timeStamp};
     follow();
     // The soft light follows the contact across row boundaries. Reuse
     // the press bounds and avoid repainting for subpixel finger jitter.
@@ -517,7 +519,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
   // A single contact can reveal a menu, browse and invoke a command.
   // Bind to the opener since a finger retains capture through the reveal.
   function attach(opener,open,close) {
-    let shown, timer, anchor, anchorDirection, pressure, peak, tapGuard, release, menuPress;
+    let shown, timer, holdFrame, anchor, anchorDirection, pressure, peak, tapGuard, release, menuPress;
     const expanded = () => opener.getAttribute("aria-expanded")==="true";
     const isMenu = () => opener.hasAttribute("data-gl-menu-trigger");
     function anchored() {
@@ -534,8 +536,13 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       return pressure?.playState==="finished" ? peak :
         pressure && anchor.width>0 ? opener.getBoundingClientRect().width/anchor.width : 1;
     }
+    function cancelHold() {
+      if (holdFrame!=null) win.cancelAnimationFrame(holdFrame);
+      if (timer!=null) win.clearTimeout(timer);
+      holdFrame = timer = undefined;
+    }
     function show() {
-      win.clearTimeout(timer);
+      cancelHold();
       if (owner!==grip || !menuPress || !isMenu()) return;
       const lift = raised();
       settle();
@@ -580,6 +587,10 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
         shown = false;
         menuPress = isMenu();
         opener.setAttribute("data-gl-menu-pressed","");
+        // A busy frame can queue the entire press. Advance the lift and
+        // hold together, keeping an overdue reveal cancellable by up.
+        const elapsed = Number.isFinite(event.timeStamp) && event.timeStamp>=0 ?
+          Math.min(menuHoldMs,Math.max(0,win.performance.now()-event.timeStamp)) : 0;
         // On both 27.3 devices the trigger is almost fully raised
         // at 120 ms. Ease symmetrically over the first 3/4 of the hold.
         if (!reduced.matches && opener.animate) {
@@ -589,13 +600,18 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
             {scale:String(peak),offset:.75},
             {scale:String(peak)},
           ],{duration:menuHoldMs,fill:"forwards",composite:"add"});
+          if (elapsed) pressure.currentTime = elapsed;
           reduced.addEventListener("change",settle,{signal:lifetime});
         }
         // A status panel borrows the button's lift but opens on click.
         // Keep its tap alive even past the command menu's hold deadline.
-        if (menuPress) timer = win.setTimeout(show,menuHoldMs);
+        if (menuPress) {
+          // Chromium can postpone even a zero-delay touch timer for 100 ms.
+          if (elapsed===menuHoldMs) holdFrame = win.requestAnimationFrame(show);
+          else timer = win.setTimeout(show,menuHoldMs-elapsed);
+        }
         lifetime.addEventListener("abort",()=>{
-          win.clearTimeout(timer);
+          cancelHold();
           // Both release and capture loss end the contact before their
           // callbacks run. Read the visible scale before removing it.
           if (owner===grip && !shown) release = raised();
@@ -606,7 +622,7 @@ function trackRows(panel,signal,reduced,onResize,revealing) {
       move({axis},event) {
         if (!axis) return;
         if (!shown) {
-          win.clearTimeout(timer);
+          cancelHold();
           if (event.type!=="pointerup") show();
         }
         if (!shown || owner!==grip) return;

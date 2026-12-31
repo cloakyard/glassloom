@@ -2476,7 +2476,9 @@ With the [archived inputs](integration.md#recheck-the-archived-comparisons) and 
 
 For simulator touch and software keyboard input run `scripts/check-webkit-table-scroll <package> <out>/table` and `scripts/check-webkit-lazy-grid <package> <out>/grid`. Both simulators left 10 pt between the row grip and the 17 pt indicator hit area during stationary and edge drops. All 12 edits kept both fields visible and left 8 pt after the last lane in vertical and horizontal grids. Physical touch and trackpad timing remain open.
 
-**Timing during touch replay.** On the same Mac, two busy Chromium runs of `node site/scripts/test-touch-scroll.mjs <package>` exceeded the 150 ms limit for a short move (170.5 and 171.5 ms to cross 10 px). Two repeats after simulator shutdown passed all 20 cases each, with crossings from 108.3 to 128.3 ms. The 16 origin and 16 distance trials also passed. The elapsed times include browser input delivery. Keep the loaded case open.
+**Timing during touch replay.** Two busy Chromium runs took 170.5 and 171.5 ms to cross 10 px. Waiting for each browser acknowledgement could delay the next move. `node site/scripts/test-touch-scroll.mjs --load <package>` schedules moves independently, applies 4× CPU throttling and stalls the first move for 100 ms.
+
+On macOS 27.3.1 with Chromium 161 and CDP touch input, `glassloom-5ec080d90389554f` passed both loaded runs of 20 cases. Short vertical gestures crossed 10 px at 114.6–125.5 ms (`panMs`) and reached the controls at 224–244 ms (`handledMs`). The 150 ms hold threshold stayed unchanged. The switch, picker and both slider rails allowed 133 px of scrolling without activation. The thumb retained its grip and all raised faces settled. The ordinary 20 cases, 16 `--origins` and 16 `--distance` trials passed. Physical touch and frame pacing under device load remain open.
 
 One Firefox run flagged a tab jump during a synthetic burst, then passed unchanged. [The consumer test](../site/scripts/test-editor-consumer.mjs) now checks the lens at contact and fixes pointer timestamps for 30 px of travel. The previous and current packages gave the same displacements of 18, 15.30 and 9.53 px over 0, 8 and 16 ms in all three browsers. These check the spring response against earlier behavior. They do not measure hardware latency.
 
@@ -4327,6 +4329,20 @@ On the compact striped fixture, the [updated default fill](https://github.com/cl
 The [extended study](https://github.com/cloakyard/glassloom/actions/runs/51782730268) adds a disabled Satellite command. Both simulators kept the menu open without changing the selection on a disabled or outside release. A quick upward slide selected Contours. Sliding quickly from Layers selected Terrain. On iPhone the last gesture lasted 367 ms, with about 200 ms from the first 6 pt excursion to lift. [All 84 comparisons](https://github.com/cloakyard/glassloom/actions/runs/51787343086/job/160100428440) matched across seven paths, two simulators, light and dark appearances and three engines (Chromium 161, Firefox 162 and WebKit 27.2). Each successful Web selection fired one callback. Disabled and outside lifts fired none.
 
 The [menu replay](../site/scripts/replay-menu-input.mjs) uses the recorded trigger frame, viewport, appearance and contact coordinates. On a push to `dev` that changes the reader, include `[replay menus RUN_ID]` to compare a retained study. The input follows the recorded path while the reveal advances at sample times. The result measures selection and dismissal only.
+
+#### Web menu input under load
+
+Run `node site/scripts/test-menu-interruptions.mjs <web-package> --load`. Repeat with `--baseline` and the package from `fe586f050`. On macOS 27.3.1 (26C91), the [replay](../site/scripts/test-menu-interruptions.mjs) improved from 384/552 to 552/552 across Chromium 161, Firefox 162 and WebKit 27.2. It covers synthetic touch and pen input at 402 and 820 CSS pixels, both text directions and both motion settings. A controlled clock checks that a late press inherits its lift, a cancellation can still stop a reveal and a row change delivered 520 ms late skips a settled glide.
+
+The additional Chromium run uses trusted CDP touch, 4× CPU throttling and capture-phase stalls. We timed pointer down to DOM expansion on an M2 Max. Each median covers two runs at both widths with and without Reduce Motion.
+
+| Stall | Before | 0.3.0 (`glassloom-9b4d0793d23ec97a`) |
+| --- | ---: | ---: |
+| None | 218.5 ms | 207.5 ms |
+| 100 ms | 315.5 ms | 216.5 ms |
+| 260 ms | 477 ms | 277.5 ms |
+
+After the longest stall a zero-delay timer still took about 100 ms to fire. Scheduling the overdue reveal on the next animation frame removed that wait. The same contacts passed focus, keyboard handoff, drag and single-activation checks. These timings exclude physical input and display latency.
 
 #### Web menu return timing
 
