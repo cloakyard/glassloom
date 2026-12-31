@@ -17,7 +17,9 @@ OUT = ROOT / "evidence/interaction/convergence/search-apple"
 
 def sample(movie, first):
     # Retain the original 3x horizontal resolution across the center of the tab row.
-    command = ["ffmpeg", "-hide_banner", "-i", movie, "-vf",
+    # Tied simulator timestamps can make the decoder substitute decode
+    # times later in the movie. Keep the presentation clock for the morph.
+    command = ["ffmpeg", "-hide_banner", "-fflags", "+igndts", "-i", movie, "-vf",
                rf"select=between(n\,{first}\,{first+55}),crop=1206:240:0:2346,format=gray,showinfo",
                "-fps_mode", "passthrough", "-frames:v", "56", "-pix_fmt", "gray", "-f", "rawvideo", "-"]
     raw = subprocess.run(command, capture_output=True, check=True)
