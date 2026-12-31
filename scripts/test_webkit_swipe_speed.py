@@ -222,6 +222,16 @@ class ContactSweep(unittest.TestCase):
             opposite = len(self.rows) - 2 - index + 2 * (index % 2)
             grade["contact_trace"](row, opposite, 0, True, grade["SWEEP"])
 
+    def test_report_unsettled_reference_separately_from_web(self):
+        source = grade["SAVED"] / "contact" / "sweep" / "swiftui" / "iPad-A16.json"
+        row = json.loads(source.read_text())["samples"][9]
+        row["frames"][-1][1] = 18.89
+        with self.assertRaisesRegex(ValueError, r"SwiftUI row at lift .* -1\.11 pt"):
+            grade["contact_trace"](row, 9, 20, False, grade["SWEEP"])
+        self.rows[0]["frames"][0][1] = 1.01
+        with self.assertRaisesRegex(ValueError, r"Web row at lift .* 1\.01 pt"):
+            grade["contact_trace"](self.rows[0], 0, 0, True, grade["SWEEP"])
+
     def test_visible_but_inert_tray(self):
         self.rows[0]["end"][2] = True
         with self.assertRaisesRegex(ValueError, "action"):

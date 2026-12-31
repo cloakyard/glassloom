@@ -464,9 +464,12 @@ def contact_trace(row, index, origin, web, pulls=CONTACT):
     if (samples[0][0] > -100 or samples[-1][0] < 600 or
             any(b[0]-a[0] > 65 for a, b in zip(samples, samples[1:]))):
         raise ValueError("Missing contact or release frames")
-    if (abs(samples[0][1] - (0 if opening else -140.75)) > 1 or
-            abs(samples[-1][1] - (-140.75 if opening else 0)) > 1):
-        raise ValueError("Unexpected initial or final row position")
+    start, stop = (0, -140.75) if opening else (-140.75, 0)
+    for (time, position), target in ((samples[0], start), (samples[-1], stop)):
+        if abs(position - target) > 1:
+            side = "Web" if web else "SwiftUI"
+            raise ValueError(f"{side} row at lift {time:+.2f} ms was {position:.2f} pt, "
+                             f"expected {target:.2f} ± 1 pt")
     if web:
         if (row["trusted"] is not True or row["actions"] or
                 row["buttons"] != (["Later", "Flag"] if opening else []) or
