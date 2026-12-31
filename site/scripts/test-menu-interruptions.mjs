@@ -208,6 +208,15 @@ async function replay() {
       const [back,first,last] = dialog.querySelectorAll("button");
       check(back.hasAttribute("data-back") && dialog.open && !actions.length,"group release missed submenu");
       send(first,"pointerdown");
+      if (name==="missing-up") {
+        // A WebKit drag can lose its release. Reusing that pointer ID
+        // cannot commit the abandoned command or consume the next lift.
+        send(last,"pointerdown");
+        check(dialog.open && !actions.length,"new down committed an abandoned command");
+        release(last);
+        check(!dialog.open && clean() && actions.join()==="Relief","lost fresh tap after missing up");
+        return;
+      }
       if (name==="keyboard") {
         first.focus();
         keyboard("ArrowDown");
@@ -249,7 +258,7 @@ async function replay() {
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
     for (const name of ["branch","drill","keyboard","mirror","shift","resize","relocate","reverse","cancel","barrel",
-      "queued","deadline","overdue","held","late-slide","zoom"]) {
+      "queued","deadline","overdue","held","late-slide","zoom","missing-up"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
       try { await trial(name,dir,pointer); }
