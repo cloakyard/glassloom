@@ -28,7 +28,7 @@ function canRestoreFocus(group, previous) {
   return group.getRootNode().activeElement===previous || !doc.activeElement || doc.activeElement===doc.body;
 }
 
-function bindTabs(group, onChange, showTogether, accessory, adaptive) {
+function bindTabs(group, onChange, showTogether, accessory, cancelGrip) {
   const events = new AbortController();
   const {signal} = events;
   const composing = trackComposition(group, signal);
@@ -98,7 +98,7 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
   }
   activate(initial);
   watchTabEntry(group,signal,syncStop);
-  if (!adaptive) {
+  if (!cancelGrip) {
     // Adaptive docks already observe each button for indicator placement.
     const sizes = new group.ownerDocument.defaultView.ResizeObserver(syncStop);
     for (const tab of tabs) sizes.observe(tab);
@@ -126,6 +126,12 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     // A destination can move focus before the user lifts Return.
     preventReturnRepeat(event);
     const key = event.key;
+    // Only an accepted action takes over a live grip. Leave modifiers,
+    // composition and unrelated keys alone, just as the picker does.
+    if (key === "Enter" || key === " ") {
+      cancelGrip?.(event.timeStamp);
+      return;
+    }
     const horizontal = key === "ArrowLeft" || key === "ArrowRight";
     const vertical = key === "ArrowUp" || key === "ArrowDown";
     if (key !== "Home" && key !== "End") {
@@ -147,9 +153,13 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     }
     event.preventDefault();
     tabNavigation.set(event, group);
-    choose(choices[index]);
+    // A mousedown can focus an unselected tab. Moving back to the
+    // current destination should move focus without publishing a change.
+    if (active === choices[index]) active.focus();
+    else choose(choices[index]);
+    cancelGrip?.(event.timeStamp);
   }, {signal});
-  return {get value() { return active?.id; }, update, ...(adaptive && {syncStop}),
+  return {get value() { return active?.id; }, update, ...(cancelGrip && {syncStop}),
     setBadge(id, value, notice) {
       const tab = !signal.aborted && tabs.find(item => item.id === id);
       return !!tab && group.contains(tab) && setTabBadge(tab, value, notice);
@@ -182,7 +192,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
     editor?.sync();
     onChange(key);
   }
-  const tabs = bindTabs(root, select, () => joined, accessory, adaptive);
+  const tabs = bindTabs(root, select, () => joined, accessory, adaptive ? stamp => editor?.cancel(stamp) : null);
   // Explicitly choosing the temporary fallback replaces a hidden key.
   function reselect(event) {
     if (event.defaultPrevented || tabNavigation.get(event) !== root) return;

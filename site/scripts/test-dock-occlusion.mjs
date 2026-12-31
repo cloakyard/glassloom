@@ -66,6 +66,11 @@ function probe() {
     if (path==="reverse") send("pointermove",start,c,part);
     if (path!=="tap") send("pointermove",start,b,part);
     if (value()!=="a" || changes.length || clean()) throw Error("Expected the initial grip before cover");
+    // Unrelated keys during a press must leave the pointer in charge.
+    if (mode==="lift") for (const init of [{key:"Shift",shiftKey:true},{key:"x"},
+      {key:"ArrowRight",ctrlKey:true},{key:"Enter",isComposing:true}]) {
+      scope.activeElement.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,cancelable:true,...init}));
+    }
     const overlay=cover(mode);
     send("pointerup",start,b,part);
     if (!clean()) totals.dirty++;
@@ -208,8 +213,8 @@ async function takeover(page) {
 // WebKit can blur the focused radio on mousedown before the first
 // horizontal move. Verify uninterrupted drags, reversals and ordinary
 // clicks while focus already belongs to the picker.
-async function focusedPicker(page) {
-  const result={drags:0,interrupted:0,missed:0,clicks:0};
+async function focusedDock(page) {
+  const result={drags:0,interrupted:0,missed:0,clicks:0,returns:0};
   for (const dir of ["ltr","rtl"]) for (const shadow of [false,true]) {
     const [a,b,c]=await page.evaluate(async ({dir,shadow})=>{
       const test=window.test=window.mount({kind:"radio",shadow,dir});
@@ -235,6 +240,22 @@ async function focusedPicker(page) {
     if (await page.evaluate(()=>test.clean() && test.value()==="c" && test.changes.at(-1)===2 &&
         test.scope.activeElement===test.c)) result.clicks++;
     await page.evaluate(()=>test.control.destroy());
+    // Mouse focus can move ahead of selection. Returning to the current
+    // tab by keyboard also owns the pending mouse release.
+    for (const key of ["Home",dir==="ltr"?"ArrowLeft":"ArrowRight"]) {
+      const center=await page.evaluate(({dir,shadow})=>{
+        window.test=window.mount({kind:"tab",shadow,dir});
+        const box=test.b.getBoundingClientRect();
+        return [box.left+box.width/2,box.top+box.height/2];
+      },{dir,shadow});
+      await page.mouse.move(...center);
+      await page.mouse.down();
+      await page.keyboard.press(key);
+      await page.mouse.up();
+      if (await page.evaluate(()=>test.scope.activeElement===test.a && test.value()==="a" &&
+          !test.changes.length && test.clean())) result.returns++;
+      await page.evaluate(()=>test.control.destroy());
+    }
   }
   return result;
 }
@@ -252,7 +273,7 @@ for (const type of [chromium,firefox,webkit]) {
       const result=await page.evaluate(probe);
       const mouse=await routed(page,"mouse");
       const touch=type===chromium ? await routed(page,"touch") : undefined;
-      const focused=await focusedPicker(page);
+      const focused=await focusedDock(page);
       const mixed=type===chromium ? await takeover(page) : undefined;
       await page.close();
       console.log(type.name(),browser.version(),reducedMotion,JSON.stringify({result,mouse,touch,focused,mixed}));
@@ -262,7 +283,7 @@ for (const type of [chromium,firefox,webkit]) {
         assert.deepEqual(mouse,{lifts:6,wrong:0,disabled:6,revived:0});
         if (touch) assert.deepEqual(touch,{lifts:6,wrong:0,disabled:6,revived:0});
         if (mixed) assert.deepEqual(mixed,{lifts:128,wrong:0});
-        assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4});
+        assert.deepEqual(focused,{drags:4,interrupted:0,missed:0,clicks:4,returns:8});
       }
     }
   } finally { await browser.close(); }

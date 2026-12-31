@@ -1440,7 +1440,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     if (drag) cancel();
     else position();
   }
-  root.addEventListener("keydown",cancel,{signal});
   // Firefox and WebKit can detach a focused tab without sending focusout.
   // Keep ownership through unrelated mutations, including changes in direction.
   const initialFocus = root.getRootNode().activeElement;
