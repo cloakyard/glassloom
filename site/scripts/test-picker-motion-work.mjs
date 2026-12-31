@@ -171,14 +171,31 @@ function probe({rtl,cancel,hz,reduce,scale=1}) {
   const host=Object.fromEntries(Object.entries(writes).map(([k,v])=>[k,v-drag[k]]));
   Math.exp=exp;
   if(scale!==1) {
+    // At 100 pt/s the SwiftUI face still widens about 3 pt, holds a
+    // smaller stretch during travel, then relaxes under a still finger.
+    const touch=(type,x)=>send(type,x,buttons[1]);
+    const stretch=()=>parseFloat(group.style.getPropertyValue("--gl-picker-stretch") || "0");
+    edits.length=0;
+    touch("down",100);
+    for(let i=0;i<hz/2;i++) tick();
+    let peak=0;
+    for(let i=1;i<=hz;i++) {
+      touch("move",100+i*100/hz);
+      tick();
+      peak=Math.max(peak,stretch());
+    }
+    if(peak<2.75 || peak>3.25 || stretch()!==1) throw Error("Lost slow picker stretch");
+    for(let i=0;i<hz/2;i++) tick();
+    if(stretch()!==0 || lift()!=="1") throw Error("Stretch outlasted motion");
+    touch("cancel",200);
+    for(let i=0;i<hz;i++) tick();
+    if(edits.length || index()!=="1" || frames.size) throw Error("Slow drag survived cancellation");
     // Catch a moving face over the unselected middle radio. Underlying
     // values change only on lift, even after a turn through the pickup.
-    edits.length=0;
     picker.update(2);
     for(let i=0;i<hz/20;i++) tick();
     const caught=Number(index());
     if(!(caught>1.3 && caught<1.5)) throw Error("Expected a straddling selection");
-    const touch=(type,x)=>send(type,x,buttons[1]);
     touch("down",120);
     tick();
     if(Number(index())!==caught || !lens.enabled()) throw Error("Lost moving picker at pickup");

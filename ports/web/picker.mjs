@@ -9,12 +9,16 @@ import {usesArtwork} from "./surface.mjs";
 // the full speed response immediately makes a quick swipe jump to maximum
 // width. Blend into sustained travel on the same clock as the centre.
 function pickerStretch(speed,phase) {
-  const steady = Math.min(8,speed*speed/18000);
+  // Slow SwiftUI drags keep the pickup width while travelling. The
+  // initial swell is about 3 pt at 100 pt/s. Blend down to zero on
+  // a stop or reversal, retaining the faster response above 200 pt/s.
+  const pickup = Math.min(1,speed/75);
+  const steady = Math.min(8,Math.max(pickup,speed*speed/18000));
   if (phase>=2.5) return steady;
-  const peak = Math.min(8,speed/50);
+  const peak = Math.min(8,Math.max(2*pickup+speed/100,speed/50));
   const rising = phase<1;
   const t = rising ? phase : (phase-1)/1.5;
-  const from = rising ? Math.min(1,speed/75) : peak;
+  const from = rising ? pickup : peak;
   return from+((rising ? peak : steady)-from)*t*t*(3-2*t);
 }
 
