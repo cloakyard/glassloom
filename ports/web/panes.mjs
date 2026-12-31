@@ -14,6 +14,9 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   function displaced(origin = drag) {
     return origin && (direction() !== origin.sign || !sameBox(origin.bounds,bounds()));
   }
+  function check() {
+    if (displaced()) cancel();
+  }
   divider.tabIndex = 0;
   divider.setAttribute("role", "separator");
   divider.setAttribute("aria-orientation", horizontal ? "vertical" : "horizontal");
@@ -42,6 +45,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
   }
   const cancel = bindContact(divider, {
     signal,
+    onLayout:check,
     begin(event,contact) {
       event.preventDefault();
       if (!pane.isConnected || pane.hidden) return false;
@@ -58,13 +62,17 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       begin();
       const {current, preferred} = range({measure:true});
       if (contact.aborted) return; // Measuring can move focus into a compact inspector.
-      drag = {start:current, original:preferred, ...origin, pointer:event.pointerType,checkPane};
+      // Pointer deltas are in viewport pixels. Resolve CSS zoom and any
+      // ancestor scale once, using the same border box as the client rect.
+      const local = paneSize(container,horizontal,true);
+      const visible = horizontal ? origin.bounds.width : origin.bounds.height;
+      const scale = local > 0 && visible > 0 && Math.abs(local-visible) > .001 ? visible/local : 1;
+      drag = {start:current, original:preferred, ...origin, scale, pointer:event.pointerType,checkPane};
       checkPane?.();
       if (contact.aborted) return;
       // Only an active drag needs cross-axis resize and ancestor scroll
       // checks. A stationary contact must not leave a stale preview.
       const win = container.ownerDocument.defaultView;
-      const check = () => { if (displaced()) cancel(); };
       const observer = new win.ResizeObserver(check);
       observer.observe(container);
       contact.addEventListener("abort",() => observer.disconnect(),{once:true});
@@ -80,7 +88,7 @@ export function bindDivider(divider, {horizontal = true, trailing = false, pane,
       // Wait for an intentional touch drag on the resize axis. Let the
       // browser scroll or zoom across the divider without changing its size.
       if (drag.pointer === "touch" && axis !== (horizontal ? "x" : "y")) return;
-      const target = drag.start + drag.sign * (horizontal ? dx : dy);
+      const target = drag.start + drag.sign * (horizontal ? dx : dy) / drag.scale;
       const {current, limit, min:lower = min} = range();
       const value = Math.max(lower, Math.min(limit, target));
       if (current !== value) {
@@ -199,18 +207,21 @@ function bindSizeInput(input, divider, signal, minimum, range, measureSpan, appl
 let nextPane = 0;
 const extent = n => Number.isFinite(n) && n >= 0;
 
+function paneSize(root,horizontal,borderBox = false) {
+  const style = root.ownerDocument.defaultView.getComputedStyle(root);
+  const size = parseFloat(horizontal ? style.width : style.height);
+  if (!Number.isFinite(size)) return 0;
+  if ((style.boxSizing === "border-box") === borderBox) return size;
+  const inset = side => parseFloat(style["padding"+side]) + parseFloat(style["border"+side+"Width"]);
+  const edges = horizontal ? inset("Left")+inset("Right") : inset("Top")+inset("Bottom");
+  return Math.max(0, borderBox ? size+edges : size-edges);
+}
+
 // Split panes and inspectors both use the content box. A press or key
 // can arrive before ResizeObserver delivers new dimensions. Only measure
 // synchronously then, never on every move of a captured drag.
 export function paneSpan(root, horizontal = true) {
-  function measureSpan() {
-    const style = root.ownerDocument.defaultView.getComputedStyle(root);
-    const size = parseFloat(horizontal ? style.width : style.height);
-    if (!Number.isFinite(size)) return 0;
-    if (style.boxSizing !== "border-box") return size;
-    const inset = side => parseFloat(style["padding"+side]) + parseFloat(style["border"+side+"Width"]);
-    return Math.max(0, size - (horizontal ? inset("Left")+inset("Right") : inset("Top")+inset("Bottom")));
-  }
+  const measureSpan = () => paneSize(root,horizontal);
   let value = measureSpan(), measuredEarly = true;
   return {
     get value() { return value; },

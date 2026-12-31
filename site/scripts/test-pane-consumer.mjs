@@ -93,6 +93,26 @@ export async function checkPaneConsumer(page, src) {
     const reset = remount.value;
     const contact = (target, type, x) => target.dispatchEvent(new PointerEvent(type, {
       bubbles:true, cancelable:true, pointerType:"touch", pointerId:9, isPrimary:true, clientX:x, clientY:30}));
+    // The RTL rule follows the finger in client pixels. A stationary
+    // finger must lose its preview if the host moves or mirrors the rule.
+    for (const change of ["scale","dir"]) {
+      root.style.scale = "1.25 1";
+      contact(remount.divider,"pointerdown",260);
+      contact(remount.divider,"pointermove",210);
+      await settle();
+      if (remount.value !== reset+40 || sizeInput.valueAsNumber !== reset+40)
+        throw Error("Scaled divider outran its touch");
+      if (change === "dir") root.dir = "ltr";
+      else root.style.scale = "";
+      await settle();
+      if (remount.value !== reset || remount.divider.hasAttribute("data-dragging"))
+        throw Error("Stationary touch survived a change of "+change);
+      root.style.scale = "";
+      root.dir = "rtl";
+      contact(remount.divider,"pointerup",210);
+      if (remount.preferred !== null || changes.length !== 1) throw Error("Stale divider committed");
+    }
+    editor.focus();
     // The app can redirect focus to a draft before capture starts.
     remount.divider.addEventListener("focus", () => editor.focus(), {once:true});
     contact(remount.divider, "pointerdown", 260);
