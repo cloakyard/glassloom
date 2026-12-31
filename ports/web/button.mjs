@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,claimTouch,indirectLinkClick,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
+import {bindActivation,bindContact,changedAttribute,claimTouch,indirectLinkClick,watchGesture,disabledRegion,preventReturnRepeat} from "./contact.mjs";
 import {buttonLift,controlLift,motionClock,navigationLift} from "./spring.mjs";
 import {editorLayer} from "./surface.mjs";
 
@@ -104,7 +104,49 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
       if (layer.needsFrame()) invalidate();
     }
   }
+  // Native submit and reset happen after pointerup or Space, when an
+  // app may already have rebound Save to a different form or command.
+  let submission;
+  function arm(keyboard) {
+    submission?.clear();
+    const form = button.form;
+    if (!form && !button.hasAttribute("form")) return;
+    let released = false, revoked = false;
+    function check(records) {
+      if (button.form===form && !records.some(changedAttribute)) return;
+      revoked = true;
+      if (!released) cancel();
+    }
+    const observer = new win.MutationObserver(check);
+    observer.observe(button,{attributeOldValue:true,attributeFilter:["form","type","name","value",
+      "formaction","formenctype","formmethod","formnovalidate","formtarget"]});
+    if (form && button.type==="submit") observer.observe(form,{attributeOldValue:true,
+      attributeFilter:["action","method","target","enctype","novalidate","id"]});
+    function clear() {
+      observer.disconnect();
+      button.removeEventListener("click",activate,true);
+      if (submission===attempt) submission = undefined;
+    }
+    function activate(event) {
+      if (!released || !event.isTrusted || keyboard!==(event.detail===0)) return;
+      check(observer.takeRecords());
+      clear();
+      if (revoked) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }
+    const attempt = submission = {clear, lift() {
+      released = true;
+      // A drag outside need not produce a click. Stop watching at the end
+      // of dispatch, retaining the verdict for a delayed compatibility click.
+      win.setTimeout(()=>observer.disconnect(),0);
+    }};
+    button.addEventListener("click",activate,true);
+  }
   function finish(cancelled = true,stamp) {
+    if (cancelled) submission?.clear();
+    else submission?.lift();
     tracking?.abort();
     tracking = undefined;
     pressure(false,cancelled,stamp);
@@ -155,6 +197,7 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     begin(event,lifetime) {
       if (disabled()) return false;
       if (tracking) finish();
+      if (!link) arm(false);
       tapGuard = claimTouch(event,lifetime,signal);
       liftFace(event);
     },
@@ -187,8 +230,10 @@ export function mountGlassButton(button,{invalidate = () => {},touchScale,
     if (tracking) finish();
   };
   const cancel = link ? reset : bindActivation(button,signal,reset,button,(down,cancelled,stamp)=>{
-    if (down) pressure(true,false,stamp,"keyboard");
-    else finish(cancelled,stamp);
+    if (down) {
+      arm(true);
+      pressure(true,false,stamp,"keyboard");
+    } else finish(cancelled,stamp);
   },escapeOwner);
 
   // Return activates immediately. Only its visual feedback lasts until up.

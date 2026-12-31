@@ -19,13 +19,14 @@ const css=await readFile(join(root,"layout.css"),"utf8");
 async function install(page,navigation) {
   await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
     <style>${css} body {margin:36px} button span {width:132px;height:44px}</style>
-    <form><section><button type="submit"><span>Save</span></button></section></form>`);
+    <form id="post"><section><button type="submit" name="action" form="post" value="save"><span>Save</span></button></section></form><form id="other"></form>`);
   await page.addScriptTag({content:outputFiles[0].text});
   return page.evaluate(navigation=>{
     const button=document.querySelector("button"), panel=button.parentElement, face=button.firstElementChild;
     const events=[];
     button.addEventListener("click",event=>events.push(event.isTrusted?"native":"explicit"));
     button.form.onsubmit=event=>{event.preventDefault();events.push("submit")};
+    document.querySelector("#other").onsubmit=event=>{event.preventDefault();events.push("other")};
     const controller=glass.mountGlassButton(button,{navigation});
     const box=button.getBoundingClientRect();
     const pressure=()=>Number(face.style.getPropertyValue("--gl-pressure"));
@@ -34,7 +35,8 @@ async function install(page,navigation) {
   },navigation);
 }
 
-const trials=["plain","same","disabled","inert","hidden","aria","escape","pagehide","cancel","fresh"];
+const trials=["plain","same","disabled","inert","hidden","aria","escape","pagehide","cancel",
+  "form","type","command","endpoint","owner","lift","repaint","fresh"];
 async function run(page,kind,center) {
   const [x,y]=center;
   const results={};
@@ -44,7 +46,7 @@ async function run(page,kind,center) {
       await page.evaluate(()=>new Promise(requestAnimationFrame));
       const down=await page.evaluate(()=>fixture.pressure());
       if(mode==="escape") await page.keyboard.press("Escape");
-      else await page.evaluate(mode=>{
+      else await page.evaluate(({mode,kind})=>{
         const {button,panel,controller}=fixture;
         switch(mode) {
           case "same": panel.setAttribute("aria-disabled","false");panel.setAttribute("aria-disabled","false");break;
@@ -54,8 +56,17 @@ async function run(page,kind,center) {
           case "aria": panel.setAttribute("aria-disabled","true");panel.removeAttribute("aria-disabled");break;
           case "pagehide": dispatchEvent(new Event("pagehide"));break;
           case "cancel": controller.cancel();break;
+          case "form": button.setAttribute("form","other");break;
+          case "type": button.type="reset";button.type="submit";break;
+          case "command": button.value="delete";break;
+          case "endpoint": button.form.action="/archive";break;
+          case "owner": button.form.id="detached";document.forms[1].id="post";break;
+          case "lift": button.addEventListener(kind==="space"?"keyup":"pointerup",()=>{
+            button.value="delete";
+          },{once:true});break;
+          case "repaint": button.value="save";button.type="submit";break;
         }
-      },mode);
+      },{mode,kind});
       await page.evaluate(()=>new Promise(requestAnimationFrame));
       const held=await page.evaluate(()=>fixture.pressure());
       await lift();
@@ -63,6 +74,14 @@ async function run(page,kind,center) {
       results[mode]=await page.evaluate(({down,held})=>({
         pressure:[down,held,fixture.pressure()],actions:fixture.events.splice(0)
       }),{down,held});
+      if (["form","command","endpoint","owner","lift"].includes(mode)) await page.evaluate(()=>{
+        const {button,panel}=fixture;
+        panel.parentNode.id="post";
+        panel.parentNode.removeAttribute("action");
+        document.forms[1].id="other";
+        button.setAttribute("form","post");
+        button.value="save";
+      });
     }
     if(kind==="touch") await withTouch(page,press);
     else if(kind==="mouse") await press({
@@ -263,8 +282,8 @@ for(const engine of [chromium,webkit,firefox]) {
       for(const kind of engine===chromium?["mouse","space","touch"]:["mouse","space"]) {
         const rows=variant[kind]=await run(page,kind,center);
         if(!baseline) for(const [mode,row] of Object.entries(rows)) {
-          const valid=["plain","same","fresh"].includes(mode);
-          assert.deepEqual(row,{pressure:[1,Number(valid),0],actions:valid?["native","submit"]:[]},
+          const valid=["plain","same","repaint","fresh"].includes(mode);
+          assert.deepEqual(row,{pressure:[1,Number(valid||mode==="lift"),0],actions:valid?["native","submit"]:[]},
             engine.name()+" "+kind+" "+mode+" "+JSON.stringify(row));
         }
       }
