@@ -170,6 +170,19 @@ async function replay({reference,travel,dir,reduced,zero,baseline}) {
     pull(60,450);
     const [face] = button.getAnimations();
     check(face.effect.getTiming().duration===menuTiming(spring).duration,"custom return clock");
+    // A first gesture can finish before the initial resize notification.
+    // Neither that notification nor a taller line changes the tray's span.
+    const painted = () => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const mid = pause(40);
+    for (const height of [60,80]) {
+      button.style.height = height+"px";
+      await painted();
+      check(effects().length===2 && Math.abs(position()-mid)<.1,"resize skipped release at "+height);
+    }
+    root.style.width = "320px";
+    await painted();
+    idle();
+    check(custom.open && position()===75.5,"resize lost destination");
     custom.destroy();
     idle();
   }

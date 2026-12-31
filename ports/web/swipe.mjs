@@ -226,7 +226,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     // the row so the browser need not resize the flex container per frame.
     let wide = Math.abs(from)>Math.abs(to) ? from : to;
     if (turn && edge*turn.x>edge*wide) wide = turn.x;
-    draw(wide,{from:wide,edge,touch:committed,committed});
+    width ??= root.clientWidth;
+    draw(wide,{from:wide,edge,touch:committed,committed,width});
     const clip = x => {
       const inset = Math.abs(wide)-Math.sign(wide)*x;
       return wide>0 ? "inset(0px "+inset+"px 0px 0px)" : "inset(0px 0px 0px "+inset+"px)";
@@ -242,7 +243,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     ] : {[key]:[format(from),format(to)]};
     const face = button.animate(frames("transform",x=>"translateX("+x+"px)"),options);
     const tray = area.animate(frames("clipPath",clip),options);
-    flight = {face,tray,edge,committed};
+    flight = {face,tray,edge,committed,width,to};
     reduced.addEventListener("change",land);
     face.onfinish = face.oncancel = tray.oncancel = land;
   }
@@ -601,9 +602,13 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
   },{signal});
   const observer = new ResizeObserver(() => {
     if (drag && !valid(root.getBoundingClientRect())) cancel();
+    if (!drag && opened) measureSlots();
+    // The first delivery and height-only changes can arrive mid-release.
+    // Keep both animations when their horizontal geometry is unchanged.
+    if (flight && root.clientWidth===flight.width && available() && rtl===mirrored() &&
+        (!opened || opened*span(opened,flight.width)===flight.to)) return;
     if (flight) land();
     if (!drag && opened) {
-      measureSlots();
       if (!available() || !span(opened) || rtl !== mirrored()) close();
       else draw(opened*span(opened));
     }
