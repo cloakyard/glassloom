@@ -1,5 +1,5 @@
 {
-  "version": "glassloom-0500bc19b7568854",
+  "version": "glassloom-197c58ab831edaf8",
   "sha256": "b24af1b0c54de0b5683a6ca50be950531a62265759c4e72a5a443967f3a15c6e",
   "reproducible": true,
   "browsers": {
@@ -613,7 +613,7 @@
           "bandRepair": 20320,
           "bandCold": 84844,
           "capsule": 16854,
-          "material": 15300,
+          "material": 16171,
           "separated": 67132,
           "strip": 4448,
           "pairedMotion": [
@@ -686,7 +686,7 @@
           "bandRepair": 20320,
           "bandCold": 84844,
           "capsule": 16854,
-          "material": 15300,
+          "material": 16171,
           "separated": 67132,
           "strip": 4448,
           "pairedMotion": [

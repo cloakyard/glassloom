@@ -99,7 +99,7 @@ impl GlassMaterialThickness {
         // Fit against SwiftUI standard faces. Use one blur footprint in logical
         // pixels on every backend and keep backdrop tint separate from chroma.
         let index = self as usize;
-        let blur = [6.5, 7., 8., 11., 13.5][index] * profile.value(MaterialBlurScale);
+        let blur = [11.5, 12., 12.5, 13., 13.5][index] * profile.value(MaterialBlurScale);
         let opacity = if dark {
             [0.79, 0.82, 0.85, 0.89, 0.93]
         } else {

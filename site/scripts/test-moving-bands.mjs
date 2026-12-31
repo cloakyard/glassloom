@@ -62,6 +62,31 @@ test("only full tint skips a standard material's blur footprint",()=>{
   assert.equal(plate(1.07).depth,4);
 });
 
+test("odd material snapshots cover both filter neighbors through every mip",()=>{
+  const panel={...box(97.5,143,90,38),radius:18,standard:{thickness:"regular"}};
+  const read=prepareLayers([panel],333,247,true).batches[0].bounds;
+  assert.ok(read.width*read.height < 333*247/4);
+  // Follow each outer bilinear tap back through the actual chain of
+  // half-sized textures, including axes that reach one texel early.
+  for (const size of [7,159,256,333]) for (const scale of [.5,1,1.25,2]) {
+    const lens={...panel,x:size*.4/scale-18,y:5,width:36,scale};
+    const {read,level,values:p}=prepareLayers([lens],size,128,true).batches[0].layers[0];
+    for (const side of [-1,1]) for (let d=1;d<=level;d++) {
+      let count=Math.max(1,size>>d);
+      const edge=p[0]+side*(p[2]+.5+.75*p[7]);
+      let x=edge*count/size;
+      for (let i=d;i>0;i--) {
+        const index=Math.max(0,Math.min(count-1,Math.floor(x-.5)+(side>0?1:0)));
+        const parent=Math.max(1,size>>(i-1));
+        x=(index+.5)*parent/count;
+        count=parent;
+      }
+      const pixel=Math.max(0,Math.min(size-1,Math.floor(x-.5)+(side>0?1:0)));
+      assert.ok(pixel>=read.x && pixel<read.x+read.width);
+    }
+  }
+});
+
 test("moving glass restores just the two lower scissors when artwork changes",()=>{
   const ink={width:24,height:24};
   function frame(dx,key,previous) {

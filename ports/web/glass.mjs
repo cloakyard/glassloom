@@ -354,9 +354,30 @@ function sampleReach(p) {
   return Math.max(1 + bend + Math.max(1.5 * frost, 4 * scale), 10 * scale);
 }
 
+// Project the outer sample into every usable mip. A bilinear read can
+// reach the texel half a cell before it. Each level halves odd dimensions
+// down, so include the full parent block from either edge. A one-pixel
+// axis stays at one even when the other axis generates more levels.
+function materialStart(edge, size, depth) {
+  let start = edge;
+  for (let block = 2; block <= 1 << depth; block *= 2) {
+    const cells = Math.floor(size / block);
+    if (cells <= 1) return 0;
+    start = Math.min(start, block * Math.floor(edge * cells / size - .5));
+  }
+  return start;
+}
+
 // The first snapshot and the dependency test must cover the same samples.
 function sampleRegion(p, depth, width, height) {
   if ((p[19] & 3) === 3) return {x: 0, y: 0, width, height}; // transposed button probes
+  if (!p[15] && depth) {
+    const reach = sampleReach(p);
+    return region(materialStart(p[0] - p[2] - reach, width, depth),
+      materialStart(p[1] - p[3] - reach, height, depth),
+      width - materialStart(width - p[0] - p[2] - reach, width, depth),
+      height - materialStart(height - p[1] - p[3] - reach, height, depth), width, height);
+  }
   // Include both linear taps on odd-sized mip levels. A clip restricts
   // writes only. Probes can still reach the entire lens.
   const pad = sampleReach(p) + 3 * (1 << depth) + (p[15] > 1 ? p[14] / 4 : 0);
