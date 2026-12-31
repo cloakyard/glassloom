@@ -37,7 +37,7 @@ async function installStudy({backend,overlay,frames}) {
   const solid = backend === "Solid", webgl = backend === "WebGL 2";
   if (webgl) Object.defineProperty(navigator,"gpu",{value:undefined});
   const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
-  const calls = {drawArrays:0,generateMipmap:0,blitFramebuffer:0};
+  const calls = {drawArrays:0,generateMipmap:0,blitFramebuffer:0,bindTexture:0,texParameteri:0};
   const methods = Object.keys(calls);
   let queue, submits = 0;
   const draws = () => webgl ? calls.drawArrays : submits;

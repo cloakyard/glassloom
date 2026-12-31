@@ -171,7 +171,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
   let sharedVertex, glass, ink, copy, box, uniforms, frame, target, snapshot, artwork;
   let tile, tileSide, copyOrigin;
   let glassHeight, inkHeight, lastHeight = 0, lastInkHeight = 0;
-  let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0;
+  let snapshotFrame, retained, filteredDepth = 0, capacityLevels = 0, snapshotDepth;
   // Try the canvas and one snapshot first, even on a 1x retry. Reserve
   // a separate full-size target for devices that reject the flipped copy.
   let fullOverlay = false;
@@ -345,6 +345,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     if (copy) bindSnapshot();
     const previous = snapshot;
     snapshot = texture(levels);
+    snapshotDepth = levels - 1;
     if (copy) {
       for (const rect of retained.parts ?? [retained.region ?? {x:0, y:0, width, height}]) {
         gl.copyTexSubImage2D(tex, 0, rect.x, rect.y, rect.x, rect.y, rect.width, rect.height);
@@ -595,9 +596,11 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
     prepareTarget(direct);
     if (depth + 1 > capacityLevels) growSnapshot(depth + 1, direct);
     const snapshotSource = direct || retained;
+    // The upload and every following draw use the snapshot, except
+    // when an unkeyed joined scene first uploads into its target.
+    gl.bindTexture(tex, snapshotSource ? snapshot : target);
     if (!retained?.reuse || retained.patches) {
       damage.length = 0;
-      gl.bindTexture(tex, snapshotSource ? snapshot : target);
       if (!fullUpload && retained?.region) {
         try {
           for (const {x,y,width,height} of retained.patches ?? retained.parts ?? [retained.region]) {
@@ -614,6 +617,7 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
           gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
         }
       } else gl.texSubImage2D(tex, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      if (!snapshotSource) gl.bindTexture(tex, snapshot);
       if (verifyRecovery) check("backdrop upload");
       filteredDepth = 0;
     }
@@ -640,7 +644,6 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       // with distinct framebuffer bindings. Overwrite the whole canvas
       // in one triangle without binding the snapshot for reading.
       gl.useProgram(copy);
-      gl.bindTexture(tex, snapshot);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       damage.length = 0;
     } else if (retained) {
@@ -655,21 +658,20 @@ async function initialize(gl, canvas, overlay, signal, standalone, {lowMemory = 
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, frame);
     }
     gl.enable(gl.SCISSOR_TEST);
-    gl.bindTexture(tex, snapshot);
     gl.useProgram(glass);
     const outputHeight = direct ? height : 0;
     if (lastHeight !== outputHeight) {
       gl.uniform1f(glassHeight, outputHeight);
       lastHeight = outputHeight;
     }
-    let previousDepth, liveImage;
+    let liveImage;
     for (let i = firstBatch; i < batches.length; i++) {
       const batch = batches[i];
       const {updates, layers, depth} = batch;
       const store = retained && batch === last;
-      if (previousDepth !== depth) {
+      if (snapshotDepth !== depth) {
         gl.texParameteri(tex, gl.TEXTURE_MAX_LEVEL, depth);
-        previousDepth = depth;
+        snapshotDepth = depth;
       }
       const ready = filteredDepth;
       if ((!snapshotSource || batch !== batches[0]) && !retained?.reuse) {
