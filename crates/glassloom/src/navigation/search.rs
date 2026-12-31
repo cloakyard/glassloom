@@ -317,7 +317,13 @@ impl GlassTabSearch {
         // The rims close the gap during the first eighth of inward pull.
         // Release the extra width smoothly before the Back button settles.
         let slack = (1. - 8. * pull).max(0.);
-        let bridge = 8. * (1. - slack * slack) * (1. - f).max(0.).powi(2) * (1. + f);
+        // Mirror editor.css. Keep the rail near Search during the handoff
+        // to Back, with no velocity change at either end of the correction.
+        let handoff = (1. - (5. * f - 3.).powi(2)).max(0.);
+        let bridge = 8.
+            * (1. - slack * slack)
+            * (1. - f).max(0.).powi(2)
+            * (1. + f + 0.9 * handoff * handoff);
         let left = ((width - 83.) * (1. - f) + 88. * f - 80. * e).max(0.);
         let right = width - edge - 36. * e - tuck;
         let field = rect(left, y, (right - left).max(side), side);
@@ -678,15 +684,23 @@ mod tests {
                     field.left() - rail.right()
                 }
             };
+            let mut last_gap = px(0.);
             for ms in 1..=150 {
                 let now = t + Duration::from_millis(ms);
                 let frame = dock.sample(Selected, phone(), now, false).unwrap();
                 let lifted = frame.pressed_field_plate(78. / 62.);
                 assert!(gap(frame.rail, lifted) >= px(-0.001));
+                // After the first squeeze, the gap should never close again
+                // while the tab labels fade and Back becomes visible.
+                if frame.fold >= 0.4 {
+                    let separation = gap(frame.rail, frame.field);
+                    assert!(separation >= last_gap);
+                    last_gap = separation;
+                }
                 assert_eq!(frame.hit_test(frame.field.center()), Some(Target::Field));
                 if ms == 25 || ms == 50 {
                     // Same logical widths as the 402 pt browser replay.
-                    let expected = if ms == 25 { 3.05 } else { 8.46 };
+                    let expected = if ms == 25 { 3.05 } else { 7.35 };
                     assert!((gap(frame.rail, frame.field) - px(expected)).abs() < px(0.05));
                     let mut reverse = dock.clone();
                     let turn = reverse.sample(Tabs, phone(), now, false).unwrap();

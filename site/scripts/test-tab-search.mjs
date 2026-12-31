@@ -288,6 +288,15 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false,entry="select",
 async function earlyReversals(page,width) {
   for (const dir of ["rtl","ltr"]) {
     await page.evaluate(dir=>document.documentElement.dir=dir,dir);
+    // Match the compact Rust rail, including the interval when its text
+    // disappears. Exercise both directions without archived movie frames.
+    if (width===402) {
+      const frames=await page.evaluate(trace,{timestamps:[25,33,40,45,50,60,75,100]});
+      const gaps=frames.map(([l,r,x,y])=>dir==="rtl" ? l-y : x-r);
+      assert(Math.abs(gaps[0]-3.05)<.05 && Math.abs(gaps[4]-7.35)<.05,
+        "Shared Rust/Web inner rim gap in "+dir+" "+gaps);
+      assert(gaps.every((gap,i)=>!i || gap>=gaps[i-1]),"Search rims closed twice in "+dir);
+    }
     // Match Rust when the tab has arrived but its final display callback
     // was skipped. The second tap expands the detached field from rest.
     if (width===820) for (const interrupt of ["dense","sparse"]) {
@@ -974,13 +983,13 @@ async function run(engine,dir) {
           // separate limits so a slower repeat cannot mask a regression.
           const limits=[
             {max:[1,15.5,19,8],mae:[.5,2.65,2.5,2]},
-            {max:[1,34.5,28,10],mae:[.5,4.8,4.3,2.2]},
+            {max:[1,33.3,28,10],mae:[.5,4.7,4.3,2.2]},
             {max:[1,15.5,19,8],mae:[.5,2.16,2.8,1.6]},
           ];
           for (const [trial,result] of [report.edges,...report.repeats].entries()) {
             const gap=report.gaps[trial];
             assert.equal(gap.count,captures[trial].length);
-            assert(gap.max<7 && gap.mae<[1.45,2,1.35][trial],
+            assert(gap.max<7 && gap.mae<[1.41,1.88,1.26][trial],
               `Search rim gap drift in take ${trial+1} (max ${gap.max}, mean ${gap.mae})`);
             for (const [i,name] of edges.entries()) {
               const {count,max,mae}=result[name];
@@ -988,10 +997,6 @@ async function run(engine,dir) {
               assert(max<limits[trial].max[i] && mae<limits[trial].mae[i],
                 `Expansion drift on ${name} in take ${trial+1} (max ${max}, mean ${mae})`);
             }
-          }
-          for (const [ms,expected] of [[25,3.05],[50,8.46]]) {
-            const [,rail,field]=expansion[timestamps.indexOf(ms)];
-            assert(Math.abs(field-rail-expected)<.05,"Shared Rust/Web inner rim gap at "+ms+" ms");
           }
           // The inward pull and the subsequent leading-edge overshoot.
           for (const ms of [101.7,196.7]) {

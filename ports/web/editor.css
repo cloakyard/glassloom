@@ -515,8 +515,12 @@
      back to the normal Back spacing as the rail finishes folding. */
   --slack: max(0, 1 - 8 * var(--gl-search-pull,0));
   --remaining: max(0, 1 - var(--fold));
+  /* Keep the two rims close as the destinations fade into Back. The
+     squared pulse joins the ordinary rail at 40% and 80% with zero slope. */
+  --handoff-phase: calc(5 * var(--fold) - 3);
+  --handoff: max(0, 1 - var(--handoff-phase) * var(--handoff-phase));
   --bridge: calc(8px * (1 - var(--slack) * var(--slack)) *
-    var(--remaining) * var(--remaining) * (1 + var(--fold)));
+    var(--remaining) * var(--remaining) * (1 + var(--fold) + .9 * var(--handoff) * var(--handoff)));
   --rail-width: max(44px,var(--bridge) + min(var(--span) * (1 - var(--fold)) + 48px * var(--fold),
     var(--field-start) - var(--edge) - 8px));
 }
