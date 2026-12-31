@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-STUDY = runpy.run_path(str(Path(__file__).resolve().parents[1] / "evidence/verification/material-bars/verify.py"))
+STUDY = runpy.run_path(str(Path(__file__).with_name("verify-material-bars.py")))
 
 
 def fixture(scale, phase):
@@ -54,6 +54,15 @@ class MaterialBars(unittest.TestCase):
         self.assertLess(summary["after"], summary["before"])
         self.assertEqual(summary["better"], 29)
         self.assertEqual(summary["worseByThickness"], [0, 0, 0, 0, 1])
+
+    def test_reject_stale_material_after_a_background_swap(self):
+        strips = np.zeros((5, 2, 560, 3))
+        strips[:, :, :120] = 255
+        STUDY["transition"](strips, shifted=True)
+        # One stale plate still has the right center and width.
+        strips[-1] = 255 - strips[-1]
+        with self.assertRaisesRegex(AssertionError, "stale"):
+            STUDY["transition"](strips, shifted=True)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ const url = new URL("/showcase/materials/", process.env.SITE_URL || "http://loca
 const grader = fileURLToPath(new URL("../../scripts/verify-web-material.py", import.meta.url));
 const steps = (await readFile(new URL("../../ports/material.steps", import.meta.url), "utf8")).trim().split("\n");
 
-export async function record(browser, live, scale, {setup, output, surface = "WebGPU"} = {}) {
+export async function record(browser, live, scale, {setup, output, surface = "WebGPU", inspect} = {}) {
   const dir = await mkdtemp(join(tmpdir(), "glassloom-material-"));
   const page = await browser.newPage({viewport: {width: 1230, height: 970}, deviceScaleFactor: scale, colorScheme: "light"});
   const errors = [];
@@ -25,6 +25,7 @@ export async function record(browser, live, scale, {setup, output, surface = "We
     const chart = page.locator(".chart");
     const canvas = chart.locator("canvas").last();
     assert.equal(await canvas.isVisible(), live);
+    if (inspect) await inspect(page, canvas);
     // The recorder samples the bare backdrop at (5, 4). Square the outer
     // frame only, retaining all five rounded surfaces and the page's grid.
     await page.addStyleTag({content: ".chart {position:fixed!important;left:0;top:0;width:640px;z-index:1;border-radius:0!important}"});

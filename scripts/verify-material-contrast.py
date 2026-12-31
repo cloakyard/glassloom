@@ -128,8 +128,7 @@ def frame(folder, row, scale):
     return result
 
 
-def references():
-    folder = ARCHIVE / "swiftui"
+def references(folder=ARCHIVE / "swiftui"):
     rows = read(folder / "states.json")
     expected = {
         theme + "-" + prefix + state
@@ -181,24 +180,32 @@ def scan(image):
     )
 
 
-def edge_widths(strips):
-    """10–90% transition widths in points across the navy/cream boundary."""
+def transition(strips, *, shifted=None):
+    """10%, 50% and 90% crossings in points relative to the navy/cream boundary."""
     # Use identical reference bands for every renderer. The boundary is
     # at x=160. Local endpoints are averages over x=40:56 and x=230:246.
     # Signed division works in either direction when the colors swap.
-    widths = []
+    edges = []
     for line in strips.mean(1) @ [0.2126, 0.7152, 0.0722]:
         left, right = line[:16].mean(), line[190:206].mean()
-        assert abs(right - left) > 5, "missing navy/cream transition"
+        assert abs(right - left) > 5, "missing transition across navy/cream bands"
+        if shifted is not None:
+            assert (right < left) == shifted, "stale navy/cream transition"
         curve = (line[:206] - left) / (right - left)
         crossings = []
-        for threshold in (0.1, 0.9):
+        for threshold in (0.1, 0.5, 0.9):
             positions = np.flatnonzero(curve >= threshold)
             assert len(positions) and 0 < positions[0] < 205
             k = positions[0]
             crossings.append(k - 1 + (threshold - curve[k - 1]) / (curve[k] - curve[k - 1]))
-        widths.append(crossings[1] - crossings[0])
-    return np.array(widths)
+        # scan() begins with the column centered at x = 40.5 pt.
+        edges.append(crossings)
+    return np.array(edges) + (40.5 - 160)
+
+
+def edge_widths(strips):
+    edges = transition(strips)
+    return edges[:, 2] - edges[:, 0]
 
 
 def bar_signal(frame):
