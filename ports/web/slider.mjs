@@ -362,8 +362,11 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // A stationary hold has a fresh up timestamp. A blocked event
     // queue can instead deliver that up after the entire release
     // would have elapsed. Never start a new throw from a stale lift.
-    const begin = win.performance.now();
-    if (begin-released>=glide.duration) return false;
+    // A partially delayed lift has already spent part of its flight.
+    // Keep the binding on the same input clock as the returning cap.
+    const now = win.performance.now();
+    const begin = Number.isFinite(released) && released>=0 ? Math.min(released,now) : now;
+    if (now-begin>=glide.duration) return false;
     const from = field.valueAsNumber;
     if (from<=low || from>=high) return false;
     // Work in rail pixels. A slow release returns to the lift value.
@@ -564,7 +567,6 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
         if (track) ownsTrack() ? commit() : restore();
         if (contact.aborted || signal.aborted || !field.isConnected || field.matches(":disabled")) return false;
       }
-      const started = onBegin && (finger ? event.timeStamp : win.performance.now());
       const candidate = measure(event);
       if (!candidate) return false;
       // A direct touch on the bare rail can belong to a scrolling parent.
@@ -593,7 +595,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
       track.form?.addEventListener("reset",formReset);
       clearAdjustment();
       start = preview = field.value;
-      onBegin?.(event.pointerType,started);
+      onBegin?.(event.pointerType,event.timeStamp);
       // Give a media scrubber a reversible down preview. A second contact,
       // scroll or interruption still owns the rollback until pointerup.
       if (previewOnPress && track && !track.grip && ownsTrack()) write(position(event));
@@ -739,7 +741,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
     // without rolling back or synthesizing a second input/change pair.
     const original = start, focus = blurs;
     const confirm = start != null && preview !== start && field.value === preview;
-    if (!releaseTrack()) return event.preventDefault();
+    if (!releaseTrack(event.timeStamp)) return event.preventDefault();
     cancel();
     // onEnd may focus another editor and even return focus synchronously.
     // The drag is already detached during that callback, so blur could

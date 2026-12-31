@@ -393,21 +393,19 @@ export function watchChoices(group,interrupt) {
 export function watchContact(element,event,options,interrupt) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
-  // Keep an interrupted finger on the same input clock as an ordinary
-  // lift. Lifecycle events and mutations have no contact timestamp.
-  // Keep the pointer cause separate from the touch-only clock. A pen
-  // losing capture can unwind its press too, unlike a detached control.
-  const stop = e => interrupt(event.pointerType==="touch" ? e.timeStamp : undefined,e);
+  // Match the clock of a normal lift, even when a whole gesture queues
+  // behind a busy frame. Lifecycle and DOM interruptions have no input time.
+  const stop = e => interrupt(e.timeStamp,e);
   const checkRemoval = watchGesture(element,options.signal,() => interrupt());
   // With multiple mouse buttons down, releasing the primary button
   // sends pointermove. The final pointerup may belong to another button.
   const mouse = event.pointerType === "mouse";
   if (mouse) win.addEventListener("pointermove", e => {
-    if (e.pointerId === id && !(e.buttons & 1)) interrupt();
+    if (e.pointerId === id && !(e.buttons & 1)) stop(e);
   }, options);
   win.addEventListener("pointerup", e => {
     if (e.pointerId !== id) return;
-    if (mouse && e.button !== 0) interrupt();
+    if (mouse && e.button !== 0) stop(e);
     // Programmatic dispatch can beat the observer's microtask.
     else checkRemoval();
   }, options);
@@ -490,7 +488,7 @@ export function anyContactPoint(event,test) {
 // surrounding presentation. Always revoke the press first. Leave the key
 // on its normal path only when the event actually reaches that owner.
 function cancelWithEscape(event,interrupt,owner) {
-  interrupt();
+  interrupt(event.timeStamp);
   if (owner && event.composedPath().includes(owner)) return;
   event.preventDefault();
   event.stopPropagation();
@@ -694,7 +692,8 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     const pendingPan = retainPan && start.touch && start.afterHold===undefined;
     const sample = pen || (!nativeClick && (!start.axis || coalesced || pendingPan));
     const points = sample && event.type==="pointermove" ? contactSamples(event) : undefined;
-    if (pen && points?.some(auxiliaryPen)) return finish();
+    const auxiliary = pen && points?.find(auxiliaryPen);
+    if (auxiliary) return finish(undefined,auxiliary.timeStamp,auxiliary);
     if (nativeClick) return move(start,event);
     // Lock the axis on the same excursion whether moves arrive separately
     // or in one packet. A vertical start must not become a full row swipe.
@@ -748,7 +747,9 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     try {
       const checkRemoval = watchContact(element,event,options,interrupt);
       doc.addEventListener("pointerup",e => {
-        if (id === e.pointerId) finish(auxiliaryPen(e) ? undefined : e);
+        if (id !== e.pointerId) return;
+        if (auxiliaryPen(e)) interrupt(e.timeStamp,e);
+        else finish(e);
       },options);
       doc.addEventListener("keydown",e => {
         if (e.key !== "Escape" || e.isComposing) {
@@ -799,7 +800,7 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     }
     doc.addEventListener("pointermove",e => {
       if (contact.id !== e.pointerId) return;
-      if (auxiliaryPen(e)) interrupt();
+      if (auxiliaryPen(e)) interrupt(e.timeStamp,e);
       else update(contact,e);
     },options);
   },{signal});
@@ -828,5 +829,5 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
   }
   element.addEventListener("click",guardClick,{signal,capture:true});
   signal.addEventListener("abort",() => { labelGuard?.abort(); finish(); },{once:true});
-  return stamp => finish(undefined,contact?.touch && Number.isFinite(stamp) ? stamp : undefined);
+  return stamp => finish(undefined,Number.isFinite(stamp) ? stamp : undefined);
 }

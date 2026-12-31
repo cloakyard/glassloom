@@ -196,7 +196,7 @@ function thumbMotion({win,signal,rail,thumb:el,width,restHeight,touch,pointer,sp
     },
     release(stamp) {
       held = false;
-      spring.release(clock.input(size===touch ? stamp : undefined),false,size===touch ? rebound : undefined);
+      spring.release(clock.input(stamp),false,size===touch ? rebound : undefined);
       schedule();
     },
     reset() { held = false; reset(); },

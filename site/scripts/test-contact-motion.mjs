@@ -1,10 +1,10 @@
-// A blocked main thread may deliver an entire touch just before paint.
+// A blocked main thread may deliver an entire gesture just before paint.
 // Compare the same press and release times with and without input delay.
 // Use the mounted controls so both optical and binding clocks participate.
 export async function checkContactMotion(page,src) {
   const records = await sampleContactMotion(page,src);
   const failures = records.filter(row=>!row.matched);
-  if (failures.length) throw Error("Delayed touch motion "+JSON.stringify(failures));
+  if (failures.length) throw Error("Delayed contact motion "+JSON.stringify(failures));
   return records;
 }
 
@@ -22,7 +22,7 @@ export async function sampleContactMotion(page,src) {
       frames.clear();
       for (const fn of batch) fn(now);
     }
-    function replay(name,delay,up,at,ending) {
+    function replay(name,delay,up,at,ending,pointerType) {
       const start = now+1200;
       now = start;
       const changes = [];
@@ -64,8 +64,11 @@ export async function sampleContactMotion(page,src) {
       function send(type,time,offset=0,dy=0,primary=true) {
         now = start+(delay ? at : time);
         const b = field.getBoundingClientRect();
-        const event = new PointerEvent(type==="lostpointercapture" ? type : "pointer"+type,
-          {bubbles:true,cancelable:true,pointerId:primary ? 9 : 10,isPrimary:primary,pointerType:"touch",
+        const chord = type==="chord";
+        const event = type==="escape" ? new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true})
+          : new PointerEvent(chord ? "pointermove" : type==="lostpointercapture" ? type : "pointer"+type,
+          {bubbles:true,cancelable:true,pointerId:primary ? 9 : 10,isPrimary:primary,pointerType,
+          buttons:chord ? (pointerType==="mouse" ? 2 : 3) : Number(type==="down" || type==="move"),
           clientX:b.left+b.width*fraction+offset,clientY:b.top+b.height/2+dy});
         Object.defineProperty(event,"timeStamp",{value:start+time});
         field.dispatchEvent(event);
@@ -74,7 +77,11 @@ export async function sampleContactMotion(page,src) {
         send("down",0);
         if (up!=null) {
           if (ending==="pan") send("move",up,0,32);
-          else {
+          else if (ending==="drag" || ending==="reverse") {
+            send("move",up/3,24);
+            if (ending==="reverse") send("move",2*up/3,0);
+            send("up",up,ending==="drag" ? 24 : 0);
+          } else {
             if (name==="picker") send("move",up/2,132);
             if (ending && name==="switch") send("move",up/2,24);
             if (ending==="second") send("down",up,0,0,false);
@@ -98,20 +105,28 @@ export async function sampleContactMotion(page,src) {
       window.requestAnimationFrame = fn=>{ frames.set(++id,fn); return id; };
       window.cancelAnimationFrame = i=>frames.delete(i);
       const records = [];
-      for (const name of ["switch","picker","button","slider"]) {
+      for (const name of ["switch","picker","button","slider"]) for (const pointerType of ["touch","pen","mouse"]) {
         // Test interruption at the original event time, with no intervening
         // paint. Include a reused pointer ID and a different finger.
         const cases = [[null,94],[32,82],[204,250],[204,1100],[32,190,"cancel"],
-          [128,164,"lostpointercapture"],[104,149,"second"],[32,190,"regrip"],[32,190,"down"]];
-        if (name==="switch") cases.push([104,149,"pan"]);
+          [128,164,"lostpointercapture"],[32,190,"regrip"],[32,190,"down"]];
+        if (pointerType==="touch") cases.push([104,149,"second"]);
+        if (name==="switch") {
+          cases.push([104,149,"pan"],[240,275,"drag"],[240,275,"reverse"],[240,1100,"drag"],[128,164,"escape"]);
+          // Primary mouse button lifted while secondary is held, or a pen barrel press.
+          if (pointerType!=="touch") cases.push([128,164,"chord"]);
+        }
         for (const [up,at,ending] of cases) {
-          const a = replay(name,false,up,at,ending), b = replay(name,true,up,at,ending);
-          const expected = up==null || ending ? "" : name==="switch" ? "true" : name==="picker" ? "1" : "";
+          const a = replay(name,false,up,at,ending,pointerType), b = replay(name,true,up,at,ending,pointerType);
+          // Synthetic pointerup does not generate the native mouse or pen click.
+          const tap = up!=null && !ending;
+          const toggle = name==="switch" && (ending==="drag" || (tap && pointerType==="touch"));
+          const expected = toggle ? "true" : name==="picker" && tap ? "1" : "";
           const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-contrast: more)").matches;
           const matched = (up!=null || reduced || a.values[0]!==0) &&
             a.changes.join()===expected && b.changes.join()===expected && a.pending===b.pending &&
             a.values.every((v,i)=>Math.abs(v-b.values[i])<.001) && (at!==1100 || !b.pending);
-          records.push({name,up,at,ending,onTime:a,queued:b,matched});
+          records.push({name,pointerType,up,at,ending,onTime:a,queued:b,matched});
         }
       }
       return records;

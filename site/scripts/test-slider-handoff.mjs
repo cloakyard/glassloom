@@ -33,17 +33,17 @@ function run({reduce,sparse}) {
       host.style.cssText="width:252px;--gl-media-thumb:rgb(232,245,255)";
       host.dir=rtl?"rtl":"ltr";
       const field=host.firstChild;
-      let changes=0;
+      let changes=0, replayed=false, missed=0;
       field.onchange=()=>changes++;
       const controller=glass.mountMediaSlider(field,{width:37,height:24,
         pointer:{width:44,height:28,trackExpansion:3}});
       const {thumb,layers:[track,lens],rail}=controller;
       const box=field.getBoundingClientRect();
-      function send(type,kind,x) {
+      function send(type,kind,x,stamp=now) {
         const e=new PointerEvent("pointer"+type,{pointerType:kind,pointerId:4,isPrimary:true,
           bubbles:true,buttons:type==="down" || type==="move"?1:0,
           clientX:box.left+(rtl?252-x:x),clientY:box.top+22});
-        Object.defineProperty(e,"timeStamp",{value:now});
+        Object.defineProperty(e,"timeStamp",{value:stamp});
         field.dispatchEvent(e);
       }
       function sample() {
@@ -126,11 +126,42 @@ function run({reduce,sparse}) {
         tick(now+1200);
         if (pending.size || Math.abs(sample()[0]-(reduce?37:first==="touch"?57:44))>.001)
           throw Error("Fresh input inherited the previous transfer");
-        send("cancel",first,x);
+        // A keyboard step takes ownership at keydown. If the step has
+        // waited longer than the return spring, never replay that lift.
+        const key=new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true});
+        Object.defineProperty(key,"timeStamp",{value:now});
+        if (sparse) now+=600;
+        field.dispatchEvent(key);
+        send("up",first,x);
+        tick(now+(sparse?0:600));
+        replayed=!!(pending.size || lens.enabled() || thumb.style.transform || changes!==Number(endpoint));
       }
       controller.destroy();
+      if (!endpoint && !gap && first==="touch" && second==="touch") {
+        // A blocked main thread can deliver the lift halfway through
+        // momentum. Its binding and cap must catch up on the same frame.
+        for (const sampling of ["smoothed","delivered"]) {
+          const coast=glass.mountMediaSlider(field,{touch:{dragThreshold:10,momentum:{sampling}}});
+          coast.setValue(.5);
+          changes=0;
+          send("down","touch",126);
+          for (const x of [150,158,166]) {
+            tick(now+50);
+            send("move","touch",x);
+          }
+          const lift=now;
+          if (sparse) now+=200;
+          send("up","touch",166,lift);
+          for (const ms of [210,449,450,900]) {
+            tick(lift+ms);
+            path.push([field.valueAsNumber,coast.thumb.getBoundingClientRect().width,changes]);
+            if (changes!==Number(reduce || ms>=450)) missed++;
+          }
+          coast.destroy();
+        }
+      }
       host.remove();
-      rows.push({rtl,first,second,gap,endpoint,delta,path});
+      rows.push({rtl,first,second,gap,endpoint,delta,path,replayed,missed});
     }
   }
   return rows;
@@ -152,9 +183,11 @@ for (const engine of [chromium,firefox,webkit]) {
         count:rows.length,peaks:Object.fromEntries(["width","height","center","magnification",
           "dispersion","opacity","lift","pull","coverage"].map((name,i)=>[name,max(i)])),
         jumps:rows.filter(r=>r.delta.some(v=>v>.01)).length,
+        replayed:sparse.filter(r=>r.replayed).length,missed:sparse.reduce((n,r)=>n+r.missed,0),
         sparse:rows.filter((r,i)=>JSON.stringify(r.path)!==JSON.stringify(sparse[i].path)).length}));
       if (!process.argv.includes("--measure")) for (const [i,row] of rows.entries()) {
         assert(row.delta.every(v=>v<.001),JSON.stringify(row));
+        for (const result of [row,sparse[i]]) assert(!result.replayed && !result.missed,JSON.stringify(result));
         assert.deepEqual(sparse[i].path,row.path,JSON.stringify([row.first,row.second,row.gap,row.endpoint]));
       }
     }

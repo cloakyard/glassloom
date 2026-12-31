@@ -10,7 +10,7 @@ import {checkContactMotion,sampleContactMotion} from "./test-contact-motion.mjs"
 const tabs = process.argv[2]==="--tabs";
 const packages = process.argv.slice(tabs ? 3 : 2);
 assert.equal(packages.length,2,"Pass the earlier and current glassloom-web folders");
-const report = {input:"Synthetic touch and manual paint clock",engines:{}};
+const report = {input:"Synthetic pointer events and manual paint clock",engines:{}};
 for (const engine of [chromium,firefox,webkit]) {
   const browser = await engine.launch();
   try {
@@ -32,7 +32,7 @@ for (const engine of [chromium,firefox,webkit]) {
       const replay = tabs ? (i ? checkTabClock : sampleTabClock)
         : (i ? checkContactMotion : sampleContactMotion);
       const records = await replay(page,"/index.mjs");
-      assert.equal(records.length,tabs ? 98 : 37);
+      assert.equal(records.length,tabs ? 98 : 117);
       assert.deepEqual(await page.pageErrors(),[]);
       runs[i ? "current" : "earlier"] = {module:version,matched:records.filter(r=>r.matched).length,records};
       await page.close();

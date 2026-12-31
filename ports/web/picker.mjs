@@ -296,7 +296,7 @@ export function mountPicker(group, onChange, optics = {}) {
       if (motion && (origin===selected || caught)) {
         drag.pointing = false;
         step = drag.box.width/choices.length/controlScale(drag.box,style).sx;
-        drag.from = motion.press(drag.touch ? e.timeStamp : undefined);
+        drag.from = motion.press(e.timeStamp);
         // SwiftUI keeps the selected face in place for a touch that starts
         // in Reduce Motion. Only the label under the finger dims until lift.
         // Changing the setting during an existing grip keeps its position.
@@ -310,7 +310,7 @@ export function mountPicker(group, onChange, optics = {}) {
       // A direction change can mirror every button without moving the
       // group. A held press must not commit the newly underlying option.
       if (drag.choices.changed() || !available(drag.origin) || !sameBox(drag.box,group.getBoundingClientRect()) ||
-          (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact();
+          (win.getComputedStyle(group).direction==="rtl")!==(drag.direction<0)) return cancelContact(e.timeStamp);
       // Once the selected face has taken a vertical drag, track the
       // finger's horizontal position along the original strip. Keep
       // normal hit testing for disabled options and the two outer ends.
@@ -331,9 +331,9 @@ export function mountPicker(group, onChange, optics = {}) {
       paint();
     },
     end(_,event) {
-      const {over,touch} = drag;
-      release(over<0,touch ? event.timeStamp : undefined);
-      if (motion && touch) motion.activate(event.timeStamp,()=>select(over));
+      const {over} = drag;
+      release(over<0,event.timeStamp);
+      if (motion) motion.activate(event.timeStamp,()=>select(over));
       else select(over);
       return false;
     },

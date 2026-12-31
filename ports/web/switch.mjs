@@ -131,7 +131,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       focusSource(e.pointerType);
       const box = e.pointerType==="touch" && thumb.getBoundingClientRect();
       const exposed = box && (e.clientX<box.left || e.clientX>box.right);
-      const position = motion.press(e.pointerType==="touch" ? e.timeStamp : undefined);
+      const position = motion.press(e.timeStamp);
       drag = {exposed,checked:field.checked,box:bounds,position,from:position,direction,
         factor:direction/span,touch:e.pointerType==="touch"};
     },
@@ -154,7 +154,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     },
     end(_,event) {
       const {tracking,position,checked,touch,crossed} = drag;
-      const stamp = touch ? event.timeStamp : undefined;
+      const stamp = event.timeStamp;
       release(false,stamp);
       // Chromium can omit the compatibility click on a quick tap just
       // after a drag. Activate the native field on touch release and let
