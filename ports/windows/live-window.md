@@ -76,6 +76,16 @@ python3 scripts/verify-default-sweeps.py --window target/fractional-warp
 
 Each of the 66 poses must match the visible 520 × 104 pixel strip within two levels per channel. The checker requires a matching DXGI presentation ID and an advancing refresh count for each pose. It reports the original 2× and matched 1× optical comparisons separately. The probe waits for confirmation between steps, so these results cannot establish continuous frame pacing.
 
+## Check continuous GPUI input
+
+Build `scripts/build-windows-arm64 -o target/shapes.zip shapes`. In a foreground Windows session at 96 DPI, run `python ports/windows/shape_fractional.py shapes.exe target/motion --matrix --ungated` for the visible-client check. For a separate swap-chain check, instrument a disposable build of `shapes.exe --fractional`. Record the pose on render, the ID from `GetLastPresentCount` after each successful present and the count and refresh from `GetFrameStatistics` on a separate 1 ms poll. Count a pose only if one of its submissions has a matching ID and an advancing refresh.
+
+On Windows 11 ARM64 (build 26300, UTM VirtIO), wait 5.5 seconds and post 33 C key presses per sweep at 30, 60, 60, 30, 60, 30, 30 and 60 Hz. Leave 400 ms between sweeps. In two runs before the change, DXGI confirmed 526 of 528 poses. In two runs with the change it confirmed 527, including 264 of 264 at 60 Hz. The first update after startup lacked a receipt in one run. A separate cold baseline with 1.7 seconds of warmup coalesced 22 early updates.
+
+Between 60 and 350 ms after the final key of each sweep, redundant submissions fell from 556 to zero. Total submissions fell from 2,422 to 1,650. At 60 Hz the p95 time from posting input to return from the confirmed present was 11.31–12.42 ms before and 12.52–12.79 ms after. This measures CPU return time. Display latency and continuous physical touch remain unverified.
+
+In each revised run, inject 12 failures immediately after releasing the old target before the first frame. Alternate widths one and two pixels above the original, check that drawing without a target fails safely, retry the same size and restore the original width. All 24 retries succeeded. Physical device removal remains untested.
+
 ## Repeat 100 recovery cycles
 
 Use `--stress` with new output directories to run the [recovery replay](examples/live_window/stress.rs). The ordinary capture command above is unchanged. Test each driver in its own run.

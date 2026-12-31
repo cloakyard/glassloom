@@ -84,8 +84,13 @@ impl DirectXRenderer {
             }
         }
         for batch in glass_d3d11::prepare(plan, size, &draws) {
+            let texture = self
+                .resources
+                .render_target
+                .as_ref()
+                .context("Missing glass target")?;
             let pass = self.resources.glass.get_or_init(|| {
-                create_pass(&self.devices.device, &self.resources.render_target)
+                create_pass(&self.devices.device, texture)
                     .map_err(|err| {
                         log::error!("D3D11 glass unavailable, using solid fill: {err:#}")
                     })
@@ -93,7 +98,7 @@ impl DirectXRenderer {
             });
             if let Some(pass) = pass {
                 let target = Target {
-                    texture: &self.resources.render_target,
+                    texture,
                     view: &self.resources.render_target_view,
                     viewport: &self.resources.viewport,
                 };

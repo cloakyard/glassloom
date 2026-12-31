@@ -127,6 +127,8 @@ apply_patches() {
         "$PWD/patches/gpui-0.2.2-window-contrast.patch" \
         "$PWD/patches/gpui-0.2.2-windows-display-preferences.patch" \
         "$PWD/patches/gpui-0.2.2-windows-plan.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-idle.patch" \
+        "$PWD/patches/gpui-0.2.2-windows-resize.patch" \
         "$PWD/patches/gpui-0.2.2-path-scene.patch" \
         "$PWD/patches/gpui-0.2.2-metal-material-sampling.patch"
     target="$tree/src/platform/mac/glass_pacing.rs"
