@@ -42,7 +42,18 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
   const enabled = () => [...group.querySelectorAll('button[role="tab"]')].filter(tab =>
     known.has(tab) && availableTab(tab));
   const choice = key => tabs.find(tab => tab.id === key && group.contains(tab) && availableTab(tab));
-  let active, joined = false;
+  let active, stop, joined = false;
+  // A compact layout may hide the selected tab but keep its panel in
+  // use. Lend the tab stop without transferring focus or changing history.
+  const entry = () => !active || canShowFocus(active) ? active : enabled().find(canShowFocus) ?? active;
+  function syncStop() {
+    if (signal.aborted || !active) return;
+    const next = entry();
+    if (stop === next) return;
+    stop.tabIndex = -1;
+    next.tabIndex = 0;
+    stop = next;
+  }
   function activate(next) {
     const changed = next !== active, together = showTogether();
     if (!changed && !together && !joined) return false;
@@ -50,10 +61,11 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     const refocus = focused && (known.has(focused) || panels[tabs.indexOf(active)]?.contains(focused));
     joined = together;
     active = next;
+    if (changed) stop = entry();
     tabs.forEach((tab, i) => {
       const selected = tab === active;
       if (changed) {
-        const state = String(selected), index = selected ? "0" : "-1";
+        const state = String(selected), index = tab === stop ? "0" : "-1";
         if (tab.getAttribute("aria-selected") !== state) tab.setAttribute("aria-selected", state);
         if (tab.getAttribute("tabindex") !== index) tab.setAttribute("tabindex", index);
       }
@@ -63,7 +75,7 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
       if (panels[i].hidden !== hidden) panels[i].hidden = hidden;
     });
     if (refocus && !signal.aborted && active===next && canRestoreFocus(group,focused)) {
-      if (next) next.focus();
+      if (stop) stop.focus();
       else focusPane(accessory);
     }
     return changed;
@@ -84,12 +96,18 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     throw new Error("Tabs need unique IDs and an enabled choice");
   }
   activate(initial);
-  // A tab can become available between pointerdown and the native click.
-  // Adaptive docks already revoke that press in their drag recognizer.
-  if (!adaptive) bindContact(group, {signal, unavailable(event) {
-    const tab = event.target.closest('button[role="tab"]');
-    return known.has(tab) && !availableTab(tab);
-  }});
+  if (!adaptive) {
+    // Adaptive docks already observe each button for indicator placement.
+    const sizes = new group.ownerDocument.defaultView.ResizeObserver(syncStop);
+    for (const tab of tabs) sizes.observe(tab);
+    signal.addEventListener("abort", () => sizes.disconnect(), {once:true});
+    // A tab can become available between pointerdown and the native click.
+    // Adaptive docks already revoke that press in their drag recognizer.
+    bindContact(group, {signal, unavailable(event) {
+      const tab = event.target.closest('button[role="tab"]');
+      return known.has(tab) && !availableTab(tab);
+    }});
+  }
   for (const tab of tabs) tab.addEventListener("click", event => {
     if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
     tabNavigation.set(event, group);
@@ -129,13 +147,13 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
     tabNavigation.set(event, group);
     choose(choices[index]);
   }, {signal});
-  return {get value() { return active?.id; }, update,
+  return {get value() { return active?.id; }, update, ...(adaptive && {syncStop}),
     setBadge(id, value, notice) {
       const tab = !signal.aborted && tabs.find(item => item.id === id);
       return !!tab && group.contains(tab) && setTabBadge(tab, value, notice);
     },
     refresh(key = active?.id) {
-      activate(choice(key) ?? enabled()[0]);
+      if (!activate(choice(key) ?? enabled()[0]) && stop !== active) syncStop();
     },
     destroy() {
       events.abort();
@@ -224,7 +242,7 @@ export function mountTabDock(root, {selection, hiddenSections = [], order = [], 
   if (adaptive) editor = bindEditorDock(root,members.flat(),(changes,together) => {
     joined = together;
     update(changes,true);
-  },adaptive);
+  },adaptive,tabs.syncStop);
   return {indicator:editor?.marker, setBadge:tabs.setBadge, get value() { return tabs.value; }, get selection() { return selection; },
     get pressurePending() { return editor?.pending ?? false; },
     get lift() { return editor?.lift ?? 0; },

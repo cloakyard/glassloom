@@ -44,7 +44,21 @@ function mount({scenario,flat,shadow,dir,style}) {
   let redirected=false;
   const redirect=()=>get("field-b").focus();
   const whenFocused=handler=>b.addEventListener("focus",handler,{once:true});
-  if (scenario==="compact-arrow") b.style.display="none";
+  if (scenario==="compact-stop") {
+    select("b");
+    get("field-b").focus();
+    a.disabled=true;
+    window.compact=async()=>{
+      const sample=async display=>{
+        b.style.display=display;
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        return [...dock.querySelectorAll('[tabindex="0"]')].map(tab=>tab.id);
+      };
+      const compact=await sample("none");
+      const expanded=await sample("");
+      return [compact,expanded];
+    };
+  } else if (scenario==="compact-arrow") b.style.display="none";
   else if (scenario.startsWith("replace")) whenFocused(()=>select("c"));
   else if (scenario.startsWith("destroy")) whenFocused(()=>tabs.destroy());
   else if (scenario==="blur") a.addEventListener("blur",()=>outside.focus(),{once:true});
@@ -107,17 +121,21 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.emulateMedia({colorScheme:dir==="ltr"?"light":"dark",reducedMotion:dir==="ltr"?"no-preference":"reduce"});
       for (const shadow of [false,true]) for (const flat of [true,false]) {
         const states={};
-        for (const scenario of ["ordinary","host","click","arrow","compact-arrow","external-click","replace-click","replace-arrow",
+        for (const scenario of ["ordinary","host","click","arrow","compact-arrow","compact-stop","external-click","replace-click","replace-arrow",
           "destroy-click","destroy-arrow",...(flat ? [] : ["disable","blur","drag","reorder"])]) {
           await page.evaluate(mount,{scenario,flat,shadow,dir,style:css.join("\n")});
           if (scenario.endsWith("arrow")) await page.keyboard.press(dir==="ltr"?"ArrowRight":"ArrowLeft");
-          else await page.evaluate(()=>exercise());
+          else if (scenario==="compact-stop") {
+            const stops=await page.evaluate(()=>compact());
+            if (!isDeepStrictEqual(stops,[["c"],["b"]]))
+              failures.push({engine:engine.name(),dir,shadow,flat,scenario,stops});
+          } else await page.evaluate(()=>exercise());
           await page.keyboard.press("x");
           const observed=states[scenario]=await page.evaluate(()=>read());
           const value=scenario.startsWith("replace") || scenario==="compact-arrow"?"c":"b";
           const remembered=flat ? null : scenario==="disable" || scenario.startsWith("destroy")?"a":value;
           const handoff=["blur","external-click"].includes(scenario) || (scenario==="reorder" && observed[5]);
-          const focus=handoff ? "outside" : ["host","click","arrow","disable","drag"].includes(scenario) ? "field-b" : value;
+          const focus=handoff ? "outside" : ["host","click","arrow","disable","drag","compact-stop"].includes(scenario) ? "field-b" : value;
           const edits=["click","arrow","compact-arrow","external-click"].includes(scenario)?[value]:[];
           const want=[value,remembered,focus,focus!==value?"x":"",edits];
           if (scenario==="reorder") want.push(observed[5]);

@@ -759,7 +759,7 @@ export {availableTab} from "./editor-space.mjs";
 // The indicator has no semantics or hit target. A host can optionally include
 // it after the dock in its surface stack for a second, refracting lens.
 export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocument.documentElement,
-  showTogether = false, invalidate, fallbackFocus, breakpoints, spring}) {
+  showTogether = false, invalidate, fallbackFocus, breakpoints, spring}, syncStop) {
   const events = new AbortController(), {signal} = events;
   const doc = root.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1463,6 +1463,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
   // Resize, mirroring and availability changes are layout corrections.
   // Only moving between destinations should animate across the dock.
   const sizes = new win.ResizeObserver(() => {
+    syncStop?.();
     if (drag && matches(root,drag.area.client) && drag.items.every(({node,client}) => matches(node,client))) return;
     sync();
     settle();
