@@ -51,7 +51,15 @@ try {
   const installed = JSON.parse(await readFile(join(root,"package-lock.json"),"utf8"));
   const name = "@cloakyard/glassloom";
   assert.deepEqual(Object.keys(installed.packages).sort(),["","node_modules/"+name]);
-  const readme = await readFile(join(root,"node_modules",name,"README.md"),"utf8");
+  const pkg = join(root,"node_modules",name);
+  const manifest = JSON.parse(await readFile(join(pkg,"package.json"),"utf8"));
+  // Server-rendered apps may import controls before a document exists.
+  // Resolve the package from the empty app, without either React peer.
+  const imports = Object.entries(manifest.exports)
+    .filter(([,entry])=>typeof entry==="string" && entry.endsWith(".mjs"))
+    .map(([path])=>"import "+JSON.stringify(name+path.slice(1))+";");
+  execFileSync(process.execPath,["--input-type=module","-e",imports.join("\n")],{cwd:root});
+  const readme = await readFile(join(pkg,"README.md"),"utf8");
   const snippets = language=>[...readme.matchAll(new RegExp("```"+language+"\\n([\\s\\S]*?)```","g"))]
     .map(match=>match[1]).join("\n");
   await writeFile(join(root,"index.html"),`<!doctype html><meta name="viewport" content="width=device-width">
