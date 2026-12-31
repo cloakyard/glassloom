@@ -1334,6 +1334,18 @@ The [iPhone simulator recording](https://github.com/cloakyard/glassloom/actions/
 
 Each replay committed once. The contact logs are independent of movie timing. This comparison measures Web input handling and cannot establish display latency.
 
+### WebGL frame work on the M2 Max
+
+Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-ef5407a1cb6ec51f` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
+
+| Browser and order | 1080p p95, individual → grouped | 4K p95, individual → grouped |
+| --- | --- | --- |
+| Chromium 161, individual first | 18.6 → 15.8 ms | 19.1 → 16.6 ms |
+| WebKit 27.2, individual first | 32 → 34 ms | 42 → 37 ms |
+| WebKit 27.2, grouped first | 34 → 34 ms | 40 → 36 ms |
+
+These times include browser scheduling and waiting for JavaScript to observe GPU completion. At 1080p, WebKit's p95 frame interval stayed at 19 ms in both layouts and both orders. The test cannot establish when a frame reached the display.
+
 ### Web slider presentation on the M2 Max
 
 On macOS 27.3.1, Playwright alternated Home and End 24 times per renderer in the 0.3.0 ZIP. The [display probe](../reference/interaction/WebFaderDisplay.swift) samples only the test window using ScreenCaptureKit. The rail and glass changed in the same frame on all 144 updates with WebGPU and WebGL 2. All 72 opaque updates reached their expected rail position. Glass p95 ranged from 24.66 to 25.85 ms in Chrome 159, 27.55 to 28.31 ms in Chromium 161 and 28.98 to 31.11 ms in WebKit 27.2. This measures time from the automation command to the captured change. It includes event delivery and compositing and excludes physical panel scanout.
@@ -4373,6 +4385,10 @@ The original 29 steps on each host included keyboard traversal in both direction
 **Short releases on Web.** On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed 4,896 synthetic releases across three tray widths in both directions. [The speed test](../site/scripts/test-swipe-speed.mjs) moves the lift by 1 ms and measures the row 80 ms later. For 0–49 ms pauses the largest change fell from 10.82 to 4.20 CSS px. For longer holds it fell from 2.42 to 1.33. Mean errors against the recorded SwiftUI frames decreased for all three widths. The paired and narrow worst cases rose from 9.75 to 10.39 pt and 18.15 to 18.63 pt. The wide peak fell from 18.97 to 17.41 pt.
 
 The [fixed sweep](../site/scripts/test-swipe-contact.mjs) at 60 and 120 Hz covered 576 paths. Mean error against SwiftUI fell from 6.68 to 6.61 pt through 100 ms after lift and from 1.52 to 1.50 pt afterward. With the recorded frame times from two 27.3 simulator runs, the first 100 ms improved from 5.36 to 5.16 pt and from 5.41 to 5.32 pt on the same touch packets. Each comparison covered 288 paths. These replays isolate the release curve. A fresh pull can still reach a different position before the finger lifts.
+
+**Final 0.3.0 package.** With `glassloom-ef5407a1cb6ec51f`, XCUITest on the 27.3 simulators passed all 72 individual WKWebView traces, including a full iPhone repeat. The iPad A16 pair averaged 2.075 pt over 1,704 positions with a 17.05 pt peak. Both iPhone 17 pairs failed. SwiftUI was 1.02 pt short of rest on gesture 11 at 621.19 ms and gesture 9 at 620.56 ms on the repeat. The limit remains 1 pt.
+
+Separately, replaying the first sweep with recorded times reproduced each Web launch within 0.01 pt. On the same 288 paths the new spring cut first-100-ms mean error from 7.02 to 6.69 pt and later error from 2.02 to 1.90 pt. Both builds peaked at 54.98 pt on gesture 11, a 128 pt iPhone opening at 2,000 pt/s. The 576 synthetic paths landed without reversal but peaked at 57.11 pt. These diagnostics do not clear the failed comparison.
 
 **Earlier simulator runs.**
 
