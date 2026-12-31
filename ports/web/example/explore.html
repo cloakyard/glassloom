@@ -24,7 +24,7 @@ body { margin:0; overflow:hidden; }
     --gl-tab-selection:#ffffff12;
     --gl-editor-tint:#c7f9ff;
     --gl-editor-live-face:var(--gl-tab-wash);
-    --coast-held:#304359a0;
+    --coast-lift:9%;
   }
   #coast .bar:not([data-gl-search-wide]) input::placeholder { opacity:.82; }
   /* The wide rail sits higher in the dark appearance. Keep the
@@ -44,12 +44,12 @@ body { margin:0; overflow:hidden; }
   }
   #coast .bar:not([data-gl-search-wide]) input::placeholder { opacity:.94; }
 }
-/* The separate caps need the same resting wash as the rail and field.
-   Back already has the rail behind it. Keep a wash under the touch tint
-   in dark appearance so white artwork cannot erase the raised icon. */
+/* Use the same pressure highlight on all three caps. Back already
+   sits on the tinted rail, so its own resting face stays clear. */
+#coast [data-gl-search-back] { --coast-rest:transparent; }
 #coast .bar:not([data-gl-search-wide],[data-gl-search-travel]) [data-gl-search-field] button.gl-button > span[data-gl-live],
-#coast .bar:not([data-gl-search-wide]) [data-gl-search-close].gl-button > span[data-gl-live] {
-  background-color:color-mix(in srgb,var(--gl-tab-wash),var(--coast-held,#ffffff80) calc(100% * var(--gl-touch-pressure,0)));
+#coast .bar:not([data-gl-search-wide]) :is([data-gl-search-back],[data-gl-search-close]).gl-button > span[data-gl-live] {
+  background-color:color-mix(in srgb,var(--coast-rest,var(--gl-tab-wash)),white calc(var(--coast-lift,40%) * var(--gl-touch-pressure,0)));
 }
 #coast > canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-2; }
 #coast .heading { position:absolute; inset: max(28px,env(safe-area-inset-top)) 24px auto; display:flex; align-items:center; justify-content:space-between; }

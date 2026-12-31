@@ -9,8 +9,8 @@ import {withTouch} from "./inspect/contact.mjs";
 import {sha256} from "./inspect/package.mjs";
 
 const [directory,...flags]=process.argv.slice(2);
-assert(directory && flags.every(flag=>["--webgl","--phone","--light"].includes(flag)),
-  "Use measure-search-contrast.mjs PACKAGE [--webgl] [--phone [--light]]");
+assert(directory && flags.every(flag=>["--webgl","--phone","--light","--check"].includes(flag)),
+  "Use measure-search-contrast.mjs PACKAGE [--check] [--webgl] [--phone [--light]]");
 const phone=flags.includes("--phone"),dark=!flags.includes("--light"),webgl=flags.includes("--webgl");
 assert(phone || dark,"--light measures the phone layout");
 const folder=resolve(directory);
@@ -131,6 +131,19 @@ try {
     if (phone) await press(page,sample,background,"close","[data-gl-search-close]",358);
     assert.equal(await page.locator("#coast").getAttribute("data-renderer"),backend);
     assert.deepEqual(await page.pageErrors(),[]);
+    if (flags.includes("--check")) {
+      for (const [key,{ratio}] of Object.entries(sample))
+        assert(ratio>=4.5,background+" "+key+" contrast "+ratio);
+      // Held caps share a highlight. Compare the resulting plates only
+      // on uniform artwork, allowing for rounding across the two layers.
+      if (phone && background!=="landscape") {
+        const held=[sample.searchHeld,sample.backHeld,sample.closeHeld];
+        for (const i of [0,1,2]) {
+          const values=held.map(item=>item.plate[i]);
+          assert(Math.max(...values)-Math.min(...values)<=4,background+" held cap mismatch "+values);
+        }
+      }
+    }
     report.samples[background]=sample;
     console.error(background,Object.values(sample).map(v=>v.ratio));
     await page.close();
