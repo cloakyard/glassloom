@@ -31,7 +31,7 @@ export async function sampleTabClock(page,src) {
       ["prior-switch",76,[["down",-36,1]]],
       ["settled",1280,[["down",0,1],["up",180,1]]],
     ];
-    function replay(width,at,events,queued,dir,shape="equal",spring) {
+    function replay(width,at,events,queued,dir,shape="equal",spring,pointerType="touch") {
       const origin = now+1600;
       presented = now = origin;
       host.style.width = width+"px";
@@ -85,7 +85,8 @@ export async function sampleTabClock(page,src) {
           now = origin+(queued ? at : Math.max(0,t));
           seek();
           const e = new PointerEvent("pointer"+type,{bubbles:true,cancelable:true,
-            isPrimary:true,pointerId:2,pointerType:"touch",clientX:x+travel*offset,clientY:box.top+box.height/2});
+            isPrimary:true,pointerId:2,pointerType,buttons:type==="down" || type==="move" ? 1 : 0,
+            clientX:x+travel*offset,clientY:box.top+box.height/2});
           Object.defineProperty(e,"timeStamp",{value:origin+(queued ? t : Math.max(0,t))});
           start.dispatchEvent(e);
           seek();
@@ -180,13 +181,15 @@ export async function sampleTabClock(page,src) {
       window.requestAnimationFrame=fn=>{frames.set(++id,fn);return id;};
       window.cancelAnimationFrame=i=>frames.delete(i);
       const records=[];
-      for(const width of [390,820]) for(const [name,at,events] of trials) {
-        const a=replay(width,at,events,false),b=replay(width,at,events,true);
-        const commit=["tap","drag","settled"].includes(name);
+      for (const pointerType of ["touch","pen","mouse"]) for (const width of [390,820]) for (const [name,at,events] of trials) {
+        const run=queued=>replay(width,at,events,queued,undefined,"equal",undefined,pointerType);
+        const a=run(false),b=run(true);
+        // These synthetic pointer sequences omit the browser's native mouse click.
+        const commit=name==="drag" || (pointerType!=="mouse" && (name==="tap" || name==="settled"));
         const matched=[a,b].every(r=>r.selection===(commit?"clock-b":"clock-a") &&
           r.changes.join()===(commit?"clock-b":"")) &&
           a.values.every((v,i)=>Math.abs(v-b.values[i])<(i<6 ? .001 : .1));
-        records.push({width,name,at,matched,onTime:a,queued:b});
+        records.push({width,pointerType,name,at,matched,onTime:a,queued:b});
       }
       // Force each layout through both switch timings. After a long
       // stationary press the fast switch releases more slowly, unless

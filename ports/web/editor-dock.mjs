@@ -852,8 +852,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (motion && source==="touch")
         lens.switchAt(started,x-from+(box.width-width)/2,(width+box.width)/2,spaciousDock(root),box.width-width);
       // The compositor starts at delivery. Give the travelling indicator
-      // the same elapsed touch time as the plate and pressure springs.
-      const origin = source==="touch" ? started : landing?.started;
+      // the same elapsed input time as the plate and pressure springs.
+      const origin = started ?? landing?.started;
       if (motion && origin!=null) {
         motion.started = origin;
         motion.queuedUntil = win.performance.now();
@@ -982,13 +982,13 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     return true;
   }
   // The compositor may have presented a frame while the resting dock
-  // had no pending draw. A touch cannot change that frame. Age input
+  // had no pending draw. Input cannot change that frame. Age input
   // only through time the browser has not yet presented.
-  function contactTime(touch,stamp) {
+  function contactTime(stamp) {
     const frame = doc.timeline.currentTime;
-    if (touch && frame!=null && Number.isFinite(stamp) && stamp>=0)
+    if (frame!=null && Number.isFinite(stamp) && stamp>=0)
       return clock.input(Math.max(stamp,frame));
-    return clock.input(touch ? stamp : undefined);
+    return clock.input(stamp);
   }
   function release(cancelled = false,stamp) {
     if (drag) highlight(null);
@@ -1000,10 +1000,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const room = drag.speed>0 ? drag.right-drag.grip.width-left : left-drag.left;
       edge = Math.max(0,1-Math.max(0,room)*drag.follow.omega/Math.abs(drag.speed));
     }
-    const now = contactTime(drag?.touch,stamp);
-    if (landing && drag?.touch) {
+    const now = contactTime(stamp);
+    if (landing && drag) {
       landing.started = now;
-      if (!cancelled && landing.direct && drag.trail && spring.velocityWindow) {
+      if (!cancelled && drag.touch && landing.direct && drag.trail && spring.velocityWindow) {
         const point = sampleGrip(now);
         // A shrinking lens can already touch the rail while its center
         // still trails the finger. Even if follow finished immediately,
@@ -1027,7 +1027,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
     wake(idle);
   }
   function reset(stamp) {
-    if (drag?.direct && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:true};
+    if (drag && root.hasAttribute("data-gl-tracking")) landing = {speed:0,direct:drag.direct};
     release(true,stamp);
     try { position(); } finally { landing = undefined; }
   }
@@ -1233,7 +1233,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // until click or drag commits, as in the segmented presentation.
       if (picker && e.pointerType==="mouse" && root.contains(root.getRootNode().activeElement))
         e.preventDefault();
-      const started = contactTime(e.pointerType==="touch",e.timeStamp);
+      const started = contactTime(e.timeStamp);
       const idle = !lens.pending;
       const glideLift = motion && tabGlideLift.get(motion.animation);
       const area = measureDock();
@@ -1352,7 +1352,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
         // the moving lens still follows the tab under the pointer.
-        if (drag.touch) catchGlide(clock.input(history?.[0]?.timeStamp ?? e.timeStamp));
+        if (drag.direct) catchGlide(clock.input(history?.[0]?.timeStamp ?? e.timeStamp));
         const client = motion && marker.getBoundingClientRect();
         const visible = client && local(client,area);
         drag.grip ??= !drag.follow && visible && contains(client,x,y) ? visible : start.box;
@@ -1375,7 +1375,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
           drag.timed = drag.follow && spring.widthTransition===undefined;
           drag.span = catchUp ? visible.width : drag.grip.width;
         }
-        if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip,drag.input);
+        if (!reduced.matches && !root.hasAttribute("data-gl-pressed")) lens.press(drag.grip,drag.input,contactTime(e.timeStamp));
         root.toggleAttribute("data-gl-tracking",true);
         root.toggleAttribute("data-gl-pressed",true);
       }
@@ -1407,7 +1407,7 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       // after a drag. Own direct taps at release and consume any later click.
       const direct = drag?.direct;
       const tap = (direct || drag?.penLift) && !axis;
-      if (!tap && !axis) return release();
+      if (!tap && !axis) return release(false,event.timeStamp);
       // A synchronous relayout can beat both observers on the last sample.
       const target = tap ? drag.start : drag?.target;
       const next = target?.node;
