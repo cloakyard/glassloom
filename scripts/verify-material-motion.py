@@ -180,8 +180,40 @@ def check_policy_pair(run, index, stamp):
     assert after == dict(before, n=stamp, protectText=False), "unmatched default backdrop"
 
 
+def plate_regions():
+    """Pixel centers on the five 144 × 64 pt, radius 16 pt circular-corner plates at 2×."""
+    y, x = np.ogrid[:160, :320]
+    distance = np.hypot(np.maximum(abs(x + .5 - 160) - 112, 0),
+                        np.maximum(abs(y + .5 - 80) - 32, 0))
+    # Keep the original 64 × 40 pt comparison intact. For the new regions
+    # exclude the first plate's changing 128 × 8 px frame counter plus 48 px
+    # for the outer blur tap and bilinear reads through the 16 px mip.
+    clean = np.ones((len(THICKNESSES), 160, 320), bool)
+    clean[0, :8 + 48, :128 + 48] = False
+    center = np.zeros_like(clean)
+    center[:, 40:120, 96:224] = True
+    return dict(center=center, rim=clean & (distance <= 32) & (distance > 28),
+                interior=clean & (distance <= 28))
+
+
+def region_motion(frames, masks):
+    """Require both engines to reproduce each return before measuring per-policy errors."""
+    rgb, steps = [], []
+    for i, mask in enumerate(masks):
+        pixels = frames[:, :, i][:, :, mask]
+        assert np.array_equal(pixels[:, 1:3], pixels[:, 3:]), (i, "renderer divergence")
+        assert np.array_equal(pixels[3:5], pixels[7:5:-1]), (i, "return pixels differ")
+        web = pixels[:, 1:3]
+        assert (web[1:] != web[:-1]).any(axis=(-1, -2)).all(), (i, "frozen face")
+        error = web.astype(np.int16) - pixels[:, :1]
+        rgb.append(np.abs(error).mean(axis=(0, 2, 3)))
+        steps.append(np.abs(np.diff(error, axis=0)).mean(axis=(0, 2, 3)))
+    return [dict(rgb=a.round(4).tolist(), signedStep=b.round(4).tolist())
+            for a, b in zip(np.array(rgb).T, np.array(steps).T, strict=True)]
+
+
 def compare_swiftui(source, folder):
-    """Grade whole 64 × 40 pt plate interiors on matched 2× backdrops."""
+    """Grade the historic center, outer 2 pt rim and inner face on matched 2× backdrops."""
     from studio_capture import rgb
 
     conditions = json.loads((source / "conditions.json").read_text())
@@ -189,19 +221,20 @@ def compare_swiftui(source, folder):
     trace = {draw["n"]: draw for draw in run["draws"]}
     results = {"protected": {}, "default": {}}
 
-    def crop(image):
-        assert image.shape == (160, 1600, 3)
-        return image.reshape(160, 5, 320, 3)[40:120, :, 96:224].transpose(1, 0, 2, 3)
+    regions = plate_regions()
+    # Reuse one scene buffer. Order is SwiftUI, then the protected and
+    # default mirrors from WebGPU followed by the same pair from WebGL.
+    frames = np.empty((PER_SCENE, 5, len(THICKNESSES), 160, 320, 3), np.uint8)
 
-    def mean(values):
-        return np.abs(values).mean(axis=(0, 2, 3, 4)).round(4).tolist()
+    def plates(image):
+        assert image.shape == (160, 1600, 3)
+        return image.reshape(160, 5, 320, 3).swapaxes(0, 1)
 
     for start in range(0, TOTAL, PER_SCENE):
         first = trace[run["ids"][start]]
         if first["solid"] or first["high"]:
             continue
         theme = "dark" if first["dark"] else "light"
-        frames = []
         for i in range(start, start + PER_SCENE):
             name = f"swiftui-{i}.png"
             state = conditions.pop(name)
@@ -217,25 +250,21 @@ def compare_swiftui(source, folder):
             # Check unglazed strips, allowing color conversion on ScreenCaptureKit.
             assert np.array_equal(art[8:14], web[8:14]), name
             assert np.abs(art[8:14].astype(np.int16) - swift[8:14]).max() <= 2, name
-            assert np.array_equal(crop(web), crop(gl)), (name, "renderer divergence")
             defaults = []
             for renderer in (run, gl_run):
                 shot = rgb(source / f"{renderer['stem']}-default-{i}.png")
                 face = shot[::-1][:160]
                 check_policy_pair(renderer, i, frame_id(shot, face))
                 assert np.array_equal(art[8:14], face[8:14]), name
-                defaults.append(crop(face))
-            assert np.array_equal(*defaults), (name, "default renderer divergence")
-            assert not np.array_equal(defaults[0], crop(web)), (name, "unchanged text policy")
-            frames.append((crop(swift), crop(web), defaults[0]))
-        pair = np.asarray(frames, dtype=np.int16)
-        assert np.array_equal(pair[3:5], pair[7:5:-1]), (start, "return pixels differ")
-        # Preserve direction until after taking each signed temporal difference.
-        for k, policy in enumerate(results, 1):
-            assert (pair[1:, k] != pair[:-1, k]).any(axis=(2, 3, 4)).all(), (start, policy, "frozen face")
-            error = pair[:, k] - pair[:, 0]
-            results[policy][theme + "-" + first["scene"]] = {
-                "rgb": mean(error), "signedStep": mean(np.diff(error, axis=0))}
+                defaults.append(face)
+            row = frames[i - start]
+            row[:] = [plates(image) for image in (swift, web, defaults[0], gl, defaults[1])]
+            center = regions["center"]
+            assert not np.array_equal(row[1][center], row[2][center]), (name, "unchanged text policy")
+        scores = {key: region_motion(frames, mask) for key, mask in regions.items()}
+        for k, policy in enumerate(results):
+            results[policy][theme + "-" + first["scene"]] = dict(
+                scores["center"][k], rim=scores["rim"][k], interior=scores["interior"][k])
     assert not conditions
     return results
 

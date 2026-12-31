@@ -4169,6 +4169,16 @@ done
 
 All 1,400 steps per policy moved, including both brickwork reversals. WebGPU and WebGL 2 agreed exactly. The lowest of 5,120 protected label ratios was 4.58∶1. After each reversal sequence the browser alternated light and dark appearance on each pan step without an explicit redraw. Across 160 switches the first submitted canvas and all ten text colors matched the next paint with the same source. This checks emulated preferences in Chromium, leaving native system changes and display timing open.
 
+**Rounded edges.** We repeated the same scripted pans and SwiftUI captures on macOS 27.3.1 using `glassloom-197c58ab831edaf8`. The [grader](../scripts/verify-material-motion.py) also measures the inner 2 pt rim of each rounded plate and the area farther inside. It excludes the changing frame counter and a 48 px margin around it from these two masks. The center sample stays unchanged. Each mean covers the same 640 photographic plates or 560 steps per setting, excluding the split pattern.
+
+| Region | Default RGB error | Protected RGB error | Default signed step error | Protected signed step error |
+| --- | ---: | ---: | ---: | ---: |
+| Center sample | 11.57 | 12.78 | 1.61 | 1.52 |
+| Interior | 11.96 | 13.11 | 1.71 | 1.60 |
+| Inner 2 pt rim | 12.38 | 13.45 | 2.12 | 1.97 |
+
+WebGPU and WebGL 2 matched at every included pixel, including on return. Light Ultra Thin had the largest rim color error over coffee on the center pan (39.11 and 44.66 levels out of 255). The largest rim error in signed changes came from the astronaut quarter pan (8.05 and 7.38 levels). Check both scenes when changing edge sampling. This comparison measures image changes between prescribed positions, leaving frame pacing unverified.
+
 #### Standard material stripes and transitions
 
 The Rust and Web defaults now use 11.5, 12, 12.5, 13 and 13.5 logical pixels of blur. They retain 16 samples. A wider trial reduced dark Ultra Thick brickwork movement from three levels to two on the center crop, so we kept its previous radius.

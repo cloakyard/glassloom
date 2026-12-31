@@ -42,6 +42,32 @@ class MaterialReversal(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "sample mismatch"):
             STUDY["reversal_metrics"](self.shots)
 
+    def test_plate_regions_separate_curved_rim_from_face_and_frame_counter(self):
+        masks = STUDY["plate_regions"]()
+        rim, face = masks["rim"], masks["interior"]
+        self.assertFalse((rim & face).any())
+        self.assertEqual(rim.sum((1, 2)).tolist(), [2327, 3060, 3060, 3060, 3060])
+        self.assertFalse(rim[0, 16, 64])  # within reach of the changing stamp
+        self.assertTrue(rim[1, 16:20, 64].all() and face[1, 20, 64])
+        self.assertFalse((rim | face)[1, 16, 16])
+        self.assertTrue(rim[1, 26, 26] and face[1, 30, 30])
+        self.assertEqual(masks["center"].sum(), 5 * 128 * 80)
+
+    def test_rim_motion_preserves_direction_and_rejects_a_bad_return(self):
+        measure = STUDY["region_motion"]
+        masks = np.ones((1, 1, 2), bool)
+        frames = np.zeros((8, 5, 1, 1, 2, 3), np.uint8)
+        frames[::2, 0] = frames[::2, 2::2] = frames[1::2, 1::2] = 255
+        protected, default = measure(frames, masks)
+        self.assertEqual(protected, dict(rgb=[255], signedStep=[510]))
+        self.assertEqual(default, dict(rgb=[0], signedStep=[0]))
+        frames[7, 2, 0, 0, 1, 2] = 1
+        with self.assertRaisesRegex(AssertionError, "renderer divergence"):
+            measure(frames, masks)
+        frames[7, 4, 0, 0, 1, 2] = 1
+        with self.assertRaisesRegex(AssertionError, "return pixels"):
+            measure(frames, masks)
+
     def test_default_must_redraw_the_same_pan_without_protection(self):
         check = STUDY["check_policy_pair"]
         shot = dict(n=1, protectText=True, x=4, y=160, dark=False)
