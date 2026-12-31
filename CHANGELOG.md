@@ -12,7 +12,9 @@ Quick Web swipes carry more momentum into the release when the row trails the fi
 
 Web controls now respect `hidden` during layout, menu tracking and keyboard navigation. A segmented picker closes the gap without renumbering values. Hiding another choice preserves keyboard preview, while a change to the strip during a drag cancels the gesture. Responsive layouts skip hidden alternatives.
 
-On Web, holding Return activates a swipe command once. Closing or replacing the tray restores keyboard focus to its row. Disabled rows keep their actions hidden.
+A Web swipe command cancels if its action or row becomes unavailable during a press, even when restored before release. Holding Return still activates once. Closing or replacing the tray restores focus to its row. On wide screens, removing a Search editor restores the tabs without taking focus from another control.
+
+WebGL 2 skips a blur rebuild when a clear lens reads an updated layer and nearby changes cannot affect the frosted controls.
 
 Adaptive Web labels restore their contrast backing after a host redraw without a second GPU read. They share row padding in WebGPU and use tightly packed rows in WebGL 2. Three adjacent labels now need half the readback memory in the photo test.
 
