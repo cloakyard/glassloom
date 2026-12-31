@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
+
 Web tabs, switches, pickers and sliders [recover from busy frames](docs/research.md#web-input-after-a-long-task) using the original input time. A delayed slider release uses the remaining glide time. When a narrower layout hides the selected tab, keyboard users can still reach the other tabs without changing the open panel.
 
 Web buttons keep their press and release timing when a busy frame delays input. The entire face of a glass link accepts taps. Arrow keys skip hidden tabs and picker choices in responsive layouts. Pages with several demos can [pause offscreen glass](docs/integration.md#pause-offscreen-web-demos) in JavaScript or React.

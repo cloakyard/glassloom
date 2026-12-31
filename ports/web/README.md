@@ -4,6 +4,16 @@ Historical runs are available [on demand](../../docs/integration.md#recheck-the-
 
 This experimental JavaScript port shares [glass.wgsl](../../shaders/glass.wgsl) with the desktop renderer. Try [Settings](../../site/src/pages/showcase/web.astro) at `/showcase/web/` and [Place Library](../../site/src/pages/showcase/library.astro) at `/showcase/library/`. The plain modules have no runtime package dependencies. React support is optional. Use a secure context such as HTTPS or localhost. The released GPUI crate targets desktop applications.
 
+## Install with npm
+
+The Web package is **`@cloakyard/glassloom`**. Until 0.3.0 is published, [test the npm archive](../../docs/integration.md#install-glassloom-web-with-npm). After publication, run this in your browser app.
+
+```sh
+npm install @cloakyard/glassloom
+```
+
+Use the [slider and glass button examples](npm.md) with a bundler such as Vite. The shader and grid engine ship with the package. [React 19](#try-the-react-editor) is optional.
+
 ## Build a standalone app
 
 Use the [Glassloom 0.3.0 Web package or a minimal checkout](../../docs/integration.md#get-the-development-web-package) for the editors, React starter and automatic label contrast.
@@ -17,31 +27,31 @@ python3 -m http.server 4321 --bind 127.0.0.1 --directory ./volume-demo
 
 Open [Volume](http://127.0.0.1:4321/) on the same computer. Press Right to change 50% to 51%. Choose **Try the glass fader** to open [Glass strength](http://127.0.0.1:4321/?glass). Slide up to frost the panel and down to clear it. Up and Down adjust the value by one percentage point. Both controls work on the opaque fallback. The [local GPU check](http://127.0.0.1:4321/check-gpu.html) tests WebGPU and the WebGL 2 fallback.
 
-To integrate Glassloom, copy the generated `glassloom-<hash>` folder beside your application. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
+For a standalone page served directly as ES modules, keep the generated `glassloom-<hash>` folder intact. Follow the import in the generated `app.mjs`. The [example](example/app.mjs) imports `mountSurface` and `loadShader`. The builder fills in the versioned path. Serve the directory over HTTPS or localhost with `text/css` for `.css` and a JavaScript MIME type for `.mjs`. Keep all files together. The folder name changes when a module, stylesheet or shader changes. The loader resolves the shader relative to the module and checks its full SHA-256 digest using Fetch integrity.
 
 [The host](surface.mjs) accepts separate background and output canvases, a DOM target, a drawing function and a material function. Pass `shader: loadShader` to load the file only after acquiring a rendering context. A material supplies at least a radius in CSS pixels. Call `invalidate()` after a backdrop, position or finish change and `destroy()` when removing the view. Size and appearance changes update automatically. The host keeps the output hidden on failure. Give the foreground an opaque default fill.
 
 ## Load only the controls a page uses
 
-For a small form served directly as ES modules, import each control from its own file. The following imports share one renderer and the same input and motion code as the full entry. Use the path of your generated directory in place of `./glassloom/` and load its `layout.css`.
+In a bundled app, import the stylesheet once. Named entries share the same input and motion code as the main package.
 
 ```js
-import {mountSurface, shapeLayer} from "./glassloom/surface.mjs";
-import {loadShader} from "./glassloom/shader.mjs";
-import {mountTouchSlider} from "./glassloom/slider.mjs";
-import {mountGlassButton} from "./glassloom/button.mjs";
-import {mountSwitch} from "./glassloom/switch.mjs";
-import {mountPicker} from "./glassloom/picker.mjs";
+import "@cloakyard/glassloom/layout.css";
+import {mountSurface, shapeLayer} from "@cloakyard/glassloom/surface";
+import {loadShader} from "@cloakyard/glassloom/shader";
+import {mountTouchSlider} from "@cloakyard/glassloom/slider";
+import {mountGlassButton} from "@cloakyard/glassloom/button";
+import {mountSwitch} from "@cloakyard/glassloom/switch";
+import {mountPicker} from "@cloakyard/glassloom/picker";
 ```
 
-Importing individual modules keeps unrelated controls out of the initial request. Keep the full directory available for lazy loading, including the WebGL fallback.
+Use `@cloakyard/glassloom` for the full public entry. The separate `/library` and `/library-settings` entries let a host choose either controller independently.
 
 ## Put a live demo in a scrolling page
 
-Use a real link for navigation. Wrap the label and any icon in one span. The link keeps its hit area as the glass moves. Load the generated stylesheet and size both canvases in CSS, independently of their pixel buffers.
+Use a real link for navigation. Wrap the label and any icon in one span. The link keeps its hit area as the glass moves. Import `@cloakyard/glassloom/layout.css` and size both canvases in CSS, independently of their pixel buffers.
 
 ```html
-<link rel="stylesheet" href="./glassloom/layout.css">
 <style>
   .demo { isolation: isolate; position: relative; display: grid; place-items: center; min-height: 240px; }
   .demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -53,12 +63,12 @@ Use a real link for navigation. Wrap the label and any icon in one span. The lin
 </div>
 ```
 
-Use the same generated folder for all three imports. Put this code in a module loaded by the page.
+Put this code in the client entry after loading `@cloakyard/glassloom/layout.css`.
 
 ```js
-import {mountGlassButton} from "./glassloom/button.mjs";
-import {mountSurface} from "./glassloom/surface.mjs";
-import {loadShader} from "./glassloom/shader.mjs";
+import {mountGlassButton} from "@cloakyard/glassloom/button";
+import {mountSurface} from "@cloakyard/glassloom/surface";
+import {loadShader} from "@cloakyard/glassloom/shader";
 
 function mountDemo(host) {
   const [art, canvas] = host.querySelectorAll("canvas");
@@ -103,14 +113,14 @@ For a small form with shared column widths, load `layout.css` and give the host 
 ```
 
 ```js
-import {loadIntrinsicGrid} from "./glassloom/index.mjs";
+import {loadIntrinsicGrid} from "@cloakyard/glassloom";
 
 const host = document.querySelector("#profile");
 const mount = await loadIntrinsicGrid().catch(() => null);
 const grid = mount?.(host, {columns:2, columnGap:12, rowGap:8, trailingColumns:[1]});
 ```
 
-Replace `./glassloom/` with the folder printed by the build. Serve `grid-core.wasm` beside the adapter. The first call to `loadIntrinsicGrid()` fetches and compiles it. If the site's policy disallows WebAssembly, keep the CSS layout. Ordinary controls do not request this file.
+Deploy the bundled `grid-core.wasm` asset with your app. The first call to `loadIntrinsicGrid()` fetches and compiles it. If the site's policy disallows WebAssembly, keep the CSS layout. Ordinary controls do not request this file.
 
 The [same Rust pass as GPUI](../../docs/control-architecture.md#sharing-layout-with-web) aligns measured cells. Use `data-gl-baseline="12"` for a first baseline 12 CSS pixels from the top. Set `data-gl-fill` to `width` or `height` to fill the measured space along that axis. Vertical fill and a baseline are mutually exclusive. Column numbers start at zero. Use `bottom:true` for bottom alignment.
 
@@ -138,7 +148,7 @@ From a full development checkout, follow the [headless inspector setup](../../do
 
 Set `lang` on the document and on any passage in another language. Include `<meta name="viewport" content="width=device-width, initial-scale=1">` and allow zoom. Keep the root at the browser default. Use flexible block sizes and let panels scroll when a narrow layout needs more lines. A fixed detent needs a scrollable content area below its grip.
 
-Load the CSS next to the versioned Web module for the controls you use. Scaling is built into these styles. Glassloom leaves the document root alone.
+Import the styles you need from the package, starting with `@cloakyard/glassloom/layout.css`. Scaling is built into these styles. Glassloom leaves the document root alone.
 
 | Stylesheet | What scales |
 | --- | --- |
@@ -156,7 +166,7 @@ For segmented pickers, use plain labels for optical magnification. Glassloom kee
 
 The [Web workflow](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev) attaches a tested `Glassloom-Web-dev-<hash>.zip` to successful pushes. Extract it and serve the `glassloom-web` folder to try the editor without building from source.
 
-On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. Load `layout.css` and then `editor.css` from the same generated folder as `index.mjs`. Set `color-scheme: light dark` for automatic appearance.
+On `dev`, open [Field Notes](http://127.0.0.1:4321/editor.html) after the build above. The [markup](example/editor.html) and [module](example/editor.mjs) show how to put Liquid Glass controls above a local photo. Use Ctrl+K or ⌘K to find a section. Choose **Background** to try another photo. **Remove** restores the landscape and leaves the note intact. Import `@cloakyard/glassloom/layout.css` before `@cloakyard/glassloom/editor.css`. Set `color-scheme: light dark` for automatic appearance.
 
 ### Start with the sidebar
 
@@ -187,7 +197,7 @@ The catalog can move beside a floating keyboard or center in the zoomed viewport
 
 ### Try the React editor
 
-From inside the generated Web folder or the extracted `glassloom-web` directory, use Node.js LTS and a new output directory. The generator copies local files. Only the install step downloads packages.
+From inside the generated Web folder or the extracted `glassloom-web` directory, use Node.js LTS and a new output directory. The generator pins the npm package. Before publication, use `node create-react.mjs ../tone-editor --standalone` in the first step for a bundled demo.
 
 ```sh
 node create-react.mjs ../tone-editor
@@ -199,11 +209,11 @@ npm run dev
 
 Open the local URL printed by Vite. Change Exposure, press Enter and choose Undo. Narrow the window and use search to switch to Saturation. **Hide artwork** clears both canvases while the controls remain usable.
 
-**In an existing React 19 app**, copy the complete `glassloom-<hash>` folder into your source tree. The generated [example](example/react-editor.tsx) and its CSS can sit beside it. Use the actual folder name in imports. Keep the app's existing React and React DOM instances.
+**In an existing React 19 app**, [install the package](#install-with-npm) and keep the app’s existing React and React DOM instances. Import `@cloakyard/glassloom/editor.css` for the editor.
 
-- Start with `IconRail` from `react.mjs` and import `editor.css`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Pass a new array when tools change. Updating items by ID preserves an open search, including text still being composed. Changing the localized sidebar controls rebuilds the rail.
+- Start with `IconRail` from `@cloakyard/glassloom/react`. Pass immutable items, localized strings, an icon function returning SVG elements, `selected` and `onChoose`. Use `section` for document sections. Keep the icon function stable to reuse portals while typing. Pass a new array when tools change. Updating items by ID preserves an open search, including text still being composed. Changing the localized sidebar controls rebuilds the rail.
 - For the inspector, call `useEditorLayout(rootRef)` and give `PrecisionField` the committed value. Apply `onPreview` temporarily. Restore the value passed to `onCancel`, which can be an earlier valid draft. Save one history entry in `onCommit`. Key the field by document and property when switching editors. The [types](react.d.mts) include refs for search and validation.
-- Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `react-glass.mjs`. Pass the two canvas refs and layer refs in paint order. Keep the canvases mounted to reuse the renderer across inspector and resolution changes. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
+- Document and writing tools can stop here. The controls work without a canvas. For approved artwork, import [`useEditorGlass`](react-glass.d.mts) separately from `@cloakyard/glassloom/react-glass`. Pass the two canvas refs and layer refs in paint order. Keep the canvases mounted to reuse the renderer across inspector and resolution changes. Keep the source object stable, change its `backdropKey()` when pixels change and call `invalidate()`.
 - Call `revoke()` **before** replacing a file or opening a protected tool. Set the backdrop to `null` and clear app-owned decoders and caches. A revoked object stays blocked for the lifetime of the hook, even across canvas replacement. Supply a fresh object for newly approved artwork. Both `opaque` and `suspended` retain permission.
 
 ### Preview the inspector and tabs
@@ -222,7 +232,7 @@ Destroy each controller before removing its nodes. The application owns undo, fi
 
 Open [Coastline](http://127.0.0.1:4321/explore.html) in the standalone app. Drag the lens across the tabs, tap Search, then tap the field and type **lake**. Pick the result or dismiss with Escape. On a tablet, tap the background to keep Search selected while releasing the keyboard. If the field blurs without a new focus target, the editor keeps the query and waits. Moving focus to another control outside the dock restores the tabs. Returning focus to the field continues the edit.
 
-- Copy the [markup](example/explore.html) and follow the [mount and cleanup example](../../docs/integration.md#expand-search-from-the-tab-bar). Import `mountTabSearch` from the packaged `index.mjs` and load `layout.css` before `editor.css`. Only the Places menu needs `commands.css`.
+- Copy the [markup](example/explore.html) and follow the [mount and cleanup example](../../docs/integration.md#expand-search-from-the-tab-bar). Import `mountTabSearch` from `@cloakyard/glassloom` and load `layout.css` before `editor.css`. Only the Places menu needs `commands.css`.
 - Pass a mounted adaptive dock to `mountTabSearch(bar, dock, options)`. Keep the dock directly inside `[data-gl-tab-rail]`. Use the full app as the adaptive container so height checks see the available space. Send `search.layers` to the surface once. These already include the tab lens.
 - If suggestions move when the keyboard closes, pass their container as `results` in the same document or shadow root as the bar. Use native buttons for the choices. Search keeps the input focused during a primary press on an enabled choice, so the keyboard stays in place until the click. Handle that click and call `search.close()` to finish. Scrolling or cancelling the press leaves the query intact.
 - `search.select()` follows the activation option. The default `"select"` leaves the keyboard down until the user taps the field. `"focus"` goes directly into editing. Call `search.focus()` from a user gesture for immediate keyboard access. `search.close()` returns to the tabs. Your input owns the query and selection throughout.
@@ -245,7 +255,7 @@ On a wide dock, touching a destination while Search is selected lifts the lens f
 
 For a complete mount and cleanup example, see [Web tab motion](../../docs/integration.md#tune-web-tab-motion). To inspect press and release, [compare the same gesture with SwiftUI on Mac](../../docs/integration.md#compare-tab-motion-on-mac). The comparison shows the measured bar and lens bounds over recorded frames.
 
-Import `tabDockLayers` from the packaged `index.mjs` and load both layout.css and editor.css. Keep one short label per button. For icons, wrap the text in a span and draw the same SVG symbol in `paintIcon(ctx, tab, selected)` using a 24 × 24 coordinate system. [Field Notes](example/editor.mjs) shows both outline and filled paths.
+Import `tabDockLayers` from `@cloakyard/glassloom` and load both layout.css and editor.css. Keep one short label per button. For icons, wrap the text in a span and draw the same SVG symbol in `paintIcon(ctx, tab, selected)` using a 24 × 24 coordinate system. [Field Notes](example/editor.mjs) shows both outline and filled paths.
 
 ```js
 let surface
@@ -321,7 +331,7 @@ Keep both layers mounted until the motion settles. Pass `enabled: () => false` f
 
 ### Configure an editor
 
-Share the same breakpoints across the layout, sidebar and dock. Each controller reads its settings at mount. Import `editorDefaults` from the packaged `index.mjs` to inspect the defaults. Overrides are local to one editor.
+Share the same breakpoints across the layout, sidebar and dock. Each controller reads its settings at mount. Import `editorDefaults` from `@cloakyard/glassloom` to inspect the defaults. Overrides are local to one editor.
 
 ```js
 const ui = {container: editor, breakpoints: {tablet: 760, wide: 1100}}
@@ -345,13 +355,13 @@ const dock = mountTabDock(tabs, {adaptive: {
 
 Set `--gl-editor-rail-width` (minimum 60px), `--gl-editor-inspector-width` (wide layout), `--gl-editor-dock-width` (default 264px) and `--gl-editor-icon-size` on the container. The compact search button keeps its 44px target. For colors, the `--gl-editor-` prefix accepts `face`, `live-face`, `text`, `focus`, `boundary`, `line`, `selected` and `tint`. Set shared colors on `:root` or the shadow host to include the detached search dialog. Check contrast in both appearances.
 
-For a custom animation, import `createSpring` from the packaged `index.mjs`. Call `createSpring({duration: 350, bounce: 0.15}).sample(from, to, velocity, elapsed)`. Both times are in milliseconds. Bounce defaults to zero and must be at least zero and less than one. On interruption, pass the returned `value` and `velocity` (units per second) into the next spring and restart its clock. Set duration to zero when the user prefers reduced motion. The dock uses a constrained smooth spring so the indicator stays within its track.
+For a custom animation, import `createSpring` from `@cloakyard/glassloom`. Call `createSpring({duration: 350, bounce: 0.15}).sample(from, to, velocity, elapsed)`. Both times are in milliseconds. Bounce defaults to zero and must be at least zero and less than one. On interruption, pass the returned `value` and `velocity` (units per second) into the next spring and restart its clock. Set duration to zero when the user prefers reduced motion. The dock uses a constrained smooth spring so the indicator stays within its track.
 
 Resetting a draft to its committed value restores the host preview through `onCancel` (or `onPreview` when omitted). Resetting a committed change calls `onCommit` once. Opening search with `tools.open()` and dismissing it preserves the draft and selection even with blur commits enabled.
 
 ### Morph a lens
 
-The [drag example](../../examples/morph/README.md) uses the same [outline response](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/morph/README.md) as Glass Studio. Import `createGlassMorph` from the packaged `index.mjs`. Keep one instance for each lens. Sample when the target changes and at each paint until `active` is false.
+The [drag example](../../examples/morph/README.md) uses the same [outline response](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/morph/README.md) as Glass Studio. Import `createGlassMorph` from `@cloakyard/glassloom`. Keep one instance for each lens. Sample when the target changes and at each paint until `active` is false.
 
 ```js
 const outline = createGlassMorph();
@@ -428,7 +438,7 @@ Use `setAdaptiveMaterial(true)` once at startup to let each glass control follow
 Load `layout.css` for inherited text and `currentColor` icons. Import the functions from the same build. The [scrolling example](../../site/src/luminance/app.mjs) uses real buttons, a switch and a picker. From the repository root, run `npm --prefix site run build:luminance` and open `target/Adaptive Glass.html`. Scroll in either direction or use the arrow. Turn the switch off to compare with fixed dark glass. Try the same movement in Clear, Regular and Frosted.
 
 ```js
-import {editorLayer, mountSurface, setAdaptiveMaterial} from "./glassloom/index.mjs";
+import {editorLayer, mountSurface, setAdaptiveMaterial} from "@cloakyard/glassloom";
 
 setAdaptiveMaterial(true);
 const surface = mountSurface({
@@ -831,7 +841,7 @@ The [standalone checks](../../site/scripts/test-gpu-fallbacks.mjs) exercise an H
 
 ## Lay out a glass control
 
-Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/layout/`. Load [layout.css](layout.css) from the versioned directory in the generated HTML. The [standalone example](example/index.html) uses the same styles as the field guide.
+Try [Glass layout](../../site/src/pages/showcase/layout.astro) at `/showcase/layout/`. Import `@cloakyard/glassloom/layout.css` in the client entry. The [standalone example](example/index.html) uses the same styles as the field guide.
 
 ```html
 <div class="gl-column">
@@ -849,7 +859,7 @@ Rows and columns center their children across the short axis. Set `gap` to overr
 
 `.gl-text` wraps by default. Add `data-truncate` to show an ellipsis on one line. Inside a `.gl-label`, give the decorative icon `aria-hidden="true"` and the title `class="gl-text"`. Set `data-style="title"` or `data-style="icon"` on the label to show one part. The icon-only style keeps the title available to assistive technology.
 
-Import [setLinkDestination](link.mjs) from the generated entry module. Call `setLinkDestination(anchor, null)` to remove the URL, clear focus and expose a disabled link. Pass a trusted destination to restore native navigation and any previous tab index. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
+Import [setLinkDestination](link.mjs) from `@cloakyard/glassloom`. Call `setLinkDestination(anchor, null)` to remove the URL, clear focus and expose a disabled link. Pass a trusted destination to restore native navigation and any previous tab index. Web links open with Enter. In the SwiftUI recording with Keyboard Navigation enabled, Space activates the link. The example uses local fragments so navigation and Back work offline.
 
 The optional `.gl-link` class matches [GlassLink’s neutral background colors and focus bounds](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/links/README.md). Use `--gl-link-ink`, `--gl-link-pressed` and `--gl-link-disabled` for other backgrounds. Keep an underline for links within prose. For a standalone control, `draggable="false"` lets a pointer leave and re-enter during a press without dragging the URL or selecting the text.
 
@@ -865,7 +875,7 @@ Open [Adaptive layout](../../site/src/pages/showcase/adaptive.astro) at `/showca
 ```
 
 ```js
-import {mountViewThatFits, mountGeometryReader} from "./glassloom/index.mjs";
+import {mountViewThatFits, mountGeometryReader} from "@cloakyard/glassloom";
 
 const slot = document.querySelector("#actions");
 const fit = mountViewThatFits(slot, {axis: "horizontal"});
@@ -919,7 +929,7 @@ Try [Adaptive toolbar](../../site/src/pages/showcase/toolbar.astro) at `/showcas
 ```
 
 ```js
-import {mountToolbar} from "./glassloom/index.mjs";
+import {mountToolbar} from "@cloakyard/glassloom";
 
 const tools = document.querySelector("#tools");
 const toolbar = mountToolbar(tools, {titleWidth: 232, trailing: true, backLabel: "Back"});
@@ -965,9 +975,9 @@ Dismissal releases the commands and restores focus immediately. The visible outl
 
 Touch command menus use a 15.625rem panel with 32px corners on screens up to 520 CSS pixels wide. Wider screens use 14rem and 24px corners. The menu leaves at least 6px on either side of the viewport. Set `--gl-menu-surface` for the translucent fill and `--gl-menu-blur` for the backdrop blur (default `4px`). Reduced transparency disables backdrop filtering. Increased contrast and forced colours use the system canvas.
 
-To coordinate a custom surface, import `menuTiming` from `index.mjs`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
+To coordinate a custom surface, import `menuTiming` from `@cloakyard/glassloom`. Pass the result of `menuTiming({duration: 320, bounce: 0.16})` as the timing options to `element.animate()`. The returned duration includes settling time (400 ms with these defaults). Check the user’s motion preference before starting a custom animation.
 
-For a persistent popover that can reverse while closing, `menuCurves()` from `index.mjs` returns six CSS `linear()` easing functions. Run them together over `menuTiming().duration`. Use `carry` for the initial movement away from the button, `lead` for the far edge, `widen` for the sides and `unfurl` for the returning edge. The nearest corner uses `tip` and the others use `round`. See [Orbit’s transitions](../../site/orbit/player.css) for the clip geometry, fallback and reduced motion rules.
+For a persistent popover that can reverse while closing, `menuCurves()` from `@cloakyard/glassloom` returns six CSS `linear()` easing functions. Run them together over `menuTiming().duration`. Use `carry` for the initial movement away from the button, `lead` for the far edge, `widen` for the sides and `unfurl` for the returning edge. The nearest corner uses `tip` and the others use `round`. See [Orbit’s transitions](../../site/orbit/player.css) for the clip geometry, fallback and reduced motion rules.
 
 Use `disabled` or `aria-disabled="true"` to keep an unavailable command visible. To remove it from both the toolbar and More, set `hidden` on the **button** and call `toolbar.refresh()`. Glassloom manages the group’s visibility. Empty groups take no space. An open menu follows changes to text and `aria-label`. Renaming a highlighted command keeps focus on its replacement. Release the key or pointer and activate the new command with a fresh press. The menu rechecks availability and name when you choose a command and again after returning focus.
 
@@ -988,7 +998,7 @@ Choose **All nine** for the 520 × 352 board. Move the three boundaries together
 Give a `.gl-shape-frame` a width and height. Inside it, use `.gl-shape` and set `data-shape` to `rectangle`, `rounded`, `uneven`, `circle`, `ellipse` or `capsule`. A circle fits the shorter dimension. For an inside stroke, set a CSS border and a transparent background. Set `--gl-radius` for rounded corners. Uneven corners use `--gl-top-leading`, `--gl-top-trailing`, `--gl-bottom-leading` and `--gl-bottom-trailing` and follow text direction.
 
 ```js
-// Import shapeLayer and mountSurface from the versioned index.mjs.
+import {shapeLayer, mountSurface} from "@cloakyard/glassloom";
 const panel = document.querySelector(".panel");
 const surface = mountSurface({
   art, canvas, shader, paintBackdrop,
@@ -1013,7 +1023,7 @@ Use `concentricLayer` on a button or panel inside a Glassloom window. For a cust
 ```
 
 ```js
-// Import concentricLayer and mountSurface from the versioned index.mjs.
+import {concentricLayer, mountSurface} from "@cloakyard/glassloom";
 const share = document.querySelector("#share");
 const layer = concentricLayer(share, () => ({strength: .5}), {minimum: 12});
 const surface = mountSurface({art, canvas, shader, paintBackdrop, layers: [layer]});
@@ -1033,7 +1043,7 @@ The [2× replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee
 
 ## Keep folders and edits together
 
-Try the [folder browser](../../site/src/pages/showcase/folders.astro) at `/showcase/folders/`. Give the tree an empty container with an accessible label. Include the versioned stylesheet and import `mountTree` and `mountForEach` from the generated entry module.
+Try the [folder browser](../../site/src/pages/showcase/folders.astro) at `/showcase/folders/`. Give the tree an empty container with an accessible label. Import `@cloakyard/glassloom/layout.css` and import `mountTree` and `mountForEach` from `@cloakyard/glassloom`.
 
 ```js
 const inbox = {id: "inbox", name: "Inbox", badge: 12};
@@ -1062,7 +1072,7 @@ The active row is the tree's single tab stop. Real focus follows the keyboard cu
 
 ## Browse thousands of items
 
-Try [Color collection](../../site/src/pages/showcase/collections.astro) at `/showcase/collections/`. Load the generated stylesheet and import `mountLazyPicker` from the versioned entry module. Start with an empty, labeled viewport with a bounded height.
+Try [Color collection](../../site/src/pages/showcase/collections.astro) at `/showcase/collections/`. Import `@cloakyard/glassloom/layout.css` and import `mountLazyPicker` from `@cloakyard/glassloom`. Start with an empty, labeled viewport with a bounded height.
 
 ```html
 <div id="samples" aria-label="Samples" style="height: 320px"></div>
@@ -1157,7 +1167,7 @@ The [collection comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739
 
 ## Choose calendar dates
 
-Try [Almanac](../../site/src/pages/showcase/almanac.astro) at `/showcase/almanac/`. Load the package’s `layout.css` and import the two mount functions from `index.mjs`. Give each calendar an empty host.
+Try [Almanac](../../site/src/pages/showcase/almanac.astro) at `/showcase/almanac/`. Load the package’s `layout.css` and import the two mount functions from `@cloakyard/glassloom`. Give each calendar an empty host.
 
 ```js
 const days = {min: "2024-01-24", max: "2024-03-15", today: "2024-02-12",
@@ -1204,7 +1214,7 @@ The [Orca replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681cee
 
 ## Edit a table
 
-Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRows` from its `index.mjs`. The optional form gives touch and keyboard users a direct move command.
+Try the [music library](../../site/src/pages/showcase/table.astro) at `/showcase/table/`. Give the empty host a height and set `overflow-x: auto` if it can be narrower than the visible column minimums plus 37 CSS pixels. Load the package’s `layout.css` and import `mountTable` and `moveTableRows` from `@cloakyard/glassloom`. The optional form gives touch and keyboard users a direct move command.
 
 ```html
 <div id="music" style="height: 320px; overflow-x: auto"></div>
@@ -1294,7 +1304,7 @@ After moving Albums from first to last, press Enter on the grid to hear the posi
 
 ## Resize two panes
 
-Try [Split workspace](../../site/src/pages/showcase/splits.astro) at `/showcase/splits/`. Import `mountSplitPanes` from the versioned module and load its stylesheet. Give a bounded container two children. The controller inserts a named, focusable separator between them. Nest another split in either child to build a workspace with more than two panes.
+Try [Split workspace](../../site/src/pages/showcase/splits.astro) at `/showcase/splits/`. Import `mountSplitPanes` from `@cloakyard/glassloom` and load `@cloakyard/glassloom/layout.css`. Give a bounded container two children. The controller inserts a named, focusable separator between them. Nest another split in either child to build a workspace with more than two panes.
 
 ```html
 <div id="workspace" style="height: 420px">
@@ -1402,7 +1412,7 @@ The [drawing replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681
 
 ## Tune a standard material
 
-Try [Background materials](../../site/src/pages/showcase/materials.astro) at `/showcase/materials/`. Place a `.gl-material` element with a uniform corner radius over the canvas and use `.gl-material-secondary` for secondary ink. Import `materialLayer`, `shapeLayer`, `loadShader` and `mountSurface` from the generated entry module.
+Try [Background materials](../../site/src/pages/showcase/materials.astro) at `/showcase/materials/`. Place a `.gl-material` element with a uniform corner radius over the canvas and use `.gl-material-secondary` for secondary ink. Import `materialLayer`, `shapeLayer`, `loadShader` and `mountSurface` from `@cloakyard/glassloom`.
 
 ```js
 const light = {blurScale: 1.1, tintScale: .95};
@@ -1464,10 +1474,10 @@ The [40-state replay](https://github.com/cloakyard/glassloom/blob/5e0c9739a94168
 
 ## Route commands and customize tools
 
-[Field Notes](../../site/src/pages/showcase/notebook.astro) uses one action for the menu, button and shortcut. Include `commands.css` and supply an empty bar inside the app. Use the versioned directory for all imports.
+[Field Notes](../../site/src/pages/showcase/notebook.astro) uses one action for the menu, button and shortcut. Import `@cloakyard/glassloom/commands.css` and supply an empty bar inside the app.
 
 ```js
-import {mountCommands, placeCommandGroup} from "./index.mjs";
+import {mountCommands, placeCommandGroup} from "@cloakyard/glassloom";
 
 const root = document.querySelector("#editor-app");
 const pin = root.querySelector("#pin");
@@ -1539,7 +1549,7 @@ For your own commands, pass a group and a function that returns the current prov
 ```
 
 ```js
-import {mountMenuExtra} from "./index.mjs";
+import {mountMenuExtra} from "@cloakyard/glassloom";
 
 function exportGroup(provider) {
   return {id: "output", items: [{
@@ -1600,7 +1610,7 @@ Load `layout.css`. The two buttons share a number field’s value, bounds and st
 ```
 
 ```js
-import {mountStepper, setIndicator} from "./index.mjs";
+import {mountStepper, setIndicator} from "@cloakyard/glassloom";
 
 const field = document.querySelector("#level");
 const progress = document.querySelector("progress.gl-progress");
@@ -1633,7 +1643,7 @@ To check the setup, start with the switch off and the number field at its minimu
 Use `presentation.css` with a `.gl-swipe` wrapper and a full-width button. Provide the same action by keyboard. [Dispatch](../../site/src/dispatch.ts) moves focus to the next surviving message after archiving.
 
 ```js
-import {mountSwipeActions, mountPresentation} from "./index.mjs";
+import {mountSwipeActions, mountPresentation} from "@cloakyard/glassloom";
 
 const dialog = document.querySelector("dialog.gl-sheet");
 const grip = dialog.querySelector("#grip");
@@ -1704,7 +1714,7 @@ Inside a form, give the launcher `type="button"`. Supply the current draft in `i
 [Writing Desk](../../site/src/studio.ts) shares saved titles and glass strength across documents. Each open editor owns its selection and undo history. Supply a host for inline scenes, a focus target for dismissal and optional trusted CSS for the blank popup document.
 
 ```js
-import {createWindowGroup, showAlert} from "./glassloom/index.mjs";
+import {createWindowGroup, showAlert} from "@cloakyard/glassloom";
 
 const scenes = createWindowGroup(host, {
   returnFocus: openTools, detached: () => useWindows.checked,
@@ -1739,10 +1749,10 @@ Each mount can return a `destroy` callback. Closing aborts its signal before dis
 
 ## Launch a document library
 
-Load `documents.css` from the same versioned directory as `index.mjs`. Give the launcher an empty element inside `.gl-documents > .gl-doc-board`. The library and launcher can also run without a GPU. [Folio](../../site/src/pages/showcase/folio.astro) connects the controls marked with `data-gl-lens` to the same glass surface as [Quill](../../site/src/pages/showcase/quill.astro).
+Import `@cloakyard/glassloom/documents.css`. Give the launcher an empty element inside `.gl-documents > .gl-doc-board`. The library and launcher can also run without a GPU. [Folio](../../site/src/pages/showcase/folio.astro) connects the controls marked with `data-gl-lens` to the same glass surface as [Quill](../../site/src/pages/showcase/quill.astro).
 
 ```js
-import {createDocumentLibrary, mountDocumentLaunchView} from "./index.mjs";
+import {createDocumentLibrary, mountDocumentLaunchView} from "@cloakyard/glassloom";
 
 const library = createDocumentLibrary();
 const launcher = mountDocumentLaunchView(document.querySelector("#launcher"), {
@@ -1783,7 +1793,7 @@ Set `dir="auto"` on the text area to choose a writing direction independently fo
 Typing over selected text and continuing within one second creates a single undo step in a multiline editor. Undo places the caret after the restored text, including a committed input method replacement. Cut and paste commands preserve the previous range. Plain drafts allocate formatting storage only after the first style change.
 
 ```js
-import {createDocumentGroup, mountTextEditor} from "./index.mjs";
+import {createDocumentGroup, mountTextEditor} from "@cloakyard/glassloom";
 
 const drafts = createDocumentGroup();
 const note = drafts.open("first", "Blue ink");
@@ -1941,13 +1951,12 @@ An `id` makes the symbol's rectangular bounds interactive. Set `emblem.hitPath` 
 For direct WebGPU integration, place an output canvas between the backdrop and the HTML controls. Keep the controls on an opaque background until the first draw succeeds. Supply an origin-clean, opaque canvas or ImageBitmap. The renderer cannot sample arbitrary elements behind a page.
 
 ```js
-import {createGlassRenderer} from "./ports/web/glass.mjs";
-import shader from "./shaders/glass.wgsl?raw"; // Vite
+import {createGlassRenderer, loadShader} from "@cloakyard/glassloom";
 
 const fallback = () => { output.hidden = true; };
 let renderer;
 try {
-  renderer = await createGlassRenderer(output, shader, fallback);
+  renderer = await createGlassRenderer(output, await loadShader(), fallback);
   if (renderer) {
     renderer.draw(backdrop, {
       x: 24, y: 32, width: 248, height: 76, radius: 38,
@@ -2053,7 +2062,7 @@ Load `layout.css` and put the button’s contents inside a single span. The span
 ```
 
 ```js
-import {mountGlassButton} from "./index.mjs";
+import {mountGlassButton} from "@cloakyard/glassloom";
 
 const listen = mountGlassButton(document.querySelector("#listen"), {
   invalidate: () => surface.invalidate(),
@@ -2118,7 +2127,7 @@ Supply your tab wrapper, surface options and `setMaterial` callback. The zero in
 
 ## Navigate Settings
 
-[Preferences](../../site/src/preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from its `index.mjs`.
+[Preferences](../../site/src/preferences.mjs) coordinates the switch, number field, sound picker and volume range. [Library settings](library-settings.mjs) uses the same picker and switch. To use them separately, load `layout.css` from the Web package and import `mountPicker` and `mountSwitch` from `@cloakyard/glassloom`.
 
 ```html
 <div class="gl-segmented" role="radiogroup" aria-label="View">
@@ -2159,7 +2168,7 @@ The [42-step recording](https://github.com/cloakyard/glassloom/blob/5e0c9739a941
 
 ## Add a touch slider
 
-Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from the generated package and call `const slider = mountTouchSlider(input)`. This vertical fader puts the maximum at the top.
+Keep a native `<input type="range">` and its label, step, focus and keyboard behavior. Import `mountTouchSlider` from `@cloakyard/glassloom/slider` and call `const slider = mountTouchSlider(input)`. This vertical fader puts the maximum at the top.
 
 ```html
 <label for="mix">Mix</label>
@@ -2197,7 +2206,7 @@ A pen tip can take over from a finger. The unfinished finger edit rolls back fir
 
 ### Magnify a media timeline
 
-Give a native horizontal range its own wrapper and load `layout.css`. Import `mountMediaSlider` from the generated `index.mjs`. It mounts the touch controller, so use it once per field. The thumb and fill follow the range’s computed direction. After changing CSS direction while idle, call `timeline.refresh()` to update the rail immediately. If the range is inside a shadow root, [mount it there](#reset-a-form-in-a-shadow-root).
+Give a native horizontal range its own wrapper and load `layout.css`. Import `mountMediaSlider` from `@cloakyard/glassloom`. It mounts the touch controller, so use it once per field. The thumb and fill follow the range’s computed direction. After changing CSS direction while idle, call `timeline.refresh()` to update the rail immediately. If the range is inside a shadow root, [mount it there](#reset-a-form-in-a-shadow-root).
 
 ```html
 <div><input id="seek" type="range" aria-label="Playback position"
@@ -2339,7 +2348,7 @@ Try [Place search](../../site/src/pages/showcase/search.astro) at `/showcase/sea
 ```
 
 ```js
-import {mountSearch} from "./glassloom/index.mjs";
+import {mountSearch} from "@cloakyard/glassloom";
 
 const root = document.querySelector("#places");
 const places = [{id: "1", name: "Lake", water: true}, {id: "2", name: "Larch", water: false}];
@@ -2379,11 +2388,11 @@ Open **Settings** with the button or use Control+comma or Command+comma with foc
 
 Give each Settings button in the Library the `data-open-settings` attribute before mounting. The dialog returns focus to the button that opened it. If the toolbar removes that button during an edit, the results list receives focus unless the app has already moved focus elsewhere.
 
-The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. Both Library controllers ship as opt-in modules. From the versioned directory, import the modules that your page needs.
+The [controller](library-settings.mjs) takes a Library root and an optional channel name and change listener. Use the [showcase markup](../../site/src/pages/showcase/library.astro) for the labelled dialog and segmented picker. Both Library controllers ship as opt-in modules. Import the modules your page needs.
 
 ```js
-import {mountLibrary} from "./library.mjs";
-import {mountLibrarySettings} from "./library-settings.mjs";
+import {mountLibrary} from "@cloakyard/glassloom/library";
+import {mountLibrarySettings} from "@cloakyard/glassloom/library-settings";
 
 const library = mountLibrary(root);
 const settings = mountLibrarySettings(root, {

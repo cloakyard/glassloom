@@ -110,14 +110,20 @@ Drag the lens across the surf in [Aperture](docs/aperture.md). Press **M** to ch
 
 [Choose from 14 desktop starters](docs/integration.md#choose-a-desktop-starter), including Estuary, Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 14 and keep the executables](docs/integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
 
-For **Web or React 19**, use Node.js LTS in the checkout. The browser build is independent of the desktop app.
+For **Web or React 19**, [install the npm candidate](docs/integration.md#install-glassloom-web-with-npm) in your app. Once 0.3.0 is published, install it by name.
+
+```sh
+npm install @cloakyard/glassloom
+```
+
+To try the standalone demos from this checkout, use Node.js LTS. The browser build is independent of the desktop app.
 
 ```sh
 node ports/web/build.mjs ../glassloom-web
 python3 -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
 ```
 
-Open [Coastline](http://127.0.0.1:8080/explore.html), try [Field Notes](http://127.0.0.1:8080/editor.html) or [start the React editor](docs/integration.md#try-the-react-editor-on-dev) from the generated folder. [Integrate the browser module](ports/web/README.md#build-a-standalone-app) with your own artwork.
+Open [Coastline](http://127.0.0.1:8080/explore.html), try [Field Notes](http://127.0.0.1:8080/editor.html) or [start the React editor](docs/integration.md#try-the-react-editor-on-dev) from the generated folder. [Integrate the browser module](ports/web/README.md#install-with-npm) with your own artwork.
 
 ### Start a desktop app
 

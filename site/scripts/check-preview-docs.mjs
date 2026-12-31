@@ -6,7 +6,7 @@ import { parse, TEXT_NODE } from "ultrahtml";
 
 const origin = "https://glassloom.cloakyard.com";
 const platforms = ["macOS", "Windows", "Linux", "Web"];
-const webCommand = /\bnode ports\/web\/build\.mjs\b|(?:^|\s)-m http\.server\b|\bnpm run (?:dev|build)\b/;
+const webCommand = /\bnode ports\/web\/build\.mjs\b|(?:^|\s)-m http\.server\b|\bnpm run (?:dev|build)\b|\bnpm install @cloakyard\/glassloom(?:\s|$)/;
 const desktopCommand = /\bscripts\/install\b|\bcargo (?:run|check|build)\b/;
 // Match the product or a release instruction. GPUI 0.2.2 and spring values are valid.
 const obsolete = [

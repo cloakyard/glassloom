@@ -12,14 +12,14 @@ For a new dependency, Cargo chooses the latest release compatible with your proj
 
 ## Try Glassloom 0.3
 
-**0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. APIs can change before release. For browser projects, use the [Web package from the same branch](#get-the-development-web-package).
+**0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. APIs can change before release. For browser projects, [install the Web package with npm](#install-glassloom-web-with-npm).
 
 | Platform | What to install | First run |
 | --- | --- | --- |
 | [macOS](#macos-03) | Stable Rust, Xcode with the macOS SDK and a Metal GPU | Start a slider with refraction enabled |
 | [Windows](#windows-03) | Stable Rust for MSVC, C++ Build Tools, a Windows SDK and Git Bash | Compare opaque controls with opt-in D3D11 |
 | [Linux](#linux-03) | Stable Rust, development headers, Vulkan and an X11 or Wayland session | Use the pinned Linux GPUI runtime |
-| [Web](#get-the-development-web-package) | Node.js LTS and a local HTTP server | Load the editor with WebGPU, WebGL 2 or opaque controls |
+| [Web](#install-glassloom-web-with-npm) | Node.js LTS, npm and a bundler | Mount a slider or [try the standalone demos](#get-the-development-web-package) |
 | [React 19](#try-the-react-editor-on-dev) | The same Web package, Node.js LTS and npm | Build the Vite editor or import its controls |
 
 iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.md) for comparison. The desktop Rust installer targets macOS, Windows and Linux. The browser module uses app-provided artwork.
@@ -300,6 +300,8 @@ let title = GlassText::new("title", "North Pier")
 For Web apps, keep the browser's default root size, declare the document language and load the [control styles](../ports/web/README.md#support-larger-text). Test both the reading view and a pressed control at larger sizes. The [typography audit](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/typography/README.md) lists supported Dynamic Type roles and compact exceptions.
 
 ### Get the development Web package
+
+**Adding controls to an app?** [Install `@cloakyard/glassloom` with npm](#install-glassloom-web-with-npm). The ZIP below contains standalone demos and the React starter. The runtime is the same in both packages.
 
 For a download, open a successful [Glass profiles and browser optics run on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Sign in to GitHub and download `Glassloom-Web-dev-<hash>.zip` from **Artifacts**. Extract it and open the `glassloom-web` directory in a terminal.
 
@@ -752,7 +754,42 @@ The [packaged desktop checks](../release/0.2.0/verification.md) include software
 
 Try [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) in your browser or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). Both work without a local build.
 
-For **Glassloom 0.3.0**, [serve a package](#run-the-packaged-slider) or [build from source](#build-and-serve-the-slider). Both paths give you the same controls without installing Rust.
+For **Glassloom 0.3.0**, [install the npm package](#install-glassloom-web-with-npm) in an app. To try the demos without a bundler, [serve the ZIP](#run-the-packaged-slider) or [build from source](#build-and-serve-the-slider). None of these paths require Rust.
+
+### Install Glassloom Web with npm
+
+Use a browser app with Node.js LTS, npm and a bundler such as Vite. Run the install command in the directory containing your app’s `package.json`.
+
+**After publication**, install the scoped package from npm.
+
+```sh
+npm install @cloakyard/glassloom
+```
+
+**Before publication**, download `cloakyard-glassloom-0.3.0.tgz` from a successful [Web workflow on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Keep the archive intact. From a full checkout you can also [build the same package](../release/README.md#rehearse-the-npm-package). For a temporary test, put the archive next to your app’s manifest and run the following command. It leaves the manifest unchanged.
+
+```sh
+npm install --no-save ./cloakyard-glassloom-0.3.0.tgz
+```
+
+Add a range input to your page.
+
+```html
+<label>Volume <input id="volume" type="range" value="50"></label>
+```
+
+In your client entry, mount the control after the input exists.
+
+```js
+import "@cloakyard/glassloom/layout.css";
+import {mountTouchSlider} from "@cloakyard/glassloom/slider";
+
+const volume = mountTouchSlider(document.querySelector("#volume"));
+```
+
+Start your app. Focus Volume and press Right to change 50 to 51. Drag and release to commit. Call `volume.destroy()` when removing the view. [Add a glass button over artwork](../ports/web/npm.md#draw-glass) or [set up React 19](#try-the-react-editor-on-dev).
+
+The JavaScript entry needs no React dependencies. The shader and grid engine ship in the package. When deploying under a subdirectory, set your bundler’s base URL and serve its entire output over HTTPS. If controls stay solid, [check the renderer](#diagnose-opaque-glass) and look for missing `.wgsl` assets. Only the content-sized grid needs `.wasm`.
 
 ### Run the packaged slider
 
@@ -850,9 +887,13 @@ On wide layouts, the field has no adjacent Close button by default. Pass `wideCl
 
 Check the accessibility frame as well as the painted button. The test activated Search by name and tapped the center of the expanded field's accessibility frame. VoiceOver behavior still needs checking.
 
-Load `layout.css` before `editor.css`. Copy the `.bar` markup from `explore.html`, including the corresponding tab panels elsewhere in the page. Keep the search input mounted. Give each of the three buttons a single `span` for its face and a localized accessible name. Import `mountTabDock`, `mountTabSearch` and `mountSurface` from the same versioned `index.mjs`.
+Load `layout.css` before `editor.css`. Copy the `.bar` markup from `explore.html`, including the corresponding tab panels elsewhere in the page. Keep the search input mounted. Give each of the three buttons a single `span` for its face and a localized accessible name.
 
 ```js
+import "@cloakyard/glassloom/layout.css";
+import "@cloakyard/glassloom/editor.css";
+import {mountSurface, mountTabDock, mountTabSearch} from "@cloakyard/glassloom";
+
 function attachSearch(app, options, onChange) {
   let surface
   const invalidate = () => surface?.invalidate()
@@ -939,11 +980,15 @@ At a pane width of 700 logical pixels the row moves to the top. In this layout a
 
 ### Tune Web tab motion
 
-In the [0.3 Web package](#get-the-development-web-package), the dock owns input and selection. Two glass layers draw the bar and lens. Load `layout.css` before `editor.css`. Use the [tab markup](../ports/web/README.md#group-tabs-and-arrange-panes) and import `mountTabDock`, `mountSurface` and `tabDockLayers` from the same `glassloom-<hash>/index.mjs`.
+In the [Web package](#install-glassloom-web-with-npm), the dock owns input and selection. Two glass layers draw the bar and lens. Load `layout.css` before `editor.css`. Use the [tab markup](../ports/web/README.md#group-tabs-and-arrange-panes).
 
 Set `disabled` on a tab button or `inert` on a whole section to keep it visible but unavailable. The dock also respects `aria-disabled="true"` on either element. Connect `invalidate` as shown below so the lens redraws the dimmed icons and labels even when nothing moves. Repeating an unchanged attribute leaves a drag intact. [Disabling and restoring a target before lift](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/dock-feedback/README.md) cancels the selection.
 
 ```js
+import "@cloakyard/glassloom/layout.css";
+import "@cloakyard/glassloom/editor.css";
+import {mountSurface, mountTabDock, tabDockLayers} from "@cloakyard/glassloom";
+
 function attachTabs(tabs, editor, options) {
   let surface
   const dock = mountTabDock(tabs, {
@@ -979,7 +1024,7 @@ Check cancellation, a second touch during the return and Reduce Motion. [Lens op
 
 ### Try the React editor on dev
 
-With Node.js LTS, start **inside** the [development Web package](#get-the-development-web-package), next to `create-react.mjs`. Choose a new sibling directory for the app.
+For a new app, start **inside** the [extracted Web ZIP](#get-the-development-web-package), next to `create-react.mjs`. The starter writes a React 19 and TypeScript project with an exact `@cloakyard/glassloom` dependency. **Before publication**, append `--standalone` to the first command to use the bundled runtime, or replace the install step with the [candidate archive command](#install-glassloom-web-with-npm).
 
 ```sh
 node create-react.mjs ../tone-editor
@@ -991,11 +1036,17 @@ npm run dev
 
 Open the URL printed by Vite. Change **Exposure**, press Enter and choose **Undo**. Search for **Saturation** in a narrow window. Choose **Hide artwork** and verify that the controls still work.
 
-In an existing React 19 app, copy the whole `glassloom-<hash>` directory into your source tree. Keep the app’s React and React DOM dependencies. The generated `react-editor.tsx` and `react-editor.css` sit beside that directory and show the exact import paths.
+For an existing React 19 app, [install the package](#install-glassloom-web-with-npm) and keep the app’s React and React DOM instances. Both React entries include TypeScript declarations.
 
-- **Sidebar** — Import `IconRail` from `react.mjs` and load `editor.css`. Keep item IDs stable and pass a new array when tools or availability change. Search stays open across additions, renames and reordering. [Configure search, icons and sections](../ports/web/README.md#try-the-react-editor).
+```tsx
+import "@cloakyard/glassloom/editor.css";
+import {IconRail, PrecisionField, useEditorLayout} from "@cloakyard/glassloom/react";
+import {useEditorGlass} from "@cloakyard/glassloom/react-glass";
+```
+
+- **Sidebar** — Use `IconRail` with the editor stylesheet. Keep item IDs stable and pass a new array when tools or availability change. Search stays open across additions, renames and reordering. [Configure search, icons and sections](../ports/web/README.md#try-the-react-editor).
 - **Inspector** — Give `PrecisionField` the committed value. Apply temporary values in `onPreview`, restore the value passed to `onCancel` and record one history entry in `onCommit`. Key the field by document and property so a draft cannot follow you to a different file.
-- **Optional glass** — The controls work without graphics. To paint approved artwork, import `useEditorGlass` from `react-glass.mjs` and pass both canvas refs and the layer refs in paint order.
+- **Optional glass** — The controls work without graphics. To paint approved artwork, import `useEditorGlass` from `@cloakyard/glassloom/react-glass` and pass both canvas refs and the layer refs in paint order.
 
 ### Update an editor surface
 
@@ -1121,7 +1172,7 @@ Open the [GPU check](https://glassloom.cloakyard.com/check-gpu/) on the same dev
 
 ### Use the module in an app
 
-1. Copy the generated `glassloom-<hash>` folder intact. Follow the imports in `app.mjs` and the stylesheet link in `index.html`.
+1. [Install with npm](#install-glassloom-web-with-npm). Import `mountSurface`, `loadShader` and the controls you use from `@cloakyard/glassloom`. Import `@cloakyard/glassloom/layout.css` once.
 2. Draw the backdrop into the input canvas. Keep the output canvas separate and give the foreground an opaque default style.
 3. Call `surface.invalidate()` after changing the backdrop or material. Call `surface.destroy()` when removing the view.
 

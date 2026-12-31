@@ -65,3 +65,11 @@ test("requires a visible platform entry point and matching setup commands", () =
   });
   assert.deepEqual(issues.map(i => i.message.split(" ")[0]), ["macOS", "Web"]);
 });
+
+test("Web setup accepts the scoped package and rejects a lookalike", () => {
+  const commands = name => check({
+    "/docs/browser/index.html": `<h1>Install Glassloom Web with npm</h1><pre>npm install ${name}</pre>`,
+  }).setups;
+  assert(commands("@cloakyard/glassloom").includes("Web"));
+  assert(!commands("@cloakyard/glassloom-other").includes("Web"));
+});

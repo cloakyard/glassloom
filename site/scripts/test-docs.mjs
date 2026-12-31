@@ -168,8 +168,8 @@ for (const engine of [chromium, webkit, firefox]) {
       await main.getByRole("link", { name: platform, exact: true }).click();
       await staticPage.waitForLoadState("domcontentloaded");
       const url = new URL(staticPage.url());
-      assert.equal(url.pathname, "/docs/try-glassloom-03/");
-      const anchor = platform === "Web" ? "get-the-development-web-package" : platform.toLowerCase() + "-03";
+      assert.equal(url.pathname, platform === "Web" ? "/docs/run-the-web-preview/" : "/docs/try-glassloom-03/");
+      const anchor = platform === "Web" ? "install-glassloom-web-with-npm" : platform.toLowerCase() + "-03";
       assert.equal(url.hash, "#" + anchor);
       await main.locator(url.hash).waitFor();
       assert(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), platform);
@@ -203,6 +203,11 @@ for (const engine of [chromium, webkit, firefox]) {
     await main.getByRole("link", { name: "create the tone editor", exact: true }).click();
     await staticPage.waitForURL("**/docs/run-the-web-preview/#try-the-react-editor-on-dev");
     await main.locator("#try-the-react-editor-on-dev").waitFor();
+    await main.locator("#install-glassloom-web-with-npm").waitFor();
+    for (const text of ["npm install @cloakyard/glassloom", "npm install --no-save ./cloakyard-glassloom-0.3.0.tgz",
+      'from "@cloakyard/glassloom/slider"']) {
+      assert(await main.locator("pre").filter({hasText:text}).count(),text);
+    }
     const source = main.locator("pre").filter({hasText:"git clone"});
     assert.match(await source.innerText(), /git clone[^\n]*--branch dev\b/);
     await main.locator("#check-the-controls").waitFor();

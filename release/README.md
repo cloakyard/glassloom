@@ -8,6 +8,43 @@ Pushes to `dev` run **Development packages**. They rehearse the working tree wit
 
 The [Web workflow](../.github/workflows/glass-profiles.yml) labels push builds `Glassloom-Web-dev-<hash>.zip` using the first 12 characters of the ZIP’s SHA-256. Reproduce one with `python3 scripts/package-web --preview target/web`. Draft releases accept only versioned ZIPs.
 
+## Rehearse the npm package
+
+The Web workflow builds `@cloakyard/glassloom` from the same modules as the ZIP. It attaches the tested tarball to the run for seven days. It has no publish step or npm credentials.
+
+From a full checkout, use Python 3.11 or newer, [the pinned Node.js version](../site/.node-version) and the npm version in [site/package.json](../site/package.json). Choose a fresh directory under `target/`. The packer checks the version against the Rust crate, checks the module and shader hashes, then compares every archive entry with the staged files.
+
+```sh
+npm --prefix site ci --ignore-scripts
+site/node_modules/.bin/playwright install chromium firefox webkit
+node site/scripts/test-web-consumer.mjs
+python3 scripts/package-web --npm target/npm-check
+archive="$PWD/target/npm-check/cloakyard-glassloom-0.3.0.tgz"
+node site/scripts/test-npm-consumer.mjs "$archive"
+GLASSLOOM_NPM_TARBALL="$archive" node site/scripts/test-react-consumer.mjs
+npm publish "$archive" --dry-run --ignore-scripts --access public --registry=https://registry.npmjs.org/
+```
+
+Review the name, version, file list and integrity. If you intentionally changed the runtime, review the browser results from `node site/scripts/test-web-consumer.mjs --write` and the fixture diff before repacking. The JavaScript check runs the packaged README examples. The React check generates a strict TypeScript app and installs the same tarball. A dry run cannot confirm organization access.
+
+### Publish an approved Web release
+
+Only after release approval, use a [publisher account for the scope](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/) with two-factor authentication. Sign in with `npm login` if needed. Check the identity and verify the version is still unused on the public registry. Stop on an existing version or a permissions or network error.
+
+```sh
+npm whoami --registry=https://registry.npmjs.org/
+npm view @cloakyard/glassloom@0.3.0 version --registry=https://registry.npmjs.org/
+```
+
+For an approved, unpublished version, [publish the exact tested tarball](https://docs.npmjs.com/cli/v11/commands/npm-publish/) from the rehearsal. Compare the registry integrity with the SHA-512 value from the dry run.
+
+```sh
+npm publish "$archive" --ignore-scripts --access public --registry=https://registry.npmjs.org/
+npm view @cloakyard/glassloom@0.3.0 dist.integrity --registry=https://registry.npmjs.org/
+```
+
+Repeat the [install and slider check](../docs/integration.md#install-glassloom-web-with-npm) in a clean app. Remove temporary packages and test output after verification.
+
 ## Check the candidate
 
 1. Review the changelog, upgrade instructions and package versions. When bumping the version, place the standalone registry example in `release/<version>/slider.rs`. Keep previous release files unchanged. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
