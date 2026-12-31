@@ -45,7 +45,7 @@ async function desktop() {
 function browserTrial(commands) {
   const pane = document.querySelector("main");
   const frames = new Map();
-  const reduce = {matches:false};
+  const reduce = new EventTarget();
   const result = [];
   let controller, distance, fraction, calls, now, id=0;
   window.matchMedia = () => reduce;
@@ -71,6 +71,7 @@ function browserTrial(commands) {
       }
       const phase = {begin:"start",move:"move",lift:"end"}[cmd];
       const event = new Event("touch"+phase,{bubbles:true,cancelable:true});
+      Object.defineProperty(event,"timeStamp",{value:time});
       const point = {identifier:7,clientX:80,clientY:80+(cmd==="begin"?0:dy)};
       Object.assign(event,{changedTouches:[point],touches:phase==="end"?[]:[point]});
       pane.dispatchEvent(event);

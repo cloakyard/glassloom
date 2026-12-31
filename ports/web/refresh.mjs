@@ -1,4 +1,4 @@
-import {createSpring} from "./spring.mjs";
+import {createSpring, motionClock} from "./spring.mjs";
 import {editorDefaults} from "./editor-space.mjs";
 import {verticalScale} from "./editing-viewport.mjs";
 import {anyContactPoint, auxiliaryPen, disabledRegion, watchGesture} from "./contact.mjs";
@@ -50,6 +50,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
   const listen = (node, type, fn, options) =>
     node.addEventListener(type, fn, {signal: events.signal, ...options});
   const reduced = elastic && animateReturn && win.matchMedia("(prefers-reduced-motion: reduce)");
+  const clock = elastic && motionClock(win);
   let drag = null, returning;
   const excluded = node => node.closest("button,a,input,textarea,select,[contenteditable],[role=slider],[data-no-pull]");
 
@@ -129,6 +130,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     const held = stopReturn();
     const extra = Math.min(held - DIRECT_TRAVEL, height - .01);
     const carry = held <= DIRECT_TRAVEL ? held : DIRECT_TRAVEL + extra / (RESISTANCE * (1 - extra / height));
+    if (elastic) clock.reset();
     drag = {id, pointer, node, listeners, checkRemoval, x:contact.clientX, y:contact.clientY,
       claimed:false, trigger:undefined, scale, height, limit, pickup:Math.min(deadZone, limit / 2),
       measuring:spacious && pickup === undefined && threshold === undefined,
@@ -155,7 +157,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     drag.claimed = true;
     return false;
   }
-  function move(contact, event) {
+  function move(contact, event = contact) {
     const active = drag;
     if (active.clearing) return;
     const ready = active.trigger !== undefined || enabled();
@@ -163,7 +165,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     if (!ready || !target.isConnected || !atTop(active.node) ||
         anyContactPoint(contact,rejectMove)) return cancel();
     if (!drag.claimed) return;
-    if (event) {
+    if (event.type === "touchmove") {
       if (!event.cancelable) return cancel();
       event.preventDefault();
     }
@@ -191,7 +193,9 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     const travel = Math.max(0, distance - active.pickup);
     const delta = travel - active.last;
     if (active.last === undefined || delta !== 0) {
-      const time = win.performance.now();
+      // A busy frame can deliver a whole stroke in one task. Measure
+      // launch speed on the input clock, including the final lift.
+      const time = clock.input(event.timeStamp);
       if (active.last === undefined || delta * active.stroke < 0) {
         active.origin = travel;
         active.start = time;
@@ -223,7 +227,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     active.checkRemoval();
     return drag===active && target.isConnected && atTop(active.node) && !excluded(active.node);
   }
-  function finish(contact) {
+  function finish(contact, event) {
     // A release alone cannot claim a swipe that the browser already handled.
     const active = drag;
     if (active.ending) return;
@@ -231,7 +235,7 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     try {
       active.checkRemoval();
       if (drag!==active || !active.claimed) return;
-      move(contact);
+      move(contact, event);
       if (elastic) {
         if (drag === active && active.distance && !events.signal.aborted) {
           active.clearing = true;
@@ -283,12 +287,13 @@ export function mountRefreshable(target, {refresh, progress, response = "release
     }, {passive: false});
     listen(target, "touchend", e => {
       const contact = touch(e);
-      if (contact) finish(contact);
+      if (contact) finish(contact, e);
     });
     listen(target, "touchcancel", cancel);
   }
   if (reduced) {
     const interrupt = () => { if (returning) cancel(); };
+    listen(reduced, "change", interrupt);
     for (const name of ["blur","pagehide","resize"]) listen(win, name, interrupt);
     for (const name of ["visibilitychange","freeze"]) listen(doc, name, interrupt);
   }

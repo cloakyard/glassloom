@@ -37,8 +37,9 @@ function trial({records,baseline}) {
   const pane=document.querySelector("main");
   let step,controller,paint=0,limit=0;
   const round=value=>+value.toFixed(3);
-  const emit=(kind,dy)=>{
+  const emit=(kind,dy,stamp=now)=>{
     const e=new Event("touch"+kind,{bubbles:true,cancelable:true});
+    Object.defineProperty(e,"timeStamp",{value:stamp});
     const point={identifier:7,clientX:80,clientY:80+dy};
     Object.assign(e,{changedTouches:[point],touches:kind==="end"?[]:[point]});
     pane.firstElementChild.dispatchEvent(e);
@@ -85,6 +86,21 @@ function trial({records,baseline}) {
   const results={samples:raw.length,active,decisions,reversed,
     mean:round(raw.reduce((a,b)=>a+b)/raw.length),peak:round(Math.max(...raw)),
     fromSameHeight:active ? round(deltas.reduce((a,b)=>a+b)/deltas.length) : null};
+  // The same stroke can arrive one sample at a time or all at once
+  // after a busy frame. Compare from the first return frame in both.
+  function release(queued) {
+    now+=2000;
+    start({pickup:10});
+    const down=now;
+    for (const [t,dy] of [[0,20],[100,70],[120,90]]) {
+      now=down+(queued?120:t);
+      emit(t===120?"end":"move",dy,down+t);
+    }
+    tick(now+16);
+    tick(now+80);
+    return step.distance;
+  }
+  results.queuedError=round(Math.abs(release(false)-release(true)));
   if (baseline) return results;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const checks=[];
@@ -130,7 +146,12 @@ function trial({records,baseline}) {
     emit("end",path.at(-1));
     commands.push(step.count);
   }
-  controller.destroy();
+  if (reduced) controller.destroy();
+  else {
+    // Change the live preference with the frame queue deliberately paused.
+    if (!(release(true)>0 && queue.size===1)) throw Error("No return to interrupt");
+    window.atRest=()=>step.distance===0 && !queue.size && !step.count;
+  }
   return {...results,checks,commands,limit,reduced};
 }
 const reports=[];
@@ -150,9 +171,15 @@ for (const engine of [chromium,webkit,firefox]) {
         assert.equal(data.active,reduced ? 0 : 34);
         assert.equal(data.decisions,34);
         assert.equal(data.reversed,0);
+        assert.equal(data.queuedError,0);
         assert.equal(data.limit,reduced ? 0 : 1);
         assert.deepEqual(data.commands,[0,1,0,1,1,1]);
-        if (!reduced) assert(data.mean<4 && data.fromSameHeight<2, JSON.stringify(data));
+        if (!reduced) {
+          assert(data.mean<4 && data.fromSameHeight<2, JSON.stringify(data));
+          await page.emulateMedia({reducedMotion:"reduce"});
+          await page.waitForFunction(()=>atRest(),null,{polling:20,timeout:2500});
+          assert.deepEqual(faults,[]);
+        }
       }
       reports.push({browser:engine.name(),version:browser.version(),reduced,...data});
       await page.close();
