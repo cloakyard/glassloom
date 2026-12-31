@@ -189,6 +189,9 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(clones.length, 2);
     assert.match(await main.innerText(), /\b0\.3\.0 is a source preview\b/);
     await main.locator("#integrate-03-into-a-rust-app").waitFor();
+    for (const id of ["macos-setup","windows-setup","linux-setup","use-a-cargo-workspace"]) {
+      assert.equal(await main.locator("#"+id).count(),1,"Missing development setup "+id);
+    }
     for (const name of ["slider", "field-cards", "adaptive-toolbar", "preferences", "forms", "touch-targets",
       "indicators", "scroll-glass", "glass-studio", "library", "fieldwork", "lightbox", "tab-search"]) {
       assert(await main.locator("td code").filter({ hasText: new RegExp(`^${name}$`) }).count(), name);
@@ -200,6 +203,9 @@ for (const engine of [chromium, webkit, firefox]) {
     await main.getByRole("link", { name: "create the tone editor", exact: true }).click();
     await staticPage.waitForURL("**/docs/run-the-web-preview/#try-the-react-editor-on-dev");
     await main.locator("#try-the-react-editor-on-dev").waitFor();
+    const source = main.locator("pre").filter({hasText:"git clone"});
+    assert.match(await source.innerText(), /git clone[^\n]*--branch dev\b/);
+    await main.locator("#check-the-controls").waitFor();
     await staticPage.setViewportSize({ width: 1280, height: 720 });
     await staticPage.goto("/docs/");
     await main.getByRole("link", { name: "Cargo setup", exact: true }).click();

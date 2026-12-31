@@ -17,7 +17,7 @@ cargo doc --package glassloom --no-deps --open
 
 Open **Start with a surface**. Follow `GlassSurface::at_strength` to change the finish or `GlassSurface::with_adaptive_foreground` to choose a label color. To open the files yourself, omit `--open` and look for `doc/glassloom/index.html` under Cargo’s target directory.
 
-On Windows, both the [0.2 starter](/docs/try-windows-d3d11/#enable-glass-in-the-02-starter) and the [development starter](/docs/try-glassloom-03/#run-the-development-slider) expose `windows-glass` as an app feature. Cargo rejects that feature when you select the dependency with `--package glassloom`. To check that your starter forwards it to the library, run this from the app directory and look for `glassloom feature "windows-glass"`.
+The [Windows starter](/docs/try-windows-d3d11/#enable-glass-in-the-windows-starter) exposes `windows-glass` as an app feature. Cargo rejects that feature when you select the dependency with `--package glassloom`. To check that your starter forwards it to the library, run this from the app directory and look for `glassloom feature "windows-glass"`.
 
 ```sh
 cargo tree --locked --features windows-glass -i glassloom -e features
@@ -46,4 +46,4 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 - [Set menu reveal timing](/docs/add-a-glass-menu/) with `GlassMenuSurface::reveal_duration` or [animate determinate progress](/docs/show-progress-and-capacity/) with `GlassProgressView::animation_duration`.
 - [Draw a moving sheet](/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile) with `GlassSurface::pull_sheet`. [Share the profile with Web](/docs/try-glassloom-03/#share-a-glass-profile-between-rust-and-web) to match the bend and color separation.
 
-[Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Published exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)
+[Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Published exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Changes in 0.3](/docs/try-glassloom-03/#what-changed-for-existing-apps)
