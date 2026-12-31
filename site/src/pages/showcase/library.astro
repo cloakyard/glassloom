@@ -197,7 +197,7 @@ import {places} from "../../places";
   .library :is(button, input, [role=listbox]):focus-visible { outline: 3px solid var(--site-accent); outline-offset: 2px; }
   .library .capsule button:focus-visible { outline-offset: -2px; }
   [role=menu], dialog { background: var(--site-surface); color: var(--site-ink); border: 1px solid var(--site-line); box-shadow: var(--site-shadow-dialog); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); overflow: auto; }
-  [role=menu] { position: fixed; z-index: var(--site-z-dialog); width: 14rem; padding: 6px; border-radius: var(--site-radius-menu); }
+  [role=menu] { position: fixed; z-index: var(--site-z-dialog); width: 14rem; padding: 6px; padding-inline-end: var(--site-scroll-inset); border-radius: var(--site-radius-menu); }
   [role=menuitem] { width: 100%; display: block; border: 0; background: transparent; padding: 12px; text-align: start; border-radius: 7px; }
   [role=menuitem]:is(:hover, :focus) { background: var(--site-surface-hover); }
   button[data-remove]:not(.site-button) { color: var(--site-danger); }

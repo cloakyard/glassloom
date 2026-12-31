@@ -238,6 +238,7 @@ main:has(input[name=appearance][value=dark]:checked) :is(a, span).capture-dark {
     max-block-size: max(56px, 100dvh - 88px);
     flex-wrap: nowrap;
     overflow: auto;
+    padding-inline-end: var(--site-scroll-inset);
     overscroll-behavior: contain;
     pointer-events: auto;
   }

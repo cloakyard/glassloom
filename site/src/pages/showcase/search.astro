@@ -206,7 +206,7 @@ import "../../../../ports/web/layout.css";
   #renderer, p, li span { color: var(--site-ink-secondary); }
   #status { margin: .5em 0; }
   #restored { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  ul { padding: 0; margin: 0; list-style: none; max-height: max(340px, 19em); overflow-y: auto; }
+  ul { padding: 0; margin: 0; list-style: none; max-height: max(340px, 19em); padding-inline-end: var(--site-scroll-inset); overflow-y: auto; }
   li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--site-line); }
   li canvas { width: 64px; max-width: 33%; height: auto; border-radius: 10px; }
   li span { display: block; }
