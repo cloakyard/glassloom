@@ -20,9 +20,11 @@ async function exercise(page,{x,y,dir,zoom}) {
   const sizing=zoom ? `zoom:${y}` : `transform:scale(${x},${y})`;
   await page.setContent(`<style>${css.join("\n")}
     body {margin:0;height:150vh}
-    footer,aside {position:fixed;left:0;${sizing}}
-    footer {bottom:18px;transform-origin:bottom left;width:402px}
-    aside {top:20px;transform-origin:top left}
+    footer,aside {left:0;${sizing}}
+    #pane {position:fixed;inset:0;overflow:auto}
+    #pane::before {content:"";display:block;height:130%}
+    footer {position:absolute;bottom:18px;transform-origin:bottom left;width:402px}
+    aside {position:fixed;top:20px;transform-origin:top left}
     #rail {position:absolute;top:0;left:300px;height:220px}
     #matches {width:200px;height:94px;border:3px solid;overflow:auto}
     #matches div {height:44px}
@@ -37,7 +39,7 @@ async function exercise(page,{x,y,dir,zoom}) {
   </aside>
   <section id="panel" hidden><input role="combobox" value="Lake"><div id="places" role="listbox"></div><div></div></section>
   <section id="map"></section><section id="trips"></section>
-  <footer dir="${dir}"><main>
+  <div id="pane"><footer dir="${dir}"><main>
     <div data-gl-tab-rail><nav class="gl-destinations"><div data-gl-section="places" role="tablist">
       <button role="tab" id="one" aria-controls="map">Map</button>
       <button role="tab" id="two" aria-controls="trips">Trips</button>
@@ -46,7 +48,7 @@ async function exercise(page,{x,y,dir,zoom}) {
       <input id="term" type="search" value="Lake Cove" inert></div>
     <button type="button" data-gl-search-back inert><span>Back</span></button>
     <button type="button" data-gl-search-close inert><span>Close</span></button>
-  </main></footer>`);
+  </main></footer></div>`);
   await page.addScriptTag({content:outputFiles[0].text});
   return page.evaluate(async ({x,y,zoom})=>{
     const get=s=>document.querySelector(s);
@@ -117,7 +119,7 @@ async function exercise(page,{x,y,dir,zoom}) {
       pending.clear();
       for(const fn of run) fn(now);
     }
-    const gaps=[],floating=[];
+    const gaps=[],floating=[],scrolled=[];
     bar.focus();
     step(1200);
     input.setSelectionRange(1,6);
@@ -131,6 +133,17 @@ async function exercise(page,{x,y,dir,zoom}) {
       window.dispatchEvent(new Event("resize"));
       step(20);
       if(host.hasAttribute("data-gl-search-wide")!==(width===820)) throw Error("Missing dock resize");
+      // Scroll a split pane while the keyboard stays up. Returning to the
+      // top must never push the editing field back under the keyboard.
+      const pane=get("#pane");
+      for(const offset of [80,0]) {
+        pane.scrollTop=offset;
+        await new Promise(request);
+        if(pane.scrollTop!==offset) throw Error("Expected a scrolling host");
+        step(20);
+        scrolled.push(+(top-field.getBoundingClientRect().bottom).toFixed(3));
+        keys.dispatchEvent(new Event("geometrychange"));
+      }
       for(let tick=0;tick<4;tick++) {
         keys.dispatchEvent(new Event("geometrychange"));
         gaps.push(+(top-field.getBoundingClientRect().bottom).toFixed(3));
@@ -181,7 +194,7 @@ async function exercise(page,{x,y,dir,zoom}) {
     window.cancelAnimationFrame=cancel;
     if(original) Object.defineProperty(navigator,"virtualKeyboard",original);
     else delete navigator.virtualKeyboard;
-    return {gaps,options,tools,clearance,reentry,floating};
+    return {gaps,options,tools,clearance,reentry,floating,scrolled};
   },{x,y,zoom});
 }
 const report={};
@@ -197,7 +210,7 @@ for(const engine of [chromium,webkit,firefox]) {
         const row={x,y,zoom,dir,reducedMotion,...await exercise(page,{x,y,dir,zoom})};
         if(!baseline) {
           assert.ok(row.floating.every(e=>Math.abs(e)<.1),JSON.stringify(row));
-          assert.ok([...row.gaps,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
+          assert.ok([...row.gaps,...row.scrolled,row.reentry].every(g=>Math.abs(g-8)<.1),JSON.stringify(row));
           // Fractional CSS zoom rounds scroll offsets and the integer
           // clientTop/clientHeight independently of visible rects. Report
           // the raw error and bound it separately from transformed hosts.

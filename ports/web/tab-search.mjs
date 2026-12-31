@@ -576,6 +576,11 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   function watchOutside(node) {
     const tree = node.getRootNode();
     const scope = tree.host ? tree : doc;
+    // Pane scrolls neither bubble nor cross a shadow boundary. Ignore
+    // scrolling inside the query or in unrelated panes.
+    scope.addEventListener("scroll",e=>{
+      if (stage==="editing" && e.target!==doc && e.target.contains(node)) fit();
+    },{signal,capture:true,passive:true});
     scope.addEventListener("pointerdown",e=>{
       if (stage!=="editing" || !e.isPrimary || (!wide && !results)) return;
       const path = e.composedPath();
