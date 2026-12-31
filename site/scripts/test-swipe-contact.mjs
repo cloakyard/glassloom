@@ -53,6 +53,12 @@ const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
         [t,x,y].every(Number.isFinite) && (!j || points[j-1][0]<=t)),"Invalid move packet");
     }
     const gesture = native.samples[index], lift = gesture.events.at(-1)[1];
+    // WKWebView and SwiftUI can dispatch different moves for the same pull.
+    // Compare touch timestamps from down through lift only when counts agree.
+    // Keep every trajectory in the grade, including unmatched input.
+    const input = {webMoves:events.length-2,nativeMoves:gesture.events.length-2,
+      maxInputSkewMs:events.length===gesture.events.length
+        ? +Math.max(...events.map(([stamp],j)=>Math.abs(stamp-gesture.events[j][0]))).toFixed(3) : null};
     const frames = gesture.frames.map(([ms,x])=>[ms-lift,x-origin]);
     const i = frames.findIndex(([t])=>t>=0);
     assert(i>0 && frames.at(-1)[0]>=580);
@@ -66,7 +72,7 @@ const devices = await Promise.all(["iPhone-17","iPad-A16"].map(async model=>{
     }
     assert(Math.abs(events.at(-1)[2]-events[0][2]-(opening ? -length : length))<1);
     assert(events.every(([ms,at,x],j)=>[ms,at,x].every(Number.isFinite) && (!j || events[j-1][1]<=at)));
-    return {events,packets,ticks,opening,launch,live:row.launch,before:frames.slice(0,i).map(f=>f[1]),
+    return {input,events,packets,ticks,opening,launch,live:row.launch,before:frames.slice(0,i).map(f=>f[1]),
       frames:frames.filter(([ms])=>ms>0 && ms<=600),
       speed};
   })};
@@ -169,7 +175,8 @@ for (const engine of [chromium,firefox,webkit]) for (const source of compare<0 ?
     for (const {model,width,trials} of devices) for (const dir of ["ltr","rtl"]) for (const hz of rates) {
       const rows = await page.evaluate(replay,{trials,dir,hz,width});
       for (const row of rows) {
-        const result = {module:basename(source),engine:engine.name(),version:browser.version(),model,dir,hz,...row};
+        const result = {module:basename(source),engine:engine.name(),version:browser.version(),model,dir,hz,
+          ...trials[row.index].input,...row};
         if (compare>=0) result.captureModule = basename(folder);
         if (holds) result.holdMs = pulls[Math.floor(row.index/2)][2];
         if (sweep) {
