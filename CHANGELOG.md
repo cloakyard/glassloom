@@ -8,9 +8,11 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
-Quick Web swipes retain more momentum as the pull grows. A full swipe cancels if the row moves, its command changes or another surface covers the release point. Menus follow their buttons when a scrolling Web Component wraps them in a slot. Scrolling a pane keeps Search clear of the keyboard. Resizing a segmented picker during a drag cancels that selection.
+Quick Web swipes carry more momentum into the release when the row trails the finger. A full swipe cancels if the row moves, its command changes or another surface covers the release point. Menus follow their buttons when a scrolling Web Component wraps them in a slot. Scrolling a pane keeps Search clear of the keyboard. Held tabs and segmented pickers cancel a selection if a layout shift or scroll moves the control away and back before release.
 
 On Web, holding Return activates a swipe command once. Closing or replacing the tray restores keyboard focus to its row. Disabled rows keep their actions hidden.
+
+Adaptive Web labels share row padding in WebGPU and use tightly packed rows in WebGL 2. Three adjacent labels now need half the readback memory in the photo test.
 
 Web toolbar menus stay attached to their button if the layout shifts while the menu opens or closes. Holding an activation key selects a tree item or toggles a disclosure once. Holding an arrow key still moves through the tree.
 
