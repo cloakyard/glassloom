@@ -401,7 +401,7 @@ export function mountMediaSlider(field,options = {}) {
   const focusSource = controlFocus(field,signal);
   field.before(rail);
   host.classList.add("gl-media-slider");
-  field.addEventListener("input",refresh,{signal});
+  for (const type of ["input","change"]) field.addEventListener(type,refresh,{signal});
   watchFormReset(field,signal,event=>{
     const before = grip;
     afterFormReset(field,signal,event,()=>{

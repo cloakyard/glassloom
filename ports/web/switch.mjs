@@ -185,7 +185,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
   const defaults = new win.MutationObserver(()=>refresh());
   defaults.observe(field,{attributeFilter:["checked"]});
   signal.addEventListener("abort",()=>defaults.disconnect(),{once:true});
-  field.addEventListener("change",refresh,{signal});
+  for (const type of ["input","change"]) field.addEventListener(type,refresh,{signal});
   field.addEventListener("blur",cancel,{signal});
   watchFormReset(field,signal,refresh);
   return {

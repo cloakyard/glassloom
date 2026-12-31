@@ -114,6 +114,18 @@ async function mutations(page) {
       defaults.push(repeat.rail.hasAttribute("data-gl-on")===toggle.checked);
     }
     const initial=edits.splice(0);
+    // Hosts that sync a form from an external model can publish only
+    // input (checkbox) or only change (range). Check the visible rails.
+    for(const on of [true,false]) {
+      toggle.checked=on;
+      toggle.dispatchEvent(new Event("input",{bubbles:true}));
+      field.valueAsNumber=on?100:0;
+      field.dispatchEvent(new Event("change",{bubbles:true}));
+      await frame();
+      defaults.push(repeat.rail.hasAttribute("data-gl-on")===on);
+      position();
+    }
+    if(edits.splice(0).join()!=="100,0") throw Error("Unexpected range commits");
     slider.setValue(50);
     send(field,"down"); send(field,"move",.75);
     const measure=field.getBoundingClientRect.bind(field);
@@ -157,7 +169,7 @@ async function mutations(page) {
     // A host render may replay the same checked state on every frame.
     // A different binding, even if restored before lift, owns the edit.
     const switches=[],start=getComputedStyle(toggle).direction==="rtl" ? .75 : .25;
-    for(const mode of ["same","revoke","change","retry"]) {
+    for(const mode of ["same","revoke","input","change","retry"]) {
       toggle.checked=false;
       repeat.refresh();
       await frame();
@@ -169,7 +181,7 @@ async function mutations(page) {
         toggle.checked=true;
         repeat.refresh();
       }
-      if(mode==="change") toggle.dispatchEvent(new Event("change"));
+      if(mode==="change" || mode==="input") toggle.dispatchEvent(new Event(mode));
       toggle.checked=false;
       repeat.refresh();
       send(toggle,"up",1-start);
@@ -201,7 +213,7 @@ async function native(page,dir,engine) {
     await page.keyboard.up("Space");
     step.push(await page.evaluate(()=>fixture.actions.splice(0).length));
   }
-  const motion={}, layout=[];
+  const motion={}, layout=[], binding=[];
   for(const kind of engine===chromium?["mouse","touch"]:["mouse"]) {
     const runs=motion[kind]=[];
     for (const revoke of [false,true,false]) {
@@ -238,7 +250,8 @@ async function native(page,dir,engine) {
     }
     // An export panel can change scale or direction and return to the
     // original bounds while the user holds still. A repaint keeps the edit.
-    for(const control of ["field","toggle"]) for(const mode of ["flip","scale","paint"]) {
+    for(const control of ["field","toggle"]) for(const mode of ["flip","scale","input","paint"]) {
+      if(mode==="input" && control!=="toggle") continue;
       const [x,y,dx]=await page.evaluate(async control=>{
         const {slider,toggle,repeat,frame}=fixture;
         slider.setValue(50);
@@ -258,6 +271,7 @@ async function native(page,dir,engine) {
           const {form}=fixture.field, {dir}=form;
           if(mode==="flip") form.dir=dir==="rtl"?"ltr":"rtl";
           if(mode==="scale") form.style.scale=".875";
+          if(mode==="input") fixture.toggle.dispatchEvent(new Event("input",{bubbles:true}));
           if(mode==="paint") form.style.color="blue";
           await fixture.frame();
           form.dir=dir;
@@ -273,10 +287,21 @@ async function native(page,dir,engine) {
         return [control==="field"?field.valueAsNumber!==50:toggle.checked,fixture.changes];
       },control);
       assert.equal(count,Number(changed),"Unexpected number of changes during "+mode);
-      layout.push(changed);
+      if(mode!=="input") layout.push(changed);
+      if(control==="toggle" && (mode==="input" || mode==="paint")) binding.push(changed);
     }
   }
-  return {step,motion,layout};
+  // The same host confirmation interrupts a held Space key. The next
+  // fresh press must toggle once, just like the next drag above.
+  for(const confirm of [true,false]) {
+    await page.evaluate(()=>{fixture.toggle.checked=false;fixture.repeat.refresh();});
+    await page.locator('[aria-label="Repeat"]').focus();
+    await page.keyboard.down("Space");
+    if(confirm) await page.evaluate(()=>fixture.toggle.dispatchEvent(new Event("input",{bubbles:true})));
+    await page.keyboard.up("Space");
+    binding.push(await page.evaluate(()=>fixture.toggle.checked));
+  }
+  return {step,motion,layout,binding};
 }
 
 // Escape is captured before the focused field receives keydown. Keep the
@@ -453,8 +478,9 @@ function grade(r,dir) {
   assert.deepEqual(r.cancelled,Array(6).fill(["cancel"]));
   assert.deepEqual(r.taps,Array(6).fill(true));
   assert.deepEqual(r.restored,[[],[]]);
-  assert.deepEqual(r.switches,[[true,1],[false,0],[false,0],[true,1]],"Switch refresh during a drag");
+  assert.deepEqual(r.switches,[[true,1],[false,0],[false,1],[false,0],[true,1]],"Switch refresh during a drag");
   assert.deepEqual(r.native.step,[1,0,1]);
+  assert.deepEqual(r.native.binding,r.native.binding.map((_,i)=>!!(i%2)),"Checkbox input did not revoke the old press");
   assert.deepEqual(r.native.layout,r.native.layout.map((_,i)=>i%3===2),"Stale drag after layout changes");
   for(const entries of Object.values(r.native.motion))
     assert.deepEqual(entries,["commit","cancel","commit"]);
