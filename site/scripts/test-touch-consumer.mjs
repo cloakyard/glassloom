@@ -169,10 +169,17 @@ export async function checkSwitchAndPicker(page,src) {
       send(field,"up",end);
       await frame();
       expect(field.checked,"Release-only move");
-      send(field,"down",end);
-      send(field,"move",start);
-      send(field,"up",start);
+      // Half the 22px travel is enough to turn off from a thumb grip.
+      // Start on a whole pixel so rounding cannot decide the tie.
+      const sign = dir==="ltr" ? 1 : -1;
+      send(field,"down",.5+sign*10.5/63);
+      const middle = .5-sign*.5/63;
+      send(field,"move",middle);
       await frame();
+      expect(field.checked && !toggle.rail.hasAttribute("data-gl-on"),"Midpoint did not preview off");
+      send(field,"up",middle);
+      await frame();
+      expect(!field.checked && changes.length===before+2,"Midpoint did not commit once");
       const first = dir==="ltr" ? 1/6 : 5/6, last = 1-first;
       send(group,"down",first);
       send(group,"move",last,.5,[[first,.9],[last,.5]]);

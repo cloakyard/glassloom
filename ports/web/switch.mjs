@@ -100,7 +100,10 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     motion.release(cancelled,stamp);
   }
   function follow(dx,time) {
-    const raw = drag.from+dx*drag.factor;
+    let raw = drag.from+dx*drag.factor;
+    // A thumb touch wins a midpoint tie from either end. Put the
+    // checked-side tie just below the shared tint and release threshold.
+    if (raw===.5 && drag.touch && !drag.exposed && drag.checked) raw -= Number.EPSILON;
     drag.position = Math.min(1,Math.max(0,raw));
     // Crossing the tap limit once makes the return a drag, even if
     // both legs arrived in the same browser event.
