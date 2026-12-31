@@ -28,5 +28,9 @@ final class PickerTravelTests: XCTestCase {
         // Same two endpoints under a scaled ancestor, at about 270 local pt/s.
         drag(-42, 135)
         drag(105, 338)
+        // Hide the middle segment. The outer stops keep their original
+        // binding values but now sit at the quarter points of the strip.
+        drag(-63, 270)
+        drag(63, 270)
     }
 }

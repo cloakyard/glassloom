@@ -24,7 +24,7 @@ function pickerStretch(speed,phase) {
 
 // Rasterize the text strip only when a label, selection, font or layout
 // changes. The optical face can then cross glyphs without moving the DOM.
-function pickerLayers(group,choices,state,options,needsFrame) {
+function pickerLayers(group,state,options,needsFrame) {
   const doc = group.ownerDocument, win = doc.defaultView;
   const {zoom=1.025,dispersion=.6} = options;
   if (!Number.isFinite(zoom) || zoom<1 || !Number.isFinite(dispersion) || dispersion<0 || dispersion>1)
@@ -37,6 +37,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
     groupStyle ??= win.getComputedStyle(group);
     const rtl = groupStyle.direction==="rtl";
     const {sx,sy} = controlScale(box,groupStyle);
+    const {slots:choices} = state;
     const step = box.width/choices.length;
     const index = rtl ? choices.length-1-state.index : state.index;
     // Both the 252 and 300 pt SwiftUI controls gain 12 pt on each
@@ -58,12 +59,16 @@ function pickerLayers(group,choices,state,options,needsFrame) {
   const ink = artwork(doc);
   // Computed declarations stay live. Keep one per fixed element, but
   // read the current values for the texture key on every sample.
-  let fits, trackStyle, labelStyles;
+  let fits, trackStyle, labelStyles, renderedSlots;
   return [
     {target:group,enabled,[usesArtwork]:true,material(box,scale,dark) {
       const {rtl,step,index,sx,sy} = measure(box);
       trackStyle ??= win.getComputedStyle(group,"::before");
-      labelStyles ??= choices.map(el=>win.getComputedStyle(el));
+      const {slots:choices} = state;
+      if (renderedSlots!==choices) {
+        renderedSlots = choices;
+        labelStyles = choices.map(el=>win.getComputedStyle(el));
+      }
       const wash = trackStyle.backgroundColor;
       const labels = choices.map((el,i)=>{
         const css = labelStyles[i];
@@ -151,13 +156,17 @@ export function mountPicker(group, onChange, optics = {}) {
   let selected = -1;
   let preview = null;
   let drag = null;
-  const state = {lift:0,index:0,stretch:0,signal:controller.signal};
+  // Keep the public value in DOM order. Only visible radios occupy slots
+  // in the CSS grid, the spring and the foreground texture.
+  const visibleSlots = () => choices.some(el=>el.hidden) ? choices.filter(el=>!el.hidden) : choices;
+  const state = {lift:0,index:0,stretch:0,signal:controller.signal,slots:segmented ? visibleSlots() : choices};
+  const slotOf = i => state.slots===choices ? i : state.slots.indexOf(choices[i]);
   let emphasized, painted = false, step = 0;
   // A raised face tracks faster than it lifts or lands. Honor callers
   // who already use a custom duration for both phases.
   const spring = {...optics.spring};
   spring.followDuration ??= spring.duration ?? 190;
-  const motion = segmented && selectionMotion(win,controller.signal,()=>selected,(index,lift,_,velocity=0,phase)=>{
+  const motion = segmented && selectionMotion(win,controller.signal,()=>slotOf(selected),(index,lift,_,velocity=0,phase)=>{
     const wasRaised = state.lift>0;
     // A hold can raise a stationary face, then drag it at constant lift.
     // Set both properties on mount, including an initial zero selection.
@@ -177,7 +186,7 @@ export function mountPicker(group, onChange, optics = {}) {
     state.lift = lift;
     // Carry the heavier glyphs with the lens. Accessibility selection
     // and the bound value stay on the old segment until release.
-    const nearest = Math.round(index);
+    const nearest = state.slots===choices ? Math.round(index) : choices.indexOf(state.slots[Math.round(index)]);
     const next = lift>.5 && available(nearest) ? choices[nearest] : undefined;
     if (next !== emphasized) {
       emphasized?.removeAttribute("data-gl-emphasis");
@@ -188,7 +197,23 @@ export function mountPicker(group, onChange, optics = {}) {
     // and leave the surface asleep for keyboard and binding changes.
     if (layers && (wasRaised || lift)) optics.invalidate?.();
   },spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
-  if (segmented) group.style.setProperty("--gl-count",choices.length);
+  if (segmented) {
+    const count = () => group.style.setProperty("--gl-count",Math.max(1,state.slots.length));
+    count();
+    const observer = new win.MutationObserver(records=>{
+      if (!records.some(r=>choices.includes(r.target))) return;
+      const slots = visibleSlots();
+      if (slots.length===state.slots.length && slots.every((el,i)=>el===state.slots[i])) return;
+      cancel();
+      state.slots = slots;
+      count();
+      // A slot disappeared. Do not animate through its old coordinates.
+      motion.settle(-1,slotOf(selected));
+      syncEntry(cursor());
+    });
+    observer.observe(group,{subtree:true,attributeFilter:["hidden"]});
+    controller.signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
+  }
   const available = i => !!choices[i] && group.contains(choices[i]) &&
     !choices[i].matches(':disabled,[aria-disabled="true" i],[hidden],[inert]');
   function cursor() {
@@ -206,6 +231,11 @@ export function mountPicker(group, onChange, optics = {}) {
     const position = entry();
     if (choices[position]?.tabIndex!==0) paint(false,position);
   });
+  function syncEntry(position) {
+    const disabled = String(position < 0);
+    if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
+    return paint(false,position);
+  }
   function paint(focus = false,position = focus ? entry() : cursor()) {
     if (segmented) group.toggleAttribute("data-gl-pointing",!!drag?.pointing);
     choices.forEach((button, i) => {
@@ -275,8 +305,8 @@ export function mountPicker(group, onChange, optics = {}) {
   }, options);
 
   function follow(dx,time) {
-    const offset = dx * drag.direction * choices.length / drag.box.width;
-    motion.move(Math.max(0,Math.min(choices.length-1,drag.from+offset)),time);
+    const offset = dx * drag.direction * state.slots.length / drag.box.width;
+    motion.move(Math.max(0,Math.min(state.slots.length-1,drag.from+offset)),time);
   }
   function displaced() {
     return !sameBox(drag.box,group.getBoundingClientRect()) ||
@@ -326,13 +356,13 @@ export function mountPicker(group, onChange, optics = {}) {
       // As in Slide::catch, a returning capsule can cover two radios.
       // Test the last painted slot in client coordinates, independently
       // of which radio owns the binding. Ignore the decorative overhang.
-      const slot = drag.direction<0 ? choices.length-1-state.index : state.index;
-      const x = (e.clientX-drag.box.left)*choices.length/drag.box.width;
-      const caught = motion && state.index!==selected && available(selected) &&
+      const slot = drag.direction<0 ? state.slots.length-1-state.index : state.index;
+      const x = (e.clientX-drag.box.left)*state.slots.length/drag.box.width;
+      const caught = motion && state.index!==slotOf(selected) && available(selected) &&
         !reduced.matches && !motion.contrast && spring.duration!==0 && x>=slot && x<slot+1;
       if (motion && (origin===selected || caught)) {
         drag.pointing = false;
-        step = drag.box.width/choices.length/controlScale(drag.box,style).sx;
+        step = drag.box.width/state.slots.length/controlScale(drag.box,style).sx;
         drag.from = motion.press(e.timeStamp);
         // SwiftUI keeps the selected face in place for a touch that starts
         // in Reduce Motion. Only the label under the finger dims until lift.
@@ -403,7 +433,7 @@ export function mountPicker(group, onChange, optics = {}) {
     get layers() {
       if (dock) return layers ??= tabDockLayers(dock,optics);
       if (!segmented) throw new TypeError("A picker lens needs a gl-segmented strip");
-      return layers ??= pickerLayers(group,choices,state,optics,motion.needsFrame);
+      return layers ??= pickerLayers(group,state,optics,motion.needsFrame);
     },
     update(value, unavailable = []) {
       const scope = group.getRootNode(), focused = scope.activeElement;
@@ -412,18 +442,16 @@ export function mountPicker(group, onChange, optics = {}) {
       if (value !== selected || blocked.has(preview) ||
           (drag && (blocked.has(drag.origin) || blocked.has(drag.over)))) cancel();
       const changed = value!==selected;
-      if (motion && changed) motion.settle(selected,value);
+      if (motion && changed) motion.settle(slotOf(selected),slotOf(value));
       selected = value;
       choices.forEach((button, i) => {
         if (button.disabled !== blocked.has(i)) button.disabled = blocked.has(i);
       });
       const position = ownsFocus ? entry() : cursor();
-      const disabled = String(position < 0);
-      if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
       // Chromium can fire blur while paint changes the tab stops.
       // Respect a host redirect. WebKit and Firefox can leave focus on
       // the disabled radio until after this update returns.
-      const stop = paint(false,position);
+      const stop = syncEntry(position);
       if (ownsFocus && !controller.signal.aborted) {
         if (!stop) focused.blur();
         else if (scope.activeElement===focused || !doc.activeElement || doc.activeElement===doc.body)

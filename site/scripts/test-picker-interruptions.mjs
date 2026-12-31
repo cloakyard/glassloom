@@ -269,6 +269,60 @@ async function replay(page,dock,dir) {
   return results;
 }
 
+// Public indices stay in DOM order even as the visible slots close up.
+// Check the resting CSS face and the raised GPU lens on the same strip.
+async function hiddenChoices(page,dir,reduced) {
+  await page.setContent(`<style>${css.join("\n")}</style>
+    <div dir="${dir}" class="gl-segmented" role="radiogroup" style="width:300px">
+      <button role="radio">Day</button><button role="radio" hidden>Week</button><button role="radio">Year</button>
+    </div>`);
+  await page.evaluate(()=>{
+    const group=document.querySelector(".gl-segmented");
+    const [first,middle,last]=group.children, changes=[];
+    const picker=controls.mountPicker(group,i=>{ changes.push(i); picker.update(i); });
+    picker.update(2);
+    const [ink,lens]=picker.layers;
+    window.strip={group,first,middle,last,changes,picker,ink,lens};
+  });
+  const read=()=>page.evaluate(()=>{
+    const {group,middle,last,changes}=strip;
+    return [middle.getClientRects().length,last.offsetWidth,+group.style.getPropertyValue("--gl-count"),
+      +group.style.getPropertyValue("--gl-index"),last.ariaChecked,changes];
+  });
+  const row=page.getByRole("radio");
+  assert.deepEqual(await read(),[0,150,2,1,"true",[]]);
+  await row.last().hover();
+  await page.mouse.down();
+  if (!reduced) {
+    await page.waitForFunction(()=>+strip.group.style.getPropertyValue("--gl-lift")>.85);
+    assert(await page.evaluate(()=>{
+      const {group,ink,lens,last}=strip;
+      ink.material(group.getBoundingClientRect(),2,false);
+      const {x,width}=lens.paintBounds(), b=last.getBoundingClientRect();
+      return Math.abs(x+width/2-b.x-b.width/2)<1 && width>160 && width<=170;
+    }));
+  }
+  await row.first().hover();
+  await page.mouse.up();
+  await page.waitForFunction(()=>strip.group.style.getPropertyValue("--gl-index")==="0");
+  assert.deepEqual(await read(),[0,150,2,0,"false",[0]]);
+  await row.first().hover();
+  await page.mouse.down();
+  await page.evaluate(()=>strip.middle.hidden=false);
+  await row.last().hover();
+  await page.mouse.up();
+  assert.deepEqual(await read(),[1,100,3,0,"false",[0]]);
+  await page.evaluate(()=>strip.first.hidden=true);
+  assert.deepEqual(await page.evaluate(()=>[getComputedStyle(strip.group,"::after").display,strip.middle.tabIndex]),["none",0]);
+  await page.evaluate(()=>strip.picker.focus());
+  await page.keyboard.press(dir==="rtl"?"ArrowLeft":"ArrowRight");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>strip.group.style.getPropertyValue("--gl-index")==="1");
+  assert.deepEqual(await read(),[1,150,2,1,"true",[0,2]]);
+  await page.evaluate(()=>{strip.picker.destroy();strip.first.hidden=false;});
+  assert.equal(await page.evaluate(()=>strip.group.style.getPropertyValue("--gl-count")),"");
+}
+
 const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
 const reset = [2,-1,0,[],-1];
@@ -291,6 +345,7 @@ for (const engine of [chromium,webkit,firefox]) {
     await page.addScriptTag({content:outputFiles[0].text});
     for (const reducedMotion of ["no-preference","reduce"]) for (const dir of ["ltr","rtl"]) {
       await page.emulateMedia({reducedMotion,colorScheme:dir==="ltr"?"light":"dark"});
+      await hiddenChoices(page,dir,reducedMotion==="reduce");
       for (const dock of [false,true]) {
         const actual = await replay(page,dock,dir);
         records.push({engine:engine.name(),version:browser.version(),reducedMotion,dir,dock,...actual});
