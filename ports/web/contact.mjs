@@ -252,7 +252,7 @@ export function changedAttribute(record) {
 
 // A distributed control belongs to the panel around its slot too. Walk
 // through that panel before continuing at the shadow host.
-const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+export const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
 
 // ARIA leaves activation to the application. Check the same ancestors
 // as the active contact observer, including hosts of nested shadow roots.

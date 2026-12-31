@@ -28,6 +28,8 @@ try {
       const {mountSwipeActions} = await import("/swipe.mjs");
       document.body.dir = dir;
       const root = document.querySelector(".gl-swipe"), button = root.firstChild;
+      root.parentElement.attachShadow({mode:"open"}).innerHTML =
+        '<div style="height:260px;overflow:auto"><slot></slot></div>';
       const calls = [], samples = [];
       const actions = ["Later","Flag"].map((label,i)=>({label,color:i?"orange":"blue",fullSwipe:!i,run:()=>calls.push(label)}));
       const row = mountSwipeActions(root,{button,actionWidth:70.375,activate:()=>calls.push("read"),[side]:actions});
@@ -74,7 +76,7 @@ try {
     // A recycled callback can change before the action is armed. A row
     // can also leave and re-enter its old bounds without a pointer move.
     const stale = [];
-    for (const cause of ["callback","replace","scroll","direction","translate"]) {
+    for (const cause of ["callback","replace","scroll","slotted","direction","translate"]) {
       await page.evaluate(()=>{study.row.close();study.calls.length=0;});
       await withTouch(page,async touch=>{
         await touch.start(x(42),56);
@@ -87,8 +89,9 @@ try {
         await touch.move(x(281),56);
         await page.waitForFunction(()=>study.tray.textContent==="Later",null,{timeout:2000});
         await page.evaluate(async cause=>{
-          const pane=study.root.parentElement;
-          if (cause==="scroll") pane.scrollTop=100;
+          const host=study.root.parentElement;
+          const pane=cause==="slotted" ? host.shadowRoot.firstChild : host;
+          if (cause==="scroll" || cause==="slotted") pane.scrollTop=100;
           if (cause==="direction") pane.dir=document.body.dir==="rtl"?"ltr":"rtl";
           if (cause==="translate") pane.style.transform="translateY(48px)";
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
