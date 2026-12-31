@@ -160,9 +160,22 @@ function trace({hz=0,timestamps,interrupt,sequence,measure=false,entry="select",
   if (measure) time=100000+hz*10000;
   const start=time;
   function bounds() {
-    const {left,right,height}=root.querySelector("[data-gl-search-field]").getBoundingClientRect();
-    if (innerWidth===820 && height!==44) throw Error("Tablet field height changed to "+height);
-    return [view.progress,view.editing,left,right];
+    const field=root.querySelector("[data-gl-search-field]");
+    const rim=field.getBoundingClientRect();
+    const box=innerWidth===820 ? field.querySelector("input").getBoundingClientRect() : rim;
+    if (innerWidth===820) {
+      // On iPad the glass lifts to 53 pt while the editing line stays
+      // at 44. Only the trailing rim travels past the input.
+      const rise=36*view.editing*(1-view.editing);
+      const rtl=document.dir==="rtl";
+      const leading=rtl ? rim.right-box.right : box.left-rim.left;
+      const gap=rtl ? box.left : innerWidth-box.right;
+      if (box.height!==44 || Math.abs(rim.height-44-rise)>.05 ||
+          Math.abs(rim.top+rise/2-box.top)>.05 || Math.abs(leading)>.05 ||
+          Math.abs(rim.width-box.width-Math.min(rise,gap-1))>.05)
+        throw Error("Tablet Search rim drift "+JSON.stringify({rim,box,rise}));
+    }
+    return [view.progress,view.editing,box.left,box.right];
   }
   function advance(elapsed) {
     const stamp=start+elapsed;

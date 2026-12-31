@@ -688,15 +688,22 @@
   color: inherit;
 }
 [data-gl-search-wide] > [data-gl-search-field] {
-  --grip: 0px;
+  /* iPadOS 27.3 expands a 44pt rim to 53pt. Drive both axes from
+     the edit spring so a reversal retraces the same outline. */
+  --rise: calc(36px * var(--edit) * (1 - var(--edit)));
+  --grip: calc(var(--rise) / 2);
+  --reach: min(var(--rise), var(--edge) - 1px);
   inset-inline-start: auto;
-  width: var(--field-width);
-  inset-inline-end: var(--edge);
+  width: calc(var(--field-width) + var(--reach));
+  inset-inline-end: calc(var(--edge) - var(--reach));
 }
 [data-gl-search-wide] [data-gl-search-field] button.gl-button {
+  inset-inline-start: 0;
   width: calc(49px - 5px * min(1,var(--fold)));
 }
 [data-gl-search-wide] [data-gl-search-field] input {
+  inset-inline-start: 0;
+  width: var(--field-width);
   padding-inline-end: calc(14px * var(--edit));
   opacity: var(--edit);
 }

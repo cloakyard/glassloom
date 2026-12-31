@@ -63,7 +63,7 @@ pub struct GlassTabSearchFrame {
     pub tabs_opacity: f32,
     /// Full hit region including the inset around the wide Search button.
     pub field: Bounds<Pixels>,
-    /// Optical outline. Only the compact Back rebound can inset this plate.
+    /// Optical outline, including compact Back recoil and wide editor lift.
     pub field_plate: Bounds<Pixels>,
     pub input_opacity: f32,
     pub back: Bounds<Pixels>,
@@ -256,9 +256,10 @@ impl GlassTabSearch {
             // Bound overshoot on unusually wide desktop windows.
             let end = ((x + 4.) * (1. - f) + 10. * f).max(4.);
             let left = width - end - span;
-            // The 36 pt accessibility child sits inside a 44 pt glass rim.
-            // Use the settled rim throughout travel, without the transient lift.
-            let field = rect(left, y, span, 44.);
+            // On iPadOS 27.3 the trailing rim grows to 53 pt in both
+            // directions. Keep the input itself and its leading edge fixed.
+            let rise = 36. * e * (1. - e);
+            let reach = rise.min(end - 1.);
             let visible = (1. - 2. * e).max(0.);
             return Some(GlassTabSearchFrame {
                 stage,
@@ -270,8 +271,8 @@ impl GlassTabSearch {
                 rail_opacity: visible,
                 tabs: rect(x + 4., y, 243., 44.),
                 tabs_opacity: visible,
-                field,
-                field_plate: field,
+                field: rect(left, y, span, 44.),
+                field_plate: rect(left, y - rise / 2., span + reach, 44. + rise),
                 input_opacity: e,
                 back: rect(x + 247., y, 49., 44.),
                 back_opacity: (3. * f).min(1.) * visible,
@@ -635,8 +636,14 @@ mod tests {
                 let frame = dock
                     .sample(Editing, pad, focus + Duration::from_millis(ms), false)
                     .unwrap();
-                assert_eq!(frame.field_plate, frame.field);
-                assert_eq!(frame.field_plate.size.height, px(44.));
+                assert_eq!(frame.field.size.height, px(44.));
+                assert_eq!(frame.field_plate.left(), frame.field.left());
+                assert_eq!(frame.field_plate.center().y, frame.field.center().y);
+                if ms == 90 {
+                    assert!((frame.field_plate.size.height - px(53.)).abs() < px(0.05));
+                    assert!((frame.field_plate.right() - px(819.)).abs() < px(0.05));
+                    assert_eq!(frame.hit_test(point(px(815.), px(54.))), None);
+                }
                 assert!((frame.field.left() - px(left)).abs() < px(0.05));
             }
         }
@@ -987,6 +994,7 @@ mod tests {
             for (a, b) in [
                 (ltr.rail, rtl.rail),
                 (ltr.field, rtl.field),
+                (ltr.field_plate, rtl.field_plate),
                 (ltr.back, rtl.back),
                 (ltr.close.unwrap(), rtl.close.unwrap()),
             ] {
