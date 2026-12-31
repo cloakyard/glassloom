@@ -1,4 +1,4 @@
-import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchAncestorScroll,watchChoices,watchTabEntry} from "./contact.mjs";
+import {bindContact,canShowFocus,changedAttribute,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchAncestorScroll,watchChoices,watchTabEntry} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
@@ -197,24 +197,33 @@ export function mountPicker(group, onChange, optics = {}) {
     // and leave the surface asleep for keyboard and binding changes.
     if (layers && (wasRaised || lift)) optics.invalidate?.();
   },spring,undefined,()=>{ if (layers) optics.invalidate?.(); });
-  if (segmented) {
-    const count = () => group.style.setProperty("--gl-count",Math.max(1,state.slots.length));
-    count();
-    const observer = new win.MutationObserver(records=>{
-      if (!records.some(r=>choices.includes(r.target))) return;
+  const count = () => group.style.setProperty("--gl-count",Math.max(1,state.slots.length));
+  if (segmented) count();
+  // A form or panel can restore the choices without changing the bound
+  // value. Restore the group and its tab stop together in both layouts.
+  const observer = new win.MutationObserver(records=>{
+    if (!records.some(changedAttribute)) return;
+    if (segmented && records.some(r=>r.attributeName==="hidden")) {
       const slots = visibleSlots();
-      if (slots.length===state.slots.length && slots.every((el,i)=>el===state.slots[i])) return;
-      // Geometry invalidates a drag, but not a still-visible keyboard preview.
-      if (drag || (preview!==null && !available(preview))) cancel();
-      state.slots = slots;
-      count();
-      // A slot disappeared. Do not animate through its old coordinates.
-      motion.settle(-1,slotOf(selected));
-      syncEntry(cursor());
-    });
-    observer.observe(group,{subtree:true,attributeFilter:["hidden"]});
-    controller.signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
-  }
+      if (slots.length!==state.slots.length || slots.some((el,i)=>el!==state.slots[i])) {
+        if (drag) cancel();
+        state.slots = slots;
+        count();
+        // A slot disappeared. Do not animate through its old coordinates.
+        motion.settle(-1,slotOf(selected));
+      }
+    }
+    if (preview!==null && !available(preview)) preview = null;
+    const focused = !drag && choices.includes(group.getRootNode().activeElement);
+    syncEntry(focused ? entry() : cursor());
+  });
+  for (const radio of choices) observer.observe(radio,{
+    attributeOldValue:true,attributeFilter:["hidden","inert","aria-disabled","disabled"],
+  });
+  // A disabled fieldset changes :disabled without changing the buttons.
+  for (let set=group.closest("fieldset");set;set=set.parentElement?.closest("fieldset"))
+    observer.observe(set,{attributeOldValue:true,attributeFilter:["disabled"]});
+  controller.signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
   const available = i => !!choices[i] && group.contains(choices[i]) &&
     !choices[i].matches(':disabled,[aria-disabled="true" i],[hidden],[inert]');
   function cursor() {
@@ -232,9 +241,14 @@ export function mountPicker(group, onChange, optics = {}) {
     const position = entry();
     if (choices[position]?.tabIndex!==0) paint(false,position);
   });
+  let lockedByPicker = false;
   function syncEntry(position) {
-    const disabled = String(position < 0);
-    if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
+    // Never clear an explicit host lock when an option becomes usable.
+    if (lockedByPicker || !group.matches('[aria-disabled="true" i]')) {
+      lockedByPicker = position < 0;
+      const disabled = String(lockedByPicker);
+      if (group.getAttribute("aria-disabled")!==disabled) group.setAttribute("aria-disabled",disabled);
+    }
     return paint(false,position);
   }
   function paint(focus = false,position = focus ? entry() : cursor()) {
@@ -465,6 +479,7 @@ export function mountPicker(group, onChange, optics = {}) {
       if (controller.signal.aborted) return;
       reset();
       controller.abort();
+      if (lockedByPicker) group.removeAttribute("aria-disabled");
       if (dock) {
         dock.destroy();
         delete plate.dataset.glDock;

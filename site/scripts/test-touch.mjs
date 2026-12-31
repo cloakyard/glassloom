@@ -65,6 +65,10 @@ async function picker(page) {
     await gesture(bell,.5,.5,finish);
     await check("Ping");
   }
+  // The next two probes require an uncovered Bell label. Before the
+  // spring lands, a press there can legitimately catch the moving face.
+  await page.waitForFunction(el=>el.style.getPropertyValue("--gl-index")==="2" &&
+    el.style.getPropertyValue("--gl-lift")==="0",await group.elementHandle());
   // A small drift across a shared boundary cancels regardless of the host.
   await gesture(bell,.97,1.03);
   await check("Ping");

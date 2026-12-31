@@ -89,13 +89,13 @@ async function cancelDrag(page,kind,next) {
 
 async function replay(page,dock,dir) {
   await page.setContent(`<style>${css.join("\n")}</style><input id="editor">
-    <div dir="${dir}" style="width:300px">
+    <fieldset style="border:0;padding:0;margin:0"><div dir="${dir}" style="width:300px">
       <div class="${dock ? "" : "gl-segmented"}" data-gl-section="range" role="radiogroup" aria-label="Range">
         <button role="radio" id="near">Near</button>
         <button role="radio" id="mid">Mid</button>
         <button role="radio" id="far">Far</button>
       </div>
-    </div><input id="after">`);
+    </div></fieldset><input id="after">`);
   await page.evaluate(dock=>{
     const group = document.querySelector("[role=radiogroup]");
     const radios = [...group.children];
@@ -145,6 +145,35 @@ async function replay(page,dock,dir) {
   // A breakpoint can hide the selected radio without changing any boxes.
   // Loan the stop to a visible choice, keeping the binding on Near.
   const tab = await tabKey(page);
+  // A panel can mount a picker while unavailable, then enable it without
+  // another update(). A reachable but still ARIA-disabled radio is stale.
+  for (const lock of ["fieldset","aria-disabled","inert","hidden","disabled"]) {
+    await page.evaluate(async lock=>{
+      const {group,radios,picker}=fixture;
+      document.querySelector("#editor").focus();
+      const targets=lock==="fieldset" ? [group.closest("fieldset")] : radios;
+      const attr=lock==="fieldset" ? "disabled" : lock;
+      for (const el of targets) el.setAttribute(attr,"true");
+      picker.update(0,lock==="disabled"?[0,1,2]:[]);
+      if (group.ariaDisabled!=="true" || radios.some(r=>r.tabIndex===0)) throw Error("Missing lock "+lock);
+      for (const el of targets) el.removeAttribute(attr);
+      await Promise.resolve();
+      if (group.ariaDisabled==="true" || radios[0].tabIndex!==0) throw Error("Stale lock "+lock);
+    },lock);
+    await key(tab);
+    await key(next);
+    await key("Space");
+    assert.deepEqual((await read()).slice(2),[1,[1]],lock);
+    await page.evaluate(()=>fixture.start(0));
+  }
+  await page.evaluate(()=>{
+    const {picker,group,radios}=fixture;
+    group.ariaDisabled="true";
+    picker.update(0);
+    radios[2].click();
+    if (group.ariaDisabled!=="true" || fixture.read()[3].length) throw Error("Overrode host lock");
+    group.removeAttribute("aria-disabled");
+  });
   await page.evaluate(()=>{
     document.querySelector("#editor").focus();
     fixture.picker.update(0,[1]);
