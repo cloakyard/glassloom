@@ -2466,6 +2466,20 @@ The macOS 26.7.3 reference had Reduce Transparency and Reduce Motion enabled. In
 
 Run `./scripts/compare-scroll-bars-linux` for fresh X11 and Wayland recordings. Run `python3 scripts/verify-scroll-bars.py` to repeat the measurements from the saved frames.
 
+#### Web scroll indicator clearance
+
+On December 31 we flashed the scroll indicators of a 300 × 96 pt SwiftUI scroll view with 300 × 600 pt content, without a pointer. On macOS 27.3.1 (26C91), the overlay scroller was 17 pt wide and the resting thumb was 6 pt wide, inset 3 pt. The iPhone 17 and iPad A16 simulators on 27.3 (24C64) showed 3 pt thumbs inset 3 pt. These are observations for this layout. Glassloom reserves 14 CSS px for desktop expansion or 8 for a coarse pointer. Browser settings control native scrollbar rendering.
+
+Run `node site/scripts/test-scroll-clearance.mjs <module>` and `node site/scripts/test-lazy-scroll.mjs <module>` with the versioned module directory. On Chromium 161, Firefox 162 and WebKit 27.2, `glassloom-371898b94e60f4b1` passed 576 first and last target checks across 12 layouts, two directions, pointer profiles and text sizes. The previous build met the new clearance threshold in 36 cases. A shortfall measures available space, not a count of visible collisions. All 140 collection cases passed. With a forced classic scrollbar in Chromium, filtering to eight items restored both columns and reduced the scroll extent from 408 to 200 px. Fixed tracks retain their specified dimensions.
+
+With the [archived inputs](integration.md#recheck-the-archived-comparisons) and built site, run `SITE_URL=http://localhost:4321 node site/scripts/test-scroll-parity.mjs target/scroll/results.json` in a fresh run directory. Across both appearances the three browsers passed 186 rendered states and 72 keyboard steps. The first, centered and last row boundaries matched the saved SwiftUI positions exactly. This replay uses WebGPU for light Chromium and opaque fallback elsewhere. Firefox and WebKit headless checks measured layout without visible native thumb pixels.
+
+For simulator touch and software keyboard input run `scripts/check-webkit-table-scroll <package> <out>/table` and `scripts/check-webkit-lazy-grid <package> <out>/grid`. Both simulators left 10 pt between the row grip and the 17 pt indicator hit area during stationary and edge drops. All 12 edits kept both fields visible and left 8 pt after the last lane in vertical and horizontal grids. Physical touch and trackpad timing remain open.
+
+**Timing during touch replay.** On the same Mac, two busy Chromium runs of `node site/scripts/test-touch-scroll.mjs <package>` exceeded the 150 ms limit for a short move (170.5 and 171.5 ms to cross 10 px). Two repeats after simulator shutdown passed all 20 cases each, with crossings from 108.3 to 128.3 ms. The 16 origin and 16 distance trials also passed. The elapsed times include browser input delivery. Keep the loaded case open.
+
+One Firefox run flagged a tab jump during a synthetic burst, then passed unchanged. [The consumer test](../site/scripts/test-editor-consumer.mjs) now checks the lens at contact and fixes pointer timestamps for 30 px of travel. The previous and current packages gave the same displacements of 18, 15.30 and 9.53 px over 0, 8 and 16 ms in all three browsers. These check the spring response against earlier behavior. They do not measure hardware latency.
+
 ### Resizable split views
 
 The [SwiftUI reference](../reference/interaction/SplitReference.swift) uses an HSplitView measuring 400 × 88 pt and a VSplitView measuring 400 × 208 pt. The [same pane layout](../crates/glassloom/examples/splits/scene.rs) runs through the public GlassSplitView. Both axes start with equal panes around a 1 pt divider. That leaves 199.5 pt for each column and 103.5 pt for each row.
