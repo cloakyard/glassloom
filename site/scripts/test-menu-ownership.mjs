@@ -222,6 +222,24 @@ async function keyboardMenu(page,dir) {
     assert.equal(await popup.count(),0);
     assert.equal(await trigger.getAttribute("aria-expanded"),"false");
     assert.deepEqual(await page.evaluate(()=>keys.state().actions),[]);
+    // Hold the reveal before the first label appears. A modifier, an
+    // IME boundary or a key consumed by the host cannot transfer focus.
+    await page.evaluate(()=>{
+      keys.show(130);
+      for (const init of [{isComposing:true},{keyCode:229},null]) {
+        const event=new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true,...init});
+        if (!init) event.preventDefault();
+        keys.panel.dispatchEvent(event);
+      }
+    });
+    await page.keyboard.press("Shift");
+    assert(await page.evaluate(()=>keys.state().focus==="panel" &&
+      keys.panel.hasAttribute("data-gl-menu-direct") && keys.panel.getAnimations().every(a=>a.currentTime===130)));
+    await page.keyboard.press("ArrowDown");
+    assert(await page.evaluate(()=>keys.state().focus==="Contours" &&
+      !keys.panel.hasAttribute("data-gl-menu-direct") && getComputedStyle(keys.panel.firstElementChild).opacity==="1"));
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await page.evaluate(()=>keys.state()),{open:false,focus:"editor",actions:[]});
     return {tree,route};
   } finally {
     await page.evaluate(()=>keys.destroy());

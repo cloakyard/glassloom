@@ -1,5 +1,5 @@
 import {createSpring,motionClock} from "./spring.mjs";
-import {bindContact,choiceAt,claimTouch,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
+import {bindContact,choiceAt,claimTouch,dialogNavigation,disabledRegion,preventReturnRepeat,sameBox,watchChoices} from "./contact.mjs";
 
 // BEGIN shared menu timing
 // Generated from crates/glassloom/src/menu/motion.rs by scripts/check-menu-motion.py --write
@@ -763,19 +763,23 @@ export function menuMotion(panel,signal,keys=panel) {
   }
   signal.addEventListener("abort",stop,{once:true});
   // Modal autofocus can match :focus-visible even on a touchscreen.
-  // Keep real focus for accessibility and expose it on the first key.
+  // Keep real focus for accessibility and expose it on menu navigation.
   const keyboard = () => panel.removeAttribute("data-gl-menu-direct");
   // Command bars capture navigation on their root before it can
   // reach the popup, including when focus is still on the trigger.
   keys.addEventListener("keydown",event=>{
-    if (!event.isComposing && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey &&
-        (event.key.length===1 || event.key.startsWith("Arrow") || ["Home","End","Enter","Tab"].includes(event.key)))
-      rows.interrupt();
+    // Shift before Shift+Tab, IME input and host shortcuts must not
+    // jump a partly revealed menu to its fully open outline.
+    const {key} = event;
+    if (event.keyCode===229 || !dialogNavigation(event)) return;
+    if (key==="Escape") return keyboard();
+    if (key.length!==1 && !key.startsWith("Arrow") && !["Home","End","Enter","Tab"].includes(key)) return;
+    rows.interrupt();
     if (!panel.hasAttribute("data-gl-menu-direct")) return;
     // A keyboard handoff must expose the focused command immediately.
-    // Escape instead returns from the current visible outline.
+    // Tab can dismiss the menu from the current visible outline.
     keyboard();
-    if (event.key!=="Escape" && event.key!=="Tab" && running?.effect?.target===panel) {
+    if (key!=="Tab" && running?.effect?.target===panel) {
       running.finish();
       origin?.fade?.finish();
     }
