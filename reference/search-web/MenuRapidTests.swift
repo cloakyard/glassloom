@@ -22,6 +22,17 @@ final class MenuRapidTests: XCTestCase {
             let point = origin.withOffset(CGVector(dx: button.midX, dy: button.midY))
             let lake = point.withOffset(CGVector(dx: 0, dy: 46))
             measurements[name] = ["x": button.midX, "y": button.midY]
+            #if MENU_LOAD || MENU_CONSECUTIVE
+            for _ in 0..<4 {
+                point.press(forDuration: 0.55, thenDragTo: lake, withVelocity: 140, thenHoldForDuration: 0.35)
+                Thread.sleep(forTimeInterval: 0.5)
+                // Back-to-back XCTest drags can lose pointerup even on a
+                // plain button. Keep that sequence separately reproducible.
+                #if MENU_LOAD
+                outside.tap()
+                #endif
+            }
+            #else
             #if MENU_ACTIONS
             let pairs = 6
             #else
@@ -55,6 +66,7 @@ final class MenuRapidTests: XCTestCase {
             point.press(forDuration: 0.55, thenDragTo: lake, withVelocity: 140, thenHoldForDuration: 0.35)
             Thread.sleep(forTimeInterval: 0.5)
             outside.tap()
+            #endif
             #endif
         }
         let json = try JSONSerialization.data(withJSONObject: measurements, options: .sortedKeys)

@@ -320,7 +320,8 @@ def check_recorded():
 
 
 def replay(model, source, out, packages, traces, args):
-    condition = ("MENU_REPEAT" if args.repeat else "MENU_ACTIONS" if args.compare_actions else
+    condition = ("MENU_CONSECUTIVE" if args.consecutive else "MENU_LOAD" if args.load else
+                 "MENU_REPEAT" if args.repeat else "MENU_ACTIONS" if args.compare_actions else
                  "MENU_RELEASE" if args.probe_release else None)
     records, log = capture(model, source, out, traces, name="Menu", condition=condition)
     rows, = (json.loads(line.removeprefix("Menu rows ")) for line in log.read_text().splitlines()
@@ -333,6 +334,17 @@ def replay(model, source, out, packages, traces, args):
     else:
         report.update(rowsPt=rows, documentRuns=6 if args.repeat else 1)
     (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if args.load:
+        for name in ("Document", "Closed"):
+            row = records[name]
+            holds = row["holds"]
+            if ([stall for stall, _ in holds] != args.load
+                    or any(ms < max(stall, 199) for stall, ms in holds)
+                    or row["commands"] != ["Lake"] * 4 or row["changes"] != ["open", "close"] * 4
+                    or sum(e[0] == "pointerup" for e in row["events"]) != 4):
+                raise ValueError(f"Unexpected holds in {name}: {holds}, commands {row['commands']}")
+            print(model, name, "stall and expansion ms", holds, flush=True)
+        return
     if args.rapid:
         if args.probe_release:
             print("Captured", model, rows, flush=True)
@@ -352,10 +364,17 @@ def main():
     parser.add_argument("--model", choices=MODELS, help="limit to one model")
     parser.add_argument("--repeat", action="store_true", help="exercise six consecutive document menu cycles")
     parser.add_argument("--rapid", action="store_true", help="trace rapid reopens, double taps and drag selection")
+    parser.add_argument("--load", type=int, nargs=4, metavar="MS", help="four contact stalls, e.g. 0 16 33 50")
+    parser.add_argument("--consecutive", action="store_true", help="omit the outside tap between --load drags")
     parser.add_argument("--compare-actions", action="store_true", help="compare default rows with touch-action manipulation")
     parser.add_argument("--probe-release", action="store_true", help="record touch guard lifetimes and cancellation stacks")
     args = parser.parse_args()
-    if args.compare_actions or args.probe_release:
+    if args.consecutive and not args.load:
+        parser.error("--consecutive requires --load")
+    if args.load and (args.compare_actions or args.probe_release or args.rapid
+                      or min(args.load) < 0 or max(args.load) > 500):
+        parser.error("--load needs four delays from 0 to 500 ms and its own run")
+    if args.compare_actions or args.probe_release or args.load:
         args.rapid = True
     if args.rapid and (args.baseline or args.repeat or args.check_recorded):
         parser.error("--rapid is a separate gesture sequence")
@@ -373,7 +392,9 @@ def main():
         pages.mkdir()
         packages = {"current": stage(args.package, pages / "current")}
         html = (SOURCE / "MenuShadow.html").read_text()
-        if args.rapid:
+        if args.load:
+            html = html.replace('data-baseline="off"', 'data-load="' + ",".join(map(str, args.load)) + '"')
+        elif args.rapid:
             html = html.replace('data-baseline="off"', 'data-rapid data-actions' if args.compare_actions else 'data-rapid')
         if args.probe_release:
             html = html.replace("data-rapid", "data-rapid data-release", 1)

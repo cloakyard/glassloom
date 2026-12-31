@@ -107,6 +107,22 @@
       },{capture:true,passive:true});
     }
     const tracked=e=>e.isTrusted && e.isPrimary && e.pointerType==="touch";
+    if (document.documentElement.hasAttribute("data-load")) {
+      sample.holds=[];
+      const delays=document.documentElement.dataset.load.split(",").map(Number);
+      root.addEventListener("pointerdown",e=>{
+        if (!tracked(e) || !button.contains(e.target)) return;
+        const stall=delays.shift();
+        const end=performance.now()+stall;
+        while (performance.now()<end) {}
+        const observer=new MutationObserver(()=>{
+          if (button.getAttribute("aria-expanded")!=="true") return;
+          observer.disconnect();
+          sample.holds.push([stall,Math.round(performance.now()-e.timeStamp)]);
+        });
+        observer.observe(button,{attributeFilter:["aria-expanded"]});
+      },true);
+    }
     root.addEventListener("pointerdown",e=>{
       if (!tracked(e)) return;
       if (document.documentElement.hasAttribute("data-rapid"))
