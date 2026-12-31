@@ -231,11 +231,15 @@ def shared_calls():
             yield helper, [name for name, code in files.items() if re.search(r"\b" + pattern, code)]
 
 
-def appkit_input():
+def appkit_input(root=ROOT):
     # Historical input to GPUI. A fixture can contain several controls, so
     # don't assign every contact or Accessibility action to each of them.
     path = "evidence/interaction/touch/macos/touch.json"
-    data = json.loads((ROOT / path).read_text())
+    try:
+        data = json.loads((root / path).read_text())
+    except FileNotFoundError:
+        # An ordinary checkout omits recordings. Malformed evidence still fails.
+        return None
     actions = {case: Counter(row["action"][0] for row in rows) for case, rows in data["studies"].items()}
     return dict(path=path, os=data["macOS"], source=data["source"], actions=actions)
 
@@ -347,9 +351,12 @@ def main():
     print("\nShared glass, input and motion · direct references in crates/glassloom/src and ports/web")
     for helper, files in calls.items():
         print(f"  {helper} · {', '.join(files)}")
-    print(f"\nArchived macOS {appkit['os']} · {appkit['source']} · event counts by fixture")
-    for case, actions in appkit["actions"].items():
-        print(f"  {case} · " + ", ".join(f"{action} {n}" for action, n in actions.items()))
+    if appkit is None:
+        print("\nArchived AppKit input unavailable. No Mac recording graded.")
+    else:
+        print(f"\nArchived macOS {appkit['os']} · {appkit['source']} · event counts by fixture")
+        for case, actions in appkit["actions"].items():
+            print(f"  {case} · " + ", ".join(f"{action} {n}" for action, n in actions.items()))
     print(f"\nXCTest simulator input · {len(captures)} supplied recordings")
     if captures:
         print("Quiet time runs from down to first displacement or end. Counts describe input only.")

@@ -19,7 +19,7 @@ node --test site/scripts/test-moving-bands.mjs
 # renderers and runs studies that need recordings from a particular host.
 export PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}"
 "$python" -m unittest \
-    test_progress test_restore_study test_check_installed test_versions test_install test_registry \
+    test_progress test_audit_interactions.CheckoutAuditTests test_restore_study test_check_installed test_versions test_install test_registry \
     test_default_sweeps test_material_bars test_material_motion.MaterialReversal test_material_oblique.PackagedMotion \
     test_ci_xcode test_control_defaults test_webgl_shader test_webkit_swipe_speed.IntermediateHold test_frame_study \
     test_animation_frames test_animation_pressure test_receipt_frames test_startup_frames \

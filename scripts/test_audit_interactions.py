@@ -11,6 +11,21 @@ def point(phase, t, x=0):
     return dict(phase=phase, seconds=t, x=x, y=1)
 
 
+class CheckoutAuditTests(unittest.TestCase):
+    def test_missing_is_distinct_from_malformed_or_recorded_input(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertIsNone(audit.appkit_input(root))
+            capture = root / "evidence/interaction/touch/macos/touch.json"
+            capture.parent.mkdir(parents=True)
+            capture.write_text("{")
+            with self.assertRaises(json.JSONDecodeError):
+                audit.appkit_input(root)
+            capture.write_text(json.dumps(dict(macOS="27.3", source="synthetic",
+                                               studies={"slider": [{"action": ["drag"]}]})))
+            self.assertEqual(audit.appkit_input(root)["actions"], {"slider": {"drag": 1}})
+
+
 class InteractionAuditTests(unittest.TestCase):
     def test_paste_studies_are_independent(self):
         root = audit.ROOT / "evidence/interaction/apple-27/catalog/0.3/paste"
