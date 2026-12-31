@@ -223,7 +223,7 @@ function mountCalendar(host, options, multiple) {
     const nextRange = availability(next);
     const wanted = reanchor ? seed : cursor;
     const date = nextRange.initial(wanted) ?? wanted;
-    cancelSwipe();
+    cancelPress();
     const focused = element.contains(active());
     if (reanchor || cursor !== date) preferred = dayOf(date);
     cursor = date;
@@ -235,7 +235,7 @@ function mountCalendar(host, options, multiple) {
   function navigate(iso, paging = false) {
     if (signal.aborted || blocked() || !range.allowed(iso)) return false;
     // A host reveal or key can take over without replacing the grid.
-    if (press) cancelSwipe();
+    if (press) cancelPress();
     const previous = cursor, oldPreferred = preferred;
     if (!paging) preferred = dayOf(iso);
     cursor = iso;
@@ -276,8 +276,6 @@ function mountCalendar(host, options, multiple) {
   function unavailable(button) {
     return button && (button.matches(":disabled") || disabledRegion(button));
   }
-  // A range update can enable a month button before the native click.
-  bindContact(header, {signal, unavailable:event => unavailable(event.target.closest("button"))});
   grid.addEventListener("click", event => {
     const day = event.target.closest("button:enabled");
     if (day?.dataset.date && !disabledRegion(day)) choose(day.dataset.date);
@@ -296,12 +294,12 @@ function mountCalendar(host, options, multiple) {
     } else if (key === "Home" || key === "End") target = range.edge(cursor, key === "End");
     else if (paging) target = range.page(cursor, preferred, (shiftKey ? 12 : 1) * (key === "PageDown" ? 1 : -1));
     else if (key === "Enter" || key === " ") {
-      if (press) cancelSwipe();
+      if (press) cancelPress();
       if (event.repeat) event.preventDefault();
       return; // Let the native button dispatch one click.
     } else return;
     event.preventDefault();
-    if (press) cancelSwipe();
+    if (press) cancelPress();
     if (target) navigate(target, paging);
   }, {signal});
   // Paging never commits a day. Share the keyboard paging path, including
@@ -309,59 +307,73 @@ function mountCalendar(host, options, multiple) {
   let press;
   const win = doc.defaultView;
   const gridDirection = () => win.getComputedStyle(grid).direction;
-  const cancelSwipe = bindContact(grid, {
+  const cancelPress = bindContact(element, {
     signal, capture:false, coalesced:true,
     begin(event,lifetime) {
-      const day = event.target.closest("button");
-      const disabled = unavailable(day);
-      if (event.pointerType !== "touch" || blocked()) return disabled ? "disabled" : false;
-      // A compatibility mousedown must not steal focus back after a
-      // cancelled tap. Native panning and pinch zoom use touch-action.
-      event.preventDefault();
-      const box = grid.getBoundingClientRect(), dir = gridDirection();
-      const moved = () => !sameBox(box,grid.getBoundingClientRect()) || gridDirection()!==dir;
-      const layout = () => { if (moved()) cancelSwipe(); };
+      const button = event.target.closest("button");
+      const inGrid = grid.contains(event.target);
+      const swipe = inGrid && event.pointerType === "touch";
+      const disabled = unavailable(button);
+      // A swipe can start on an excluded date. A tap there cannot select it.
+      if (blocked() || (!swipe && (!button || disabled))) return disabled ? "disabled" : false;
+      if (event.pointerType === "touch") event.preventDefault();
+      const group = inGrid ? grid : header;
+      const anchor = swipe ? grid : button;
+      const box = anchor.getBoundingClientRect(), dir = gridDirection();
+      const moved = () => !sameBox(box,anchor.getBoundingClientRect()) || gridDirection()!==dir;
+      const layout = () => { if (moved()) cancelPress(); };
       const size = new win.ResizeObserver(layout);
-      size.observe(grid);
+      size.observe(anchor);
       // Watch the original cell and grid, not unrelated day labels. A
       // transient disable, remount or mirror must also retire the grip.
       const changed = records => records.some(r=>r.type==="childList" || changedAttribute(r));
       const edits = new win.MutationObserver(records=>{
-        if (changed(records)) cancelSwipe();
+        if (changed(records)) cancelPress();
       });
       const mirror = {attributeOldValue:true,attributeFilter:["dir"]};
       edits.observe(element,mirror);
-      edits.observe(grid,{...mirror,childList:true});
-      if (day) edits.observe(day,{attributeOldValue:true,
-        attributeFilter:["disabled","aria-disabled","inert","hidden","data-date"]});
+      edits.observe(group,{childList:true,attributeOldValue:true,attributeFilter:["dir","aria-disabled","inert","hidden"]});
+      if (button) edits.observe(button,{attributeOldValue:true,
+        attributeFilter:["disabled","aria-disabled","inert","hidden","data-date","data-target"]});
       const options = {signal:lifetime,capture:true};
-      const scope = grid.getRootNode();
+      // On mouse down WebKit may focus the calendar group instead of a
+      // header button. Other focus transfers retire the pending click.
+      const focus = e => {
+        const node = e.composedPath()[0];
+        if (swipe || (node!==button && node!==element)) cancelPress();
+      };
+      const scope = element.getRootNode();
       for (const root of scope===doc ? [doc] : [doc,scope]) {
         root.addEventListener("scroll",layout,options);
-        root.addEventListener("focusin",cancelSwipe,options);
+        root.addEventListener("focusin",focus,options);
       }
       lifetime.addEventListener("abort",()=>{
         size.disconnect();
         edits.disconnect();
       },{once:true});
+      const valid = () => !changed(edits.takeRecords()) && !moved();
+      if (!swipe) {
+        press = {button,valid};
+        return "native";
+      }
       const {clientX:x,clientY:y} = event;
       const pan = point => {
         const dy = Math.abs(point.clientY-y);
         return dy>=6 && dy>=Math.abs(point.clientX-x);
       };
-      // A swipe can start on an excluded date. A tap there cannot select it.
-      press = {day:disabled ? null : day,pan,valid:()=>!changed(edits.takeRecords()) && !moved()};
+      press = {day:disabled ? null : button,pan,valid,width:box.width,dir};
     },
     move({axis},event,history) {
       // A turn into vertical scrolling wins even if a later sample in
       // the same packet comes back across the horizontal page threshold.
-      if (axis==="y" || (axis==="x" && (press.pan(event) || history?.some(press.pan)))) return cancelSwipe();
+      if (axis==="y" || (axis==="x" && (press.pan(event) || history?.some(press.pan)))) return cancelPress();
       // Drain mutations before bindContact disconnects the observers.
-      if (event.type==="pointerup" && !press.valid()) cancelSwipe();
+      if (event.type==="pointerup" && !press.valid()) cancelPress();
     },
     end({axis,dx,dy},event) {
-      const {day} = press;
+      const {day,button,width,dir} = press;
       press = null;
+      if (button) return choiceAt(element,event.clientX,event.clientY)===button;
       // A browser can omit the compatibility click on the first tap after
       // a swipe. Accept release in the original cell and consume that click.
       if (!axis) {
@@ -371,9 +383,9 @@ function mountCalendar(host, options, multiple) {
         }
         return false;
       }
-      if (state.swipe === false || axis !== "x" || Math.abs(dx) < Math.max(32, grid.clientWidth*.18) ||
+      if (state.swipe === false || axis !== "x" || Math.abs(dx) < Math.max(32, width*.18) ||
           Math.abs(dx) <= Math.abs(dy)) return;
-      const direction = (dx < 0) !== (state.dir === "rtl") ? 1 : -1;
+      const direction = (dx < 0) !== (dir === "rtl") ? 1 : -1;
       const target = range.page(cursor, preferred, direction);
       if (target) navigate(target,true);
     },

@@ -116,6 +116,58 @@ async function nativePan(page,touch,dir,multiple) {
   return results;
 }
 
+// A native click arrives after pointerup. Exercise the actual click and
+// focus order, including WebKit's focus on the group for a month arrow.
+async function buttons(page,touch,dir,multiple) {
+  const results={};
+  for (const control of ["forward","day"]) for (const mode of ["update","reveal","focus","escape","toggle","normal"]) {
+    await page.evaluate(setup,{dir,multiple,mode});
+    const button=page.locator(control==="day" ? '[data-date="2024-01-18"]' : ".gl-calendar-forward");
+    const box=await button.boundingBox(), x=box.x+box.width/2, y=box.y+box.height/2;
+    if (touch) await touch.start(x,y);
+    else { await page.mouse.move(x,y); await page.mouse.down(); }
+    if (mode==="escape") await page.keyboard.press("Escape");
+    else if (mode==="toggle") await button.evaluate(b=>{b.disabled=true;b.disabled=false;});
+    else if (mode==="normal" && !touch) {
+      await page.mouse.move(x,y+60);
+      await page.mouse.move(x,y);
+    } else await page.evaluate(()=>fixture.interrupt());
+    if (touch) await touch.lift();
+    else await page.mouse.up();
+    const [cursor,value,focus,changes]=await page.evaluate(()=>fixture.read());
+    results[control+"."+mode]=[cursor,value,focus,changes];
+    if (baseline) continue;
+    const first="2024-01-31", next="2024-01-08", day="2024-01-18";
+    const commit=mode==="normal" && control==="day";
+    const selected=commit ? (multiple ? day+","+first : day) : mode==="update" ? next : first;
+    const date=mode==="normal" ? (commit ? day : "2024-02-29") : ["update","reveal"].includes(mode) ? next : first;
+    assert.deepEqual([cursor,value,changes],[date,selected,commit?[selected]:[]],
+      JSON.stringify({control,mode,dir,multiple,touch:!!touch,cursor,value,focus,changes}));
+    if (mode==="focus") assert.equal(focus,"INPUT");
+  }
+  return results;
+}
+
+// A 14% stroke must stay below the 18% page threshold at double scale.
+async function scaledSwipe(page,touch) {
+  await page.setViewportSize({width:900,height:900});
+  await page.evaluate(()=>{document.querySelector("section").style.cssText="height:840px";});
+  for (const dir of ["ltr","rtl"]) for (const style of ["zoom:2","transform:scale(2);transform-origin:top left"]) {
+    for (const fraction of [.14,.22]) {
+      await page.evaluate(setup,{dir,mode:"swipe"});
+      const grid=page.locator(".gl-calendar-days");
+      await grid.evaluate((el,style)=>el.parentNode.style.cssText=style,style);
+      const {x,y,width,height}=await grid.boundingBox();
+      await touch.start(x+width/2,y+height/2);
+      await touch.move(x+width*(.5+(dir==="rtl"?1:-1)*fraction),y+height/2);
+      await touch.lift();
+      const [cursor,value,,changes]=await page.evaluate(()=>fixture.read());
+      if (!baseline) assert.deepEqual([cursor,value,changes],
+        [fraction<.18?"2024-01-31":"2024-02-29","2024-01-31",[]],JSON.stringify({dir,style,fraction,cursor}));
+    }
+  }
+}
+
 // A disabled ancestor keeps its descendants focusable. Verify keyboard
 // navigation and detail-zero activations before and after reenabling it.
 async function panel(page,dir,multiple) {
@@ -183,6 +235,7 @@ for (const engine of [chromium,webkit,firefox]) {
               assert.deepEqual(out,[cursor,value,focus,mode==="tap"?[value]:[]],JSON.stringify({mode,row}));
             }
           }
+          row.buttons=await buttons(page,touch,dir,multiple);
           if (touch) row.scroll=await nativePan(page,touch,dir,multiple);
           else row.panel=await panel(page,dir,multiple);
           rows.push(row);
@@ -191,6 +244,7 @@ for (const engine of [chromium,webkit,firefox]) {
     }
     if (engine===chromium) await withTouch(page,run);
     await run();
+    if (engine===chromium) await withTouch(page,touch=>scaledSwipe(page,touch));
     assert.deepEqual(errors,[]);
   } finally { await browser.close() }
 }

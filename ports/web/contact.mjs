@@ -690,7 +690,7 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     }
     // A button can exit and re-enter its face. Let the browser decide
     // whether that release clicks. Revoked presses still use revoke().
-    suppress = end(start,event) === false || (!nativeClick && !!start.axis);
+    suppress = end(start,event) === false || (!start.nativeClick && !!start.axis);
     if (suppress) guardLabels();
   }
   function measure(start,point) {
@@ -708,11 +708,11 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     // dispatched moves. Only pens need packet history on a plain button.
     const pen = event.pointerType==="pen";
     const pendingPan = retainPan && start.touch && start.afterHold===undefined;
-    const sample = pen || (!nativeClick && (!start.axis || coalesced || pendingPan));
+    const sample = pen || (!start.nativeClick && (!start.axis || coalesced || pendingPan));
     const points = sample && event.type==="pointermove" ? contactSamples(event) : undefined;
     const auxiliary = pen && points?.find(auxiliaryPen);
     if (auxiliary) return finish(undefined,auxiliary.timeStamp,auxiliary);
-    if (nativeClick) return move(start,event);
+    if (start.nativeClick) return move(start,event);
     // Lock the axis on the same excursion whether moves arrive separately
     // or in one packet. A vertical start must not become a full row swipe.
     // Only controls using the path need history after the axis is known.
@@ -810,7 +810,9 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
           return;
         }
       }
-      contact = {id, pointerType:type, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
+      // A mixed control can page by finger and retain native clicks for
+      // the mouse and pen, including a pointer that exits and re-enters.
+      contact = {id, nativeClick:nativeClick || response==="native", pointerType:type, x:event.clientX, y:event.clientY, dx:0, dy:0, axis:null, listeners, checkRemoval,
         touch,scroll,downAt:event.timeStamp};
     } finally {
       starting = undefined;
