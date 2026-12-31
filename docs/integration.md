@@ -1133,7 +1133,7 @@ python3 scripts/check-webkit-editor ./glassloom-web iPhone --showcase target/Ape
 python3 scripts/check-webkit-editor ./glassloom-web iPad --showcase target/Aperture.html --captures target/tablet-frames
 ```
 
-The test drives the real WebKit controls using XCTest and prints the renderer results in a `DeviceJSON` line. A simulator can expose WebGPU without a compatible adapter. Check that result before counting renderer coverage.
+The 0.3 mobile acceptance run uses both simulators, one at a time with the desktop VMs stopped. XCTest drives the WebKit controls. Each run checks its `DeviceJSON` report against the extracted ZIP and prints a `Checked device` summary. A simulator can expose WebGPU without offering a compatible adapter. The check records that path as untested and still requires working WebGL 2 and opaque controls. Run [both hardware paths on the Mac](roadmap.md#release-milestones) separately. Simulator readback times describe the simulator only.
 
 For an agent-readable summary, pass the saved report or a single XCTest log to `python3 scripts/device_report.py --package ./glassloom-web report.json`. The checker compares the package ID and checksum list, six scales, pixel changes, restoration, opaque input, idle draws and 30 readbacks per renderer. Add `--simulator` only for simulator logs. It records the missing adapter as untested. The default rejects missing renderer coverage.
 

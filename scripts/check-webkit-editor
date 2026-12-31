@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 import threading
 
+from device_report import check_report
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -73,14 +75,23 @@ def main():
                                   text=True) as test:
                 expected = ({"Showcase verified Aperture", "Showcase verified device"}
                             if args.showcase else {"Editor verified"})
+                if args.showcase:
+                    expected.add("DeviceJSON")
                 counts = dict.fromkeys(expected, 0)
                 for line in test.stdout:
                     for name in expected:
                         if line.startswith(name + " "):
                             counts[name] += 1
+                    if args.showcase and line.startswith("DeviceJSON "):
+                        device_report = line.removeprefix("DeviceJSON ")
                     print(line, end="")
                 if test.wait() or any(count != 1 for count in counts.values()):
                     raise SystemExit(f"WebKit replay failed. Expected one of each marker, saw {counts}")
+            if args.showcase:
+                # Validate the actual reversal pixels, scales and timing samples.
+                # A different server or stale ZIP must not pass on counts alone.
+                summary = check_report(json.loads(device_report), simulator=True, package=package)
+                print("Checked device", json.dumps(summary, sort_keys=True))
             if args.captures:
                 bundle, = (source / "build/Logs/Test").glob("*.xcresult")
                 subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", bundle,
