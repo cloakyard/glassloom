@@ -25,9 +25,15 @@
   function event(e) {
     trial.trusted &&= e.isTrusted && e.pointerType==="touch";
     trial.events.push([round(e.timeStamp-start),round(performance.now()-start),e.clientX]);
+    // The first sample in a batch sets the spring's pickup position.
+    // Preserve packet boundaries and the frame clock until the lift.
+    const points = e.type==="pointermove" && e.getCoalescedEvents?.();
+    if (points?.length) trial.packets[trial.events.length-1] =
+      points.map(p=>[round(p.timeStamp-start),p.clientX,p.clientY-e.clientY]);
   }
-  function frame() {
+  function frame(stamp) {
     const t = performance.now()-start;
+    if (stamp!=null && trial.launch==null) trial.ticks.push([trial.events.length,round(stamp-start)]);
     trial.frames.push([round(t),x()]);
     if (trial.launch==null || t<trial.events.at(-1)[0]+680) return requestAnimationFrame(frame);
     trial.end = [row.open,tray.hidden,tray.inert,button.getAnimations().length,tray.getAnimations().length];
@@ -38,7 +44,7 @@
   }
   button.addEventListener("pointerdown",e=>{
     start=e.timeStamp;
-    trial={trusted:true,events:[],frames:[]};
+    trial={trusted:true,events:[],frames:[],packets:{},ticks:[]};
     event(e);
     frame();
   });

@@ -164,6 +164,21 @@ class SwipeSpeedReplay(unittest.TestCase):
             grade["release_times"]([[0, 1], [300, 2]])
 
 
+class IntermediateHold(unittest.TestCase):
+    def check(self, times):
+        row = dict(events=[[t, t, x] for t, x in times],
+                   frames=[[t, -140.75*min(t/700, 1)] for t in range(0, 981, 20)])
+        grade["contact_trace"](row, 2, 0, False, grade["HOLDS"])
+
+    def test_final_pause(self):
+        self.check([(0, 195), (150, 170), (250, 95), (350, 95)])
+
+    def test_slow_drag_or_regrip_with_same_lift_time(self):
+        for move in [[(330, 100)], [(250, 95), (315, 105), (330, 95)]]:
+            with self.subTest(move=move), self.assertRaisesRegex(ValueError, "final hold"):
+                self.check([(0, 195), (150, 170), *move, (350, 95)])
+
+
 class ContactReplay(unittest.TestCase):
     def setUp(self):
         source = grade["SAVED"] / "contact" / "baseline" / "iPhone-17.json"

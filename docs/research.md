@@ -4352,18 +4352,30 @@ The 0.3.0 ZIP (`glassloom-7184d373eeca7760`) ran alongside SwiftUI List on the i
 
 Across the phone and the full tablet repeat, 3,408 positions from 100 ms before lift to 600 ms after differed by 2.116 pt on average. The mean was 0.88 pt before lift, 5.15 pt for the first 100 ms and 1.76 pt thereafter. The 100 pt pull at 1,600 pt/s on iPhone averaged 4.02 pt and peaked at 21.08 pt. At 1,100 pt/s the 120 pt pull averaged 1.60 pt on iPhone and 1.85 pt on iPad.
 
-On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed all 576 paths at 60 and 120 Hz without reversal or an incorrect landing. Mean error during the first 100 ms was 6.58 pt, then 1.48 pt. The fastest iPhone opening replay (128 pt at 2,000 pt/s, gesture 13) reached 47.53 pt error in Firefox at 60 Hz. The replay started 47.12 pt from rest, while the live WKWebView started 11.07 pt from rest. Check frame scheduling and coalesced input before adjusting the spring. This replay does not measure physical display timing.
+On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 replayed all 576 paths at 60 and 120 Hz without reversal or an incorrect landing. Mean error during the first 100 ms was 6.58 pt, then 1.48 pt. The fastest iPhone opening replay (128 pt at 2,000 pt/s, gesture 13) reached 47.53 pt error in Firefox at 60 Hz. The replay started 47.12 pt from rest, while the live WKWebView started 11.07 pt from rest. The recording omitted coalesced touch samples and the callback times at which the row actually painted.
 
-From the checkout on macOS, set `WEB` to the extracted `glassloom-web` directory. With the 27.3 simulators, XcodeGen and the site's Playwright browsers installed, run both commands together. Use a new directory for each capture.
+On a second sweep, all 48 WKWebView gestures passed the input and endpoint checks. SwiftUI missed the 1 pt resting limit on two 76 pt pulls. The iPhone was 1.02 pt short at 635 ms and the iPad 1.11 pt short at 621 ms. This sweep failed the paired check. We used the same inputs separately to measure how well the browsers reproduced WKWebView at lift.
+
+| Input replayed in both directions | Paths | Mean launch error vs WKWebView | Maximum |
+| --- | ---: | ---: | ---: |
+| Last position in each packet, synthetic 60 and 120 Hz | 576 | 3.621 pt | 34.303 pt |
+| Full packets, synthetic 60 and 120 Hz | 576 | 2.771 pt | 8.532 pt |
+| Full packets and recorded frame callbacks | 288 | 0.003 pt | 0.010 pt |
+
+All paths landed without reversing. Removing a packet from the fastest iPhone opening made the new 0.1 pt replay check fail. Reproducing the launch still left a 48.71 pt peak against SwiftUI in the subsequent animation. The two native iPhone openings at 2,000 pt/s advanced 90 and 32 pt in the first 100 ms after delivery. Compare repeatability before changing the shared release spring.
+
+On `glassloom-329315848fcdb143`, XCTest held each 100 pt pull at 900 pt/s for 50, 100 or 150 ms before release. The test checks the time spent at the endpoint so a slower drag cannot stand in for a hold. All 24 gestures landed, with a mean difference of 1.67 pt across 1,704 positions. From shortest to longest hold, mean differences were 3.19, 2.03 and 0.70 pt on iPhone and 2.21, 1.45 and 0.44 pt on iPad. The largest difference was 13.06 pt. All 288 fixed-rate and 144 recorded-clock browser replays landed without reversing. The latter reproduced the live launch within 0.01 pt.
+
+From the checkout on macOS, set `WEB` to the extracted `glassloom-web` directory. Install the 27.3 simulators, XcodeGen and the site's Playwright browsers. Use a new directory for each capture.
 
 ```sh
 mkdir -p target
 study=$(mktemp -d target/swipes.XXXXXX) || exit 1
 python3 scripts/check-swipe-motion --contact-sweep "$WEB" "$study/paired" &&
-  node site/scripts/test-swipe-contact.mjs "$WEB"/glassloom-* --sweep --capture "$study/paired"
+  node site/scripts/test-swipe-contact.mjs "$WEB"/glassloom-* --sweep --capture "$study/paired" --recorded-frames
 ```
 
-The first command checks input, frame coverage and resting positions. The second replays the captured pointer delivery times with synthetic frame clocks. It checks both directions, landing and activation, and reports position error against SwiftUI. The archived before/after comparison remains separate because it uses different inputs.
+The first command checks input, frame coverage and resting positions. The second replays the callbacks in delivery order and compares the launch to WKWebView. Omit `--recorded-frames` for synthetic refresh rates. Replace `--contact-sweep` and `--sweep` with `--contact-holds` and `--holds` for 50, 100 and 150 ms pauses. These checks measure control motion. Physical display timing requires a separate device test.
 
 ### Swipe actions and sheets in Dispatch
 
