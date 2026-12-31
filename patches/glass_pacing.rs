@@ -245,11 +245,12 @@ impl Pacing {
         }
         if self.defer_repeats > 0 {
             self.defer_repeats -= 1;
-            // While a wheel event is queued, an explicit frame callback
-            // can still ask for a copy of the previous scene. Reserve one
-            // more opportunity for its receipt, without delaying the next
-            // input. Known skips can still retry on the second opportunity.
-            if self.defer_repeats == 2 || !self.scene.as_ref().is_some_and(Presentation::skipped) {
+            // Explicit callbacks may run during the input guard. Once
+            // that guard ends, retry a known skip on the first available
+            // tick. A pending receipt still gets the full wait.
+            if matches!(self.tracking, Tracking::Submitted { .. })
+                || !self.scene.as_ref().is_some_and(Presentation::skipped)
+            {
                 return false;
             }
             self.defer_repeats = 0;
@@ -959,8 +960,8 @@ mod tests {
             for _ in 0..2 {
                 assert!(p.advanced_tick());
             }
-            assert!(!p.should_repeat());
             if time.is_none() {
+                assert!(!p.should_repeat());
                 assert!(!p.repeat_allowed(false));
                 assert!(!p.repeat_allowed(false));
             }
@@ -979,6 +980,36 @@ mod tests {
         }
     }
 
+    #[test]
+    fn skipped_input_retries_after_the_guard_with_or_without_explicit_callbacks() {
+        // An explicit callback can share a guarded tick. Without one,
+        // GPUI returns before asking whether to repeat the current scene.
+        for explicit in [false, true] {
+            for skip in 1..=4 {
+                let mut p = Pacing::default();
+                assert!(p.request_ordered());
+                assert!(!p.advanced_tick());
+                p.invalidate();
+                let input = p.receipt().unwrap();
+                let retry = skip.max(if explicit { 2 } else { 3 });
+                for tick in 1..=retry {
+                    if tick == skip {
+                        input.presented(0.);
+                    }
+                    let held = p.advanced_tick();
+                    assert_eq!(held, tick <= 2);
+                    if !held || explicit {
+                        assert_eq!(p.repeat_allowed(false), tick == retry);
+                    }
+                }
+                let next = p.receipt().unwrap();
+                assert!(next.pending());
+                next.presented(1.);
+                assert!(!p.repeat_allowed(true));
+            }
+        }
+    }
+
     fn skipped_input() -> (Pacing, Presentation) {
         let mut p = Pacing::default();
         assert!(p.request_ordered());
@@ -989,7 +1020,6 @@ mod tests {
         assert!(p.advanced_tick());
         assert!(p.advanced_tick());
         assert!(!p.advanced_tick());
-        assert!(!p.repeat_allowed(false));
         assert!(p.repeat_allowed(false));
         (p, initial)
     }
@@ -1084,7 +1114,6 @@ mod tests {
             }
             assert!(!p.advanced_tick());
             assert!(!p.advanced_tick());
-            assert!(!p.should_repeat());
             assert_eq!(p.should_repeat(), delay == 2);
             assert_eq!(p.should_repeat(), delay == 2);
         }
