@@ -82,6 +82,23 @@ class MaterialReversal(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 check(run, 0, 2)
 
+    def test_native_motion_matches_both_policies_and_returns_exactly(self):
+        measure = STUDY["region_motion"]
+        masks = np.ones((1, 1, 1), bool)
+        frames = np.zeros((8, 7, 1, 1, 1, 3), np.uint8)
+        frames[::2, :, ...] = 240
+        frames[:, 2::2] += 10
+        frames[:, 5] += 1
+        scores = measure(frames, masks)
+        self.assertEqual([s["rgb"] for s in scores], [[0], [10], [1], [10]])
+        frames[7, 5] -= 1
+        with self.assertRaisesRegex(AssertionError, "return pixels"):
+            measure(frames, masks)
+        frames[7, 5] += 1
+        frames[0, 6] -= 2
+        with self.assertRaisesRegex(AssertionError, "Metal divergence"):
+            measure(frames, masks)
+
 
 class MaterialMotion(unittest.TestCase):
     def setUp(self):

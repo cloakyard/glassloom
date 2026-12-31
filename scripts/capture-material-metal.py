@@ -100,12 +100,18 @@ def compare_runs(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--compare", action="store_true", help="also build the original reader from git")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compare", action="store_true", help="also build the original reader from git")
+    mode.add_argument("--reversal", type=Path, help="replay the stamped artwork from test-material-motion.mjs")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(exist_ok=False, parents=True)
     build_probes(output, args.compare)
-    if args.compare:
+    if args.reversal:
+        subprocess.run([output / "current"], cwd=ROOT, timeout=90, check=True,
+                       env=dict(os.environ, GLASS_OUT=str(output), GLASS_IMAGES=str(ROOT / "reference/groups"),
+                                GLASS_REVERSAL=str(args.reversal.resolve(strict=True))))
+    elif args.compare:
         compare_runs(output)
     else:
         capture(output, "current", output)

@@ -4182,6 +4182,16 @@ for pan in center quarter; do
 done
 ```
 
+**Matching native Metal frames.** Run the following inside the loop after the SwiftUI capture. The [Metal probe](../reference/material-motion-metal.rs) uses the stamped source at 2× in a private 800 × 80 pt window. It renders the two text policies separately. With vertically stacked plates, the lower frame counter affected the upper plate’s blur on return. Separate draws preserve the exact return check.
+
+```sh
+python3 scripts/capture-material-metal.py "$out/$pan-metal" --reversal "$out/$pan"
+python3 scripts/verify-material-motion.py --pack "$out/$pan" --folder "$out/$pan-checked" \
+  --apple-gpu --reversal --swiftui --metal-plates "$out/$pan-metal/plates.rgba"
+```
+
+On macOS 27.3.1 (26C91) and M2 Max, Chromium 161 with `glassloom-ac1b84a1cdf1fa13` and native Metal used 160 fresh SwiftUI reference positions. Both appearances and both pan heights passed source, motion and return checks for all five materials. WebGPU and WebGL 2 agreed exactly within the masks. Metal differed from Web by at most one channel level. Mean center error against SwiftUI was 13.00/255 at the default setting and 13.85/255 with text protection. Mean absolute errors in signed changes were 1.591 and 1.512. The light Ultra Thin coffee rim still differed by 39.79 and 45.35 levels respectively. These scripted, offscreen Metal draws measure pixels. They exclude live preference changes and presentation latency.
+
 **Repeat with wider sampling.** We ran the commands above on the same Mac with `glassloom-0500bc19b7568854` and `glassloom-197c58ab831edaf8`. Both builds used the same 160 fresh SwiftUI frames. We required identical stamped source images before reusing a reference and repeated a capture when the draw ID differed. Use this pair for the change in error. The earlier table used a separate capture.
 
 | Mean absolute error in RGB levels | Default before → after | Protected before → after |

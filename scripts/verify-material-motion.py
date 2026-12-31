@@ -197,22 +197,27 @@ def plate_regions():
 
 
 def region_motion(frames, masks):
-    """Require both engines to reproduce each return before measuring per-policy errors."""
+    """Check both Web engines and the optional native pair against the same reference."""
+    assert frames.shape[1] in (5, 7)
     rgb, steps = [], []
     for i, mask in enumerate(masks):
         pixels = frames[:, :, i][:, :, mask]
-        assert np.array_equal(pixels[:, 1:3], pixels[:, 3:]), (i, "renderer divergence")
+        assert np.array_equal(pixels[:, 1:3], pixels[:, 3:5]), (i, "renderer divergence")
         assert np.array_equal(pixels[3:5], pixels[7:5:-1]), (i, "return pixels differ")
-        web = pixels[:, 1:3]
-        assert (web[1:] != web[:-1]).any(axis=(-1, -2)).all(), (i, "frozen face")
-        error = web.astype(np.int16) - pixels[:, :1]
+        pairs = pixels[:, 1:3]
+        if pixels.shape[1] == 7:
+            delta = np.abs(pixels[:, 5:].astype(np.int16) - pairs)
+            assert delta.max() <= 1, (i, "Metal divergence", delta.max())
+            pairs = np.concatenate((pairs, pixels[:, 5:]), axis=1)
+        assert (pairs[1:] != pairs[:-1]).any(axis=(-1, -2)).all(), (i, "frozen face")
+        error = pairs.astype(np.int16) - pixels[:, :1]
         rgb.append(np.abs(error).mean(axis=(0, 2, 3)))
         steps.append(np.abs(np.diff(error, axis=0)).mean(axis=(0, 2, 3)))
     return [dict(rgb=a.round(4).tolist(), signedStep=b.round(4).tolist())
             for a, b in zip(np.array(rgb).T, np.array(steps).T, strict=True)]
 
 
-def compare_swiftui(source, folder):
+def compare_swiftui(source, folder, metal=None):
     """Grade the historic center, outer 2 pt rim and inner face on matched 2× backdrops."""
     from studio_capture import rgb
 
@@ -220,11 +225,15 @@ def compare_swiftui(source, folder):
     run, gl_run = json.loads((folder / "capture.json").read_text())["runs"]
     trace = {draw["n"]: draw for draw in run["draws"]}
     results = {"protected": {}, "default": {}}
+    if metal:
+        count = sum(setting == "live" for _, setting in SCENES) * PER_SCENE * 2
+        native = iter(np.memmap(metal, mode="r", dtype=np.uint8).reshape(count, 2, 160, 1600, 4))
+        results.update(metalProtected={}, metalDefault={})
 
     regions = plate_regions()
     # Reuse one scene buffer. Order is SwiftUI, then the protected and
     # default mirrors from WebGPU followed by the same pair from WebGL.
-    frames = np.empty((PER_SCENE, 5, len(THICKNESSES), 160, 320, 3), np.uint8)
+    frames = np.empty((PER_SCENE, 7 if metal else 5, len(THICKNESSES), 160, 320, 3), np.uint8)
 
     def plates(image):
         assert image.shape == (160, 1600, 3)
@@ -258,9 +267,17 @@ def compare_swiftui(source, folder):
                 assert np.array_equal(art[8:14], face[8:14]), name
                 defaults.append(face)
             row = frames[i - start]
-            row[:] = [plates(image) for image in (swift, web, defaults[0], gl, defaults[1])]
+            row[:5] = [plates(image) for image in (swift, web, defaults[0], gl, defaults[1])]
             center = regions["center"]
             assert not np.array_equal(row[1][center], row[2][center]), (name, "unchanged text policy")
+            if metal:
+                pair = next(native)
+                assert (pair[..., 3] == 255).all(), (name, "transparent Metal frame")
+                for dest, face in zip(row[5:], pair[..., :3], strict=True):
+                    assert frame_id(art, face) == run["ids"][i], name
+                    assert np.array_equal(art[8:14], face[8:14]), (name, "Metal source mismatch")
+                    dest[:] = plates(face)
+                assert not np.array_equal(row[5][center], row[6][center]), (name, "unchanged Metal text policy")
         scores = {key: region_motion(frames, mask) for key, mask in regions.items()}
         for k, policy in enumerate(results):
             results[policy][theme + "-" + first["scene"]] = dict(
@@ -452,6 +469,7 @@ if __name__ == "__main__":
     parser.add_argument("--folder", type=Path)
     parser.add_argument("--reversal", action="store_true", help="check fixed WebGPU and WebGL return positions")
     parser.add_argument("--swiftui", action="store_true", help="compare matched SwiftUI reversal stills while packing")
+    parser.add_argument("--metal-plates", type=Path, help="also compare plates.rgba from capture-material-metal.py --reversal")
     backend = parser.add_mutually_exclusive_group()
     backend.add_argument("--apple-gpu", action="store_true")
     backend.add_argument("--metal", action="store_true")
@@ -461,6 +479,8 @@ if __name__ == "__main__":
     native = dict(metal=args.metal, linux=args.linux, windows=args.windows)
     if args.swiftui and not (args.pack and args.reversal and args.apple_gpu):
         parser.error("--swiftui requires --pack, --reversal and --apple-gpu")
+    if args.metal_plates and not args.swiftui:
+        parser.error("--metal-plates requires --swiftui")
     if args.reversal and args.folder is None:
         parser.error("Choose a separate --folder for the reversal")
     if args.folder is None:
@@ -475,4 +495,4 @@ if __name__ == "__main__":
     assert report == json.loads(path.read_text())
     print(report)
     if args.swiftui:
-        print(json.dumps(compare_swiftui(args.pack, args.folder)))
+        print(json.dumps(compare_swiftui(args.pack, args.folder, args.metal_plates)))

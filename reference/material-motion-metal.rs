@@ -29,13 +29,13 @@ fn main() {
 }
 
 fn run(cx: &mut gpui::App, out: PathBuf, source: PathBuf) {
-    let images = motion::load(cx, &source);
+    let reversal = env::var_os("GLASS_REVERSAL");
     let window = cx
         .open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(Bounds::new(
                     point(px(128.), px(128.)),
-                    size(px(800.), px(160.)),
+                    size(px(800.), px(if reversal.is_some() { 80. } else { 160. })),
                 ))),
                 show: false,
                 focus: false,
@@ -46,6 +46,40 @@ fn run(cx: &mut gpui::App, out: PathBuf, source: PathBuf) {
         )
         .unwrap();
 
+    if let Some(folder) = reversal {
+        let window: gpui::AnyWindowHandle = window.into();
+        let mut pixels = BufWriter::new(fs::File::create(out.join("plates.rgba")).unwrap());
+        for i in 0..128 {
+            // The browser writes stamped artwork only for live material.
+            if matches!(i / 8 % 8, 2 | 4 | 6) {
+                continue;
+            }
+            let file = PathBuf::from(&folder).join(format!("source-{i}.png"));
+            let image = gpui::Image::from_bytes(gpui::ImageFormat::Png, fs::read(file).unwrap())
+                .to_image_data(cx.svg_renderer())
+                .unwrap();
+            window
+                .update(cx, |_, w, cx| {
+                    assert!(!w.inspect_contrast() && !w.reduced_transparency());
+                    for protect in [true, false] {
+                        w.replace_root(cx, |_, _| Plates {
+                            image: image.clone(),
+                            dark: i >= 64,
+                            protect,
+                        });
+                        w.inspect_activation(true, cx);
+                        let (rgba, _, _, width, height, lenses, _) = w.inspect_frame(cx);
+                        assert_eq!((width, height, lenses), (1600, 160, 5));
+                        pixels.write_all(&rgba).unwrap();
+                    }
+                })
+                .unwrap();
+        }
+        pixels.flush().unwrap();
+        cx.quit();
+        return;
+    }
+    let images = motion::load(cx, &source);
     // Measure only the public foreground resolver, before simulating any
     // preference. Black-box both inputs and outputs, and skip warmup.
     let timings = window
@@ -79,6 +113,45 @@ fn run(cx: &mut gpui::App, out: PathBuf, source: PathBuf) {
     let window: gpui::AnyWindowHandle = window.into();
     cx.spawn(async move |cx| replay(cx, window, images, out))
         .detach();
+}
+
+// Use the same 800 × 80 pt viewport as SwiftUI for each policy. Stacking
+// two charts lets the second counter bleed into the first chart's blur.
+struct Plates {
+    image: std::sync::Arc<gpui::RenderImage>,
+    dark: bool,
+    protect: bool,
+}
+
+impl Render for Plates {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        use gpui::{WindowAppearance, div, img};
+        let appearance = if self.dark {
+            WindowAppearance::Dark
+        } else {
+            WindowAppearance::Light
+        };
+        let mut chart = div()
+            .relative()
+            .size_full()
+            .child(img(self.image.clone()).absolute().size_full());
+        for (i, thickness) in GlassMaterialThickness::ALL.into_iter().enumerate() {
+            chart = chart.child(
+                div()
+                    .absolute()
+                    .top(px(8.))
+                    .left(px(160. * i as f32 + 8.))
+                    .w(px(144.))
+                    .h(px(64.))
+                    .child(
+                        GlassMaterialSurface::new(thickness, px(16.))
+                            .appearance(appearance)
+                            .protect_text(self.protect),
+                    ),
+            );
+        }
+        chart
+    }
 }
 
 fn replay(cx: &mut gpui::AsyncApp, window: gpui::AnyWindowHandle, images: Images, out: PathBuf) {
