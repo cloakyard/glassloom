@@ -73,7 +73,9 @@ async function device(page,renderer) {
 
 test("two surfaces share one sample through cancellation and re-grip",()=>{
   const frames=new Set(), events=[];
+  let now=10;
   const win={
+    performance:{now:()=>now},
     requestAnimationFrame(fn) { frames.add(fn); return fn; },
     cancelAnimationFrame(fn) { frames.delete(fn); },
     reportError(error) { events.push(error.message); }
@@ -98,6 +100,16 @@ test("two surfaces share one sample through cancellation and re-grip",()=>{
   assert.equal(frames.size,1);
   for (const run of [...frames]) run(16);
   assert.deepEqual(events,[8,"host","survived",16]);
+  assert.equal(frames.size,0);
+
+  // The next display callback can carry a timestamp from the start of
+  // a long input task. Every control must see the same corrected sample,
+  // even if the first callback itself takes time.
+  now=200;
+  a.request(time=>{events.push(time);now+=25;});
+  b.request(time=>events.push(time));
+  motionFrame(win).sample(30);
+  assert.deepEqual(events.slice(-2),[200-1000/60,200-1000/60]);
   assert.equal(frames.size,0);
 });
 

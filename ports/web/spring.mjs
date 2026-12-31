@@ -133,6 +133,10 @@ export function motionFrame(win) {
     batches.delete(win);
     if (tick===undefined) return;
     win.cancelAnimationFrame(tick);
+    // A long input task can leave the next callback stamped before
+    // the stall. Keep normal frame times, but never replay more than
+    // one 60 Hz interval of lag. Sample once for all controls and surfaces.
+    time = Math.max(time,win.performance.now()-1000/60);
     for (const step of steps) {
       steps.delete(step);
       // A host callback may destroy another control or throw. Like
