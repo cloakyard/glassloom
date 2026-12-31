@@ -75,12 +75,13 @@ async function mount({bottom,rtl,mode}) {
       check(box.left>=5 && box.top>=5 && box.right<=innerWidth-5 && box.bottom<=innerHeight-5,"bounds");
       if (mode==="resize" && innerWidth===820) {
         check(at(buttons[index])===panel.firstElementChild,"failed to reattach");
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-          check(buttons[index].hasAttribute("data-gl-menu-covered"),"uncovered at rest");
+        check(buttons[index].hasAttribute("data-gl-menu-covered"),"uncovered at rest");
       }
       if (mode==="follow") return;
       if (mode==="native") {
+        if (mid) return;
         check(at(other)===panel.firstElementChild,"native overlap");
+        check(getComputedStyle(buttons[index]).opacity==="0","trigger showing through menu");
         return;
       }
       check(visible(other) && [[0,0],[-21,-21],[21,-21],[-21,21],[21,21]].every(
@@ -218,6 +219,16 @@ async function run(page,params) {
   await page.evaluate(mount,params);
   try {
     await tap(first);
+    if (mode==="native" && !params.reduced) {
+      // Settle a partial reveal, then resume normal motion. Neither
+      // preference change should bring the opener back through the glass.
+      await page.evaluate(()=>trial.inspect(0,true));
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.waitForFunction(()=>!document.querySelector('[role=menu]').getAnimations().length &&
+        !document.querySelector("nav button").getAnimations().length,null,{timeout:2000});
+      await page.evaluate(()=>trial.inspect(0,false));
+      await page.emulateMedia({reducedMotion:"no-preference"});
+    }
     if (mode==="follow") {
       await page.evaluate(()=>trial.inspect(0,true));
       return await page.evaluate(()=>trial.follow());

@@ -124,8 +124,9 @@ async function replay(slowFrame) {
               new Event("cancel",{cancelable:true}));
             contact("up",-35,type);
           } else contact(phase,-35,type);
-          check(!opened() && !commands && Math.abs(alpha-getComputedStyle(opener).opacity)<.002,
-            "Cancelled reveal changed trigger opacity or kept commands");
+          const restored=getComputedStyle(opener).opacity;
+          check(!opened() && !commands && (reduced ? alpha==="0" && restored==="1" :
+            Math.abs(alpha-restored)<.002),"Cancelled reveal left incorrect trigger ink or live commands");
           row.revealJump=Math.max(row.revealJump,change(before,bounds(opener)));
           if (!reduced && ms===8.5 && phase==="cancel") {
             // A short return can finish before the 40 ms contraction.

@@ -449,8 +449,9 @@ export async function checkActionConsumer(page,src) {
       commands.triggers[0].click();
       if (shell.isConnected || popup.getAnimations().length)
         throw Error("Reopening by keyboard left a touch animation behind");
-    } else if (reveal || commands.triggers[0].hasAttribute("data-gl-menu-covered")) {
-      throw Error("Reduced motion should show commands immediately");
+    } else if (reveal || !commands.triggers[0].hasAttribute("data-gl-menu-covered") ||
+        !popup.matches(":popover-open") || getComputedStyle(popup).clipPath!=="none") {
+      throw Error("Reduced motion must immediately replace the trigger with the open menu");
     }
     const rows = [...root.querySelectorAll('[role="menuitem"]')];
     const order = rows.map(el => el.getAttribute("aria-label"));

@@ -109,6 +109,28 @@ async function replay() {
         check(dialog.open===(name!=="overdue") && clean() && !actions.length,"queued contact leaked");
         return;
       }
+      if (name==="drill") {
+        const at=press();
+        send(opener,"pointermove",{...at,clientY:at.clientY+18});
+        const reveal=dialog.getAnimations().find(a=>a.effect.getKeyframes()[0].clipPath);
+        if (reveal) { reveal.pause(); reveal.currentTime=190; }
+        send(opener,"pointermove",group());
+        release(opener,group());
+        const back=dialog.querySelector("[data-back]"), menu=back?.parentElement;
+        check(back && clean(),"missed early submenu selection");
+        const [branch]=menu.getAnimations();
+        if (branch) { branch.pause(); branch.currentTime=65; }
+        const painted=()=>[getComputedStyle(menu).translate,getComputedStyle(menu).opacity].join();
+        const before=painted();
+        back.click();
+        check(group() && !actions.length,"lost parent on early Back");
+        if (reduced) check(!dialog.getAnimations({subtree:true}).length,"animated reduced branch");
+        else {
+          check(reveal?.currentTime===190 && getComputedStyle(dialog).clipPath!=="none","branch jumped to open");
+          check(branch && painted()===before,"Back restarted branch travel");
+        }
+        return;
+      }
       if (name==="relocate") {
         const at=press();
         send(opener,"pointermove",{...at,clientY:at.clientY+18});
@@ -226,7 +248,7 @@ async function replay() {
     }
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
-    for (const name of ["branch","keyboard","mirror","shift","resize","relocate","reverse","cancel","barrel",
+    for (const name of ["branch","drill","keyboard","mirror","shift","resize","relocate","reverse","cancel","barrel",
       "queued","deadline","overdue","held","late-slide","zoom"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};

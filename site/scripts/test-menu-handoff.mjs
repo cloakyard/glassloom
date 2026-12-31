@@ -363,9 +363,11 @@ async function examine({x,y,h,lift,quick,upward,timed}) {
   try {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       slideLift(true);
-      if (show() || opacity(button)!==.8 || opacity(panel)!==1) throw Error("Reduced motion opened with a transition");
+      if (show() || opacity(button)!==0 || opacity(panel)!==1 || button.getAnimations().length)
+        throw Error("Reduced motion did not settle the opener and surface together");
       menu.close();
-      if (document.querySelector(".gl-menu-return")) throw Error("Reduced motion animated the return");
+      if (opacity(button)!==.8 || document.querySelector(".gl-menu-return"))
+        throw Error("Reduced motion did not immediately restore the trigger");
       commandReturn(quick,true);
       commandReturn(upward,true,true);
       return {reduced:true};

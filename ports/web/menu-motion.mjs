@@ -323,7 +323,7 @@ function rowMotion(panel,reduced) {
 
 // A finger can slide across a short list without moving keyboard focus.
 // Leave overflowing menus to native scrolling and preserve pinch zoom.
-function trackRows(panel,signal,reduced,onResize,motion) {
+function trackRows(panel,signal,reduced,onResize,motion,branchMotion) {
   const win = panel.ownerDocument.defaultView;
   const glide = rowMotion(panel,reduced);
   const row = node => node?.closest?.('button[role^="menuitem"]');
@@ -337,8 +337,8 @@ function trackRows(panel,signal,reduced,onResize,motion) {
     if (withinPanel()) return true;
     // A sideways branch transition can inflate scrollWidth temporarily.
     // ResizeObserver will not fire when that transform settles.
-    const effect = motion()?.effect, branch = effect?.target;
-    if (!branch || branch===panel || !panel.contains(branch)) return false;
+    const effect = branchMotion()?.effect, branch = effect?.target;
+    if (!branch || !panel.contains(branch)) return false;
     effect.target = null;
     try { return withinPanel(); }
     finally { effect.target = branch; }
@@ -732,7 +732,7 @@ function trackRows(panel,signal,reduced,onResize,motion) {
 export function menuMotion(panel,signal,keys=panel) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
-  let running, origin, returning;
+  let running, branch, origin, returning;
   // A fling can outlive the menu. The inert return is fixed in the top
   // layer, so carry its outline with the button until the fade finishes.
   function followReturn({button,shell,source,box}) {
@@ -771,17 +771,22 @@ export function menuMotion(panel,signal,keys=panel) {
     }
     // An edge clamp or rotation changes the shoulder during the reveal.
     // Replace its shape without skipping ahead to the settled commands.
-    origin.path = reveal(panel,box,source);
-    if (running?.effect.target===panel) running.effect.setKeyframes(origin.path.frames);
+    // A settled menu only needs a new path if it animates back.
+    origin.path = undefined;
+    if (running?.effect.target===panel && running.playState!=="finished") {
+      origin.path = reveal(panel,box,source);
+      running.effect.setKeyframes(origin.path.frames);
+    }
   }
   const rows = trackRows(panel,signal,reduced,() => {
     // A nested menu may be shorter than its parent. Save its outline
     // before dismissal even if the dialog closes before the return.
     if (origin) reposition(origin.source,origin.detached);
-  },() => running);
-  function stop(keep) {
-    reduced.removeEventListener("change",stop);
-    rows.settleLift(keep);
+  },() => running,() => branch);
+  function settle() {
+    reduced.removeEventListener("change",settle);
+    branch?.cancel();
+    branch = undefined;
     running?.cancel();
     running = undefined;
     returning?.events?.abort();
@@ -789,6 +794,10 @@ export function menuMotion(panel,signal,keys=panel) {
     returning?.shell.remove();
     returning = undefined;
     origin?.fade?.cancel();
+  }
+  function stop(keep) {
+    settle();
+    rows.settleLift(keep);
     origin?.button?.removeAttribute("data-gl-menu-covered");
     origin = undefined;
   }
@@ -798,13 +807,13 @@ export function menuMotion(panel,signal,keys=panel) {
       {duration:standard.duration,easing:"cubic-bezier(.2,.8,.25,1)"};
     const animation = node.animate(frames,sampled ? standard.duration : timing);
     if (elapsed) animation.currentTime = elapsed;
-    running = animation;
-    reduced.addEventListener("change",stop);
+    if (node===panel) running = animation;
+    else branch = animation;
+    reduced.addEventListener("change",settle);
     animation.onfinish = animation.oncancel = () => {
-      if (running === animation) {
-        running = undefined;
-        if (!origin) stop();
-      }
+      if (running===animation) running = undefined;
+      if (branch===animation) branch = undefined;
+      if (!running && !branch) reduced.removeEventListener("change",settle);
     };
   }
   signal.addEventListener("abort",stop,{once:true});
@@ -841,7 +850,7 @@ export function menuMotion(panel,signal,keys=panel) {
       // Let its existing contraction finish even if the returning panel
       // has little or no distance left. Never carry it to a moved anchor.
       const trigger = from?.button;
-      const canReturn = from && !next && !signal.aborted && !reduced.matches && panel.isConnected &&
+      const canReturn = from && !next && !signal.aborted && !reduced.matches && panel.animate && panel.isConnected &&
         reason!=="destroy" && reason!=="anchorHidden" && reason!=="error" &&
         (!trigger || (trigger.isConnected && sameBox(menuAnchor(trigger),from.source)));
       const keep = canReturn && lifts.has(trigger) ? trigger : next;
@@ -862,7 +871,7 @@ export function menuMotion(panel,signal,keys=panel) {
       }
       stop(keep);
       if (!canReturn || elapsed<=0) return;
-      const {button,box,source,path} = from;
+      const {button,box,source,path = reveal(panel,box,source)} = from;
       const end = first ? elapsed/stepMs : Math.round(elapsed/stepMs);
       if (!end) return;
       const shell = panel.ownerDocument.createElement("div");
@@ -908,7 +917,7 @@ export function menuMotion(panel,signal,keys=panel) {
       }
       const animation = running;
       animation.onfinish = animation.oncancel = () => { if (running===animation) stop(button); };
-      reduced.addEventListener("change",stop);
+      reduced.addEventListener("change",settle);
     },
     reposition,
     open(source,button,detached=false) {
@@ -923,15 +932,22 @@ export function menuMotion(panel,signal,keys=panel) {
       // and right clicks. Decide from the opener, not the anchor shape.
       const touch = panel.hasAttribute("data-touch") || panel.hasAttribute("data-gl-touch");
       panel.toggleAttribute("data-gl-menu-direct",touch);
-      if (reduced.matches || !touch || !panel.animate) return;
+      if (!touch) return;
       const box = panel.getBoundingClientRect();
+      // Reduce Motion skips the transition, but the open glass still
+      // replaces the trigger. Keep its anchor through preference changes.
+      origin = {button,source,box,detached};
+      if (reduced.matches || !panel.animate) {
+        if (button && !detached) button.setAttribute("data-gl-menu-covered","");
+        return;
+      }
       const elapsed = progress!=null && button===previous.button &&
         sameBox(source,previous.source) && sameBox(box,previous.box) ?
         previous.end*stepMs*(1-progress) : 0;
       const path = elapsed ? previous.path : reveal(panel,box,source);
       // A row context menu has a point origin and no button. Preserve
       // that geometry too so dismissal can return to the original touch.
-      origin = {button,source,box,path,detached};
+      origin.path = path;
       if (button && !detached) {
         // Keep the opener visible through the first transparent frame.
         // Draw its existing ink in place until the new surface covers it.
@@ -944,10 +960,11 @@ export function menuMotion(panel,signal,keys=panel) {
       play(panel,path.frames,true,elapsed);
     },
     branch(menu,back) {
-      running?.cancel();
-      running = undefined;
       rows.watch();
-      if (reduced.matches) return;
+      // Rows can change while their enclosing outline is still expanding.
+      // A fast Back replaces the rows in the same moving container. Keep
+      // its remaining travel instead of jumping to the opposite edge.
+      if (reduced.matches || (branch?.effect.target===menu && branch.playState!=="finished")) return;
       const direction = (win.getComputedStyle(menu).direction === "rtl") !== back ? -1 : 1;
       play(menu,[{translate:direction*12+"px",opacity:.2},{translate:"0px",opacity:1}]);
     },
