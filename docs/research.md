@@ -1334,6 +1334,28 @@ The [iPhone simulator recording](https://github.com/cloakyard/glassloom/actions/
 
 Each replay committed once. The contact logs are independent of movie timing. This comparison measures Web input handling and cannot establish display latency.
 
+### Web slider presentation on the M2 Max
+
+On macOS 27.3.1, Playwright alternated Home and End 24 times per renderer in the 0.3.0 ZIP. The [display probe](../reference/interaction/WebFaderDisplay.swift) samples only the test window using ScreenCaptureKit. The rail and glass changed in the same frame on all 144 updates with WebGPU and WebGL 2. All 72 opaque updates reached their expected rail position. Glass p95 ranged from 24.66 to 25.85 ms in Chrome 159, 27.55 to 28.31 ms in Chromium 161 and 28.98 to 31.11 ms in WebKit 27.2. This measures time from the automation command to the captured change. It includes event delivery and compositing and excludes physical panel scanout.
+
+To repeat, use an extracted ZIP in `WEB` and install the site test dependencies, Playwright browsers and Google Chrome on an Apple silicon Mac. The display probe needs screen recording access. Keep its windows visible.
+
+```sh
+mkdir -p target
+out=$(mktemp -d target/web-display.XXXXXX) || exit 1
+export GLASSLOOM_DISPLAY="$out/display"
+swiftc -parse-as-library -O reference/interaction/ControlRecording.swift \
+  reference/interaction/WebFaderDisplay.swift -o "$GLASSLOOM_DISPLAY"
+for engine in chrome webkit; do
+  for phase in validation timing display; do
+    node site/scripts/test-apple-gpu.mjs "$WEB" "$engine" "$phase" "$out/$engine-$phase.json" || exit 1
+  done
+done
+node site/scripts/check-apple-gpu.mjs "$out" --display
+```
+
+For callback and GPU completion timing, use `chromium webkit` with `validation timing` and omit `--display` from the final command.
+
 ### Finger travel on Web media sliders
 
 The [December return strokes](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/apple-27/slider-returns-0.3/README.md) start with a stationary hold and a drag to the upper limit. A second contact drags back 173 pt. After a 500 ms settle the native iPhone label read 0.188, while iPad read 0.257 and 0.256. Neither a tap nor a long hold on the bare rail changed those values. A five-stop slider returned from four to zero in every recording.

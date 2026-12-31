@@ -10,6 +10,8 @@ The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) incl
 
 On Web, holding Return activates a swipe command once. Closing or replacing the tray restores keyboard focus to its row. Disabled rows keep their actions hidden.
 
+Web toolbar menus stay attached to their button if the layout shifts while the menu opens or closes. Holding an activation key selects a tree item or toggles a disclosure once. Holding an arrow key still moves through the tree.
+
 Search now keeps the selected tab tint as the bar folds into the field. On iPad, the expanding field no longer shows a dark circle where you tapped. Interrupted Web menus finish shrinking smoothly, slow picker drags keep their stretch and swipes settle more consistently after a short hold.
 
 Web calendars now cancel interrupted presses and use the visible grid width for swipes. Split dividers follow the pointer under zoom. Steppers preserve values such as `2.0` at a limit and regain keyboard access when a form is enabled. Search recovers after a field moves during text composition, and undo stays with the active, editable field.
