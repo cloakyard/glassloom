@@ -8,7 +8,7 @@
   body { margin:0; font:17px system-ui; color-scheme:light dark }
   header, main { position:fixed; left:12px }
   header { top:66px; display:flex; gap:12px; align-items:center }
-  main { top:124px; scrollbar-width:none }
+  main { top:124px }
   input,button { min-height:44px; box-sizing:border-box; font:inherit }
   input { width:100%; height:100% }
 </style>
@@ -25,7 +25,8 @@
     const horizontal=axis==="horizontal";
     const breadth=horizontal?"height":"width";
     root.style[horizontal?"width":"height"]="200px";
-    root.style[breadth]="376px";
+    // Four 88 pt cells, three gaps and the native overlay indicator.
+    root.style[breadth]="384px";
     const fields=[];
     reader=mountLazyCollection(root,{
       items:Array.from({length:10000},(_,i)=>({id:"tile / "+i})),
@@ -42,13 +43,15 @@
         let contact;
         field.onpointerdown=e=>contact={kind:e.pointerType,trusted:e.isTrusted && e.isPrimary};
         field.oninput=async e=>{
-          root.style[breadth]=i===12?"184px":"376px";
+          root.style[breadth]=i===12?"192px":"384px";
           for(let tick=0;tick<3;tick++) await new Promise(requestAnimationFrame);
           const box=root.getBoundingClientRect(), cells=fields.map(f=>{
             const b=f.getBoundingClientRect();
             return {name:f.ariaLabel,value:f.value,box:[b.x-box.x,b.y-box.y,b.width,b.height]};
           });
-          const index=records.push({axis,viewport:[innerWidth,innerHeight,devicePixelRatio],contact,
+          const last=reader.get("tile / "+(12+reader.visibleRange.lanes-1)).getBoundingClientRect();
+          const clearance=horizontal ? box.bottom-last.bottom : box.right-last.right;
+          const index=records.push({axis,viewport:[innerWidth,innerHeight,devicePixelRatio],contact,clearance,
             trusted:e.isTrusted,focus:fields.indexOf(document.activeElement),cells,
             range:reader.visibleRange,offset:horizontal?root.scrollLeft:root.scrollTop,faults:[...faults]});
           const result=await fetch("/trace",{method:"POST",body:JSON.stringify({records,index})});

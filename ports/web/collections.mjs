@@ -105,6 +105,22 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     patch(node, item, index);
   });
   const length = () => horizontal ? root.clientWidth : root.clientHeight;
+  // A classic scrollbar is already outside the client box. For overlay
+  // indicators reserve only the cross axis, leaving scroll targets intact.
+  // Read styles on mount and resize, never on the per-scroll path.
+  let clearance = 0, reclaimable = 0, applied = 0;
+  function measureIndicator() {
+    const style = root.ownerDocument.defaultView.getComputedStyle(root);
+    const occupied = horizontal
+      ? root.offsetHeight - root.clientHeight - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth)
+      : root.offsetWidth - root.clientWidth - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+    // After filtering a classic scrollbar can disappear, freeing a lane.
+    // A stable gutter or an always-on scrollbar stays in the layout.
+    reclaimable = occupied > 1 && (horizontal ? style.overflowX : style.overflowY) === "auto"
+      && !style.scrollbarGutter?.includes("stable") ? Math.round(occupied) : 0;
+    clearance = style.scrollbarWidth === "none" || occupied > 1 ? 0 :
+      Math.max(0, parseFloat(style.getPropertyValue("--gl-scroll-inset")) || 0);
+  }
   const offset = () => horizontal ? Math.abs(root.scrollLeft) : Math.max(0, root.scrollTop);
   // Hiding an ancestor can reset the browser's scroll offset before
   // ResizeObserver runs. Remember the last visible track, including the
@@ -193,14 +209,28 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
       origin ??= suspended;
       suspended = undefined;
     }
-    const tracks = lanes === "auto" ? Math.max(1, Math.floor((breadth + gap) / (cross + gap))) : lanes;
-    if (tracks !== range.lanes && !origin) origin = leading();
+    let tracks = lanes === "auto" ? Math.max(1, Math.floor((breadth + reclaimable + gap) / (cross + gap))) : lanes;
     // The inset travels with the content. Cells behind the pinned bars
     // remain painted, but scroll targets align inside the unobstructed area.
     const dimension = horizontal ? "offsetWidth" : "offsetHeight";
     const startInset = Math.min(lengthPx, startBar?.[dimension] ?? 0);
     const endInset = Math.min(lengthPx - startInset, endBar?.[dimension] ?? 0);
     const nextAvailable = lengthPx - startInset - endInset;
+    let trackExtent = offsets ? offsets[data.length] : Math.ceil(data.length / tracks) * stride;
+    // Measure overflow before reserving space. A short grid must not
+    // create its own scrollbar. Fixed-size lanes keep their full hit boxes.
+    let edge = 0;
+    if ((clearance || reclaimable) && paddingStart + paddingEnd + Math.max(0, trackExtent - gap) > nextAvailable) {
+      if (lanes === "auto") {
+        tracks = Math.max(1, Math.floor((breadth - clearance + gap) / (cross + gap)));
+        trackExtent = Math.ceil(data.length / tracks) * stride;
+      } else if (cross === "fill") edge = Math.min(clearance, Math.max(0, breadth - 44));
+    }
+    if (edge !== applied) {
+      content.style[horizontal ? "height" : "width"] = edge ? "calc(100% - "+edge+"px)" : "";
+      applied = edge;
+    }
+    if (tracks !== range.lanes && !origin) origin = leading();
     // Preserve the leading key whenever possible. On a narrower viewport
     // also keep the editor in view, even when it moved several tracks away.
     // An explicit jump or a normal pan is free to scroll it out of view.
@@ -213,7 +243,6 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     resized ||= tracks !== range.lanes || inset !== startInset + paddingStart;
     inset = startInset + paddingStart;
     if (motion && (changed || resized || !visible || pending || origin)) stop();
-    const trackExtent = offsets ? offsets[data.length] : Math.ceil(data.length / tracks) * stride;
     const total = inset + paddingEnd + Math.max(0, trackExtent - gap) + endInset;
     // SwiftUI keeps the leading edge pinned at rest. Once scrolled,
     // a bar resize preserves the physical offset from the left. In RTL
@@ -328,6 +357,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
     if (!content.parentNode) {
       root.dataset.glScroll = axis;
       root.append(content);
+      measureIndicator();
     }
     render(true, origin, false, edited);
   }
@@ -370,7 +400,7 @@ export function mountLazyCollection(root, {items, create, patch = () => {}, axis
   content.style.setProperty("--gl-cell-height", cellHeight === "fill" ? "100%" : cellHeight + "px");
   update(items);
   const refresh = () => render();
-  const observer = new ResizeObserver(refresh);
+  const observer = new ResizeObserver(() => { measureIndicator(); refresh(); });
   observer.observe(root);
   if (startBar) observer.observe(startBar, {box: "border-box"});
   if (endBar) observer.observe(endBar, {box: "border-box"});

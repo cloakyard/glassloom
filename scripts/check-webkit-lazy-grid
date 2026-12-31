@@ -2,6 +2,8 @@
 """Check editing across adaptive lane changes using a packaged Web grid and XCTest."""
 from webkit_fixture import MODELS, RUNTIME, run_fixture
 
+ARCHIVED = "glassloom-fc7b7401e524eb8c"
+
 
 def verify(report, model):
     assert report["model"] == model and report["runtime"] == RUNTIME
@@ -14,7 +16,10 @@ def verify(report, model):
         # Keyboard accessory bars change the layout height during editing.
         # The full grid must fit below its 124 pt header in either orientation.
         w, h, dpr = row["viewport"]
-        assert w == width and dpr == scale and 124 + 376 <= h <= height
+        archived = report["module"] == ARCHIVED
+        assert w == width and dpr == scale and 124 + (376 if archived else 384) <= h <= height
+        if not archived:
+            assert row["clearance"] == 8
         assert not row["faults"]
         assert row["trusted"] and row["contact"] == {"kind": "touch", "trusted": True}
         assert row["focus"] == (0 if step < 2 else 1)
@@ -34,5 +39,4 @@ def verify(report, model):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to check every edit")
-    run_fixture(__doc__, "Lazy Grid", "evidence/verification/lazy-grid/mobile",
-                "glassloom-fc7b7401e524eb8c", verify)
+    run_fixture(__doc__, "Lazy Grid", "evidence/verification/lazy-grid/mobile", ARCHIVED, verify)
