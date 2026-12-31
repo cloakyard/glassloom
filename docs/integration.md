@@ -12,7 +12,7 @@ For a new dependency, Cargo chooses the latest release compatible with your proj
 
 ## Try Glassloom 0.3
 
-**0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. Local commits appear in a fresh clone only after publication. APIs can change before the release. The [published crate](#start-a-standalone-app) and [release ZIP](#run-the-packaged-slider) provide 0.2.
+**0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. APIs can change before release. For browser projects, use the [Web package from the same branch](#get-the-development-web-package).
 
 | Platform | What to install | First run |
 | --- | --- | --- |
@@ -330,33 +330,35 @@ Glassloom 0.3 consolidates five action presets. Use a shared `GlassButton` for P
 | Fields | [Set the prompt color or focus ring](#style-a-field-inside-a-card) on a text, secure, search or multiline field without replacing its editing state. |
 | Tab selection | Adjust [desktop lens size and elasticity](#tune-the-tab-lens) or [Web switch compression](#tune-web-tab-motion). Keep the current page visible until release. |
 | Motion | [Share a spring](#animate-the-gap) between toolbar pairs or [retarget a spring](#retarget-a-custom-spring) with the current velocity. Desktop [menus](#add-a-glass-menu) and [linear progress bars](#show-progress-and-capacity) have their own durations. |
-| Glass materials | [Control edge color separation and pull sheets](#calibrate-a-shared-glass-profile) with a shared profile. Keep a 0.2 copy for rollback. |
+| Glass materials | [Share a profile between Rust and Web](#share-a-glass-profile-between-rust-and-web) to tune edge color separation and pull sheets. |
 | Interrupted drags | [Sliders](#add-a-glass-slider) and [tables](#build-a-table) stop tracking when their bounds change. Keep the last accepted mouse value and discard unfinished touch previews. |
 | Web editors | Adopt the [sidebar and inspector](#try-the-react-editor-on-dev) independently of the renderer. [Keep the canvases mounted](#update-an-editor-surface) when switching tools. Revoke artwork before changing files. |
 | Performance | [Compare full-frame and overlay rendering](#run-the-web-study-on-dev) on the same adapter. Check idle draws separately from motion and [compare spring travel](research.md#spring-travel-in-the-web-dock) against the recordings. |
 
 For a pilot, check an unfinished edit through search and resize, the opaque fallback, undo and file replacement. Repeat with the intended hardware and input methods. See [platform coverage](#platform-support) and the [open release checks](roadmap.md#release-milestones).
 
-### Share profiles between 0.2 and 0.3
+### Share a glass profile between Rust and Web
 
-**Keep your 0.2 calibration file.** Rust and Web on `dev` read single and paired 0.2 profiles. Missing settings take their defaults. Saving from 0.3 writes four extra keys, even if you never change them. The 0.2 reader rejects unknown keys.
+Glassloom 0.3.0 uses the same `glassloom.calibration` text file on desktop and Web. To try it, save this example. Both appearances use the same pull sheet depth. Dark mode has a softer highlight.
 
-| New key | Default | Range | Applies to |
+```text
+glassloom-calibration-v2
+sheet.depth=20
+light.highlight.scale=0.95
+dark.highlight.scale=0.85
+```
+
+- **Web** — Pass one `GlassProfiles` instance to [each surface](../ports/web/README.md#tune-a-shared-glass-profile). Call `profiles.load(text)` to update them together. Save with `profiles.toString()`.
+- **Rust** — In a [GPUI event handler](#tune-glass-by-appearance), call `text.parse::<GlassProfiles>()?.apply(cx)`. Save the current settings with `GlassProfiles::current(cx).to_string()`.
+
+Use `light.` and `dark.` for separate values. An unprefixed key sets both appearances. Missing settings take their defaults. Both readers reject unknown keys, duplicate settings for the same appearance and values outside the allowed range. When both appearances match, saving writes the single-profile header `glassloom-calibration-v1`.
+
+| Key | Default | Range | Applies to |
 | --- | ---: | ---: | --- |
 | `lift.dispersion` | 0.2 | 0–1 | Color separation on raised controls |
 | `surface.dispersion` | 0 | 0–1 | Color separation on individual panels, buttons and menus |
 | `sheet.depth` | 25 | 0–64 | Maximum inward bend in logical points or CSS pixels |
 | `sheet.dispersion` | 0.8 | 0–1 | Color separation as a fraction of the sheet bend |
-
-To share edits with a 0.2 app, save a separate copy and remove the lines for those four keys, including any `light.` and `dark.` variants. Keep the header. For example, both versions accept this paired file.
-
-```text
-glassloom-calibration-v2
-light.highlight.scale=0.95
-dark.highlight.scale=0.85
-```
-
-Load it with [`text.parse::<GlassProfiles>()` in Rust](#tune-glass-by-appearance) or [`profiles.load(text)` in the browser](../ports/web/README.md#tune-a-shared-glass-profile). The v1 header specifies one profile for both appearances. The v2 header allows separate light and dark values. Both releases accept either header.
 
 ### Compare tab motion on Mac
 
@@ -750,26 +752,24 @@ The [packaged desktop checks](../release/0.2.0/verification.md) include software
 
 Try [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) in your browser or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). Both work without a local build.
 
-The **0.2 ZIP** includes Volume, Glass strength and a GPU check. For Field Notes, React or automatic label contrast, [get the 0.3 development Web package](#get-the-development-web-package) and skip to [the editor](#try-the-editor-on-dev) or [the contrast demo](#try-automatic-label-contrast).
+For **Glassloom 0.3.0**, [serve a package](#run-the-packaged-slider) or [build from source](#build-and-serve-the-slider). Both paths give you the same controls without installing Rust.
 
 ### Run the packaged slider
 
-[Download Glassloom Web 0.2.0](https://github.com/cloakyard/glassloom/releases/download/v0.2.0/Glassloom-Web-0.2.0.zip) and extract the ZIP. From the directory containing `glassloom-web`, start a local server. On Windows, replace `python3` with `py -3`.
+[Get the development Web package](#get-the-development-web-package). From **inside** `glassloom-web`, next to `index.html` and `app.mjs`, run the following command. On Windows, use `py -3` in place of `python3`.
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory glassloom-web
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [Volume](http://127.0.0.1:8080/) on the same computer. Press Right on the slider to change 50% to 51%, or choose **Try the glass fader**. Stop the server with Ctrl+C.
-
-To build the example from source instead, use Git, Node.js LTS and Python 3. The Web build runs without Rust or npm installation.
+Go straight to [Check the controls](#check-the-controls). To integrate the controls into your app, [import the module](#use-the-module-in-an-app) or [try React 19](#try-the-react-editor-on-dev).
 
 ### Build and serve the slider
 
-**1. Get the Web source.** Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. With the [sparse desktop checkout](#get-the-source), run `git sparse-checkout add ports/web` from its root and skip to step 2. With a full checkout, go straight to step 2.
+**1. Get the Web source.** Install Git, Node.js LTS and Python 3. Start in a directory where `glassloom-web-src` and `glassloom-web` are new names. If you already have a full checkout of `dev`, skip to step 2.
 
 ```sh
-git clone --depth 1 --branch v0.2.0 --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
+git clone --depth 1 --branch dev --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git glassloom-web-src
 cd glassloom-web-src
 git sparse-checkout set crates/glassloom/src ports/web shaders
 ```
@@ -790,7 +790,12 @@ node ports/web/build.mjs ../glassloom-web
 python -m http.server 8080 --bind 127.0.0.1 --directory ../glassloom-web
 ```
 
-**3. Check the page.** Open [Volume](http://127.0.0.1:8080/) on the same computer. Focus the slider and press Right. The readout should change from **50% to 51%**. The material stays at Regular. Check the line below the slider for **WebGPU**, **WebGL 2** or **Opaque**.
+### Check the controls
+
+1. Open [Volume](http://127.0.0.1:8080/) on the same computer. Focus the slider and press Right. The value should change from **50% to 51%** while the glass stays at Regular.
+2. Look below the slider for **WebGPU**, **WebGL 2** or **Opaque**. With [opaque controls](#diagnose-opaque-glass), the value should still change.
+3. Choose **Try the glass fader**. Drag from Clear through Regular to Frosted. With a GPU renderer, turn on [Automatic text contrast](#try-automatic-label-contrast) and choose **Switch background**.
+4. Open [Field Notes](http://127.0.0.1:8080/editor.html) to try editing or [Coastline](http://127.0.0.1:8080/explore.html) to [expand Search from the tabs](#expand-search-from-the-tab-bar).
 
 Keep the server running while you edit. Press Ctrl+C to stop it. To serve the same build again, repeat only the Python command. If port 8080 is busy, replace it in the command and the URL. The builder refuses to overwrite an existing output directory.
 
@@ -1028,7 +1033,7 @@ To use the fader in your own page, open the generated `glassloom-web/app.mjs`. T
 2. Read `volume.valueAsNumber / 100` inside the `shapeLayer` callback. That maps the range from 0–100 to the material’s 0–1 strength.
 3. Call `surface.invalidate()` on `input` so the glass follows the drag and rolls back on cancellation. Use `change` to save a committed value.
 
-The 0.2 demo uses `backdropKey: () => true` for a fixed drawing. The development fader uses `backdropKey: () => reverse` so **Switch background** repaints the gradient. Size and appearance changes repaint it automatically. For album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Omit the key for a continuously moving background.
+The fader uses `backdropKey: () => reverse` so **Switch background** repaints the gradient. Size and appearance changes repaint it automatically. For album art, [use the cover image as the key](../ports/web/README.md#reuse-an-unchanged-backdrop) and call `surface.invalidate()` when the track changes. Omit the key for a continuously moving background.
 
 When a media slider changes tracks in `onEnd`, call `slider.setValue(next)` to identify a replacement with identical bounds and position. The [Web player comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/slider-web/README.md) covers a keyboard interruption during a drag.
 
@@ -1187,7 +1192,7 @@ Use `glassloom::gpui` for the window, entities and elements passed to Glassloom.
 
 ## API compatibility
 
-The [0.3 development guide](#try-glassloom-03) covers source builds, [new APIs](#what-changed-for-existing-apps) and [saved profile compatibility](#share-profiles-between-02-and-03). Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
+The [0.3 development guide](#try-glassloom-03) covers source builds, [new APIs](#what-changed-for-existing-apps) and [shared Rust and Web profiles](#share-a-glass-profile-between-rust-and-web). Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
 
 Before 1.0, public APIs can change between development builds. Pin a revision when comparing behavior. The [0.3 consumer tests](../crates/glassloom/tests/api_0_3.rs) show how to compose the current controls. Clear, Regular and Frosted still use the stops 0, 0.5 and 1.
 
@@ -5123,7 +5128,7 @@ A custom canvas can pass `GlassCalibration::for_window(window, cx)` as the last 
 - Adjust **Inactive refraction scale** with `GlassParameter::InactiveRefractionScale` or the profile key `inactive.refraction.scale`. It multiplies the inactive surface displacement from 0× to 2× and defaults to 1× in older profiles. After scaling, displacement is capped at 62.5% of the shorter side. Inactive groups, buttons, menus and thumbs stay flat. Set it to zero to restore the unbent diffuse treatment without changing active glass. Use `.refraction(false)` to opt out in both window states.
 - Surface refraction displaces the backdrop inward. Slider and switch refraction use positive magnitudes for the opposite direction on lift. Zero displacement also leaves the shader’s minifying path. Lengths are in logical points. Brightness is an additive channel offset divided by 255.
 
-**Color separation and pull sheets** require the [0.3 development build](#try-glassloom-03). See [profile compatibility](#share-profiles-between-02-and-03) before saving a file for a 0.2 app.
+**Color separation and pull sheets** use the same [profile settings on Rust and Web](#share-a-glass-profile-between-rust-and-web).
 
 - Set `lift.dispersion` (`GlassParameter::LiftDispersion`) to control the maximum red-to-blue separation on a raised thumb or tab lens. It defaults to 0.2 pt at full lift. Use `surface.dispersion` (`GlassParameter::SurfaceDispersion`) for a single panel, menu or button. It defaults to zero. Both accept 0–1 pt. The split follows the backdrop gradient at curved edges and fades toward the face. A uniform backdrop, a group, an inactive window, Increase Contrast or disabled refraction gives no split. The desktop filter needs a nonzero frost radius.
 - Use `GlassSurface::pull_sheet(px(56.))` for a clear sheet moving over live content. Translate the full-size surface inside a clip and keep foreground controls above it. The host owns the drag and outside dimming. The centre stays sharp. The quadratic bend reaches up to `sheet.depth` (`GlassParameter::SheetDepth`, default 25 pt), capped at 1/16 of the width and 1/4 of the height. In the outer quarter, `sheet.dispersion` (`GlassParameter::SheetDispersion`, default 0.8) offsets red and blue from green by a fraction of the bend, including on straight edges. Zero or Increase Contrast removes the colour split. An inactive sheet stays unbent.

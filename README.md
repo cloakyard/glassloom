@@ -146,7 +146,7 @@ For an existing app, run the same `cargo add` command in the package that owns t
 
 ### Try it in a browser
 
-[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To run locally, [serve the published Web ZIP](docs/integration.md#run-the-packaged-slider) or [build 0.3 from source](docs/integration.md#get-the-development-web-package) with Node.js LTS. The Web preview runs without Rust.
+[Move a lens over a glass panel](https://glassloom.cloakyard.com/showcase/interaction/) or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). To try 0.3.0 locally, [serve the development Web package](docs/integration.md#run-the-packaged-slider) or [build from source](docs/integration.md#build-and-serve-the-slider) with Node.js LTS. The Web preview runs without Rust.
 
 ## Development
 

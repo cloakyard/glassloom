@@ -44,6 +44,6 @@ cargo tree --locked --features windows-glass -i glassloom -e features
 - [Retarget a custom spring](/docs/group-two-toolbar-buttons/#retarget-a-custom-spring) with `GlassSpring`. Carry both `value` and `velocity` from the previous `GlassSpringSample`.
 - [Tune tabs](/docs/navigate-between-views/#tune-the-tab-lens) with `GlassTabLens` for sizing and magnification and `GlassTabElasticity` for tracking, width and end resistance.
 - [Set menu reveal timing](/docs/add-a-glass-menu/) with `GlassMenuSurface::reveal_duration` or [animate determinate progress](/docs/show-progress-and-capacity/) with `GlassProgressView::animation_duration`.
-- [Draw a moving sheet](/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile) with `GlassSurface::pull_sheet`. Review [the four new profile keys](/docs/try-glassloom-03/#share-profiles-between-02-and-03) before exchanging files with 0.2.
+- [Draw a moving sheet](/docs/give-users-an-appearance-setting/#calibrate-a-shared-glass-profile) with `GlassSurface::pull_sheet`. [Share the profile with Web](/docs/try-glassloom-03/#share-a-glass-profile-between-rust-and-web) to match the bend and color separation.
 
 [Development exports](https://github.com/cloakyard/glassloom/blob/dev/crates/glassloom/src/lib.rs) · [Published exports](https://docs.rs/crate/glassloom/latest/source/src/lib.rs) · [Compatibility](/docs/api-compatibility/) · [Upgrade to 0.2](/docs/try-glassloom-02/#upgrade-to-02)
