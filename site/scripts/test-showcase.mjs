@@ -208,7 +208,10 @@ async function checkShell(page, route, width, textSize) {
   }
   if (route === "/roadmap/") {
     assert.equal(await page.locator("#cratesio-release").count(), 1);
-    assert.equal(await page.locator('a[href="/guide/#install-from-cratesio"]').count(), 1);
+    const release = page.locator('section[aria-labelledby="cratesio-release"]');
+    assert.equal(await release.locator('a[href$="/release/stable-version"]').count(), 1);
+    assert.equal(await release.locator('a[href="/docs/try-glassloom-03/"]').count(), 1);
+    assert.equal(await release.locator('a[href="/docs/run-the-web-preview/"]').count(), 1);
     assert.equal(await page.locator('a[href="/guide/#api-compatibility"]').count(), 1);
     assert(await page.locator('a[href="/guide/#platform-support"]').count() > 0);
     assert(await page.locator('a[href="/showcase/studies/#frame-times"]').count() > 0);
@@ -810,6 +813,15 @@ async function checkComponents(page) {
   await noJS.close();
 }
 
+async function decodeCapture(page, image) {
+  // WebKit can abort decode() as a newly visible lazy image starts
+  // loading. Wait for the actual image, then require decoding to succeed.
+  await image.scrollIntoViewIfNeeded();
+  const element = await image.elementHandle();
+  await page.waitForFunction(img => img.complete && img.naturalWidth > 0, element);
+  await element.evaluate(img => img.decode());
+}
+
 async function checkMaterials(page) {
   await page.goto(origin);
   await page.locator('a[href="#motion"]').click();
@@ -880,7 +892,7 @@ async function checkMaterials(page) {
       assert.equal(await split.isVisible(), preset);
       const image = page.locator(`.pair:visible img.capture-${appearance}`);
       assert.equal(await image.count(), preset ? 1 : 0);
-      if (preset) await image.evaluate(img => img.decode());
+      if (preset) await decodeCapture(page, image);
     }
     assert.equal(frames.size, 21);
     const atlas = await page.locator(".filmstrip").evaluate(el => getComputedStyle(el).backgroundImage);
@@ -890,10 +902,7 @@ async function checkMaterials(page) {
     const shown = samples.locator(`img.capture-${appearance}:visible`);
     assert.equal(await shown.count(), 4);
     assert.equal(await samples.locator("img:visible").count(), 4);
-    for (const image of await shown.all()) {
-      await image.scrollIntoViewIfNeeded();
-      await image.evaluate(img => img.decode());
-    }
+    for (const image of await shown.all()) await decodeCapture(page, image);
   }
   assert.equal(atlases.size, 2);
   await split.focus();

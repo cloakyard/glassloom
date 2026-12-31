@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+On the Web, consecutive press-and-drag gestures on a menu trigger no longer bring up the iOS text magnifier. Menus now contract according to their width and how far they opened. Pickers regain keyboard control when their surrounding fieldset is enabled again.
+
+WebGL 2 reuses the read framebuffer across lenses and clears stale pixels when a new renderer takes over after an artwork upload fails.
+
 Opening a submenu while its glass is expanding now preserves the reveal. A quick Back keeps the rows moving smoothly. Reduce Motion immediately hides the trigger beneath an open touch menu and restores it on dismissal. Changing the selection during focus transfer closes the stale menu.
 
 Web sheets keep their lower edge attached when you release or catch a drag between heights. On wide layouts, hiding or disabling a panel after Search loses focus restores the tabs, including inside a shadow root.

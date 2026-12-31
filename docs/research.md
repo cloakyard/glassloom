@@ -1342,6 +1342,17 @@ Run the same command with `--dispatch` on the four `ordered-depth/{forward,rever
 
 ### WebGL frame work on the M2 Max
 
+With 24 lenses on `glassloom-00ac64d236618d4b`, the M2 Max measured the following 95th percentiles from update to GPU completion. Each pair compares individual and grouped lenses within one run. The software renderer stress test ran concurrently. A previous run of WebKit WebGL 2 at 1080p on `glassloom-4a3b0d54f1362ce7` measured 32 → 35 ms, so the 1080p improvement there did not repeat consistently.
+
+| Browser | Renderer | 1080p | 4K |
+| --- | --- | --- | --- |
+| Chromium 161 | WebGPU | 16.8 → 12.6 ms | 16.9 → 12.8 ms |
+| Chromium 161 | WebGL 2 | 18.8 → 15.2 ms | 20.1 → 16.7 ms |
+| WebKit 27.2 | WebGPU | 26 → 20 ms | 26 → 21 ms |
+| WebKit 27.2 | WebGL 2 | 32 → 29 ms | 41 → 35 ms |
+
+On macOS 27.3.1, reusing the WebGL 2 read framebuffer for 24 lenses reduced framebuffer binds from 64 to 43. Chromium 161 and WebKit 27.2 matched all 12 baseline checksums at 1080p and 4K. These counts measure API calls. Frame time still varies with layout and resolution. Run `node site/scripts/test-webgl-tiles.mjs "$WEB"/glassloom-* --apple` to check full buffers and the first frame after a rejected foreground upload.
+
 Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-6cf92676d71e6fb0` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
 
 | Browser and order | 1080p p95, individual → grouped | 4K p95, individual → grouped |
@@ -1360,7 +1371,7 @@ When a clear lens reads an updated rail, a distant frosted control can reuse the
 
 ### Web photo contrast under delayed sampling
 
-On macOS 27.3.1 (26C91), Chromium 161 ran software WebGPU and WebGL 2 in light and dark appearance. The test holds a foreground read while the photo moves, then releases it. Four photos at six positions over Clear, Regular and Frosted produced 288 label observations per phase. All 184,896 icon and text core pixels per phase cleared 4.5∶1. The minimum was 5.17∶1 while waiting and 5.04∶1 after settling.
+On macOS 27.3.1 (26C91), Chromium 161 ran software WebGPU and WebGL 2 in light and dark appearance. The test holds a foreground read while the photo moves, then releases it. Four photos at six positions over Clear, Regular and Frosted produced 288 label observations per phase. All 184,896 icon and text core pixels per phase cleared 4.5∶1. The comparison from `glassloom-6eaecde67489f6f2` to `glassloom-4a3b0d54f1362ce7` repeated the check on Chromium 161 with SwiftShader. The minimum was 5.17∶1 while waiting and 5.04∶1 after settling.
 
 To compare two passing builds, run `GLASSLOOM_WEB_PACKAGE="$WEB" node site/scripts/test-luminance-photos.mjs "$OUT"` once per extracted package with separate output directories. Use `python3 scripts/verify-luminance-photos.py --stable --compare "$BEFORE" "$AFTER" --folder "$CHECK"` to compare both preview and settled frames. The archived regression test still requires its original low-contrast baseline.
 
@@ -4589,27 +4600,31 @@ The additional Chromium run uses trusted CDP touch, 4× CPU throttling and captu
 
 Chromium deferred a zero-delay timer for about 100 ms after the longest stall. When less than 100 ms remains, the next paint checks the original deadline. Ordinary holds use a single timer. The same contacts passed focus, keyboard handoff, drag and single-activation checks. These timings exclude physical input and display latency.
 
-**Simulator holds.** On iPhone 17 and iPad A16 simulators running 27.3 (24C64), use `scripts/check-webkit-menu-shadow <extracted-web-package> <new-output> --load 0 100 160 260`. XCTest holds the trigger for 550 ms and slides to Lake. An outside tap separates trials. All 16 holds in the document and closed shadow tree each produced one pointer release, one selection and one dismissal. With `glassloom-6eaecde67489f6f2`, DOM expansion took 202–217 ms with up to 160 ms of blocked input and 267–288 ms with a 260 ms stall.
+**Consecutive drags on WebKit.** On iPhone 17 and iPad A16 simulators running 27.3 (24C64), XCTest held the trigger for 550 ms, dragged to Lake and lifted. On `glassloom-6eaecde67489f6f2` both document menus received four pointer downs but only one pointer up. A passive UIKit observer on iPhone recorded all four lifts. WebKit delayed the second touch end until the third press. Disabling text selection on the trigger removed the text loupe from the trace and restored the releases. Disabling touch actions alone still lost releases in the shadow tree. The fix retains pinch zoom and leaves text selection elsewhere unchanged.
 
-**Open issue with consecutive drags.** Add `--consecutive` to omit the outside taps. With `--load 0 100 160 260` both simulators delivered four pointer downs and only one pointer up to the document menu. In both traces, the second touch ended at exactly the timestamp of the third press. On iPhone, shifting each drag horizontally by 0, 12, −12 and 6 pt or using the two-argument `press(forDuration:thenDragTo:)` produced the same counts. Earlier zero-delay trials on iPhone also missed releases. A plain HTML button with no Glassloom handlers received only one of four releases in a control run. Keep this path open until the input sequence can be verified independently. Replaying a missing release could invoke the wrong command.
+Run `scripts/check-webkit-menu-shadow <web-package> <new-output> --load 0 100 160 260 --consecutive`. Repeat in a fresh directory without `--consecutive` to insert an outside tap between trials. With `glassloom-4a3b0d54f1362ce7` all 16 consecutive and 16 isolated drags, split across document and closed shadow roots, each produced one pointer release, one selection and one dismissal. DOM expansion took 202–222 ms with up to 160 ms of blocked input and 268–281 ms with a 260 ms stall. This records input delivery and DOM changes, excluding display latency.
+
+**Software recovery on the candidate.** On macOS 27.3.1, Chromium 161 with SwiftShader passed `node site/scripts/test-web-consumer.mjs --measure-recovery --stress` on `glassloom-00ac64d236618d4b`. Across 100 cycles per renderer all 1,000 first frames after rotation, panel, tab or page restoration met the 5,000 ms limit. Page restoration p95 was 831.2 ms on WebGPU and 57.4 ms on WebGL 2. The slowest WebGPU sample spent 768.1 of its 866.3 ms waiting for pixel readback. These times include the verification read. A second software renderer ran concurrently. This reproduces renderer contention, while the original Rust and simulator workload remains unverified.
+
+The full `node site/scripts/test-web-consumer.mjs --stress --chromium-only` replay on the same candidate passed another 1,000 first frames, 100 artwork revocations per renderer and the package identity check. Page restoration p95 was 989.1 ms on WebGPU and 57.6 ms on WebGL 2.
 
 **Recovery during builds.** With `node site/scripts/test-web-consumer.mjs --write`, two Chromium SwiftShader page restores took 5,285 and 6,211 ms on `glassloom-5ec080d90389554f` while Rust compilation and simulator checks ran concurrently. Two subsequent builds including the final package passed the unchanged 5,000 ms check. Load varied between runs. For `glassloom-61f3d92c4bac9481`, `node site/scripts/test-apple-gpu.mjs <web-package> chromium validation <result.json> --build --headless` and its WebKit equivalent passed 100 page, tab, panel and rotation cycles per renderer on the M2 Max. The minimum protected label contrast across the 4,096-color sweeps was 4.6299∶1. Isolate the software restore cost under repeatable contention before closing the performance check.
 
 #### Web menu return timing
 
-The [menu replay](../site/scripts/test-menu-handoff.mjs) compares quick and settled returns with SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. [Restore the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed --light` and repeat with `--dark`. Add `--baseline` for the package built at `5f72fd519`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-9c6fe0c6e8c57363`. The largest reversal jump was under 0.001 CSS px.
+The [menu replay](../site/scripts/test-menu-handoff.mjs) compares quick and settled returns with SwiftUI on iPhone 17 and iPad A16 simulators running iOS and iPadOS 27.3. [Restore the comparisons](integration.md#recheck-the-archived-comparisons), run `node site/scripts/test-menu-handoff.mjs <web-package> --timed --light` and repeat with `--dark`. Add `--baseline` for the package built at `1641be55e`. On macOS 27.3.1, Chromium 161, Firefox 162 and WebKit 27.2 passed 108 scripted pointer reversals and 48 timed holds with `glassloom-4a3b0d54f1362ce7`. The largest measured shift on re-grip was below 0.002 CSS px.
 
-As the labels fade, a tall menu pulls its far edge inward before the sides narrow. The extra movement scales with the depth of the panel and the amount of text revealed at release. Both appearances use the same curve. A reversal preserves the two samples surrounding the handoff and reuses the corner radii from opening.
+As the labels fade, a tall menu pulls its far edge inward before the sides narrow. The extra movement scales with the depth of the panel and the amount of text revealed at release. A wide menu continues to spread briefly on a quick release. A deeper menu narrows as it folds back. Both appearances use the same curve. A reversal preserves the two samples surrounding the handoff and reuses the corner radii from opening.
 
 | Mean absolute error in points | Earlier Web build | Current Web build |
 | --- | ---: | ---: |
-| Width from peak width, 169 samples per engine | 4.97 | 4.97 |
-| Height from peak width, same samples | 5.82 | 4.90 |
-| Height from the input marker | 5.50 | 4.62 |
-| Height on settled iPad return, light | 7.10 | 3.67 |
-| Height on settled iPad return, dark | 6.88 | 3.20 |
+| Width from peak width, 169 samples per engine | 4.97 | 4.43 |
+| Height from peak width, same samples | 4.90 | 4.74 |
+| Height from the input marker | 4.62 | 4.25 |
+| Width on settled iPad return, light | 6.38 | 4.46 |
+| Width on settled iPad return, dark | 3.13 | 2.26 |
 
-Timing remains open. Relative to peak width, the quick light iPad return reached minimum width 9 ms early and the dark return 15 ms late. The dark path still had 15.17 pt mean height error. Aligning to the input marker 27 ms earlier gave 2.70 pt. The quick light path measured from its input marker worsened from 6.33 to 6.44 pt. Check physical display timing before adjusting the curve further.
+Timing remains open. Relative to peak width, the quick light iPad return reached minimum width 9 ms early and the dark return 15 ms late. The dark path still had 15.17 pt mean height error. Aligning to the input marker 27 ms earlier gave 2.70 pt. The quick light path measured from its input marker remained at 6.44 pt. Check physical display timing before adjusting the curve further.
 
 ### Desktop glass menu
 
