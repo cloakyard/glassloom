@@ -110,7 +110,13 @@ Drag the lens across the surf in [Aperture](docs/aperture.md). Press **M** to ch
 
 [Choose from 14 desktop starters](docs/integration.md#choose-a-desktop-starter), including Estuary, Glass Studio, Library, Fieldwork and Lightbox, or [add the library to your app](docs/integration.md#integrate-03-into-a-rust-app). To [build all 14 and keep the executables](docs/integration.md#build-and-export-all-starters), run `python3 scripts/check-starters --export-bins ../glassloom-apps` from the checkout. Choose a new output directory. The check builds for your host without opening windows.
 
-For **Web or React 19**, [install the npm candidate](docs/integration.md#install-glassloom-web-with-npm) in your app. Once 0.3.0 is published, install it by name.
+For **Web or React 19**, [download or build the npm candidate](docs/integration.md#install-glassloom-web-with-npm). Put the archive beside your app’s `package.json` and run a temporary install.
+
+```sh
+npm install --no-save ./cloakyard-glassloom-0.3.0.tgz
+```
+
+Once 0.3.0 is published, install it by name.
 
 ```sh
 npm install @cloakyard/glassloom
@@ -127,7 +133,12 @@ Open [Coastline](http://127.0.0.1:8080/explore.html), try [Field Notes](http://1
 
 ### Start a desktop app
 
-The commands below install the published crate. For the 0.3 preview, [run from this checkout](#run-03-from-this-checkout).
+For **0.3.0**, [run the slider](docs/integration.md#run-the-development-slider) or [install into your existing app](docs/integration.md#integrate-03-into-a-rust-app). Check the version in the app directory with `cargo tree -p glassloom --depth 0`. Look for `glassloom v0.3.0` under `vendor/glassloom`.
+
+[Workspace setup](docs/integration.md#use-a-cargo-workspace) · [Changes for existing apps](docs/integration.md#what-changed-for-existing-apps) · [Rust API examples](crates/glassloom/tests/api_0_3.rs)
+
+<details>
+<summary>Using the published crate from crates.io</summary>
 
 [Glassloom on crates.io](https://crates.io/crates/glassloom) installs the renderer for your desktop. Check the [platform prerequisites](docs/integration.md#start-a-standalone-app) and create a Rust app.
 
@@ -148,7 +159,9 @@ cargo run
 
 For an existing app, run the same `cargo add` command in the package that owns the window. Import GPUI from `glassloom::gpui` and use `glassloom::gpui_linux` for Linux startup.
 
-[Rust API](https://docs.rs/glassloom/latest/glassloom/) · [Source starter](docs/integration.md#try-glassloom-02) · [Upgrade guide](docs/integration.md#upgrade-to-02)
+[Published Rust API](https://docs.rs/glassloom/latest/glassloom/)
+
+</details>
 
 ### Try it in a browser
 

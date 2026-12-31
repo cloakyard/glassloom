@@ -1,15 +1,3 @@
-## Install from crates.io
-
-Historical runs are available [on demand](#recheck-the-archived-comparisons). Restore the listed inputs before running examples that read from `evidence/`.
-
-For **0.3.0**, [build from source](#try-glassloom-03). For the published **0.2** release, add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
-
-```sh
-cargo add glassloom
-```
-
-For a new dependency, Cargo chooses the latest release compatible with your project and writes the version requirement to `Cargo.toml`. It selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
-
 ## Try Glassloom 0.3
 
 **0.3.0** is a source preview. Build from your working copy of [`dev`](https://github.com/cloakyard/glassloom/tree/dev) and record the commit you tested. APIs can change before release. For browser projects, [install the Web package with npm](#install-glassloom-web-with-npm).
@@ -594,162 +582,6 @@ python scripts/check-registry windows --archives target/candidate/archives
 
 Use the actual path to the copied archives in place of `target/candidate/archives`. A successful spring comparison alone covers solver output. It cannot confirm that the app presented every frame.
 
-## Try Glassloom 0.2
-
-Build a native slider that changes a glass surface from Clear through Regular to Frosted. [Use the crate](#start-a-standalone-app) for a regular Cargo app. Follow the steps below to edit a local copy of Glassloom.
-
-- **New app** — Check the [desktop prerequisites](#choose-your-desktop), then [get the tagged source](#get-the-source).
-- **Existing app** — [Add a local dependency](#try-02-in-an-existing-app) or [upgrade to 0.2](#upgrade-to-02).
-- **Browser** — [Run the Web preview](#run-the-web-preview) without Rust.
-
-### Get the source
-
-Run this once from a directory where `glassloom` and `glassloom-02` are both new names. The sparse checkout skips the capture archives. If you already have the full 0.2.0 checkout, go straight to [Run the source starter](#run-the-source-starter) from its root.
-
-```sh
-git clone --depth 1 --branch v0.2.0 --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
-cd glassloom
-git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
-```
-
-The `v0.2.0` tag pins the source used for this release. For an existing project, [install the library only](#try-02-in-an-existing-app).
-
-### Run the source starter
-
-Start in the `glassloom` checkout. Run **one** block for your platform. It creates a sibling directory called `glassloom-02` and changes into it.
-
-**macOS or Linux**
-
-```sh
-python3 scripts/install ../glassloom-02
-cd ../glassloom-02
-cargo run
-```
-
-**Windows in Git Bash**
-
-```sh
-python scripts/install ../glassloom-02
-cd ../glassloom-02
-cargo run
-```
-
-### Check the slider
-
-1. In **Glass slider**, press Tab to focus **Glass strength**. Press Right, then Left. The readout should go from **50% to 55% and back to 50%**.
-2. Drag to both ends. With glass enabled, watch the orange stripe behind the label. At 0% the surface is Clear, at 50% it is Regular and at 100% it is Frosted. On Windows, the first run stays opaque.
-3. Close the window before running another command. On macOS, quit the app if it is still running.
-
-**Windows only** — From `glassloom-02`, enable refraction and compare the same stripe with the opaque first run.
-
-```sh
-cargo run --locked --features windows-glass
-```
-
-The starter forwards this feature to Glassloom. If the result stays opaque, [check the D3D11 feature](#enable-glass-in-the-windows-starter).
-
-Here’s the starter on Linux at 50%. The blue outline shows keyboard focus.
-
-<img src="../site/public/media/slider-linux.png" width="360" height="200" loading="lazy" alt="Glass strength at 50% with the orange stripe behind the word Clear." />
-
-### Make your first edit
-
-Open `glassloom-02/src/main.rs`. In `slider_scene`, find the orange stripe’s `.left(px(58.))` and replace just that line with the following.
-
-```rust
-.left(px(8. + 2.56 * value as f32))
-```
-
-Save and run `cargo run --locked` from `glassloom-02`. On Windows use `cargo run --locked --features windows-glass`. The stripe now travels with the slider. At 50% it sits in the center of the 280 px panel.
-
-<img src="../site/public/media/slider-linux-edited.png" width="360" height="200" loading="lazy" alt="After the edit, the stripe sits below the slider thumb behind the word Regular." />
-
-The stripe is 8 px wide. Leaving 8 px at each end gives it 256 px to travel, or 2.56 px per percentage point.
-
-The app paints the stripe first, then `GlassSurface::at_strength`, then the label. That order lets the glass bend the stripe while the text stays sharp. [Put glass behind your own content](#put-glass-behind-content) to try a different backdrop.
-
-### Run the starter again
-
-From the generated `glassloom-02` directory, use `cargo run --locked` or the Windows feature command above. Commit the `Cargo.lock` produced by the first build. Generate the [API reference](https://glassloom.cloakyard.com/docs/rust-api/) for your local copy with the following command.
-
-```sh
-cargo doc --locked --package glassloom --no-deps --open
-```
-
-### Fix a first run
-
-| Symptom | What to do |
-| --- | --- |
-| `destination already exists` | The installer leaves existing paths alone. To reopen the app, enter `glassloom-02` and run Cargo. To try another revision or platform, choose a fresh destination. |
-| Cargo shows an unexpected app version | Run `cargo tree --depth 1` in the app. Check the dependency line for `glassloom v0.2.0` under `vendor/glassloom`. The app has its own version. |
-| Cargo can’t find an example or a package | Run the slider in `glassloom-02`. Commands with `--example` in the control guides use the [development checkout](https://github.com/cloakyard/glassloom#development) instead. |
-| Windows can’t find `link.exe` | Check the [MSVC host and C++ build tools](#windows-setup). |
-| Linux builds but opens no window | Check the [desktop session and Vulkan device](#linux-setup) in the terminal that launched the app. |
-| The glass looks solid | On Windows, [enable D3D11](#enable-glass-in-the-windows-starter). On macOS, Glassloom follows the system’s Reduce Transparency setting. |
-
-### Try 0.2 in an existing app
-
-Start in the [Glassloom checkout](#get-the-source). Replace `my-app` with the sibling directory containing your project’s root `Cargo.toml`. For a workspace, use the **workspace root**, even if your app lives in `apps/player`.
-
-The installer creates a new directory for the current platform. It leaves your manifest and source files alone.
-
-**macOS or Linux**
-
-```sh
-python3 scripts/install --library-only ../my-app/vendor/glassloom
-```
-
-**Windows in Git Bash**
-
-```sh
-python scripts/install --library-only ../my-app/vendor/glassloom
-```
-
-For a single package, add **one** block below under `[dependencies]` in `my-app/Cargo.toml`. Replace any existing Glassloom entry. For a workspace, put that block under `[workspace.dependencies]` in the root manifest and [connect the app](#use-a-cargo-workspace). If you used a different vendor folder, change every matching path below.
-
-**macOS with Metal or Windows with opaque controls**
-
-```toml
-glassloom = { path = "vendor/glassloom" }
-```
-
-**Windows with D3D11 glass**
-
-```toml
-glassloom = { path = "vendor/glassloom", features = ["windows-glass"] }
-```
-
-On macOS and Windows, start with `glassloom::gpui::Application::new()`. When the dependency enables D3D11, use `cargo run`. The starter’s `--features windows-glass` flag requires the app to forward that feature.
-
-**Linux with wgpu**
-
-```toml
-glassloom = { path = "vendor/glassloom" }
-gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }
-```
-
-For the Linux source build, start the app with `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`. When moving back to a packaged crate, remove the direct `gpui_linux` dependency and use `glassloom::gpui_linux::current_platform(false)`.
-
-Use `glassloom::gpui` for the window and element types you pass to Glassloom. Once the dependency is in place, run `cargo check` from the app directory and review the updated lockfile.
-
-### Upgrade to 0.2
-
-- **Cargo.** Set `glassloom = "0.2"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
-- **Renderer types.** Import window and element types from `glassloom::gpui`. Linux uses wgpu 31.0.1. If your app uses wgpu directly, run `cargo tree -d` and check which version owns the types you pass across the boundary.
-- **Custom HTTP clients.** On macOS and Windows, remove `type_name` from implementations of `gpui::http_client::HttpClient` for `gpui_http_client` 0.3.0. If you used its old `Result` re-export, import `anyhow::Result` from a direct dependency. The default client needs no change.
-- **Split views.** [Pane resizing](#resize-two-panes) now previews the size during a drag and calls `.on_resize` once on release when the displayed size changed. Check a cancelled drag and a keyboard resize before persisting widths.
-- **Material settings.** Keep existing strengths. Clear, Regular and Frosted still use 0, 0.5 and 1. [Calibrate a shared glass profile](#calibrate-a-shared-glass-profile) to adjust the appearance across controls.
-
-### What to try first
-
-| Goal | Check in your app |
-| --- | --- |
-| [Adaptive toolbar](#adapt-a-toolbar-to-available-width) | Shrink the window until an action moves into overflow. Invoke it and widen the window. Check that both presentations share state. |
-| [Editable table](#build-a-table) | Sort, move a column and restore its width by key after changing the data. |
-| [Touch targets](#size-controls-for-touch) | Cancel a drag, scroll through the control and repeat the edit from the keyboard. Check for a second activation. |
-
-The [packaged desktop checks](../release/0.2.0/verification.md) include software-rendered Windows and Linux runs. Touch hardware, screen readers and display timing still need checks on the target device. The [Web preview](#run-the-web-preview) ships separately and uses an app-provided backdrop.
-
 ## Run the Web preview
 
 Try [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) in your browser or [check GPU support](https://glassloom.cloakyard.com/check-gpu/). Both work without a local build.
@@ -760,16 +592,16 @@ For **Glassloom 0.3.0**, [install the npm package](#install-glassloom-web-with-n
 
 Use a browser app with Node.js LTS, npm and a bundler such as Vite. Run the install command in the directory containing your app’s `package.json`.
 
-**After publication**, install the scoped package from npm.
-
-```sh
-npm install @cloakyard/glassloom
-```
-
 **Before publication**, download `cloakyard-glassloom-0.3.0.tgz` from a successful [Web workflow on dev](https://github.com/cloakyard/glassloom/actions/workflows/glass-profiles.yml?branch=dev). Keep the archive intact. From a full checkout you can also [build the same package](../release/README.md#rehearse-the-npm-package). For a temporary test, put the archive next to your app’s manifest and run the following command. It leaves the manifest unchanged.
 
 ```sh
 npm install --no-save ./cloakyard-glassloom-0.3.0.tgz
+```
+
+**After publication**, install the scoped package from npm.
+
+```sh
+npm install @cloakyard/glassloom
 ```
 
 Add a range input to your page.
@@ -1201,46 +1033,6 @@ For a symbol drawn on the glass, pass `foreground: symbols, foregroundKey: revis
 
 If an old image shows through a moving control, remove the key and try again. If that fixes it, check which edit failed to change the key. [See the music player example](../ports/web/README.md#reuse-an-unchanged-backdrop).
 
-## Start a standalone app
-
-Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation.
-
-- **macOS** — [Check Xcode and the SDK](#prepare-the-macos-metal-preview).
-- **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-in-a-cargo-app) after the first run.
-- **Linux** — Install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port).
-
-Create a binary project. The slider moves the material from Clear through Regular to Frosted.
-
-```sh
-cargo new my-glassloom-app
-cd my-glassloom-app
-cargo add glassloom
-```
-
-Save the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) as `src/main.rs`, replacing Cargo’s Hello World example. Then run the app.
-
-```sh
-cargo run
-```
-
-Focus **Glass strength** and press Right to change 50% to 55%. Windows starts opaque. To enable refraction, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
-
-## Install into an existing app
-
-Run this in the package that owns your GPUI window.
-
-```sh
-cargo add glassloom
-```
-
-From a workspace root, choose the member by name. Replace `my-app` with its package name.
-
-```sh
-cargo add --package my-app glassloom
-```
-
-Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
-
 ## API compatibility
 
 The [0.3 development guide](#try-glassloom-03) covers source builds, [new APIs](#what-changed-for-existing-apps) and [shared Rust and Web profiles](#share-a-glass-profile-between-rust-and-web). Desktop prompt styling, label contrast and shared spring settings are opt-in. Review interrupted drags if your app changes the layout during input.
@@ -1278,20 +1070,6 @@ This timing approximates the [SwiftUI scroll tests](../reference/catalog/README.
 Run `./scripts/compare-touch-appkit --scroll-controls` to replay these contacts in a Mac window. Add `--check-recorded` to check [the saved results](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/touch/macos/scroll-controls.json) offline. The [browser comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/scroll-tracking/README.md) includes both slider starting positions and the switch reset. Run `./scripts/compare-touch-appkit --scroll-origins` for the [rail and segment cases](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/web/scroll-origins/README.md), or add `--check-recorded` to inspect the stored AppKit results.
 
 To repeat the [466 recorded states](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/touch/macos/touch.json) on a Mac with Xcode, Rust and Python 3, run `./scripts/compare-touch-appkit` in a graphical session. Keep the example windows in front. The runner links a test helper into the ranges, switch, split, menu, calendar, rows, `touch_targets` and `touch_edit` examples. It feeds simulated samples to the AppKit responder and records accessibility values and callbacks in `target/appkit-touch`. Run `./scripts/compare-touch-appkit --check-recorded` with Python 3 on any desktop to check the saved actions, roles, values and callbacks. The [new menu capture](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/menu-native/README.md#direct-contacts-in-the-mac-example) also checks expansion, command order and focus when a menu and its button share an accessible name. Physical delivery, trackpad behavior and VoiceOver announcements require separate checks.
-
-## Add the crate to an app
-
-Run `cargo add glassloom` to fill in `[dependencies]` in your app’s `Cargo.toml`. Commit `Cargo.lock` with the app to reproduce the resolved versions.
-
-To refresh an existing install within the version range in `Cargo.toml`, run the following command.
-
-```sh
-cargo update -p glassloom
-```
-
-For example, `glassloom = "0.2"` accepts 0.2.x releases. Moving to 0.3 requires changing that requirement. Check the [upgrade guide](#upgrade-to-02) before changing release lines. For a local build, [choose your platform dependency](#try-02-in-an-existing-app).
-
-Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
 
 ## Use the Linux wgpu port
 
@@ -5879,3 +5657,229 @@ Use the following command with NumPy, Pillow and SciPy installed to reproduce th
 target/glass-python/bin/python scripts/fit-contrast.py evidence/macos/contrast/increased \
     --focus evidence/macos/contrast/increased/inactive
 ```
+
+## Install from crates.io
+
+Historical runs are available [on demand](#recheck-the-archived-comparisons). Restore the listed inputs before running examples that read from `evidence/`.
+
+For **0.3.0**, [build from source](#try-glassloom-03). For the published crate, add [Glassloom](https://crates.io/crates/glassloom) in the directory containing your app’s `Cargo.toml`.
+
+```sh
+cargo add glassloom
+```
+
+For a new dependency, Cargo chooses the latest release compatible with your project and writes the version requirement to `Cargo.toml`. It selects the renderer for macOS, Windows or Linux. Import window and element types from `glassloom::gpui` to keep them compatible with the controls. [Build a standalone app](#start-a-standalone-app) · [Source starter](#try-glassloom-02) · [Platform checks](roadmap.md#cratesio-release)
+
+## Start a standalone app
+
+For 0.3.0, [run the development slider](#run-the-development-slider). The steps below use the published crate.
+
+Install [Rust with rustup](https://rustup.rs/) and the tools for your platform. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation.
+
+- **macOS** — [Check Xcode and the SDK](#prepare-the-macos-metal-preview).
+- **Windows** — Use MSVC, Visual Studio C++ build tools and a Windows SDK. [Enable D3D11](#enable-d3d11-in-a-cargo-app) after the first run.
+- **Linux** — Install the [Vulkan and window system dependencies](#use-the-linux-wgpu-port).
+
+Create a binary project. The slider moves the material from Clear through Regular to Frosted.
+
+```sh
+cargo new my-glassloom-app
+cd my-glassloom-app
+cargo add glassloom
+```
+
+Save the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) as `src/main.rs`, replacing Cargo’s Hello World example. Then run the app.
+
+```sh
+cargo run
+```
+
+Focus **Glass strength** and press Right to change 50% to 55%. Windows starts opaque. To enable refraction, follow [Try Windows D3D11](#try-windows-d3d11). Commit the generated `Cargo.lock` with your app.
+
+## Install into an existing app
+
+For 0.3.0, [install from the development checkout](#integrate-03-into-a-rust-app). For the published crate, run this in the package that owns your GPUI window.
+
+```sh
+cargo add glassloom
+```
+
+From a workspace root, choose the member by name. Replace `my-app` with its package name.
+
+```sh
+cargo add --package my-app glassloom
+```
+
+Use `glassloom::gpui` for the window, entities and elements passed to Glassloom. On Linux the crate also exports `glassloom::gpui_linux` for platform startup. See the [standalone slider](https://glassloom.cloakyard.com/source/registry-slider.rs.txt) for conditional initialization and [the Cargo manifest entry](#add-the-crate-to-an-app) if you edit dependencies by hand.
+
+## Add the crate to an app
+
+Run `cargo add glassloom` to fill in `[dependencies]` in your app’s `Cargo.toml`. Commit `Cargo.lock` with the app to reproduce the resolved versions.
+
+To refresh an existing install within the version range in `Cargo.toml`, run the following command.
+
+```sh
+cargo update -p glassloom
+```
+
+For the 0.3.0 preview, [use a local dependency](#integrate-03-into-a-rust-app). Check [what changed for existing apps](#what-changed-for-existing-apps) before updating your manifest.
+
+Import GPUI using `glassloom::gpui` throughout code that exchanges elements, entities or window handles with Glassloom. Cargo selects the compatible renderer for the build target.
+
+## Try Glassloom 0.2
+
+This archived guide covers the tagged release. For the current preview, [start with Glassloom 0.3.0](#try-glassloom-03).
+
+Build a native slider that changes a glass surface from Clear through Regular to Frosted. [Use the crate](#start-a-standalone-app) for a regular Cargo app. Follow the steps below to edit a local copy of Glassloom.
+
+- **New app** — Check the [desktop prerequisites](#choose-your-desktop), then [get the tagged source](#get-the-source).
+- **Existing app** — [Add a local dependency](#try-02-in-an-existing-app) or [upgrade to 0.2](#upgrade-to-02).
+- **Browser** — [Run the Web preview](#run-the-web-preview) without Rust.
+
+### Get the source
+
+Run this once from a directory where `glassloom` and `glassloom-02` are both new names. The sparse checkout skips the capture archives. If you already have the full 0.2.0 checkout, go straight to [Run the source starter](#run-the-source-starter) from its root.
+
+```sh
+git clone --depth 1 --branch v0.2.0 --filter=blob:none --sparse https://github.com/cloakyard/glassloom.git
+cd glassloom
+git sparse-checkout set crates/glassloom licenses patches ports/linux ports/windows/renderer scripts shaders
+```
+
+The `v0.2.0` tag pins the source used for this release. For an existing project, [install the library only](#try-02-in-an-existing-app).
+
+### Run the source starter
+
+Start in the `glassloom` checkout. Run **one** block for your platform. It creates a sibling directory called `glassloom-02` and changes into it.
+
+**macOS or Linux**
+
+```sh
+python3 scripts/install ../glassloom-02
+cd ../glassloom-02
+cargo run
+```
+
+**Windows in Git Bash**
+
+```sh
+python scripts/install ../glassloom-02
+cd ../glassloom-02
+cargo run
+```
+
+### Check the slider
+
+1. In **Glass slider**, press Tab to focus **Glass strength**. Press Right, then Left. The readout should go from **50% to 55% and back to 50%**.
+2. Drag to both ends. With glass enabled, watch the orange stripe behind the label. At 0% the surface is Clear, at 50% it is Regular and at 100% it is Frosted. On Windows, the first run stays opaque.
+3. Close the window before running another command. On macOS, quit the app if it is still running.
+
+**Windows only** — From `glassloom-02`, enable refraction and compare the same stripe with the opaque first run.
+
+```sh
+cargo run --locked --features windows-glass
+```
+
+The starter forwards this feature to Glassloom. If the result stays opaque, [check the D3D11 feature](#enable-glass-in-the-windows-starter).
+
+Here’s the starter on Linux at 50%. The blue outline shows keyboard focus.
+
+<img src="../site/public/media/slider-linux.png" width="360" height="200" loading="lazy" alt="Glass strength at 50% with the orange stripe behind the word Clear." />
+
+### Make your first edit
+
+Open `glassloom-02/src/main.rs`. In `slider_scene`, find the orange stripe’s `.left(px(58.))` and replace just that line with the following.
+
+```rust
+.left(px(8. + 2.56 * value as f32))
+```
+
+Save and run `cargo run --locked` from `glassloom-02`. On Windows use `cargo run --locked --features windows-glass`. The stripe now travels with the slider. At 50% it sits in the center of the 280 px panel.
+
+<img src="../site/public/media/slider-linux-edited.png" width="360" height="200" loading="lazy" alt="After the edit, the stripe sits below the slider thumb behind the word Regular." />
+
+The stripe is 8 px wide. Leaving 8 px at each end gives it 256 px to travel, or 2.56 px per percentage point.
+
+The app paints the stripe first, then `GlassSurface::at_strength`, then the label. That order lets the glass bend the stripe while the text stays sharp. [Put glass behind your own content](#put-glass-behind-content) to try a different backdrop.
+
+### Run the starter again
+
+From the generated `glassloom-02` directory, use `cargo run --locked` or the Windows feature command above. Commit the `Cargo.lock` produced by the first build. Generate the [API reference](https://glassloom.cloakyard.com/docs/rust-api/) for your local copy with the following command.
+
+```sh
+cargo doc --locked --package glassloom --no-deps --open
+```
+
+### Fix a first run
+
+| Symptom | What to do |
+| --- | --- |
+| `destination already exists` | The installer leaves existing paths alone. To reopen the app, enter `glassloom-02` and run Cargo. To try another revision or platform, choose a fresh destination. |
+| Cargo shows an unexpected app version | Run `cargo tree --depth 1` in the app. Check the dependency line for `glassloom v0.2.0` under `vendor/glassloom`. The app has its own version. |
+| Cargo can’t find an example or a package | Run the slider in `glassloom-02`. Commands with `--example` in the control guides use the [development checkout](https://github.com/cloakyard/glassloom#development) instead. |
+| Windows can’t find `link.exe` | Check the [MSVC host and C++ build tools](#windows-setup). |
+| Linux builds but opens no window | Check the [desktop session and Vulkan device](#linux-setup) in the terminal that launched the app. |
+| The glass looks solid | On Windows, [enable D3D11](#enable-glass-in-the-windows-starter). On macOS, Glassloom follows the system’s Reduce Transparency setting. |
+
+### Try 0.2 in an existing app
+
+Start in the [Glassloom checkout](#get-the-source). Replace `my-app` with the sibling directory containing your project’s root `Cargo.toml`. For a workspace, use the **workspace root**, even if your app lives in `apps/player`.
+
+The installer creates a new directory for the current platform. It leaves your manifest and source files alone.
+
+**macOS or Linux**
+
+```sh
+python3 scripts/install --library-only ../my-app/vendor/glassloom
+```
+
+**Windows in Git Bash**
+
+```sh
+python scripts/install --library-only ../my-app/vendor/glassloom
+```
+
+For a single package, add **one** block below under `[dependencies]` in `my-app/Cargo.toml`. Replace any existing Glassloom entry. For a workspace, put that block under `[workspace.dependencies]` in the root manifest and [connect the app](#use-a-cargo-workspace). If you used a different vendor folder, change every matching path below.
+
+**macOS with Metal or Windows with opaque controls**
+
+```toml
+glassloom = { path = "vendor/glassloom" }
+```
+
+**Windows with D3D11 glass**
+
+```toml
+glassloom = { path = "vendor/glassloom", features = ["windows-glass"] }
+```
+
+On macOS and Windows, start with `glassloom::gpui::Application::new()`. When the dependency enables D3D11, use `cargo run`. The starter’s `--features windows-glass` flag requires the app to forward that feature.
+
+**Linux with wgpu**
+
+```toml
+glassloom = { path = "vendor/glassloom" }
+gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }
+```
+
+For the Linux source build, start the app with `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`. When moving back to a packaged crate, remove the direct `gpui_linux` dependency and use `glassloom::gpui_linux::current_platform(false)`.
+
+Use `glassloom::gpui` for the window and element types you pass to Glassloom. Once the dependency is in place, run `cargo check` from the app directory and review the updated lockfile.
+
+### Upgrade to 0.2
+
+- **Cargo.** Set `glassloom = "0.2"` and keep `windows-glass` if your app uses it. Cargo will only update within the version range in your manifest.
+- **Renderer types.** Import window and element types from `glassloom::gpui`. Linux uses wgpu 31.0.1. If your app uses wgpu directly, run `cargo tree -d` and check which version owns the types you pass across the boundary.
+- **Custom HTTP clients.** On macOS and Windows, remove `type_name` from implementations of `gpui::http_client::HttpClient` for `gpui_http_client` 0.3.0. If you used its old `Result` re-export, import `anyhow::Result` from a direct dependency. The default client needs no change.
+- **Split views.** [Pane resizing](#resize-two-panes) now previews the size during a drag and calls `.on_resize` once on release when the displayed size changed. Check a cancelled drag and a keyboard resize before persisting widths.
+- **Material settings.** Keep existing strengths. Clear, Regular and Frosted still use 0, 0.5 and 1. [Calibrate a shared glass profile](#calibrate-a-shared-glass-profile) to adjust the appearance across controls.
+
+### What to try first
+
+| Goal | Check in your app |
+| --- | --- |
+| [Adaptive toolbar](#adapt-a-toolbar-to-available-width) | Shrink the window until an action moves into overflow. Invoke it and widen the window. Check that both presentations share state. |
+| [Editable table](#build-a-table) | Sort, move a column and restore its width by key after changing the data. |
+| [Touch targets](#size-controls-for-touch) | Cancel a drag, scroll through the control and repeat the edit from the keyboard. Check for a second activation. |
+
+The [packaged desktop checks](../release/0.2.0/verification.md) include software-rendered Windows and Linux runs. Touch hardware, screen readers and display timing still need checks on the target device. The [Web preview](#run-the-web-preview) ships separately and uses an app-provided backdrop.
