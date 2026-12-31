@@ -66,6 +66,14 @@ The [same Rust pass as GPUI](../../docs/control-architecture.md#sharing-layout-w
 
 The adapter observes row edits, element resizing and direction attributes. Call `grid?.update()` for a synchronous layout after a batch of changes or after changing direction through CSS. Call `grid?.destroy()` on unmount. Use a lazy collection for large scrolling data sets.
 
+## Leave room for scroll indicators
+
+Load `layout.css` in the same document or shadow root as your controls. It sets `--gl-scroll-inset` to 14 px for a fine pointer and 8 px for a coarse pointer. These are Glassloom spacing defaults. The browser still draws native scrollbars. The virtual table supplies its own draggable indicator.
+
+For a custom list, use `padding-inline-end: var(--gl-scroll-inset)` on the scrolling container. Use `padding-block-end` for horizontal scrolling. Keep the document direction on that container so the space follows the scrollbar. Avoid adding a second inset to a Glassloom control.
+
+For `mountLazyCollection`, use `cellWidth: "fill"` for vertical lists, `cellHeight: "fill"` for horizontal lists or `lanes: "auto"` for grids. These adapt to the available space when the list overflows. Explicit lane counts and fixed sizes preserve the requested dimensions. Budget for the indicator when sizing those hosts. Set any override in CSS pixels before mounting.
+
 ## Disclosure and search
 
 Pass a native button and a separate panel in the same tree to `mountDisclosure(button, panel, {expanded:false, onChange})`. The returned controller exposes `expanded`, `setExpanded(open)` and `destroy()`. A user toggle calls `onChange(open)`. Setting the state from your model does not echo the callback. The motion can reverse midflight and respects Reduce Motion. For nested navigation use `mountTree`.

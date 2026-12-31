@@ -377,6 +377,8 @@ jobs:
           node site/scripts/test-calendar-work.mjs "${modules[0]}" > "$RUNNER_TEMP/calendar-work.log"
           node site/scripts/test-table-type.mjs "${modules[0]}" > "$RUNNER_TEMP/table-type.json"
           node site/scripts/test-table-scroll.mjs "${modules[0]}" > "$RUNNER_TEMP/table-scroll.jsonl"
+          node site/scripts/test-scroll-clearance.mjs "${modules[0]}" > "$RUNNER_TEMP/scroll-clearance.jsonl"
+          node site/scripts/test-lazy-scroll.mjs "${modules[0]}"
           node site/scripts/test-table-reflow.mjs "${modules[0]}" > "$RUNNER_TEMP/table-reflow.json"
           node site/scripts/test-swipe-motion.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-motion.jsonl"
           node site/scripts/test-swipe-appearance.mjs "${modules[0]}" > "$RUNNER_TEMP/swipe-appearance.jsonl"

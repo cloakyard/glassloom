@@ -146,6 +146,14 @@
   border-radius: 26px;
 }
 .gl-index .gl-results { margin-bottom: 8px; min-height: 48px; }
+/* Extend the scrollport into the panel's existing inset. The indicator
+   sits outside the controls without taking width from the editing column. */
+.gl-index .gl-results, .gl-inspector > .gl-body {
+  --edge: var(--gl-scroll-inset, 14px);
+  padding-inline: var(--edge);
+  margin-inline: calc(-1 * var(--edge));
+  scrollbar-gutter: stable;
+}
 .gl-index[open] { display: flex; flex-direction: column; }
 .gl-index.gl-popover::backdrop { background: #0b13234a; }
 .gl-index .gl-heading {
@@ -305,6 +313,8 @@
   }
 }
 [data-gl-editor] > .gl-inspector .gl-body textarea {
+  box-sizing: border-box;
+  padding-inline: max(.75em, var(--gl-scroll-inset, 14px));
   min-height: 44px;
   max-height: max(44px, 100cqh - 12px);
 }

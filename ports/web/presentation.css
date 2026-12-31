@@ -34,6 +34,7 @@
 .gl-swipe .gl-swipe-actions button:focus-visible { outline: 2px solid transparent; }
 .gl-sheet, .gl-cover {
   padding: 0; background: var(--paper,Canvas); color: var(--ink,CanvasText); border: 0;
+  padding-inline: var(--gl-scroll-inset, 14px);
   box-sizing: border-box; overscroll-behavior: contain; font: 1.0625rem/1.4 system-ui,sans-serif; overflow-wrap: anywhere;
 }
 .gl-sheet {

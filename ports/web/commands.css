@@ -5,6 +5,7 @@
 }
 .gl-command-popup {
   position: fixed; inset: auto; margin: 0; padding: 6px; width: min(302px, 100vw - 12px);
+  padding-inline: var(--gl-scroll-inset, 14px);
   max-height: calc(100dvh - 12px); overflow: auto; overscroll-behavior: contain; box-sizing: border-box;
   background: var(--paper, Canvas); color: var(--ink, CanvasText); border-radius: 16px;
   border: 1px solid var(--line, GrayText); box-shadow: 0 10px 50px #0a1f3440;
@@ -36,7 +37,7 @@
 @property --gl-menu-ink { syntax: "<number>"; inherits: true; initial-value: 1; }
 .gl-command-popup[data-touch] > :is(button,hr) { opacity: var(--gl-menu-ink,1); }
 .gl-command-popup button:disabled { opacity: calc(.52 * var(--gl-menu-ink,1)); cursor: default; }
-.gl-command-popup[data-touch] { border-radius: 24px; font-size: 1rem; width: min(14rem,100vw - 12px); }
+.gl-command-popup[data-touch] { padding-inline: var(--gl-scroll-inset, 8px); border-radius: 24px; font-size: 1rem; width: min(14rem,100vw - 12px); }
 .gl-command-popup[data-touch] hr { border-top-color: var(--line,color-mix(in srgb,currentColor 10%,transparent)); }
 .gl-command-popup[data-touch] button { min-height: 44px; border-radius: 22px; }
 .gl-command-popup[data-gl-menu-direct]:focus { outline: none; }
@@ -55,7 +56,7 @@
 @media (max-width: 520px) {
   .gl-command-popup[data-touch], .gl-menu-return { border-radius: 32px; }
   .gl-command-popup[data-touch] {
-    width: min(15.625rem,100vw - 12px); padding: 7px 10px; font-size: 1.0625rem;
+    width: min(15.625rem,100vw - 12px); padding: 7px max(10px, var(--gl-scroll-inset, 8px)); font-size: 1.0625rem;
   }
   .gl-command-popup[data-touch] hr { margin: 9px 14px; }
 }

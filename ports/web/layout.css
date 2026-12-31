@@ -1,3 +1,11 @@
+/* SwiftUI overlay indicators sit 3pt inside the view. Leave room for
+   the expanded desktop thumb, or the narrow touch indicator and a gap.
+   Classic scrollbars already consume layout space in the browser. */
+:where(:root, :host) { --gl-scroll-inset: 14px; }
+@media (pointer: coarse) {
+  :where(:root, :host) { --gl-scroll-inset: 8px; }
+}
+
 .gl-material {
   background-color: var(--gl-material-face, Canvas);
   color: var(--gl-material-primary, CanvasText);
@@ -430,7 +438,9 @@ fieldset.gl-box > .gl-box-body {
   min-block-size: var(--gl-row-height);
   display: flex;
   align-items: center;
-  margin-inline: 10px;
+  /* The disclosure stays on its SwiftUI indent. The scrollbar follows
+     the trailing edge, including in a right-to-left tree. */
+  margin-inline: 10px max(10px, var(--gl-scroll-inset));
 }
 .gl-tree .gl-section-title { padding-inline: 4px; font-size: .9em; font-weight: 600; opacity: .75; }
 .gl-tree .gl-item {
@@ -599,6 +609,11 @@ fieldset.gl-box > .gl-box-body {
   border-radius: .8125rem;
   box-shadow: 0 6px 20px #0002;
 }
+/* Inset the options, keeping the popup's measured box stable even in a
+   host that uses content-box sizing. */
+.gl-suggestions:not([data-gl-fits]) [role=option] {
+  margin-inline: max(0px, var(--gl-scroll-inset) - .3125rem);
+}
 .gl-suggestions [role=option] {
   padding: .25rem .5625rem;
   border-radius: .5rem;
@@ -763,7 +778,7 @@ fieldset.gl-box > .gl-box-body {
     color: HighlightText;
   }
 }
-.gl-overflow.gl-popover { width: 15rem; max-width: calc(100vw - 12px); padding: 6px; border-radius: 14px; }
+.gl-overflow.gl-popover { width: 15rem; max-width: calc(100vw - 12px); padding: 6px var(--gl-scroll-inset); border-radius: 14px; }
 .gl-overflow [role^=menuitem] {
   display: flex; gap: .5em; align-items: center; text-align: start; width: 100%; overflow-wrap: anywhere;
   padding: .5em .75em; border: none; border-radius: 9px; background: transparent;
@@ -862,6 +877,8 @@ fieldset.gl-box > .gl-box-body {
   min-width: 0;
   min-height: 0;
   overflow: auto;
+  box-sizing: border-box;
+  padding-inline: var(--gl-scroll-inset);
 }
 [data-gl-columns] > [hidden] { display: none !important; }
 [data-gl-split="horizontal"]:not([hidden]) {
@@ -1260,7 +1277,7 @@ button[role=tab] > .gl-badge[data-gl-text] {
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: 5px 2px;
+  padding: 5px var(--gl-scroll-inset);
   width: 170px;
   box-sizing: border-box;
   max-width: calc(100vw - 2 * var(--gl-menu-inset));

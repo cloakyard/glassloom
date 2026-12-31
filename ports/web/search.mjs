@@ -47,11 +47,21 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
 
   // Keep an open list expanded across edits. Swap the options in one
   // mutation so an assistive client never sees an intermediate collapse.
+  // Short lists keep the full selection width. Check after layout, including
+  // when a new result set has the same capped height as the previous one.
+  const sizing = list.classList.contains("gl-suggestions") && new ResizeObserver(() => {
+    if (list.clientHeight) list.toggleAttribute("data-gl-fits", list.scrollHeight <= list.clientHeight);
+  });
   function replaceOptions(options = []) {
     const open = options.length > 0;
     if (!open) items.clear();
     if (open || list.hasChildNodes()) list.replaceChildren(...options);
     if (list.hidden === open) list.hidden = !open;
+    if (sizing) {
+      sizing.disconnect();
+      list.toggleAttribute("data-gl-fits", open);
+      if (open) sizing.observe(list, {box:"border-box"});
+    }
     if (input.getAttribute("aria-expanded") !== String(open)) input.setAttribute("aria-expanded", String(open));
   }
 
