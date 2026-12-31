@@ -218,7 +218,7 @@ function reveal(panel,box,source) {
   const cornerRadius = t => Math.max(0,radius+(resting-radius)*t).toFixed(2)+"px";
   // A reversal changes the insets but keeps the same corner at each phase.
   const rims = [];
-  const frame = (i,pull=0,stretch=0,fold=0)=>{
+  const frame = (i,pull=0,stretch=0,fold=0,coast=0,taper=0)=>{
     const {carry,pinch,flex,lead,widen,unfurl,round,tip,shadow,opacity,filter,ink} = phases[i];
     const edges = start.map((v,i)=>i===near ? v*(1-unfurl)+travel*(carry-unfurl) :
       Math.abs(i-near)===2 ? v*(1-lead)-travel*(carry-lead) : v*(1-widen));
@@ -226,8 +226,11 @@ function reveal(panel,box,source) {
     // drop. Let the far edge trail the near corner as it rounds off.
     // Limit this stretch to the same elongated triggers as the pinch.
     const trail = Math.min(travel,pinchWidth)*Math.max(0,tip-round)*(.5+spread+stretch);
-    edges[(near+2)%4] += pull*(fold*widen*(1-ink)-trail);
-    const insetWidth = pinch*(1-pull*(.2+1.5*spread+(.1+spread)*flex))*pinchWidth;
+    // Bend the shoulder halfway through its travel. Leave the pinch
+    // and fully spread outline unchanged, including spring overshoot.
+    const bend = pull*4*widen*Math.max(0,1-widen);
+    edges[(near+2)%4] += pull*(fold*widen*(1-ink)-trail)-bend*coast;
+    const insetWidth = bend*(taper-coast)+pinch*(1-pull*(.2+1.5*spread+(.1+spread)*flex))*pinchWidth;
     edges[cross] += insetWidth*share;
     edges[opposite] += insetWidth*(1-share);
     const inset = edges.map(v=>(v-shadow).toFixed(2)+"px").join(" ");
@@ -258,16 +261,21 @@ function reveal(panel,box,source) {
     const recoil = (1-smooth(end*stepMs/period))/8;
     // A tall menu folds its extra depth in as the labels fade, before
     // the sides narrow. A slide released before the text appears has
-    // no extra fold. Keep short panels and circular triggers unchanged.
+    // no extra fold. The deeper the fold, the more its sides taper.
     const extra = vertical ? box.height-box.width : box.width-box.height;
-    const fold = Math.min(extra,travel,pinchWidth)*smooth(2*extra/travel)*phases[last].ink;
+    const ink = phases[last].ink;
+    const fold = Math.min(extra,travel,pinchWidth)*smooth(2*extra/travel)*ink;
+    const taper = Math.min(room/4,fold*fold/travel)*ink;
+    // A wide panel released mid-reveal keeps spreading briefly. Bound
+    // both corrections so the sides never reverse at the shoulder.
+    const coast = Math.min(room/4,Math.max(0,room-length),travel/2,pinchWidth)*(1-ink);
     for (let i=1;i<last;i++) {
       const phase = phases[i];
-      if (!phase.pinch && phase.tip<=phase.round && !(fold && phase.ink<1)) continue;
+      if (!phase.pinch && phase.tip<=phase.round && !(fold && phase.ink<1) && phase.widen>=1) continue;
       // On a quick reversal let the drop stretch back toward the
       // button as the near edge returns, after the narrowest point.
       const stretch = i===1 ? 0 : phase.flex*(4*spread+6*recoil*(1-phase.carry))-recoil*phase.pinch;
-      frames[i] = frame(i,smooth((last-i)*stepMs/(period/4)),stretch,fold);
+      frames[i] = frame(i,smooth((last-i)*stepMs/(period/4)),stretch,fold,coast,taper);
     }
   }};
 }
