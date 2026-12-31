@@ -1669,6 +1669,8 @@ Use a second dialog with class `gl-cover`, a focus target and a close button to 
 
 A managed sheet uses an 8 px `margin` and a maximum width of 580 px. Put a short title inside the grip to make the whole heading draggable. Keep action buttons outside it.
 
+When the software keyboard opens, the sheet fits the visible area and keeps the grip below the status bar. Glassloom accounts for an overlay keyboard even if the browser also resizes the visual viewport. If your host supplies a top safe area, set `--gl-sheet-safe-top` on the sheet in CSS pixels. It defaults to `env(safe-area-inset-top, 0px)`.
+
 Below 700 px, the sheet reserves the bottom safe area inside its height. Include room for this padding when choosing detents. The default reads `env(safe-area-inset-bottom)`. Set `--gl-sheet-safe-bottom` if your host supplies its own inset. The sheet subtracts its margin before padding the content. The lower corners follow that clearance.
 
 Use `expandToEdges: true` for a large compact sheet like [Dispatch](../../site/src/dispatch.ts). The default is `false`. The side and bottom margins shrink as you drag from the penultimate height to the tallest. At the top stop the bottom corners straighten and the full safe-area inset becomes padding. The width cap still applies. Lower stops keep their margins. If the keyboard clips the tallest height or the last two heights differ by no more than the margin, the sheet keeps floating. With `detents: [302,812]` on a 402 × 874 px viewport, the tall sheet occupies the full width from y = 62 to 874.
