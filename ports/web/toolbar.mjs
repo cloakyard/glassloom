@@ -160,7 +160,8 @@ function overflowMenu(more, backLabel, signal) {
     for (const {node} of groups) availability.observe(node, {childList:true, subtree:true, characterData:true,
       attributes:true, attributeFilter:["disabled","aria-disabled","inert","hidden","aria-pressed","aria-label"]});
     availability.observe(more.parentElement, {childList:true, attributes:true, attributeFilter:["aria-disabled","inert"]});
-  }, onShow:motion.open, onClose() { motion.stop(); availability.disconnect(); }});
+  }, onShow:motion.open, onMenuPosition:motion.reposition,
+  onClose(reason) { motion.stop(reason); availability.disconnect(); }});
   motion.attach(more,() => popup.open({detail:1,pointerType:"touch"}),popup.dismiss);
   const options = {signal};
   more.addEventListener("keydown", event => {
@@ -420,7 +421,8 @@ export function mountToolbarTitleMenu(opener, {items, value, label, boundary, on
   let prefix = "", lastKey = 0;
   const events = new AbortController();
   const motion = menuMotion(dialog,events.signal);
-  const popup = mountPopover({opener, dialog, boundary, onShow:motion.open, onClose:motion.stop, onOpen() {
+  const popup = mountPopover({opener, dialog, boundary, onShow:motion.open, onMenuPosition:motion.reposition,
+    onClose:motion.stop, onOpen() {
     revision++;
     prefix = "";
     const selected = buttons.get(value);

@@ -263,7 +263,8 @@ export function mountPopover(options) {
 }
 
 function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "bottom",
-  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose, onDeactivate}, feedback = false) {
+  adaptive = false, arrow = !adaptive, spring, preserveFocus, onOpen, onShow, onClose, onDeactivate,
+  onMenuPosition}, feedback = false) {
   const events = new AbortController();
   const options = {signal: events.signal};
   const win = opener.ownerDocument.defaultView;
@@ -406,6 +407,9 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     set("left", panel.left);
     set("top", panel.top);
     if (dialog.dataset.side !== panel.side) dialog.dataset.side = panel.side;
+    // A viewport shift can flip the reveal without changing either
+    // box's size. Rebase the existing mask and return on the same frame.
+    if (touchMenu) onMenuPosition?.(rect);
     const tip = arrow && !opener.hasAttribute("data-gl-menu-trigger") && arrowPosition(panel,anchor,width,height);
     dialog.classList.toggle("gl-anchored",!!tip);
     if (tip) {

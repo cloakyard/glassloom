@@ -109,6 +109,27 @@ async function replay() {
         check(dialog.open===(name!=="overdue") && clean() && !actions.length,"queued contact leaked");
         return;
       }
+      if (name==="relocate") {
+        const at=press();
+        send(opener,"pointermove",{...at,clientY:at.clientY+18});
+        release(opener,{clientX:2,clientY:2});
+        check(dialog.open && group() && clean(),"missed release outside the rows");
+        const reveal=dialog.getAnimations().find(a=>a.effect.getKeyframes()[0].clipPath);
+        if (reveal) { reveal.pause(); reveal.currentTime=75; }
+        const mask=reveal?.effect.getKeyframes()[0].clipPath;
+        root.style.top=innerHeight-56+"px";
+        window.dispatchEvent(new Event("scroll"));
+        await new Promise(requestAnimationFrame);
+        const box=dialog.getBoundingClientRect();
+        check(dialog.dataset.side==="top","did not flip above the moved opener");
+        if (!reduced) check(reveal?.currentTime===75 && mask!==reveal.effect.getKeyframes()[0].clipPath,
+          "menu reveal lost its new anchor or clock");
+        dialog.dispatchEvent(new Event("cancel",{cancelable:true}));
+        const shell=root.querySelector(".gl-menu-return");
+        check(!dialog.open && !actions.length && !!shell!==reduced,"missing return after reposition");
+        if (shell) check(Math.abs(shell.getBoundingClientRect().top-box.top)<1,"return jumped to old position");
+        return;
+      }
       if (name==="shift") {
         const at = press();
         root.style.left = "33px";
@@ -205,7 +226,7 @@ async function replay() {
     }
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
-    for (const name of ["branch","keyboard","mirror","shift","resize","reverse","cancel","barrel",
+    for (const name of ["branch","keyboard","mirror","shift","resize","relocate","reverse","cancel","barrel",
       "queued","deadline","overdue","held","late-slide","zoom"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
