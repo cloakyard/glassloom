@@ -146,7 +146,17 @@ export function trackForeground(schedule, frameQueued) {
   }
   // React or the host can change inline styles while a sample is pending
   // or while keyed glass stays still. Restore the latest host declaration.
-  function applyInk(style, saved, color) {
+  function applyInk(el, saved, color, face = saved.face) {
+    // The host can replace a backing without invalidating the glass pixels.
+    // Check protected labels even when the same ink is already in place.
+    if (face || saved.face) {
+      const current = el.getAttribute(backing);
+      if (!saved.face) saved.original = current;
+      const target = face ?? saved.original;
+      if (current !== target) setBacking(el, target);
+      saved.face = face;
+    }
+    const style = el.style;
     if (!ownsInk(style, saved)) {
       saved.color = style.color;
       saved.priority = style.getPropertyPriority("color");
@@ -157,11 +167,9 @@ export function trackForeground(schedule, frameQueued) {
   function applyChoice(el, choice, preview = false) {
     if (!choice) { restore(el); return; }
     const saved = managed.get(el);
-    const state = saved ?? {original:el.getAttribute(backing), face:null};
+    const state = saved ?? {face:null};
     const {color, face, either} = choice;
-    if (face !== state.face) setBacking(el, face ?? state.original);
-    applyInk(el.style, state, either && saved?.ink ? saved.ink : color);
-    state.face = face;
+    applyInk(el, state, either && saved?.ink ? saved.ink : color, face);
     state.protectedPreview = preview && face !== null;
     state.deferred = undefined;
     managed.set(el, state);
@@ -169,7 +177,7 @@ export function trackForeground(schedule, frameQueued) {
   function restore(el) {
     const saved = managed.get(el);
     if (saved && ownsInk(el.style, saved)) el.style.setProperty("color", saved.color, saved.priority);
-    if (saved && saved.face !== saved.original && el.getAttribute(backing) === saved.face) {
+    if (saved?.face && saved.face !== saved.original && el.getAttribute(backing) === saved.face) {
       setBacking(el, saved.original);
     }
     managed.delete(el);
@@ -230,7 +238,7 @@ export function trackForeground(schedule, frameQueued) {
           ? intersects(rect,pixels) : pixels.some(([x,y]) => contains(rect,x,y)))) {
           const saved = managed.get(el);
           if (saved?.deferred) applyChoice(el, saved.deferred);
-          else if (saved) applyInk(el.style, saved, saved.ink);
+          else if (saved) applyInk(el, saved, saved.ink);
           continue;
         }
         sampled.push(el);

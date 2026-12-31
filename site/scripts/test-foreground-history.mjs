@@ -288,6 +288,51 @@ test("a host color edit revokes provisional protection and is restored at teardo
   assert.equal(el.style.priority,"");
 });
 
+test("host redraws cannot strip a required backing from a stable or cached label",t=>{
+  const {draw,el,choice,light,stop,clear,redraws} = motion();
+  stop();
+  const painting={key:1};
+  complete(draw(painting,light,true),"split");
+  el.removeAttribute(backing);
+  el.style.setProperty("color","orange","");
+  assert.equal(draw(painting,light,true),undefined);
+  assert.deepEqual(choice(),["black","light"]);
+  el.setAttribute(backing,"dark");
+  assert.equal(draw({key:1},light,true),undefined);
+  assert.deepEqual(choice(),["black","light"]);
+  const set=t.mock.method(el,"setAttribute"), ink=t.mock.method(el.style,"setProperty");
+  for(let i=0;i<120;i++) assert.equal(draw(painting,light,true),undefined);
+  assert.deepEqual([set.mock.callCount(),ink.mock.callCount(),redraws()],[0,0,0]);
+  clear();
+  assert.deepEqual(choice(),["orange",null]);
+});
+
+test("a late read repairs a removed preview backing and opt-out restores host ink",()=>{
+  const {draw,el,choice,light,clear,redraws} = motion();
+  const request=draw({key:1},light);
+  el.removeAttribute(backing);
+  el.style.setProperty("color","orange","");
+  complete(request,"split");
+  assert.deepEqual(choice(),["black","light"]);
+  clear();
+  assert.deepEqual(choice(),["orange",null]);
+  assert.equal(el.style.priority,"");
+  assert.equal(redraws(),0);
+});
+
+test("plain ink skips backing checks until the label needs protection",t=>{
+  const {draw,el,clear} = setup();
+  const read=t.mock.method(el,"getAttribute");
+  complete(draw(0),0);
+  for(let i=0;i<120;i++) assert.equal(draw(0),undefined);
+  assert.equal(read.mock.callCount(),0);
+  el.setAttribute(backing,"dark");
+  complete(draw(1),"split");
+  assert.equal(el.getAttribute(backing),"light");
+  clear();
+  assert.equal(el.getAttribute(backing),"dark");
+});
+
 test("mixed point and box reads preserve channel order, byte offsets, alpha and row padding",()=>{
   const {draw,clear} = setup();
   const hint = label(), box = label();
