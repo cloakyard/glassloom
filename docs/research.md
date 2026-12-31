@@ -1334,6 +1334,12 @@ The [iPhone simulator recording](https://github.com/cloakyard/glassloom/actions/
 
 Each replay committed once. The contact logs are independent of movie timing. This comparison measures Web input handling and cannot establish display latency.
 
+### Metal input and display waits at 120 Hz
+
+Regrade the [archived Metal traces](integration.md#recheck-the-archived-comparisons) under `evidence/performance/metal` using `python3 scripts/presentation_trace.py "$trace" --all`. The M2 Max on macOS 27.3.1 received scripted AppKit wheel input at 1080p. In `startup/product/forward-1920-independent-120-after.json`, all 120 measured positions appeared. Step 48 matched the 45.666 ms p95. GPU work took 1.688 ms, followed by 37.957 ms before presentation. Every measured GPU pass took at most 2.307 ms. The shortest wait after GPU completion was 24.106 ms. In reverse launch order p95 was 29.100 ms.
+
+Run the same command with `--dispatch` on the four `ordered-depth/{forward,reverse}-1920-shared-120-{2,3}-default.json` traces. Switching from three to two drawables shortened forward p95 from handler to display from 37.360 to 32.275 ms, but input enqueue to display rose from 37.430 to 40.608 ms. Of 120 dispatches, 54 took more than one 120 Hz interval. Reverse order improved from 37.470 to 32.257 ms from enqueue. Keep the enqueue clock and both launch orders in the release check.
+
 ### WebGL frame work on the M2 Max
 
 Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.json"` against the extracted ZIP. Repeat with `GLASSLOOM_REVERSE_LAYOUTS=1` and a different output path. On macOS 27.3.1, the 0.3.0 build `glassloom-6cf92676d71e6fb0` ran 60 scripted updates per scene at 2× scale. For 24 lenses the median WebGL 2 call counts per frame fell from 24 to 3 draws, 22 to 3 mipmap builds and 23 to 1 framebuffer copies when grouped. The groups merge adjacent lenses, so the pictures also differ.
@@ -1344,7 +1350,9 @@ Run `node site/scripts/test-apple-gpu.mjs "$WEB" webkit timing "$OUT/forward.jso
 | WebKit 27.2, individual first | 34 → 34 ms | 41 → 37 ms |
 | WebKit 27.2, grouped first | 34 → 34 ms | 39 → 39 ms |
 
-These times include browser scheduling and waiting for JavaScript to observe GPU completion. In WebKit, grouping tied in both 1080p runs. At 4K it saved 4 ms when the individual lenses ran first and tied in reverse order. The 1080p p95 frame interval stayed at 18–19 ms. The test cannot establish when a frame reached the display.
+The next ZIP, `glassloom-7e11bc7863c76c22`, passed the same forward test. Chromium measured 18.9 → 15.8 ms at 1080p and 18.2 → 16.8 ms at 4K. WebKit measured 33 → 34 ms and 41 → 37 ms respectively. Both browsers verified 1,000 recoveries each across WebGPU and WebGL 2.
+
+These times include browser scheduling and waiting for JavaScript to observe GPU completion. In the earlier WebKit comparison, grouping tied in both 1080p runs. At 4K it saved 4 ms when the individual lenses ran first and tied in reverse order. The 1080p p95 frame interval stayed at 18–19 ms. The test cannot establish when a frame reached the display.
 
 For a moving photo under these fixed-depth lenses, [the package check](../site/scripts/check-apple-gpu.mjs) now limits the 95th percentile to one texture bind and zero parameter writes per frame. On WebKit, five grouped 1080p draws fell from ten binds and five parameter writes to five binds and no writes. Forced readback matched 192/192 WebGL frames across target resizes, foreground swaps, memory modes and material changes. Timing with forced readback was 5.69 ms before and 5.71 ms after.
 
@@ -2551,6 +2559,8 @@ For simulator touch and software keyboard input run `scripts/check-webkit-table-
 **Timing during touch replay.** Two busy Chromium runs took 170.5 and 171.5 ms to cross 10 px. Waiting for each browser acknowledgement could delay the next move. `node site/scripts/test-touch-scroll.mjs --load <package>` schedules moves independently, applies 4× CPU throttling and stalls the first move for 100 ms.
 
 On macOS 27.3.1 with Chromium 161 and CDP touch input, the extracted 0.3.0 package (`glassloom-61f3d92c4bac9481`) passed all 20 loaded cases. Short vertical gestures crossed 10 px at 117.0–129.6 ms (`panMs`) and reached the controls at 237–244 ms (`handledMs`). The 150 ms hold threshold stayed unchanged. The switch, picker and both slider rails allowed 133–137 px of scrolling without activation. The thumb retained its grip and all raised faces settled. The ordinary 20 cases, 16 `--origins` and 16 `--distance` trials passed. Physical touch and frame pacing under device load remain open.
+
+For `glassloom-7e11bc7863c76c22`, run the same command with and without `--load` for each of the three studies. Save stdout as `tracking.json`, `origins.json` (add `--origins`) and `distance.json` (add `--distance`) in a separate directory for each load. Restore the archived iPhone 17 and iPad A16 SwiftUI 27.3 scroll studies and run `python3 scripts/verify-scroll-parity.py --touch-only --web DIR`. Mixed load conditions fail. Both completed runs matched all 176 outcomes with a maximum travel difference of 6 pt. One loaded distance attempt crossed 10 px at 164.3 ms and was rejected. The isolated repeat passed the same 150 ms limit. On 15 short loaded moves, crossings took 115–138.3 ms and handlers ran at 207–245 ms.
 
 One Firefox run flagged a tab jump during a synthetic burst, then passed unchanged. [The consumer test](../site/scripts/test-editor-consumer.mjs) now checks the lens at contact and fixes pointer timestamps for 30 px of travel. The previous and current packages gave the same displacements of 18, 15.30 and 9.53 px over 0, 8 and 16 ms in all three browsers. These check the spring response against earlier behavior. They do not measure hardware latency.
 
