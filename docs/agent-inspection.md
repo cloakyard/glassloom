@@ -94,6 +94,23 @@ python3 scripts/view-search-pair.py target/search-recovery.html --taps --before 
 node site/scripts/test-search-pair.mjs target/search-pair.html target/search-press.html target/search-taps.html target/search-rim.html target/search-recovery.html target/search-caps.html target/search-pipeline.html target/search-repair.html
 ```
 
+To check the effect of recording GPU completion, run the same extracted 0.3.0 Web package twice on the iPad simulator. Set `WEB` to the directory containing `SHA256SUMS`. The first run measures page dispatch and command submission. The second adds a nonblocking completion check.
+
+```sh
+out=$(mktemp -d target/search-timing.XXXXXXXX)
+for mode in bridge completion
+do
+  scripts/capture-search-pair --matched --"$mode" "$WEB" "$out/$mode"
+  python3 scripts/check-search-pair.py "$out/$mode" "$out/$mode-report" --press
+done
+python3 scripts/view-search-pair.py "$out/timing.html" --probe \
+  --before "$out/bridge-report" --after "$out/completion-report"
+node site/scripts/test-search-pair.mjs --probe "$out/timing.html" \
+  "$out/bridge-report" "$out/completion-report"
+```
+
+Open `timing.html` and switch between press and lift in the WebKit timing table. A dash means the probe was off. Compare the visible change with the paired SwiftUI frame in each run. JavaScript can observe a completed command after the frame is visible. That observation includes scheduling and polling time. Keep the recordings local and remove the disposable directory after review.
+
 Open `target/search-repair.html` for the [latest WebGL and SwiftUI comparison](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/search-web/tablet/drag/presented/repair/README.md). Use the two transfer reports to compare the area uploaded and the viewer to check visible timing. These are independent measures. For cold starts, the [optional simulator profiler](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/search-mobile/compact/draw/README.md) separates the time to an interactive bar from the time to live glass. Its `intervals.setupCheck` and `intervals.frameCheck` measure the two existing WebGL calls.
 
 To compare the iPhone and iPad launches, build the [offline Search viewer](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/convergence/search-mobile/compact/parallel/README.md) from the repository root with Python and Pillow.

@@ -23,7 +23,7 @@ export PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}"
     test_default_sweeps test_material_bars test_material_motion.MaterialReversal test_material_oblique.PackagedMotion \
     test_ci_xcode test_control_defaults test_webgl_shader test_webkit_swipe_speed.IntermediateHold test_frame_study \
     test_animation_frames test_animation_pressure test_receipt_frames test_startup_frames \
-    test_idle_frames test_path_frames test_blit_report test_buffering test_layer_reuse \
+    test_idle_frames test_path_frames test_blit_report test_buffering test_layer_reuse test_search_pair.ProbeComparison \
     test_metal_deadlines test_metal_link test_ordered_depth test_ordered_wheel test_wheel_pacing \
     test_button_adaptive test_button_display test_button_motion test_button_retries test_button_spacing \
     test_measure_tab_press test_nested_scroll test_prominent test_scroll_glass test_spring_bench \

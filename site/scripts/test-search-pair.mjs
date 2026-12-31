@@ -8,11 +8,13 @@ import {chromium,firefox,webkit} from "playwright";
 
 const root=new URL("../../evidence/interaction/convergence/search-web/tablet/drag/presented/",import.meta.url);
 const files=process.argv.slice(2);
-assert.ok([2,3,4,5,6,7,8].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html [PIPELINE.html [REPAIR.html]]]]]]");
+const probe=files[0]==="--probe";
+if(probe) assert.equal(files.length,4,"Use --probe VIEWER.html BRIDGE_REPORT COMPLETION_REPORT");
+else assert.ok([2,3,4,5,6,7,8].includes(files.length),"Use test-search-pair.mjs LIFT.html PRESS.html [TAPS.html [RIM.html [RECOVERY.html [CAPS.html [PIPELINE.html [REPAIR.html]]]]]]");
 for (const engine of [chromium,webkit,firefox]) {
   const browser=await engine.launch();
   try {
-    for (const [mode,file] of files.entries()) {
+    for (const [mode,file] of probe ? [[8,files[1]]] : files.entries()) {
       const press=mode!==0,recovery=mode===4,taps=mode===2||recovery,rim=mode===3||mode>=5,pipeline=mode>=6;
       const page=await browser.newPage({offline:true,viewport:{width:390,height:844}});
       const reference=[];
@@ -21,7 +23,7 @@ for (const engine of [chromium,webkit,firefox]) {
         const folders=[phase+"/","press/"+phase+"/",before?"../../clock/presented/":"../../clock/presented/after/",
           before?"glide/":"rim/",before?"../../clock/presented/ink/":"../../clock/presented/recovery/","caps/"+phase+"/",
           "pipeline/"+phase+"/","repair/"+phase+"/"];
-        const folder=new URL(folders[mode],root);
+        const folder=probe ? pathToFileURL(resolve(files[before?2:3])+"/") : new URL(folders[mode],root);
         const report=JSON.parse(await readFile(new URL("results.json",folder)));
         const sheets=[];
         for (const name of taps ? ["taps","repeat"] : ["turns","turnsDwell"]) {
@@ -32,7 +34,7 @@ for (const engine of [chromium,webkit,firefox]) {
       }
       await page.goto(pathToFileURL(resolve(file)).href);
       await page.waitForSelector("#frames canvas");
-      const count=await page.evaluate(async({reference,press,taps,rim,pipeline})=>{
+      const count=await page.evaluate(async({reference,press,taps,rim,pipeline,probe})=>{
         const $=id=>document.getElementById(id);
         if (document.documentElement.scrollWidth>innerWidth) throw Error("Horizontal overflow");
         const raw=document.createElement("canvas");
@@ -49,6 +51,8 @@ for (const engine of [chromium,webkit,firefox]) {
         }
         let count=0;
         if ($("rim").hidden!==(!press||taps)) throw Error("Unexpected inspection mode");
+        if (probe && [...$("timing").querySelectorAll("thead th")].slice(1).map(h=>h.textContent).join()!=="No probe,With probe")
+          throw Error("Incorrect completion labels");
         if (rim && ($("sample").value!=="10" || $("region").hidden)) throw Error("Missing held comparison");
         if (rim) $("rim").click();
         for (const mode of (press&&!taps ? ["full","zoom","rim"] : ["full","zoom"])) {
@@ -71,7 +75,8 @@ for (const engine of [chromium,webkit,firefox]) {
                 const t=row.aligned[up?"up":"down"];
                 const values=[t.receivedMs,t.firstDrawMs,t.issuedMs,t.observedMs,up?row.capGoneMs:row.firstMs];
                 const actual=[...$("timing").querySelectorAll("tbody tr")].map(r=>r.cells[1+i].textContent);
-                if (values.map(v=>v.toFixed(1)).join()!==actual.join()) throw Error("Incorrect WebKit stage timing");
+                const expected=values.map((v,k)=>probe && !i && k===3 ? "—" : v.toFixed(1));
+                if (expected.join()!==actual.join()) throw Error("Incorrect WebKit stage timing");
               }
             }
             for (let i=0;i<length;i++) {
@@ -137,10 +142,10 @@ for (const engine of [chromium,webkit,firefox]) {
         if (times.length!==2 || times[0]>times[1] || $("frames").textContent.includes("SwiftUI"))
           throw Error("Incorrect order or filter");
         return count;
-      },{reference,press,taps,rim,pipeline});
+      },{reference,press,taps,rim,pipeline,probe});
       assert.equal(count,taps ? 384 : press ? 480 : 320);
       assert.deepEqual(await page.pageErrors(),[]);
-      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends","pipeline","lower layer repair"][mode],count,"crops and timestamps passed");
+      console.log(engine.name(),["lift","press","tap and hold","rim","label recovery","matched ends","pipeline","lower layer repair","probe"][mode],count,"crops and timestamps passed");
       await page.close();
     }
   } finally {await browser.close();}

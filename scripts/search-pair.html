@@ -75,7 +75,11 @@ const runs = __CAPTURES__;
 const $ = id=>document.getElementById(id);
 const sample = $("sample"), frames = $("frames");
 const taps = runs[0].taps;
-const paired = ["Before","After"], platforms = ["SwiftUI","Web"];
+const paired = runs[0].probe ? ["No probe","With probe"] : ["Before","After"], platforms = ["SwiftUI","Web"];
+if (runs[0].probe) {
+  document.querySelectorAll("#timing thead th:not(:first-child)").forEach((th,i)=>th.textContent=paired[i]);
+  document.querySelector("footer").append(" A dash means completion polling was off.");
+}
 const press = runs[0].origin==="press";
 if (press){
   $("rim").hidden = false;
@@ -159,7 +163,7 @@ function showTiming(items){
     const t=row.aligned[up?"up":"down"];
     return [t.receivedMs,t.firstDrawMs,t.issuedMs,t.observedMs,up?row.gone:row.first];
   });
-  const scale=Math.max(1,...cells.flat());
+  const scale=Math.max(1,...cells.flat().filter(Number.isFinite));
   const table=$("timing").querySelector("tbody");
   table.replaceChildren();
   ["Page input","First draw","Final command","Completion seen","Visible"].forEach((stage,k)=>{
@@ -167,6 +171,10 @@ function showTiming(items){
     line.insertCell().textContent=stage;
     for(const values of cells){
       const cell=line.insertCell();
+      if (values[k]===undefined) {
+        cell.textContent="—";
+        continue;
+      }
       cell.textContent=values[k].toFixed(1);
       cell.style.setProperty("--pc",Math.max(0,100*values[k]/scale)+"%");
     }

@@ -12,6 +12,31 @@ study = runpy.run_path(str(Path(__file__).with_name("check-search-pair.py")))
 default = Path(__file__).resolve().parents[1] / "evidence/interaction/convergence/search-web/tablet/drag/presented"
 
 
+class ProbeComparison(unittest.TestCase):
+    def test_require_one_build_one_backend_and_both_contacts(self):
+        check = runpy.run_path(str(Path(__file__).with_name("view-search-pair.py")))["check_pipeline"]
+        times = dict(receivedMs=0, firstDrawMs=5, issuedMs=6)
+        web = dict(backend="WebGL 2", aligned=dict(down=times.copy(), up=times.copy()))
+        first = dict(module="same", sheets=[dict(rows=[{}, web])])
+        second = copy.deepcopy(first)
+        traced = second["sheets"][0]["rows"][1]
+        for edge in traced["aligned"].values():
+            edge["observedMs"] = 10
+        check([first, second], probe=True)
+        check([second, second], probe=False)
+        for pair, probe in (([second, first], True), ([first, first], True), ([first, second], False),
+                            ([first, dict(second, module="other")], True)):
+            with self.assertRaises(ValueError):
+                check(pair, probe)
+        web["backend"] = "WebGPU"
+        with self.assertRaises(ValueError):
+            check([first, second], probe=True)
+        web["backend"] = "WebGL 2"
+        del traced["aligned"]["up"]["observedMs"]
+        with self.assertRaises(ValueError):
+            check([first, second], probe=True)
+
+
 class SearchPairTests(unittest.TestCase):
     def setUp(self):
         self.ms = np.arange(-40, 721, 20)

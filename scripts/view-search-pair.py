@@ -78,10 +78,33 @@ def read_run(folder, taps=False, *, rim=False):
                         if "aligned" in take:
                             row["aligned"] = take["aligned"]
                             row["residual"] = take["movieClock"]["p90Ms"]
+                            row["backend"] = take["page"]["backend"]
                             row["gone"] = take["capGoneMs"]
                 sheet["rows"].append(row)
         run["sheets"].append(sheet)
     return run
+
+
+def check_pipeline(runs, probe):
+    """Keep missing receipts distinct from a deliberate uninstrumented run."""
+    if probe and runs[0]["module"] != runs[1]["module"]:
+        raise ValueError("Measure probe overhead on the same Web build")
+    backends = set()
+    for i, run in enumerate(runs):
+        for sheet in run["sheets"]:
+            for row in sheet["rows"][1::2]:
+                backends.add(row.get("backend"))
+                for edge in ("down", "up"):
+                    times = row.get("aligned", {}).get(edge, {})
+                    keys = ["receivedMs", "firstDrawMs", "issuedMs"]
+                    if not probe or i:
+                        keys.append("observedMs")
+                    elif "observedMs" in times:
+                        raise ValueError("The first recording must use --bridge without --completion")
+                    if any(type(times.get(k)) not in (int, float) or not math.isfinite(times[k]) for k in keys):
+                        raise ValueError("Missing or invalid WebKit timing measurement")
+    if probe and (len(backends) != 1 or None in backends):
+        raise ValueError("Use the same renderer for both recordings")
 
 
 if __name__ == "__main__":
@@ -92,9 +115,14 @@ if __name__ == "__main__":
     parser.add_argument("--taps", action="store_true", help="compare a tap and hold in opposite launch orders")
     parser.add_argument("--caps", action="store_true", help="compare matched light and dark tab ends")
     parser.add_argument("--pipeline", action="store_true", help="inspect command and display timing from UIKit input")
+    parser.add_argument("--probe", action="store_true", help="compare --bridge and --completion on one Web build")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     args = parser.parse_args()
+    if args.probe:
+        if not args.before or not args.after:
+            parser.error("Pass --before BRIDGE_REPORT and --after COMPLETION_REPORT")
+        args.pipeline = True
     if args.pipeline:
         args.caps = True
         args.before = args.before or ROOT / "pipeline/before"
@@ -125,12 +153,12 @@ if __name__ == "__main__":
     if args.rim:
         runs[0]["inspectRim"] = True
     if args.pipeline:
-        for run in runs:
-            for sheet in run["sheets"]:
-                for row in sheet["rows"][1::2]:
-                    if any("observedMs" not in row.get("aligned", {}).get(k, {}) for k in ("down", "up")):
-                        parser.error("Both recordings require --completion")
+        try:
+            check_pipeline(runs, args.probe)
+        except ValueError as error:
+            parser.error(str(error))
         runs[0]["pipeline"] = True
+        runs[0]["probe"] = args.probe
     data = json.dumps(runs, allow_nan=False, separators=(",", ":")).replace("<", r"\u003c")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x") as output:
