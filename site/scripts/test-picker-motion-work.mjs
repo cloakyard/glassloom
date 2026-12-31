@@ -57,6 +57,17 @@ function inkWork(scaled=false) {
         if(raster(scale)!==original) throw Error("Scaled artwork changed at "+scale);
       }
       group.style.transform="";
+      // A hidden option must not reappear in a cached strip at pickup.
+      // Leave that strip to the DOM until all labels are visible again.
+      const radio=group.lastElementChild;
+      for(const property of ["visibility","display"]) {
+        radio.style[property]=property==="visibility"?"hidden":"none";
+        const blank=ink.material(box,2,false).foreground;
+        if(blank.getContext("2d").getImageData(0,0,blank.width,blank.height).data.some(Boolean))
+          throw Error("Hidden radio in optical artwork: "+property);
+        radio.style.removeProperty(property);
+        if(raster(1)!==original) throw Error("Radio did not return");
+      }
     }
     return {warm,total:calls};
   } finally {

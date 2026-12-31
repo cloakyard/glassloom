@@ -7,6 +7,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import {build} from "esbuild";
 import {chromium, firefox, webkit} from "playwright";
+import {tabKey} from "./tab-key.mjs";
 
 const root = process.argv[2] ?? fileURLToPath(new URL("../../ports/web/",import.meta.url));
 const {outputFiles} = await build({entryPoints:[join(root,"picker.mjs")],
@@ -68,7 +69,7 @@ async function replay(page,dock,dir) {
         <button role="radio" id="mid">Mid</button>
         <button role="radio" id="far">Far</button>
       </div>
-    </div>`);
+    </div><input id="after">`);
   await page.evaluate(dock=>{
     const group = document.querySelector("[role=radiogroup]");
     const radios = [...group.children];
@@ -115,6 +116,34 @@ async function replay(page,dock,dir) {
   const read = ()=>page.evaluate(()=>fixture.read());
   const frame = ()=>page.evaluate(()=>new Promise(requestAnimationFrame));
   const results = {};
+  // A breakpoint can hide the selected radio without changing any boxes.
+  // Loan the stop to a visible choice, keeping the binding on Near.
+  const tab = await tabKey(page);
+  await page.evaluate(()=>{
+    document.querySelector("#editor").focus();
+    fixture.picker.update(0,[1]);
+    fixture.radios[0].style.visibility="hidden";
+  });
+  await key(tab);
+  results.forward = await read();
+  await page.evaluate(()=>{
+    document.querySelector("#after").focus();
+    fixture.radios[0].style.cssText="display:none";
+  });
+  await key(tab.replace("Tab","Shift+Tab"));
+  results.backward = await read();
+  results.focus = await page.evaluate(()=>{
+    document.querySelector("#editor").focus();
+    fixture.picker.focus();
+    return fixture.read();
+  });
+  await page.evaluate(()=>{
+    document.querySelector("#editor").focus();
+    fixture.radios[0].style.cssText="";
+  });
+  await key(tab);
+  results.restored = await read();
+  await page.evaluate(()=>fixture.start(0));
   await page.evaluate(()=>fixture.radios[1].style.visibility="hidden");
   await key(next);
   results.compact = await read();
@@ -213,7 +242,9 @@ const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
 const cancelled = {drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
   preview:["far",[-1,-1,0],0,[],-1,true],commit:[...committed,-1,true]};
-const expected = {compact:["far",[-1,-1,0],0,[]],redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
+const visible = ["far",[-1,-1,0],0,[]];
+const expected = {forward:visible,backward:visible,focus:visible,restored:home,
+  compact:visible,redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
   Enter:fallback,Space:fallback,direct:committed,skip:["far",[-1,-1,0],0,[]],escape:home,
   commit:committed,opacity:.45,tracking:[0,[]],late:[0,[]],blocked:[0,[]],recovery:[2,[2]]};
 const failures = [];

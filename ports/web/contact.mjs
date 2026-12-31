@@ -59,6 +59,14 @@ export function canShowFocus(el) {
     el.getClientRects().length && getComputedStyle(el).visibility === "visible";
 }
 
+// A breakpoint can hide a selected tab or radio without resizing it.
+// Refresh the group's entry point before traversal, even from outside.
+export function watchTabEntry(group,signal,sync) {
+  group.ownerDocument.addEventListener("keydown",event=>{
+    if (event.key==="Tab" && dialogNavigation(event) && group.isConnected) sync();
+  },{signal,capture:true});
+}
+
 // Recompute on each Tab. If the host just disabled the focused control,
 // continue from its position. Test visibility only until the next stop.
 export function dialogTabTarget(dialog,backwards) {

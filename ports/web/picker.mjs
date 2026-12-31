@@ -1,4 +1,4 @@
-import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
+import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices,watchTabEntry} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
@@ -65,7 +65,8 @@ function pickerLayers(group,choices,state,options,needsFrame) {
         const css = labelStyles[i];
         return [el.textContent.trim(),labelFont(css),css.color,disabledRadio(el),
           parseFloat(css.paddingLeft)+parseFloat(css.paddingRight),
-          el.childElementCount>0 || css.textTransform!=="none"];
+          el.childElementCount>0 || css.textTransform!=="none" ||
+          css.visibility!=="visible" || css.display==="none"];
       });
       // Return the resting fill underneath the glyphs as the lens lands.
       // At full lift movement changes only the lens, never this texture.
@@ -77,7 +78,7 @@ function pickerLayers(group,choices,state,options,needsFrame) {
         w /= sx;
         h /= sy;
         // Canvas fillText(maxWidth) condenses wrapped labels into one line.
-        // Leave complex or wrapping labels in the DOM for the entire strip
+        // Leave hidden, complex or wrapping labels in the DOM for the entire strip
         // and keep the moving lens. Cache the decision with its artwork.
         ctx.direction = rtl ? "rtl" : "ltr";
         fits = labels.every(([text,font,,,padding,complex])=>{
@@ -190,8 +191,18 @@ export function mountPicker(group, onChange, optics = {}) {
     if (available(preview)) return preview;
     return available(selected) ? selected : choices.findIndex((_,i) => available(i));
   }
-  function paint(focus = false) {
-    const position = cursor();
+  // Check layout only for focus and Tab, never while tracking a drag.
+  function entry() {
+    const index = cursor();
+    if (index<0 || canShowFocus(choices[index])) return index;
+    const visible = choices.findIndex((button,i)=>available(i) && canShowFocus(button));
+    return visible<0 ? index : visible;
+  }
+  watchTabEntry(group,controller.signal,()=>{
+    const position = entry();
+    if (choices[position]?.tabIndex!==0) paint(false,position);
+  });
+  function paint(focus = false,position = focus ? entry() : cursor()) {
     if (segmented) group.toggleAttribute("data-gl-pointing",!!drag?.pointing);
     choices.forEach((button, i) => {
       const stop = i === position ? 0 : -1;
@@ -380,12 +391,13 @@ export function mountPicker(group, onChange, optics = {}) {
       choices.forEach((button, i) => {
         if (button.disabled !== blocked.has(i)) button.disabled = blocked.has(i);
       });
-      const disabled = String(cursor() < 0);
+      const position = ownsFocus ? entry() : cursor();
+      const disabled = String(position < 0);
       if (group.getAttribute("aria-disabled") !== disabled) group.setAttribute("aria-disabled", disabled);
       // Chromium can fire blur while paint changes the tab stops.
       // Respect a host redirect. WebKit and Firefox can leave focus on
       // the disabled radio until after this update returns.
-      const stop = paint();
+      const stop = paint(false,position);
       if (ownsFocus && !controller.signal.aborted) {
         if (!stop) focused.blur();
         else if (scope.activeElement===focused || !doc.activeElement || doc.activeElement===doc.body)

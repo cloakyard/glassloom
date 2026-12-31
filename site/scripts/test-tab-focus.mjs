@@ -156,6 +156,11 @@ for (const engine of [chromium,firefox,webkit]) {
               await page.locator("#dock").evaluate((el,value)=>el.classList.toggle("compact",value),compact);
               await enter(compact?"c":"b");
             }
+            // Temporarily unavailable tabs retain the active panel.
+            if (flat) for (const unavailable of [true,false]) {
+              await page.locator("#b").evaluate((el,value)=>el.disabled=value,unavailable);
+              await enter(unavailable?"c":"b");
+            }
           } else await page.evaluate(()=>exercise());
           await page.keyboard.press("x");
           const observed=states[scenario]=await page.evaluate(()=>read());
