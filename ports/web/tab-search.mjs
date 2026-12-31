@@ -338,11 +338,23 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   // Check the shared ancestor for inertness and each control for both
   // inherited fieldset disabling and explicit accessibility state.
   const disabled = ':disabled, [aria-disabled="true" i]';
-  const unavailable = ()=>disabledRegion(field) || input.matches(disabled) || open.matches(disabled) ||
+  const blocked = button=>!root.contains(button) || button.matches(":disabled") || disabledRegion(button,true);
+  const unavailable = ()=>!root.contains(field) || !field.contains(input) || !field.contains(open) ||
+    disabledRegion(field,true) || input.matches(disabled) || open.matches(disabled) ||
     (stage!=="tabs" && input.inert) || input.closest("[hidden]");
   // With no focus inside a shadow tree, distinguish a plain blur to
   // the document body from focus moving to another editor.
   const focusOwner = ()=>root.getRootNode().activeElement ?? doc.activeElement;
+  // Removing a focused field need not dispatch focusout. A host can
+  // also revoke it after a plain blur, with no new focus event at all.
+  const watchEditor = new win.MutationObserver(()=>{
+    if (!wide || stage!=="editing") return;
+    const owner = focusOwner();
+    if (owner!==input && owner!==close && (unavailable() || (wideClose && blocked(close))))
+      change("selected",undefined,"outside");
+  });
+  const locks = {attributeFilter:["hidden","disabled","inert","aria-disabled"]};
+  signal.addEventListener("abort",()=>watchEditor.disconnect(),{once:true});
   function change(next, stamp, reason) {
     // Leaving a wide editor restores the destinations even when the app
     // disabled Search during the edit. Keep new entry points gated.
@@ -354,10 +366,18 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     }
     const owner = focusOwner();
     const previousStage = stage, wasEditing = stage==="editing";
-    if (wasEditing) doc.removeEventListener("focusin",resumeFocus,true);
+    if (wasEditing) {
+      doc.removeEventListener("focusin",resumeFocus,true);
+      watchEditor.disconnect();
+    }
     stage = next;
     slot?.cancel(stamp);
     semantics(previousStage);
+    if (next==="editing") {
+      watchEditor.observe(root,{...locks,childList:true});
+      watchEditor.observe(field,{...locks,childList:true,subtree:true});
+      if (wideClose) watchEditor.observe(close,locks);
+    }
     const now = clock.input(stamp);
     if (next==="editing" && releaseFrom && !departure) departure = edit.departure();
     // Sample at the input time. There may have been no display frame
@@ -385,7 +405,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (next==="editing") {
       if (owner!==input) input.focus({preventScroll:true});
     } else if (transfer) {
-      if (!disabledRegion(back) && !back.matches(":disabled")) back.focus({preventScroll:true});
+      if (!blocked(back)) back.focus({preventScroll:true});
     } else if (!reason && (next==="selected" || owner===doc.body ||
         owner===input || owner===back || owner===close)) {
       // A visible destination can already own focus on a wide bar.
@@ -402,6 +422,9 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   win.navigator.virtualKeyboard?.addEventListener("geometrychange",fit,{signal});
   function resize() {
     const next = layout==="automatic" && root.clientWidth>=700;
+    // A hidden host is not a compact layout. Keep its wide focus-loss
+    // policy until the browser has delivered blur and laid it out again.
+    if (wide && !next && !root.getClientRects().length) return;
     slot?.setWide(next);
     if (next!==wide) {
       // A split pane can hide the current keyboard target. Only move
@@ -461,7 +484,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (!missed && !actions.includes(button)) return;
     const id = point.identifier;
     const pending = touch = new AbortController();
-    let revoked = missed || disabledRegion(button) || button.matches(":disabled");
+    let revoked = missed || blocked(button);
     const check = missed ? null : watchGesture(button,pending.signal,()=>{ revoked = true; });
     function end(up) {
       if (![...up.changedTouches].some(point=>point.identifier===id)) return;
@@ -484,7 +507,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
   },{signal,capture:true});
   input.addEventListener("blur",()=>root.removeAttribute("data-gl-search-touch"),{signal});
   function activate(button,stamp) {
-    if (disabledRegion(button) || button.matches(":disabled")) return;
+    if (blocked(button)) return;
     if (button===open) select(stamp);
     else change("tabs",stamp);
   }
@@ -508,7 +531,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     if (down.repeat || !down.isTrusted) return;
     cancelSpace();
     const button = down.target, contact = tap;
-    if (contact?.button!==button || !plainSpace(down) || disabledRegion(button) || button.matches(":disabled")) return;
+    if (contact?.button!==button || !plainSpace(down) || blocked(button)) return;
     space = new AbortController();
     const opts = {signal:space.signal,capture:true};
     watchGesture(button,opts.signal,cancelSpace);
@@ -567,8 +590,7 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     // on resize to the layout's existing handoff to the input.
     const lost = e.relatedTarget ? !root.contains(e.relatedTarget) :
       e.target===input ? leaving || unavailable() :
-      e.target===close && wideClose &&
-        (leaving || disabledRegion(close) || close.matches(":disabled") || close.closest("[hidden]"));
+      e.target===close && wideClose && (leaving || blocked(close));
     if (lost) change("selected",e.timeStamp,"outside");
   },{signal});
   // On a tablet, tapping outside the field returns to the Search

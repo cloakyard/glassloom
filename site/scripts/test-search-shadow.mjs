@@ -204,6 +204,46 @@ async function run(engine) {
       const escaped = await read();
       assert.deepEqual([escaped.stage,escaped.focused,escaped.destinations,escaped.query],
         ["tabs","trips",["map","trips"],"Lake"]);
+      // The host owns visibility outside the field's shadow tree. A
+      // shortcut cannot reopen a hidden editor. Interrupting a Space
+      // hold on Close must restore the row without activating Close.
+      const hide = hidden=>page.evaluate(hidden=>document.querySelector("article").hidden=hidden,hidden);
+      await hide(true);
+      await page.evaluate(()=>test.view.focus());
+      assert.equal((await read()).stage,"tabs");
+      await hide(false);
+      for (const owner of ["term","close"]) {
+        await page.evaluate(()=>test.view.focus());
+        if (owner==="close") {
+          await focus("#close");
+          await page.keyboard.down("Space");
+        }
+        assert.equal((await read()).focused,owner);
+        await hide(true);
+        await page.waitForFunction(()=>!test.state().focused);
+        if (owner==="close") await page.keyboard.up("Space");
+        await hide(false);
+        await settle();
+        const restored = await read();
+        assert.deepEqual([restored.stage,restored.hidden,restored.query],["selected",false,"Lake"]);
+      }
+      // No further focusout is guaranteed when the host revokes a
+      // blurred field or swaps the active input out of the document.
+      await page.evaluate(()=>{ test.view.focus(); test.term.blur(); });
+      assert.equal((await read()).stage,"editing");
+      await page.evaluate(()=>test.term.disabled=true);
+      assert.equal((await read()).stage,"selected");
+      await page.evaluate(()=>{
+        test.term.disabled=false;
+        test.view.focus();
+        test.term.replaceWith(test.term.cloneNode());
+        document.querySelector("#outside").focus();
+      });
+      await page.evaluate(()=>test.view.focus());
+      await settle();
+      const replaced = await read();
+      assert.deepEqual([replaced.stage,replaced.hidden,replaced.destinations],["selected",false,["map","trips"]]);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"outside");
       assert.deepEqual(await page.pageErrors(),[]);
       console.log(JSON.stringify({...result,tabAX,returned:done.focused,destinations:done.destinations}));
     }
