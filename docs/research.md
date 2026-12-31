@@ -3144,6 +3144,14 @@ Both GPUI schedules evaluated and encoded every requested step. Every traced com
 
 All 48 trials ended at zero in the last view, stream and still, including all 32 GPUI trials in the encoded scene and on Metal. The [earlier one-point miss](https://github.com/cloakyard/glassloom/tree/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/button/scroll/stripes/stale-layer/brick/) predates the observer. Its cause remains unknown. Leave the normal scheduler in place. The [repeat scheduling experiment](#deferring-repeated-presentations) compares both speed and position coverage.
 
+### When to retry a skipped input
+
+On macOS 27.3.1 (26C91), M2 Max, 2×, use `scripts/compare-button --isolated --pulses --ordered` with a foreground window. Compare the layer probes at `c46aff138` and `67c3edb94` on stripes with ordered wheel input. We ran Dark 120 Hz with the original first and Light 60 Hz in reverse order. Each launch recorded 384 continuous moves followed by nine pauses with 17 input positions.
+
+Moving the retry one tick earlier shortened median time to re-encoding from 31.11 to 21.97 ms at 120 Hz and from 30.98 to 21.97 ms at 60 Hz. First retries reaching the display fell from 17/18 to 9/18. Submissions during the pauses rose from 70 to 79. All 18 final positions appeared in both builds. Recovery p95 was 57.48 → 57.47 ms at 120 Hz and 57.73 → 65.76 ms at 60 Hz. With nine pauses per condition this percentile is the slowest pause.
+
+Continuous input-to-presentation p95 was 24.16 → 24.16 ms at 120 Hz and 24.40 → 24.14 ms at 60 Hz. All 315 and 384 common crops matched exactly. Keep the original retry timing. This targeted comparison leaves the full-window performance budgets open.
+
 ### Deferring repeated presentations
 
 GPUI normally resubmits a clean scene for one second after input to keep the display active. The [experimental patch](../patches/gpui-0.2.2-glass-repeats.patch) defers only these speculative repeats for the first 32 ms after each input. A new wheel event restarts the interval. Dirty scenes and explicit presentation requests still run immediately. Only the instrumented Mac probe opts in. The ordinary library and the public layer request keep their current behavior.
@@ -4207,13 +4215,28 @@ Use the commands above on `fe586f050` and the current checkout. We compared `gla
 
 Default RGB error fell on all 24 photo regions and six split regions. Individual signed change errors rose by up to 0.027 levels on the rocket rim. With small-text protection, mean photo color error rose by less than 0.002 levels in each region. The lowest of 5,120 label ratios was 4.5823∶1. Both renderers agreed on every measured return. This check covers the browser path. Native renderers still need matched motion captures.
 
+**Thin materials in motion.** On the same Mac we repeated both pans with `glassloom-f8d1471e28060a66` and `glassloom-dfc97d195a8539a5` against 160 SwiftUI positions. The 80 center sources matched byte for byte. Sixteen quarter-pan stamps differed, so we captured SwiftUI separately for each build. All 80 source and 80 reference images matched pixel for pixel below the eight-row stamp.
+
+| Mean error in signed changes over photos | Default before → after | Protected before → after |
+| --- | ---: | ---: |
+| Center sample | 1.603 → 1.588 | 1.522 → 1.509 |
+| Interior | 1.707 → 1.689 | 1.603 → 1.589 |
+| Inner 2 pt rim | 2.117 → 2.099 | 1.971 → 1.956 |
+| Light Ultra Thin rim over the astronaut | 8.049 → 7.963 | 7.378 → 7.299 |
+
+For each region and policy the 32 Thin and Ultra Thin photo comparisons improved. The other 48 tied. The largest increase in mean color error for any photo region was 0.029/255. In Light Ultra Thin over coffee, default center color error rose from 36.991 to 36.999 despite smoother motion. Keep color calibration open. The WebGPU and WebGL 2 returns matched. These comparisons cover browser rendering against SwiftUI stills, with native Glassloom motion still to check.
+
 #### Standard material stripes and transitions
 
-The Rust and Web defaults now use 11.5, 12, 12.5, 13 and 13.5 logical pixels of blur. They retain 16 samples. A wider trial reduced dark Ultra Thick brickwork movement from three levels to two on the center crop, so we kept its previous radius.
+The first Rust and Web revision used 11.5, 12, 12.5, 13 and 13.5 logical pixels of blur with 16 samples. A wider trial reduced dark Ultra Thick brickwork movement from three levels to two on the center crop, so we kept its previous radius.
 
 On macOS 27.3.1 (26C91), Playwright drove Chromium 161 on M2 Max WebGPU at 1× and 2×. Compare `90cc2e082` and `0e7f14917` using the [chart recorder](../site/scripts/test-material.mjs). Apply the [archived grader](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/material-bars/verify.py) to the normal and swapped charts in both appearances using its 2× SwiftUI reference.
 
 Mean absolute error across 240 local stripe responses fell from 9.85 to 0.38 RGB levels. Of those, 192 improved and 48 tied. Both shoulders of the navy-to-cream transition improved in 32 of 40 cases and tied in eight. Mean width error fell from 99.90 to 95.85 pt. The transition remains too narrow. Twelve midpoint errors increased by up to 0.18 pt. WebGL 2 matched the revised WebGPU measurements.
+
+The current 16-sample profile uses 12.25, 12.375, 12.5, 13 and 13.5 logical pixels. Repeating the same chart comparison from `38c51fe28` to `c46aff138` reduced mean stripe error from 0.380 to 0.243 levels. Of 240 measurements, 36 improved and 204 tied. Mean transition width error fell from 95.79 to 95.59 pt. Both shoulders improved in 15 cases and tied in 25. Midpoint error stayed at 12.90 pt. The SwiftUI reference was archived.
+
+Across 17 positions of a moving one-point bar, mean peak-to-peak variation fell from 0.650 to 0.375 RGB levels at 120 locations per renderer. The largest step per location averaged 0.163 levels, down from 0.213. WebGPU and WebGL 2 agreed. On the same Mac, set `GLASSLOOM_WEB_PACKAGE` to the extracted Web folder and run `node site/scripts/test-material-motion.mjs --apple-gpu --reversal <frames>` and `python3 scripts/verify-material-motion.py --pack <frames> --folder <check> --apple-gpu --reversal`. Repeat with `--quarter` on the recorder in a fresh directory. Both paths agreed over 1,400 steps per policy. All 160 appearance switches matched and all 5,120 protected labels passed with a minimum contrast of 4.5823∶1. Repeat the moving photos in a native Glassloom window.
 
 In the [333 × 247 overlay test](../site/scripts/test-overlay-consumer.mjs), the wider Regular filter raised the upload from 15,300 to 32,292 pixels with the previous padding. Computing the required parent texels at each mip reduced it to 16,171. This still costs 5.7% more pixels than the old radius. A separate check against forced full uploads matched 640 alternating frames across both GPU paths, five thicknesses and four odd canvas sizes at 1×, 1.25×, 1.5× and 2×.
 
