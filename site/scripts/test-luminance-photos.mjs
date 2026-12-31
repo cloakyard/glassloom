@@ -195,7 +195,12 @@ for (const backend of ["WebGPU","WebGL 2"]) {
         continue;
       }
       async function capture(name,style="") {
-        await page.evaluate(style=>document.body.className=style,style);
+        await page.evaluate(async style=>{
+          document.body.className=style;
+          // Let the compositor paint the overlay change before readback.
+          // The preview still holds the foreground sample until finishPhoto.
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        },style);
         return page.screenshot({path:join(output,stem+"-"+name+".png")});
       }
       await capture("mask","mask");
