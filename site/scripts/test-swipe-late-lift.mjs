@@ -91,18 +91,20 @@ async function replay({dir,hz}) {
         const timely = trial(200,200), delayed = trial(200,170);
         // A genuine input newer than the paint must still advance the spring.
         const newer = trial(200,230), nextFrame = trial(230,230);
-        // The same visible frame can receive either a real hold or a lift
-        // queued before the 100 ms hold boundary. Only the former eases in.
+        // Compare the same visible frame with a flick, a partial pause and
+        // a full hold. Only the input timestamp controls the return ramp.
         const late = 17*1000/60;
-        const queued = trial(late,late-30), held = trial(late,late);
+        const flick = trial(late,late-70), queued = trial(late,late-30), held = trial(late,late);
         const jump = round(Math.abs(delayed.launch-delayed.visible));
         const delta = (a,b)=>Math.max(Math.abs(a.launch-b.launch),Math.abs(a.moving-b.moving));
         const pass = jump<.1 && Math.abs(timely.launch-timely.visible)<.1 &&
           Math.abs(timely.visible-delayed.visible)<.1 && delta(timely,delayed)<.1 &&
           delta(newer,nextFrame)<.1 && Math.abs(newer.launch-newer.visible)>.5 &&
           Math.abs(queued.launch-queued.visible)<.1 && Math.abs(held.launch-held.visible)<.1 &&
-          Math.abs(queued.visible-held.visible)<.1 && Math.abs(queued.moving-held.moving)>1;
-        runs.push({side,count,kind,timely,delayed,newer,nextFrame,queued,held,jump,pass});
+          Math.abs(queued.visible-held.visible)<.1 && Math.abs(flick.launch-held.launch)<.1 &&
+          Math.abs(flick.moving-held.moving)>1 &&
+          (queued.moving-held.moving)*(flick.moving-queued.moving)>0;
+        runs.push({side,count,kind,timely,delayed,newer,nextFrame,flick,queued,held,jump,pass});
       }
     }
   } finally {

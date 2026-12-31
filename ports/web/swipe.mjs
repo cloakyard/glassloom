@@ -7,7 +7,8 @@ const defaults = {duration:500,bounce:0};
 const standard = menuTiming(defaults);
 // After a hold, the first moving native frame trails the Web animation
 // by about 33 ms. Ease in over four 60 Hz frames without delaying input.
-const heldReturn = sampleTiming(defaults,1000/15);
+const heldRamp = 1000/15;
+const heldReturn = sampleTiming(defaults,heldRamp);
 const pickupReturn = sampleTiming(defaults,1000/30);
 const omega = 2000*Math.PI/defaults.duration;
 const launches = [standard];
@@ -201,9 +202,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
     stop();
     draw(opened*span(opened));
   }
-  function slide(to,{from,held,velocity,blend,pickup,width,committed,full,edge = Math.sign(from)}) {
+  function slide(to,{from,held,rest,velocity,blend,pickup,width,committed,full,edge = Math.sign(from)}) {
     if (!timing.duration || reduced.matches || !button.animate) return draw(to);
-    let curve = held && !spring ? heldReturn : timing, turn;
+    let curve = held && !spring ? heldReturn : timing, turn, rate = 0;
     if (pickup) curve = pickupReturn;
     else if (velocity) {
       const gap = to-from;
@@ -216,9 +217,16 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
         const carry = velocity*(.5+.73*free);
         v = speed+(carry-speed)*blend;
       }
+      if (rest) v *= 1-rest;
       if (v) turn = excursion(from,to,v,width);
-      if (!turn && gap) curve = launch(v/gap);
+      if (!turn && gap) rate = v/gap;
     }
+    // Ease from the moving spring to the held return. A hard switch at
+    // 100 ms kept the same launch point but could skip 27 pt by frame five.
+    if (rest!=null && !turn) {
+      const ramp = (pickup ? (1+rest)/2 : rest)*heldRamp;
+      curve = sampleTiming(defaults,ramp,Math.min(13,Math.max(0,rate)));
+    } else if (rate) curve = launch(rate);
     if (!turn && Math.abs(to-from)<.5) return draw(to);
     // Commit focus and actions immediately. During a return the last
     // visible part of the tray is inert, even before the spring lands.
@@ -491,7 +499,8 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       const box = root.getBoundingClientRect();
       const current = valid(box);
       const caught = drag?.caught;
-      const held = touch && !caught && event.timeStamp-drag?.lastMove>=100;
+      const pause = touch && !caught ? event.timeStamp-drag?.lastMove : 0;
+      const held = pause>=100;
       // A tap or vertical pass can pause and restart the same return.
       // Keep the committed action visible and require a fresh full pull
       // on every catch, including when the face is still past its trigger.
@@ -516,6 +525,7 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
           // A pause changes the return timing, never the launch position.
           // After a burst the follower can still trail the finger at 100 ms.
           if (!held) {
+            if (pause>=50) release.rest = (pause-50)/50;
             release.width = drag.width;
             release.blend = Math.min(1,drag.track.blend*2);
             release.pickup = Math.abs(value-drag.from)<.75 && Math.abs(velocity)<90;

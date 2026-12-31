@@ -35,7 +35,7 @@ async function replay({dir,hz}) {
         pull:[117], reverse:[37], commit:[239], disarm:[239,225,84],
       })) {
         const commit = gesture==="commit", full = commit || gesture==="disarm";
-        function trial(late,advance,hold=false) {
+        function trial(late,advance,hold=false,delay=0) {
           const calls = [];
           const commands = edge=>Array.from({length:count},(_,i)=>({
             label:i?"Flag":"Later",color:i?"orange":"blue",fullSwipe:!i && full,
@@ -72,9 +72,10 @@ async function replay({dir,hz}) {
             const up = hold ? 195 : advance ? 100+1000/hz : 100;
             if (hold) {
               for (let tick=hz/10+1;tick*1000/hz<up;tick++) frame(tick*1000/hz);
+              frame(up);
             } else if (advance) frame(up);
             const visible = position();
-            send("up",point(points.at(-1),up));
+            send("up",point(points.at(-1),up-delay));
             const effects = root.getAnimations({subtree:true});
             if (pending.size || effects.length!==2) throw Error("Expected row and tray release animations");
             function sample(time) {
@@ -90,17 +91,18 @@ async function replay({dir,hz}) {
         }
         const timely = trial(false,false), late = trial(true,false);
         const next = trial(false,true), lateNext = trial(true,true);
-        // At 195 ms the original moves at 70 or 90 ms qualify for a
-        // held release. A move sampled at 100 ms is still a flick.
-        const flick = trial(false,false,true), held = trial(true,false,true);
+        // At 195 ms, the last input at 70 or 90 ms counts as held. At
+        // 100 ms it is nearly held, or still a flick if the lift queued.
+        const flick = trial(false,false,true,50), paused = trial(false,false,true), held = trial(true,false,true);
         const error = (a,b)=>round(Math.max(...["painted","moved","visible","launch","moving"].map(k=>Math.abs(a[k]-b[k]))));
         const jump = round(Math.abs(late.launch-late.painted));
         const change = round(Math.abs(late.moved-late.painted));
         const discrepancy = Math.max(error(timely,late),error(next,lateNext));
         const pass = jump<.1 && change<.1 && discrepancy<.1 &&
           Math.abs(held.launch-flick.launch)<.1 && Math.abs(held.moving-flick.moving)>1 &&
+          Math.abs(held.launch-paused.launch)<.1 && Math.abs(held.moving-paused.moving)<1 &&
           [timely,late,next,lateNext].every(r=>Math.abs(r.visible-r.launch)<.1);
-        cases.push({side,count,gesture,timely,late,next,lateNext,flick,held,jump,change,discrepancy,pass});
+        cases.push({side,count,gesture,timely,late,next,lateNext,flick,paused,held,jump,change,discrepancy,pass});
       }
     }
   } finally {
