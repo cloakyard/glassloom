@@ -545,7 +545,7 @@ export function mountTouchSlider(field, {inset = 8, gripRadius = inset, previewO
   const retainPan = ({axis,afterHold,scroll}) => axis===(vertical ? "x" : "y") &&
     (track?.grip || (afterHold && scroll?.[axis]));
   const cancelContact = bindContact(field, {
-    signal,coalesced:!!onSample || touchThreshold!==0,retainPan,
+    signal,coalesced:!!onSample || touchThreshold!==0,retainPan,onLayout:layout,
     begin(event,contact) {
       // On hybrid devices native pen dragging can stop at the down point.
       // Keep filtering compatibility events from a displaced finger until

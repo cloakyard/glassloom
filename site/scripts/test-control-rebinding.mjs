@@ -163,7 +163,7 @@ async function native(page,dir,engine) {
     await page.keyboard.up("Space");
     step.push(await page.evaluate(()=>fixture.actions.splice(0).length));
   }
-  const motion={};
+  const motion={}, layout=[];
   for(const kind of engine===chromium?["mouse","touch"]:["mouse"]) {
     const runs=motion[kind]=[];
     for (const revoke of [false,true,false]) {
@@ -198,8 +198,47 @@ async function native(page,dir,engine) {
       }
       runs.push(actions[0]==="cancel"?"cancel":"commit");
     }
+    // An export panel can change scale or direction and return to the
+    // original bounds while the user holds still. A repaint keeps the edit.
+    for(const control of ["field","toggle"]) for(const mode of ["flip","scale","paint"]) {
+      const [x,y,dx]=await page.evaluate(async control=>{
+        const {slider,toggle,repeat,frame}=fixture;
+        slider.setValue(50);
+        toggle.checked=false;
+        repeat.refresh();
+        await frame();
+        const el=fixture[control], b=el.getBoundingClientRect();
+        fixture.changes=0;
+        el.form.onchange=()=>fixture.changes++;
+        const sign=el.form.dir==="rtl"?-1:1;
+        return [b.x+b.width/2-(el===toggle?sign*11:0),b.y+b.height/2,sign*(el===toggle?22:80)];
+      },control);
+      async function drag({start,move,lift}){
+        await start(x,y);
+        await move(x+dx,y);
+        await page.evaluate(async mode=>{
+          const {form}=fixture.field, {dir}=form;
+          if(mode==="flip") form.dir=dir==="rtl"?"ltr":"rtl";
+          if(mode==="scale") form.style.scale=".875";
+          if(mode==="paint") form.style.color="blue";
+          await fixture.frame();
+          form.dir=dir;
+          form.style.cssText="";
+        },mode);
+        await lift();
+      }
+      if(kind==="touch") await withTouch(page,drag);
+      else await drag(mouse(page));
+      const [changed,count]=await page.evaluate(control=>{
+        const {field,toggle,edits}=fixture;
+        edits.length=0;
+        return [control==="field"?field.valueAsNumber!==50:toggle.checked,fixture.changes];
+      },control);
+      assert.equal(count,Number(changed),"Unexpected number of changes during "+mode);
+      layout.push(changed);
+    }
   }
-  return {step,motion};
+  return {step,motion,layout};
 }
 
 // Escape is captured before the focused field receives keydown. Keep the
@@ -378,6 +417,7 @@ function grade(r,dir) {
   assert.deepEqual(r.restored,[[],[]]);
   assert.deepEqual(r.switches,[[true,1],[false,0],[false,0],[true,1]],"Switch refresh during a drag");
   assert.deepEqual(r.native.step,[1,0,1]);
+  assert.deepEqual(r.native.layout,r.native.layout.map((_,i)=>i%3===2),"Stale drag after layout changes");
   for(const entries of Object.values(r.native.motion))
     assert.deepEqual(entries,["commit","cancel","commit"]);
 }

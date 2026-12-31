@@ -112,8 +112,13 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
     const slack = drag.touch ? excess/(2+4*Math.abs(excess)) : 0;
     motion.move(drag.position+slack,time);
   }
+  function ownsRail() {
+    return (win.getComputedStyle(rail).direction==="rtl")===(drag.direction<0) &&
+      sameBox(drag.box,field.getBoundingClientRect());
+  }
   const releaseContact = bindContact(field,{
     signal,coalesced:true,retainPan:heldVertical,
+    onLayout() { if (drag && !ownsRail()) cancel(); },
     begin(e,lifetime) {
       if (field.matches(":disabled") || motion.contrast) return false;
       // The hidden checkbox can have a text direction of its own.
@@ -143,9 +148,7 @@ export function mountSwitch(field,{spring,profiles,zoom=1,dispersion=.32,tapTrav
       const yieldPan = axis==="y" && (!contact.scroll?.y || contact.afterHold===false ||
         (e.type==="pointerup" && !heldVertical(contact)));
       if (yieldPan || (e.type==="pointerup" && coveredRelease(field,e,drag.box))) return cancel(e.timeStamp);
-      if (motion.contrast || field.checked!==drag.checked || field.matches(":disabled") ||
-          (win.getComputedStyle(rail).direction==="rtl")!==(drag.direction<0) ||
-          !sameBox(drag.box,field.getBoundingClientRect())) return cancel();
+      if (motion.contrast || field.checked!==drag.checked || field.matches(":disabled") || !ownsRail()) return cancel();
       if (axis!=="x") return;
       // Starting on the exposed end is a press, even when the finger
       // returns over the resting thumb. Never change grips mid-stroke.

@@ -241,6 +241,7 @@ const panelAttributes = ["hidden","inert","aria-disabled"];
 const controlAttributes = [...panelAttributes,"disabled"];
 const inputAttributes = [...controlAttributes,"form","type"];
 const numericAttributes = [...inputAttributes,"min","max","step","readonly"];
+const layoutAttributes = ["dir","class","style"];
 
 // Compare every old value with the final one. An exact rewrite can be
 // ignored, but changing a limit and then restoring it leaves a record
@@ -293,7 +294,7 @@ export function choiceAt(group,x,y,release=true) {
 
 // A frozen document may resume with the same focus, geometry and pointer
 // ID. End the gesture before timers or a late release can continue it.
-export function watchGesture(element,signal,interrupt) {
+export function watchGesture(element,signal,interrupt,onLayout) {
   const doc = element.ownerDocument, win = doc.defaultView;
   for (const name of ["blur","pagehide","resize"]) win.addEventListener(name,interrupt,{signal});
   for (const name of ["visibilitychange","freeze"]) doc.addEventListener(name,interrupt,{capture:true,signal});
@@ -323,6 +324,7 @@ export function watchGesture(element,signal,interrupt) {
     // An earlier slot with the same name can take over without touching
     // this path. Drain that change on release, before slotchange runs.
     for (const [node,slot] of slots) if (node.assignedSlot !== slot) return interrupt();
+    let layout = false;
     for (const record of records) {
       if (record.type === "attributes") {
         // Restoring a control before the next frame must not revive a
@@ -332,6 +334,10 @@ export function watchGesture(element,signal,interrupt) {
         // open. A close followed by a reopen also leaves a null oldValue.
         if (attributeName==="open" && oldValue!==null && target.hasAttribute("open")) continue;
         if (!changedAttribute(record)) continue;
+        if (onLayout && layoutAttributes.includes(attributeName)) {
+          layout = true;
+          continue;
+        }
         if ((attributeName==="slot" || attributeName==="name") &&
             (target.getAttribute(attributeName) ?? "") === (oldValue ?? "")) continue;
         if (attributeName !== "aria-disabled" || oldValue?.toLowerCase() === "true" ||
@@ -342,6 +348,9 @@ export function watchGesture(element,signal,interrupt) {
         if (path.has(node)) return interrupt();
       }
     }
+    // Inherited direction and transforms can change a stationary grip
+    // without a resize. Check geometry once per batch on the active path.
+    if (layout) onLayout();
   }
   const observer = new win.MutationObserver(interrupted);
   for (let node = element; node; node = contactParent(node)) {
@@ -374,6 +383,7 @@ export function watchGesture(element,signal,interrupt) {
       slot.addEventListener("slotchange",()=>interrupted([]),{signal});
     }
     if (node.localName==="slot") attributeFilter = [...attributeFilter,"name"];
+    if (onLayout) attributeFilter = [...attributeFilter,...layoutAttributes];
     observer.observe(node,{childList:!own,attributeOldValue:true,attributeFilter});
   }
   signal.addEventListener("abort", () => observer.disconnect(), {once:true});
@@ -398,13 +408,13 @@ export function watchChoices(group,interrupt) {
 
 // Custom captures (such as a virtualized table viewport) share the same
 // interruption policy. The caller aborts options.signal on release.
-export function watchContact(element,event,options,interrupt) {
+export function watchContact(element,event,options,interrupt,onLayout) {
   const doc = element.ownerDocument, win = doc.defaultView;
   const pen = event.pointerType === "pen", id = event.pointerId;
   // Match the clock of a normal lift, even when a whole gesture queues
   // behind a busy frame. Lifecycle and DOM interruptions have no input time.
   const stop = e => interrupt(e.timeStamp,e);
-  const checkRemoval = watchGesture(element,options.signal,() => interrupt());
+  const checkRemoval = watchGesture(element,options.signal,() => interrupt(),onLayout);
   // With multiple mouse buttons down, releasing the primary button
   // sends pointermove. The final pointerup may belong to another button.
   const mouse = event.pointerType === "mouse";
@@ -606,7 +616,7 @@ function gestureAxis(dx,dy) {
 
 // A second finger revokes ownership until both contacts lift. Native button
 // activation owns taps. Grids can use implicit capture on the original cell.
-export function bindContact(element, {signal, unavailable, begin, move, end, cancel, capture = true,
+export function bindContact(element, {signal, unavailable, begin, move, end, cancel, onLayout, capture = true,
   coalesced = false, retainPan, nativeClick = false, escapeOwner, onEscape, axisFor = gestureAxis}) {
   const doc = element.ownerDocument;
   let contact, starting, interrupted, labelGuard, suppress = false;
@@ -753,7 +763,7 @@ export function bindContact(element, {signal, unavailable, begin, move, end, can
     const options = {signal:listeners.signal, capture:true};
     const interrupt = (stamp,interruption) => finish(undefined,stamp,interruption);
     try {
-      const checkRemoval = watchContact(element,event,options,interrupt);
+      const checkRemoval = watchContact(element,event,options,interrupt,onLayout);
       doc.addEventListener("pointerup",e => {
         if (id !== e.pointerId) return;
         if (auxiliaryPen(e)) interrupt(e.timeStamp,e);
