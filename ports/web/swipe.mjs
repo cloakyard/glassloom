@@ -1,4 +1,4 @@
-import {bindActivation,bindContact,controlFocus,disabledRegion,preventReturnRepeat,sameBox} from "./contact.mjs";
+import {bindActivation,bindContact,controlFocus,disabledRegion,exposedAt,preventReturnRepeat,sameBox} from "./contact.mjs";
 import {menuTiming,sampleTiming,watchMenuAnchor} from "./menu-motion.mjs";
 
 // A held SwiftUI row on 27.3 opens and closes with the same critically
@@ -619,7 +619,9 @@ export function mountSwipeActions(root, {button, leading = [], trailing = [], ac
       if (armed && contact.preview) {
         const action = actions(sign)[0];
         const leadingEdge = isLeading(sign);
-        if (contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run ||
+        // Pointer capture still delivers a lift through an overlay.
+        if (!exposedAt(root,event.clientX,event.clientY) ||
+            contact.previewEdge!==sign || contact.preview!==action || contact.previewRun!==action.run ||
             action!==(leadingEdge ? contact.lead : contact.trail) ||
             action.run!==(leadingEdge ? contact.leadRun : contact.trailRun))
           return close();

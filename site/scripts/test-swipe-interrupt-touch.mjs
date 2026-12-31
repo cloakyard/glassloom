@@ -76,7 +76,7 @@ try {
     // A recycled callback can change before the action is armed. A row
     // can also leave and re-enter its old bounds without a pointer move.
     const stale = [];
-    for (const cause of ["callback","replace","scroll","slotted","direction","translate"]) {
+    for (const cause of ["callback","replace","scroll","slotted","direction","translate","cover"]) {
       await page.evaluate(()=>{study.row.close();study.calls.length=0;});
       await withTouch(page,async touch=>{
         await touch.start(x(42),56);
@@ -92,6 +92,11 @@ try {
           const host=study.root.parentElement;
           const pane=cause==="slotted" ? host.shadowRoot.firstChild : host;
           if (cause==="scroll" || cause==="slotted") pane.scrollTop=100;
+          if (cause==="cover") {
+            const mask=document.createElement("div");
+            mask.style.cssText="position:fixed;inset:0;z-index:99";
+            document.body.append(mask);
+          }
           if (cause==="direction") pane.dir=document.body.dir==="rtl"?"ltr":"rtl";
           if (cause==="translate") pane.style.transform="translateY(48px)";
           await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

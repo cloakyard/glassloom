@@ -151,6 +151,8 @@ async function replay({devices,dir,baseline,reduced,paired}) {
 
   // Keep a custom threshold, physical pointer defaults and the committed
   // action separate from the touch position comparisons.
+  // Keep both edges of the 2x row inside the viewport for hit testing.
+  root.style.marginInline = "auto";
   root.style.width = "360px";
   const probes = [];
   function probe(name,dx,expected,{edit,up=dx,kind="touch",cancel=false}={}) {
