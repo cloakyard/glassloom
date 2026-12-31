@@ -51,6 +51,10 @@ function modalStop(el) {
   if (el.tabIndex < 0 && (el.hasAttribute("tabindex") || !el.isContentEditable ||
       el.parentElement?.isContentEditable)) return false;
   if (el.matches(":disabled") || disabledRegion(el) || el.closest("[hidden]")) return false;
+  return canShowFocus(el);
+}
+
+export function canShowFocus(el) {
   return el.checkVisibility ? el.checkVisibility({visibilityProperty:true}) :
     el.getClientRects().length && getComputedStyle(el).visibility === "visible";
 }

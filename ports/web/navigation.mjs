@@ -2,7 +2,7 @@ import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider, focusPane, paneSpan} from "./panes.mjs";
-import {bindContact, disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
+import {bindContact, canShowFocus, disabledRegion, preventReturnRepeat, trackComposition} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -113,7 +113,9 @@ function bindTabs(group, onChange, showTogether, accessory, adaptive) {
       if (vertical !== (group.getAttribute("aria-orientation") === "vertical")) return;
     }
     if (disabledRegion(group)) return;
-    const choices = enabled(), i = choices.indexOf(event.target);
+    // CSS can suppress a destination at a breakpoint while its panel
+    // remains available for explicit host selection.
+    const choices = enabled().filter(canShowFocus), i = choices.indexOf(event.target);
     if (i < 0) return;
     let index;
     if (key === "Home") index = 0;

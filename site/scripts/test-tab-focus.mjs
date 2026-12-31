@@ -44,7 +44,8 @@ function mount({scenario,flat,shadow,dir,style}) {
   let redirected=false;
   const redirect=()=>get("field-b").focus();
   const whenFocused=handler=>b.addEventListener("focus",handler,{once:true});
-  if (scenario.startsWith("replace")) whenFocused(()=>select("c"));
+  if (scenario==="compact-arrow") b.style.display="none";
+  else if (scenario.startsWith("replace")) whenFocused(()=>select("c"));
   else if (scenario.startsWith("destroy")) whenFocused(()=>tabs.destroy());
   else if (scenario==="blur") a.addEventListener("blur",()=>outside.focus(),{once:true});
   else if (scenario==="reorder") {
@@ -106,18 +107,18 @@ for (const engine of [chromium,firefox,webkit]) {
       await page.emulateMedia({colorScheme:dir==="ltr"?"light":"dark",reducedMotion:dir==="ltr"?"no-preference":"reduce"});
       for (const shadow of [false,true]) for (const flat of [true,false]) {
         const states={};
-        for (const scenario of ["ordinary","host","click","arrow","external-click","replace-click","replace-arrow",
+        for (const scenario of ["ordinary","host","click","arrow","compact-arrow","external-click","replace-click","replace-arrow",
           "destroy-click","destroy-arrow",...(flat ? [] : ["disable","blur","drag","reorder"])]) {
           await page.evaluate(mount,{scenario,flat,shadow,dir,style:css.join("\n")});
           if (scenario.endsWith("arrow")) await page.keyboard.press(dir==="ltr"?"ArrowRight":"ArrowLeft");
           else await page.evaluate(()=>exercise());
           await page.keyboard.press("x");
           const observed=states[scenario]=await page.evaluate(()=>read());
-          const value=scenario.startsWith("replace")?"c":"b";
+          const value=scenario.startsWith("replace") || scenario==="compact-arrow"?"c":"b";
           const remembered=flat ? null : scenario==="disable" || scenario.startsWith("destroy")?"a":value;
           const handoff=["blur","external-click"].includes(scenario) || (scenario==="reorder" && observed[5]);
           const focus=handoff ? "outside" : ["host","click","arrow","disable","drag"].includes(scenario) ? "field-b" : value;
-          const edits=["click","arrow","external-click"].includes(scenario)?["b"]:[];
+          const edits=["click","arrow","compact-arrow","external-click"].includes(scenario)?[value]:[];
           const want=[value,remembered,focus,focus!==value?"x":"",edits];
           if (scenario==="reorder") want.push(observed[5]);
           if (!isDeepStrictEqual(observed,want))

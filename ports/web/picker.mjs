@@ -1,4 +1,4 @@
-import {bindContact,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
+import {bindContact,canShowFocus,choiceAt,claimTouch,disabledRegion,heldVertical,sameBox,trackComposition,watchChoices} from "./contact.mjs";
 import {selectionMotion} from "./selection-motion.mjs";
 import {applyLabelFont,artwork,capsule,controlProfile,disabledRadio,labelFont,tabDockLayers} from "./dock-lens.mjs";
 import {bindEditorDock,dockOptions} from "./editor-dock.mjs";
@@ -242,7 +242,9 @@ export function mountPicker(group, onChange, optics = {}) {
       const step = (e.key === "ArrowRight") !== rtl ? 1 : -1;
       cancel();
       let i = current;
-      do { i = (i + choices.length + step) % choices.length; } while (!available(i));
+      do {
+        i = (i + choices.length + step) % choices.length;
+      } while (i !== current && (!available(i) || !canShowFocus(choices[i])));
       preview = i;
       paint(true);
     } else if (e.key === " " || e.key === "Enter") {

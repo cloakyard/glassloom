@@ -115,6 +115,11 @@ async function replay(page,dock,dir) {
   const read = ()=>page.evaluate(()=>fixture.read());
   const frame = ()=>page.evaluate(()=>new Promise(requestAnimationFrame));
   const results = {};
+  await page.evaluate(()=>fixture.radios[1].style.visibility="hidden");
+  await key(next);
+  results.compact = await read();
+  await key("Escape");
+  await page.evaluate(()=>fixture.radios[1].style.removeProperty("visibility"));
   await key(next);
   await page.evaluate(()=>{
     const {radios,picker} = fixture;
@@ -208,7 +213,7 @@ const home = ["near",[0,-1,-1],0,[]], fallback = ["mid",[-1,0,-1],0,[]];
 const committed = ["far",[-1,-1,0],2,[2]];
 const cancelled = {drag:[...home,2,false],escape:[...home,-1,true],late:[...home,-1,true],escaped:false,
   preview:["far",[-1,-1,0],0,[],-1,true],commit:[...committed,-1,true]};
-const expected = {redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
+const expected = {compact:["far",[-1,-1,0],0,[]],redirect:["editor",[0,-1,-1],0,[]],disabled:["",[-1,-1,-1],0,[]],
   Enter:fallback,Space:fallback,direct:committed,skip:["far",[-1,-1,0],0,[]],escape:home,
   commit:committed,opacity:.45,tracking:[0,[]],late:[0,[]],blocked:[0,[]],recovery:[2,[2]]};
 const failures = [];
