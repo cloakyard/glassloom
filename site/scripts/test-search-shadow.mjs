@@ -229,6 +229,17 @@ async function run(engine) {
       }
       // No further focusout is guaranteed when the host revokes a
       // blurred field or swaps the active input out of the document.
+      for (const attr of ["hidden","inert","aria-disabled"]) {
+        await page.evaluate(()=>{ test.view.focus(); test.term.blur(); });
+        if (attr==="hidden") await settle();
+        await page.evaluate(attr=>document.querySelector("article").setAttribute(attr,"true"),attr);
+        assert.equal((await read()).stage,"selected",engine.name()+" "+mode+" "+attr);
+        await page.evaluate(attr=>document.querySelector("article").removeAttribute(attr),attr);
+        await settle();
+        const restored = await read();
+        assert.deepEqual([restored.hidden,restored.query,restored.changes.slice(-2)],
+          [false,"Lake",["editing","selected"]]);
+      }
       await page.evaluate(()=>{ test.view.focus(); test.term.blur(); });
       assert.equal((await read()).stage,"editing");
       await page.evaluate(()=>test.term.disabled=true);

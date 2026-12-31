@@ -1,5 +1,5 @@
 import {mountGlassButton} from "./button.mjs";
-import {disabledRegion,exposedAt,trackComposition,watchGesture} from "./contact.mjs";
+import {contactParent,disabledRegion,exposedAt,trackComposition,watchGesture} from "./contact.mjs";
 import {tabAccessory,tabNavigation} from "./editor-space.mjs";
 import {tabDockLayers} from "./dock-lens.mjs";
 import {availableArea,verticalScale} from "./editing-viewport.mjs";
@@ -254,6 +254,10 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     close.toggleAttribute("data-gl-search-hidden",wide && !wideClose);
     open.setAttribute("aria-expanded",String(stage!=="tabs"));
     root.dataset.glTabSearch = stage;
+    if (stage==="editing") {
+      if (wide) observeEditor();
+      else watchEditor.disconnect();
+    }
   }
   // Account for an overlay keyboard OR a reduced visual viewport once.
   // Use the unshifted bar to avoid feedback on successive resize events.
@@ -354,6 +358,15 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
       change("selected",undefined,"outside");
   });
   const locks = {attributeFilter:["hidden","disabled","inert","aria-disabled"]};
+  function observeEditor() {
+    watchEditor.observe(root,{...locks,childList:true});
+    watchEditor.observe(field,{...locks,childList:true,subtree:true});
+    if (wideClose) watchEditor.observe(close,locks);
+    // A host can hide an already blurred editor across a shadow boundary.
+    // Check only its composed path, never sibling trees.
+    for (let node=contactParent(root);node;node=contactParent(node))
+      if (node.nodeType===1) watchEditor.observe(node,locks);
+  }
   signal.addEventListener("abort",()=>watchEditor.disconnect(),{once:true});
   function change(next, stamp, reason) {
     // Leaving a wide editor restores the destinations even when the app
@@ -373,11 +386,6 @@ export function mountTabSearch(root, dock, {invalidate=()=>{},onChange=()=>{},
     stage = next;
     slot?.cancel(stamp);
     semantics(previousStage);
-    if (next==="editing") {
-      watchEditor.observe(root,{...locks,childList:true});
-      watchEditor.observe(field,{...locks,childList:true,subtree:true});
-      if (wideClose) watchEditor.observe(close,locks);
-    }
     const now = clock.input(stamp);
     if (next==="editing" && releaseFrom && !departure) departure = edit.departure();
     // Sample at the input time. There may have been no display frame

@@ -252,7 +252,7 @@ export function changedAttribute(record) {
 
 // A distributed control belongs to the panel around its slot too. Walk
 // through that panel before continuing at the shadow host.
-const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
+export const contactParent = node => node.assignedSlot ?? node.parentNode ?? (node.nodeType===11 && node.host);
 
 // Scroll does not bubble across a shadow boundary. A light DOM control
 // can move inside the shadow scroller that hosts its slot.
