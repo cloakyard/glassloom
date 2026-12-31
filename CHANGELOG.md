@@ -6,6 +6,10 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Opening a submenu while its glass is expanding now preserves the reveal. A quick Back keeps the rows moving smoothly. Reduce Motion immediately hides the trigger beneath an open touch menu and restores it on dismissal. Changing the selection during focus transfer closes the stale menu.
+
+Web sheets keep their lower edge attached when you release or catch a drag between heights. On wide layouts, hiding or disabling a panel after Search loses focus restores the tabs, including inside a shadow root.
+
 The [Web npm candidate](docs/integration.md#install-glassloom-web-with-npm) includes the controls, styles, shader, grid engine and optional React 19 bindings. New React projects import `@cloakyard/glassloom` by default. Use `--standalone` for an embedded copy.
 
 Quick Web swipes carry more momentum into the release when the row trails the finger. A full swipe cancels if the row moves, its command changes or another surface covers the release point. Menus follow their buttons when a scrolling Web Component wraps them in a slot. Scrolling a pane keeps Search clear of the keyboard. Held tabs and segmented pickers cancel a selection if a layout shift or scroll moves the control away and back before release.
