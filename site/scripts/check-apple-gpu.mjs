@@ -113,6 +113,13 @@ for (const engine of [display ? "chrome" : "chromium","webkit"]) {
     for (const layout of solid ? ["opaque"] : count===1 ? ["individual"] : ["individual","shared"]) {
       const s = t.scenes.find(d=>d.backend===backend && d.width===width && d.count===count && d.layout===layout);
       assert.deepEqual([s.height,s.paints,s.submissions,s.idleDraws,s.idlePaints],[width*9/16,60,solid ? 0 : 60,0,0]);
+      // The backdrop moves but these layers have constant blur depth.
+      // Archived traces predate the texture call counters.
+      const calls = s.webglCallsPerFrame;
+      if (backend==="WebGL 2" && calls?.bindTexture) {
+        assert(calls.bindTexture.p95<=1, "Repeated snapshot bind");
+        assert.equal(calls.texParameteri.p95,0,"Repeated texture parameter change");
+      }
       for (const value of solid ? [s.intervalMs] : [s.intervalMs,s.updateToCompletionMs]) {
         assert(value.median>0 && value.median<=value.p95 && Number.isFinite(value.p95));
       }

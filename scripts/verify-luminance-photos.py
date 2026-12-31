@@ -18,7 +18,7 @@ STEMS = ["webgpu-light", "webgpu-dark", "webgl2-light", "webgl2-dark"]
 WIDTH, HEIGHT = 152, 48
 
 
-def pack(before, after, folder):
+def pack(before, after, folder, *, stable=False):
     atlas = {}
 
     def crop(path):
@@ -41,7 +41,7 @@ def pack(before, after, folder):
                     for suffix in ("", "-under"):
                         filename = f'{stem}-{pose["id"]}-{stage}{suffix}.png'
                         path = source / filename
-                        if stage == "settled":
+                        if name == "after" and (stable or stage == "settled"):
                             assert path.read_bytes() == (before / filename).read_bytes(), filename
                         pose[stage + suffix + "-pixels"] = crop(path)
     folder.mkdir(exist_ok=True, parents=True)
@@ -49,7 +49,7 @@ def pack(before, after, folder):
     (folder / "captures.json").write_text(json.dumps(records, separators=(",", ":"))+"\n")
 
 
-def grade(folder):
+def grade(folder, *, stable=False):
     records = json.loads((folder / "captures.json").read_text())
     with Image.open(folder / "pixels.png") as im:
         assert im.width == WIDTH and im.height % HEIGHT == 0
@@ -68,8 +68,11 @@ def grade(folder):
             for p, pose in enumerate(run["poses"]):
                 prior = original["poses"][p]
                 assert (pose["id"], pose["photo"], pose["step"]) == (p, PHOTOS[p//6], p % 6)
-                for key in ("settled", "settled-pixels", "settled-under-pixels"):
-                    assert pose[key] == prior[key], (run["stem"], p, key)
+                if stable:
+                    assert pose == prior, (run["stem"], p)
+                else:
+                    for key in ("settled", "settled-pixels", "settled-under-pixels"):
+                        assert pose[key] == prior[key], (run["stem"], p, key)
                 for stage in ("preview", "settled"):
                     if stage == "settled" and name == "before":
                         continue
@@ -101,12 +104,13 @@ def grade(folder):
                 "temporary": sum(s["temporary"] for s in samples)}
         for kind in ("icon", "text"):
             values = np.concatenate([s[kind] for s in samples])
-            if stage != "before":
+            if stable or stage != "before":
                 assert values.min() >= 4.5, (stage, material, kind, values.min())
             item[kind] = dict(core=values.size, below=int((values < 4.5).sum()),
                               minimum=round(float(values.min()), 4))
         result.setdefault(stage, {})[material] = item
-    assert result["before"]["Clear"]["text"]["below"] > 0
+    if not stable:
+        assert result["before"]["Clear"]["text"]["below"] > 0
     return result
 
 
@@ -117,13 +121,15 @@ if __name__ == "__main__":
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--check-recorded", action="store_true")
     source.add_argument("--compare", type=Path, nargs=2, metavar=("BEFORE", "AFTER"))
+    parser.add_argument("--stable", action="store_true",
+                        help="require two passing builds with identical preview and settled pixels")
     parser.add_argument("--folder", type=Path, default=ROOT)
     args = parser.parse_args()
     if args.compare:
         if args.folder.resolve() == ROOT.resolve():
             parser.error("Write new captures to a separate --folder")
-        pack(*args.compare, args.folder)
-    result = grade(args.folder)
+        pack(*args.compare, args.folder, stable=args.stable)
+    result = grade(args.folder, stable=args.stable)
     path = args.folder / "results.json"
     if args.check_recorded:
         assert result == json.loads(path.read_text())
