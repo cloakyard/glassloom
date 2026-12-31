@@ -54,6 +54,28 @@ The checker verifies both runs separately and prints the mean absolute and maxim
 - **Recovery.** The first layered frame after returning to the initial size and after rebuilding the device, context and swap chain must equal the original byte for byte. This is planned resource replacement. Driver removal and GPU resets remain untested.
 - **Limits.** This probe uses synthetic draw commands. It cannot establish physical touch behavior, accessibility, full GPUI integration, frame pacing or optical parity with SwiftUI.
 
+## Check fractional lens movement
+
+Use a 96 DPI desktop. After one warmup, the [fractional probe](examples/live_window/fractional.rs) steps three Regular lenses horizontally in quarter-point increments, reversing twice in each appearance.
+
+```powershell
+.\live_window.exe adapter fractional-adapter --fractional
+if ($LASTEXITCODE) { throw "Inspect fractional-adapter/report.json" }
+.\live_window.exe warp fractional-warp --fractional
+if ($LASTEXITCODE) { throw "Inspect fractional-warp/report.json" }
+```
+
+Copy the two directories into a disposable checkout under `target/`. From that checkout, [restore the reference inputs](../../docs/integration.md#recheck-the-archived-comparisons) and compare each driver with SwiftUI.
+
+```sh
+python3 scripts/restore-study.py --fetch evidence/verification/shapes/fractional \
+  evidence/verification/shapes/sweeps 'evidence/interaction/shapes/*/swiftui/mask.png'
+python3 scripts/verify-default-sweeps.py --window target/fractional-adapter
+python3 scripts/verify-default-sweeps.py --window target/fractional-warp
+```
+
+Each of the 66 poses must match the visible 520 × 104 pixel strip within two levels per channel. The checker requires a matching DXGI presentation ID and an advancing refresh count for each pose. It reports the original 2× and matched 1× optical comparisons separately. The probe waits for confirmation between steps, so these results cannot establish continuous frame pacing.
+
 ## Repeat 100 recovery cycles
 
 Use `--stress` with new output directories to run the [recovery replay](examples/live_window/stress.rs). The ordinary capture command above is unchanged. Test each driver in its own run.

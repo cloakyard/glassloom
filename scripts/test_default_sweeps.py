@@ -76,6 +76,34 @@ class VisibleSweep(unittest.TestCase):
         with self.assertRaises(ValueError):
             grade(self.trace)
 
+    def test_window_receipts_require_matching_present_and_advancing_refresh(self):
+        receipts = study["dxgi_receipts"]
+        stats = [dict(error=-1), dict(present=1, refresh=41), dict(present=3, refresh=42),
+                 dict(present=4, refresh=42), dict(present=5, refresh=0)]
+        rows = [dict(submitted=i, dxgi=record, earlier=[]) for i, record in enumerate(stats, 1)]
+        rows[2]["earlier"] = [dict(present=2, refresh=41)]
+        self.assertEqual(receipts(rows), dict(acknowledged=3, distinct_refreshes=1, rereads=1))
+        rows[2]["earlier"] = [stats[2]]
+        with self.assertRaises(AssertionError):
+            receipts(rows)
+        rows[2]["earlier"] = []
+        rows[2]["submitted"] = 4
+        with self.assertRaises(AssertionError):
+            receipts(rows)
+
+    def test_rim_motion_residual_uses_the_projected_native_grid(self):
+        # An ideal 1× approximation can still differ on the original 2× grid.
+        mask = np.zeros((40, 40), dtype=bool)
+        mask[10:30, 10:30] = True
+        native = np.zeros((33, 40, 40, 3), dtype=np.int16)
+        native[2, 20, 30] = 8
+        actual = study["box"](native).repeat(2, axis=1).repeat(2, axis=2)
+        compare = study["horizontal_rim"]
+        self.assertEqual(compare(actual, native, mask)[1], 0)
+        bands, error = compare(2 * actual, native, mask)
+        self.assertGreater(error, 0)
+        np.testing.assert_array_equal(bands[:, 0], [0, error, error])
+
     def test_wrong_axis_fails_on_horizontal_split(self):
         # The first motion sequence must remain sensitive to direction when
         # the stationary backdrop runs horizontally across the frame.

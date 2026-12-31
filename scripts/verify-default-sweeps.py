@@ -190,13 +190,105 @@ def check(folder, *, horizontal=False):
     return results
 
 
+def dxgi_receipts(rows):
+    """Keep submitted IDs, DXGI acknowledgments and refresh counters distinct."""
+    last_id = matches = last_refresh = refreshes = rereads = 0
+    for row in rows:
+        sent, stats = row["submitted"], row["dxgi"]
+        assert sent > 0 and (not last_id or sent == last_id + 1)
+        last_id = sent
+        earlier = row["earlier"]
+        assert len(earlier) <= 2
+        assert all(s.get("present") != sent or not s["refresh"] for s in earlier)
+        rereads += len(earlier)
+        if "error" in stats or stats["present"] != sent:
+            continue
+        matches += 1
+        # SyncQPCTime describes a reference refresh, not when this window appeared.
+        if stats["refresh"] > last_refresh:
+            last_refresh = stats["refresh"]
+            refreshes += 1
+    return dict(acknowledged=matches, distinct_refreshes=refreshes, rereads=rereads)
+
+
+def horizontal_rim(actual, native, mask):
+    """Measure residual motion against a box-filtered reference at 96 DPI."""
+    erode = BASE["MOTION"]["SHAPES"]["erode"]
+    near = ~(erode(mask) | erode(~mask))
+    steps = [step // 2 for step in BASE["STEPS"][::2]]
+    projected = box(native).repeat(2, axis=1).repeat(2, axis=2)
+    totals = np.zeros((3, 3))
+    error = 0.
+    y, x = np.ogrid[:mask.shape[0], :mask.shape[1]]
+    half = abs(y + 0.5 - mask.shape[0] / 2)
+    for i, (a, b) in enumerate(zip(np.diff(actual[::2], axis=0), np.diff(projected[::2], axis=0), strict=True)):
+        residual = (a-b)**2
+        error += residual.sum()
+        p, q = steps[i:i+2]
+        rim = np.roll(near, p, axis=1) | np.roll(near, q, axis=1)
+        # Split the union of the two ±2 pt rim bands about the midpoint of travel.
+        dx = x + 0.5 - (mask.shape[1] + p + q) / 2
+        for row, region in zip(totals, (rim & (dx < -half), rim & (dx > half), rim), strict=True):
+            row += [residual[region].sum(), (a[region]*b[region]).sum(), (b[region]**2).sum()]
+    return totals, error
+
+
+def window_probe(folder):
+    """Grade live_window --fractional against the archived horizontal paths."""
+    report = json.loads((folder / "report.json").read_text())
+    assert report["mode"] == "fractional" and report["windowDpi"] == 96 and report["desktopVerified"]
+    rows = report["poses"]
+    assert len(rows) == 66
+    receipts = dxgi_receipts(rows)
+    print(report["adapter"], "66 poses", receipts)
+    motion = BASE["MOTION"]
+    origin = json.loads((ORIGINAL / "capture.json").read_text())
+    sweeps = json.loads((HERE / "capture.json").read_text())
+    for t, theme in enumerate(THEMES):
+        frames = []
+        for step, row in enumerate(rows[t*33:(t+1)*33]):
+            assert (row["theme"], row["step"]) == (theme, step)
+            desktop = row["desktop"]
+            assert desktop["verified"] and desktop["maxError"] <= 2 and desktop["withinTwo"] == 45
+            image = motion["SHAPES"]["read"](folder / f"{theme}-{step}.png", 1)
+            assert list(image[2*(352*5//6), 520]) == [64*(1+t), 16+6*step, 192]
+            frames.append(BASE["tiles"](image, 2))
+        masks = motion["SHAPES"]["read"](motion["ROOT"] / theme / "swiftui/mask.png", 2)
+        masks = np.split(BASE["tiles"](masks, 2)[:, :, 0] > 127, 3, axis=1)
+        measured = np.zeros((3, 3))
+        error = 0.
+        for i, actual in enumerate(np.split(np.stack(frames), 3, axis=2)):
+            # In the original study, rotate the paths until column i moved along x.
+            first, col = AXES[-i], AXES[i]
+            item = (sweeps[first] if i else origin)[theme]["apple"]
+            BASE["conditions"](item["metadata"], theme, True, axes=rotate(first))
+            native = BASE["read"](HERE / first if i else ORIGINAL, "apple", theme, item["order"])[col]
+            BASE["trajectory"](actual, "x", False)
+            BASE["trajectory"](native, "x", True)
+            original = BASE["response"](actual, native, 2)["closer_count"]
+            pixel = BASE["response"](box(actual), box(native), 2)["closer_count"]
+            print(theme, motion["COLORS"][i], "½ pt out of 16, original", original, "matched 1×", pixel)
+            values, total = horizontal_rim(actual, native, masks[i])
+            measured += values
+            error += total
+        print(theme, "left, right, whole rim · error share", np.round(measured[:, 0] / error, 4),
+              "gain", np.round(measured[:, 1] / measured[:, 2], 4))
+    assert receipts["distinct_refreshes"] == len(rows), "Missing per-window DXGI confirmation"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pack", type=Path)
     parser.add_argument("--folder", type=Path)
     parser.add_argument("--horizontal-split", action="store_true",
                         help="Use all six fresh paired runs over a horizontal color boundary")
+    parser.add_argument("--window", type=Path, help="Grade a live_window --fractional directory")
     args = parser.parse_args()
+    if args.window:
+        if not __debug__ or args.folder or args.pack or args.horizontal_split:
+            parser.error("Use --window alone with assertions enabled")
+        window_probe(args.window)
+        raise SystemExit
     if args.folder is None:
         args.folder = (Path("target") / "horizontal-sweeps") if args.horizontal_split else HERE
     if not __debug__ or (args.pack and args.folder.exists()):

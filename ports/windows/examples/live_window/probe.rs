@@ -5,6 +5,8 @@ mod glass_region;
 #[path = "../../renderer/glass_shader.rs"]
 mod glass_shader;
 
+#[path = "fractional.rs"]
+mod fractional;
 #[path = "stress.rs"]
 mod stress;
 
@@ -149,12 +151,12 @@ impl Window {
 
     // Compare only points belonging to this window. Never save desktop pixels.
     // A locked desktop or obscured client is distinct from a failed Present.
-    fn observe(&self, size: [u32; 2], bgra: &[u8]) -> Result<Value> {
+    fn observe(&self, size: [u32; 2], bgra: &[u8], lens_strip: bool) -> Result<Value> {
         // Do not redraw or replace the first backbuffer. DWM can still expose
         // the old size on the first read, so retain each observation in order.
         let mut attempts = Vec::new();
         for retries in 0..=4 {
-            let mut sample = self.sample(size, bgra)?;
+            let mut sample = self.sample(size, bgra, lens_strip)?;
             attempts.push(sample.clone());
             if sample["verified"] == true || retries == 4 {
                 sample["retries"] = json!(retries);
@@ -165,7 +167,11 @@ impl Window {
         unreachable!()
     }
 
-    fn sample(&self, [w, h]: [u32; 2], bgra: &[u8]) -> Result<Value> {
+    fn sample(&self, [w, h]: [u32; 2], bgra: &[u8], lens_strip: bool) -> Result<Value> {
+        ensure!(
+            bgra.len() == w as usize * h as usize * 4,
+            "Invalid client buffer size"
+        );
         self.pump()?;
         let mut origin = POINT::default();
         let (mut samples, mut matched, mut peak) = (0, 0, 0);
@@ -248,9 +254,27 @@ impl Window {
                 samples += 1;
                 matched += i32::from(err <= 2);
             }
+            // The sparse grid may miss the entire moving rim. Confirm client
+            // coverage first, then compare the full 104 px strip through the
+            // lenses. DWM can round the window corners outside the strip.
+            if lens_strip && matched == 45 {
+                ensure!([w, h] == [520, 352], "Unexpected lens dimensions");
+                let strip = 120 * 520 * 4..224 * 520 * 4;
+                let screen = std::slice::from_raw_parts(data.cast::<u8>(), bgra.len());
+                peak = peak.max(
+                    screen[strip.clone()]
+                        .chunks_exact(4)
+                        .zip(bgra[strip].chunks_exact(4))
+                        .map(|(a, b)| (0..3).map(|c| a[c].abs_diff(b[c])).max().unwrap())
+                        .max()
+                        .unwrap(),
+                );
+            }
         }
         eprintln!("  {matched}/{samples} desktop points matched, peak error {peak}");
-        Ok(json!({"sampled":samples,"withinTwo":matched,"maxError":peak,"verified":matched==45}))
+        Ok(
+            json!({"sampled":samples,"withinTwo":matched,"maxError":peak,"verified":matched==45 && peak<=2}),
+        )
     }
 }
 
@@ -451,10 +475,16 @@ impl Frame<'_> {
             ensure!(
                 draws.iter().any(|d| {
                     let [cx, cy, hw, hh, ..] = d.params;
-                    x >= (cx - hw).floor()
-                        && x < (cx + hw).ceil()
-                        && y >= (cy - hh).floor()
-                        && y < (cy + hh).ceil()
+                    // glass_draw includes the outer antialiasing pixel for continuous corners.
+                    let pad = if d.params[14] < 0. {
+                        d.params[5].ceil()
+                    } else {
+                        0.
+                    };
+                    x >= (cx - hw - pad).floor()
+                        && x < (cx + hw + pad).ceil()
+                        && y >= (cy - hh - pad).floor()
+                        && y < (cy + hh + pad).ceil()
                 }),
                 "{label} changed a pixel outside all lens bounds at {x}, {y}"
             );
@@ -560,7 +590,7 @@ fn exercise(
     // Start with a complete frame so the first paint after resizing or
     // restarting is directly comparable to the original.
     let combined = frame.present("combined", &input, &[a, b])?;
-    let desktop = window.observe(frame.size, &combined)?;
+    let desktop = window.observe(frame.size, &combined, false)?;
     capture(&dir.join(format!("{name}.png")), &combined, frame.size)?;
     if frame.size == [336, 192] {
         ensure!(
@@ -671,9 +701,10 @@ pub(super) fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().collect();
     let stress = args.len() == 4 && args[3] == "--stress";
     let device_only = args.len() == 4 && args[3] == "--device-only";
+    let fractional = args.len() == 4 && args[3] == "--fractional";
     ensure!(
-        args.len() == 3 || stress || device_only,
-        "Usage: live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY [--stress|--device-only]"
+        args.len() == 3 || stress || device_only || fractional,
+        "Usage: live_window.exe adapter|warp NEW_OUTPUT_DIRECTORY [--stress|--device-only|--fractional]"
     );
     let driver = match args[1].to_str() {
         Some("adapter") => D3D_DRIVER_TYPE_HARDWARE,
@@ -686,6 +717,8 @@ pub(super) fn main() -> Result<()> {
         stress::device_only(driver)
     } else if stress {
         stress::run(driver)
+    } else if fractional {
+        fractional::run(driver, dir)
     } else {
         run(driver, dir)
     };
