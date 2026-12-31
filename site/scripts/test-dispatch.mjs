@@ -36,6 +36,13 @@ async function restingGrip(page) {
   return page.locator("#grip").boundingBox();
 }
 
+// The grip commits on release. The sheet still paints the drag height
+// while its spring travels to the recorded resting detent.
+async function checkSnap(page,height) {
+  assert.equal(await page.locator("#grip").getAttribute("aria-valuenow"),String(height));
+  await waitForPresentation(page.locator(".gl-sheet[open]"));
+}
+
 async function replay(page,live) {
   await page.goto(url.href);
   await page.waitForFunction(() => /^(WebGPU|Opaque)/.test(document.querySelector("#renderer").innerText));
@@ -81,7 +88,8 @@ async function replay(page,live) {
       }
     } else if (command) await page.keyboard.press(keys[op]);
     // Match the desktop resting masks after the row finishes its spring.
-    if (op==="up") await waitForPresentation(page.locator(".message:visible").first());
+    if (step==="snap") await checkSnap(page,mac.sheetHeightPt[step]);
+    else if (op==="up") await waitForPresentation(page.locator(".message:visible").first());
     const controls = linux[i].controls;
     const actual = await page.evaluate(observe);
     const expected = controls.find(c => c.focused).name;
@@ -234,6 +242,7 @@ async function touch(browser,errors) {
     await send("touchStart",move(0));
     await send("touchMove",move(180));
     await send("touchEnd");
+    await checkSnap(page,350);
     assert.equal((await page.evaluate(observe)).sheet,350);
     const middle = await restingGrip(page);
     const rise = dy => ({x:middle.x+middle.width/2, y:middle.y+16-dy,id:1});
