@@ -63,9 +63,11 @@ async function setup({mode,scenario}) {
     };
     return;
   }
+  const reset = scenario.startsWith("reset");
+  if (reset) form.insertAdjacentHTML("beforeend",'<div data-scopes><input type="radio" name="scope"><input type="radio" name="scope"></div>');
   const control = mountSearch(form,{matches:()=>data,
     onHighlight:item=>previews.push(item?.id ?? null),
-    onSubmit:({item})=>results.push(item?.id ?? null),
+    onSubmit:({item,query,scope})=>results.push(reset ? [query,scope,form.elements.scope[scope].checked] : item?.id ?? query),
     onChange({query}) {
       if (query==="Lake" && scenario==="submitDestroy") {
         control.destroy();
@@ -78,6 +80,7 @@ async function setup({mode,scenario}) {
     }});
   const focus = () => input.getRootNode().activeElement;
   input.focus();
+  if (reset) form.elements.scope[1].click();
   const [first,second,last] = list.children;
   window.test = {
     destroy() { control.destroy(); host.remove(); },
@@ -88,6 +91,10 @@ async function setup({mode,scenario}) {
         active:input.hasAttribute("aria-activedescendant")};
     },
     change() {
+      if (reset) {
+        if (scenario==="resetVeto") form.onreset = event=>event.preventDefault();
+        form.reset();
+      }
       if (scenario==="enterMove") form.addEventListener("keydown",()=>next.focus(),{capture:true,once:true});
       if (scenario==="remove") first.remove();
       if (scenario==="revoke") first.setAttribute("aria-disabled","true");
@@ -95,7 +102,7 @@ async function setup({mode,scenario}) {
       if (scenario==="replace") first.replaceWith(first.cloneNode(true));
     },
     point() {
-      const {x,y,width,height} = second.getBoundingClientRect();
+      const {x,y,width,height} = (scenario==="caret" ? input : second).getBoundingClientRect();
       return [x+width/2,y+height/2];
     },
   };
@@ -106,6 +113,15 @@ async function setup({mode,scenario}) {
   if (scenario==="reverse") { last.hidden = true; second.style.display = "none"; }
   if (scenario==="allDisabled") list.setAttribute("aria-disabled","true");
   if (scenario==="reorder" || scenario==="touch") list.prepend(second);
+  if (scenario==="holdDisabled") second.setAttribute("aria-disabled","true");
+  // Mutate after the initial contact, before the browser resolves its
+  // compatibility click. The original suggestion must own the whole tap.
+  if (scenario.startsWith("hold")) list.addEventListener(scenario==="holdLift" ? "pointerup" : "touchstart",()=>{
+    if (scenario==="holdDisabled") second.removeAttribute("aria-disabled");
+    else if (scenario==="holdMove") list.prepend(second);
+    else if (scenario==="holdHide") second.hidden = true;
+    else { data.shift(); control.refresh(); }
+  },{once:true});
   if (scenario==="reorder") second.click();
   if (scenario==="movedData") { data.reverse(); first.click(); }
   if (scenario==="stale") {
@@ -126,7 +142,9 @@ async function setup({mode,scenario}) {
 }
 
 const invalid = ["remove","revoke","lockList","replace","enterMove","submitDestroy"];
+const editing = ["caret","Home","End","Meta+a","Escape","reset","resetVeto"];
 const scenarios = [...invalid,"skip","reverse","allDisabled","reorder","touch","movedData",
+  ...editing,"holdMove","holdHide","holdDisabled","holdRefresh","holdLift",
   "stale","disabledClick","hiddenClick","nested","clearRedirect","clearDestroy","clearHide","plain",
   "during-refresh","during-destroy","during-preview","during-provider","during-renderer","during-completion"];
 function expected(scenario) {
@@ -137,6 +155,15 @@ function expected(scenario) {
     return {changes,results:[],visible:"Lagoon",expanded:"true"};
   }
   const state = {query:"La",results:[],previews:[],submits:0,focus:"search",text:"",selected:[],active:false};
+  if (editing.includes(scenario)) {
+    state.previews = [0,null];
+    if (scenario==="resetVeto") {
+      state.query = "Lake";
+      state.results = [["Lake",1,true]];
+    } else if (scenario==="reset") {
+      state.results = [["La",0,true]];
+    } else if (scenario!=="Escape") state.results = ["La"];
+  }
   if (invalid.includes(scenario)) state.previews = [0,null];
   if (["enterMove","submitDestroy"].includes(scenario)) {
     state.focus = "next";
@@ -177,7 +204,20 @@ for (const engine of [chromium,firefox,webkit]) {
         await page.evaluate(()=>test.change());
         if (scenario!=="allDisabled") await page.keyboard.press("Enter");
       }
-      if (scenario==="touch") await page.touchscreen.tap(...await page.evaluate(()=>test.point()));
+      if (scenario==="touch" || scenario.startsWith("hold"))
+        await page.touchscreen.tap(...await page.evaluate(()=>test.point()));
+      if (editing.includes(scenario)) {
+        if (scenario.startsWith("reset")) await page.keyboard.type("g");
+        await page.keyboard.press("ArrowDown");
+        if (scenario.startsWith("reset")) await page.evaluate(()=>test.change());
+        else if (scenario==="caret") await page.mouse.click(...await page.evaluate(()=>test.point()));
+        else if (scenario==="Escape") {
+          await page.keyboard.down("Escape");
+          await page.keyboard.down("Escape");
+          await page.keyboard.up("Escape");
+        } else await page.keyboard.press(scenario);
+        if (scenario!=="Escape") await page.keyboard.press("Enter");
+      }
       if (["clearRedirect","clearDestroy","enterMove","submitDestroy"].includes(scenario)) await page.keyboard.type("Q");
       const state = await page.evaluate(()=>test.state());
       const target = expected(scenario);

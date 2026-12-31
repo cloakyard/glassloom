@@ -1,5 +1,5 @@
 import {followEditingViewport, revealItem} from "./editing-viewport.mjs";
-import {disabledRegion,preventReturnRepeat} from "./contact.mjs";
+import {afterFormReset, disabledRegion, preventReturnRepeat, watchFormReset} from "./contact.mjs";
 
 // A native editor owns selection, undo and marked text. The host supplies
 // synchronous {id, name, ...} matches in display order and renders the results.
@@ -18,7 +18,13 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   const active = () => input.getRootNode().activeElement;
   const available = node => root.contains(node) && !node.matches(":disabled") &&
     !node.closest("[hidden]") && !disabledRegion(node);
-  let query = input.value, scope = Math.max(0, scopes.findIndex(node => node.checked));
+  function checkedScope() {
+    const index = scopes.findIndex(node => node.checked);
+    if (index >= 0) return index;
+    if (scopes.length) scopes[0].checked = true;
+    return 0;
+  }
+  let query = input.value, scope = checkedScope();
   let composing = false, cursor, results = [], serial = 0, revision = 0, request = 0;
   // Keep the displayed record with its own option. A host may reorder
   // results or insert a stale node while the popup is still visible.
@@ -196,6 +202,13 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
     } else group.hidden = true;
   });
   listen(input, "compositionstart", () => { composing = true; close(); });
+  // Native reset restores the defaults without input or change events.
+  watchFormReset(input, events.signal, event => afterFormReset(input, events.signal, event, () => {
+    composing = false;
+    query = input.value;
+    scope = checkedScope();
+    refresh(false);
+  }));
   function edit() {
     if (query === input.value) return;
     query = input.value;
@@ -204,20 +217,27 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
   listen(input, "compositionend", () => { composing = false; edit(); });
   listen(input, "beforeinput", event => { if (!available(input)) event.preventDefault(); });
   listen(input, "input", event => { if (!composing && !event.isComposing) edit(); });
+  listen(input, "pointerdown", event => {
+    if (cursor && event.isPrimary && !event.button && !event.defaultPrevented) highlight();
+  });
   listen(input, "keydown", event => {
-    if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229 ||
-        event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || composing || event.isComposing || event.keyCode === 229) return;
     const key = event.key;
     // A capture handler can move focus before this key reaches the field.
     if (active() !== input || !available(input)) {
       if (key === "Enter") event.preventDefault();
       return;
     }
-    if (event.ctrlKey && !event.shiftKey && scopes.length && (key === "PageUp" || key === "PageDown")) {
-      stepScope(key === "PageUp" ? -1 : 1);
-    } else if (key === "ArrowLeft" || key === "ArrowRight" || (event.ctrlKey && key === "a")) {
+    // Returning to the caret abandons the preview, including Command+A
+    // and word or line navigation on a hardware keyboard.
+    if (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End" ||
+        ((event.ctrlKey || event.metaKey) && key === "a")) {
       highlight();
       return;
+    }
+    if (event.metaKey || event.altKey) return;
+    if (event.ctrlKey && !event.shiftKey && scopes.length && (key === "PageUp" || key === "PageDown")) {
+      stepScope(key === "PageUp" ? -1 : 1);
     } else if (event.ctrlKey || event.shiftKey) return;
     else if (key === "ArrowDown" || key === "ArrowUp") {
       if (list.hidden) suggest();
@@ -228,15 +248,24 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
       if (cursor && !current(cursor)) close();
       else if (!event.repeat) submit(cursor);
     } else if (key === "Escape") {
+      if (event.repeat) return event.preventDefault();
       if (!list.hidden) close();
       else { clear(); if (!events.signal.aborted) input.blur(); }
     } else return;
     event.preventDefault();
   });
-  listen(list, "pointerdown", event => event.preventDefault());
+  // A touch can outlive its option. Some browsers retarget the click
+  // after a refresh or reorder. Keyboard and assistive clicks have no press.
+  let pressed;
+  listen(list, "pointerdown", event => {
+    event.preventDefault();
+    const option = event.target.closest('[role="option"]');
+    pressed = available(option) ? option.id : null;
+  });
   listen(list, "click", event => {
     if (event.defaultPrevented || composing || active() !== input || !available(input)) return;
     const option = event.target.closest('[role="option"]');
+    if (event.detail && pressed !== option?.id) return;
     if (current(option)) submit(option);
   });
   // Clicking the text of a label can blur the editor before the browser
@@ -273,7 +302,6 @@ export function mountSearch(root, {matches, renderSuggestion, onChange = () => {
       if (available(button) && available(input)) clear();
     });
   }
-  if (scopes.length) scopes[scope].checked = true;
   if (group) group.hidden = !editing(active());
   refresh();
   return {refresh: refreshResults, clear, destroy() {
