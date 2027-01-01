@@ -29,6 +29,6 @@ With the [site test dependencies](../../release/README.md#rehearse-the-npm-packa
 node site/scripts/test-launchers.mjs
 ```
 
-The test routes touch gestures through Chromium. WebKit and Firefox use browser taps and mouse drags. It checks cancellation, release outside a button, selection on release, keyboard changes, composition during reset, switching apps, enlarged text, zoom, right-to-left layout and reduced motion. Check print preview and PNG content separately.
+The test routes touch gestures through Chromium. WebKit and Firefox use browser taps and mouse drags. It checks cancellation, release outside a button, selection on release, keyboard changes, composition during reset, switching apps, enlarged text, zoom, right-to-left layout and reduced motion. It also checks that tab labels stay visible during increased-contrast drags and that every photo caption has at least 4.5∶1 contrast in four viewport sizes. Check print preview and PNG content separately.
 
 The [app](main.js) uses the same dock geometry for navigation and value pickers. Only the photo and shading enter the shared glass backdrop. The samples, editable text and exported pixels stay on the content side. The CSS includes safe areas for an edge-to-edge WebView.

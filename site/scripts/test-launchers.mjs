@@ -23,6 +23,37 @@ async function visibleInk(page) {
   }
 }
 
+// The caption moves across the photo as the viewport changes. Check the
+// brightest pixel behind its white text, without counting the text shadow.
+async function captions(page) {
+  let minimum=Infinity;
+  for (const [width,height] of [[390,844],[844,390],[1024,768],[1280,1000]]) {
+    await page.setViewportSize({width,height});
+    for (const app of ["pdf","resume","img"]) {
+      await page.evaluate(app=>location.hash="cloak"+app,app);
+      await page.waitForFunction(app=>document.getElementById(app).ariaSelected==="true",app);
+      const caption=page.locator("figcaption:visible");
+      await caption.scrollIntoViewIfNeeded();
+      await painted(page);
+      const ratio=await caption.evaluate(el=>{
+        const art=document.getElementById("art"), box=art.getBoundingClientRect(), r=el.getBoundingClientRect();
+        if (!el.textContent || getComputedStyle(el).color!=="rgb(255, 255, 255)" ||
+            r.top<box.top || r.bottom>box.bottom) return 0;
+        const x=art.width/box.width, y=art.height/box.height;
+        const {data}=art.getContext("2d").getImageData((r.left-box.left)*x,(r.top-box.top)*y,r.width*x,r.height*y);
+        const channel=v=>v<=10 ? v/3294.6 : ((v/255+.055)/1.055)**2.4;
+        let peak=0;
+        for (let i=0;i<data.length;i+=4)
+          peak=Math.max(peak,.2126*channel(data[i])+.7152*channel(data[i+1])+.0722*channel(data[i+2]));
+        return 1.05/(peak+.05);
+      });
+      assert.ok(ratio>=4.5,[app,width,height,"caption contrast",ratio].join(" "));
+      minimum=Math.min(minimum,ratio);
+    }
+  }
+  return minimum;
+}
+
 async function layouts(page) {
   for (const dir of ["ltr","rtl"]) for (const width of [320,390,820,1280]) {
     await page.setViewportSize({width,height:844});
@@ -164,7 +195,7 @@ for (const engine of [chromium,webkit,firefox]) {
         await hold(tabs.first(),tabs.nth(1),()=>visibleInk(page));
         await selected(tabs.nth(1));
         await page.emulateMedia({contrast:"no-preference"});
-        await page.setViewportSize({width:1280,height:1000});
+        console.log(engine.name(),"minimum caption contrast",await captions(page));
         await ui("#img").tap();
         await painted(page);
         // Reproject the selected lens at fractional zoom without a
