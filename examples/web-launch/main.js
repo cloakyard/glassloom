@@ -186,7 +186,9 @@ surface = mountSurface({
     const shade = ctx.createLinearGradient(0,0,w,h*.35);
     shade.addColorStop(0,"#06101edb");
     shade.addColorStop(.55,"#071426aa");
-    shade.addColorStop(1,w/h<1 ? "#0d122280" : "#0d122243");
+    // The caption can cross white foam as the viewport changes. Keep
+    // 4.5:1 contrast for white text even at the light end of the shade.
+    shade.addColorStop(1,"#0d122298");
     ctx.fillStyle = shade;
     ctx.fillRect(0,0,w,h);
   },

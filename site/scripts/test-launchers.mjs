@@ -2,9 +2,26 @@
 // Chromium, real taps and mouse drags in WebKit and Firefox.
 import {chromium,firefox,webkit} from "playwright";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 
 const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const painted = page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+
+// A contrast fill can cover GPU text even when the accessible label is
+// correct. Sample only the center of each slot to exclude both outlines.
+async function visibleInk(page) {
+  await painted(page);
+  const frame=sharp(await page.screenshot({scale:"css"}));
+  const slots=page.locator("#apps button, section:visible [role=radio]");
+  for (const slot of await slots.all()) {
+    const {x,y,width,height}=await slot.boundingBox();
+    const pixels=await frame.clone().extract({
+      left:Math.ceil(x+width*.2),top:Math.ceil(y+height*.25),
+      width:Math.floor(width*.6),height:Math.floor(height*.5)
+    }).greyscale().raw().toBuffer();
+    assert.ok(pixels.filter(value=>value>170).length>=24,"Dim or obscured "+await slot.textContent());
+  }
+}
 
 async function layouts(page) {
   for (const dir of ["ltr","rtl"]) for (const width of [320,390,820,1280]) {
@@ -141,6 +158,12 @@ for (const engine of [chromium,webkit,firefox]) {
         }
         await layouts(page);
       } else {
+        await page.emulateMedia({contrast:"more"});
+        await visibleInk(page);
+        await hold(first,last,()=>visibleInk(page));
+        await hold(tabs.first(),tabs.nth(1),()=>visibleInk(page));
+        await selected(tabs.nth(1));
+        await page.emulateMedia({contrast:"no-preference"});
         await page.setViewportSize({width:1280,height:1000});
         await ui("#img").tap();
         await painted(page);
