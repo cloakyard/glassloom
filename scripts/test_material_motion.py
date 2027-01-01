@@ -42,6 +42,25 @@ class MaterialReversal(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "sample mismatch"):
             STUDY["reversal_metrics"](self.shots)
 
+    def test_backdrop_checks_each_plate_beyond_the_top_strip(self):
+        check = STUDY["check_backdrop"]
+        source = np.zeros((160, 1600, 3), np.uint8)
+        face = source.copy()
+        face[:8, :128] = 255  # draw counter
+        face[16:144, 16:304] = 255  # glass
+        check(source, face, "Web")
+        for cell in range(5):
+            for y, x in ((8, 160), (146, 160), (80, 13), (80, 306)):
+                pixel = face[y, cell * 320 + x]
+                pixel[1] = 2
+                with self.assertRaises(AssertionError):
+                    check(source, face, "Web")
+                check(source, face, "SwiftUI", tolerance=2)
+                pixel[1] = 255
+                with self.assertRaises(AssertionError):
+                    check(source, face, "SwiftUI", tolerance=2)
+                pixel[1] = 0
+
     def test_plate_regions_separate_curved_rim_from_face_and_frame_counter(self):
         masks = STUDY["plate_regions"]()
         rim, face = masks["rim"], masks["interior"]

@@ -180,6 +180,23 @@ def check_policy_pair(run, index, stamp):
     assert after == dict(before, n=stamp, protectText=False), "unmatched default backdrop"
 
 
+def check_backdrop(source, face, label, *, tolerance=0):
+    """Compare all four exposed edges of every 2x plate, excluding the stamp."""
+    assert source.shape == face.shape == (160, 1600, 3), label
+    # The plates start 16 px inside each cell. Leave two guard pixels
+    # for antialiasing. The first eight rows can carry a different draw ID.
+    def borders(frame):
+        cells = frame.reshape(160, 5, 320, 3)
+        return frame[8:14], frame[-14:], cells[14:-14, :, :14], cells[14:-14, :, -14:]
+
+    edges = ("top", "bottom", "left", "right")
+    for edge, expected, actual in zip(edges, borders(source), borders(face), strict=True):
+        if tolerance:
+            assert np.abs(expected.astype(np.int16) - actual).max() <= tolerance, (label, edge)
+        else:
+            assert np.array_equal(expected, actual), (label, edge)
+
+
 def plate_regions():
     """Pixel centers on the five 144 × 64 pt, radius 16 pt circular-corner plates at 2×."""
     y, x = np.ogrid[:160, :320]
@@ -256,15 +273,15 @@ def compare_swiftui(source, folder, metal=None):
             web = rgb(source / f"webgpu-{i}.png")[::-1][:160]
             gl = rgb(source / f"webgl2-{i}.png")[::-1][:160]
             assert frame_id(art, swift) == frame_id(art, web) == run["ids"][i], name
-            # Check unglazed strips, allowing color conversion on ScreenCaptureKit.
-            assert np.array_equal(art[8:14], web[8:14]), name
-            assert np.abs(art[8:14].astype(np.int16) - swift[8:14]).max() <= 2, name
+            # Only ScreenCaptureKit may round colors during conversion.
+            check_backdrop(art, swift, name, tolerance=2)
             defaults = []
-            for renderer in (run, gl_run):
+            for renderer, protected in ((run, web), (gl_run, gl)):
+                check_backdrop(art, protected, (name, renderer["stem"], "protected"))
                 shot = rgb(source / f"{renderer['stem']}-default-{i}.png")
                 face = shot[::-1][:160]
                 check_policy_pair(renderer, i, frame_id(shot, face))
-                assert np.array_equal(art[8:14], face[8:14]), name
+                check_backdrop(art, face, (name, renderer["stem"], "default"))
                 defaults.append(face)
             row = frames[i - start]
             row[:5] = [plates(image) for image in (swift, web, defaults[0], gl, defaults[1])]
@@ -275,7 +292,7 @@ def compare_swiftui(source, folder, metal=None):
                 assert (pair[..., 3] == 255).all(), (name, "transparent Metal frame")
                 for dest, face in zip(row[5:], pair[..., :3], strict=True):
                     assert frame_id(art, face) == run["ids"][i], name
-                    assert np.array_equal(art[8:14], face[8:14]), (name, "Metal source mismatch")
+                    check_backdrop(art, face, (name, "Metal"))
                     dest[:] = plates(face)
                 assert not np.array_equal(row[5][center], row[6][center]), (name, "unchanged Metal text policy")
         scores = {key: region_motion(frames, mask) for key, mask in regions.items()}

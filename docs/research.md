@@ -4394,6 +4394,10 @@ Across 17 positions of a moving one-point bar, mean peak-to-peak variation fell 
 
 In the [333 × 247 overlay test](../site/scripts/test-overlay-consumer.mjs), the wider Regular filter raised the upload from 15,300 to 32,292 pixels with the previous padding. Computing the required parent texels at each mip reduced it to 16,171. This still costs 5.7% more pixels than the old radius. A separate check against forced full uploads matched 640 alternating frames across both GPU paths, five thicknesses and four odd canvas sizes at 1×, 1.25×, 1.5× and 2×.
 
+**0.3.0 Web recheck.** On macOS 27.3.1 (26C91, M2 Max), Chromium 161 ran both scripted pans above with `glassloom-5bb9384c42894fdd`. Repeat the [SwiftUI reversal commands](#photo-reversals-on-web-and-swiftui) with the extracted Web package. All four exposed edges of each plate matched the source in 160 poses, exactly on WebGPU and WebGL 2 and within two channel levels on SwiftUI. Both Web renderers agreed on all 1,400 movement steps per policy. Light Ultra Thin over coffee still had 39.21/255 mean rim error by default and 44.77 with text protection.
+
+The [packaged chart](../site/scripts/test-material-package.mjs) passed 632 image checks across Apple GPU, software and opaque paths. A trial with blur radii from 15 to 16 pt in 0.25 pt increments reduced stripe error from 0.243 to 0.107 and transition width error from 95.59 to 92.33 pt. Dark Ultra Thick brickwork lost one of three levels of movement in the center pan on both renderers. We retained the existing radii.
+
 #### Diagonal stripes and moving photographs on Web
 
 On December 31, Chromium 161 on macOS 27.3.1 (26C91, M2 Max) drew the five materials in `glassloom-7184d373eeca7760` over two diagonal stripe directions and three reversing photographs. The test used scripted movement, two panel sizes, both appearances and 1×, 1.5× and 2× scale. WebGPU and WebGL 2 matched byte for byte in the sampled regions across 132 sequences, 4,596 positions and 22,980 material draws per renderer. Every material showed movement on every photo and reproduced its earlier pixels on return.
