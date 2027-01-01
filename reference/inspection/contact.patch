@@ -1,72 +1,57 @@
---- a/src/platform.rs
-+++ b/src/platform.rs
-@@ -80,6 +80,8 @@
- pub(crate) use linux::*;
- #[cfg(target_os = "macos")]
- pub(crate) use mac::*;
-+#[cfg(target_os = "macos")]
-+pub use mac::InspectContacts;
- pub use semantic_version::SemanticVersion;
- #[cfg(any(test, feature = "test-support"))]
- pub(crate) use test::*;
---- a/src/platform/mac.rs
-+++ b/src/platform/mac.rs
-@@ -54,5 +54,58 @@
- pub(crate) use platform::*;
- pub(crate) use window::*;
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1606,4 +1606,5 @@
+     last_input_modality: InputModality,
+     touch_tap: bool,
++    inspection_routes: Vec<&'static str>,
+     touch_hold: bool,
+     touch_route: touch_route::Route,
+@@ -2876,4 +2877,5 @@
+             last_input_modality: InputModality::Mouse,
+             touch_tap: false,
++            inspection_routes: Vec::new(),
+             touch_hold: false,
+             touch_route: touch_route::Route::default(),
+@@ -7235,4 +7237,14 @@
+     }
  
-+/// Synthetic direct contacts for one inspection window. Keep this state
-+/// across samples, including the lifts after a second finger interrupts.
-+#[derive(Default)]
-+pub struct InspectContacts(touch::Contacts);
-+
-+impl InspectContacts {
-+    /// Feed a sample in logical points, measured from the top left. The
-+    /// returned actions include drag offers that fall through to scrolling.
-+    pub fn send(
-+        &self,
-+        id: u32,
-+        phase: crate::TouchPhase,
-+        point: [f32; 2],
-+        timestamp: std::time::Duration,
-+        w: &mut crate::Window,
-+        cx: &mut crate::App,
-+    ) -> Vec<&'static str> {
-+        use crate::TouchPhase;
-+        use touch::{Action, Phase};
-+
-+        let phase = match phase {
-+            TouchPhase::Started => Phase::Started,
-+            TouchPhase::Moved => Phase::Moved,
-+            TouchPhase::Ended => Phase::Ended,
-+            TouchPhase::Cancelled => Phase::Cancelled,
-+        };
-+        let mut actions = Vec::new();
-+        self.0.input(id, phase, point, |action| {
-+            actions.push(match &action {
-+                Action::Begin(..) => "begin",
-+                Action::CancelPress => "cancel-press",
-+                Action::Tap(..) => "tap",
-+                Action::Drag(Phase::Started, ..) => "drag-started",
-+                Action::Drag(Phase::Moved, ..) => "drag-moved",
-+                Action::Drag(Phase::Ended, ..) => "drag-ended",
-+                Action::Drag(Phase::Cancelled, ..) => "drag-cancelled",
-+                Action::Scroll(Phase::Started, ..) => "scroll-started",
-+                Action::Scroll(Phase::Moved, ..) => "scroll-moved",
-+                Action::Scroll(Phase::Ended, ..) => "scroll-ended",
-+                Action::Scroll(Phase::Cancelled, ..) => "scroll-cancelled",
-+                Action::Hold(Phase::Started, ..) => "hold-started",
-+                Action::Hold(Phase::Moved, ..) => "hold-moved",
-+                Action::Hold(Phase::Ended, ..) => "hold-ended",
-+                Action::Hold(Phase::Cancelled, ..) => "hold-cancelled",
-+            });
-+            touch_events::dispatch(action, timestamp, crate::Modifiers::default(), &mut |event| {
-+                w.dispatch_event(event, cx)
-+            })
-+        });
-+        actions
++    /// Dispatch a real GPUI contact and return the offers made by its recognizer.
++    pub fn inspect_contact(&mut self, event: TouchEvent, cx: &mut App) -> Vec<&'static str> {
++        self.inspection_routes.clear();
++        if event.phase == crate::TouchPhase::Cancelled && self.touch_gestures.pending_contact() {
++            self.inspection_routes.push("cancel-press");
++        }
++        self.dispatch_event(PlatformInput::Touch(event), cx);
++        std::mem::take(&mut self.inspection_routes)
 +    }
-+}
 +
- #[cfg(feature = "font-kit")]
- pub(crate) use text_system::*;
+     /// Runs the portable gesture recognizer over a raw touch event and
+     /// dispatches whatever it resolves (scroll steps, synthesized taps)
+@@ -7292,4 +7304,27 @@
+ 
+     fn dispatch_recognized_touch_gesture(&mut self, gesture: RecognizedTouchGesture, cx: &mut App) {
++        use crate::TouchPhase::{Started, Moved, Ended, Cancelled};
++        self.inspection_routes.push(match &gesture {
++            RecognizedTouchGesture::Tap { .. } => "tap",
++            RecognizedTouchGesture::TouchDrag(drag) => match drag.phase {
++                Started if drag.start_position == drag.position => "begin",
++                Started => "drag-started",
++                Moved => "drag-moved",
++                Ended => "drag-ended",
++                Cancelled => "drag-cancelled",
++            },
++            RecognizedTouchGesture::Scroll(scroll) => match scroll.touch_phase {
++                Started => "scroll-started",
++                Moved => "scroll-moved",
++                Ended => "scroll-ended",
++                Cancelled => "scroll-cancelled",
++            },
++            RecognizedTouchGesture::LongPress(hold) => match hold.phase {
++                Started => "hold-started",
++                Moved => "hold-moved",
++                Ended => "hold-ended",
++                Cancelled => "hold-cancelled",
++            },
++        });
+         match gesture {
+             RecognizedTouchGesture::Scroll(scroll_wheel) => {

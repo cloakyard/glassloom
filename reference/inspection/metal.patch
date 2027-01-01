@@ -1,232 +1,93 @@
---- a/src/platform/mac/metal_renderer.rs
-+++ b/src/platform/mac/metal_renderer.rs
-@@ -413,7 +413,10 @@
-     fn prepare_path_intermediate_textures(&mut self, scene: &Scene, size: Size<DevicePixels>) {
-         // A full-size resolve target and its 4x MSAA attachment are only
-         // needed once a path survives clipping. Retain them between frames.
--        if scene.paths.is_empty() || self.path_intermediate_texture.is_some() {
-+        // Offscreen inspection can resize without an AppKit backing change.
-+        if scene.paths.is_empty() || self.path_intermediate_texture.as_ref().is_some_and(|texture| {
-+            texture.width() == size.width.0 as u64 && texture.height() == size.height.0 as u64
-+        }) {
-             return;
-         }
-         // A view can still be zero-sized before its first layout.
-@@ -515,7 +518,7 @@
-             let mut instance_buffer = self.instance_buffer_pool.lock().acquire(&self.device);
- 
-             let command_buffer =
--                self.draw_primitives(scene, &mut instance_buffer, drawable, viewport_size);
-+                self.draw_primitives(scene, &mut instance_buffer, drawable.texture(), viewport_size);
- 
-             match command_buffer {
-                 Ok(command_buffer) => {
-@@ -601,13 +604,111 @@
-                 }
-             }
-         }
+--- a/crates/gpui_platform_apple/src/metal_renderer.rs
++++ b/crates/gpui_platform_apple/src/metal_renderer.rs
+@@ -10,7 +10,6 @@
+     AtlasTextureId, Bounds, ContentMask, DevicePixels, PaintSurface, PaintedPath, PrimitiveBatch,
+     ScaledPixels, Scene, Size, quad_depth, quad_depth_scale, size,
+ };
+-#[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+ use image::RgbaImage;
+ use objc2::{Message, rc::Retained, runtime::ProtocolObject};
+ use objc2_core_foundation::{CFRetained, CGSize};
+@@ -21,7 +20,6 @@
+     CVPixelBufferGetWidthOfPlane, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, kCVReturnSuccess,
+ };
+ use objc2_foundation::{NSRange, NSString};
+-#[cfg(any(test, feature = "bench-support"))]
+ use objc2_metal::MTLCommandBufferStatus;
+ #[cfg(target_os = "macos")]
+ use objc2_metal::MTLCopyAllDevices;
+@@ -34,7 +32,6 @@
+     MTLResourceOptions, MTLStorageMode, MTLStoreAction, MTLTexture, MTLTextureDescriptor,
+     MTLTextureUsage, MTLViewport,
+ };
+-#[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+ use objc2_metal::{MTLBlitCommandEncoder, MTLOrigin, MTLRegion, MTLSize};
+ use objc2_quartz_core::{CAMetalDrawable, CAMetalLayer};
+ use parking_lot::Mutex;
+@@ -673,6 +670,41 @@
+     /// back, without presenting anything.
+     #[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+     fn render_offscreen(&mut self, scene: &Scene, size: Size<DevicePixels>) -> Result<RgbaImage> {
++        Ok(self.inspect_offscreen(scene, size)?.0)
 +    }
 +
-+    /// Render the full scene without acquiring or presenting a layer drawable.
-+    /// Return straight RGBA8, the device name and scene GPU time in milliseconds.
-+    pub(crate) fn inspect_frame(
-+        &mut self,
-+        scene: &Scene,
-+        viewport_size: Size<DevicePixels>,
-+    ) -> (Vec<u8>, String, f64) {
-+        let (w, h) = (viewport_size.width.0, viewport_size.height.0);
-+        assert!(
-+            (1..=16384).contains(&w) && (1..=16384).contains(&h),
-+            "invalid Metal inspection viewport {w} × {h}"
-+        );
-+        let (width, height) = (w as u64, h as u64);
-+        let row_bytes = width * 4;
-+        let pitch = row_bytes.next_multiple_of(256);
-+        let bytes = pitch * height;
-+        let descriptor = metal::TextureDescriptor::new();
-+        descriptor.set_width(width);
-+        descriptor.set_height(height);
-+        descriptor.set_pixel_format(MTLPixelFormat::BGRA8Unorm);
-+        descriptor.set_storage_mode(metal::MTLStorageMode::Private);
-+        descriptor.set_usage(metal::MTLTextureUsage::RenderTarget);
-+        // The metal crate's convenience constructors assume successful allocation.
-+        // Both new* selectors return owned objects. Reject nil before wrapping.
-+        let target = unsafe {
-+            let raw: *mut metal::MTLTexture =
-+                msg_send![&*self.device, newTextureWithDescriptor: &*descriptor];
-+            assert!(!raw.is_null(), "could not allocate Metal inspection target");
-+            metal::Texture::from_ptr(raw)
-+        };
-+        let readback = unsafe {
-+            let raw: *mut metal::MTLBuffer = msg_send![&*self.device,
-+                newBufferWithLength: bytes options: MTLResourceOptions::StorageModeShared];
-+            assert!(!raw.is_null(), "could not allocate Metal inspection buffer");
-+            metal::Buffer::from_ptr(raw)
-+        };
-+
-+        self.prepare_path_intermediate_textures(scene, viewport_size);
-+        let (draw, instances) = loop {
-+            let mut instances = self.instance_buffer_pool.lock().acquire(&self.device);
-+            match self.draw_primitives(scene, &mut instances, &target, viewport_size) {
-+                Ok(commands) => break (commands, instances),
-+                Err(error) => {
-+                    let mut pool = self.instance_buffer_pool.lock();
-+                    let size = pool.buffer_size;
-+                    assert!(size < 256 * 1024 * 1024, "inspection failed: {error}");
-+                    pool.reset(size * 2);
-+                }
++    /// Straight RGBA pixels and actual command buffer time, without a drawable.
++    pub fn inspect_frame(&mut self, scene: &Scene, size: Size<DevicePixels>) -> (Vec<u8>, String, f64) {
++        assert!((1..=16384).contains(&size.width.0) && (1..=16384).contains(&size.height.0));
++        objc2::rc::autoreleasepool(|_| {
++            let (image, gpu_ms) = self.inspect_offscreen(scene, size).expect("Metal inspection");
++            let mut pixels = image.into_raw();
++            #[repr(C)]
++            struct Buffer {
++                data: *mut std::ffi::c_void,
++                height: usize,
++                width: usize,
++                row_bytes: usize,
 +            }
-+        };
-+        // A second command buffer on the same queue excludes readback from
-+        // the render timing while preserving the texture dependency.
-+        draw.commit();
-+        let copy = self.command_queue.new_command_buffer();
-+        let blit = copy.new_blit_command_encoder();
-+        blit.copy_from_texture_to_buffer(
-+            &target,
-+            0,
-+            0,
-+            metal::MTLOrigin::default(),
-+            metal::MTLSize::new(width, height, 1),
-+            &readback,
-+            0,
-+            pitch,
-+            bytes,
-+            metal::MTLBlitOption::None,
-+        );
-+        blit.end_encoding();
-+        copy.commit();
-+        draw.wait_until_completed();
-+        self.instance_buffer_pool.lock().release(instances);
-+        copy.wait_until_completed();
-+        assert_eq!(
-+            draw.status(),
-+            metal::MTLCommandBufferStatus::Completed,
-+            "Metal draw failed"
-+        );
-+        assert_eq!(
-+            copy.status(),
-+            metal::MTLCommandBufferStatus::Completed,
-+            "Metal readback failed"
-+        );
-+        let start: f64 = unsafe { msg_send![&*draw, GPUStartTime] };
-+        let end: f64 = unsafe { msg_send![&*draw, GPUEndTime] };
++            #[link(name = "Accelerate", kind = "framework")]
++            unsafe extern "C" {
++                fn vImageUnpremultiplyData_RGBA8888(src: *const Buffer, dst: *const Buffer, flags: u32) -> isize;
++            }
++            let width = size.width.0 as usize;
++            let image = Buffer {
++                data: pixels.as_mut_ptr().cast(),
++                height: size.height.0 as usize,
++                width,
++                row_bytes: width * 4,
++            };
++            // GPUI readback is packed, premultiplied RGBA. vImage supports
++            // matching strides in place, with the Vec alive for the call.
++            unsafe { assert_eq!(vImageUnpremultiplyData_RGBA8888(&image, &image, 0), 0) };
++            (pixels, self.device.name().to_string(), gpu_ms)
++        })
++    }
++
++    fn inspect_offscreen(&mut self, scene: &Scene, size: Size<DevicePixels>) -> Result<(RgbaImage, f64)> {
+         if size.width.0 <= 0 || size.height.0 <= 0 {
+             anyhow::bail!("Invalid size for render_offscreen: {:?}", size);
+         }
+@@ -714,7 +746,15 @@
+         command_buffer.commit();
+         command_buffer.waitUntilCompleted();
+ 
+-        read_texture_to_image(&target_texture)
++        anyhow::ensure!(command_buffer.status() == MTLCommandBufferStatus::Completed, "Metal readback failed");
++        let start = command_buffer.GPUStartTime();
++        let end = command_buffer.GPUEndTime();
 +        let gpu_ms = if start > 0.0 && end > start && end.is_finite() {
 +            (end - start) * 1000.0
 +        } else {
 +            0.0
 +        };
-+
-+        // The completed blit initialized each row's pixels. Keep the shared
-+        // buffer alive while vImage reads them, skipping the alignment padding.
-+        let rgba = unsafe {
-+            inspect_rgba8(readback.contents(), width as usize, height as usize, pitch as usize)
-+        };
-+        (rgba, self.device.name().to_owned(), gpu_ms)
++        Ok((read_texture_to_image(&target_texture)?, gpu_ms))
      }
  
-     fn draw_primitives(
-         &mut self,
-         scene: &Scene,
-         instance_buffer: &mut InstanceBuffer,
--        drawable: &metal::MetalDrawableRef,
-+        target: &metal::TextureRef,
-         viewport_size: Size<DevicePixels>,
-     ) -> Result<metal::CommandBuffer> {
-         let command_queue = self.command_queue.clone();
-@@ -617,7 +718,7 @@
- 
-         let mut command_encoder = new_command_encoder(
-             command_buffer,
--            drawable,
-+            target,
-             viewport_size,
-             |color_attachment| {
-                 color_attachment.set_load_action(metal::MTLLoadAction::Clear);
-@@ -654,6 +755,6 @@
-                             }
-                             continue;
-                         }
--                        let source = drawable.texture();
-+                        let source = target;
-                         let viewport = [source.width() as u32, source.height() as u32];
-                         for window in run.chunks(glass_region::WINDOW) {
-@@ -669,7 +770,7 @@
-                                 }
-                                 command_encoder = new_command_encoder(
-                                     command_buffer,
--                                    drawable,
-+                                    target,
-                                     viewport_size,
-                                     |attachment| {
-                                         attachment.set_load_action(metal::MTLLoadAction::Load);
-@@ -710,7 +811,7 @@
- 
-                     command_encoder = new_command_encoder(
-                         command_buffer,
--                        drawable,
-+                        target,
-                         viewport_size,
-                         |color_attachment| {
-                             color_attachment.set_load_action(metal::MTLLoadAction::Load);
-@@ -1473,12 +1574,51 @@
-             *instance_offset = next_offset;
-         }
-         true
-+    }
-+}
-+
-+/// Convert premultiplied BGRA from Metal to tightly packed, straight RGBA.
-+/// The caller must keep every row's width * 4 pixel bytes readable throughout.
-+unsafe fn inspect_rgba8(data: *mut c_void, width: usize, height: usize, pitch: usize) -> Vec<u8> {
-+    #[repr(C)]
-+    struct Buffer {
-+        data: *mut c_void,
-+        height: usize,
-+        width: usize,
-+        row_bytes: usize,
-+    }
-+
-+    #[link(name = "Accelerate", kind = "framework")]
-+    unsafe extern "C" {
-+        fn vImagePermuteChannels_ARGB8888(
-+            src: *const Buffer,
-+            dst: *const Buffer,
-+            map: *const u8,
-+            flags: u32,
-+        ) -> isize;
-+        fn vImageUnpremultiplyData_RGBA8888(src: *const Buffer, dst: *const Buffer, flags: u32)
-+        -> isize;
-+    }
-+
-+    assert!(!data.is_null(), "Metal inspection buffer is inaccessible");
-+    let row_bytes = width.checked_mul(4).unwrap();
-+    assert!(pitch >= row_bytes);
-+    let mut rgba = vec![0u8; row_bytes.checked_mul(height).unwrap()];
-+    let src = Buffer { data, height, width, row_bytes: pitch };
-+    let dst = Buffer { data: rgba.as_mut_ptr().cast(), height, width, row_bytes };
-+    // Permute directly into the packed destination. vImage supports in-place
-+    // unpremultiplication with matching strides and clears RGB at alpha zero.
-+    unsafe {
-+        let map = [2, 1, 0, 3];
-+        assert_eq!(vImagePermuteChannels_ARGB8888(&src, &dst, map.as_ptr(), 0), 0);
-+        assert_eq!(vImageUnpremultiplyData_RGBA8888(&dst, &dst, 0), 0);
-     }
-+    rgba
+     /// Renders a scene to a reused offscreen texture without reading pixels
+@@ -1429,7 +1469,6 @@
+     Ok(command_encoder)
  }
  
- fn new_command_encoder<'a>(
-     command_buffer: &'a metal::CommandBufferRef,
--    drawable: &'a metal::MetalDrawableRef,
-+    target: &'a metal::TextureRef,
-     viewport_size: Size<DevicePixels>,
-     configure_color_attachment: impl Fn(&RenderPassColorAttachmentDescriptorRef),
- ) -> &'a metal::RenderCommandEncoderRef {
-@@ -1487,6 +1627,6 @@
-         .color_attachments()
-         .object_at(0)
-         .unwrap();
--    color_attachment.set_texture(Some(drawable.texture()));
-+    color_attachment.set_texture(Some(target));
-     color_attachment.set_store_action(metal::MTLStoreAction::Store);
-     configure_color_attachment(color_attachment);
+-#[cfg(any(test, feature = "bench-support", feature = "test-support"))]
+ fn read_texture_to_image(texture: &ProtocolObject<dyn MTLTexture>) -> Result<RgbaImage> {
+     let width = texture.width() as u32;
+     let height = texture.height() as u32;

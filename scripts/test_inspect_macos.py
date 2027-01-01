@@ -1516,7 +1516,7 @@ class Inspection(unittest.TestCase):
         self.assertEqual(hashlib.sha256((folder / "covered.png").read_bytes()).hexdigest(),
                          views["touch-covered"]["after"]["coveredPng"])
 
-    def check_command_slide(self, scenario, settings, frames):
+    def check_command_slide(self, scenario, settings, frames, *, archived=False):
         stages = {f["stage"]: f for f in frames}
         held = ["hold", "slide", "travel"]
         end = ["release"]
@@ -1538,7 +1538,9 @@ class Inspection(unittest.TestCase):
             end = ["cancel", "late-up"]
         else:
             x = 162 if scenario.endswith("-return") else 302 if scenario == "touch-slide-exit" else first
-            samples.append((1, "up", x, ["drag-moved", "drag-ended"] if x == 302 else ["drag-ended"]))
+            # Archived traces contain a separate move for the final displacement.
+            lift = ["drag-moved", "drag-ended"] if archived and x == 302 else ["drag-ended"]
+            samples.append((1, "up", x, lift))
         self.assertEqual([f["stage"] for f in frames], ["initial", "press", *held, *end, "rebound", "final"])
         self.assertEqual([(f["input"]["args"], f["actions"]) for f in frames if f["input"]["kind"] == "contact"],
                          [(dict(id=finger, phase=phase, x=x, y=82), actions) for finger, phase, x, actions in samples])
@@ -1580,7 +1582,7 @@ class Inspection(unittest.TestCase):
             with self.subTest(scenario=name):
                 self.assertEqual(report["before"]["failures"][name]["slideActions"], ["drag-started", "scroll-started"])
                 frames = cases[name]
-                self.check_command_slide(name, report["settings"], frames)
+                self.check_command_slide(name, report["settings"], frames, archived=True)
                 for frame in frames:
                     if "growthPt" in frame:
                         self.assertAlmostEqual(frame["widthPt"] - frames[0]["widthPt"], frame["growthPt"])
@@ -1601,7 +1603,7 @@ class Inspection(unittest.TestCase):
         raised = hashlib.sha256((folder / "travel.png").read_bytes()).hexdigest()
         for name in ("touch-slide-hold-exit", "touch-slide-hold-return"):
             self.assertIn(name, mac.CATALOG["native/command"]["scenarios"])
-            self.check_command_slide(name, report["settings"], cases[name])
+            self.check_command_slide(name, report["settings"], cases[name], archived=True)
             self.assertEqual(next(f["sha256"] for f in cases[name] if f["stage"] == "travel"), raised)
         scroll = cases["touch-hold-scroll"]
         self.assertIn("touch-hold-scroll", mac.CATALOG["native/scroll"]["scenarios"])
@@ -1616,7 +1618,7 @@ class Inspection(unittest.TestCase):
         raised = hashlib.sha256((folder / "travel.png").read_bytes()).hexdigest()
         for name, frames in cases.items():
             self.assertIn(name, mac.CATALOG["native/command"]["scenarios"])
-            self.check_command_slide(name, report["settings"], frames)
+            self.check_command_slide(name, report["settings"], frames, archived=True)
             self.assertEqual(next(f["sha256"] for f in frames if f["stage"] == "travel"), raised)
             self.assertEqual(frames[0]["sha256"], frames[-1]["sha256"])
 
@@ -1636,6 +1638,9 @@ class Inspection(unittest.TestCase):
         # recording only visits its first photograph.
         paths = [mac.CATALOG["native/studio"]["implementation"],
                  mac.CATALOG["native/library"]["implementation"],
+                 "scripts/prepare-gpui.py", "scripts/check-gpui",
+                 "ports/linux/renderer/contacts.rs", "patches/upstream/windows_contacts.rs",
+                 "shaders/glass.wgsl", "rust-toolchain.toml",
                  "crates/glassloom/examples/library/settings.rs",
                  "crates/glassloom/examples/fieldwork/coast.jpg",
                  "crates/glassloom/examples/fieldwork/river.jpg"]
@@ -2119,7 +2124,7 @@ class Inspection(unittest.TestCase):
                         self.assertEqual((event["changes"], event["value"]), (changes, frames[0]["value"]))
                     if scenario.startswith("touch-") and scenario.endswith("-burst"):
                         self.assertTrue(transfer["input"]["args"]["focusNext"])
-                        lift = ["drag-moved", "drag-ended"] if name == "native/split" else ["drag-ended"]
+                        lift = ["drag-ended"]
                         if moving:
                             expected = ["drag-moved"] if "-move-" in scenario else ["drag-started", "drag-moved"]
                             self.assertEqual(stages["late-up"]["actions"], lift)
@@ -2142,7 +2147,7 @@ class Inspection(unittest.TestCase):
                     stages = {f["stage"]: f for f in frames}
                     late = stages["stale-trigger" if name == "native/menu" else "late-up"]
                     drag = scenario.startswith("touch-drag-")
-                    lift = ["drag-moved", "drag-ended"] if name == "native/split" else ["drag-ended"]
+                    lift = ["drag-ended"]
                     self.assertEqual(late["actions"], lift if drag else ["tap"])
                     before = (stages["reactivate"] if name == "native/menu"
                               else stages["key" if scenario.endswith("-key") else "cancelled"])
@@ -2310,6 +2315,7 @@ class Inspection(unittest.TestCase):
                             self.assertGreater(lens["y"], 0)
                             self.assertAlmostEqual(lens["y"] + lens["height"] / 2, 31.5, delta=0.5)
                 if name == "native/check":
+                    self.assertTrue(all(frame["maskSprites"] > 0 for frame in frames))
                     areas = {"label", "box", "counter"}
                     expected = 2 if scenario == "key-toggle" else 1
                     if scenario in mac.RAPID_TOGGLES:

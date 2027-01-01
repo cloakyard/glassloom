@@ -16,14 +16,17 @@ fn river_shape(scenario: &str) -> Option<usize> {
 }
 
 pub(super) fn open(cx: &mut App, scenario: &str) -> gpui::AnyWindowHandle {
-    let window = open_studio(cx, false);
+    let options = studio_options(cx);
+    let window = cx
+        .open_window_sync(options, studio_window)
+        .expect("open hidden Glass Studio");
     if let Some(shape) = river_shape(scenario) {
         // Park over the inspector to leave a clean photographic reference
         // for every point in the two drags. All later input goes through GPUI.
         window
             .update(cx, |studio, _, cx| {
                 // The preset is the initial scene. Discard the launch-time
-                // capsule sampled by open_studio before any injected input.
+                // capsule sampled by the first draw before any injected input.
                 studio.morph = Default::default();
                 studio.settings = Settings {
                     photo: 1,
@@ -40,9 +43,9 @@ pub(super) fn open(cx: &mut App, scenario: &str) -> gpui::AnyWindowHandle {
     window.into()
 }
 
-pub(super) fn focus_reset(w: &mut Window, cx: &App) {
+pub(super) fn focus_reset(w: &mut Window, cx: &mut App) {
     let host = w.root::<Studio>().flatten().expect("Glass Studio host");
-    w.focus(&host.read(cx).opener);
+    w.focus(&host.read(cx).opener.clone(), cx);
 }
 
 pub(super) fn actions(scenario: &str) -> Vec<Action> {

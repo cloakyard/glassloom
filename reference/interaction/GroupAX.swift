@@ -41,13 +41,25 @@ private struct GroupPanel: View {
 @MainActor private func record(_ host: NSView, _ step: String, focus: String? = nil) {
     precondition(host.window?.isVisible == false)
     var controls = [[String: Any]]()
-    for item in nodes(host) {
+    // NSHostingView is itself the SwiftUI root. AccessKit represents its
+    // window root with exactly one AXGroup under the content view. Compare
+    // the children of those roots, keeping every nested group observable.
+    let root: AnyObject
+    if focus != nil {
+        let children = host.accessibilityChildren() ?? []
+        precondition(children.count == 1)
+        root = children[0] as AnyObject
+        precondition(root.accessibilityRole?() == .group)
+    } else {
+        root = host
+    }
+    for item in nodes(root) {
         let selector = #selector(NSAccessibilityProtocol.accessibilityValue)
         let value = item.responds(to: selector) ? item.perform(selector)?.takeUnretainedValue() : nil
         let rect: CGRect = item.accessibilityFrame?() ?? .zero
         let x = rect.minX - host.window!.convertToScreen(host.convert(host.bounds, to: nil)).minX
         controls.append(["role": item.accessibilityRole?()?.rawValue ?? "",
-                         "label": item.accessibilityLabel?() ?? "",
+                         "label": item.accessibilityLabel?() ?? item.accessibilityTitle?() ?? "",
                          "focused": item.isAccessibilityFocused?() ?? false,
                          "x": x, "value": (value as? NSNumber)?.intValue ?? -1])
     }
@@ -86,7 +98,19 @@ func groupReference() {
     }
 }
 
+// AccessKit installs its adapter on the window content view. The raw GPUI
+// view is a child of that view, and the first query activates the tree.
+@MainActor private func groupHost(_ ptr: UnsafeRawPointer) -> NSView {
+    let view = Unmanaged<NSView>.fromOpaque(ptr).takeUnretainedValue()
+    return view.window!.contentView!
+}
+
+@MainActor @_cdecl("probe_group_activate_ax")
+func groupActivateAX(_ ptr: UnsafeRawPointer) {
+    _ = groupHost(ptr).accessibilityChildren()
+}
+
 @MainActor @_cdecl("probe_group_ax")
 func groupAX(_ ptr: UnsafeRawPointer, _ step: UnsafePointer<CChar>, _ focus: UnsafePointer<CChar>) {
-    record(Unmanaged<NSView>.fromOpaque(ptr).takeUnretainedValue(), String(cString: step), focus: String(cString: focus))
+    record(groupHost(ptr), String(cString: step), focus: String(cString: focus))
 }

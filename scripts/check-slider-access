@@ -9,8 +9,17 @@ if [ "$#" -eq 0 ]; then
 fi
 mkdir -p target
 run=$(mktemp -d "$PWD/target/slider-access.XXXXXX")
+pid=
+cleanup() {
+    if [ -n "$pid" ]; then
+        kill "$pid" 2>/dev/null || true
+        wait "$pid" 2>/dev/null || true
+    fi
+    rm -f "$run/client" "$run/example.log"
+    rmdir "$run"
+}
+trap cleanup EXIT
 xcrun swiftc reference/interaction/SliderAX.swift -o "$run/client"
 "$1" >"$run/example.log" 2>&1 &
 pid=$!
-trap 'kill "$pid" 2>/dev/null || true' EXIT
-"$run/client" "$pid"
+"$run/client" "$pid" || { cat "$run/example.log" >&2; exit 1; }

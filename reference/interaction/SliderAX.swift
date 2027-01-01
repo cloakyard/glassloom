@@ -13,7 +13,7 @@ func findSlider(_ node: AXUIElement, depth: Int = 0) -> AXUIElement? {
         return node
     }
     if depth < 10 {
-        for child in read(node, kAXChildrenAttribute) as? [AXUIElement] ?? [] {
+        for child in read(node, kAXChildrenAttribute) as? [AXUIElement] ?? [] where !CFEqual(node, child) {
             if let slider = findSlider(child, depth: depth + 1) { return slider }
         }
     }
@@ -35,9 +35,17 @@ func waitFor(_ condition: () -> Bool) -> Bool {
 }
 
 guard CommandLine.arguments.count == 2, let pid = pid_t(CommandLine.arguments[1]) else { exit(2) }
+check(AXIsProcessTrusted(), "External AX client requires macOS Accessibility access")
 let app = AXUIElementCreateApplication(pid)
 var target: AXUIElement?
-check(waitFor { target = findSlider(app); return target != nil }, "Missing Glass strength AXSlider")
+if !waitFor({ target = findSlider(app); return target != nil }) {
+    let windows = read(app, kAXWindowsAttribute) as? [AXUIElement] ?? []
+    check(windows.isEmpty || !windows.allSatisfy { CFEqual($0, app) },
+          "External AX enumeration failed. AXWindows returned only the application itself")
+    // Some applications expose windows separately from AXChildren.
+    target = windows.lazy.compactMap { findSlider($0) }.first
+    check(target != nil, "Missing Glass strength AXSlider")
+}
 let slider = target!
 func value() -> Double? { read(slider, kAXValueAttribute) as? Double }
 check(read(slider, kAXMinValueAttribute) as? Double == 0, "Minimum missing")

@@ -10,7 +10,10 @@ use std::time::{Duration, Instant};
 fn key(cx: &mut App, window: AnyWindowHandle, key: &str) {
     window
         .update(cx, |_, w, cx| {
-            w.dispatch_keystroke(Keystroke::parse(key).unwrap(), cx);
+            w.dispatch_keystroke(
+                Keystroke::parse_with_os(key, cx.platform_info().os).unwrap(),
+                cx,
+            );
         })
         .unwrap();
 }
@@ -19,7 +22,7 @@ fn click(cx: &mut App, window: AnyWindowHandle, x: u16, y: u16) {
     window
         .update(cx, |_, w, cx| {
             for input in [Input::Press(x, y), Input::Release(x, y)] {
-                input.apply(w, cx, &Default::default(), Duration::ZERO);
+                input.apply(w, cx, &crate::touch::DirectInput::new(), Duration::ZERO);
             }
         })
         .unwrap();
@@ -165,13 +168,35 @@ impl Replay {
     }
 }
 
+// Both the main scene and the settings presenter open on GPUI's foreground executor.
+async fn wait_for_window<V: Render + 'static>(cx: &mut gpui::AsyncApp) -> AnyWindowHandle {
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        if let Some(window) = cx.update(|cx| {
+            cx.windows()
+                .into_iter()
+                .find(|h| h.downcast::<V>().is_some())
+        }) {
+            return window;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "{} did not open",
+            std::any::type_name::<V>()
+        );
+        cx.background_executor()
+            .timer(Duration::from_millis(1))
+            .await;
+    }
+}
+
 pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant) {
     open_library(cx, |_| {});
-    let library = cx.windows()[0];
     let reopen = scenario == "settings-reopen";
     let fast = scenario == "settings-fast-close";
     let selected = (reopen || fast).then_some("Pine");
     cx.spawn(async move |cx| {
+        let library = wait_for_window::<Library>(cx).await;
         let mut replay = Replay {
             frames: vec![],
             started,
@@ -197,8 +222,7 @@ pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant
                     ("p", "Home", "list", selected),
                 );
             }
-        })
-        .unwrap();
+        });
 
         let mut previous = None;
         for retry in [false, true] {
@@ -214,26 +238,8 @@ pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant
                 library
                     .update(cx, |_, w, cx| w.inspect_activation(false, cx))
                     .unwrap();
-            })
-            .unwrap();
-            // The real presenter opens asynchronously on the foreground executor.
-            let deadline = Instant::now() + Duration::from_secs(2);
-            let panel = loop {
-                let panel = cx
-                    .update(|cx| {
-                        cx.windows()
-                            .into_iter()
-                            .find(|h| h.downcast::<settings::SettingsView>().is_some())
-                    })
-                    .unwrap();
-                if let Some(panel) = panel {
-                    break panel;
-                }
-                assert!(Instant::now() < deadline, "Settings did not open");
-                cx.background_executor()
-                    .timer(Duration::from_millis(1))
-                    .await;
-            };
+            });
+            let panel = wait_for_window::<settings::SettingsView>(cx).await;
             cx.update(|cx| {
                 let profile = if retry { "atlas" } else { "Home" };
                 replay.record(
@@ -289,14 +295,12 @@ pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant
                         );
                     }
                 }
-            })
-            .unwrap();
+            });
             cx.update(|cx| {
                 if !fast {
                     key(cx, panel, "cmd-w");
                 }
-            })
-            .unwrap();
+            });
             cx.update(|cx| {
                 replay.record(
                     cx,
@@ -313,8 +317,7 @@ pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant
                     "z",
                     ("p", "atlas", "window", selected),
                 );
-            })
-            .unwrap();
+            });
         }
         cx.update(|cx| {
             key(cx, library, "cmd-f");
@@ -335,8 +338,7 @@ pub(crate) fn run(cx: &mut App, scenario: String, mode: String, started: Instant
             );
             report(replay.frames, &mode);
             cx.quit();
-        })
-        .unwrap();
+        });
     })
     .detach();
 }

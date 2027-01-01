@@ -2,7 +2,11 @@
 mod scenes;
 mod scroll;
 
-use gpui::{App, Application, Window};
+// The inspector stages the same contact ownership code as the desktop adapters.
+#[allow(dead_code)]
+mod touch;
+
+use gpui::{App, Window};
 use serde_json::{Value, json};
 use std::{env, fs, time::Instant};
 
@@ -842,7 +846,7 @@ impl Frame {
 fn capture(
     scene: &str,
     scenario: &str,
-    contacts: &gpui::InspectContacts,
+    contacts: &touch::DirectInput,
     started: Instant,
     action: &scenes::Action,
     w: &mut Window,
@@ -900,6 +904,10 @@ fn capture(
         );
     } else if scene == "native/check" {
         frame.check("flatFace", json!(0), json!(lenses.len()));
+        // The checkbox and counter always have text. Layout can succeed even
+        // when the platform supplies zero raster bounds for every glyph.
+        let glyphs = frame.state["maskSprites"].as_u64().unwrap();
+        frame.check("paintedText", json!(true), json!(glyphs > 0));
     } else if scene != "native/tabs" {
         frame.check(
             "glassPainted",
@@ -918,7 +926,7 @@ fn read_frame(
     observe: impl FnOnce(&mut Window, &App) -> (Value, Vec<Value>),
 ) -> (Frame, Vec<[f32; 6]>) {
     let before = Instant::now();
-    let (rgba, device, gpu, width, height, _, quads) = w.inspect_frame(cx);
+    let (rgba, device, gpu, width, height, quads, mask_sprites) = w.inspect_frame(cx);
     let readback = millis(before);
     let scale = w.scale_factor();
     let settings = json!({
@@ -928,7 +936,7 @@ fn read_frame(
         "appearance": format!("{:?}", w.appearance()),
         "reducedMotion": unsafe { gpg_reduce_motion() },
         "reducedTransparency": w.reduced_transparency(),
-        "increasedContrast": w.inspect_contrast(),
+        "increasedContrast": w.increased_contrast(),
     });
     let (mut state, failures) = observe(w, cx);
     let lenses = w.inspect_lenses();
@@ -941,6 +949,7 @@ fn read_frame(
         json!({"x":x, "y":y, "width":width, "height":height, "strength":strength, "flags":flags as u8})
     ).collect();
     state["quads"] = json!(quads);
+    state["maskSprites"] = json!(mask_sprites);
     state["drawAndReadbackMs"] = json!(readback);
     state["gpuDrawMs"] = json!(gpu);
     let mut frame = Frame {
@@ -1010,13 +1019,14 @@ fn main() {
     if args.next().as_deref() == Some("--tree") {
         Window::enable_inspection_tree();
     }
-    Application::new().run(move |cx: &mut App| {
+    let app = gpui_platform::application().with_windowing(gpui::WindowingRequest::Headless);
+    app.run(move |cx: &mut App| {
         if scene == "native/library" {
             return scenes::library::run(cx, scenario, mode, started);
         }
         let handle = scenes::open(cx, &scene, &scenario);
         cx.spawn(async move |cx| {
-            let contacts = gpui::InspectContacts::default();
+            let contacts = touch::DirectInput::new();
             let mut frames = Vec::new();
             for mut action in scenes::actions(&scene, &scenario) {
                 if let Some(delay) = action.run_loop_delay() {
@@ -1059,7 +1069,7 @@ fn main() {
                 frames.push(frame);
             }
             report(frames, &mode);
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

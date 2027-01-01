@@ -342,7 +342,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
     let relocated = scenario.ends_with("-relocate").then_some(false);
     let finish_disabled_drag = scenario.ends_with("-finish-disabled");
     let bounds = Bounds::new(point(px(128.), px(128.)), size(px(360.), px(200.)));
-    cx.open_window(
+    cx.open_window_sync(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             show: false,
@@ -360,7 +360,7 @@ pub fn open(cx: &mut App, scene: &str, scenario: &str) -> gpui::AnyWindowHandle 
                     | Control::Timeline(_)
                     | Control::PointMenu(_)
             ) {
-                window.focus(&root);
+                window.focus(&root, cx);
             }
             cx.new(|cx| Viewer {
                 root,
@@ -673,7 +673,7 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                         command("late-up", sample(1, Up, 198, 82, &[]), 0),
                     ]),
                     _ => {
-                        let (x, actions): (_, &'static [&'static str]) = match scenario {
+                        let x = match scenario {
                             "touch-slide-return" | "touch-slide-hold-return" => {
                                 if !held_exit {
                                     steps.extend([
@@ -689,14 +689,17 @@ pub fn actions(scene: &str, scenario: &str) -> Vec<Action> {
                                     command("back", sample(1, Move, 162, 82, &["drag-moved"]), 0),
                                     command("return", WaitMs(220), 0),
                                 ]);
-                                (162, &["drag-ended"])
+                                162
                             }
-                            // The recognizer advances to the up position
-                            // before ending a drag, even without a move input.
-                            "touch-slide-exit" => (302, &["drag-moved", "drag-ended"]),
-                            _ => (first, &["drag-ended"]),
+                            // GPUI ends the drag at the lift position, even without a final move.
+                            "touch-slide-exit" => 302,
+                            _ => first,
                         };
-                        steps.push(command("release", sample(1, Up, x, 82, actions), count));
+                        steps.push(command(
+                            "release",
+                            sample(1, Up, x, 82, &["drag-ended"]),
+                            count,
+                        ));
                     }
                 }
                 steps.extend([
@@ -2265,7 +2268,7 @@ impl Input {
         self,
         window: &mut Window,
         cx: &mut App,
-        contacts: &gpui::InspectContacts,
+        contacts: &crate::touch::DirectInput,
         timestamp: Duration,
     ) -> Vec<&'static str> {
         use Input::*;
@@ -2275,7 +2278,7 @@ impl Input {
             Deactivate => window.inspect_activation(false, cx),
             // Move to the example's only tab stop independently of the Mac
             // keyboard navigation preference. The arrow itself is dispatched.
-            FocusNext => window.focus_next(),
+            FocusNext => window.focus_next(cx),
             FocusReset => studio::focus_reset(window, cx),
             StudioResize(width, height) => {
                 window.inspect_resize(gpui::size(px(f32::from(width)), px(f32::from(height))), cx)
@@ -2329,7 +2332,7 @@ impl Input {
                 ..
             } => {
                 if focus_next {
-                    window.focus_next();
+                    window.focus_next(cx);
                 }
                 let timestamp = timestamp_ms.map(Duration::from_millis).unwrap_or(timestamp);
                 let phase = match phase {
@@ -2338,11 +2341,17 @@ impl Input {
                     self::Contact::Up => gpui::TouchPhase::Ended,
                     self::Contact::Cancel => gpui::TouchPhase::Cancelled,
                 };
-                return contacts.send(id, phase, [x as f32, y as f32], timestamp, window, cx);
+                let mut routes = Vec::new();
+                contacts.input(id, phase, [x as f32, y as f32], |mut event| {
+                    event.sample_time = timestamp;
+                    routes.extend(window.inspect_contact(event, cx));
+                    true
+                });
+                return routes;
             }
             Wheel(dy) => {
                 window.dispatch_event(
-                    PlatformInput::ScrollWheel(gpui::ScrollWheelEvent {
+                    PlatformInput::Scroll(gpui::ScrollEvent {
                         position: at(PANEL_CENTER.0, PANEL_CENTER.1),
                         delta: gpui::ScrollDelta::Pixels(point(px(0.), px(dy as f32))),
                         ..Default::default()
@@ -2387,6 +2396,7 @@ impl Input {
                     PlatformInput::KeyDown(KeyDownEvent {
                         keystroke: keystroke.clone(),
                         is_held: false,
+                        prefer_character_input: false,
                     }),
                     cx,
                 );
@@ -2467,7 +2477,7 @@ impl Action {
         &self,
         window: &mut Window,
         cx: &mut App,
-        contacts: &gpui::InspectContacts,
+        contacts: &crate::touch::DirectInput,
         timestamp: Duration,
     ) -> Vec<&'static str> {
         let actions = self.input.apply(window, cx, contacts, timestamp);

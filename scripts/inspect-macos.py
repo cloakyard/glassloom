@@ -69,7 +69,7 @@ CATALOG = {
                                     "touch-drag-key", "touch-cancel", "mouse-lost-release",
                                     "touch-jitter", "touch-jitter-escape"]),
     "native/scroll": dict(name="Scroll behind glass", source=f"{NATIVE}/scroll.rs",
-                          implementation="patches/touch_scroll.rs",
+                          implementation="patches/zed-linux-touch-momentum.patch",
                           scenarios=["wheel-return", "touch-scroll", "touch-cancel", "touch-hold-scroll"]),
     "native/stepper": dict(name="Copies", source=f"{NATIVE}/stepper.rs",
                            implementation="crates/glassloom/src/stepper.rs",
@@ -220,7 +220,10 @@ def paths():
                  "crates/glassloom/examples/library",
                  "crates/glassloom/examples/glass_studio.rs", "crates/glassloom/examples/fieldwork/coast.jpg",
                  "crates/glassloom/examples/fieldwork/river.jpg",
-                 "scripts/prepare", "scripts/renderer-patches.py", "patches", "ports/windows/renderer", NATIVE]:
+                 "scripts/prepare", "scripts/prepare-gpui.py", "scripts/check-gpui",
+                 "scripts/renderer-patches.py", "scripts/ordinary_shader.py", "scripts/shaders.py",
+                 "rust-toolchain.toml", "shaders/glass.wgsl", "patches", "ports/linux/renderer",
+                 "ports/windows/renderer", NATIVE]:
         item = ROOT / name
         for path in item.rglob("*") if item.is_dir() else [item]:
             if path.is_file() and not path.name.startswith("."):
@@ -306,8 +309,8 @@ def prepare(files, log):
     # Keep Rust sources in a stable tree for incremental builds. A changed
     # patch stack always starts from the pinned archive, even after a deletion.
     workspace = CACHE / "workspace"
-    inputs = {k: v for k, v in files.items() if k.startswith(("scripts/", "patches/", "ports/"))
-              or k.endswith(".patch")}
+    inputs = {k: v for k, v in files.items() if k.startswith(("scripts/", "patches/", "ports/", "shaders/"))
+              or k.endswith(".patch") or k == "rust-toolchain.toml"}
     key = fingerprint(inputs)
     renderer = workspace / ".deps/gpui"
     stamp = CACHE / "renderer"
@@ -327,6 +330,8 @@ def prepare(files, log):
             stamp.write_text(f"{key} {fingerprint(patched)}\n")
     sync(workspace / "crates", {
         **{k.removeprefix("crates/"): v for k, v in files.items() if k.startswith("crates/")},
+        "glassloom/examples/inspection/touch.rs": files["patches/upstream/windows_contacts.rs"],
+        "glassloom/examples/inspection/glass_contacts.rs": files["ports/linux/renderer/contacts.rs"],
         **{f"glassloom/examples/inspection/{name}": files[f"{NATIVE}/{name}"]
            for name in ("main.rs", "library.rs", "scenes.rs", "context.rs", "menu.rs", "scroll.rs", "split.rs", "stepper.rs", "timeline.rs", "studio.rs")},
     })

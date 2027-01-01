@@ -1,41 +1,47 @@
 #!/bin/sh
-# Compile the exact Metal inspection helper in isolation.
+# Test the in-place conversion after GPUI's packed RGBA readback.
 set -eu
 base=$(dirname "$0")
 patch="$base/../reference/inspection/metal.patch"
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/check"; rmdir "$tmp"' EXIT
 {
-  echo 'use std::ffi::c_void;'
-  sed -n '/^+unsafe fn inspect_rgba8(/,/^[+ ]}$/s/^[+ ]//p' "$patch"
   cat <<'RS'
+struct DevicePixels(i32);
+struct Size { width: DevicePixels, height: DevicePixels }
+
+fn unpremultiply(pixels: &mut [u8], size: Size) {
+RS
+  sed -n '/^+ *#\[repr(C)\]/,/^+ *unsafe { assert_eq!(vImageUnpremultiplyData_RGBA8888/s/^+//p' "$patch"
+  cat <<'RS'
+}
+
 fn channel(c: u8, a: u8) -> u8 {
     let a = u16::from(a);
     if a == 0 { 0 } else { ((u16::from(c) * 255 + a / 2) / a).min(255) as u8 }
 }
 
 fn check(width: usize, height: usize) {
-    let pitch = (width * 4).next_multiple_of(256);
-    let mut bgra = vec![0xcd_u8; pitch * height];
+    let mut rgba = Vec::with_capacity(width * height * 4);
     let mut reference = Vec::with_capacity(width * height * 4);
     assert!(width * height >= 65536);
     for i in 0..(width * height) {
         // Each of the three channels visits every value at every alpha.
         let (a, b) = ((i >> 8) as u8, i as u8);
         let (g, r) = (b.wrapping_mul(37), !b);
-        let offset = (i / width) * pitch + (i % width) * 4;
-        bgra[offset..offset + 4].copy_from_slice(&[b, g, r, a]);
+        rgba.extend_from_slice(&[r, g, b, a]);
         reference.extend_from_slice(&[channel(r,a), channel(g,a), channel(b,a), a]);
     }
-    let copy = bgra.clone();
-    let rgba = unsafe { inspect_rgba8(bgra.as_mut_ptr().cast(), width, height, pitch) };
-    assert!(bgra == copy, "readback or padding modified");
+    unpremultiply(&mut rgba, Size {
+        width: DevicePixels(width as i32),
+        height: DevicePixels(height as i32),
+    });
     assert_eq!(rgba.len(), reference.len());
     if let Some(i) = rgba.iter().zip(&reference).position(|(a,b)| a != b) {
         let p = i / 4 * 4;
         panic!("{width}x{height}, pixel {}, {:?} vs {:?}", p / 4, &rgba[p..p+4], &reference[p..p+4]);
     }
-    println!("{width}x{height} pitch={pitch} passed");
+    println!("{width}x{height} packed RGBA passed");
 }
 
 fn main() {

@@ -98,7 +98,7 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
             sample(1, Down, x, y, &["begin"]),
             sample(1, Move, mid, row, &["drag-started", "drag-moved"]),
             // Coalesce the last 16 pt of travel into the lift.
-            sample(1, Up, end, bottom, &["drag-moved", "drag-ended"]),
+            sample(1, Up, end, bottom, &["drag-ended"]),
         ]
     } else {
         [Press(x, y), Drag(mid, row), Release(end, bottom)]

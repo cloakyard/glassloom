@@ -1,5 +1,5 @@
---- a/src/key_dispatch.rs
-+++ b/src/key_dispatch.rs
+--- a/crates/gpui/src/key_dispatch.rs
++++ b/crates/gpui/src/key_dispatch.rs
 @@ -83,2 +83,3 @@
  pub(crate) struct DispatchNode {
 +    inspection: Option<Box<InspectionNode>>,
@@ -109,25 +109,26 @@
 +        }))
 +    }
  }
-@@ -257,2 +360,6 @@
+@@ -258,2 +361,6 @@
          let target = self.active_node();
 +        target.inspection = source.inspection.take();
 +        if let Some(node) = &mut target.inspection {
 +            node.reused = true;
 +        }
          target.key_listeners = mem::take(&mut source.key_listeners);
---- a/src/element.rs
-+++ b/src/element.rs
-@@ -419,2 +419,6 @@
+--- a/crates/gpui/src/element.rs
++++ b/crates/gpui/src/element.rs
+@@ -480,2 +480,6 @@
                  let node_id = window.next_frame.dispatch_tree.push_node();
 +                if Window::recording_tree() {
 +                    let clip = window.content_mask().bounds;
 +                    window.next_frame.dispatch_tree.record_element::<E>(bounds, clip);
 +                }
-                 let prepaint = self.element.prepaint(
---- a/src/window.rs
-+++ b/src/window.rs
-@@ -3981,2 +3981,5 @@
+                 let mut prepaint = self.element.prepaint(
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -6682,3 +6682,6 @@
+             scroll_target,
          };
 +        if Self::recording_tree() {
 +            self.next_frame.dispatch_tree.record_hitbox(id);

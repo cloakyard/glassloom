@@ -1,10 +1,10 @@
---- a/src/platform.rs
-+++ b/src/platform.rs
-@@ -510,6 +510,14 @@
-     fn on_close(&self, callback: Box<dyn FnOnce()>);
-     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>);
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -1421,4 +1421,13 @@
+     fn on_button_layout_changed(&self, _callback: Box<dyn FnMut()>) {}
      fn draw(&self, scene: &Scene);
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++
++    /// Read back a scene in a hidden Metal window without presenting.
 +    fn inspect_frame(
 +        &self,
 +        _scene: &Scene,
@@ -12,78 +12,56 @@
 +    ) -> (Vec<u8>, String, f64) {
 +        panic!("inspection requires a native Metal window")
 +    }
-     fn draw_idle_animation(&self, scene: &Scene, _grace: u8) {
-         self.draw(scene);
-     }
---- a/src/platform/mac/platform.rs
-+++ b/src/platform/mac/platform.rs
-@@ -16,7 +16,7 @@
- use block::ConcreteBlock;
- use cocoa::{
-     appkit::{
--        NSApplication, NSApplicationActivationPolicy::NSApplicationActivationPolicyRegular,
-+        NSApplication, NSApplicationActivationPolicy::NSApplicationActivationPolicyAccessory,
-         NSEventModifierFlags, NSMenu, NSMenuItem, NSModalResponse, NSOpenPanel, NSPasteboard,
-         NSPasteboardTypePNG, NSPasteboardTypeRTF, NSPasteboardTypeRTFD, NSPasteboardTypeString,
-         NSPasteboardTypeTIFF, NSSavePanel, NSWindow,
-@@ -492,6 +492,8 @@
-             (*app_delegate).set_ivar(MAC_PLATFORM_IVAR, self_ptr);
- 
-             let pool = NSAutoreleasePool::new(nil);
-+            // Keep the inspector out of the Dock while allowing an unordered NSWindow.
-+            assert_eq!(app.setActivationPolicy_(NSApplicationActivationPolicyAccessory), YES);
-             app.run();
-             pool.drain();
- 
-@@ -627,6 +629,10 @@
-         handle: AnyWindowHandle,
+     fn schedule_frame(&self) {}
+     /// Request an early input update without presenting from the event handler.
+--- a/crates/gpui_platform_macos/src/platform.rs
++++ b/crates/gpui_platform_macos/src/platform.rs
+@@ -772,4 +772,8 @@
          options: WindowParams,
      ) -> Result<Box<dyn PlatformWindow>> {
 +        anyhow::ensure!(
 +            !options.show && !options.focus && options.tabbing_identifier.is_none(),
 +            "inspection requires a hidden, unfocused, untabbed window"
 +        );
-         let renderer_context = self.0.lock().renderer_context.clone();
-         Ok(Box::new(MacWindow::open(
-             handle,
-@@ -1386,9 +1392,6 @@
- 
- extern "C" fn did_finish_launching(this: &mut Object, _: Sel, _: id) {
-     unsafe {
--        let app: id = msg_send![APP_CLASS, sharedApplication];
--        app.setActivationPolicy_(NSApplicationActivationPolicyRegular);
--
-         let notification_center: *mut Object =
-             msg_send![class!(NSNotificationCenter), defaultCenter];
-         let name = ns_string("NSTextInputContextKeyboardSelectionDidChangeNotification");
---- a/src/platform/mac/window.rs
-+++ b/src/platform/mac/window.rs
-@@ -1561,6 +1561,21 @@
-         this.renderer.draw(scene);
+         // Native popups are not implemented on macOS yet. Rejecting lets callers fall back to
+         // gpui's in-window popovers.
+--- a/crates/gpui_platform_macos/src/window.rs
++++ b/crates/gpui_platform_macos/src/window.rs
+@@ -2250,4 +2250,15 @@
      }
  
-+    #[cfg(all(glass_quads, not(feature = "macos-blade")))]
 +    fn inspect_frame(
 +        &self,
-+        scene: &crate::Scene,
-+        viewport_size: Size<crate::DevicePixels>,
++        scene: &gpui::Scene,
++        viewport_size: gpui::Size<gpui::DevicePixels>,
 +    ) -> (Vec<u8>, String, f64) {
 +        let mut this = self.0.lock();
-+        unsafe {
-+            let visible: BOOL = msg_send![this.native_window, isVisible];
-+            assert_eq!(visible, NO, "inspector window became visible");
-+            assert_eq!(this.native_window.isKeyWindow(), NO, "inspector window became key");
-+        }
++        assert!(!this.native_window().isVisible(), "inspector window became visible");
++        assert!(!this.native_window().isKeyWindow(), "inspector window became key");
 +        this.renderer.inspect_frame(scene, viewport_size)
 +    }
 +
-     #[cfg(not(feature = "macos-blade"))]
-     fn draw_idle_animation(&self, scene: &crate::Scene, grace: u8) {
-         self.0.lock().renderer.draw_idle_animation(scene, grace);
---- a/src/window.rs
-+++ b/src/window.rs
-@@ -1023,9 +1023,10 @@
- 
+     fn draw(&self, scene: &gpui::Scene) {
+         if let Some(view_link) = &self.2 {
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1857,4 +1857,13 @@
+             anyhow::bail!("app is quitting");
+         }
++        // Include secondary windows created by the example's own presenter.
++        let mut options = options;
++        if let Some(crate::WindowBounds::Windowed(bounds)) = options.window_bounds.as_mut() {
++            // A half-point screen center can expand a hidden window by one point.
++            bounds.origin = crate::point(crate::px(128.), crate::px(128.));
++        }
++        options.show = false;
++        options.focus = false;
++        options.titlebar = None;
+         self.update(|cx| {
+             let id = cx.windows.insert(None);
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -2039,7 +2039,8 @@
          let display_id = platform_window.display().map(|display| display.id());
          let sprite_atlas = platform_window.sprite_atlas();
 -        let mouse_position = platform_window.mouse_position();
@@ -95,145 +73,101 @@
 +        let capslock = Capslock::default();
          let content_size = platform_window.content_size();
          let scale_factor = platform_window.scale_factor();
-         let appearance = platform_window.appearance();
-@@ -1793,7 +1794,13 @@
-     fn bounds_changed(&mut self, cx: &mut App) {
--        self.interrupt_pan(cx);
--        self.scale_factor = self.platform_window.scale_factor();
-         let size = self.platform_window.content_size();
-+        self.inspect_resize(size, cx);
+@@ -3501,5 +3502,4 @@
+     /// Tests have no platform frame loop, so this simulates the delivery of the
+     /// next frame.
+-    #[cfg(any(test, feature = "test-support"))]
+     pub fn simulate_next_frame(&mut self, cx: &mut App) -> usize {
+         let callbacks = self.next_frame_callbacks.take();
+@@ -3554,4 +3554,9 @@
+     /// by the platform's resize callback, but exposed publicly for test infrastructure.
+     pub fn bounds_changed(&mut self, cx: &mut App) {
++        self.inspect_resize(self.platform_window.content_size(), cx);
 +    }
 +
-+    /// Run the same GPUI bounds update without exposing the hidden NSWindow
-+    /// or waiting for its asynchronous resize notification.
++    /// Run the real bounds update without exposing the hidden NSWindow.
 +    pub fn inspect_resize(&mut self, size: Size<Pixels>, cx: &mut App) {
-+        self.interrupt_pan(cx);
-+        self.scale_factor = self.platform_window.scale_factor();
+         self.finish_viewport_momentum(cx);
+         let scale_factor = self.platform_window.scale_factor();
+@@ -3562,5 +3567,4 @@
+             }
+         }
+-        let size = self.platform_window.content_size();
          if size.width != self.viewport_size.width && self.requested_width != Some(size.width) {
              self.requested_width = None;
-         }
-@@ -2238,5 +2245,83 @@
-         self.platform_window.confirmed_redraws()
-     }
+@@ -3568,5 +3572,4 @@
+         self.viewport_size = size;
+         cx.sync_window_update_display(self);
+-        self.mouse_position = self.platform_window.mouse_position();
  
-+    /// Send activation only to GPUI and its observers. Never order the NSWindow.
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
+         self.refresh();
+@@ -4506,4 +4509,54 @@
+         }
+         self.invalidator.replace_views(views);
++    }
++
++    /// Notify GPUI and its observers without activating the native window.
 +    pub fn inspect_activation(&mut self, active: bool, cx: &mut App) {
 +        if self.active.replace(active) != active {
 +            self.activation_observers
 +                .clone()
-+                .retain(&(), |callback| callback(self, cx));
++                .retain(|callback| callback(self, cx));
 +            self.refresh();
 +        }
 +    }
 +
-+    /// Dispatch one queue of frame callbacks, leaving work scheduled by
-+    /// those callbacks for the next explicit inspection step.
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
-+    pub fn inspect_advance(&mut self, cx: &mut App) {
-+        for callback in self.next_frame_callbacks.take() {
-+            match callback {
-+                FrameCallback::Notify(entity) => cx.notify(entity),
-+                FrameCallback::Run(run) => run(self, cx),
-+            }
-+        }
-+    }
-+
-+    /// Redraw a hidden Metal window and read its scene without presenting a drawable.
-+    /// Returns RGBA, device name, GPU milliseconds, pixel width and height, and
-+    /// the counts of painted glass quads and all painted quads.
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
++    /// Draw the hidden scene and return pixels, device, GPU time, size and paint counts.
 +    pub fn inspect_frame(
 +        &mut self,
 +        cx: &mut App,
 +    ) -> (Vec<u8>, String, f64, u32, u32, usize, usize) {
 +        self.refresh();
-+        self.draw(cx).clear();
++        self.draw(cx).clear(cx);
 +        let size = self.viewport_size.to_device_pixels(self.scale_factor());
 +        let scene = &self.rendered_frame.scene;
 +        let (rgba, device, gpu_ms) = self.platform_window.inspect_frame(scene, size);
 +        self.needs_present.set(false);
 +        (
-+            rgba,
-+            device,
-+            gpu_ms,
-+            size.width.into(),
-+            size.height.into(),
-+            self.inspected_glass_quads().count(),
-+            scene.quads.len(),
++            rgba, device, gpu_ms, size.width.into(), size.height.into(),
++            scene.quads.len() + scene.backdrops.len(),
++            scene.monochrome_sprites.len() + scene.subpixel_sprites.len(),
 +        )
 +    }
 +
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
-+    fn inspected_glass_quads(&self) -> impl Iterator<Item = &Quad> {
-+        self.rendered_frame.scene.quads.iter().filter(|quad| quad.glass_scale > 0.)
-+    }
-+
 +    /// Logical x, y, width, height, material strength and flags in scene order.
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
 +    pub fn inspect_lenses(&self) -> Vec<[f32; 6]> {
-+        self.inspected_glass_quads()
-+            .map(|quad| {
-+                let bounds = quad.bounds;
-+                let scale = quad.glass_scale;
++        self.rendered_frame.scene.backdrops.iter()
++            .map(|lens| {
++                let bounds = lens.bounds;
++                let flags = if lens.shape_flags != 0 {
++                    lens.shape_flags
++                } else {
++                    u8::from(lens.vertical) | (u8::from(lens.button) << 1)
++                };
 +                [
-+                    bounds.origin.x.0 / scale,
-+                    bounds.origin.y.0 / scale,
-+                    bounds.size.width.0 / scale,
-+                    bounds.size.height.0 / scale,
-+                    quad.glass_strength,
-+                    f32::from(quad.glass_flags),
++                    bounds.origin.x.0 / lens.scale,
++                    bounds.origin.y.0 / lens.scale,
++                    bounds.size.width.0 / lens.scale,
++                    bounds.size.height.0 / lens.scale,
++                    lens.strength,
++                    f32::from(flags),
 +                ]
 +            })
 +            .collect()
-+    }
-+
-+    /// Whether the scene uses increased contrast.
-+    #[cfg(all(target_os = "macos", glass_quads, not(feature = "macos-blade")))]
-+    pub fn inspect_contrast(&self) -> bool {
-+        self.increased_contrast
-+    }
-+
-     #[profiling::function]
-     fn present(&self, animation_grace: u8) {
-@@ -4128,8 +4207,8 @@
      }
+ 
+@@ -6936,6 +6989,6 @@
  
      fn reset_cursor_style(&self, cx: &mut App) {
 -        // Set the cursor only if we're the active window.
 -        if self.is_window_hovered() {
 +        // Simulated activation must never set the desktop cursor.
 +        if self.platform_window.is_active() {
-             let style = self
-                 .rendered_frame
-                 .cursor_style(self)
---- a/src/app.rs
-+++ b/src/app.rs
-@@ -945,6 +945,18 @@
-         options: crate::WindowOptions,
-         build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
-     ) -> anyhow::Result<WindowHandle<V>> {
-+        // Include secondary windows created by the example's own presenter.
-+        let mut options = options;
-+        if let Some(crate::WindowBounds::Windowed(bounds)) = options.window_bounds.as_mut() {
-+            // A half-point screen center can expand a hidden window by one point.
-+            bounds.origin = crate::point(crate::px(128.), crate::px(128.));
-+        }
-+        let options = crate::WindowOptions {
-+            show: false,
-+            focus: false,
-+            titlebar: None,
-+            ..options
-+        };
-         self.update(|cx| {
-             let id = cx.windows.insert(None);
-             let handle = WindowHandle::new(id);
---- a/src/window.rs
-+++ b/src/window.rs
-@@ -4762,5 +4762,5 @@
+             // A drag can start before the next paint records its cursor in the frame.
+             let style = cx
+@@ -8134,4 +8187,4 @@
+     /// Focus the current window and bring it to the foreground at the platform level.
      pub fn activate_window(&self) {
 -        self.platform_window.activate();
 +        // Leave activation to the inspector, including repeated show requests.
      }
- 
-     /// Minimize the current window at the platform level.

@@ -127,7 +127,7 @@ pub(super) fn actions(scenario: &str) -> Vec<Action> {
         let committed = if drag { 0.75 } else { 0.5 };
         let n = usize::from(drag);
         let late = if drag {
-            contact(1, Up, 117, 350, &["drag-moved", "drag-ended"])
+            contact(1, Up, 117, 350, &["drag-ended"])
         } else {
             contact(1, Up, 180, 350, &["tap"])
         };
@@ -335,7 +335,7 @@ pub(super) fn advance(action: &Action, window: &mut Window, cx: &mut App) {
         });
         // A host reset and the pending animation callback can arrive in the
         // same turn. The first paint must validate ownership and geometry.
-        window.inspect_advance(cx);
+        window.simulate_next_frame(cx);
     }
 }
 
