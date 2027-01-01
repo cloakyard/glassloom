@@ -142,7 +142,7 @@ function mountCalendar(host, options, multiple) {
     target(back, !disabled && range.page(cursor, preferred, -1));
     target(forward, !disabled && range.page(cursor, preferred, 1));
   }
-  function paint(focus = false) {
+  function paint() {
     const month = monthOf(cursor), first = dayIn(month, 1);
     const desktop = state.size === "desktop", rtl = state.dir === "rtl";
     const disabled = blocked();
@@ -202,7 +202,6 @@ function mountCalendar(host, options, multiple) {
       if (iso === state.today) button.setAttribute("aria-current", "date");
       else button.removeAttribute("aria-current");
     }
-    if (focus) (disabled ? element : buttons.get(cursor)).focus({preventScroll: true});
   }
 
   function update(patch, {resetPage = false} = {}) {
@@ -230,7 +229,14 @@ function mountCalendar(host, options, multiple) {
     state = next;
     range = nextRange;
     format = nextFormat;
-    paint(focused);
+    paint();
+    // A host refresh between Tab and Enter must not turn a month
+    // command into a day selection. Retire unavailable commands only.
+    if (focused) {
+      const current = active();
+      if (!header.contains(current) || current.hidden || unavailable(current))
+        (blocked() ? element : buttons.get(cursor)).focus({preventScroll: true});
+    }
   }
   function navigate(iso, paging = false) {
     if (signal.aborted || blocked() || !range.allowed(iso)) return false;
@@ -239,9 +245,11 @@ function mountCalendar(host, options, multiple) {
     const previous = cursor, oldPreferred = preferred;
     if (!paging) preferred = dayOf(iso);
     cursor = iso;
-    const button = buttons.get(iso);
-    if (!button) paint(true);
-    else {
+    let button = buttons.get(iso);
+    if (!button) {
+      paint();
+      button = buttons.get(iso);
+    } else {
       // Host updates and month changes still repaint. Within the same
       // month, only the tab stop and preferred paging day can move.
       if (previous !== iso) {
@@ -249,8 +257,8 @@ function mountCalendar(host, options, multiple) {
         button.tabIndex = 0;
       }
       if (oldPreferred !== preferred) syncPages(false);
-      button.focus({preventScroll: true});
     }
+    button.focus({preventScroll: true});
     return true;
   }
   function choose(iso) {

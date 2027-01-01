@@ -20,6 +20,21 @@ export async function checkCalendarConsumer(page, src) {
     await page.keyboard.press(key);
     assert.equal(await focus(), iso, key + " to " + iso);
   }
+  // A controlled refresh must preserve an actionable header button.
+  // If the command disappears, return to the grid's current tab stop.
+  const next = page.getByRole("button", {name: "Mois suivant"});
+  await next.focus();
+  await page.evaluate(() => trip.picker.update({value: trip.picker.value}));
+  assert(await next.evaluate(button => button.matches(":focus")));
+  await move("Enter", "2024-02-29");
+  await next.focus();
+  await page.evaluate(() => trip.picker.update({max: "2024-02-29"}));
+  assert.equal(await focus(), "2024-02-29");
+  await page.evaluate(() => trip.picker.update({max: "9999-12-31", size: "desktop", today: "2024-02-10"}));
+  await page.locator(".gl-calendar-today").focus();
+  await page.evaluate(() => trip.picker.update({size: "large", today: null}));
+  assert.equal(await focus(), "2024-02-29");
+  await move("PageUp", "2024-01-31");
   await move("PageDown", "2024-02-29");
   assert.equal(await page.locator(".gl-calendar-day:focus").getAttribute("aria-label"), "29 février 2024");
   assert(await page.getByRole("button", {name: "Mois suivant"}).isVisible());
