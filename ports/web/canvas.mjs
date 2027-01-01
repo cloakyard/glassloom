@@ -120,6 +120,13 @@ export function uniformScale(box, css) {
   return Math.abs(error) < .05 && Math.abs(scale - 1) > 1e-5 ? scale : 1;
 }
 
+// CSS transitions expose property names in kebab case, keyframes in
+// camel case. A color or opacity animation needs no geometry sampling.
+export function movesGeometry(animation) {
+  return animation.effect?.getKeyframes().some(key => Object.keys(key).some(prop =>
+    /^(--|border.*(radius|width)|top|right|bottom|left|inset|width|height|margin|padding|transform|translate|scale)/i.test(prop)));
+}
+
 const enclosing = node => node.assignedSlot || node.parentElement || node.getRootNode().host;
 const physicalCorners = ["border-top-left-radius", "border-top-right-radius",
   "border-bottom-right-radius", "border-bottom-left-radius"];
@@ -245,9 +252,7 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
       if (host) {
         // Query animations once per change. A repeating opacity or color
         // effect must not leave an otherwise stationary surface repainting.
-        animations ??= motion.flatMap(node => node.getAnimations()).filter(animation =>
-          animation.effect?.getKeyframes().some(key => Object.keys(key).some(prop =>
-            /^(--|border.*(radius|width)|top|right|bottom|left|inset|width|height|margin|padding|transform|translate|scale)/i.test(prop))));
+        animations ??= motion.flatMap(node => node.getAnimations()).filter(movesGeometry);
         if (animations.some(a => a.playState === "running")) invalidate();
       }
     },

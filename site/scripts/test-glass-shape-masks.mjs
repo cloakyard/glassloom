@@ -195,6 +195,34 @@ async function replay(browser,backend,scale,theme) {
       assert(frames[i].equals(scaled), label+" scaled corners "+i+" at "+zoom);
     }
     await capture(0);
+    // Neither scale nor border radius wakes ResizeObserver. After an
+    // interrupted press the stationary glass must agree with a fresh paint.
+    const motion = await page.evaluate(async () => {
+      const face = document.querySelector('[aria-label="Uneven corners"]');
+      const tick = () => new Promise(requestAnimationFrame);
+      for (let i=0;i<4;i++) await tick();
+      const start = test.frames;
+      face.style.transition = "scale .4s linear, border-radius .4s linear";
+      face.style.scale = ".6";
+      face.style.borderRadius = "6px";
+      const down = face.getAnimations();
+      while (down.some(a=>a.playState==="running") && parseFloat(getComputedStyle(face).scale)>.8) await tick();
+      const held = test.frames;
+      face.style.scale = ".9";
+      face.style.borderRadius = "23px";
+      await Promise.all(face.getAnimations().map(a=>a.finished.catch(()=>{})));
+      for (let i=0;i<4;i++) await tick();
+      const settled = test.frames;
+      face.style.transition = "none";
+      for (let i=0;i<5;i++) await tick();
+      return [held-start,settled-held,test.frames-settled];
+    });
+    assert(motion[0]>1 && motion[1]>1 && motion[2]===0,label+" press, reverse, idle "+motion);
+    const settled = await page.screenshot();
+    await page.evaluate(() => test.surface.invalidate());
+    await page.evaluate(() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert(settled.equals(await page.screenshot()),label+" stale settled mask");
+    await capture(0);
     // The directional crest may change color, never a circular silhouette.
     // Compare each pixel with its quarter-turn around the same pixel center.
     for (const strength of [0,.5,1]) {

@@ -1,5 +1,5 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
-import {uniformScale} from "./canvas.mjs";
+import {movesGeometry, uniformScale} from "./canvas.mjs";
 import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 import {trackMaterial, watchMaterial} from "./luminance.mjs";
@@ -894,6 +894,12 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       }
     }
     if (current !== revision) return;
+    if (motion.size) {
+      for (const animation of motion) {
+        if (animation.playState !== "running") motion.delete(animation);
+      }
+      if (motion.size && renderer && !solid) followSample = true;
+    }
     if (followSample) scheduleGeometry();
     // A finger may already be holding a tab while the pipeline links.
     // Carry the projection through the first live frame, but never
@@ -943,10 +949,36 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
   // can only watch one box per target. Both coalesce into the same frame.
   const content = new ResizeObserver(scheduleGeometry);
   const borders = new ResizeObserver(scheduleGeometry);
+  // A CSS press or reveal can move glass without resizing its box. Follow
+  // only geometric animations, using the same clock as gesture updates.
+  const motion = new Set();
+  let movingNodes = new Set();
+  function followMotion(event) {
+    if (event.target !== event.currentTarget || event.pseudoElement) return;
+    for (const animation of event.target.getAnimations()) {
+      if (!motion.has(animation) && movesGeometry(animation)) motion.add(animation);
+    }
+    if (motion.size && renderer) scheduleGeometry();
+  }
+  function watchMotion(stack) {
+    const nodes = new Set();
+    for (const layer of stack) {
+      // A shared wrapper moves the artwork and the lens together.
+      for (let node = layer.target; node && !nodes.has(node) && !node.contains(art);
+           node = node.assignedSlot || node.parentElement || node.getRootNode().host) nodes.add(node);
+    }
+    for (const name of ["transitionstart","animationstart"]) {
+      for (const node of movingNodes) if (!nodes.has(node)) node.removeEventListener(name,followMotion);
+      for (const node of nodes) if (!movingNodes.has(node)) node.addEventListener(name,followMotion);
+    }
+    for (const animation of motion) if (!nodes.has(animation.effect?.target)) motion.delete(animation);
+    movingNodes = nodes;
+  }
   // Keep one pair per element, even when several layers share a control.
   // Reordering layers or replacing an optical finish preserves the watchers.
   let observed = new Set();
   function observeLayers(stack) {
+    watchMotion(stack);
     const targets = new Set([art]);
     for (const layer of stack) targets.add(layer[resizeSource] ?? layer.target);
     for (const target of observed) {
@@ -1216,6 +1248,7 @@ export function mountSurface({art, canvas, target, shader, paintBackdrop, backdr
       viewport?.disconnect();
       content.disconnect();
       borders.disconnect();
+      watchMotion([]);
       observed.clear();
       unsubscribe?.();
       paused = true;
