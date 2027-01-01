@@ -16,7 +16,12 @@ final class DockScaleTests: XCTestCase {
             let scale: CGFloat = app.frame.width < 700 ? 1.25 : 2
             let step = direction * scale * (288 - 8) / 3
             let start = center.withOffset(CGVector(dx: -step, dy: 0))
-            let end = center.withOffset(CGVector(dx: step, dy: 0))
+            #if OUTSIDE_TABS
+            let drop: CGFloat = direction > 0 ? 65 : 0
+            #else
+            let drop: CGFloat = 0
+            #endif
+            let end = center.withOffset(CGVector(dx: step, dy: drop))
             start.press(forDuration: 0.4, thenDragTo: end, withVelocity: 300, thenHoldForDuration: 0.8)
             Thread.sleep(forTimeInterval: 1.1)
         }

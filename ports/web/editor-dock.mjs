@@ -7,6 +7,8 @@ const contains = (box,x,y) => x >= box.left && x < box.right && y >= box.top && 
 
 // Validate before bindTabs installs listeners or changes panel visibility.
 export function dockOptions(options) {
+  if (options.outsideRelease !== undefined && !["cancel","select"].includes(options.outsideRelease))
+    throw new RangeError("Expected outsideRelease to be cancel or select");
   const spring = {...editorDefaults.spring,...options.spring};
   const {duration,reversalImpulse,velocityWindow,lift} = spring;
   if (!Number.isFinite(velocityWindow) || velocityWindow < 0 || !Number.isFinite(reversalImpulse) ||
@@ -759,7 +761,7 @@ export {availableTab} from "./editor-space.mjs";
 // The indicator has no semantics or hit target. A host can optionally include
 // it after the dock in its surface stack for a second, refracting lens.
 export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocument.documentElement,
-  showTogether = false, invalidate, fallbackFocus, breakpoints, spring}, syncStop) {
+  showTogether = false, invalidate, fallbackFocus, breakpoints, spring, outsideRelease}, syncStop) {
   const events = new AbortController(), {signal} = events;
   const doc = root.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
@@ -1352,11 +1354,16 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       drag.checked = time;
       // Once a touch owns horizontal travel, SwiftUI tracks the column
       // even off the row and keeps the end label tinted on an overpull.
-      // Preserve gaps and disabled stops. Only a real hit can commit.
+      // Preserve gaps and disabled stops even when projecting past an end.
       const preview = items.find(({node,client:b}) => (drag.extend
         ? (e.clientX>=b.left || b.left===drag.leftEnd) && (e.clientX<b.right || b.right===drag.rightEnd)
         : contains(b,e.clientX,e.clientY)) && usable(node));
       drag.target = preview && contains(preview.client,e.clientX,e.clientY) ? preview : undefined;
+      // Only a finger that already acquired and previewed this column may
+      // select it off the row. A jump on the last packet isn't a preview.
+      if (up && !drag.target && drag.extend && outsideRelease === "select" &&
+          preview && drag.highlight === preview.node && root.hasAttribute("data-gl-tracking"))
+        drag.projected = preview;
       const idle = !lens.pending;
       if (!root.hasAttribute("data-gl-tracking")) {
         // Catch a returning lens where the finger met it. A press outside
@@ -1395,7 +1402,6 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       if (reduced.matches) {
         // Gaps and disabled tabs preview the
         // selection. Use the same grip geometry as an in-row preview.
-        // Keep drag.target empty so an outside lift can never commit.
         placePreview();
       } else {
         drag.moved = false;
@@ -1418,7 +1424,8 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const tap = (direct || drag?.penLift) && !axis;
       if (!tap && !axis) return release(false,event.timeStamp);
       // A synchronous relayout can beat both observers on the last sample.
-      const target = tap ? drag.start : drag?.target;
+      const projected = drag?.projected;
+      const target = tap ? drag.start : drag?.target ?? projected;
       const next = target?.node;
       // A sheet or another floating control can cover the destination
       // without moving it. Capture still reports the original pointer
@@ -1426,7 +1433,10 @@ export function bindEditorDock(root, tabs, refresh, {container = root.ownerDocum
       const commit = next && usable(next) && matches(next,target.client) &&
         (tap ? contains(target.client,event.clientX,event.clientY) && matches(root,drag.area.client)
              : axis === "x" && matches(drag.start.node,drag.start.client)) &&
-        choiceAt(root,event.clientX,event.clientY,true)===next;
+        (projected
+          ? !choiceAt(root,event.clientX,event.clientY) &&
+            choiceAt(root,target.client.left+target.client.width/2,target.client.top+target.client.height/2)===next
+          : choiceAt(root,event.clientX,event.clientY)===next);
       landing = {speed:commit ? drag.speed : 0,direct:direct && axis==="x"};
       release(!commit,event.timeStamp);
       try {

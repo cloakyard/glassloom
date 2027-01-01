@@ -202,7 +202,7 @@ async function restoreMotion(browser,width) {
     // Both touch points lie outside the 308 px rail at x=30.
     for (const dir of ["ltr","rtl"]) for (const [x,opposite] of [[24,342],[342,24]]) {
       let reference;
-      for (const exit of ["cancel","outside","reenter","scroll","translate"]) {
+      for (const exit of ["cancel","outside","reenter","scroll","wheel","translate","select","covered"]) {
         const entry=await page.evaluate(({dir,x,exit})=>{
           window.grip?.dock.destroy();
           document.body.innerHTML='<nav style="width:308px" dir="'+dir+'"><div data-gl-section="views" role="tablist">'+
@@ -210,14 +210,15 @@ async function restoreMotion(browser,width) {
               '" role="tab" aria-controls="p'+id+'">'+id+'</button>').join("")+
             '</div></nav><main id="pa"></main><main id="pb"></main><main id="pc"></main>';
           const bar=document.querySelector("nav"),changes=[];
-          if (exit==="scroll") {
+          if (exit==="scroll" || exit==="wheel") {
             const host=document.createElement("div");
             bar.replaceWith(host);
             host.append(bar);
             host.attachShadow({mode:"open"}).innerHTML=
               '<div style="height:90px;overflow:auto"><slot></slot><div style="height:100px"></div></div>';
           }
-          const dock=controls.mountTabDock(bar,{selection:"b",onChange:k=>changes.push(k),adaptive:{}});
+          const adaptive=exit==="outside" ? {} : {outsideRelease:"select"};
+          const dock=controls.mountTabDock(bar,{selection:"b",onChange:k=>changes.push(k),adaptive});
           window.grip={dock,bar,changes};
           bar.addEventListener("pointermove",e=>{
             if (e.isTrusted && e.pointerType==="touch") window.grip.x=e.clientX;
@@ -245,9 +246,21 @@ async function restoreMotion(browser,width) {
         const matched=reference.every((n,i)=>Math.abs(n-restored[i])<(i===2 ? .002 : .05));
         results.push({width,dir,x,exit,reference,restored,matched});
         if (!baseline) assert(matched,JSON.stringify(results.at(-1)));
-        if (exit!=="outside" && exit!=="cancel") await touch("touchMove",edge.center);
+        if (["reenter","scroll","wheel","translate"].includes(exit)) await touch("touchMove",edge.center);
+        if (exit==="covered") await page.evaluate(center=>{
+          const cover=document.createElement("div");
+          cover.style.cssText="position:fixed;z-index:100;top:0;height:140px;width:30px;left:"+(center-15)+"px";
+          document.body.append(cover);
+        },edge.center);
         // The same tab ends up under the finger, but the original grip
         // must have ended as soon as the rail moved away.
+        if (exit==="wheel") {
+          await page.mouse.move(174,105);
+          await page.mouse.wheel(0,45);
+          await page.waitForFunction(()=>window.grip.bar.parentElement.shadowRoot.firstChild.scrollTop>0);
+          await page.mouse.wheel(0,-45);
+          await page.waitForFunction(()=>window.grip.bar.parentElement.shadowRoot.firstChild.scrollTop===0);
+        }
         if (exit==="scroll" || exit==="translate") await page.evaluate(async exit=>{
           const {bar}=window.grip, pane=bar.parentElement.shadowRoot?.firstChild;
           if (exit==="scroll") pane.scrollTop=45;
@@ -264,7 +277,8 @@ async function restoreMotion(browser,width) {
           return [dock.value,changes,bar.matches("[data-gl-pressed],[data-gl-tracking]"),
             bar.contains(document.activeElement)?document.activeElement.id:null];
         });
-        assert.deepEqual(state,exit==="reenter"?[edge.id,[edge.id],false,edge.id]:["b",[],false,null]);
+        const commit=exit==="reenter" || exit==="select" && !baseline;
+        assert.deepEqual(state,commit?[edge.id,[edge.id],false,edge.id]:["b",[],false,null]);
       }
     }
     assert.deepEqual(await page.pageErrors(),[]);

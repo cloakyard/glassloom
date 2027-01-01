@@ -24,7 +24,7 @@ let active = currentApp(), surface;
 const invalidate = () => surface?.invalidateLayout();
 const adaptive = {container:document.documentElement, invalidate, showTogether:false};
 const optics = {plateInset:0, selectionOutset:0};
-const dock = mountTabDock(get("#apps"), {selection:active, adaptive, onChange:show});
+const dock = mountTabDock(get("#apps"), {selection:active, adaptive:{...adaptive, outsideRelease:"select"}, onChange:show});
 const layers = tabDockLayers(dock, optics);
 for (const button of all(".action")) layers.push(mountGlassButton(button,{invalidate}).layer);
 

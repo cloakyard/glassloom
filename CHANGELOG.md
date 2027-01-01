@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Adaptive Web tabs can now open the previewed panel when a finger lifts beyond the bar. Set `adaptive.outsideRelease` to `"select"` to opt in. The default is `"cancel"`.
+
 Web tabs cancel a mouse or Space press if the tab or its container becomes unavailable before release. Calendar updates preserve focus on month navigation and Today while those actions remain available.
 
 On the Web, consecutive press-and-drag gestures on a menu trigger no longer bring up the iOS text magnifier. Menus now contract according to their width and how far they opened. Pickers regain keyboard control when their surrounding fieldset is enabled again.

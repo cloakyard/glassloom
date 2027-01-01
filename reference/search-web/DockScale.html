@@ -47,7 +47,7 @@ function mount(id) {
   const row={id,changes:[],moves:0};
   trial.drags.push(row);
   const dock=picker ? mountPicker(group,i=>{row.changes.push(buttons[i].id);dock.update(i)},{dock:{invalidate}})
-    : mountTabDock(bar,{adaptive:{invalidate},onChange:key=>row.changes.push(key)});
+    : mountTabDock(bar,{adaptive:{invalidate,outsideRelease:document.body.dataset.release},onChange:key=>row.changes.push(key)});
   if(picker) dock.update(0);
   const marker=bar.querySelector(".gl-selection");
   function sample() {

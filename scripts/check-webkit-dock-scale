@@ -25,7 +25,7 @@ def edge_error(marker, target):
     return max(abs(a - b) for a, b in zip(edges(marker), edges(target), strict=True))
 
 
-def verify(report, model, *, regression=False):
+def verify(report, model, *, regression=False, outside=False):
     phone = model == MODELS[0]
     viewport = [402, 874, 3] if phone else [820, 1180, 2]
     scale = 1.25 if phone else 2
@@ -38,21 +38,24 @@ def verify(report, model, *, regression=False):
         for row, (group, first, last) in zip(trial["drags"], (("tabs", "home", "saved"),
                                              ("picker", "clear", "frosted")), strict=True):
             label = f"{model} {name} {group}"
-            if (row["id"] != group or row["moves"] < 3 or row.get("cancelled") or row["changes"] != [last]):
-                raise ValueError(f"{label} expected a drag and a single commit")
+            off_row = outside and group == "tabs"
+            cancel = off_row and name == "previous"
+            if (row["id"] != group or row["moves"] < 3 or row.get("cancelled") or row["changes"] != ([] if cancel else [last])):
+                raise ValueError(f"{label} unexpected drag or change count")
             start, middle, end = row["buttons"]
-            for point, button in ((row["start"], start), (row["end"], end)):
+            for point, button, drop in ((row["start"], start, 0), (row["end"], end, 65 if off_row else 0)):
                 x, y, width, height = button
                 if (not math.isclose(width, scale * 280/3, abs_tol=.1) or height < 44
-                        or abs(point[0] - x - width/2) > 2 or abs(point[1] - y - height/2) > 2):
-                    raise ValueError(f"{label} touch {point} missed button center {button}")
+                        or abs(point[0] - x - width/2) > 2 or abs(point[1] - y - height/2 - drop) > 2
+                        or drop and point[1] <= y + height):
+                    raise ValueError(f"{label} touch {point} missed intended position relative to {button}")
             if (row["end"][0] > row["start"][0]) != (group == "tabs"):
                 raise ValueError(f"{label} incorrect drag direction")
             errors = []
             for stage in ("rest", "crossing", "held", "settled"):
                 sample = row[stage]
                 held = stage in ("crossing", "held")
-                done = stage == "settled"
+                done = stage == "settled" and not cancel
                 panels = [] if group == "picker" else ["c" if done else "a"]
                 highlight = last if held else None
                 if stage == "crossing":
@@ -72,8 +75,8 @@ def verify(report, model, *, regression=False):
                 if not held and edge_error(sample["face"], sample["marker"]) > .1:
                     raise ValueError(f"{label} unsettled grip at {stage}")
                 if stage != "crossing":
-                    errors.append(edge_error(sample["marker"], start if stage == "rest" else end))
-            broken_baseline = name == "previous" and not regression
+                    errors.append(edge_error(sample["marker"], start if not (held or done) else end))
+            broken_baseline = name == "previous" and not (regression or outside)
             if (min(errors) < 10 if broken_baseline else max(errors) > 2):
                 raise ValueError(f"{label} unexpected marker errors {errors}")
             print(label, "max edge errors (pt)", [round(v, 3) for v in errors], flush=True)
@@ -84,13 +87,15 @@ def main():
     parser.add_argument("--check-recorded", action="store_true")
     parser.add_argument("--regression", action="store_true",
                         help="Require accurate drags in both builds when comparing two fixed versions")
+    parser.add_argument("--outside", action="store_true",
+                        help="Lift 65 pt below the tabs, comparing default cancellation with opt-in selection")
     parser.add_argument("--model", choices=MODELS)
     parser.add_argument("previous", nargs="?", type=Path)
     parser.add_argument("current", nargs="?", type=Path)
     parser.add_argument("output", nargs="?", type=Path)
     args = parser.parse_args()
     if args.check_recorded:
-        if args.previous or args.current or args.output or args.model or args.regression:
+        if args.previous or args.current or args.output or args.model or args.regression or args.outside:
             parser.error("Use --check-recorded alone")
         for model in MODELS:
             for archive, previous, current in (
@@ -116,15 +121,19 @@ def main():
         html = (SOURCE / "DockScale.html").read_text()
         for name, package, page in (("previous", args.previous, "explore"), ("current", args.current, "current")):
             packages[name] = stage_module(package, pages / name)
-            (pages / (page + ".html")).write_text(html.replace("BUILD", name))
+            page_html = html.replace("BUILD", name)
+            if args.outside and name == "current":
+                page_html = page_html.replace("<body>", '<body data-release="select">')
+            (pages / (page + ".html")).write_text(page_html)
         with host(source, "DockScaleTests.swift") as traces:
             for model in [args.model] if args.model else MODELS:
-                records, _ = capture(model, source, out, traces, name="Dock scale")
-                report = dict(model=model, runtime=RUNTIME, records=records, packages=packages)
+                records, _ = capture(model, source, out, traces, name="Dock scale",
+                                     condition="OUTSIDE_TABS" if args.outside else None)
+                report = dict(model=model, runtime=RUNTIME, records=records, packages=packages, outside=args.outside)
                 (out / (model + ".json")).write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
                 reports[model] = report
     for model, report in reports.items():
-        verify(report, model, regression=args.regression)
+        verify(report, model, regression=args.regression, outside=args.outside)
 
 
 if __name__ == "__main__":
