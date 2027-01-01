@@ -258,6 +258,8 @@ For a complete mount and cleanup example, see [Web tab motion](../../docs/integr
 
 Import `tabDockLayers` from `@cloakyard/glassloom` and load both layout.css and editor.css. Keep one short label per button. For icons, wrap the text in a span and draw the same SVG symbol in `paintIcon(ctx, tab, selected)` using a 24 × 24 coordinate system. [Field Notes](example/editor.mjs) shows both outline and filled paths.
 
+If a label wraps, a visible SVG has no painter or the user requests increased contrast, the entire row keeps its browser-rendered labels over the glass. The lens still moves. Magnification resumes when the row fits and its symbols can be drawn. Check both the initial font and the loaded webfont at 200% text size.
+
 ```js
 let surface
 const dock = mountTabDock(tabs, {adaptive: {container: editor, invalidate: () => surface?.invalidate()}})
@@ -545,7 +547,9 @@ For a fixed toolbar over a scrollable editor, pass the scrolling element as `scr
 
 The surface also watches visual viewport scroll and resize events and virtual keyboard geometry changes. A keyboard can move a field without resizing the field or the window. These listeners stay active even with `scrollSource: null`. For a stationary backdrop, supply a stable key so a redundant keyboard notification can reuse the displayed frame. Without a key, each scheduled draw asks for the backdrop again.
 
-Call `surface.invalidateLayout()` after a CSS transform, pane resize or manual keyboard adjustment that moves glass without a browser geometry event. The React hook exposes the same method. Both remeasure the layers and can reuse the displayed frame under the same conditions as scrolling. Field Notes and the React starter use this for layout changes.
+The surface follows CSS transitions and keyframe animations that start on a mounted lens or its wrapper. For example, a press can scale a button while its corners round off. Releasing midway reverses the motion without a separate animation loop. Opacity and color changes alone do not request geometry frames.
+
+Call `surface.invalidateLayout()` when you move a layer without a browser geometry event, including each step of a script-driven transform. The React hook exposes the same method. Both remeasure the layers and can reuse the displayed frame under the same conditions as scrolling. Field Notes and the React starter use this for layout changes.
 
 Use `surface.invalidate()` when you need a fresh frame, for example before a capture. It takes priority over a scroll or layout update in the same frame. The [overlay replay](../../site/scripts/test-overlay-consumer.mjs) checks this with two overlapping lenses and compares changes against a full repaint.
 
@@ -1011,6 +1015,8 @@ surface.invalidate();
 ```
 
 [shapeLayer](surface.mjs) reads the computed physical radii after layout on every draw. Use a CSS length for each corner or set all corners to `50%` to fill an ellipse. Logical corners follow the element’s writing direction. Set `continuous: true` for continuous rectangular corners. Leave it off for ellipses. Other percentages and two-axis corner lengths trigger the opaque fallback. Call `surface.invalidate()` when changing the radius or direction without resizing.
+
+For a press or page reveal, use a positive uniform CSS scale on the control or its wrapper. Keep corner lengths in local CSS pixels. Glassloom converts them to the displayed size, including nested concentric corners. Rotation, skew and different horizontal and vertical scales are outside this contour match.
 
 For a custom renderer pass `ellipse: true` or `radii: [topLeft, topRight, bottomRight, bottomLeft]` in CSS pixels in place of `radius`. Use these outlines on individual glass lenses. Standard materials, joined groups and control bevels keep their existing outlines. An uneven circular corner may extend past the midpoint if its neighbors leave space. For oversized radii, CSS scales overlapping arcs proportionally. To use SwiftUI’s independent limits, apply `createContainerShape(frame, corners).radiiIn(frame)` to the element’s border radius first.
 
@@ -1511,6 +1517,8 @@ const commands = mountCommands(root, {
 ```
 
 The panel keeps its native origin when the other openers are clear. On a collision it moves below or above the bar and long menus scroll. If neither side has space for a usable row, the native placement remains. Keep enough vertical room around the bar. Mouse and keyboard placement is unchanged. See the [adjacent menu checks](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/verification/menu-focus/adjacent/README.md).
+
+An open menu follows its trigger when a banner loads above the bar or a font changes the layout. With `avoid-overlap`, it also checks the other triggers. A long menu keeps its scroll position when the bar moves, subject to the new scroll range and the focused row staying visible.
 
 Use `before`, `after` or `replace` with the ID of an existing group. Command IDs and keyboard equivalents must be unique across the mounted set. Shortcuts use Ctrl, Meta, Alt and Shift in that order, followed by an uppercase key. On Apple devices Ctrl becomes Meta unless you supply an explicit `apple` shortcut. Keep a visible alternative for shortcuts the browser reserves.
 

@@ -602,6 +602,8 @@ Try [Glass in motion](https://glassloom.cloakyard.com/showcase/interaction/) in 
 
 For **Glassloom 0.3.0**, [install the npm package](#install-glassloom-web-with-npm) in an app. To try the demos without a bundler, [serve the ZIP](#run-the-packaged-slider) or [build from source](#build-and-serve-the-slider). None of these paths require Rust.
 
+For a responsive page, start with the [CloakPDF, CloakIMG and CloakResume examples](../examples/web-launch/README.md). Put the controls and backdrop on one surface. Use a uniform CSS scale for a press and release midway to check the return. Enlarge the text to 200%, then open a menu while the header wraps. Use `touchPlacement: "avoid-overlap"` on a compact command bar when adjacent openers must stay reachable.
+
 ### Install Glassloom Web with npm
 
 Use a browser app with Node.js LTS, npm and a bundler such as Vite. Run the install command in the directory containing your app’s `package.json`.

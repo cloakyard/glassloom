@@ -75,6 +75,8 @@ On December 31 the preview scan found all four setup paths and zero flagged page
 
 Use the [three working Web mockups](../examples/web-launch/README.md) to check the npm integration before changing the site. CloakPDF, CloakIMG and CloakResume exercise page selection, image adjustments and editable text with a single glass surface. The site redesign remains a separate step.
 
+The [responsive Web checks](research.md#web-glass-on-responsive-landing-pages) cover scaled contours, interrupted presses, reflowing menus and enlarged tab labels. Keep the dark iPad menu return and the first frames of Search expansion open for comparison. Passing the contour checks alone cannot establish material or motion parity.
+
 Build the first screen around the Tidebook lens and material picker. Install the approved npm package in the site and exercise the same public imports as the Web guide. Render a usable still first, start the wave only when visible and respect reduced motion. Keep the film behind a separate play action. Follow the interaction with an inspector showing the active renderer and fallback, a link to its source and four platform setup links. Offer the same task by keyboard and touch.
 
 Compare first contact, hold, reversal, release and re-grip with the [SwiftUI references](../site/design/contract.md). Test phone, tablet and desktop layouts, focus, 200% text, increased contrast, device loss and recovery. Verify zero idle submissions when paused, then check release links and film playback on the built page.

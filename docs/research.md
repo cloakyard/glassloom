@@ -1285,6 +1285,28 @@ On the [new recordings](https://github.com/cloakyard/glassloom/blob/5e0c9739a941
 
 The [rim reader](../scripts/measure-tab-press.py) measures both curved ends independently of the Web bounds. On two additional recordings held back from tuning, mean absolute width error over four presses per appearance fell from 8.97 to 2.29 pt on iPhone and from 6.65 to 3.06 pt on iPad. Center errors remained 4.28 and 6.22 pt. On iPad the first 100 ms of the two longer switches averaged 22.02 pt of center error. The difference varies between runs. Check the frame clock and the onset of travel on hardware before changing the selection spring.
 
+### Web glass on responsive landing pages
+
+On January 1, 2027, macOS 27.3.1 on an M2 Max ran Chromium 161, Firefox 162 and WebKit 27.2. Recheck from the repository root with the [site test dependencies](../release/README.md#rehearse-the-npm-package) and [restore the archived comparisons](integration.md#recheck-the-archived-comparisons) for `evidence/verification/glass-shape-masks` and `evidence/interaction/convergence/menu`.
+
+```sh
+web=target/responsive-web
+node ports/web/build.mjs "$web/app"
+node site/scripts/test-glass-shape-masks.mjs "$web"/app/glassloom-* "$web/masks" --apple-gpu
+node site/scripts/test-tab-ink.mjs "$web"/app/glassloom-*
+node site/scripts/test-menu-pair.mjs "$web/app"
+node site/scripts/test-menu-interruptions.mjs "$web/app" --load
+node site/scripts/test-menu-handoff.mjs "$web/app" --dark
+python3 scripts/check-webkit-picker-travel "$web/app" "$web/picker"
+python3 scripts/check-webkit-menu-focus "$web/app" "$web/menus" --adjacent
+```
+
+- **Contours.** Chromium WebGPU and WebGL 2 matched the unscaled coverage in 36 of 36 scale comparisons, up from zero at `3d2585a7c`. Interrupted CSS presses produced the same settled mask as a fresh paint and stopped requesting frames. Against 16 archived SwiftUI macOS 27.3.1 poses, minimum overlap was 99.995% for ellipses, 99.813% for uneven corners and 99.93% for concentric corners. This test isolates shape from tint and refraction.
+- **Touch.** Browser taps and menu switches passed 360 of 360 trials, up from 246. The trials include right-to-left bars, text enlargement, moving triggers and scrolled lists. All 840 interruption checks passed under load. XCTest delivered 16 menu switches and 20 picker drags on iPhone 17 and iPad A16 simulators running 27.3. The largest measured lens drift in the scale and reflow probes was below 0.037 CSS px.
+- **Labels.** All 24 tab and picker cases retained their labels and symbols. Replaying a Search transfer took 3 text range measurements instead of 180 with identical plate pixels in 360 frames. This counts layout work. It does not measure display latency.
+- **Landing pages.** The [three examples](../examples/web-launch/README.md) installed the 0.3.0 npm tarball. WebGL 2 caption contrast reached a minimum of 5.74∶1 in 36 photo and viewport checks. The opaque fallback passed 216 layouts including right-to-left text, 200% type and 2× zoom. Chromium exercised touch drags, WebKit and Firefox used taps and mouse drags.
+- **Remaining differences.** The dark iPad quick menu return differed from the archived SwiftUI 27.3 trace by 11.54 pt in width and 15.17 pt in height on average when aligned at peak expansion. Alignment at finger lift reduced those errors to 3.81 and 2.70 pt. The two markers were 27 ms apart. The largest Search leading-edge error in three iPhone opening traces was 27.82 pt. These comparisons use recorded input and simulator references. Physical touch timing remains unmeasured.
+
 ### Web button pressure
 
 With the default pointer scale of 1, a held button stops requesting frames once the remaining spring motion is hidden by the tint limit and any later pressure change is below 0.001. A release still samples the analytical spring. A face configured to grow keeps its visible overshoot.
