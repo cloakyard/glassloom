@@ -1,6 +1,6 @@
 import {availableArea, intersect} from "./editing-viewport.mjs";
 import {bindBackdropTap,dialogNavigation,dialogTabTarget,disabledRegion,preventReturnRepeat,touchActivation,trackComposition} from "./contact.mjs";
-import {menuAnchor,menuRect,touchMenuPosition} from "./menu-motion.mjs";
+import {menuAnchor,menuMovement,menuRect,touchMenuPosition} from "./menu-motion.mjs";
 import {modalFocusReturn,presentationMotion} from "./presentation.mjs";
 import {mountMediaSlider} from "./media-slider.mjs";
 import {mountGlassButton} from "./button.mjs";
@@ -69,9 +69,6 @@ export function commandAvailable(command) {
   return command.isConnected && !command.hidden && !command.matches(":disabled") && !disabledRegion(command);
 }
 
-// Track roughly one CSS pixel of movement for a partially clipped 44px
-// launcher too. A single 100% threshold cannot see it move along a clip.
-const positionThresholds = Array.from({length:65}, (_,i) => i/64);
 let nextPopover = 0;
 // showModal blurs the source synchronously, sometimes without a relatedTarget.
 // Only suspend a blur commit when the caller requested a round trip.
@@ -270,11 +267,7 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
   const win = opener.ownerDocument.defaultView;
   let frame = 0, active = false, opening, closing = false, reopen, source, returnFocus, tracking, motion, paintedSide;
   const transition = feedback && !spring ? panelFeedback(dialog,events.signal) : null;
-  const movement = new Map();
-  function unwatch() {
-    for (const observer of movement.values()) observer.disconnect();
-    movement.clear();
-  }
+  const movement = menuMovement(schedule);
   function dismiss(reason = "action") {
     // showModal dispatches focus synchronously. A host can replace the
     // selection before it returns, while the dialog is still opening.
@@ -288,7 +281,7 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     frame = 0;
     tracking?.abort();
     tracking = undefined;
-    unwatch();
+    movement.clear();
     visibility.disconnect();
     const previous = source, restore = returnFocus;
     source = returnFocus = undefined;
@@ -327,23 +320,6 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
   function schedule() {
     if (active && !frame) frame = win.requestAnimationFrame(position);
   }
-  // A ResizeObserver misses translation and layout shifts that preserve
-  // the launcher's size. Trim the observation root to the last launcher
-  // box so moving out of it requests a new placement, even without scroll.
-  function watchPosition(node,rect) {
-    const page = opener.ownerDocument.documentElement;
-    const margins = [rect.top, page.clientWidth - rect.right, page.clientHeight - rect.bottom, rect.left];
-    const rootMargin = margins.map(value => -Math.floor(value)+"px").join(" ");
-    const observer = new win.IntersectionObserver(entries => {
-      if (movement.get(node) !== observer) return;
-      // The initial notification can already be clipped by a scroll
-      // container. Compare actual edges rather than rearming indefinitely.
-      const next = entries.at(-1).boundingClientRect;
-      if (["left","right","top","bottom"].some(edge => Math.abs(next[edge]-rect[edge]) >= 1)) schedule();
-    }, {rootMargin, threshold:positionThresholds});
-    movement.set(node,observer);
-    observer.observe(node);
-  }
   function watchSpace() {
     if (tracking) return;
     tracking = new AbortController();
@@ -373,10 +349,10 @@ function bindPopover({opener, dialog, boundary, initial, fallbackFocus, edge = "
     const preferred = typeof edge === "function" ? edge() : edge;
     const centered = preferred === "center";
     watchSpace();
-    unwatch();
+    movement.clear();
     const rect = centered ? null : menuAnchor(opener);
-    if (rect) watchPosition(opener,rect);
-    if (limit && boundary!==opener) watchPosition(boundary,limit);
+    if (rect) movement.watch(opener,rect);
+    if (limit && boundary!==opener) movement.watch(boundary,limit);
     let anchor = rect && intersect(area,menuRect(rect,zoom));
     if (anchor && (anchor.left >= anchor.right || anchor.top >= anchor.bottom)) {
       // Zoom or a keyboard can cover the launcher without removing it.

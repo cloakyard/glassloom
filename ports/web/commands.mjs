@@ -1,6 +1,6 @@
 import {canShowFocus,disabledRegion,touchActivation,trackComposition} from "./contact.mjs";
 import {availableArea,revealItem} from "./editing-viewport.mjs";
-import {menuAnchor,menuMotion,menuRect,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
+import {menuAnchor,menuMotion,menuMovement,menuRect,touchMenuPosition,watchMenuAnchor,watchMenuExit} from "./menu-motion.mjs";
 
 // Compose menus without mutating the host's original groups.
 export function placeCommandGroup(groups, anchor, position, group) {
@@ -52,11 +52,13 @@ function chord(event) {
 
 // Keep the normal Menu origin until it would put an action on top of a
 // different opener. Work in viewport coordinates, including wrapped bars.
-function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar,zoom) {
+function avoidOverlap(panel,width,height,box,anchor,trigger,buttons,bar,zoom,movement) {
   let top = anchor.top, bottom = anchor.bottom, collision = false;
   for (const button of buttons) {
     if (trigger===button || !bar.contains(button)) continue;
-    const r = menuRect(menuAnchor(button),zoom);
+    const sibling = menuAnchor(button);
+    movement.watch(button,sibling);
+    const r = menuRect(sibling,zoom);
     if (!r.width || !r.height || r.right<=panel.left || r.left>=panel.left+width ||
         r.bottom<=box.top || r.top>=box.bottom || getComputedStyle(button).visibility!=="visible") continue;
     top = Math.min(top,r.top);
@@ -146,7 +148,14 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   popup.tabIndex = -1;
   popup.id = "gl-commands-" + ++sequence;
   root.append(popup);
-  const motion = menuMotion(popup,events.signal,root);
+  let placement, placedWidth, placedHeight;
+  const reflow = ()=>position({type:"reflow"});
+  const motion = menuMotion(popup,events.signal,root,()=>{
+    // The first resize notification may arrive after the user has
+    // scrolled. Avoid releasing and reapplying a still-valid height cap.
+    if (placedWidth!==popup.offsetWidth || placedHeight!==popup.offsetHeight) reflow();
+  });
+  const movement = menuMovement(reflow);
   let trigger = null, owner = null, target, prefix = "", typed = 0, presentation = 0;
   const buttons = [];
   const entries = new Map();
@@ -188,6 +197,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     if (!trigger) return;
     const opener = trigger, previous = owner, visit = presentation;
     trigger = target = owner = null;
+    placement?.abort();
+    movement.clear();
     prefix = "";
     entries.clear();
     opener.setAttribute("aria-expanded", "false");
@@ -254,6 +265,10 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   function position(event) {
     if (!trigger) return;
     if (event?.type==="scroll" && event.composedPath().includes(popup)) return;
+    if (event?.type==="resize") movement.clear();
+    // Measuring a long list without its bar-dependent height cap can
+    // clamp scrollTop. Restore the user's position once the cap is final.
+    const scroll = event && popup.scrollTop;
     // Pinch zoom and software keyboards can move the usable rectangle
     // without resizing the layout viewport. Cap the menu before placement
     // so long lists keep their first and last commands reachable.
@@ -264,13 +279,19 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     popup.style.maxWidth = w<innerWidth-12 ? w+"px" : "";
     popup.style.maxHeight = h<innerHeight-12 ? h+"px" : "";
     const anchor = menuAnchor(trigger);
+    movement.watch(trigger,anchor);
     const box = menuRect(anchor,zoom);
+    const width = popup.offsetWidth, height = popup.offsetHeight;
+    placedWidth = width;
+    placedHeight = height;
     let detached;
     if (popup.hasAttribute("data-touch")) {
-      const width = popup.offsetWidth, height = popup.offsetHeight;
       const panel = touchMenuPosition(box,width,height,bounds);
-      if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar,zoom);
-      if (panel.maxHeight) popup.style.maxHeight = panel.maxHeight+"px";
+      if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar,zoom,movement);
+      if (panel.maxHeight) {
+        placedHeight = panel.maxHeight;
+        popup.style.maxHeight = panel.maxHeight+"px";
+      }
       popup.style.left = panel.left+"px";
       popup.style.top = panel.top+"px";
       detached = panel.detached || box.bottom<=bounds.top || box.top>=bounds.bottom ||
@@ -278,11 +299,12 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       if (event) motion.reposition(anchor,detached);
     } else {
       const top = box.bottom + 5;
-      const x = getComputedStyle(bar).direction === "rtl" ? box.right - popup.offsetWidth : box.left;
-      popup.style.left = Math.max(bounds.left,Math.min(bounds.right-popup.offsetWidth,x)) + "px";
-      popup.style.top = Math.max(bounds.top,top + popup.offsetHeight <= bounds.bottom ? top :
-        Math.min(box.top-popup.offsetHeight-5,bounds.bottom-popup.offsetHeight)) + "px";
+      const x = getComputedStyle(bar).direction === "rtl" ? box.right - width : box.left;
+      popup.style.left = Math.max(bounds.left,Math.min(bounds.right-width,x)) + "px";
+      popup.style.top = Math.max(bounds.top,top + height <= bounds.bottom ? top :
+        Math.min(box.top-height-5,bounds.bottom-height)) + "px";
     }
+    if (scroll) popup.scrollTop = scroll;
     if (event && event.type!=="scroll") {
       const focus = popup.getRootNode().activeElement;
       if (entries.has(focus)) revealItem(popup,focus);
@@ -377,6 +399,13 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       return;
     }
     if (!popup.matches(":popover-open")) return close(false);
+    // Only the visible command bar needs viewport and scroll updates.
+    placement = new AbortController();
+    const {signal} = placement;
+    watchMenuAnchor(bar,signal,position);
+    window.visualViewport?.addEventListener("resize",position,{signal});
+    window.visualViewport?.addEventListener("scroll",position,{signal,capture:true});
+    navigator.virtualKeyboard?.addEventListener("geometrychange",position,{signal});
     const detached = position();
     motion.open(menuAnchor(button),button,detached);
     popup.focus({preventScroll:true});
@@ -444,12 +473,6 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     next?.focus();
   }, true);
   watchMenuExit(popup,bar,events.signal,()=>trigger,()=>close(false));
-  watchMenuAnchor(bar,events.signal,position);
-  if (window.visualViewport) {
-    listen(window.visualViewport,"resize",position);
-    listen(window.visualViewport,"scroll",position,true);
-  }
-  if (navigator.virtualKeyboard) listen(navigator.virtualKeyboard,"geometrychange",position);
   return {invoke:id => dispatch(id), enabled:id => dispatch(id,undefined,true),
     close:dismiss, triggers:buttons, shortcut: id => bindings.get(id),
     destroy() {

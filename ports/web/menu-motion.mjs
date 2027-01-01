@@ -42,6 +42,38 @@ export function watchMenuAnchor(button,signal,follow) {
   watchAncestorScroll(button,signal,follow);
 }
 
+// A translated header or a wrapped toolbar can move a button without
+// scrolling or changing its size. Trim the observation root to its last
+// box. Multiple thresholds catch motion along a partially clipped edge.
+const positionThresholds = Array.from({length:65}, (_,i) => i/64);
+export function menuMovement(follow) {
+  const targets = new Map();
+  return {
+    watch(node,rect) {
+      const previous = targets.get(node);
+      if (previous && sameBox(previous.rect,rect)) return;
+      previous?.observer.disconnect();
+      const page = node.ownerDocument.documentElement;
+      const margins = [rect.top,page.clientWidth-rect.right,page.clientHeight-rect.bottom,rect.left];
+      const rootMargin = margins.map(value => -Math.floor(value)+"px").join(" ");
+      const win = node.ownerDocument.defaultView;
+      const observer = new win.IntersectionObserver(entries => {
+        if (targets.get(node)?.observer!==observer) return;
+        // Initial delivery can already be clipped. Compare actual edges
+        // so a stationary button never requests another placement.
+        const next = entries.at(-1).boundingClientRect;
+        if (["left","right","top","bottom"].some(edge=>Math.abs(next[edge]-rect[edge])>=1)) follow();
+      },{rootMargin,threshold:positionThresholds});
+      targets.set(node,{observer,rect});
+      observer.observe(node);
+    },
+    clear() {
+      for (const {observer} of targets.values()) observer.disconnect();
+      targets.clear();
+    },
+  };
+}
+
 // A menu follows its resting launcher, never the temporary press scale.
 // A popover can reposition on every frame, including the first 40 ms.
 // Detach only this effect so ancestor translation and zoom still apply.
@@ -493,11 +525,11 @@ function trackRows(panel,signal,reduced,onResize,motion,branchMotion) {
     },
     cancel:clear,
   });
-  const measure = () => {
+  const measure = entries => {
     const ready = fits();
     if (!ready && panel.hasAttribute("data-gl-sliding")) cancel();
     panel.toggleAttribute("data-gl-slide",ready);
-    onResize();
+    onResize(entries);
   };
   const size = new win.ResizeObserver(measure);
   function settleLift(keep) {
@@ -740,7 +772,7 @@ function trackRows(panel,signal,reduced,onResize,motion,branchMotion) {
 
 // Commands and focus are released immediately. Only an empty surface
 // returns to the button. Never retain the command nodes or their labels.
-export function menuMotion(panel,signal,keys=panel) {
+export function menuMotion(panel,signal,keys=panel,onSize) {
   const win = panel.ownerDocument.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
   let running, branch, origin, returning;
@@ -748,6 +780,7 @@ export function menuMotion(panel,signal,keys=panel) {
   // layer, so carry its outline with the button until the fade finishes.
   function followReturn({button,shell,source,box}) {
     const events = new AbortController();
+    const movement = menuMovement(follow);
     function follow() {
       const anchor = menuAnchor(button);
       if (!button.isConnected || anchor.width!==source.width || anchor.height!==source.height) return stop();
@@ -760,7 +793,10 @@ export function menuMotion(panel,signal,keys=panel) {
       // Re-grip compares both boxes before reversing the current phase.
       returning.source = anchor;
       returning.box = new DOMRect(left,top,box.width,box.height);
+      movement.watch(button,anchor);
     }
+    movement.watch(button,source);
+    events.signal.addEventListener("abort",movement.clear,{once:true});
     watchMenuAnchor(button,events.signal,follow);
     return events;
   }
@@ -789,7 +825,10 @@ export function menuMotion(panel,signal,keys=panel) {
       running.effect.setKeyframes(origin.path.frames);
     }
   }
-  const rows = trackRows(panel,signal,reduced,() => {
+  const rows = trackRows(panel,signal,reduced,entries => {
+    // A changed command label or text scale can flip the panel above
+    // its button. Reposition first so the new mask uses the final box.
+    if (entries && onSize) return onSize();
     // A nested menu may be shorter than its parent. Save its outline
     // before dismissal even if the dialog closes before the return.
     if (origin) reposition(origin.source,origin.detached);

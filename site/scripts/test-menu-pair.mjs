@@ -51,6 +51,10 @@ async function mount({bottom,rtl,mode}) {
   const visible = button=>!button.hasAttribute("data-gl-menu-covered") &&
     Number(getComputedStyle(button).opacity)>.99;
   const check = (value,name)=>{ if (!value) throw Error(name); };
+  const reflow = async ready=>{
+    for (let i=0;i<6 && !ready();i++) await new Promise(requestAnimationFrame);
+    return ready();
+  };
   const observe = event=>{
     if (event.isTrusted && event.pointerType==="touch") touches.push(event.target.closest("button")?.textContent);
   };
@@ -101,9 +105,15 @@ async function mount({bottom,rtl,mode}) {
       const clip=this.revealing();
       scrollTo(0,32);
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
-      const box=panel.getBoundingClientRect();
-      check(before.top-box.top===32,"panel lost opener");
+      check(before.top-panel.getBoundingClientRect().top===32,"panel lost opener");
       check(this.revealing()===clip,"scroll changed reveal");
+      // A banner shifts the bar without a scroll or viewport resize.
+      // Preserve the opening and closing outlines across both shifts.
+      const dx=rtl?-28:28;
+      bar.style.translate=dx+"px";
+      check(await reflow(()=>panel.getBoundingClientRect().left===before.left+dx),"reflow lost opener");
+      const box=panel.getBoundingClientRect();
+      check(this.revealing()===clip,"reflow changed reveal");
       menu.close();
       const shell=document.querySelector(".gl-menu-return");
       check(shell && closed() && !actions.length,"scroll skipped return");
@@ -124,6 +134,9 @@ async function mount({bottom,rtl,mode}) {
       await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
       check(shell.isConnected && shell.getBoundingClientRect().top===box.top-32 &&
         animation.currentTime===120 && getComputedStyle(shell).clipPath===returning,"return lost opener");
+      bar.style.translate="";
+      check(await reflow(()=>shell.getBoundingClientRect().left===before.left) &&
+        animation.currentTime===120 && getComputedStyle(shell).clipPath===returning,"reflow lost return");
       opener.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"touch",isPrimary:true}));
       opener.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
       const outline=clip=>clip.match(/-?[\d.]+(?=px)/g)?.map(Number);
@@ -132,7 +145,33 @@ async function mount({bottom,rtl,mode}) {
         expected.every((v,i)=>Math.abs(v-resumed[i])<.01),
         "scroll restarted reveal on re-grip");
     },
-    row() {
+    async collapse() {
+      bar.className="";
+      check(await reflow(()=>visible(buttons[0]) && at(buttons[1])===buttons[1]),"reflow covered sibling");
+      bar.className="responsive";
+      check(await reflow(()=>buttons[0].hasAttribute("data-gl-menu-covered")),"reflow left opener exposed");
+    },
+    async enlarge() {
+      const font=document.documentElement.style;
+      const label=panel.firstElementChild.firstChild, original=label.data;
+      const before=panel.getBoundingClientRect();
+      try {
+        font.fontSize="200%";
+        label.data="Apply edits to all selected pages and export a high-resolution document";
+        check(await reflow(()=>{
+          const box=panel.getBoundingClientRect();
+          return box.height>before.height && box.right<=innerWidth-5 && box.bottom<=innerHeight-5;
+        }),"text resizing clipped commands");
+      } finally {
+        font.fontSize="";
+        label.data=original;
+      }
+      check(await reflow(()=>{
+        const box=panel.getBoundingClientRect();
+        return box.left===before.left && box.top===before.top;
+      }),"text resizing lost opener");
+    },
+    async row() {
       if (mode==="viewport") {
         // Simulate zoom, a pan, then a keyboard overlay while the same
         // long menu is open. The browser still lays out and scrolls it.
@@ -153,6 +192,13 @@ async function mount({bottom,rtl,mode}) {
         check(inside(200),"keyboard clipped menu");
       }
       panel.scrollTop = panel.scrollHeight;
+      if (mode==="scroll" && panel.offsetHeight<innerHeight-12) {
+        // Moving the bar away gives the scrolled panel more room.
+        // Measuring its uncapped height must not scroll the last row out.
+        const height=panel.offsetHeight;
+        bar.style.translate=bottom?"0 18px":"0 -18px";
+        check(await reflow(()=>panel.offsetHeight===height+18),"reflow lost panel height");
+      }
       const row = panel.lastElementChild;
       check(at(row)===row,"last row");
       return center(row);
@@ -235,6 +281,7 @@ async function run(page,params) {
     }
     if (mode==="resize") {
       await page.evaluate(mid=>trial.inspect(0,mid),!params.reduced);
+      await page.evaluate(()=>trial.collapse());
       await resize(402,874);
       if (!params.reduced) await page.evaluate(()=>trial.revealing());
       await page.evaluate(()=>trial.inspect(0,false));
@@ -243,6 +290,7 @@ async function run(page,params) {
       await resize(402,874);
     }
     await page.evaluate(([i,mid])=>trial.inspect(i,mid),[first,mode==="mid"]);
+    if (mode==="native") await page.evaluate(()=>trial.enlarge());
     await tap(1-first);
     if (mode!=="native") {
       await page.evaluate(i=>trial.inspect(i,false),last);
