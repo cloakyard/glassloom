@@ -12,7 +12,7 @@ use std::{
     rc::Rc,
 };
 
-#[cfg(gpui_accesskit)]
+#[cfg(all(target_os = "linux", gpui_accesskit))]
 #[path = "extra/linux.rs"]
 mod native;
 #[cfg(target_os = "macos")]

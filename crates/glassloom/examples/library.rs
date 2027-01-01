@@ -5,7 +5,9 @@ mod scene;
 use glassloom::gpui::Application;
 
 fn main() {
-    #[cfg(gpui_accesskit)]
+    #[cfg(all(gpui_accesskit, not(target_os = "linux")))]
+    let app = Application::with_platform(gpui_linux::current_platform(false));
+    #[cfg(all(gpui_accesskit, target_os = "linux"))]
     let app = {
         let platform = if std::env::args_os().skip(1).any(|arg| arg == "--x11") {
             if std::env::var_os("DISPLAY").is_none_or(|display| display.is_empty()) {

@@ -86,17 +86,17 @@ impl Render for Host {
     }
 }
 
-pub(super) fn run() {
-    Application::new().run(|cx: &mut App| {
+pub(super) fn run(app: Application) {
+    app.run(|cx: &mut App| {
         let origins = std::env::args().any(|arg| arg == "--scroll-origins");
         let height = if origins { 420. } else { 320. };
         let bounds = Bounds::centered(None, size(px(380.), px(height)), cx);
-        cx.open_window(
+        let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
             },
-            |w, cx| {
+            move |w, cx| {
                 w.set_window_title("Glassloom touch verification");
                 cx.new(|_| Host {
                     alerts: false,
@@ -105,8 +105,11 @@ pub(super) fn run() {
                     origins,
                 })
             },
-        )
-        .unwrap();
+        );
+        #[cfg(gpui_accesskit)]
+        opened.detach_and_log_err(cx);
+        #[cfg(not(gpui_accesskit))]
+        opened.unwrap();
         cx.activate(true);
     });
 }

@@ -545,6 +545,8 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
     {
         cx.bind_keys([gpui::KeyBinding::new("cmd-q", Quit, None)]);
         let mut menus = vec![gpui::Menu {
+            #[cfg(gpui_accesskit)]
+            disabled: false,
             name: "Writing Desk".into(),
             items: vec![gpui::MenuItem::action("Quit Writing Desk", Quit)],
         }];

@@ -73,6 +73,8 @@ impl Settings {
             cx.on_action(|_: &QuitLibrary, cx| cx.quit());
             cx.bind_keys([KeyBinding::new("cmd-q", QuitLibrary, None)]);
             cx.set_menus(vec![gpui::Menu {
+                #[cfg(gpui_accesskit)]
+                disabled: false,
                 name: "Place Library".into(),
                 items: vec![
                     gpui::MenuItem::action("Settings…", OpenSettings),

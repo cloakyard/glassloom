@@ -76,6 +76,8 @@ pub fn install(cx: &mut App) {
         cx.on_action(|_: &QuitNotes, cx| cx.quit());
         cx.bind_keys([gpui::KeyBinding::new("cmd-q", QuitNotes, None)]);
         let mut menus = vec![gpui::Menu {
+            #[cfg(gpui_accesskit)]
+            disabled: false,
             name: "Field Notes".into(),
             items: vec![gpui::MenuItem::action("Quit Field Notes", QuitNotes)],
         }];

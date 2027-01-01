@@ -1,3 +1,20 @@
+diff --git a/crates/gpui/src/app.rs b/crates/gpui/src/app.rs
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1817,6 +1817,12 @@ impl App {
+-    pub(crate) fn open_window_sync<V: 'static + Render>(
++    // Native status items must place their panel or fall back to the
++    // owner toolbar before the borrowed owner window leaves the callback.
++    #[doc(hidden)]
++    pub fn open_window_sync<V: 'static + Render>(
+         &mut self,
+         options: crate::WindowOptions,
+         build_root_view: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
+     ) -> anyhow::Result<WindowHandle<V>> {
++        if self.quitting {
++            anyhow::bail!("app is quitting");
++        }
+         self.update(|cx| {
 diff --git a/crates/gpui/src/window.rs b/crates/gpui/src/window.rs
 index f9dc289..a796722 100644
 --- a/crates/gpui/src/window.rs

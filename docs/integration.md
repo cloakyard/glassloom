@@ -555,7 +555,19 @@ The offline check compares the active Rust compiler, Cargo, Node, npm, Naga, the
 
 After installing the tools above, run `python3 scripts/check-versions.py --host` online. It verifies the active checkout first, then compares Python and rustup with stable releases. On macOS it also checks the Xcode selected by `xcodebuild` against the App Store and XcodeGen against its latest release. Use the same shell and Python environment you use for builds. Apple's system Python may differ from the interpreter in your virtual environment.
 
-Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux and standalone Windows workspaces and both npm locks. Patched GPUI has a [separate compatibility run](../.github/workflows/upstream-gpui.yml).
+Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux, Windows probe and Windows share receiver workspaces and both npm locks. It also checks Vite in the Web launch example. The audit prints the patched desktop GPUI base separately from the newest stable GPUI release.
+
+#### Try the latest stable GPUI on Mac
+
+With the contributor tools active, run `python3 scripts/check-gpui --native-metal` to verify Metal rendering, run the control tests and type-check the shared examples against the newest stable GPUI. This requires Python 3.12 or newer and a Mac with Metal. For a working copy that can run the examples, choose a new directory under `target`.
+
+```sh
+mkdir -p target
+python3 scripts/check-gpui --native-metal --prepare target/gpui-mac
+cargo +stable run --manifest-path target/gpui-mac/glassloom-check/Cargo.toml --example scroll_glass -- --circle-scroll
+```
+
+The prepared build uses Glassloom’s patched upstream renderer and links to this checkout’s control source. Delete only the prepared directory when finished. Add `--version 0.3.0` to the Python command to reproduce the [GPUI comparison](research.md#standalone-gpui-03). The [Linux compatibility run](../.github/workflows/upstream-gpui.yml) uses the same upstream selection. The shipping packages retain their reviewed platform dependencies.
 
 ### Check the development packages on Mac
 

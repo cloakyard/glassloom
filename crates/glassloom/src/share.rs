@@ -12,7 +12,7 @@ use std::{
 };
 
 mod fallback;
-#[cfg(gpui_accesskit)]
+#[cfg(all(target_os = "linux", gpui_accesskit))]
 mod linux;
 #[cfg(target_os = "macos")]
 mod mac;
@@ -212,7 +212,7 @@ impl GlassShareLink {
             sheet,
             review,
             busy: Default::default(),
-            label: if cfg!(gpui_accesskit) {
+            label: if cfg!(all(target_os = "linux", gpui_accesskit)) {
                 "Email draft…"
             } else {
                 "Share…"
@@ -388,7 +388,7 @@ impl GlassShareLink {
 #[cfg(not(target_os = "macos"))]
 #[allow(unused_variables)]
 fn system(item: &GlassShareItem, w: &mut Window, cx: &mut App) -> Task<GlassShareResult> {
-    #[cfg(gpui_accesskit)]
+    #[cfg(all(target_os = "linux", gpui_accesskit))]
     {
         linux::share(item, w, cx)
     }

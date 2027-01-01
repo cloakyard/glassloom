@@ -207,13 +207,16 @@ impl GlassMenuBarExtra {
                 is_minimizable: false,
                 ..Default::default()
             };
-            let Ok(handle) = cx.open_window(options, |w, cx| {
+            let content = |w: &mut Window, cx: &mut App| {
                 let content = match menu {
                     Some(menu) => Content::Menu(Box::new(menu)),
                     None => {
                         // A pointer action shouldn't paint a focus ring when
                         // Keyboard Navigation is off. Escape still needs a scope.
                         let scope = cx.focus_handle();
+                        #[cfg(gpui_accesskit)]
+                        w.focus(&scope, cx);
+                        #[cfg(not(gpui_accesskit))]
                         w.focus(&scope);
                         crate::GlassButton::focus_for_navigation(extra.panel_focus(), w, cx);
                         Content::Panel {
@@ -225,7 +228,12 @@ impl GlassMenuBarExtra {
                 cx.new(|cx| {
                     StatusWindow::new(extra.clone(), content, &owner, origin, w, cx, anchor)
                 })
-            }) else {
+            };
+            #[cfg(gpui_accesskit)]
+            let opened = cx.open_window_sync(options, content);
+            #[cfg(not(gpui_accesskit))]
+            let opened = cx.open_window(options, content);
+            let Ok(handle) = opened else {
                 return false;
             };
             handle

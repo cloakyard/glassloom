@@ -455,7 +455,7 @@ fn quadratics<const N: usize>(
 
 // The corner samples form a convex polygon. GPUI can fill its fan and shade the
 // quadratic edges directly without flattening the outline on the CPU.
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(all(not(gpui_accesskit), any(target_os = "macos", target_os = "windows")))]
 fn continuous_fill(bounds: Bounds<Pixels>, radii: [Pixels; 4]) -> gpui::Path<Pixels> {
     let mut path: Option<gpui::Path<Pixels>> = None;
     trace_rounded(bounds, radii, true, None, |to, curve| {
@@ -561,7 +561,7 @@ impl Outline {
                 w.paint_path(path, color);
             }
         } else if self.wide || self.continuous {
-            #[cfg(any(target_os = "macos", target_os = "windows"))]
+            #[cfg(all(not(gpui_accesskit), any(target_os = "macos", target_os = "windows")))]
             if self.continuous && stroke.is_none() {
                 w.paint_path(continuous_fill(self.bounds, self.radii().unwrap()), color);
                 return;

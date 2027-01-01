@@ -303,10 +303,16 @@ impl GlassCommandMenu {
                 name: cmd.title.clone(),
                 action: cmd.action.boxed_clone(),
                 os_action: None,
+                #[cfg(gpui_accesskit)]
+                disabled: false,
+                #[cfg(gpui_accesskit)]
+                checked: false,
             }));
         }
         gpui::Menu {
             name: self.title.clone(),
+            #[cfg(gpui_accesskit)]
+            disabled: false,
             items,
         }
     }

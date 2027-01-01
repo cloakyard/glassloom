@@ -952,7 +952,9 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
     .map(|jpeg| Photo::new(jpeg, cx));
     let focus = cx.focus_handle().tab_stop(false);
     // The canvas owns movement keys even when macOS skips buttons in Tab order.
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", gpui_accesskit))]
+    w.focus(&focus, cx);
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     w.focus(&focus);
     #[cfg(not(target_os = "macos"))]
     GlassButton::focus_for_navigation(&focus, w, cx);

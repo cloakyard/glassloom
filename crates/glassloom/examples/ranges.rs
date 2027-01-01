@@ -160,14 +160,14 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(target_os = "macos")]
-    if std::env::args().any(|arg| arg == "--scroll-controls") {
-        return scroll_controls::run();
-    }
     #[cfg(gpui_accesskit)]
     let app = Application::with_platform(gpui_linux::current_platform(false));
     #[cfg(not(gpui_accesskit))]
     let app = Application::new();
+    #[cfg(target_os = "macos")]
+    if std::env::args().any(|arg| arg == "--scroll-controls") {
+        return scroll_controls::run(app);
+    }
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(WIDTH as f32), px(HEIGHT as f32)), cx);
         let opened = cx.open_window(

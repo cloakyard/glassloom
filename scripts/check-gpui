@@ -167,6 +167,40 @@ def prepare(work, requested):
     return tree
 
 
+def prepare_mac_controls(tree):
+    """Build the shipping controls against the split Apple backend."""
+    source = ROOT / "crates/glassloom"
+    target = tree / "glassloom-check"
+    target.mkdir()
+    # Keep the Objective-C bridges and shared Rust source together. Select the
+    # AccessKit API used by the split GPUI crates on both desktop platforms.
+    (target / "src").symlink_to(source / "src", target_is_directory=True)
+    build = (source / "build.rs").read_text()
+    (target / "build.rs").write_text(build.replace(
+        "fn main() {", 'fn main() {\n    println!("cargo:rustc-cfg=gpui_accesskit");', 1))
+    manifest = (source / "Cargo.toml").read_text()
+    manifest = manifest.replace('windows-glass = ["gpui/windows-glass"]', 'windows-glass = []')
+    # Shared examples use the original crate alias to call current_platform.
+    # gpui_platform selects MacPlatform on macOS. No Linux adapter is linked.
+    manifest = re.sub(r"(?m)^gpui = .*", 'gpui = { path = "../crates/gpui" }\n'
+                      'gpui_linux = { package = "gpui_platform", path = "../crates/gpui_platform", '
+                      'features = ["runtime_shaders"] }', manifest)
+    manifest += "\n[workspace]\n"
+    shared = ROOT / "ports/linux/Cargo.toml"
+    examples = tomllib.loads(shared.read_text())["example"]
+    for example in examples:
+        path = (shared.parent / example["path"]).resolve()
+        if not path.is_relative_to(source / "examples"):
+            raise SystemExit(f"Expected a shared Glassloom example, got {path}")
+        manifest += f'\n[[example]]\nname = "{example["name"]}"\npath = {json.dumps(str(path))}\n'
+    if not examples or ".deps/" in manifest:
+        raise SystemExit("Review the macOS manifest before testing standalone GPUI")
+    print(f"Testing Glassloom with {len(examples)} macOS examples", flush=True)
+    (target / "Cargo.toml").write_text(manifest)
+    shutil.copyfile(tree / "Cargo.lock", target / "Cargo.lock")
+    return target
+
+
 def prepare_controls(tree):
     # Use the same public examples and AccessKit build script. Private
     # renderer recovery and presentation probes are specific to the old port.
@@ -264,8 +298,10 @@ def main():
                       help="test the standalone Apple Metal encoder and build the macOS backend")
     mode.add_argument("--desktop", action="store_true",
                       help="check live preferences, simulated contacts and Wayland text composition")
-    mode.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
+    parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
+    if args.prepare and (args.desktop or args.renderer_only):
+        parser.error("--prepare accepts --native-metal or the default Linux backend")
     if args.native_metal and sys.platform != "darwin":
         parser.error("--native-metal requires macOS and Naga")
     if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
@@ -276,6 +312,7 @@ def main():
         package = "gpui_renderer_wgpu"
         if args.native_metal:
             prepare_native_metal(tree)
+            controls = prepare_mac_controls(tree)
             package = "gpui_platform_apple"
         elif not args.renderer_only:
             controls = prepare_controls(tree)
@@ -300,12 +337,12 @@ def main():
             subprocess.run(["cargo", "+stable", "build", "--locked", "-p", "gpui_platform_macos",
                             "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
             print("Verified six native Metal captures and built the standalone macOS backend.")
-            return
-        if args.renderer_only:
+        elif args.renderer_only:
             print("Verified six ordered glass captures on the standalone wgpu renderer.")
             return
-        subprocess.run(["cargo", "+stable", "check", "--locked", "-p", "gpui_platform_linux",
-                        "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
+        else:
+            subprocess.run(["cargo", "+stable", "check", "--locked", "-p", "gpui_platform_linux",
+                            "--target-dir", work / "target", "--lib"], cwd=tree, check=True)
         subprocess.run(["cargo", "+stable", "test", "--target-dir", work / "target", "--lib"],
                        cwd=controls, check=True)
         subprocess.run(["cargo", "+stable", "check", "--locked", "--target-dir", work / "target",
