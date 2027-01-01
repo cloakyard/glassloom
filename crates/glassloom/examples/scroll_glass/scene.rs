@@ -1,5 +1,5 @@
 use glassloom::{
-    GlassMaterial, GlassScrollReader, GlassScrollView, GlassSurface,
+    GlassMaterial, GlassScrollReader, GlassScrollView, GlassShape, GlassSurface,
     gpui::{Div, div, prelude::*, px, rgb},
 };
 
@@ -22,7 +22,7 @@ impl ScrollScene {
     // Every 352 pt viewport has a unique exposed color column, so readback
     // can recover the scroll offset independently of the GPU lens pixels.
     #[allow(dead_code)] // The native comparison probe also includes this module.
-    pub fn default_shapes(&self) -> Div {
+    pub fn lenses(&self, circles: bool) -> Div {
         let mut column = div().flex().flex_col().flex_none();
         for color in COLORS {
             column = column.child(div().flex_none().w(px(520.)).h(px(96.)).bg(rgb(color)));
@@ -30,19 +30,26 @@ impl ScrollScene {
         let page = GlassScrollView::vertical("shape-scroll", &self.vertical, px(352.))
             .content(px(520.), column);
         let mut board = div().relative().w(px(520.)).h(px(352.)).child(page);
-        for (left, material) in [
-            (62., GlassMaterial::Clear),
-            (222., GlassMaterial::Regular),
-            (382., GlassMaterial::Frosted),
+        for (x, material) in [
+            (100., GlassMaterial::Clear),
+            (260., GlassMaterial::Regular),
+            (420., GlassMaterial::Frosted),
         ] {
+            // The Windows default-shape test needs the original 76 × 72 pt
+            // capsule. Center the circle in a square on the viewport midline.
+            let width = if circles { 72. } else { 76. };
             board = board.child(
                 div()
                     .absolute()
-                    .left(px(left))
-                    .top(px(136.))
-                    .w(px(76.))
+                    .left(px(x - width / 2.))
+                    .top(px(if circles { 140. } else { 136. }))
+                    .w(px(width))
                     .h(px(72.))
-                    .child(GlassSurface::default_shape(material)),
+                    .when_else(
+                        circles,
+                        |d| d.child(GlassShape::Circle.glass(material)),
+                        |d| d.child(GlassSurface::default_shape(material)),
+                    ),
             );
         }
         board

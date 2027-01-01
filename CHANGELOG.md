@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Clear circular lenses keep a round outline at the top and bottom. The rim blends smoothly as a circle stretches into a capsule.
+
 `GlassScrollView` now springs back after a precise pull at the outer edge. It respects Reduce Motion and supports `.scroll_bounce(false)`. Mac trackpad flicks travel a shorter distance after lift.
 
 Adaptive Web tabs can now open the previewed panel when a finger lifts beyond the bar. Set `adaptive.outsideRelease` to `"select"` to opt in. The default is `"cancel"`.

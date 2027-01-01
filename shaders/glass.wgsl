@@ -1067,9 +1067,11 @@ override ordinary_surface: bool = false;
         let n = abs(normal.y);
         let n2 = n * n;
         let n8 = n2 * n2 * n2 * n2;
-        // The reflection sits slightly farther inside near the shoulders of the curve.
+        // A circle has no shoulders. Fade the angular inset out with the
+        // straight run so neither the crest nor coverage pinches at the poles.
+        let span = smoothstep(0.0, max(1.0, 0.55 * radius), max(member_half.x, member_half.y) - radius);
         let round_shift = 0.53 * smoothstep(0.84, 0.99, n) * (1.0 - smoothstep(0.99, 1.0, n));
-        let shift = select(mix(round_shift, shoulder, straight), 0.0, group);
+        let shift = select(mix(span * round_shift, shoulder, straight), 0.0, group);
         let inset = rim.inset - shift;
         let crest = 0.5 * n2 * (1.0 + n8) * saturate(2.0 * (1.05 - inset));
         let peak = (vec3f(0.315) + 0.565 * face_color) * crest;

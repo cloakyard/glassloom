@@ -59,6 +59,12 @@ async function setup({backend, samples, scale}) {
     Object.assign(el.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"});
   }
   function set(i) {
+    if (i === -1) {
+      bounds(uneven,204,44,72,72);
+      uneven.style.borderRadius="36px";
+      test.continuous=false;
+      return;
+    }
     const {width:w,height:h,corners,continuous,margins,parent,minimum,rtl} = samples[i];
     bounds(ellipse,80-w/2,80-h/2,w,h);
     bounds(uneven,240-w/2,80-h/2,w,h);
@@ -76,7 +82,7 @@ async function setup({backend, samples, scale}) {
     bounds(concentric,child.x,child.y,child.width,child.height);
     test.continuous = continuous;
   }
-  const finish = () => test.shift === null ? {brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
+  const finish = () => test.shift === null ? {strength:test.strength, brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
   // Logical radii must be resolved afresh after a direction change.
   const sample = shapeLayer(uneven);
   const boundsForProbe = {width:120,height:96};
@@ -178,7 +184,23 @@ async function replay(browser,backend,scale,theme) {
   assert(frames[0].equals(frames.at(-1)), "Changing shape must not retain the previous mask");
   const responses = [];
   if (visible) {
+    // The directional crest may change color, never a circular silhouette.
+    // Compare each pixel with its quarter-turn around the same pixel center.
     for (const strength of [0,.5,1]) {
+      const disk = await capture(-1,null,strength);
+      const at=(x,y)=>disk[(44*scale+y)*480*scale+204*scale+x];
+      let error=0, mismatch=0, radialError=0;
+      const side=72*scale;
+      for (let y=0;y<side;y++) for (let x=0;x<side;x++) {
+        const coverage=at(x,y);
+        const diff=Math.abs(coverage-at(side-1-y,x));
+        error=Math.max(error,diff);
+        if (diff>2) mismatch++;
+        const distance=Math.hypot(x+.5-side/2,y+.5-side/2)-side/2;
+        if ((coverage>=128)!==(distance<=0)) radialError=Math.max(radialError,Math.abs(distance));
+      }
+      assert(error<=2, label+" asymmetric circle "+strength+" at "+mismatch+" pixels, max "+error);
+      assert(radialError<=.5, label+" circle "+strength+" missed radius by "+radialError+" px");
       const a = await capture(0,0,strength), b = await capture(0,8,strength);
       responses.push([80,240,400].map(center => {
         let sum=0, count=0;

@@ -1,5 +1,5 @@
 //! Scroll horizontally over the upper capsules and vertically over the lower ones.
-//! Use --shape-scroll for a single long column under three default glass shapes.
+//! Use --circle-scroll for circular lenses or --shape-scroll for the default capsule comparison.
 #[path = "scroll_glass/scene.rs"]
 mod scene;
 use glassloom::gpui::{
@@ -12,6 +12,7 @@ use scene::ScrollScene;
 struct Example {
     scene: ScrollScene,
     shape_scroll: bool,
+    circles: bool,
     study: bool,
     nested: bool,
     horizontal_page: bool,
@@ -22,8 +23,8 @@ struct Example {
 impl Render for Example {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         use glassloom::gpui::{div, rgb, rgba};
-        if self.shape_scroll {
-            return self.scene.default_shapes();
+        if self.shape_scroll || self.circles {
+            return self.scene.lenses(self.circles);
         }
         if self.nested {
             let mut board = self.scene.nested(self.horizontal_page);
@@ -138,6 +139,7 @@ fn main() {
                 window.set_window_title("Glass scroll views");
                 cx.new(|_| Example {
                     scene: ScrollScene::default(),
+                    circles: std::env::args().any(|arg| arg == "--circle-scroll"),
                     shape_scroll: std::env::args().any(|arg| arg == "--shape-scroll"),
                     #[cfg(gpui_accesskit)]
                     record_wheel: std::env::args().any(|arg| arg == "--record-wheel"),
