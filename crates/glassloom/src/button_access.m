@@ -105,10 +105,6 @@ void gpg_open_help_anchor(const uint8_t *anchor, size_t length,
     [NSHelpManager.sharedHelpManager openHelpAnchor:topic inBook:name];
 }
 
-bool gpg_keyboard_navigation(void) {
-    return NSApp.isFullKeyboardAccessEnabled;
-}
-
 typedef void (*GlassAXAction)(void *, bool);
 typedef bool (*GlassAXHit)(void *, double, double);
 
