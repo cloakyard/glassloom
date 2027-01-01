@@ -2,11 +2,11 @@
 
 Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. Use a fresh output directory.
 
-**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The reviewed candidate commands below use 0.2.0 as an example and require a checkout with the matching release inputs.
+**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The [0.3.0 candidate inputs](0.3.0/) pin the package graph, standalone slider and archive checksums. Regenerate the affected checksums after changing package inputs.
 
-Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published 0.2 copy. Windows runs both feature configurations.
+Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published copy. Windows runs both feature configurations.
 
-The [Web workflow](../.github/workflows/glass-profiles.yml) labels push builds `Glassloom-Web-dev-<hash>.zip` using the first 12 characters of the ZIP’s SHA-256. Reproduce one with `python3 scripts/package-web --preview target/web`. Draft releases accept only versioned ZIPs.
+The [Web workflow](../.github/workflows/glass-profiles.yml) labels push builds `Glassloom-Web-dev-<hash>.zip` using the first 12 characters of the ZIP’s SHA-256. Reproduce one with `python3 scripts/package-web --preview target/web`. A manual run on the reviewed `dev` revision builds `Glassloom-Web-0.3.0.zip`. Only the separate draft workflow on `main` can attach it after verifying the checksum.
 
 ## Rehearse the npm package
 
@@ -53,10 +53,10 @@ Repeat the [install and slider check](../docs/integration.md#install-glassloom-w
 ```sh
 python3 -m unittest discover -s scripts -p 'test_install.py'
 python3 -m unittest discover -s scripts -p 'test_registry*.py'
-python3 scripts/check-registry prepare target/glassloom-0.2.0
-cmp release/0.2.0/Cargo.lock target/glassloom-0.2.0/workspace/Cargo.lock
-(cd target/glassloom-0.2.0/archives && sha256sum --check ../../../release/0.2.0/SHA256SUMS)
-python3 scripts/registry_status.py --candidate target/glassloom-0.2.0
+python3 scripts/check-registry prepare target/glassloom-0.3.0
+cmp release/0.3.0/Cargo.lock target/glassloom-0.3.0/workspace/Cargo.lock
+(cd target/glassloom-0.3.0/archives && sha256sum --check ../../../release/0.3.0/SHA256SUMS)
+python3 scripts/registry_status.py --candidate target/glassloom-0.3.0 --version 0.3.0
 ```
 
 3. Run [Release candidate](../.github/workflows/release-candidate.yml) on the reviewed revision with **Install the released version from crates.io** off. Confirm **Reviewed release candidate** matched the committed lockfile and hashes. Confirm the token permits updates to every package.
