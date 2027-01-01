@@ -445,9 +445,9 @@ impl RenderOnce for GlassList {
             w.appearance(),
             WindowAppearance::Dark | WindowAppearance::VibrantDark
         );
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-        let accent = active.then(|| crate::picker_access::system_color(dark, false) >> 8);
-        #[cfg(not(all(target_os = "macos", not(gpui_accesskit))))]
+        #[cfg(target_os = "macos")]
+        let accent = active.then(|| crate::control_style::system_color(dark, false) >> 8);
+        #[cfg(not(target_os = "macos"))]
         let accent = None;
         let colors = SidebarColors::new(dark, active, crate::reduced_transparency(w), accent);
         #[cfg(all(target_os = "windows", not(gpui_accesskit)))]

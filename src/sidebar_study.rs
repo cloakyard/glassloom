@@ -1,19 +1,17 @@
 //! Replay the shared layout example inside an active, appearance-scoped GPUI window.
 #[path = "../crates/glassloom/examples/sidebar/scene.rs"]
 pub(super) mod scene;
-use gpui::{
-    App, Application, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, dark: bool, access: bool) {
     if access {
         std::fs::write(dir.join("outline.jsonl"), []).unwrap();
     }
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -78,7 +76,7 @@ pub fn run(dir: PathBuf, dark: bool, access: bool) {
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

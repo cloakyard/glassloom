@@ -15,10 +15,7 @@ const WIDTH: i32 = 396;
 const HEIGHT: i32 = 320;
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx| {
         let size = size(px(WIDTH as f32), px(HEIGHT as f32));
         let bounds = Bounds::centered(None, size, cx);
@@ -56,10 +53,7 @@ fn main() {
                 view
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

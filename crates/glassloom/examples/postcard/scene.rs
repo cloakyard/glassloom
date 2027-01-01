@@ -64,10 +64,7 @@ impl Postcard {
         let artwork = coast(false, cx);
         let icon = coast(true, cx);
         let link = GlassShareLink::new(cx);
-        #[cfg(gpui_accesskit)]
         w.focus(link.focus_handle(), cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(link.focus_handle());
         let items = [
             GlassShareItem::url(ADDRESS)
                 .unwrap()

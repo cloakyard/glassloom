@@ -1,0 +1,118 @@
+--- a/crates/gpui_platform_macos/Cargo.toml
++++ b/crates/gpui_platform_macos/Cargo.toml
+@@ -43,7 +43,7 @@
+ itertools.workspace = true
+ log.workspace = true
+ objc2.workspace = true
+-objc2-app-kit = { workspace = true, features = ["NSAccessibility", "objc2-quartz-core", "objc2-uniform-type-identifiers"] }
++objc2-app-kit = { workspace = true, features = ["NSAccessibility", "NSTouch", "objc2-quartz-core", "objc2-uniform-type-identifiers"] }
+ objc2-core-graphics = { workspace = true, features = ["CGColor", "objc2"] }
+ objc2-core-media = { workspace = true, optional = true }
+ objc2-core-video = { workspace = true, features = ["CVHostTime"] }
+--- a/crates/gpui_platform_macos/src/window.rs
++++ b/crates/gpui_platform_macos/src/window.rs
+@@ -75,6 +75,7 @@
+ };
+ 
+ mod native_views;
++mod direct_touch;
+ 
+ const WINDOW_STATE_IVAR: &CStr = c"windowState";
+ 
+@@ -179,6 +180,17 @@
+                 sel!(otherMouseDragged:),
+                 handle_view_event as extern "C" fn(_, Sel, *mut AnyObject),
+             );
++            for selector in [
++                sel!(touchesBeganWithEvent:),
++                sel!(touchesMovedWithEvent:),
++                sel!(touchesEndedWithEvent:),
++                sel!(touchesCancelledWithEvent:),
++            ] {
++                decl.add_method(
++                    selector,
++                    direct_touch::handle as extern "C" fn(_, Sel, *const objc2_app_kit::NSEvent),
++                );
++            }
+             decl.add_method(
+                 sel!(scrollWheel:),
+                 handle_view_event as extern "C" fn(_, Sel, *mut AnyObject),
+@@ -670,6 +682,7 @@
+     frame_source: FrameSource,
+     renderer: renderer::Renderer,
+     request_frame_callback: Option<Box<dyn FnMut(RequestFrameOptions)>>,
++    direct_touch: direct_touch::DirectTouch,
+     event_callback: Option<Box<dyn FnMut(PlatformInput) -> gpui::DispatchEventResult>>,
+     activate_callback: Option<Box<dyn FnMut(bool)>>,
+     visibility_callback: Option<Box<dyn FnMut(WindowVisibility)>>,
+@@ -1187,6 +1200,7 @@
+                     frame_source,
+                     renderer,
+                     request_frame_callback: None,
++                    direct_touch: direct_touch::DirectTouch::new(),
+                     event_callback: None,
+                     activate_callback: None,
+                     visibility_callback: None,
+@@ -1295,6 +1309,9 @@
+             // SAFETY: This is the live GPUIView (an NSView subclass) added to the
+             // content view above, and window creation runs on the main thread.
+             let tracking_view = &*native_view.cast::<NSView>();
++            tracking_view.setAllowedTouchTypes(
++                tracking_view.allowedTouchTypes() | objc2_app_kit::NSTouchTypeMask::Direct,
++            );
+ 
+             match kind {
+                 WindowKind::Normal | WindowKind::Floating => {
+@@ -3228,6 +3245,7 @@
+         match &event {
+             PlatformInput::MouseDown(_) => {
+                 drop(lock);
++                direct_touch::cancel(&window_state);
+                 let input_context: *mut AnyObject = unsafe { msg_send![this, inputContext] };
+                 if !input_context.is_null() {
+                     let handled_by_input_method: Bool =
+@@ -3562,6 +3580,10 @@
+     let executor = lock.foreground_executor.clone();
+     drop(lock);
+ 
++    if selector == sel!(windowDidResignKey:) {
++        direct_touch::cancel(&window_state);
++    }
++
+     let a11y_events = {
+         let mut lock = window_state.lock();
+         let is_focused = is_active && native_views::gpui_view_is_focused(&lock);
+@@ -3637,6 +3659,7 @@
+     unsafe {
+         let (native_view, close_callback, simple_fullscreen_state) = {
+             let window_state = get_window_state(this);
++            direct_touch::cancel(&window_state);
+             let mut lock = window_state.as_ref().lock();
+             let was_closed = lock.closed.swap(true, Ordering::AcqRel);
+             (
+@@ -3669,6 +3692,7 @@
+ 
+ extern "C" fn view_did_change_backing_properties(this: &AnyObject, _: Sel) {
+     let window_state = unsafe { get_window_state(this) };
++    direct_touch::cancel(&window_state);
+     update_window_scale_factor(&window_state);
+ }
+ 
+@@ -3681,8 +3705,6 @@
+     }
+ 
+     let window_state = unsafe { get_window_state(this) };
+-    let mut lock = window_state.as_ref().lock();
+-
+     let new_size = convert(size);
+     let old_size = unsafe {
+         let old_frame: NSRect = msg_send![this, frame];
+@@ -3693,6 +3715,8 @@
+         return;
+     }
+ 
++    direct_touch::cancel(&window_state);
++    let mut lock = window_state.as_ref().lock();
+     unsafe {
+         let _: () = msg_send![super(this, class!(NSView)), setFrameSize: size];
+     }

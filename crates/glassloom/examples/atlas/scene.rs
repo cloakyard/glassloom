@@ -191,10 +191,7 @@ impl Atlas {
         });
         cx.observe(&note, |_, _, cx| cx.notify()).detach();
         let handle = note.focus_handle(cx);
-        #[cfg(gpui_accesskit)]
         w.focus(&handle, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&handle);
         Self {
             study: study(),
             changes: 0,
@@ -232,10 +229,7 @@ impl Atlas {
                 });
                 if self.selected == 0 {
                     let handle = self.note.focus_handle(cx);
-                    #[cfg(gpui_accesskit)]
                     w.focus(&handle, cx);
-                    #[cfg(not(gpui_accesskit))]
-                    w.focus(&handle);
                 }
             }
             1 => o.mini = value,

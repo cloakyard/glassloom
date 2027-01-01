@@ -29,6 +29,7 @@ SHARED = (
     "live-preferences", "scene-minimize",
     "wayland-touch", "wayland-keyboard", "wayland-anchor", "x11-touch", "touch-sample",
     "xim", "xim-position", "x11-repeat",
+    "variable-weight", "glass-recovery", "surface-retry", "presentation-probe",
 )
 
 
@@ -52,7 +53,10 @@ def release(index, requested):
 
 
 def apply_layers(tree):
-    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "priority", "ime", "metal-test"):
+    # Older AccessKit Unix adapters emit flattened AT-SPI cache messages.
+    # Keep the core, all native adapters and the upstream lockfile together.
+    for layer in ("scene", "wgpu", "fallback", *SHARED, "preparation", "priority", "ime",
+                  "metal-test", "linux-runtime", "accesskit"):
         patch = (ROOT / f"patches/zed-linux-{layer}.patch" if layer in SHARED
                  else PORT / f"{layer}.patch")
         print(f"Checking {patch.name}", flush=True)
@@ -60,6 +64,8 @@ def apply_layers(tree):
         data = data.replace(b"/crates/gpui_linux/", b"/crates/gpui_platform_linux/")
         data = data.replace(b"/crates/gpui_ios/", b"/crates/gpui_platform_ios/")
         data = data.replace(b"/crates/gpui_web/", b"/crates/gpui_platform_web/")
+        data = data.replace(b"/gpui_wgpu.rs", b"/gpui_renderer_wgpu.rs")
+        data = data.replace(b"/gpui_linux.rs", b"/gpui_platform_linux.rs")
         data = data.replace(b"use gpui_wgpu::", b"use gpui_renderer_wgpu::")
         args = ["git", "apply", "--whitespace=error"]
         if layer == "wayland-hidden-cursor":
@@ -73,6 +79,8 @@ def apply_layers(tree):
         subprocess.run(args, input=data, cwd=tree, check=True)
     shutil.copyfile(ROOT / "patches/touch_route.rs", tree / "crates/gpui/src/window/touch_route.rs")
     adapter = tree / "crates/gpui_platform_linux/src/linux"
+    shutil.copyfile(ROOT / "ports/linux/renderer/glass_presentation.rs",
+                    adapter.parent / "glass_presentation.rs")
     for src, dest in (("contacts.rs", "glass_contacts.rs"), ("x11_touch.rs", "x11_touch.rs")):
         shutil.copyfile(ROOT / "ports/linux/renderer" / src, adapter / dest)
 
@@ -106,16 +114,22 @@ def prepare_windows(tree):
     prepare_material(renderer)
 
 
-def prepare_native_metal(tree):
+def prepare_native_metal(tree, *, translate):
     """Exercise the native Apple encoder with the same material and pixels as wgpu."""
-    runpy.run_path(str(ROOT / "scripts/shaders.py"))["check_naga"]()
     apple = tree / "crates/gpui_platform_apple/src"
     subprocess.run(["git", "apply", "--whitespace=error", PORT / "native-metal.patch",
-                    PORT / "macos-preferences.patch"],
+                    PORT / "macos-preferences.patch"], cwd=tree, check=True)
+    subprocess.run(["git", "apply", "--whitespace=error", PORT / "macos-touch.patch"],
                    cwd=tree, check=True)
+    mac = tree / "crates/gpui_platform_macos/src/window"
+    shutil.copyfile(ROOT / "ports/linux/renderer/contacts.rs", mac / "glass_contacts.rs")
+    shutil.copyfile(ROOT / "patches/mac_touch.rs", mac / "direct_touch.rs")
     prepare_material(apple)
     shutil.copyfile(PORT / "native_glass.rs", apple / "native_glass.rs")
 
+    if not translate:
+        return
+    runpy.run_path(str(ROOT / "scripts/shaders.py"))["check_naga"]()
     # Naga CLI emits placeholder attributes when no Metal binding map is supplied.
     # A constexpr sampler matches the portable renderer's linear clamp sampler.
     shader = apple / "glass.metal"
@@ -147,7 +161,7 @@ def prepare_native_metal(tree):
     (apple / "native_test.rs").write_text(helpers + native + cases)
 
 
-def prepare(work, requested):
+def prepare(work, requested, *, metal=False):
     if requested == GPUI_VERSION:
         version, checksum = requested, "92c8921628e3982138048a3f759d156040a440ca299c99977a8472e4c311035c"
     else:
@@ -194,24 +208,31 @@ def prepare(work, requested):
         shutil.copyfile(ROOT / path, renderer / Path(path).name)
     subprocess.run([sys.executable, ROOT / "scripts/ordinary_shader.py",
                     ROOT / "shaders/glass.wgsl", renderer / "ordinary.wgsl"], check=True)
+    prepare_native_metal(tree, translate=metal)
+    prepare_windows(tree)
+    subprocess.run(["git", "apply", "--whitespace=error", PORT / "pacing.patch"], cwd=tree, check=True)
+    shutil.copyfile(ROOT / "patches/glass_pacing.rs", tree / "crates/gpui_platform_apple/src/glass_pacing.rs")
+    shutil.copyfile(PORT / "glass_trace.rs", tree / "crates/gpui/src/glass_trace.rs")
+    (tree / ".liquid-glass-revision").write_text(commit + "\n")
     return tree
 
 
-def desktop_sources(crates, *, windows):
-    """Keep the installer and the example harness on the same GPUI APIs."""
+def export_workspace(tree, destination):
+    """Exclude checkout metadata, website and generated example paths."""
+    destination.mkdir()
+    for name in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "README.md",
+                 ".liquid-glass-revision", "crates"):
+        (tree / name).rename(destination / name)
+
+
+def desktop_sources(crates):
+    """Keep the workspace, installed apps and test harness on one manifest."""
     source = ROOT / "crates/glassloom"
     build = (source / "build.rs").read_text(encoding="utf-8")
-    build = build.replace("fn main() {", 'fn main() {\n    println!("cargo:rustc-cfg=gpui_accesskit");', 1)
     manifest = (source / "Cargo.toml").read_text(encoding="utf-8")
-    manifest = manifest.replace('windows-glass = ["gpui/windows-glass"]', 'windows-glass = []')
-    # Shared examples use the same alias as Linux to call current_platform.
-    features = '' if windows else ', features = ["runtime_shaders"]'
-    dependencies = (f'gpui = {{ path = "{crates}/gpui" }}\n'
-                    f'gpui_linux = {{ package = "gpui_platform", path = "{crates}/gpui_platform"{features} }}')
-    manifest, count = re.subn(r"(?m)^gpui = .*", dependencies, manifest)
-    if count != 1 or ".deps/" in manifest or "gpui/windows-glass" in manifest or "rustc-cfg=gpui_accesskit" not in build:
-        raise SystemExit("Review the shared desktop manifest and build script")
-    return build, manifest
+    if manifest.count("../../.deps/gpui/crates/") != 2:
+        raise SystemExit("Expected the GPUI core and platform dependencies")
+    return build, manifest.replace("../../.deps/gpui/crates/", crates + "/")
 
 
 def prepare_desktop_controls(tree, *, windows=False):
@@ -225,7 +246,7 @@ def prepare_desktop_controls(tree, *, windows=False):
     # macOS resolves bridge files relative to the generated manifest.
     if not windows:
         (target / "src").symlink_to(source / "src", target_is_directory=True)
-    build, manifest = desktop_sources("../crates", windows=windows)
+    build, manifest = desktop_sources("../crates")
     (target / "build.rs").write_text(build, encoding="utf-8")
     if windows:
         manifest = manifest.replace("windows-glass = []", 'default = ["windows-glass"]\nwindows-glass = []')
@@ -249,18 +270,11 @@ def prepare_desktop_controls(tree, *, windows=False):
 
 
 def prepare_controls(tree):
-    # Use the same public examples and AccessKit build script. Private
-    # renderer recovery and presentation probes are specific to the old port.
     linux = ROOT / "ports/linux"
     target = tree / "glassloom-check"
     target.mkdir()
     manifest = (linux / "Cargo.toml").read_text(encoding="utf-8")
-    manifest = re.sub(r"(?m)^gpui_wgpu = .*\n", "", manifest)
-    manifest = re.sub(r"(?m)^gpui_linux = .*",
-                      'gpui_linux = { package = "gpui_platform_linux", path = "../crates/gpui_platform_linux" }',
-                      manifest)
-    manifest = manifest.replace('"gpui_linux/glass-presentation-probe"', '')
-    manifest = manifest.replace("../../.deps/zed-linux/crates/gpui", "../crates/gpui")
+    manifest = manifest.replace("../../.deps/gpui/crates/", "../crates/")
     manifest = re.sub(r'"\.\./\.\./crates/glassloom/([^"]+)"',
                       lambda m: json.dumps(str(ROOT / "crates/glassloom" / m[1])), manifest)
     config = tomllib.loads(manifest)
@@ -359,14 +373,12 @@ def main():
         parser.error("choose an unused destination")
     with tempfile.TemporaryDirectory(dir=args.prepare.parent if args.prepare else None) as name:
         work = Path(name)
-        tree = prepare(work, args.version)
+        tree = prepare(work, args.version, metal=args.native_metal)
         package = "gpui_renderer_wgpu"
         if args.native_metal:
-            prepare_native_metal(tree)
             controls = prepare_desktop_controls(tree)
             package = "gpui_platform_apple"
         elif args.windows:
-            prepare_windows(tree)
             controls = prepare_desktop_controls(tree, windows=True)
         elif not args.renderer_only:
             controls = prepare_controls(tree)

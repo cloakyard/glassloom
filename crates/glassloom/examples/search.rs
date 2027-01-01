@@ -8,10 +8,7 @@ use glassloom::gpui::{
 };
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let args: Vec<_> = std::env::args().skip(1).collect();
         let mode = args.first().map(String::as_str);
@@ -35,10 +32,7 @@ fn main() {
                 window.set_window_title("Glass recovery");
                 cx.new(|cx| scene::Recovery::new(text, large, window, cx))
             });
-            #[cfg(gpui_accesskit)]
             opened.detach_and_log_err(cx);
-            #[cfg(not(gpui_accesskit))]
-            opened.unwrap();
         } else {
             let opened = cx.open_window(options, move |window, cx| {
                 window.set_window_title("Glass search");
@@ -50,10 +44,7 @@ fn main() {
                     }
                 })
             });
-            #[cfg(gpui_accesskit)]
             opened.detach_and_log_err(cx);
-            #[cfg(not(gpui_accesskit))]
-            opened.unwrap();
         }
         cx.activate(true);
     });

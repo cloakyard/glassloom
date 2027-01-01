@@ -15,9 +15,15 @@ class Ranges:
         self.history = {}
         self.nodes = {}
         self.patterns = {}
+        # DWM can present the first frame before UIA publishes its children.
+        # Only wait for initial discovery. Keep the same COM nodes thereafter.
+        deadline = time.monotonic() + 1
         for name in names:
             condition = self.client.CreatePropertyCondition(ui.UIA_NamePropertyId, name)
             matches = root.FindAll(ui.TreeScope_Descendants, condition)
+            while matches.Length == 0 and time.monotonic() < deadline:
+                time.sleep(.025)
+                matches = root.FindAll(ui.TreeScope_Descendants, condition)
             assert matches.Length == 1, (name, matches.Length)
             node = matches.GetElement(0)
             self.nodes[name] = node

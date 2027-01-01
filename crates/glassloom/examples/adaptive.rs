@@ -60,10 +60,7 @@ impl Render for Example {
     }
 }
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         if std::env::args().any(|arg| arg == "--focus-study") {
             let bounds = Bounds::centered(None, size(px(520.), px(380.)), cx);
@@ -79,10 +76,7 @@ fn main() {
                     cx.new(|cx| editors::Address::new(w, cx))
                 },
             );
-            #[cfg(gpui_accesskit)]
             opened.detach_and_log_err(cx);
-            #[cfg(not(gpui_accesskit))]
-            opened.unwrap();
             cx.activate(true);
             return;
         }
@@ -104,10 +98,7 @@ fn main() {
             move |window, cx| {
                 window.set_window_title("Glass adaptive");
                 let root = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 window.focus(&root, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&root);
                 cx.new(|_| Example {
                     root,
                     study,
@@ -115,10 +106,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

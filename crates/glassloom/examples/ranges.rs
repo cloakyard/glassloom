@@ -94,10 +94,7 @@ impl Render for Example {
                 }
                 if host.disable_slider && host.disable_stepper {
                     // With no tab stops, keep the host shortcuts reachable.
-                    #[cfg(gpui_accesskit)]
                     window.focus(&host.root, cx);
-                    #[cfg(not(gpui_accesskit))]
-                    window.focus(&host.root);
                 }
                 cx.notify();
             }))
@@ -160,10 +157,7 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     #[cfg(target_os = "macos")]
     if std::env::args().any(|arg| arg == "--scroll-controls") {
         return scroll_controls::run(app);
@@ -178,10 +172,7 @@ fn main() {
             |window, cx| {
                 window.set_window_title("Glass ranges");
                 let root = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 window.focus(&root, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&root);
                 cx.new(|_| Example {
                     value: 50.,
                     root,
@@ -194,10 +185,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

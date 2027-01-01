@@ -116,10 +116,7 @@ impl Render for Example {
     }
 }
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let study = std::env::args().any(|a| a == "--study");
         let bounds = Bounds::centered(
@@ -139,10 +136,7 @@ fn main() {
             move |window, cx| {
                 window.set_window_title("Glass splits");
                 let root = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 window.focus(&root, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&root);
                 let (store, initial) = Store::<Sizes>::open(cx);
                 cx.new(|_| Example {
                     store,
@@ -154,10 +148,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

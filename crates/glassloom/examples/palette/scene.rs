@@ -28,10 +28,7 @@ pub struct Palette {
 impl Palette {
     pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let root = cx.focus_handle();
-        #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&root);
         let owner = cx.weak_entity();
         let accept = owner.clone();
         let tint = GlassColorPicker::new("Tint", rgb(START), cx)

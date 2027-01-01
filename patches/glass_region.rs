@@ -160,6 +160,20 @@ impl Lens {
     }
 }
 
+/// Classify the packed Metal material before the portable lens drops its
+/// per-member diameters. Replay and the window renderer use identical tags.
+pub fn metal_profile(material: &[f32; 28]) -> (Lens, bool) {
+    let lens = Lens::from(material);
+    let circular = circular_profile(
+        lens.flags,
+        material[15] as u8,
+        material[14],
+        material[13],
+        [material[16], material[17], material[18]],
+    );
+    (lens, circular)
+}
+
 /// Only tag profiles whose full geometry survives conversion to Lens.
 /// A single lens can use the first diameter slot for dispersion.
 pub fn circular_profile(

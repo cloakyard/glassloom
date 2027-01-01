@@ -47,10 +47,7 @@ impl Preferences {
             "m" => self.material = !self.material,
             "g" => {
                 // Keep the window's shortcuts reachable after removing a focused row.
-                #[cfg(gpui_accesskit)]
                 w.focus(&self.root, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&self.root);
                 self.markers = !self.markers;
             }
             key => {
@@ -64,10 +61,7 @@ impl Preferences {
                 if self.markers {
                     return;
                 }
-                #[cfg(gpui_accesskit)]
                 w.focus(target, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(target);
             }
         }
         cx.notify();
@@ -259,10 +253,7 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
             w.set_window_title("Preferences");
             cx.new(|cx| {
                 let focus = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 w.focus(&focus, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&focus);
                 Preferences {
                     root: focus,
                     controls: std::array::from_fn(|_| cx.focus_handle().tab_stop(true)),

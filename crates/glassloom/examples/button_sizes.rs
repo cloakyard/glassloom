@@ -11,10 +11,7 @@ use glassloom::gpui::{
 };
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         if std::env::args_os().any(|arg| arg == "--touch") {
             glassloom::GlassControlPresentation::Touch.apply(cx);
@@ -32,10 +29,7 @@ fn main() {
                 view
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

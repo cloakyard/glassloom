@@ -1,14 +1,14 @@
 //! The same cells and editing sequence as GridReference.swift.
 #[path = "../crates/glassloom/examples/intrinsic_grid/scene.rs"]
 mod scene;
-use gpui::{App, Application, Bounds, WindowBounds, WindowOptions, point, prelude::*, px, size};
+use gpui::{App, Bounds, WindowBounds, WindowOptions, point, prelude::*, px, size};
 use scene::{Fields, Tiles};
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, appearance: &str) {
     let fields = appearance == "fields";
     let dark = appearance == "dark";
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(
             None,
             if fields {
@@ -24,7 +24,7 @@ pub fn run(dir: PathBuf, appearance: &str) {
             ..Default::default()
         };
         if fields {
-            cx.open_window(options, |w, cx| {
+            cx.open_window_sync(options, |w, cx| {
                 crate::mac::set_capture_appearance(w, false);
                 cx.new(|cx| Fields::new(w, cx))
             })
@@ -33,7 +33,7 @@ pub fn run(dir: PathBuf, appearance: &str) {
             return;
         }
         let handle = cx
-            .open_window(options, |w, cx| {
+            .open_window_sync(options, |w, cx| {
                 crate::mac::set_capture_appearance(w, dark);
                 cx.new(|_| Tiles {
                     dark,
@@ -93,7 +93,7 @@ pub fn run(dir: PathBuf, appearance: &str) {
                     }
                 }
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

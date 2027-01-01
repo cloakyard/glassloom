@@ -201,5 +201,5 @@ if __name__ == "__main__":
     print(f"Checked {len(keys)} releases across {len(pins)} pins. {changes} need review.")
     base, stable = gpui_versions()
     desktop = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
-    print(f"GPUI macOS and Windows installer {desktop}, registry base {base}, latest stable {stable}.")
-    raise SystemExit(bool(changes) or desktop != stable)
+    print(f"GPUI installer {desktop}, workspace {base}, latest stable {stable}.")
+    raise SystemExit(bool(changes) or desktop != stable or base != desktop)

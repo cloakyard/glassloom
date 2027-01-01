@@ -1,4 +1,4 @@
-"""Replay Glassloom motion fixtures with the GPUI build's Metal shader and quad ABI."""
+"""Replay Glassloom motion fixtures with the GPUI build's Metal shader and material ABI."""
 import argparse
 import ctypes
 from functools import partial
@@ -30,19 +30,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Metal:
     def __init__(self, build, work):
+        apple = ROOT / ".deps/gpui/crates/gpui_platform_apple/src"
+        glass = (apple / "glass.metal").read_bytes()
         shader = (build / "stitched_shaders.metal").read_bytes()
         if not (shader.startswith((build / "scene.h").read_bytes()) and
-                shader.endswith((ROOT / ".deps/gpui/src/platform/mac/shaders.metal").read_bytes())):
+                shader.endswith((apple / "shaders.metal").read_bytes())):
             raise ValueError("Stale shader or bindings. Rebuild glassloom-probe before replay.")
-        self.digest = hashlib.sha256(shader).hexdigest()
+        self.digest = hashlib.sha256(glass).hexdigest()
         library = work / "metal-replay.dylib"
         subprocess.run(["xcrun", "clang", "-dynamiclib", "-fobjc-arc", "-O2", "-I", build,
                         "-framework", "Foundation", "-framework", "Metal",
                         ROOT / "reference/interaction/MetalReplay.m", "-o", library], check=True)
         self.api = ctypes.CDLL(str(library))
-        self.api.prepare_replay.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t]
+        self.api.prepare_replay.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_size_t]
         self.api.render_replay.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
-                                           ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+                                           ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
         self.api.render_replay.restype = ctypes.c_double
         self.api.reset_snapshot.restype = None
         self.api.snapshot_levels.restype = ctypes.c_int
@@ -56,7 +58,7 @@ class Metal:
                                              ctypes.c_size_t, ctypes.c_void_p, ctypes.c_bool]
         self.planner.plan_passes.restype = None
         name = ctypes.create_string_buffer(256)
-        if not self.api.prepare_replay(shader, name, len(name)):
+        if not self.api.prepare_replay(glass, shader, name, len(name)):
             raise RuntimeError("Unable to start the Metal glass pipeline")
         self.device = name.value.decode()
 
@@ -110,8 +112,7 @@ class Metal:
             pending -= 1
             commands.append(lenses[i] + bytes((ctypes.c_uint32 * 11)(*fields, i)))
         assert pending == 0 and len(commands) == len(lenses)
-        elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels,
-                                         self.planner.upload_quads if upload else None)
+        elapsed = self.api.render_replay(w, h, pixels, b"".join(commands), len(lenses), labels, upload)
         if elapsed < 0:
             raise RuntimeError("Metal readback failed")
         return np.frombuffer(bgra, np.uint8).reshape(h, w, 4)[:, :, 2::-1], copied, passes, elapsed
@@ -225,11 +226,9 @@ def compare_regions(metal, output):
         reuse.append((scene, lens, levels, metal.draw(scene, [lens], "full")[0]))
     # No reference draw between planned passes, so it cannot refresh the chain.
     metal.api.reset_snapshot()
-    retained = 0
     for scene, lens, levels, expected in reuse:
         np.testing.assert_array_equal(metal.draw(scene, [lens])[0], expected)
-        retained = max(retained, levels)
-        assert metal.api.snapshot_levels() == retained
+        assert metal.api.snapshot_levels() == levels
     for w, h in [(960, 720), (959, 720), (960, 719), (959, 719)]:
         source = art.resize((w, h))
         # Fractional centers, clipping, mixed strengths, overlap and shadow.
@@ -300,15 +299,36 @@ def capture(metal, output):
                 Image.fromarray(pixels.reshape(-1, 320, 3)).save(folder / (name + ".webp"), lossless=True)
 
 
+def check_materials(metal, output):
+    native, web = check_web_capsules(metal.render)
+    for name, scores in native.items():
+        print(name.title(), "vs SwiftUI", scores, flush=True)
+        (output / f"{name}.json").write_text(json.dumps(scores, indent=2) + "\n")
+    (output / "webgpu.json").write_text(json.dumps(web, indent=2) + "\n")
+    compact = {}
+    for theme in ("light", "dark"):
+        render = partial(metal.render, dark=theme == "dark")
+        for scale in (1, 2):
+            check_dispersion(render, scale)
+            check_pull_sheet(render, scale)
+        print(theme, "lifted lens dispersion at 1× and 2× passed", flush=True)
+        compact[theme] = check_regular_scroll(render, theme)
+        print(theme, "compact rim [1×, 2×]", compact[theme], flush=True)
+    (output / "replay-rim.json").write_text(json.dumps(compact, indent=2) + "\n")
+    compare_regions(metal, output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", type=Path, help="GPUI OUT_DIR containing scene.h and stitched_shaders.metal")
     parser.add_argument("output", type=Path)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--uploads-only", action="store_true",
-                       help="Compare instance buffers with inline draws without opening windows")
+                       help="Compare aligned Metal buffers with inline material draws")
     modes.add_argument("--transfers-only", action="store_true",
                        help="Check stale margins and time paired snapshots without opening windows")
+    modes.add_argument("--materials-only", action="store_true",
+                       help="Compare with bundled SwiftUI and WebGPU fixtures without archived motion studies")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         metal = Metal(args.build, Path(tmp))
@@ -318,38 +338,30 @@ def main():
         print(host, flush=True)
         args.output.mkdir(parents=True, exist_ok=True)
         (args.output / "environment.json").write_text(json.dumps(host, indent=2) + "\n")
-        if not args.transfers_only:
+        if not args.transfers_only and not args.materials_only:
             check_uploads(metal, args.output)
             if args.uploads_only:
                 return
-        check_blit_margins(metal, args.output)
-        check_circles(metal, args.output)
-        verify_clear_groups(metal, args.output, timing=args.transfers_only)
-        if args.transfers_only:
-            measure_transfers(metal, args.output)
+        if not args.materials_only:
+            check_blit_margins(metal, args.output)
+            check_circles(metal, args.output)
+            verify_clear_groups(metal, args.output, timing=args.transfers_only)
+            if args.transfers_only:
+                measure_transfers(metal, args.output)
+                return
+        check_materials(metal, args.output)
+        if args.materials_only:
             return
-        native, web = check_web_capsules(metal.render)
-        for name, scores in native.items():
-            print(name.title(), "vs SwiftUI", scores, flush=True)
-            (args.output / f"{name}.json").write_text(json.dumps(scores, indent=2) + "\n")
-        (args.output / "webgpu.json").write_text(json.dumps(web, indent=2) + "\n")
         capture(metal, args.output)
-        layers, stripes, compact = {}, {}, {}
+        layers, stripes = {}, {}
         for theme in ("light", "dark"):
             render = partial(metal.render, dark=theme == "dark")
-            for scale in (1, 2):
-                check_dispersion(render, scale)
-                check_pull_sheet(render, scale)
-            print(theme, "lifted lens dispersion at 1× and 2× passed", flush=True)
-            compact[theme] = check_regular_scroll(render, theme)
-            print(theme, "compact rim [1×, 2×]", compact[theme], flush=True)
             layers[theme] = replay_layers(theme, render, args.output/theme)
             stripes[theme] = check_displacement(render, theme)
-        for name, scores in (("layers", layers), ("stripes", stripes), ("replay-rim", compact)):
+        for name, scores in (("layers", layers), ("stripes", stripes)):
             (args.output/(name+".json")).write_text(json.dumps(scores, indent=2) + "\n")
         verify_toolbar(args.output, check_recorded=False, with_shadow=True)
         verify(args.output, check_recorded=False)
-        compare_regions(metal, args.output)
         toolbar_diffusion.record(metal, args.output/"diffusion")
         sweeps = {theme: travel(metal, theme, args.output) for theme in ("light", "dark")}
         (args.output/"travel.json").write_text(json.dumps(sweeps, indent=2) + "\n")

@@ -43,10 +43,7 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app: Application = gpui_linux::application();
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app: Application = glassloom::gpui_platform::application();
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(370.), px(180.)), cx);
         let opened = cx.open_window(
@@ -62,10 +59,7 @@ fn main() {
                 cx.new(|_| Example)
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

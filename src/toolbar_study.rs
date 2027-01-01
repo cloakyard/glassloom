@@ -1,9 +1,7 @@
 //! Play the same command and pane transitions as the Linux and Windows desktops.
 #[path = "../crates/glassloom/examples/adaptive_toolbar/scene.rs"]
 mod scene;
-use gpui::{
-    App, Application, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{
     ffi::{CString, c_char, c_void},
     path::PathBuf,
@@ -72,7 +70,7 @@ ax-replace:g"
     } else {
         include_str!("../ports/adaptive_toolbar.steps")
     };
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(
             None,
             size(
@@ -82,7 +80,7 @@ ax-replace:g"
             cx,
         );
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -200,7 +198,7 @@ ax-replace:g"
                 assert!(capture.await.unwrap());
                 println!("frame {name}");
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

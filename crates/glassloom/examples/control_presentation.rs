@@ -6,10 +6,7 @@ use glassloom::{
 };
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app: Application = gpui_linux::headless();
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::headless();
+    let app: Application = glassloom::gpui_platform::headless();
     app.run(|cx| {
         assert_eq!(Profile::current(cx), Profile::Desktop);
         for (profile, rows, motion) in [

@@ -2,8 +2,7 @@
 mod scene;
 
 use gpui::{
-    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, prelude::*, px,
-    size,
+    App, Bounds, Context, Render, Window, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 use scene::ScrollScene;
 use std::ffi::{CString, c_char, c_void};
@@ -30,10 +29,10 @@ impl Render for Probe {
 
 pub fn run(directory: &str, dark: bool) {
     let path = CString::new(directory).unwrap();
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()

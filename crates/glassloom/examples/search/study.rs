@@ -37,10 +37,7 @@ pub struct Recovery {
 impl Recovery {
     pub fn new(text: [String; 3], large: bool, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let root = cx.focus_handle().tab_stop(false);
-        #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&root);
         Self {
             root,
             field: cx.new(|cx| GlassSearch::new("Find places", w, cx)),
@@ -86,10 +83,7 @@ impl Render for Recovery {
                 GlassButton::new("recover", action, move |w, cx| {
                     host.update(cx, |s, cx| {
                         s.calls += 1;
-                        #[cfg(gpui_accesskit)]
                         w.focus(&s.field.focus_handle(cx), cx);
-                        #[cfg(not(gpui_accesskit))]
-                        w.focus(&s.field.focus_handle(cx));
                         cx.notify();
                     })
                     .unwrap();

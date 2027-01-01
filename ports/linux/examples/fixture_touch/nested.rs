@@ -90,7 +90,10 @@ impl Render for Page {
             },
         );
         let clicks = self.paint.clicks.clone();
-        GlassScrollView::vertical("page", &self.outer, px(200.)).content(
+        // This trace checks a hard stop, including the first tap on a
+        // blocked fling. Keep the outer page at its logical edge.
+        let page = GlassScrollView::vertical("page", &self.outer, px(200.)).scroll_bounce(false);
+        page.content(
             px(240.),
             div()
                 .id("cells")
@@ -365,7 +368,9 @@ pub fn open(cx: &mut App) {
             step: 0,
             trace: Vec::new(),
         };
-        super::start(w, move |w, _| w.on_next_frame(move |w, cx| replay.advance(w, cx)));
+        super::start(w, move |w, _| {
+            w.on_next_frame(move |w, cx| replay.advance(w, cx))
+        });
         page
     })
     .detach_and_log_err(cx);

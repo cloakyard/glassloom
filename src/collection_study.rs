@@ -2,8 +2,7 @@
 #[path = "../crates/glassloom/examples/collections/scene.rs"]
 mod scene;
 use gpui::{
-    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, prelude::*, px,
-    size,
+    App, Bounds, Context, Render, Window, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 use std::{path::PathBuf, time::Duration};
 
@@ -16,10 +15,10 @@ impl Render for Example {
 }
 
 pub fn run(dir: PathBuf, dark: bool) {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     titlebar: None,
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -82,7 +81,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

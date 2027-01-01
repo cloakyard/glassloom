@@ -1,139 +1,229 @@
-//! GPUIView accepts direct NSTouch contacts. Indirect trackpad events keep
-//! their usual responder, scrollWheel: and gesture paths.
-use super::super::{
-    events::read_modifiers,
-    touch::{Action, Contacts, Phase},
-    touch_events,
+//! Route only direct AppKit contacts through GPUI's shared touch recognizer.
+//! Indirect trackpad gestures stay on the native responder and wheel paths.
+use super::{MacWindowState, get_window_state};
+use gpui::{PlatformInput, TouchEvent, TouchPhase, point, px};
+use objc2::{
+    class, msg_send,
+    rc::Retained,
+    runtime::{AnyObject, Bool, Sel},
+    sel,
 };
-use super::*;
-use objc::rc::StrongPtr;
-use std::{cell::RefCell, time::Duration};
+use objc2_app_kit::{NSEvent, NSTouchPhase, NSTouchType, NSView};
+use objc2_foundation::NSRect;
+use parking_lot::Mutex;
+use std::time::Duration;
 
-#[derive(Default)]
+#[path = "glass_contacts.rs"]
+mod shared;
+
 pub(super) struct DirectTouch {
-    // NSTouch is a new snapshot for each phase. Its identity compares equal
-    // throughout the contact, even when the object address changes.
-    identities: RefCell<Vec<Option<StrongPtr>>>,
-    contacts: Contacts,
+    // AppKit may return different but equal identities for successive samples.
+    identities: Vec<Option<Retained<AnyObject>>>,
+    contacts: shared::Contacts<(), usize>,
 }
 
 impl DirectTouch {
-    unsafe fn slot(&self, identity: id, phase: Phase) -> Option<u32> {
-        let mut ids = self.identities.borrow_mut();
-        let index = ids.iter().position(|entry| {
-            entry.as_ref().is_some_and(|key| {
-                let equal: BOOL = unsafe { msg_send![**key, isEqual: identity] };
-                equal == YES
+    pub(super) fn new() -> Self {
+        Self {
+            identities: Vec::new(),
+            contacts: shared::Contacts::new(),
+        }
+    }
+
+    fn sample(
+        &mut self,
+        identity: Retained<AnyObject>,
+        phase: TouchPhase,
+        position: [f64; 2],
+        sample_time: Duration,
+    ) -> Option<TouchEvent> {
+        let current = self.identities.iter().position(|key| {
+            key.as_ref().is_some_and(|key| {
+                // SAFETY: both identities implement NSObjectProtocol.
+                let equal: Bool = unsafe { msg_send![&**key, isEqual: &*identity] };
+                equal.as_bool()
             })
         });
-        let slot = match phase {
-            Phase::Started if index.is_none() => {
-                let index = ids.iter().position(Option::is_none).unwrap_or(ids.len());
-                let key = Some(unsafe { StrongPtr::retain(identity) });
-                if index == ids.len() {
-                    ids.push(key);
-                } else {
-                    ids[index] = key;
+        let [x, y] = position;
+        let (_, mut event) = match phase {
+            TouchPhase::Started => {
+                if current.is_some() {
+                    return None;
                 }
-                index
+                let slot = match self.identities.iter().position(Option::is_none) {
+                    Some(slot) => slot,
+                    None => {
+                        self.identities.push(None);
+                        self.identities.len() - 1
+                    }
+                };
+                self.identities[slot] = Some(identity);
+                self.contacts.down(slot, (), x, y)
             }
-            Phase::Started => return None,
-            Phase::Moved => index?,
-            Phase::Ended | Phase::Cancelled => {
-                let index = index?;
-                ids[index] = None;
-                index
+            TouchPhase::Moved => self.contacts.motion(current?, x, y),
+            TouchPhase::Ended | TouchPhase::Cancelled => {
+                let slot = current?;
+                self.identities[slot] = None;
+                if phase == TouchPhase::Cancelled {
+                    self.contacts.cancel_where(|id| id == slot)
+                } else {
+                    let (_, mut event) = self.contacts.up(slot)?;
+                    event.position = point(px(x as f32), px(y as f32));
+                    Some(((), event))
+                }
             }
-        };
-        Some(slot as u32)
+        }?;
+        event.sample_time = sample_time;
+        Some(event)
+    }
+
+    fn cancel(&mut self) -> Option<TouchEvent> {
+        self.identities.clear();
+        self.contacts.cancel().map(|(_, event)| event)
     }
 }
 
-fn emit(
-    window: &Mutex<MacWindowState>,
-    action: Action,
-    sample_time: Duration,
-    modifiers: Modifiers,
-) -> bool {
+fn dispatch(window: &Mutex<MacWindowState>, event: TouchEvent) {
+    // The handler can re-enter AppKit. Never keep the window locked across it.
     let Some(mut callback) = window.lock().event_callback.take() else {
-        return false;
+        return;
     };
-    let claimed = touch_events::dispatch(action, sample_time, modifiers, &mut callback);
+    callback(PlatformInput::Touch(event));
     window.lock().event_callback = Some(callback);
-    claimed
 }
 
 pub(super) fn cancel(window: &Mutex<MacWindowState>) {
-    let touch = window.lock().direct_touch.clone();
-    touch.identities.borrow_mut().clear();
-    touch
-        .contacts
-        .cancel(|action| emit(window, action, Duration::ZERO, Modifiers::default()));
+    let event = window.lock().direct_touch.cancel();
+    if let Some(event) = event {
+        dispatch(window, event);
+    }
 }
 
-pub(super) extern "C" fn handle(this: &Object, selector: Sel, event: id) {
-    // Ask for just the changed phase. The same NSEvent can contain stationary
-    // contacts and contacts belonging to another view.
-    let (phase, mask): (Phase, NSUInteger) = if selector == sel!(touchesBeganWithEvent:) {
-        (Phase::Started, 1)
-    } else if selector == sel!(touchesMovedWithEvent:) {
-        (Phase::Moved, 1 << 1)
-    } else if selector == sel!(touchesEndedWithEvent:) {
-        (Phase::Ended, 1 << 3)
-    } else {
-        (Phase::Cancelled, 1 << 4)
+fn local_point(bounds: NSRect, flipped: bool, x: f64, y: f64) -> [f64; 2] {
+    // NSView locations are in points, including on Retina displays.
+    let y = y - bounds.origin.y;
+    [
+        x - bounds.origin.x,
+        if flipped { y } else { bounds.size.height - y },
+    ]
+}
+
+pub(super) extern "C" fn handle(this: &NSView, selector: Sel, event: *const NSEvent) {
+    // SAFETY: AppKit provides a live NSEvent for the duration of this call.
+    let Some(event) = (unsafe { event.as_ref() }) else {
+        return;
     };
-    unsafe {
-        let window = get_window_state(this);
-        let touch = window.lock().direct_touch.clone();
-        let changed: id = msg_send![event, touchesMatchingPhase: mask inView: this];
-        let samples: id = msg_send![changed, allObjects];
-        let mut direct = false;
-        for sample in samples.iter() {
-            let kind: NSInteger = msg_send![sample, type];
-            if kind != 0 {
-                // NSTouchTypeDirect
-                continue;
-            }
-            direct = true;
-            let identity: id = msg_send![sample, identity];
-            if identity == nil {
-                cancel(&window);
-                return;
-            }
-            let Some(slot) = touch.slot(identity, phase) else {
-                continue;
-            };
-            // AppKit supplies logical points in this view, with Y increasing
-            // upwards. Never rescale these by the display backing factor.
-            let at = if phase == Phase::Cancelled {
-                [0.; 2]
-            } else {
-                let p: NSPoint = msg_send![sample, locationInView: this];
-                let bounds: NSRect = msg_send![this, bounds];
-                [
-                    (p.x - bounds.origin.x) as f32,
-                    (bounds.size.height + bounds.origin.y - p.y) as f32,
-                ]
-            };
-            let seconds: f64 = msg_send![event, timestamp];
-            let sample_time = Duration::try_from_secs_f64(seconds).unwrap_or_default();
-            let modifiers = read_modifiers(event);
-            touch.contacts.input(slot, phase, at, |action| {
-                emit(&window, action, sample_time, modifiers)
-            });
+    let (phase, mask) = if selector == sel!(touchesBeganWithEvent:) {
+        (TouchPhase::Started, NSTouchPhase::Began)
+    } else if selector == sel!(touchesMovedWithEvent:) {
+        (TouchPhase::Moved, NSTouchPhase::Moved)
+    } else if selector == sel!(touchesEndedWithEvent:) {
+        (TouchPhase::Ended, NSTouchPhase::Ended)
+    } else {
+        (TouchPhase::Cancelled, NSTouchPhase::Cancelled)
+    };
+    // SAFETY: only GPUIView registers this method and owns the state ivar.
+    let window = unsafe { get_window_state(this) };
+    let sample_time = Duration::try_from_secs_f64(event.timestamp()).unwrap_or_default();
+    let samples = event.touchesMatchingPhase_inView(mask, Some(this));
+    let mut forward = samples.is_empty();
+    for sample in samples.iter() {
+        if sample.r#type() != NSTouchType::Direct {
+            forward = true;
+            continue;
         }
-        if !direct {
-            if phase == Phase::Started {
-                let _: () = msg_send![super(this, class!(NSView)), touchesBeganWithEvent: event];
-            } else if phase == Phase::Moved {
-                let _: () = msg_send![super(this, class!(NSView)), touchesMovedWithEvent: event];
-            } else if phase == Phase::Ended {
-                let _: () = msg_send![super(this, class!(NSView)), touchesEndedWithEvent: event];
-            } else {
-                let _: () =
-                    msg_send![super(this, class!(NSView)), touchesCancelledWithEvent: event];
+        let position = if phase == TouchPhase::Cancelled {
+            [0., 0.]
+        } else {
+            let p = sample.locationInView(Some(this));
+            local_point(this.bounds(), this.isFlipped(), p.x, p.y)
+        };
+        let event =
+            window
+                .lock()
+                .direct_touch
+                .sample(sample.identity(), phase, position, sample_time);
+        if let Some(event) = event {
+            dispatch(&window, event);
+        }
+    }
+    if forward {
+        // SAFETY: send the original event to the corresponding NSView method.
+        unsafe {
+            match phase {
+                TouchPhase::Started => {
+                    msg_send![super(this, class!(NSView)), touchesBeganWithEvent: event]
+                }
+                TouchPhase::Moved => {
+                    msg_send![super(this, class!(NSView)), touchesMovedWithEvent: event]
+                }
+                TouchPhase::Ended => {
+                    msg_send![super(this, class!(NSView)), touchesEndedWithEvent: event]
+                }
+                TouchPhase::Cancelled => {
+                    msg_send![super(this, class!(NSView)), touchesCancelledWithEvent: event]
+                }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::TouchPhase::*;
+    use objc2_foundation::{NSMutableString, NSPoint, NSSize};
+
+    fn identity(key: &str) -> Retained<AnyObject> {
+        // SAFETY: create distinct Objective-C objects with value equality.
+        unsafe { Retained::cast_unchecked(NSMutableString::from_str(key)) }
+    }
+
+    #[test]
+    fn snapshots_follow_identity_and_preserve_the_final_sample() {
+        let mut input = DirectTouch::new();
+        let time = Duration::from_millis(250);
+        let first = input
+            .sample(identity("a"), Started, [3., 8.], time)
+            .unwrap();
+        assert!(
+            input
+                .sample(identity("a"), Started, [4., 8.], time)
+                .is_none()
+        );
+        let next = input.sample(identity("a"), Moved, [4., 8.], time).unwrap();
+        assert_eq!(next.id, first.id);
+        let end = input.sample(identity("a"), Ended, [-1., 9.], time).unwrap();
+        assert_eq!(
+            (end.phase, end.id, end.sample_time),
+            (Ended, first.id, time)
+        );
+        assert_eq!(end.position, point(px(-1.), px(9.)));
+        let second = input
+            .sample(identity("a"), Started, [3., 8.], time)
+            .unwrap();
+        assert_ne!(second.id, first.id);
+        assert_eq!(input.cancel().unwrap().phase, Cancelled);
+        assert!(input.sample(identity("a"), Ended, [3., 8.], time).is_none());
+    }
+
+    #[test]
+    fn extra_contacts_cancel_until_the_last_contact_leaves() {
+        let mut input = DirectTouch::new();
+        let mut send = |key, phase| input.sample(identity(key), phase, [2., 3.], Duration::ZERO);
+        let first = send("a", Started).unwrap();
+        let second = send("b", Started).unwrap();
+        assert_eq!((second.id, second.phase), (first.id, Cancelled));
+        assert!(send("a", Cancelled).is_none());
+        assert!(send("b", Moved).is_none());
+        assert!(send("b", Ended).is_none());
+        assert_eq!(send("c", Started).unwrap().phase, Started);
+    }
+
+    #[test]
+    fn coordinates_use_logical_view_points() {
+        let bounds = NSRect::new(NSPoint::new(4., 6.), NSSize::new(300., 160.));
+        assert_eq!(local_point(bounds, false, 23.5, 14.), [19.5, 152.]);
+        assert_eq!(local_point(bounds, true, 23.5, 14.), [19.5, 8.]);
     }
 }

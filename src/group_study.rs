@@ -5,8 +5,8 @@ mod layer_pair;
 mod pair;
 use glassloom::GlassPairMotion;
 use gpui::{
-    App, Application, Axis, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas,
-    div, fill, point, prelude::*, px, rgb, size,
+    App, Axis, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div, fill,
+    point, prelude::*, px, rgb, size,
 };
 use std::{
     ffi::{CString, c_char, c_void},
@@ -96,7 +96,7 @@ impl Render for Specimen {
                                 size(px(width), px(height)),
                             );
                             window
-                                .paint_image(bounds, Default::default(), image, 0, false)
+                                .paint_image(bounds, bounds, Default::default(), image, 0, false)
                                 .unwrap();
                         },
                     )
@@ -261,7 +261,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let mixed = texture || uneven || vertical || flag == "--capture-mixed";
     let trio = mixed || flag == "--capture-trio";
     std::fs::create_dir_all(&directory).unwrap();
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         if sweep {
             crate::probe_profile::install(cx);
         }
@@ -293,7 +293,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         let margin = if trio { 64. } else { 0. };
         let bounds = Bounds::centered(None, size(px(320. + 2. * margin), px(320.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     titlebar: None,
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -495,7 +495,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
                 }
             }
             std::fs::write(directory.join("actions.csv"), rows).unwrap();
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

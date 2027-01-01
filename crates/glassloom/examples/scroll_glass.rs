@@ -16,7 +16,6 @@ struct Example {
     study: bool,
     nested: bool,
     horizontal_page: bool,
-    #[cfg(gpui_accesskit)]
     record_wheel: bool,
 }
 
@@ -28,7 +27,6 @@ impl Render for Example {
         }
         if self.nested {
             let mut board = self.scene.nested(self.horizontal_page);
-            #[cfg(gpui_accesskit)]
             if self.record_wheel {
                 use glassloom::gpui::{DispatchPhase, ScrollDelta, ScrollEvent, canvas};
                 board = board.child(
@@ -124,10 +122,7 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let window = cx.open_window(
@@ -141,7 +136,6 @@ fn main() {
                     scene: ScrollScene::default(),
                     circles: std::env::args().any(|arg| arg == "--circle-scroll"),
                     shape_scroll: std::env::args().any(|arg| arg == "--shape-scroll"),
-                    #[cfg(gpui_accesskit)]
                     record_wheel: std::env::args().any(|arg| arg == "--record-wheel"),
                     horizontal_page: std::env::args().any(|arg| arg == "--horizontal-page"),
                     nested: std::env::args()
@@ -150,10 +144,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         window.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        window.unwrap();
         cx.activate(true);
     });
 }

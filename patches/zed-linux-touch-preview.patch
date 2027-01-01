@@ -9,7 +9,15 @@
          let TouchGestureState::Pending {
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -7076,4 +7076,7 @@
+@@ -6804,4 +6804,7 @@
+             self.finish_viewport_momentum(cx);
+         }
++        if matches!(event, PlatformInput::KeyDown(_)) {
++            self.interrupt_touch_preview(cx);
++        }
+         // Track input modality for focus-visible styling and hover suppression.
+         // Hover is suppressed during keyboard modality so that keyboard navigation
+@@ -7076,4 +7079,7 @@
          }
          let recognized_gestures = self.touch_gestures.handle_event(&event);
 +        if !self.touch_gestures.pending_contact() {
@@ -17,7 +25,15 @@
 +        }
          if event.phase == crate::TouchPhase::Started
              && let Some(touch_drag) = self.touch_gestures.offer_touch_drag(event.id)
-@@ -7148,4 +7151,7 @@
+@@ -7130,4 +7136,7 @@
+             RecognizedTouchGesture::Tap { down, up } => {
++                if self.touch_route.interrupted_tap {
++                    return;
++                }
+                 let previous = std::mem::replace(&mut self.touch_tap, true);
+                 // Hit testing reads the window position. A small drift may
+                 // otherwise arm the button under the release instead.
+@@ -7148,4 +7157,7 @@
                  self.dispatch_mouse_event(&touch_drag, cx);
                  if started {
 +                    if self.default_prevented {
@@ -25,7 +41,7 @@
 +                    }
                      self.touch_gestures
                          .resolve_touch_drag(self.default_prevented);
-@@ -7171,4 +7177,7 @@
+@@ -7171,4 +7183,7 @@
                      let claimed = self.default_prevented;
                      self.touch_gestures.resolve_long_press(claimed);
 +                    if claimed {

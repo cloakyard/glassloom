@@ -6,10 +6,7 @@ use glassloom::gpui::{
 };
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let height = std::env::args()
             .find_map(|arg| arg.strip_prefix("--height=")?.parse::<u16>().ok())
@@ -29,10 +26,7 @@ fn main() {
             window.set_window_title("Glass sidebar");
             cx.new(|cx| scene::Library::new(study, window, cx))
         });
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

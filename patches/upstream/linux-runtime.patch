@@ -1,0 +1,168 @@
+--- a/crates/gpui_renderer_wgpu/src/wgpu_context.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_context.rs
+@@ -213,6 +213,9 @@
+         let (adapter, device, queue, dual_source_blending, color_texture_format, target_format) =
+             gpui::block_on(async {
+                 let mut adapters = instance.enumerate_adapters(wgpu::Backends::all()).await;
++                if Self::software_vulkan() {
++                    Self::retain_software_vulkan(&mut adapters)?;
++                }
+                 Self::sort_adapters(&mut adapters, device_id_filter, None);
+ 
+                 for adapter in adapters {
+@@ -489,12 +492,22 @@
+     }
+ 
+     #[cfg(not(target_family = "wasm"))]
++    fn software_vulkan() -> bool {
++        cfg!(target_os = "linux")
++            && std::env::var_os("GLASSLOOM_SOFTWARE_VULKAN").as_deref() == Some(std::ffi::OsStr::new("1"))
++    }
++
++    #[cfg(not(target_family = "wasm"))]
+     pub fn instance(display: Option<Box<dyn wgpu::wgt::WgpuHasDisplayHandle>>) -> wgpu::Instance {
+         wgpu::Instance::new(wgpu::InstanceDescriptor {
+             #[cfg(all(test, target_os = "macos"))]
+             backends: wgpu::Backends::METAL,
+             #[cfg(not(all(test, target_os = "macos")))]
+-            backends: wgpu::Backends::VULKAN | wgpu::Backends::GL,
++            backends: if Self::software_vulkan() {
++                wgpu::Backends::VULKAN
++            } else {
++                wgpu::Backends::VULKAN | wgpu::Backends::GL
++            },
+             flags: wgpu::InstanceFlags::default(),
+             backend_options: wgpu::BackendOptions::default(),
+             memory_budget_thresholds: wgpu::MemoryBudgetThresholds::default(),
+@@ -537,7 +550,11 @@
+         bool,
+         TextureFormat,
+     )> {
++        let software = Self::software_vulkan();
+         let mut adapters: Vec<_> = instance.enumerate_adapters(wgpu::Backends::all()).await;
++        if software {
++            Self::retain_software_vulkan(&mut adapters)?;
++        }
+ 
+         if adapters.is_empty() {
+             anyhow::bail!("No GPU adapters found");
+@@ -567,7 +584,7 @@
+         for adapter in adapters {
+             let info = adapter.get_info();
+ 
+-            if reject_software && info.device_type == wgpu::DeviceType::Cpu {
++            if reject_software && !software && info.device_type == wgpu::DeviceType::Cpu {
+                 log::info!(
+                     "Skipping software renderer: {} ({:?})",
+                     info.name,
+@@ -605,6 +622,19 @@
+         }
+ 
+         anyhow::bail!("No GPU adapter found that can configure the display surface")
++    }
++
++    #[cfg(not(target_family = "wasm"))]
++    fn retain_software_vulkan(adapters: &mut Vec<wgpu::Adapter>) -> anyhow::Result<()> {
++        adapters.retain(|a| {
++            let info = a.get_info();
++            info.backend == wgpu::Backend::Vulkan && info.device_type == wgpu::DeviceType::Cpu
++        });
++        anyhow::ensure!(
++            !adapters.is_empty(),
++            "GLASSLOOM_SOFTWARE_VULKAN=1 requires a CPU Vulkan adapter such as Mesa lavapipe"
++        );
++        Ok(())
+     }
+ 
+     /// Sort adapters into a single priority order. Tiers (from highest to lowest):
+--- a/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
++++ b/crates/gpui_renderer_wgpu/src/wgpu_renderer.rs
+@@ -26,11 +26,17 @@
+ 
+ #[cfg(feature = "glass-recovery-probe")]
+ thread_local! {
++    static CONTROL_FRAME: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+     static NEXT_FAULT: std::cell::Cell<Option<SurfaceFault>> = const { std::cell::Cell::new(None) };
+ }
+ 
+ #[cfg(feature = "glass-recovery-probe")]
+ impl WgpuRenderer {
++    /// Acknowledge the next ordinary frame after submission and GPU completion.
++    pub fn mark_control_for_probe() {
++        CONTROL_FRAME.set(true);
++    }
++
+     /// Change one acquisition on this event thread, leaving configure and present real.
+     pub fn inject_surface_fault(fault: SurfaceFault) {
+         NEXT_FAULT.set(Some(fault));
+@@ -1226,6 +1232,8 @@
+             self.failed_frame_count = 0;
+         }
+ 
++        #[cfg(debug_assertions)]
++        let surface_start = crate::liquid_glass::preparation_timing::interrupt();
+         #[cfg(feature = "glass-recovery-probe")]
+         let acquisition = match NEXT_FAULT.take() {
+             Some(fault) => {
+@@ -1276,6 +1284,8 @@
+             }
+         };
+ 
++        #[cfg(debug_assertions)]
++        crate::liquid_glass::preparation_timing::end("acquire", surface_start);
+         // The acquired texture is the authority on frame dimensions; the surface
+         // configuration is only a request.
+         let size = Size {
+@@ -1292,7 +1302,22 @@
+             return false;
+         }
+ 
++        #[cfg(debug_assertions)]
++        let present = crate::liquid_glass::preparation_timing::interrupt();
+         core.resources.queue.present(frame);
++        #[cfg(debug_assertions)]
++        crate::liquid_glass::preparation_timing::end("present", present);
++        // Only the recovery fixture synchronizes the GPU before desktop readback.
++        #[cfg(feature = "glass-recovery-probe")]
++        if std::env::var_os("GLASS_SURFACE_LOSS").as_deref() == Some(std::ffi::OsStr::new("1")) {
++            core.resources.device.poll(wgpu::PollType::Wait {
++                submission_index: None,
++                timeout: Some(std::time::Duration::from_secs(10)),
++            }).expect("Recovery probe timed out waiting for GPU work");
++            if CONTROL_FRAME.take() {
++                eprintln!("glass-control drawn");
++            }
++        }
+         #[cfg(target_os = "linux")]
+         crate::liquid_glass::Warmup::presented(
+             core.glass_preparation.as_deref(),
+@@ -1588,6 +1613,11 @@
+         );
+         self.prepare_texture_bind_groups(scene);
+         self.ensure_depth_texture(size);
++        #[cfg(debug_assertions)]
++        let timed_surface = crate::liquid_glass::preparation_timing::start().filter(|_| {
++            crate::liquid_glass::preparation_timing::interrupt_enabled()
++                || scene.backdrops.iter().any(|lens| lens.bend >= 0.)
++        });
+         let glass = if scene.backdrops.is_empty() {
+             if let Some(glass) = self.glass.as_mut() {
+                 glass.release_frame();
+@@ -1820,8 +1850,14 @@
+             glass.present(&mut encoder, frame_view);
+         }
+ 
+-        self.resources()
+-            .queue
+-            .submit(std::iter::once(encoder.finish()));
++        let commands = encoder.finish();
++        #[cfg(debug_assertions)]
++        let submit = timed_surface.and_then(|_| crate::liquid_glass::preparation_timing::start());
++        self.resources().queue.submit(std::iter::once(commands));
++        #[cfg(debug_assertions)]
++        {
++            crate::liquid_glass::preparation_timing::end("submit", submit);
++            crate::liquid_glass::preparation_timing::end("frame", timed_surface);
++        }
+         Ok(())
+     }

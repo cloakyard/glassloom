@@ -11,6 +11,8 @@ pub(super) struct Route {
     // the allocation's identity distinct without retaining the old content.
     targets: Vec<Target>,
     cancelled: bool,
+    // A key may arrive before the release or even before the next paint.
+    pub(super) interrupted_tap: bool,
     // Keep the down time alongside the hit. A removed control is never
     // retained, and its replacement cannot inherit a held appearance.
     feedback: Option<(crate::EntityId, usize, Instant)>,
@@ -71,6 +73,13 @@ impl Window {
         (id == owner && self.is_window_active()).then_some((part, at))
     }
 
+    pub(super) fn interrupt_touch_preview(&mut self, cx: &mut crate::App) {
+        if self.touch_route.feedback.is_some() {
+            self.touch_route.interrupted_tap = true;
+            self.end_touch_preview(cx);
+        }
+    }
+
     pub(super) fn end_touch_preview(&mut self, cx: &mut crate::App) {
         if let Some((owner, _, _)) = self.touch_route.feedback.take() {
             cx.notify(owner);
@@ -80,6 +89,7 @@ impl Window {
     pub(super) fn begin_scroll_route(&mut self, at: Point<Pixels>) {
         let route = &mut self.touch_route;
         route.cancelled = false;
+        route.interrupted_tap = false;
         route.targets.clear();
         route
             .targets

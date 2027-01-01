@@ -37,10 +37,7 @@ impl Scene {
     #[allow(dead_code)]
     pub fn interactive(mut self, panes: &str, w: &mut Window, cx: &mut Context<Self>) -> Self {
         let root = cx.focus_handle().tab_stop(false);
-        #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&root);
         let range = match self.mode.as_str() {
             "boxes" | "fields" => 140.0..=372.0,
             _ => 264.0..=472.0,

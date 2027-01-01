@@ -448,9 +448,9 @@ impl SwitchStyle {
             if crate::control_style::macos_26() {
                 return crate::control_style::selection(dark);
             }
-            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+            #[cfg(target_os = "macos")]
             {
-                let color = crate::picker_access::system_color(dark, false);
+                let color = crate::control_style::system_color(dark, false);
                 if color != 0x007affff {
                     return rgba(color).into();
                 }
@@ -1250,7 +1250,7 @@ impl RenderOnce for GlassSwitch {
                         _w.prevent_default();
                         return;
                     }
-                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    #[cfg(target_os = "macos")]
                     if !crate::focus::pointer_takes_focus() {
                         _w.prevent_default();
                     }

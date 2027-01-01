@@ -161,10 +161,7 @@ impl Daybreak {
         })
         .detach();
         let focus = cx.focus_handle().tab_stop(true);
-        #[cfg(gpui_accesskit)]
         w.focus(&focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&focus);
         let mut timeline = GlassTimelineView::new(ms(1200));
         timeline.set_interval(Some(ms(50)));
         Self {

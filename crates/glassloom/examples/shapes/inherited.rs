@@ -105,10 +105,7 @@ impl Inherited {
     }
     fn activate(&mut self, i: usize, w: &mut Window, cx: &mut Context<Self>) {
         self.counts[i] += 1;
-        #[cfg(gpui_accesskit)]
         w.focus(&self.focus[i], cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&self.focus[i]);
         cx.notify();
     }
 }
@@ -207,10 +204,7 @@ pub fn install(cx: &mut App) {
         move |w, cx| {
             w.set_window_title("Shapes");
             let focus = std::array::from_fn(|_| cx.focus_handle().tab_stop(true));
-            #[cfg(gpui_accesskit)]
             w.focus(&focus[0], cx);
-            #[cfg(not(gpui_accesskit))]
-            w.focus(&focus[0]);
             cx.new(|_| Inherited {
                 page: 0,
                 clock: None,

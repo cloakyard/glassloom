@@ -67,7 +67,7 @@ class CargoVersions(unittest.TestCase):
                     {"vers": "0.3.1", "yanked": True}]
         with patch.object(versions, "fetch", return_value="\n".join(map(json.dumps, registry))):
             base, stable = versions.gpui_versions()
-        self.assertIn(f"gpui-{base}.crate", (HERE / "prepare").read_text())
+        self.assertEqual(base, versions.runpy.run_path(str(HERE / "check-gpui"))["GPUI_VERSION"])
         self.assertEqual(stable, "0.3.0")
 
     def test_standalone_probe_direct_pins_are_audited(self):

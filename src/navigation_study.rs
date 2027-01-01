@@ -1,14 +1,14 @@
 //! Replay the shared navigation example inside an active, appearance-scoped GPUI window.
 #[path = "../crates/glassloom/examples/navigation/scene.rs"]
 mod scene;
-use gpui::{App, Application, Bounds, WindowBounds, WindowOptions, prelude::*, px, size};
+use gpui::{App, Bounds, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, dark: bool) {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(620.), px(400.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -118,7 +118,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                 std::fs::write(dir.join("samples.txt"), samples).unwrap();
             }
             std::fs::write(dir.join("states.txt"), states).unwrap();
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

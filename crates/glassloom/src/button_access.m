@@ -354,7 +354,7 @@ void glass_command_title(const uint8_t *menu, size_t menuLen, size_t index,
                          const uint8_t *title, size_t titleLen) {
     NSString *name = [[NSString alloc] initWithBytes:menu length:menuLen encoding:NSUTF8StringEncoding];
     NSMenu *group = [NSApp.mainMenu itemWithTitle:name].submenu;
-    if (index >= group.numberOfItems) return;
+    if (index >= (NSUInteger)group.numberOfItems) return;
     NSMenuItem *item = [group itemAtIndex:index];
     if (item.action != NSSelectorFromString(@"handleGPUIMenuItem:")) return;
     static char originalKey;

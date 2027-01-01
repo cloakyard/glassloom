@@ -55,10 +55,7 @@ impl Render for NestedSheet {
                 }
                 match key.keystroke.key.as_str() {
                     "tab" if v.parent.is_none() => {
-                        #[cfg(gpui_accesskit)]
                         w.focus_next(cx);
-                        #[cfg(not(gpui_accesskit))]
-                        w.focus_next();
                     }
                     // Simulate the initiating control disappearing while a sheet is open.
                     "delete" if v.parent.is_some() && v.child.is_none() => {
@@ -70,7 +67,6 @@ impl Render for NestedSheet {
                 cx.stop_propagation();
                 w.prevent_default();
             }));
-        #[cfg(gpui_accesskit)]
         let root = {
             use glassloom::gpui::Role;
             let mut status = format!(

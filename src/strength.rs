@@ -169,7 +169,7 @@ pub fn adjust_for_capture(handle: gpui::WindowHandle<Probe>, cx: &mut gpui::Asyn
         .unwrap();
     AnyWindowHandle::from(handle)
         .update(cx, |_, window, app| {
-            window.focus(&focus);
+            window.focus(&focus, app);
             if percent == 0 || percent == 100 {
                 let key = if percent == 0 { "home" } else { "end" };
                 window.dispatch_keystroke(Keystroke::parse(key).unwrap(), app);

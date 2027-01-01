@@ -80,10 +80,7 @@ impl Quill {
     }
     fn focus(&self, w: &mut Window, cx: &mut App) {
         let focus = self.body.focus_handle(cx);
-        #[cfg(gpui_accesskit)]
         w.focus(&focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&focus);
     }
     fn restyle(&mut self, i: usize, cx: &mut Context<Self>) {
         match i {

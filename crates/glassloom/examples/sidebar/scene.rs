@@ -38,10 +38,7 @@ impl Library {
     pub fn new(study: bool, window: &mut Window, cx: &mut App) -> Self {
         // Tab needs a dispatch path even before the first pointer action.
         let root = cx.focus_handle();
-        #[cfg(gpui_accesskit)]
         window.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        window.focus(&root);
         let library = Self {
             root,
             state: GlassListState::new(Some(1)),

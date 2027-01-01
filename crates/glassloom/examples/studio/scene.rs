@@ -56,10 +56,7 @@ fn options(width: f32, height: f32, cx: &App) -> WindowOptions {
 }
 
 fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(handle);
 }
 
 fn prepare(records: &Entity<Records>, cx: &mut App) -> Option<usize> {
@@ -131,7 +128,6 @@ fn return_to_desk(w: &mut Window, cx: &mut App) {
     let desk = cx.global::<DeskScene>().0.clone();
     // Wayland activation needs the keypress serial and its live source.
     // Submit the request before retiring that surface.
-    #[cfg(gpui_accesskit)]
     if let Some(target) = desk.handle()
         && target.update(cx, |_, w, _| w.activate_window()).is_ok()
     {
@@ -545,7 +541,6 @@ pub fn install(cx: &mut App, configure: fn(&Window)) {
     {
         cx.bind_keys([gpui::KeyBinding::new("cmd-q", Quit, None)]);
         let mut menus = vec![gpui::Menu {
-            #[cfg(gpui_accesskit)]
             disabled: false,
             name: "Writing Desk".into(),
             items: vec![gpui::MenuItem::action("Quit Writing Desk", Quit)],

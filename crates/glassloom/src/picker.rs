@@ -1002,7 +1002,7 @@ impl RenderOnce for GlassSegmentedPicker {
                             window.prevent_default();
                             return;
                         }
-                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                        #[cfg(target_os = "macos")]
                         if !crate::focus::pointer_takes_focus() {
                             window.prevent_default();
                         }
@@ -1078,9 +1078,9 @@ impl RenderOnce for GlassSegmentedPicker {
             && !window.last_input_was_touch()
         {
             let index = cursor_index;
-            #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-            let ring = crate::picker_access::system_color(dark, true);
-            #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+            #[cfg(target_os = "macos")]
+            let ring = crate::control_style::system_color(dark, true);
+            #[cfg(not(target_os = "macos"))]
             let ring = if dark { 0x1aa9ff7f } else { 0x0067f47f };
             group = group.child(
                 div()

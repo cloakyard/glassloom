@@ -25,13 +25,13 @@ cargo add glassloom --features windows-glass
 cargo run
 ```
 
-Import GPUI through `glassloom::gpui` to keep the window and element types compatible. The Linux example starts the application with `glassloom::gpui_linux`. Cargo selects both packages for you.
+Import GPUI through `glassloom::gpui` to keep the window and element types compatible. Start your app with `glassloom::gpui_platform::application()` on all three desktops. Cargo selects the platform renderer.
 
 ## Explore the 0.3 examples
 
 The 0.3 package includes 14 runnable examples. From a directory with the extracted package, run `cargo run --example tab_search` to drag between albums and search in Estuary, `cargo run --example library` to edit settings across windows or `cargo run --example glass_studio` to drag a lens over a photograph. On Windows append `--features windows-glass` to try the experimental renderer. The examples use the same platform setup as the slider.
 
-For an existing app, copy the example entry point and its matching subdirectory from `examples/`. Keep the `fieldwork/` photographs beside the source for `tab_search`, `glass_studio`, `fieldwork`, `lightbox` and `aperture`. Keep `aperture/symbols.rs` and `aperture/prism.jpg` with Aperture. Those five apps also need `cargo add image@0.25 --no-default-features --features jpeg`. Ordinary Glassloom consumers do not need to enable JPEG.
+For an existing app, copy the example entry point and its matching subdirectory from `examples/`. Keep the `fieldwork/` photographs beside the source for `tab_search`, `glass_studio`, `fieldwork`, `lightbox` and `aperture`. Keep `aperture/symbols.rs` and `aperture/prism.jpg` with Aperture. Those five apps also need `cargo add image@0.25 --no-default-features --features jpeg`. If you copy Library or Lightbox, run `cargo add --rename gpui glassloom-gpui@=0.3.0` for the action derive. Lightbox also needs `cargo add async-channel@2.5`.
 
 ## Put glass behind a label
 
@@ -82,7 +82,7 @@ In a [Metal test on an M2 Max](https://github.com/cloakyard/glassloom/blob/6535d
 
 - **macOS** uses Metal. The [material studies](https://glassloom.cloakyard.com/showcase/studies/) compare the renderer with native SwiftUI.
 - **Windows** starts opaque. Enable the experimental `windows-glass` feature for Direct3D 11.
-- **Linux** uses experimental wgpu on X11 and Wayland. Start the application with `glassloom::gpui_linux` as shown in the slider example.
+- **Linux** uses experimental wgpu on X11 and Wayland. Use the same startup code as on macOS and Windows.
 - **Web** ships as a [separate prototype](https://github.com/cloakyard/glassloom/tree/dev/ports/web). The Orbit music player in the film uses the shared glass shader. The prototype supports WebGPU, WebGL 2 and opaque fallbacks.
 
 Windows and Linux comparisons use software GPUs. Check the [roadmap](https://glassloom.cloakyard.com/roadmap/) for hardware, input and accessibility coverage.

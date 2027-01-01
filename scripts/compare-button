@@ -5,7 +5,6 @@ cd "$(dirname "$0")/.."
 toggle=no
 reverse=no
 paired=no
-queued=no
 ordered=no
 baseline=
 unset GLASS_BUTTON_LEGACY_LAYER GLASS_BUTTON_INACTIVE GLASS_BUTTON_INTERRUPTS GLASS_BUTTON_QUEUED GLASS_BUTTON_MATERIAL GLASS_BUTTON_OPAQUE_PERCENT
@@ -32,6 +31,14 @@ elif [ "${1:-}" = --variants ]; then
     verifier=verify-button-variants.py
     shift
 elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" = --isolated ]; then
+    for option in "$@"; do
+        case "$option" in
+            --legacy-layer|--queued)
+                echo "$option is unavailable with the native GPUI 0.3 display link" >&2
+                exit 2
+                ;;
+        esac
+    done
     paired=yes
     export GLASS_BUTTON_SIZES=1 GLASS_BUTTON_DETAIL=1 GLASS_BUTTON_SCROLL=input GLASS_BUTTON_PRESENTATION=1
     verifier=verify-button-presentation.py
@@ -47,11 +54,6 @@ elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" =
             --restart)
                 export GLASS_BUTTON_RESTART=1
                 shift
-                if [ "${1:-}" = --queued ]; then
-                    export GLASS_BUTTON_DISPLAY=1
-                    queued=yes
-                    shift
-                fi
                 ;;
             --spacing)
                 export GLASS_BUTTON_ADAPTIVE=1 GLASS_BUTTON_SPACING=1
@@ -82,9 +84,7 @@ elif [ "${1:-}" = --presentation ] || [ "${1:-}" = --sustained ] || [ "${1:-}" =
     fi
     if [ "$sustained" = no ]; then
         case "${1:-}" in
-            --legacy-layer) export GLASS_BUTTON_LEGACY_LAYER=1; shift ;;
             --defer-repeats) defer=yes; shift ;;
-            --queued) export GLASS_BUTTON_DISPLAY=1; queued=yes; shift ;;
             --display) export GLASS_BUTTON_DISPLAY=1; shift ;;
         esac
     fi
@@ -151,7 +151,7 @@ elif [ "${1:-}" = --sizes ]; then
 fi
 if [ "${1:-}" = --keyboard-navigation ] && [ -z "${GLASS_BUTTON_TONES:-}${GLASS_BUTTON_DETAIL:-}" ]; then toggle=yes; shift; fi
 if [ "$#" -gt 1 ] || [[ ${1:-} == --* ]]; then
-    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart [--queued]|--pulses [--ordered [--against baseline-probe]]|--display|--adaptive|--spacing [--display]]|--presentation [--legacy-layer|--defer-repeats|--display|--queued] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
+    echo "Usage: scripts/compare-button --scroll-contrast|--input|--stripes [--display]|--sustained|--isolated [--restart|--pulses [--ordered [--against baseline-probe]]|--display|--adaptive|--spacing [--display]]|--presentation [--defer-repeats|--display] [--reverse] [built-probe] or scripts/compare-button --tones|--detail|--settle|--scroll|--scroll-validation [built-probe] or scripts/compare-button --links|--variants [--keyboard-navigation] [built-probe] or scripts/compare-button --prominent [--tones|--sizes] [--keyboard-navigation] [built-probe] or scripts/compare-button [--inactive|--interrupts|--traversal|--recovery|--focus|--edges|--sizes] [--keyboard-navigation] [built-probe]" >&2
     exit 2
 fi
 if [ "$#" -eq 1 ]; then probe=$1; else
@@ -184,11 +184,7 @@ capture() (
         directory="$directory/$2"
     fi
     mkdir -p "$directory"
-    case "$app" in layer|deferred|updates|queued) export GLASS_BUTTON_LAYER=1 ;; esac
-    # Preserve old controls for the fixed-window historical experiments.
-    # The ordinary --presentation comparison exercises the public hint.
-    if [ "$defer" = yes ] || [ "$queued" = yes ]; then export GLASS_BUTTON_LEGACY_LAYER=1; fi
-    if [ "$app" = queued ]; then export GLASS_BUTTON_QUEUED=1; fi
+    case "$app" in layer|deferred|updates) export GLASS_BUTTON_LAYER=1 ;; esac
     case "$app" in
         adaptive|timeout) export GLASS_BUTTON_DEFER_REPEATS="$app" ;;
         deferred|deferred-direct) export GLASS_BUTTON_DEFER_REPEATS=1 ;;
@@ -196,7 +192,7 @@ capture() (
     esac
     local command=("$probe" --capture-button)
     if [ "$app" = swiftui ]; then command=("$run/native"); fi
-    if [ "$isolated" != yes ] && [ "$queued" != yes ] && [ -z "${GLASS_BUTTON_INTERRUPTS:-}${GLASS_BUTTON_INACTIVE:-}${GLASS_BUTTON_PROMINENT:-}${GLASS_BUTTON_VARIANTS:-}${GLASS_BUTTON_LINKS:-}" ]; then
+    if [ "$isolated" != yes ] && [ -z "${GLASS_BUTTON_INTERRUPTS:-}${GLASS_BUTTON_INACTIVE:-}${GLASS_BUTTON_PROMINENT:-}${GLASS_BUTTON_VARIANTS:-}${GLASS_BUTTON_LINKS:-}" ]; then
         "${command[@]}" "$directory" "$theme"
         exit
     fi
@@ -215,7 +211,6 @@ capture() (
 
 schedules=(gpui)
 if [ "$paired" = yes ]; then schedules+=(layer); fi
-if [ "$queued" = yes ]; then schedules+=(queued); fi
 if [ "$defer" = yes ]; then schedules+=(deferred); fi
 if [ "$sustained" = yes ]; then schedules+=(updates); fi
 rates=(both)
@@ -224,7 +219,6 @@ if [ "$isolated" = yes ]; then
     if [ -n "${GLASS_BUTTON_PULSES:-}${GLASS_BUTTON_DISPLAY:-}" ]; then schedules=(gpui updates-direct); fi
     if [ "$ordered" = yes ]; then schedules=(layer); fi
     if [ "${GLASS_BUTTON_ADAPTIVE:-}" = 1 ]; then schedules=(gpui adaptive timeout); fi
-    if [ "$queued" = yes ]; then schedules=(gpui layer queued); fi
     rates=(60 120)
     if [ "$reverse" = yes ]; then rates=(120 60); fi
 fi
@@ -252,9 +246,7 @@ for theme in light dark; do
         done
     done
 done
-if [ "$isolated" = yes ] && [ "$queued" = yes ]; then
-    set -- --restart
-elif [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then
+if [ "${GLASS_BUTTON_SPACING:-}" = 1 ]; then
     set -- --spacing
     if [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
 elif [ -n "${GLASS_BUTTON_DISPLAY:-}${GLASS_BUTTON_ADAPTIVE:-}" ]; then set --
@@ -269,7 +261,6 @@ if [ "$paired" = yes ] && [ -z "${GLASS_BUTTON_SETTLE:-}" ]; then
     echo "$reverse" > "$run/reversed.txt"
     if [ -z "${GLASS_BUTTON_PRESENTATION:-}" ]; then set -- "--$GLASS_BUTTON_SCROLL"; fi
     if [ "$isolated" = no ] && [ "${GLASS_BUTTON_DISPLAY:-}" = 1 ]; then set -- "$@" --display; fi
-    if [ "$queued" = yes ]; then set -- "$@" --queued; fi
 fi
 if [ "${GLASS_BUTTON_SCROLL:-}" = validation ]; then set -- --validation; fi
 if [ "$verifier" = verify-button-tones.py ]; then set -- --disabled-strokes; fi

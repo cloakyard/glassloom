@@ -49,10 +49,7 @@ fn marks(index: usize) -> [[GlassPath; 2]; 5] {
 impl Stamps {
     pub fn new(window: &mut Window, cx: &mut Context<Self>, trace: bool) -> Self {
         let root = cx.focus_handle().tab_stop(false);
-        #[cfg(gpui_accesskit)]
         window.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        window.focus(&root);
         Self {
             root,
             index: 0,

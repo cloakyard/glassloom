@@ -17,10 +17,7 @@ use glassloom::gpui::{
 };
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         scene::install(cx);
         let desk = std::env::args().nth(1).as_deref() == Some("--desk-study");
@@ -51,10 +48,7 @@ fn main() {
             }
             notebook
         });
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

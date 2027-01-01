@@ -14,7 +14,6 @@ use scene::Mode;
 struct Example {
     study: bool,
     compact: bool,
-    #[cfg(gpui_accesskit)]
     motion_study: bool,
     mode: Mode,
     material: usize,
@@ -144,7 +143,6 @@ impl Example {
 
 impl Render for Example {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        #[cfg(gpui_accesskit)]
         if self.motion_study {
             println!("system motion reduced={}", cx.reduce_motion());
         }
@@ -160,7 +158,6 @@ impl Render for Example {
             .track_focus(&self.root)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                 let key = event.keystroke.key.as_str();
-                #[cfg(gpui_accesskit)]
                 if this.motion_study && matches!(key, "m" | "n") {
                     cx.set_reduce_motion(key == "m");
                     cx.notify();
@@ -208,10 +205,7 @@ impl Render for Example {
     }
 }
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(360.), px(340.)), cx);
         let opened = cx.open_window(
@@ -222,14 +216,10 @@ fn main() {
             |window, cx| {
                 window.set_window_title("Glass indicators");
                 let root = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 window.focus(&root, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&root);
                 let motion_study =
                     std::env::var("GLASS_INDICATOR_TEST").as_deref() == Ok("system-motion");
                 cx.new(|_| Example {
-                    #[cfg(gpui_accesskit)]
                     motion_study,
                     mode: if motion_study {
                         Mode::Waiting(false)
@@ -245,10 +235,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

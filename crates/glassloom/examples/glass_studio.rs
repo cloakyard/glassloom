@@ -162,10 +162,7 @@ impl Studio {
             before: self.settings.position,
             offset,
         });
-        #[cfg(gpui_accesskit)]
         w.focus(&self.focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&self.focus);
         // The previous release may have arrived since the last paint.
         // Anchor to the face the user actually hit on this down, even
         // before they move, including a grab on the expanded rim.
@@ -646,14 +643,11 @@ fn studio_window(window: &mut Window, cx: &mut App) -> Entity<Studio> {
         .detach();
         // Resolve Linux's installed family once. Requesting a weight on
         // a missing default family can fall back to a regular face.
-        #[cfg(gpui_accesskit)]
         let heading_family = {
             let fonts = window.text_system();
             let id = fonts.resolve_font(&Default::default());
             fonts.get_font_for_id(id).map(|font| font.family)
         };
-        #[cfg(not(gpui_accesskit))]
-        let heading_family = None;
         Studio {
             photos,
             heading_family,
@@ -669,37 +663,14 @@ fn studio_window(window: &mut Window, cx: &mut App) -> Entity<Studio> {
     })
 }
 
-#[cfg(not(gpui_accesskit))]
-fn open_studio(cx: &mut App, show: bool) -> gpui::WindowHandle<Studio> {
-    let mut options = studio_options(cx);
-    if !show {
-        // A half-point centered origin can round a hidden 640 pt client to
-        // 641 pt. Keep inspection aligned with the other native scenes.
-        if let Some(WindowBounds::Windowed(bounds)) = &mut options.window_bounds {
-            bounds.origin = point(px(128.), px(128.));
-        }
-        options.show = false;
-        options.focus = false;
-        options.titlebar = None;
-    }
-    cx.open_window(options, studio_window)
-        .expect("open Glass Studio")
-}
-
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
-        #[cfg(gpui_accesskit)]
         {
             let options = studio_options(cx);
             cx.open_window(options, studio_window)
                 .detach_and_log_err(cx);
         }
-        #[cfg(not(gpui_accesskit))]
-        open_studio(cx, true);
         cx.activate(true);
     });
 }

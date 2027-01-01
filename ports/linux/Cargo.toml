@@ -28,7 +28,8 @@ read-fonts = "0.47"
 unicode-bidi = "0.3.18"
 unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.14"
-gpui = { path = "../../.deps/zed-linux/crates/gpui" }
+gpui = { path = "../../.deps/gpui/crates/gpui" }
+gpui_platform = { path = "../../.deps/gpui/crates/gpui_platform", features = ["wayland", "x11"] }
 
 [dev-dependencies]
 tempfile = "3"
@@ -38,8 +39,8 @@ rustix = { version = "1", features = ["fs", "time"] }
 bytemuck = "1"
 pollster = "1"
 serde_json = "1"
-gpui_wgpu = { path = "../../.deps/zed-linux/crates/gpui_wgpu", features = ["glass-recovery-probe"] }
-gpui_linux = { path = "../../.deps/zed-linux/crates/gpui_linux" }
+gpui_wgpu = { package = "gpui_renderer_wgpu", path = "../../.deps/gpui/crates/gpui_renderer_wgpu", features = ["glass-recovery-probe"] }
+gpui_linux = { package = "gpui_platform_linux", path = "../../.deps/gpui/crates/gpui_platform_linux" }
 env_logger = "0.11"
 wayland-client = "0.31"
 wayland-protocols-misc = { version = "0.3", features = ["client"] }

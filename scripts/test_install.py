@@ -20,7 +20,7 @@ class Installer(unittest.TestCase):
         self.bad.write_bytes(b"untrusted bytes")
 
     def reject(self, platform, message):
-        env = dict(os.environ, GLASS_GPUI_ARCHIVE=str(self.bad), GLASS_ZED_ARCHIVE=str(self.bad))
+        env = dict(os.environ, GLASS_GPUI_ARCHIVE=str(self.bad))
         # Simulate a Git Bash installation where only the selected Python
         # interpreter works. A second lookup of "python3" fails before hashing.
         if os.name != "nt":
@@ -53,7 +53,7 @@ class Installer(unittest.TestCase):
                 self.reject(platform, "GPUI archive checksum mismatch")
 
     def test_bad_linux_archive(self):
-        self.reject("linux", "Zed archive checksum mismatch")
+        self.reject("linux", "GPUI archive checksum mismatch")
 
     def test_unsupported_backend(self):
         self.reject("web", "invalid choice")
@@ -86,15 +86,14 @@ class Installer(unittest.TestCase):
                         app.__globals__, install_library=stub):
                     app(dest, platform, starter)
                     manifest = tomllib.loads((dest / "Cargo.toml").read_text())
-                    self.assertEqual("gpui_linux" in manifest["dependencies"], platform == "linux")
+                    self.assertNotIn("gpui_linux", manifest["dependencies"])
                     self.assertEqual("async-channel" in manifest["dependencies"], starter == "lightbox")
                     self.assertEqual("windows-glass" in manifest.get("features", {}), platform == "windows")
                     src = dest / "src"
                     self.assertTrue((src / "main.rs").is_file())
-                    if platform != "linux":
-                        self.assertEqual((dest / "Cargo.lock").read_text(), "fixture")
-                        self.assertIn("glassloom::gpui_platform::", (src / "main.rs").read_text())
-                        self.assertEqual("gpui" in manifest["dependencies"], starter in ("library", "lightbox"))
+                    self.assertEqual((dest / "Cargo.lock").read_text(), "fixture")
+                    self.assertIn("glassloom::gpui_platform::", (src / "main.rs").read_text())
+                    self.assertEqual("gpui" in manifest["dependencies"], starter in ("library", "lightbox"))
                     photos = {p.relative_to(src).as_posix() for p in src.rglob("*.jpg")}
                     expected = {"glass-studio": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
                                 "aperture": {"fieldwork/coast.jpg", "fieldwork/river.jpg", "aperture/prism.jpg"},
@@ -153,8 +152,11 @@ class Installer(unittest.TestCase):
         check = tools["check_dependencies"]
         dep = dict(name="glassloom", path=str(vendor))
         package = dict(dependencies=[dep], features={})
-        with self.assertRaisesRegex(ValueError, "gpui_linux"):
+        check(package, vendor, "linux")
+        package["dependencies"].append(dict(name="gpui", path=str(vendor)))
+        with self.assertRaisesRegex(ValueError, "bundled gpui"):
             check(package, vendor, "linux")
+        package["dependencies"].pop()
         with self.assertRaisesRegex(ValueError, "windows-glass"):
             check(package, vendor, "windows")
         package["features"]["windows-glass"] = ["glassloom/windows-glass"]

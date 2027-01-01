@@ -21,10 +21,7 @@ pub struct Chart {
 impl Chart {
     pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
-        #[cfg(gpui_accesskit)]
         w.focus(&focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&focus);
         Self {
             focus,
             shifted: false,

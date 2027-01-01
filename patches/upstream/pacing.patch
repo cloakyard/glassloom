@@ -1,0 +1,387 @@
+--- a/crates/gpui/Cargo.toml
++++ b/crates/gpui/Cargo.toml
+@@ -16,6 +16,7 @@
+ workspace = true
+ 
+ [features]
++glass-presentation-trace = []
+ default = ["font-kit", "wayland", "x11", "windows-manifest"]
+ test-support = [
+     "bench_metrics?/test-support",
+--- a/crates/gpui_platform_apple/Cargo.toml
++++ b/crates/gpui_platform_apple/Cargo.toml
+@@ -15,6 +15,7 @@
+ doctest = false
+ 
+ [features]
++glass-presentation-trace = ["gpui/glass-presentation-trace"]
+ default = []
+ bench-support = ["gpui/bench-support"]
+ test-support = ["gpui/test-support"]
+--- a/crates/gpui/src/gpui.rs
++++ b/crates/gpui/src/gpui.rs
+@@ -19,6 +19,12 @@
+ pub extern crate subsecond;
+ 
+ extern crate self as gpui;
++
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++mod glass_trace;
++#[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++#[doc(hidden)]
++pub use glass_trace::*;
+ 
+ pub mod colors;
+ pub mod prelude;
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -1421,6 +1421,21 @@
+     fn on_button_layout_changed(&self, _callback: Box<dyn FnMut()>) {}
+     fn draw(&self, scene: &Scene);
+     fn schedule_frame(&self) {}
++    /// Request an early input update without presenting from the event handler.
++    #[cfg(target_os = "macos")]
++    fn request_glass_frame(&self, _ordered: bool) -> bool { false }
++    /// Enable per-scene presentation confirmation.
++    #[cfg(target_os = "macos")]
++    fn set_confirmed_redraws(&self, _enabled: bool) -> bool { false }
++    /// Whether confirmed redraws are enabled for this window.
++    #[cfg(target_os = "macos")]
++    fn confirmed_redraws(&self) -> bool { false }
++    /// Retire the previous scene's receipt before submitting changed content.
++    #[cfg(target_os = "macos")]
++    fn invalidate_glass_frame(&self) {}
++    /// Filter only speculative re-presentation of an unchanged scene.
++    #[cfg(target_os = "macos")]
++    fn allow_glass_repeat(&self, _idle: bool) -> bool { true }
+     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas>;
+     fn is_subpixel_rendering_supported(&self) -> bool;
+ 
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -2213,7 +2213,23 @@
+                 .detach();
+             }
+         }));
++        #[cfg(target_os = "macos")]
++        let glass_input = Rc::new(Cell::new(None::<Instant>));
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        let glass_opened = Instant::now();
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        if let Some(trace) = crate::GLASS_SCHEDULE_TRACE.get() {
++            unsafe { trace(std::ptr::null(), 0, false) };
++        }
+         platform_window.on_request_frame(Box::new({
++            #[cfg(target_os = "macos")]
++            let glass_input = glass_input.clone();
++            #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++            let repeat_delay = match std::env::var("GLASS_BUTTON_DEFER_REPEATS").as_deref() {
++                Ok("1") => Duration::from_millis(32),
++                Ok("off") => Duration::MAX,
++                _ => Duration::ZERO,
++            };
+             let mut cx = cx.to_async();
+             let invalidator = invalidator.clone();
+             let active = active.clone();
+@@ -2380,6 +2396,18 @@
+                     || needs_present.get()
+                     || scene_animation_interval.get().is_some()
+                     || high_rate_input;
++                #[cfg(target_os = "macos")]
++                let idle = glass_input.get().is_none_or(|input| {
++                    now.saturating_duration_since(input) >= Duration::from_millis(50)
++                });
++                #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++                let schedule = |branch: &'static std::ffi::CStr| {
++                    if let Some(trace) = crate::GLASS_SCHEDULE_TRACE.get() {
++                        let last = glass_input.get();
++                        let elapsed = now.saturating_duration_since(last.unwrap_or(glass_opened));
++                        unsafe { trace(branch.as_ptr(), elapsed.as_nanos() as u64, last.is_some()) };
++                    }
++                };
+                 if should_draw {
+                     measure("frame duration", || {
+                         handle
+@@ -2395,6 +2423,10 @@
+                                 }
+                                 let arena_clear_needed = window.draw(cx);
+                                 window.advance_scene_animations(cx);
++                                #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++                                schedule(if force_render { c"forced" } else if high_rate_input {
++                                    c"active_draw"
++                                } else { c"ordinary" });
+                                 window.present();
+                                 arena_clear_needed.clear(cx);
+                             })
+@@ -2409,6 +2441,27 @@
+                 } else if needs_present {
+                     handle
+                         .update(&mut cx, |_, window, cx| {
++                            #[cfg(target_os = "macos")]
++                            {
++                                let repeat = !request_frame_options.require_presentation
++                                    && !window.needs_present.get()
++                                    && window.scene_animation_interval.get().is_none();
++                                if repeat {
++                                    #[cfg(feature = "glass-presentation-trace")]
++                                    if now.saturating_duration_since(glass_input.get().unwrap_or(glass_opened)) < repeat_delay
++                                        || crate::GLASS_REPEAT_FILTER.get().is_some_and(|allow| unsafe { !allow() })
++                                    {
++                                        return;
++                                    }
++                                    if !window.platform_window.allow_glass_repeat(idle) {
++                                        return;
++                                    }
++                                }
++                                #[cfg(feature = "glass-presentation-trace")]
++                                schedule(if !repeat { c"requested_present" } else if idle {
++                                    c"repeat_idle"
++                                } else { c"repeat_input" });
++                            }
+                             window.advance_scene_animations(cx);
+                             window.present();
+                         })
+@@ -2606,6 +2659,8 @@
+         platform_window.on_input({
+             let mut cx = cx.to_async();
+             Box::new(move |event| {
++                #[cfg(target_os = "macos")]
++                glass_input.set(Some(Instant::now()));
+                 handle
+                     .update(&mut cx, |_, window, cx| window.dispatch_event(event, cx))
+                     .with_context(|| {
+@@ -4458,6 +4513,10 @@
+         let _foreground_turn = profiler::journal::foreground_turn();
+         #[cfg(feature = "profiler")]
+         let present_start = Instant::now();
++        #[cfg(target_os = "macos")]
++        if self.needs_present.get() {
++            self.platform_window.invalidate_glass_frame();
++        }
+         self.platform_window.draw(&self.rendered_frame.scene);
+         #[cfg(feature = "profiler")]
+         self.window_profiler.record_present(
+@@ -5629,6 +5688,30 @@
+             // Resolve current visibility, appearance and strength, never replay input.
+             self.refresh();
+         }
++    }
++
++    /// Wake the display link for a tracking gesture.
++    #[cfg(target_os = "macos")]
++    pub fn request_tracking_frame(&self) {
++        self.platform_window.request_glass_frame(false);
++    }
++
++    /// Coalesce a pending input draw on the existing view display link.
++    #[cfg(target_os = "macos")]
++    pub fn request_ordered_frame(&self) -> bool {
++        self.platform_window.request_glass_frame(true)
++    }
++
++    /// Control confirmation of unchanged scenes on Metal.
++    #[cfg(target_os = "macos")]
++    pub fn set_confirmed_redraws(&self, enabled: bool) -> bool {
++        self.platform_window.set_confirmed_redraws(enabled)
++    }
++
++    /// Whether Metal confirms repeated frames for this window.
++    #[cfg(target_os = "macos")]
++    pub fn confirmed_redraws(&self) -> bool {
++        self.platform_window.confirmed_redraws()
+     }
+ 
+     /// The AppKit transparency setting at the start of this frame.
+--- a/crates/gpui_platform_macos/src/window.rs
++++ b/crates/gpui_platform_macos/src/window.rs
+@@ -2299,6 +2299,37 @@
+         }
+     }
+ 
++    fn request_glass_frame(&self, ordered: bool) -> bool {
++        let Some(link) = &self.2 else { return false };
++        let mut state = self.0.lock();
++        if state.request_frame_callback.is_none() || state.renderer.confirmed_redraws() {
++            return false;
++        }
++        let wake = state.renderer.request_glass_frame(ordered);
++        drop(state);
++        if wake {
++            link.wake();
++        }
++        true
++    }
++
++    fn set_confirmed_redraws(&self, enabled: bool) -> bool {
++        self.0.lock().renderer.set_confirmed_redraws(enabled);
++        true
++    }
++
++    fn confirmed_redraws(&self) -> bool {
++        self.0.lock().renderer.confirmed_redraws()
++    }
++
++    fn invalidate_glass_frame(&self) {
++        self.0.lock().renderer.invalidate_glass_frame();
++    }
++
++    fn allow_glass_repeat(&self, idle: bool) -> bool {
++        self.0.lock().renderer.allow_glass_repeat(idle)
++    }
++
+     fn frame_waker(&self) -> Option<Rc<dyn Fn()>> {
+         let view_link = Rc::downgrade(self.2.as_ref()?);
+         Some(Rc::new(move || {
+--- a/crates/gpui_platform_apple/src/metal_renderer.rs
++++ b/crates/gpui_platform_apple/src/metal_renderer.rs
+@@ -1,5 +1,8 @@
+ #[path = "native_glass.rs"]
+ mod native_glass;
++#[path = "glass_pacing.rs"]
++#[allow(dead_code)]
++mod glass_pacing;
+ use crate::metal_atlas::MetalAtlas;
+ use anyhow::{Context as _, Result};
+ use block2::RcBlock;
+@@ -121,6 +124,7 @@
+ 
+ pub struct MetalRenderer {
+     glass: Option<native_glass::Glass>,
++    pacing: glass_pacing::Pacing,
+     device: Retained<ProtocolObject<dyn MTLDevice>>,
+     layer: Option<Retained<CAMetalLayer>>,
+     is_apple_gpu: bool,
+@@ -390,6 +394,7 @@
+             device,
+             layer,
+             glass: None,
++            pacing: Default::default(),
+             presents_with_transaction: false,
+             is_apple_gpu,
+             is_unified_memory,
+@@ -459,6 +464,27 @@
+         // nothing to do
+     }
+ 
++    pub fn set_confirmed_redraws(&mut self, enabled: bool) {
++        self.pacing.set_enabled(enabled);
++    }
++
++    pub fn confirmed_redraws(&self) -> bool {
++        self.pacing.enabled()
++    }
++
++    pub fn request_glass_frame(&mut self, ordered: bool) -> bool {
++        if ordered { self.pacing.request_ordered() } else { self.pacing.request_tracking() }
++    }
++
++    pub fn invalidate_glass_frame(&mut self) {
++        self.pacing.invalidate();
++        self.pacing.advanced_tick();
++    }
++
++    pub fn allow_glass_repeat(&mut self, idle: bool) -> bool {
++        !self.pacing.advanced_tick() && self.pacing.repeat_allowed(idle)
++    }
++
+     pub fn draw(&mut self, scene: &Scene) {
+         let layer = match &self.layer {
+             Some(l) => l.clone(),
+@@ -476,13 +502,20 @@
+             self.shows_native_views = shows_native_views;
+             layer.setOpaque(self.opaque && !shows_native_views);
+         }
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        let wait = gpui::GLASS_DRAWABLE_WAIT_TRACE.get().map(|trace| (trace, std::time::Instant::now()));
+         let Some(drawable) = layer.nextDrawable() else {
++            self.pacing.submission_failed();
+             log::error!(
+                 "failed to retrieve next drawable, drawable size: {:?}",
+                 layer.drawableSize()
+             );
+             return;
+         };
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        if let Some((trace, start)) = wait {
++            unsafe { trace(start.elapsed().as_secs_f64() * 1000., self.pacing.enabled()) };
++        }
+         // The drawable was sized when the layer handed it out, which can be
+         // before a resize the layer has since taken.
+         let texture = drawable.texture();
+@@ -494,10 +527,42 @@
+         let command_buffer = match self.render_frame(scene, &drawable.texture(), viewport_size) {
+             Ok(command_buffer) => command_buffer,
+             Err(error) => {
++                self.pacing.submission_failed();
+                 log::error!("failed to render: {error:#}");
+                 return;
+             }
+         };
++
++        let receipt = self.pacing.receipt();
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        {
++            if let Some(trace) = gpui::GLASS_RECEIPT_TRACE.get() {
++                unsafe { trace(receipt.is_some()) };
++            }
++            if let Some(trace) = gpui::GLASS_BACKDROP_TRACE.get() {
++                let [copies, pixels, _] = self.glass.as_ref().filter(|_| !scene.backdrops.is_empty())
++                    .map_or([0; 3], |glass| glass.transfers);
++                unsafe { trace(scene.backdrops.len() as u32, copies as u32, pixels as u64) };
++            }
++            if let Some(trace) = gpui::GLASS_PRESENTATION_TRACE.get()
++                && let [image] = scene.polychrome_sprites.as_slice()
++            {
++                // Both Objective-C objects stay borrowed until the probe returns.
++                unsafe {
++                    trace(Retained::as_ptr(&drawable).cast_mut().cast(),
++                          Retained::as_ptr(&command_buffer).cast_mut().cast(),
++                          self.presents_with_transaction, image.bounds.origin.x.0);
++                }
++            }
++        }
++        if let Some(receipt) = receipt {
++            let callback = RcBlock::new(move |shown: std::ptr::NonNull<ProtocolObject<dyn MTLDrawable>>| {
++                // The drawable is borrowed for this callback. Only an atomic receipt
++                // crosses threads, so a late callback cannot retire a newer scene.
++                receipt.presented(unsafe { shown.as_ref() }.presentedTime());
++            });
++            unsafe { drawable.addPresentedHandler(RcBlock::as_ptr(&callback)) };
++        }
+ 
+         if self.presents_with_transaction {
+             command_buffer.commit();
+--- a/crates/gpui_platform_apple/src/display_link.rs
++++ b/crates/gpui_platform_apple/src/display_link.rs
+@@ -98,6 +98,10 @@
+         create: impl FnOnce(&AnyObject, Sel) -> Retained<CADisplayLink>,
+     ) -> Retained<CADisplayLink> {
+         let link = create(target, sel!(displayLinkFired:));
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        if let Some(trace) = gpui::GLASS_DISPLAY_LINK_TRACE.get() {
++            unsafe { trace(0) };
++        }
+         link.setPaused(paused);
+         // SAFETY: `DisplayLinkTarget` is main-thread-only, so this runs on the
+         // main thread, and the main run loop outlives the link.
+@@ -113,6 +117,10 @@
+         }
+         let paused = self.is_paused();
+         self.link.invalidate();
++        #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++        if let Some(trace) = gpui::GLASS_DISPLAY_LINK_TRACE.get() {
++            unsafe { trace(1) };
++        }
+         self.link = Self::attach(&self.target, paused, create);
+     }
+ 
+@@ -140,5 +148,9 @@
+     pub fn invalidate(&self) {
+         if !self.invalidated.replace(true) {
+             self.link.invalidate();
++            #[cfg(all(target_os = "macos", feature = "glass-presentation-trace"))]
++            if let Some(trace) = gpui::GLASS_DISPLAY_LINK_TRACE.get() {
++                unsafe { trace(1) };
++            }
+         }
+     }

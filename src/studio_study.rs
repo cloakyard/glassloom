@@ -22,7 +22,7 @@ mod preferences;
 mod quill;
 #[path = "../crates/glassloom/examples/studio/scene.rs"]
 mod scene;
-use gpui::{App, Application, Keystroke, prelude::*, px};
+use gpui::{App, Keystroke, px};
 use std::{io::Write, path::PathBuf, time::Duration};
 
 fn record_files(dir: &std::path::Path, step: &str) {
@@ -62,7 +62,7 @@ pub enum Study {
 
 pub fn run(dir: PathBuf, study: Study) {
     let files = matches!(study, Study::Folio);
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let configure = |w: &gpui::Window| crate::mac::set_capture_appearance(w, false);
         let record_edits = matches!(study, Study::Quill | Study::Atlas);
         let steps = if matches!(study, Study::Lightbox) {
@@ -109,7 +109,7 @@ pub fn run(dir: PathBuf, study: Study) {
                 let step = line.split(':').next().unwrap();
                 let input = line.rsplit(':').next().unwrap();
                 if !input.is_empty() {
-                    let handle = cx.update(|cx| cx.active_window().unwrap()).unwrap();
+                    let handle = cx.update(|cx| cx.active_window().unwrap());
                     if let Some(ms) = input.strip_prefix("wait,") {
                         cx.background_executor()
                             .timer(Duration::from_millis(ms.parse().unwrap()))
@@ -142,7 +142,10 @@ pub fn run(dir: PathBuf, study: Study) {
                         let key = input.replace("ctrl-", "cmd-");
                         handle
                             .update(cx, |_, w, cx| {
-                                w.dispatch_keystroke(Keystroke::parse(&key).unwrap(), cx);
+                                w.dispatch_keystroke(
+                                    Keystroke::parse_with_os(&key, cx.platform_info().os).unwrap(),
+                                    cx,
+                                );
                             })
                             .unwrap();
                     }
@@ -150,9 +153,8 @@ pub fn run(dir: PathBuf, study: Study) {
                 cx.background_executor()
                     .timer(Duration::from_millis(730))
                     .await;
-                let (handle, count) = cx
-                    .update(|cx| (cx.active_window().unwrap(), cx.windows().len()))
-                    .unwrap();
+                let (handle, count) =
+                    cx.update(|cx| (cx.active_window().unwrap(), cx.windows().len()));
                 let (title, capture) = handle
                     .update(cx, |_, w, _| {
                         (
@@ -186,7 +188,7 @@ pub fn run(dir: PathBuf, study: Study) {
                     record_files(&dir, step);
                 }
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

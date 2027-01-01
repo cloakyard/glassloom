@@ -23,10 +23,7 @@ pub struct Profile {
 impl Profile {
     pub fn new(rtl: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let root = cx.focus_handle();
-        #[cfg(gpui_accesskit)]
         window.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        window.focus(&root);
         Self {
             root,
             focus: std::array::from_fn(|_| cx.focus_handle().tab_stop(true)),

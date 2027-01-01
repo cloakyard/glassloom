@@ -126,10 +126,7 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(560.), px(360.)), cx);
         let mut opts = WindowOptions {
@@ -148,20 +145,14 @@ fn main() {
                 window.set_window_title("Glass paths");
                 cx.new(|cx| stamps::Stamps::new(window, cx, true))
             });
-            #[cfg(gpui_accesskit)]
             opened.detach_and_log_err(cx);
-            #[cfg(not(gpui_accesskit))]
-            opened.unwrap();
             cx.activate(true);
             return;
         }
         let opened = cx.open_window(opts, |window, cx| {
             window.set_window_title("Glass paths");
             let root = cx.focus_handle().tab_stop(false);
-            #[cfg(gpui_accesskit)]
             window.focus(&root, cx);
-            #[cfg(not(gpui_accesskit))]
-            window.focus(&root);
             cx.new(|_| Example {
                 state: 0,
                 root,
@@ -169,10 +160,7 @@ fn main() {
                 amplitude: 65.,
             })
         });
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

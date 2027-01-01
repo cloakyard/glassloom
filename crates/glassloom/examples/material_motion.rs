@@ -32,17 +32,13 @@ fn main() {
             }
         }
     });
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(move |cx| {
         let images = motion::load(cx, Path::new(&source));
         let bounds = Bounds::centered(None, size(px(WIDTH as f32), px(HEIGHT as f32)), cx);
         let window = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
-                #[cfg(gpui_accesskit)]
                 titlebar: None,
                 ..Default::default()
             },
@@ -55,10 +51,7 @@ fn main() {
         );
         cx.activate(true);
         cx.spawn(async move |cx| {
-            #[cfg(gpui_accesskit)]
             let window = window.await.unwrap();
-            #[cfg(not(gpui_accesskit))]
-            let window = window.unwrap();
             for n in 0..130 {
                 if recv.recv().await.is_err() {
                     break;
@@ -88,10 +81,7 @@ fn main() {
             }
             // EOF acknowledges the last presented frame.
             let _ = recv.recv().await;
-            #[cfg(gpui_accesskit)]
             cx.update(|cx| cx.quit());
-            #[cfg(not(gpui_accesskit))]
-            cx.update(|cx| cx.quit()).unwrap();
         })
         .detach();
     });

@@ -1,7 +1,6 @@
 //! A host-owned switch shared by pointer, keyboard and assistive input.
 //! With --study, D disables during a drag, F allows that drag to finish,
 //! R removes the switch, E restores it and S toggles the motion override.
-#[cfg(gpui_accesskit)]
 #[path = "../../../src/probe_profile.rs"]
 mod probe_profile;
 
@@ -24,7 +23,6 @@ struct Example {
 
 impl Render for Example {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        #[cfg(gpui_accesskit)]
         if self.study && std::env::var_os("GLASS_STUDY_DESKTOP").is_some() {
             use glassloom::gpui::WindowAppearance;
             let dark = matches!(
@@ -69,12 +67,8 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
-        #[cfg(gpui_accesskit)]
         probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(360.), px(200.)), cx);
         let opened = cx.open_window(
@@ -119,10 +113,7 @@ fn main() {
                 example
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

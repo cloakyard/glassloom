@@ -12,13 +12,14 @@ exclude = [".deps/gpui"]
 resolver = "3"
 
 [features]
-presentation-trace = ["gpui/glass-presentation-trace"]
+presentation-trace = ["dep:gpui_platform_apple", "gpui_platform_apple/glass-presentation-trace"]
 
 [dependencies]
 dirs = "7"
 tempfile = "3"
 glassloom = { path = "crates/glassloom" }
-gpui = { path = ".deps/gpui", features = ["runtime_shaders"] }
+gpui = { path = ".deps/gpui/crates/gpui" }
+gpui_platform = { path = ".deps/gpui/crates/gpui_platform", features = ["runtime_shaders"] }
 
 [profile.dev]
 debug = 0
@@ -28,6 +29,7 @@ debug = 0
 opt-level = 2
 
 [target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform_apple = { path = ".deps/gpui/crates/gpui_platform_apple", optional = true }
 raw-window-handle = "0.6"
 futures-channel = "0.3"
 # The native replay binary compiles the example scenes as modules.

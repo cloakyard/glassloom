@@ -70,10 +70,7 @@ fn face(rect: Rect) -> Div {
 }
 
 fn focus(handle: &FocusHandle, window: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     window.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    window.focus(handle);
 }
 
 #[derive(Clone, Copy)]
@@ -750,10 +747,7 @@ impl Render for Journal {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let wide = std::env::args().any(|arg| arg == "--wide");
         let bounds = Bounds::centered(None, size(px(if wide { 820. } else { 402. }), px(700.)), cx);
@@ -768,10 +762,7 @@ fn main() {
                 cx.new(|cx| Journal::new(w, cx))
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

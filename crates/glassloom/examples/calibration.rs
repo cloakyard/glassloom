@@ -134,10 +134,7 @@ impl Workbench {
         }
         // The focused control may be part of the outgoing study. Keep shortcuts
         // and the next Tab press connected to the workbench after it disappears.
-        #[cfg(gpui_accesskit)]
         window.focus(&self.focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        window.focus(&self.focus);
         self.motion.pause();
         self.layers.pause();
         self.study = study;
@@ -717,10 +714,7 @@ fn main() {
             output.join("glassloom.calibration")
         });
     eprintln!("Calibration file {}", path.display());
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(move |cx: &mut App| {
         let size = size(px(930.), px(658.));
         let bounds = Bounds::centered(None, size, cx);
@@ -733,10 +727,7 @@ fn main() {
             move |window, cx| {
                 window.set_window_title("Glassloom Calibration");
                 let focus = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 window.focus(&focus, cx);
-                #[cfg(not(gpui_accesskit))]
-                window.focus(&focus);
                 cx.new(|_| Workbench {
                     focus,
                     path,
@@ -756,10 +747,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

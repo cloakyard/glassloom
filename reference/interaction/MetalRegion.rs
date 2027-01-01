@@ -1,5 +1,6 @@
 // Feed production planning the same lens records as MetalReplay.m.
-#[path = "../../.deps/gpui/src/platform/mac/glass_region.rs"]
+#[allow(dead_code)]
+#[path = "../../.deps/gpui/crates/gpui_platform_apple/src/glass_region.rs"]
 mod glass_region;
 
 // Previous implementation, used for the single-copy-per-quad control.
@@ -36,15 +37,8 @@ pub unsafe extern "C" fn plan_passes(
     PLANS.with_borrow_mut(|plans| {
         for (window, chunk) in lenses.chunks(glass_region::WINDOW).enumerate() {
             let lenses = chunk.iter().map(|p| {
-                let circular = (trim_groups || p[15] == 1.)
-                    && glass_region::circular_profile(
-                        p[19] as u8,
-                        p[15] as u8,
-                        p[14],
-                        p[13],
-                        [p[16], p[17], p[18]],
-                    );
-                (glass_region::Lens::from(p), circular)
+                let (lens, circular) = glass_region::metal_profile(p);
+                (lens, circular && (trim_groups || p[15] == 1.))
             });
             for pass in plans.prepare([w, h], lenses) {
                 let [x, y, width, height] = pass.copy;
@@ -68,31 +62,4 @@ pub unsafe extern "C" fn plan_passes(
             }
         }
     });
-}
-
-#[path = "../../.deps/gpui/src/platform/mac/glass_upload.rs"]
-mod glass_upload;
-
-type Quad = [std::mem::MaybeUninit<u8>; 224];
-
-/// # Safety
-/// Supply a window of 32 scene.h quads and a disjoint, writable Metal
-/// buffer of capacity bytes. Padding inside Quad need not be initialized.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn upload_quads(
-    source: *const Quad,
-    mask: u32,
-    buffer: *mut u8,
-    offset: usize,
-    capacity: usize,
-) -> usize {
-    let window = unsafe { std::slice::from_raw_parts(source, 32) };
-    glass_upload::upload(window, Some(mask), offset, capacity, |at, run| unsafe {
-        std::ptr::copy_nonoverlapping(
-            run.as_ptr().cast::<u8>(),
-            buffer.add(at),
-            std::mem::size_of_val(run),
-        );
-    })
-    .map_or(0, |(_, end)| end)
 }

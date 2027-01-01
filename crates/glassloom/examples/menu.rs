@@ -43,7 +43,6 @@ impl Render for Example {
             }
         }
         let status = div().id("result").child(text.clone());
-        #[cfg(gpui_accesskit)]
         let status = status.role(glassloom::gpui::Role::Label).aria_value(text);
         let tree = self.tree.as_deref();
         let backdrop = rgb(0x388fa3);
@@ -91,10 +90,7 @@ impl Render for Example {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         if std::env::args_os().any(|arg| arg == "--focus-study") {
             return focus::run(cx);
@@ -122,10 +118,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

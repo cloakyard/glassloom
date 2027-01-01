@@ -65,10 +65,7 @@ impl Render for Row {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(360.), px(200.)), cx);
         let opened = cx.open_window(
@@ -80,10 +77,7 @@ fn main() {
                 w.set_window_title("Group probe");
                 cx.new(|cx| {
                     let focus = NAMES.map(|_| cx.focus_handle().tab_stop(true));
-                    #[cfg(gpui_accesskit)]
                     w.focus(&focus[0], cx);
-                    #[cfg(not(gpui_accesskit))]
-                    w.focus(&focus[0]);
                     Row {
                         focus,
                         count: 2,
@@ -93,10 +87,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

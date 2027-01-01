@@ -2,8 +2,8 @@
 use futures_channel::oneshot;
 use glassloom::{GlassBuffering, GlassButton, GlassFramePacing, GlassMaterial, GlassSurface};
 use gpui::{
-    App, Application, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div,
-    point, prelude::*, px, size,
+    App, Bounds, Context, Render, Window, WindowBounds, WindowOptions, canvas, div, point,
+    prelude::*, px, size,
 };
 use std::{
     ffi::{CString, c_char, c_void},
@@ -14,13 +14,6 @@ use std::{
 
 unsafe extern "C" {
     fn probe_frame_link(event: u8);
-    fn probe_frame_latency(latency: i32) -> bool;
-    fn probe_frame_driver(
-        host: *mut c_void,
-        layer: *mut c_void,
-        step: Option<unsafe extern "C" fn(*mut c_void)>,
-    );
-    fn probe_frame_acquire(layer: *mut c_void) -> *mut c_void;
     fn probe_frame_restart(milliseconds: u32);
     fn start_window_stream(host: *mut c_void);
     fn start_display_strip(host: *mut c_void) -> bool;
@@ -145,8 +138,7 @@ impl Study {
         let view = cx.weak_entity();
         let first = self.frame == 0;
         // Check reentry on the first warm-up tick, outside timing.
-        let check_reentry =
-            self.frame == 1 && self.layer_request && gpui::GLASS_REUSE_LINK.get().is_none();
+        let check_reentry = self.frame == 1 && self.layer_request;
         w.on_next_frame(move |w, cx| {
             if first {
                 unsafe { probe_frame_display_start() };
@@ -176,7 +168,7 @@ impl Render for Study {
                         b.origin - point(offset, px(0.)),
                         size(b.size.width + px(LAST as f32), b.size.height),
                     );
-                    w.paint_image(bounds, Default::default(), image, 0, false)
+                    w.paint_image(bounds, bounds, Default::default(), image, 0, false)
                         .unwrap();
                 },
             )
@@ -185,7 +177,7 @@ impl Render for Study {
             .size_full(),
         );
         if self.wheel != Wheel::Off {
-            root = root.on_scroll_wheel(cx.listener(|this, event: &gpui::ScrollWheelEvent, w, cx| {
+            root = root.on_scroll(cx.listener(|this, event: &gpui::ScrollEvent, w, cx| {
                 // Never panic across an AppKit callback on unrelated user input.
                 if this.wheel != Wheel::Pending
                     || event.position != point(px(17. + this.frame as f32), px(48.))
@@ -227,17 +219,22 @@ impl Render for Study {
                     canvas(
                         |_, _, _| (),
                         |b, _, w, _| {
-                            assert!(w.try_paint_glass_group(
-                                b,
-                                px(24.),
-                                px(8.),
-                                px(45.),
-                                0.5,
-                                0.,
-                                px(0.),
-                                px(-1.),
-                                1,
-                            ));
+                            let lens = gpui::GlassLens {
+                                radius: px(24.),
+                                frost: px(8.),
+                                bend: px(45.),
+                                strength: 0.5,
+                                brightness: 0.,
+                                center_offset: px(0.),
+                                spacing: px(-1.),
+                                members: 1,
+                                vertical: false,
+                                diameters: [0.; 3],
+                                button: false,
+                                finish: Default::default(),
+                                group_edge: Default::default(),
+                            };
+                            assert!(w.try_paint_glass_surface(b, lens));
                         },
                     )
                     .absolute()
@@ -306,52 +303,29 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         Ok("ordered") => {
             assert!(wheel && pacing == GlassFramePacing::Standard);
             assert!(buffering.is_some());
-            gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
+            gpui::GLASS_DISPLAY_LINK_TRACE
+                .set(probe_frame_link)
+                .unwrap();
             true
         }
-        Ok(mode @ ("1" | "queued" | "recreate")) => {
-            assert!(wheel && pacing == GlassFramePacing::Standard);
-            assert_eq!(buffering, Some(GlassBuffering::Triple));
-            gpui::GLASS_REUSE_LINK.set(mode != "recreate").unwrap();
-            gpui::GLASS_QUEUE_LAYER.set(mode == "queued").unwrap();
-            gpui::GLASS_LINK_TRACE.set(probe_frame_link).unwrap();
-            true
-        }
-        _ => panic!("GLASS_FRAME_LAYER must be 0, 1, ordered, queued or recreate"),
+        _ => panic!("GPUI 0.3 supports GLASS_FRAME_LAYER=0 or ordered for wheel input"),
     };
-    match std::env::var("GLASS_FRAME_LINK").as_deref() {
-        Err(std::env::VarError::NotPresent) | Ok("0") => {}
-        Ok(n @ ("1" | "2")) => {
-            assert!(!wheel && pacing == GlassFramePacing::Standard);
-            assert_eq!(buffering, Some(GlassBuffering::Triple));
-            gpui::GLASS_REUSE_LINK.set(true).unwrap();
-            // The one-window delegate borrows exactly one drawable per
-            // main-thread update and invalidates before window teardown.
-            unsafe {
-                assert!(
-                    probe_frame_latency(n.parse().unwrap()),
-                    "requires macOS 14+"
-                );
-                gpui::install_probe_link(probe_frame_driver, probe_frame_acquire);
-            }
-        }
-        _ => panic!("GLASS_FRAME_LINK must be 0, 1 or 2"),
+    if !matches!(
+        std::env::var("GLASS_FRAME_LINK").as_deref(),
+        Err(std::env::VarError::NotPresent) | Ok("0")
+    ) {
+        panic!("GLASS_FRAME_LINK overrides are unsupported with GPUI 0.3's native display link");
     }
     let shared = matches!(mode, "shared" | "travel-shared");
     let travel = matches!(mode, "travel" | "travel-shared");
     let pause = std::env::var("GLASS_FRAME_RESTART_MS").ok().map(|value| {
         let ms = value.parse::<u32>().expect("Invalid restart interval");
         assert!((100..=5000).contains(&ms) && wheel && layer_request && travel);
-        assert!(
-            gpui::GLASS_REUSE_LINK.get().is_none(),
-            "Use ordered input for restarts"
-        );
         unsafe { probe_frame_restart(ms) };
         Duration::from_millis(ms.into())
     });
     if holds {
         assert!(pause.is_none() && pacing == GlassFramePacing::Standard);
-        assert!(gpui::GLASS_REUSE_LINK.get().is_none());
     }
     let stream_mode = std::env::var("GLASS_FRAME_WINDOW");
     let stream = match stream_mode.as_deref() {
@@ -386,7 +360,6 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
             let pressure = matches!(mode, "observe" | "relieve");
             if pressure {
                 assert_eq!(hz, 120);
-                assert!(gpui::GLASS_REUSE_LINK.get().is_none());
                 assert_eq!(buffering, Some(GlassBuffering::Triple));
                 assert!(!renderer && !travel && !layer_request);
                 unsafe { probe_pressure_enable(mode == "relieve") };
@@ -405,7 +378,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
     gpui::GLASS_PRESENTATION_TRACE
         .set(probe_frame_drawable)
         .unwrap();
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let (halfway, paused) = oneshot::channel();
         let (end, done) = oneshot::channel();
         let image = gpui::Image::from_bytes(
@@ -423,7 +396,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
         bounds.origin.x = bounds.origin.x.floor();
         bounds.origin.y = bounds.origin.y.floor();
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: None,
@@ -518,7 +491,7 @@ pub fn run(path: PathBuf, width: u32, count: usize, mode: &str, hz: u32) {
                     assert!(unsafe { probe_frame_finish(crate::mac::host(w), path.as_ptr()) });
                 })
                 .unwrap();
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

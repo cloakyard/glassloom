@@ -53,6 +53,16 @@ class Frames(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Five holds"):
                 capture_case(*args, holds=True, **options)
 
+    @patch("frame_study.subprocess.run")
+    def test_reject_old_display_links_before_launch(self, run):
+        for options in (dict(link=1), dict(link=2), dict(wheel=True, layer="1"),
+                        dict(wheel=True, layer="queued"), dict(wheel=True, layer="recreate"),
+                        dict(layer="ordered"), dict(layer="ordered", wheel=True, pacing="confirmed"),
+                        dict(wheel=True, restart_ms=3000)):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                capture_case(Mock(), "probe", 1920, 24, "travel", 60, **options)
+        run.assert_not_called()
+
     @patch.dict("os.environ", GLASS_FRAME_SCHEDULE="display")
     @patch("frame_study.subprocess.run")
     def test_ordered_restart_scheduling_is_opt_in(self, run):

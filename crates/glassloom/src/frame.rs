@@ -7,7 +7,7 @@ use gpui::Window;
 /// with a transparent rendering layer can use the native background.
 #[must_use]
 pub fn use_system_window_background(window: &Window) -> bool {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(target_os = "macos")]
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
@@ -22,7 +22,7 @@ pub fn use_system_window_background(window: &Window) -> bool {
         // The view is borrowed for the duration of this main-thread call.
         unsafe { gpg_system_window_background(view.ns_view.as_ptr()) }
     }
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(not(target_os = "macos"))]
     {
         let _ = window;
         false
@@ -35,7 +35,7 @@ pub fn use_system_window_background(window: &Window) -> bool {
 /// so the glass samples the current appearance. Returns `None` on other hosts
 /// and when the window deliberately lets the desktop show through.
 pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(target_os = "macos")]
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
@@ -50,7 +50,7 @@ pub fn window_backdrop(window: &Window) -> Option<gpui::Hsla> {
         unsafe { gpg_window_backdrop(view.ns_view.as_ptr(), &mut color) }
             .then(|| gpui::rgba(color).into())
     }
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(not(target_os = "macos"))]
     {
         let _ = window;
         None
@@ -79,7 +79,7 @@ pub(crate) fn request_tracking_frame(window: &Window) {
 }
 
 fn request_frame(window: &Window, tracking: bool) -> bool {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(target_os = "macos")]
     {
         use raw_window_handle::{HasWindowHandle, RawWindowHandle};
         unsafe extern "C" {
@@ -113,7 +113,7 @@ fn request_frame(window: &Window, tracking: bool) -> bool {
         }
         window.request_ordered_frame()
     }
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(not(target_os = "macos"))]
     {
         let _ = (window, tracking);
         false
@@ -138,7 +138,7 @@ impl GlassBuffering {
     /// Returns false without changing the window on unsupported backends.
     #[must_use]
     pub fn apply(self, window: &Window) -> bool {
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        #[cfg(target_os = "macos")]
         {
             use raw_window_handle::{HasWindowHandle, RawWindowHandle};
             unsafe extern "C" {
@@ -157,7 +157,7 @@ impl GlassBuffering {
             // The handle borrows the view and the native helper retains no pointers.
             unsafe { gpg_set_glass_buffering(view.ns_view.as_ptr(), limit) }
         }
-        #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+        #[cfg(not(target_os = "macos"))]
         {
             let _ = window;
             false
@@ -189,11 +189,11 @@ impl GlassFramePacing {
     /// to restore the default scheduling.
     #[must_use]
     pub fn apply(self, window: &Window) -> bool {
-        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+        #[cfg(target_os = "macos")]
         {
             window.set_confirmed_redraws(self == Self::Confirmed)
         }
-        #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+        #[cfg(not(target_os = "macos"))]
         {
             let _ = window;
             false

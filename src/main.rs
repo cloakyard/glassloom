@@ -68,8 +68,8 @@ mod strength;
 
 use glassloom::GlassSurface;
 use gpui::{
-    App, Application, Bounds, Context, FontWeight, Pixels, Render, SharedString, TitlebarOptions,
-    Window, WindowBounds, WindowOptions, canvas, div, prelude::*, px, rgb, size,
+    App, Bounds, Context, FontWeight, Pixels, Render, SharedString, TitlebarOptions, Window,
+    WindowBounds, WindowOptions, canvas, div, prelude::*, px, rgb, size,
 };
 
 #[derive(Clone, Copy, PartialEq)]
@@ -367,7 +367,7 @@ fn main() {
         && matches!(theme.as_str(), "light" | "dark")
     {
         let dark = theme == "dark";
-        Application::new().run(move |cx| {
+        gpui_platform::application().run(move |cx| {
             library_scene::open_library(
                 cx,
                 if dark {
@@ -727,7 +727,7 @@ fn main() {
         std::process::exit(2);
     }
 
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         probe_profile::install(cx);
         let bounds = Bounds::centered(None, size(px(700.), px(364.)), cx);
         let has_native = {
@@ -764,7 +764,7 @@ fn main() {
             .and_then(strength::load)
             .unwrap_or(0);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: Some(TitlebarOptions {
@@ -796,7 +796,7 @@ fn main() {
                 },
             )
             .unwrap();
-        cx.on_window_closed(|cx| {
+        cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();
             }
@@ -812,7 +812,7 @@ fn main() {
                 );
                 cx.spawn(async move |cx| {
                     activation::capture(handle, cx, &dir, app_switch).await;
-                    cx.update(|cx| cx.quit()).unwrap();
+                    cx.update(|cx| cx.quit());
                 })
                 .detach();
                 return;
@@ -831,7 +831,7 @@ fn main() {
             if preference_capture {
                 cx.spawn(async move |cx| {
                     preferences::capture(handle, cx, &dir).await;
-                    cx.update(|cx| cx.quit()).unwrap();
+                    cx.update(|cx| cx.quit());
                 })
                 .detach();
                 return;
@@ -839,7 +839,7 @@ fn main() {
             if recovery_capture {
                 cx.spawn(async move |cx| {
                     recovery::capture(handle, cx, &dir).await;
-                    cx.update(|cx| cx.quit()).unwrap();
+                    cx.update(|cx| cx.quit());
                 })
                 .detach();
                 return;
@@ -847,14 +847,14 @@ fn main() {
             if slider_capture {
                 cx.spawn(async move |cx| {
                     strength::capture_slider(handle, cx, &dir).await;
-                    cx.update(|cx| cx.quit()).unwrap();
+                    cx.update(|cx| cx.quit());
                 }).detach();
                 return;
             }
             if contrast_transition {
                 cx.spawn(async move |cx| {
                     activation::contrast_transition(handle, cx, &dir).await;
-                    cx.update(|cx| cx.quit()).unwrap();
+                    cx.update(|cx| cx.quit());
                 })
                 .detach();
                 return;
@@ -953,7 +953,7 @@ fn main() {
                     println!("Captured {}", path.display());
                 }
                 strength::check_drag_for_capture(handle, cx).await;
-                cx.update(|cx| cx.quit()).unwrap();
+                cx.update(|cx| cx.quit());
             })
             .detach();
         }

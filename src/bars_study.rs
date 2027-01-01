@@ -5,9 +5,7 @@ mod notebook;
 mod palette;
 #[path = "../crates/glassloom/examples/scroll_bars/scene.rs"]
 mod scene;
-use gpui::{
-    App, Application, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, Keystroke, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, dark: bool) {
@@ -77,11 +75,11 @@ fn play<V: Render + 'static>(
     install: fn(&mut App),
     build: impl FnOnce(&mut gpui::Window, &mut gpui::Context<V>) -> V + 'static,
 ) {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         install(cx);
         let bounds = Bounds::centered(None, dimensions, cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -163,7 +161,7 @@ fn play<V: Render + 'static>(
                 assert!(capture.await.unwrap());
                 println!("frame {name}");
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

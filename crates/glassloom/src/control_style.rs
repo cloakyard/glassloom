@@ -16,12 +16,20 @@ pub(crate) fn solid_track(window: &Window, opaque: bool, has_glass: bool) -> boo
             && (has_glass || !crate::button::standard_contrast(window)))
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) fn system_color(dark: bool, ring: bool) -> u32 {
+    unsafe extern "C" {
+        fn gpg_picker_color(dark: bool, ring: bool) -> u32;
+    }
+    unsafe { gpg_picker_color(dark, ring) }
+}
+
 // A selected checkbox and picker segment use the same system accent.
 // Adjust only the default blue. Preserve custom accents verbatim.
 pub(crate) fn selection(dark: bool) -> Hsla {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(target_os = "macos")]
     {
-        let color = crate::picker_access::system_color(dark, false);
+        let color = system_color(dark, false);
         if color != 0x007affff {
             return gpui::rgba(color).into();
         }
@@ -42,7 +50,7 @@ pub(crate) fn macos_26() -> bool {
 }
 
 pub(crate) fn macos_version() -> Option<(u32, u32)> {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+    #[cfg(target_os = "macos")]
     {
         unsafe extern "C" {
             fn gpg_macos_control_version(major: *mut u32, minor: *mut u32);
@@ -55,6 +63,6 @@ pub(crate) fn macos_version() -> Option<(u32, u32)> {
             (major, minor)
         }))
     }
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(not(target_os = "macos"))]
     None
 }

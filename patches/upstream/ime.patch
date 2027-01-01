@@ -48,9 +48,12 @@
                      if let Some(area) = window.get_ime_area() {
                          let mut state = client.borrow_mut();
                          set_ime_cursor_rectangle_after_done(
-@@ -2360,7 +2360,6 @@
+@@ -2360,7 +2360,8 @@
                      }
-                 } else {
+-                } else {
++                } else if state.composing {
++                    // A bare done can acknowledge a cursor update. Only a
++                    // Wayland composition owns a preedit it can cancel.
                      state.composing = false;
 -                    state.ime_pre_edit_range = None;
                      drop(state);

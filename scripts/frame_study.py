@@ -40,6 +40,13 @@ def capture_case(path, binary, width, count, mode, hz, pacing="standard", *, whe
     if schedule and wheel and (layer != "ordered" or not restart_ms or link or pacing != "standard"
                                or mode not in ("travel", "travel-shared")):
         raise ValueError("Wheel scheduling requires a standard ordered restart")
+    if link != 0 or layer not in ("0", "ordered"):
+        raise ValueError("GPUI 0.3 uses the native display link. Set link=0 and layer='0' or 'ordered'.")
+    if layer == "ordered" and (not wheel or pacing != "standard"):
+        raise ValueError("Ordered frame requests require standard wheel input")
+    if restart_ms is not None and (layer != "ordered" or mode not in ("travel", "travel-shared")
+                                   or not 100 <= restart_ms <= 5000):
+        raise ValueError("Restart requires 100–5000 ms of ordered moving wheel input")
     if pressure is not None:
         if (pressure not in ("observe", "relieve") or not display_start or limit != 3
                 or mode not in ("opaque", "independent", "shared") or hz != 120):

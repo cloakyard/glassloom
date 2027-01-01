@@ -153,10 +153,7 @@ impl Lightbox {
     }
 
     fn register(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        #[cfg(gpui_accesskit)]
         w.focus(self.extra.focus_handle(), cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(self.extra.focus_handle());
         #[cfg(target_os = "macos")]
         let registration = self.extra.install_with_panel(w, cx, Self::panel);
         #[cfg(not(target_os = "macos"))]

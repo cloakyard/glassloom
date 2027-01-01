@@ -77,15 +77,7 @@ impl ButtonGrid {
 
     pub fn initial_focus(&self, window: &mut Window, cx: &mut glassloom::gpui::App) {
         if self.variants || self.links {
-            #[cfg(gpui_accesskit)]
             window.focus(&self.container, cx);
-            #[cfg(not(gpui_accesskit))]
-            {
-                window.focus(&self.container);
-                if !self.links {
-                    GlassButton::focus_for_navigation(&self.stops[0], window, cx);
-                }
-            }
         } else {
             GlassButton::focus_for_navigation(&self.stops[0], window, cx);
         }
@@ -96,7 +88,6 @@ impl ButtonGrid {
         self.set_detail(photo * 10 + 5, cx);
     }
 
-    #[cfg(gpui_accesskit)]
     fn start_scroll(photo: usize, cx: &mut Context<Self>) {
         // The compositor sampler runs independently of these updates.
         cx.spawn(async move |grid, cx| {
@@ -187,7 +178,6 @@ impl Render for ButtonGrid {
             .on_key_down(GlassButton::handle_tab)
             .on_key_down(cx.listener(|view, event: &KeyDownEvent, window, cx| {
                 if event.keystroke.modifiers == Default::default() {
-                    #[cfg(gpui_accesskit)]
                     if std::env::var("GLASS_BUTTON_SCROLL").as_deref() == Ok("1") {
                         let photo =
                             if std::env::var("GLASS_BUTTON_PATTERN").as_deref() == Ok("stripes") {
@@ -208,7 +198,6 @@ impl Render for ButtonGrid {
                             _ => {}
                         }
                     }
-                    #[cfg(gpui_accesskit)]
                     if event.keystroke.key == "n"
                         && std::env::var("GLASS_BUTTON_DETAIL").as_deref() == Ok("1")
                     {
@@ -216,20 +205,12 @@ impl Render for ButtonGrid {
                         view.set_detail(view.detail.map_or(0, |i| (i + 1) % 30), cx);
                         return;
                     }
-                    #[cfg(gpui_accesskit)]
                     if let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>() {
                         // Preserve focus across an enabled route change
                         // so the next Space tests the same physical stop.
                         if !view.links || sample % 2 == 0 {
                             window.focus(&view.container, cx);
                         }
-                        view.set_tone(sample - 1, cx);
-                        return;
-                    }
-                    #[cfg(not(gpui_accesskit))]
-                    if view.links
-                        && let Ok(sample @ 1..=8) = event.keystroke.key.parse::<usize>()
-                    {
                         view.set_tone(sample - 1, cx);
                         return;
                     }
@@ -266,11 +247,7 @@ impl Render for ButtonGrid {
                                 b.origin + origin - point(px(offset), px(0.)),
                                 size(px(dims.width.0 as f32), px(dims.height.0 as f32)),
                             );
-                            #[cfg(gpui_accesskit)]
                             w.paint_image(bounds, bounds, Default::default(), image, 0, false)
-                                .unwrap();
-                            #[cfg(not(gpui_accesskit))]
-                            w.paint_image(bounds, Default::default(), image, 0, false)
                                 .unwrap();
                         },
                     )
@@ -291,7 +268,6 @@ impl Render for ButtonGrid {
                 }
             }
         }
-        #[cfg(gpui_accesskit)]
         {
             let status = format!("Actions {}", self.actions);
             root = root.child(
@@ -358,10 +334,7 @@ impl Render for ButtonGrid {
                 let container = self.container.clone();
                 root = root.on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     if w.focused(cx).is_none() {
-                        #[cfg(gpui_accesskit)]
                         w.focus(&container, cx);
-                        #[cfg(not(gpui_accesskit))]
-                        w.focus(&container);
                     }
                 });
             }

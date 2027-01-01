@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 // Use the renderer, shader includes and wgpu revision from the live port.
 // Compare full and bounded snapshots, then isolate the final full-window blit.
-include!("../../../.deps/zed-linux/crates/gpui_wgpu/src/liquid_glass.rs");
+include!("../../../.deps/gpui/crates/gpui_renderer_wgpu/src/liquid_glass.rs");
 
 type Extent = (u32, u32);
 

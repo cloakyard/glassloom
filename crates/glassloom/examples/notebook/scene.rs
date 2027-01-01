@@ -76,7 +76,6 @@ pub fn install(cx: &mut App) {
         cx.on_action(|_: &QuitNotes, cx| cx.quit());
         cx.bind_keys([gpui::KeyBinding::new("cmd-q", QuitNotes, None)]);
         let mut menus = vec![gpui::Menu {
-            #[cfg(gpui_accesskit)]
             disabled: false,
             name: "Field Notes".into(),
             items: vec![gpui::MenuItem::action("Quit Field Notes", QuitNotes)],
@@ -87,13 +86,7 @@ pub fn install(cx: &mut App) {
 }
 
 fn focus(handle: &FocusHandle, w: &mut Window, cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, cx);
-    #[cfg(not(gpui_accesskit))]
-    {
-        let _ = cx;
-        w.focus(handle);
-    }
 }
 
 // Persist the choices, never focus handles or mounted controls. A missing

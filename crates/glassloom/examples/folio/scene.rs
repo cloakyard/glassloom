@@ -71,10 +71,7 @@ fn options(cx: &App, width: f32, height: f32) -> WindowOptions {
 }
 
 fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(handle);
 }
 
 fn line(h: f32) -> Div {

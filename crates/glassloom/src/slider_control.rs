@@ -1128,15 +1128,15 @@ impl RenderOnce for GlassSlider {
                         return;
                     }
                     let at = Instant::now();
-                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    #[cfg(target_os = "macos")]
                     let pointer_only = !focus::pointer_takes_focus();
-                    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                    #[cfg(target_os = "macos")]
                     let keep_editor = pointer_only
                         && !w.last_input_was_touch()
                         && w.context_stack()
                             .iter()
                             .any(|c| c.contains(focus::EDITOR_CONTEXT));
-                    #[cfg(not(all(target_os = "macos", not(gpui_accesskit))))]
+                    #[cfg(not(target_os = "macos"))]
                     let keep_editor = false;
                     if keep_editor {
                         // The editor retains typing and Escape. The pointer
@@ -1146,7 +1146,7 @@ impl RenderOnce for GlassSlider {
                         focus::focus(&focus, w, cx);
                     }
                     pressed.update(cx, |s, cx| {
-                        #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                        #[cfg(target_os = "macos")]
                         {
                             s.pointer_focus = pointer_only && !keep_editor;
                         }

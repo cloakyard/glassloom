@@ -1,7 +1,6 @@
 //! Replay the shared layout example inside an active, appearance-scoped GPUI window.
 use gpui::{
-    App, Application, Bounds, Context, Div, Render, Window, WindowBounds, WindowOptions,
-    prelude::*, px, size,
+    App, Bounds, Context, Div, Render, Window, WindowBounds, WindowOptions, prelude::*, px, size,
 };
 use std::{path::PathBuf, time::Duration};
 
@@ -22,10 +21,10 @@ pub fn run<F: Fn(&Window, usize) -> Div + 'static>(
     states: &'static [&'static str],
     setup: impl FnOnce(&mut App) -> F + 'static,
 ) {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(560.), px(360.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     titlebar: None,
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -59,7 +58,7 @@ pub fn run<F: Fn(&Window, usize) -> Div + 'static>(
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

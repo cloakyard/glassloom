@@ -188,10 +188,9 @@ mod window_group;
 mod windows_access;
 pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassHelpLink, GlassLink};
 pub use gpui;
-/// Platform constructors for standalone GPUI desktop applications.
-#[cfg(all(gpui_accesskit, any(target_os = "macos", target_os = "windows")))]
-pub use gpui_linux as gpui_platform;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
+/// Platform constructors for standalone GPUI desktop applications.
+pub use gpui_platform;
 pub use settings_window::{GlassSettingsWindow, GlassWindow};
 pub use slider::{GlassSliderThumb, GlassSliderThumbFrame};
 pub use switch::{GlassSwitch, GlassSwitchFrame, GlassSwitchMotion, GlassSwitchThumb};

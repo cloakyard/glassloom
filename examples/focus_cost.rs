@@ -1,7 +1,7 @@
 //! Measure focus bookkeeping inside real GPUI effect flushes, without timing a draw.
 use gpui::{
-    App, AppContext, Application, AsyncApp, Context, FocusHandle, Render, WeakFocusHandle, Window,
-    WindowHandle, WindowOptions, canvas, prelude::*,
+    App, AppContext, AsyncApp, Context, FocusHandle, Render, WeakFocusHandle, Window, WindowHandle,
+    WindowOptions, canvas, prelude::*,
 };
 use std::{hint::black_box, time::Instant};
 
@@ -28,14 +28,14 @@ impl Render for Target {
 }
 
 fn target(cx: &mut App, focus: &FocusHandle) -> WindowHandle<Target> {
-    cx.open_window(
+    cx.open_window_sync(
         WindowOptions {
             show: false,
             focus: false,
             ..Default::default()
         },
         |w, cx| {
-            w.focus(focus);
+            w.focus(focus, cx);
             cx.new(|cx| {
                 cx.on_focus_lost(w, |view: &mut Target, _, _| view.losses += 1)
                     .detach();
@@ -56,7 +56,7 @@ fn check(
     losses: usize,
 ) {
     cx.update_window(win.into(), |_, w, cx| {
-        w.draw(cx).clear();
+        w.draw(cx).clear(cx);
         assert_eq!(w.focused(cx).as_ref(), active);
     })
     .unwrap();
@@ -65,13 +65,11 @@ fn check(
 }
 
 fn lifecycle(cx: &mut AsyncApp) {
-    let (first, second, a, b) = cx
-        .update(|cx| {
-            let a = cx.focus_handle().tab_index(9);
-            let b = cx.focus_handle();
-            (target(cx, &a), target(cx, &b), a, b)
-        })
-        .unwrap();
+    let (first, second, a, b) = cx.update(|cx| {
+        let a = cx.focus_handle().tab_index(9);
+        let b = cx.focus_handle();
+        (target(cx, &a), target(cx, &b), a, b)
+    });
     let weak = a.downgrade();
     let owner = weak.upgrade().unwrap();
     assert_eq!(owner.tab_index, 9);
@@ -81,25 +79,25 @@ fn lifecycle(cx: &mut AsyncApp) {
     // The final release can happen off the main thread, before the next flush.
     std::thread::spawn(move || drop(owner)).join().unwrap();
     assert!(weak.upgrade().is_none());
-    cx.update(|_| ()).unwrap();
+    cx.update(|_| ());
     check(cx, first, None, 1);
     check(cx, second, Some(&b), 0);
-    let next = cx.update(|cx| cx.focus_handle()).unwrap();
+    let next = cx.update(|cx| cx.focus_handle());
     assert!(weak.upgrade().is_none());
     first
         .update(cx, |view, w, cx| {
             view.handle = next.downgrade();
-            w.focus(&next);
+            w.focus(&next, cx);
             cx.notify();
         })
         .unwrap();
     check(cx, first, Some(&next), 1);
     // Dropping a batch must only blur windows still using a retired ID.
-    let survivor = cx.update(|cx| cx.focus_handle()).unwrap();
+    let survivor = cx.update(|cx| cx.focus_handle());
     first
         .update(cx, |view, w, cx| {
             view.handle = survivor.downgrade();
-            w.focus(&survivor);
+            w.focus(&survivor, cx);
             drop((b, next));
             cx.notify();
         })
@@ -109,9 +107,7 @@ fn lifecycle(cx: &mut AsyncApp) {
     check(cx, second, None, 1);
     // Race independent final releases with app effects. A weak reference
     // must never start resolving to a new occupant of a recycled slot.
-    let batch = cx
-        .update(|cx| (0..512).map(|_| cx.focus_handle()).collect::<Vec<_>>())
-        .unwrap();
+    let batch = cx.update(|cx| (0..512).map(|_| cx.focus_handle()).collect::<Vec<_>>());
     let weak: Vec<_> = batch.iter().map(FocusHandle::downgrade).collect();
     let release = std::thread::spawn(move || {
         for handle in batch {
@@ -120,13 +116,11 @@ fn lifecycle(cx: &mut AsyncApp) {
         }
     });
     while !release.is_finished() {
-        cx.update(|cx| drop(cx.focus_handle())).unwrap();
+        cx.update(|cx| drop(cx.focus_handle()));
     }
     release.join().unwrap();
-    cx.update(|_| ()).unwrap();
-    let _reused = cx
-        .update(|cx| (0..512).map(|_| cx.focus_handle()).collect::<Vec<_>>())
-        .unwrap();
+    cx.update(|_| ());
+    let _reused = cx.update(|cx| (0..512).map(|_| cx.focus_handle()).collect::<Vec<_>>());
     assert!(weak.iter().all(|handle| handle.upgrade().is_none()));
     check(cx, first, Some(&survivor), 1);
     check(cx, second, None, 1);
@@ -134,9 +128,7 @@ fn lifecycle(cx: &mut AsyncApp) {
 }
 
 fn measure(cx: &mut AsyncApp, windows: usize, count: usize) {
-    let live: Vec<_> = cx
-        .update(|cx| (0..count).map(|_| cx.focus_handle()).collect())
-        .unwrap();
+    let live: Vec<_> = cx.update(|cx| (0..count).map(|_| cx.focus_handle()).collect());
     for (name, effects, churn) in [
         ("update", 0, 0),
         ("effects", 16, 0),
@@ -159,8 +151,7 @@ fn measure(cx: &mut AsyncApp, windows: usize, count: usize) {
                     for _ in 0..churn {
                         black_box(cx.focus_handle());
                     }
-                })
-                .unwrap();
+                });
             }
             let elapsed = start.elapsed().as_nanos();
             if round > 0 {
@@ -172,19 +163,17 @@ fn measure(cx: &mut AsyncApp, windows: usize, count: usize) {
 }
 
 fn main() {
-    Application::new().run(|cx| {
+    gpui_platform::application().run(|cx| {
         cx.spawn(async move |cx| {
             if std::env::args().nth(1).as_deref() == Some("--measure") {
                 for count in [1, 24, 256, 1000, 4096] {
                     measure(cx, 0, count);
                 }
-                let (one, two, a, b) = cx
-                    .update(|cx| {
-                        let a = cx.focus_handle();
-                        let b = cx.focus_handle();
-                        (target(cx, &a), target(cx, &b), a, b)
-                    })
-                    .unwrap();
+                let (one, two, a, b) = cx.update(|cx| {
+                    let a = cx.focus_handle();
+                    let b = cx.focus_handle();
+                    (target(cx, &a), target(cx, &b), a, b)
+                });
                 for count in [1, 24, 256, 1000, 4096] {
                     measure(cx, 2, count);
                 }
@@ -192,7 +181,7 @@ fn main() {
                 check(cx, two, Some(&b), 0);
             }
             lifecycle(cx);
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

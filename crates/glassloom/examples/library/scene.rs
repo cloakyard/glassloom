@@ -67,10 +67,7 @@ fn open_window(cx: &mut App, configure: fn(&Window), settings: Settings) {
             cx.new(|cx| {
                 let search = cx.new(|cx| GlassTextField::new("Find places", w, cx));
                 let focus = search.read(cx).focus_handle(cx);
-                #[cfg(gpui_accesskit)]
                 w.focus(&focus, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&focus);
                 cx.observe(&search, |_, _, cx| cx.notify()).detach();
                 cx.observe(&settings.prefs, |_, _, cx| cx.notify()).detach();
                 Library {
@@ -93,10 +90,7 @@ fn open_window(cx: &mut App, configure: fn(&Window), settings: Settings) {
 
 // A returning window keeps its filter, but typing should require a new Find command.
 fn focus_host(focus: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(focus, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(focus);
 }
 
 impl Library {
@@ -313,10 +307,7 @@ impl Render for Library {
                     && ev.keystroke.key == "f"
                 {
                     let focus = view.search.read(cx).focus_handle(cx);
-                    #[cfg(gpui_accesskit)]
                     w.focus(&focus, cx);
-                    #[cfg(not(gpui_accesskit))]
-                    w.focus(&focus);
                     cx.stop_propagation();
                 }
             }))

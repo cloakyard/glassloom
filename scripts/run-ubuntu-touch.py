@@ -17,7 +17,7 @@ STUDIES = ("splits", "nested", "menu", "navigation", "table", "targets", "rows",
 
 def capture(binary, dest, study, backend):
     env = {k: v for k, v in os.environ.items() if not k.startswith("GLASS_TOUCH_")}
-    env["RUST_LOG"] = "gpui_wgpu=info"
+    env["RUST_LOG"] = "gpui_renderer_wgpu=info"
     env["RUST_LOG_STYLE"] = "never"
     args = [str(binary), "--desktop"]
     if backend == "wayland":

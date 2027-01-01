@@ -1,8 +1,6 @@
 //! Repeat the table and sidebar studies with AppKit actions for specific
 //! steps. Missing targets fail the replay instead of falling back to input.
-use gpui::{
-    App, Application, Bounds, Keystroke, Window, WindowBounds, WindowOptions, prelude::*, px, size,
-};
+use gpui::{App, Bounds, Keystroke, Window, WindowBounds, WindowOptions, prelude::*, px, size};
 use std::{
     ffi::{CString, c_char, c_void},
     path::{Path, PathBuf},
@@ -213,7 +211,7 @@ fn run<T: Render + 'static>(
     if !steps.is_empty() {
         std::fs::write(dir.join("outline.jsonl"), []).unwrap();
     }
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         // AppKit rounds the two edges of a half-point centered window
         // independently. A 193 pt viewport exposes a sliver of a seventh
         // sidebar row and changes the scroll target seen by AX clients.
@@ -221,7 +219,7 @@ fn run<T: Render + 'static>(
         bounds.origin.x = bounds.origin.x.floor();
         bounds.origin.y = bounds.origin.y.floor();
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -247,7 +245,7 @@ fn run<T: Render + 'static>(
                 let action = match *input {
                     Input::Initial => None,
                     Input::Presentation(profile) => {
-                        cx.update(|cx| profile.apply(cx)).unwrap();
+                        cx.update(|cx| profile.apply(cx));
                         None
                     }
                     Input::AX(action, label) => {
@@ -282,7 +280,7 @@ fn run<T: Render + 'static>(
                     .unwrap();
                 assert!(capture.await.unwrap());
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

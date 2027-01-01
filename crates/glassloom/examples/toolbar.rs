@@ -79,10 +79,7 @@ impl Render for Toolbar {
     }
 }
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let eight = std::env::args().any(|arg| arg == "--eight");
         let vertical =
@@ -129,21 +126,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        {
-            let handle = opened.unwrap();
-            if std::env::args().any(|arg| arg == "--double-buffered") {
-                handle
-                    .update(cx, |_, window, _| {
-                        if !glassloom::GlassBuffering::Double.apply(window) {
-                            eprintln!("The window does not support Metal double buffering");
-                        }
-                    })
-                    .unwrap();
-            }
-        }
         cx.activate(true);
     });
 }

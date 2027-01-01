@@ -11,14 +11,7 @@ use glassloom::gpui::Application;
 
 fn main() {
     let verify = std::env::args_os().any(|arg| arg == "--verify-imports");
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(verify));
-    #[cfg(not(gpui_accesskit))]
-    let app = if verify {
-        Application::headless()
-    } else {
-        Application::new()
-    };
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(verify));
     if verify {
         return app.run(scene::verify::run);
     }

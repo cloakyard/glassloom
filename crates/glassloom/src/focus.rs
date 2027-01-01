@@ -21,10 +21,10 @@ impl PressFocus {
 
 // A click on an ordinary Mac control can edit its value while typing
 // continues in the field. Full Keyboard Access changes that convention.
-#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+#[cfg(target_os = "macos")]
 pub(crate) const EDITOR_CONTEXT: &str = "GlassloomEditor";
 
-#[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+#[cfg(target_os = "macos")]
 pub(crate) fn pointer_takes_focus() -> bool {
     unsafe extern "C" {
         fn gpg_picker_pointer_takes_focus() -> bool;

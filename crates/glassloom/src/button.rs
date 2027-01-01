@@ -1023,9 +1023,9 @@ fn opaque_face(surface: GlassSurface, dark: bool, pressed: bool) -> (GlassSurfac
 }
 
 fn system_accent(_dark: bool) -> u32 {
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-    let accent = crate::picker_access::system_color(_dark, false);
-    #[cfg(any(not(target_os = "macos"), gpui_accesskit))]
+    #[cfg(target_os = "macos")]
+    let accent = crate::control_style::system_color(_dark, false);
+    #[cfg(not(target_os = "macos"))]
     let accent = 0x007affff;
     accent
 }

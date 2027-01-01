@@ -66,10 +66,7 @@ const ROUTE: [(&str, &str); 8] = [
 ];
 
 fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(handle);
 }
 
 fn center() -> Div {

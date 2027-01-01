@@ -137,6 +137,16 @@ def main():
                   softwareVulkanRequested=True, driverFiles=[Path(p).name for p in os.environ["VK_DRIVER_FILES"].split(":")],
                   binarySha256={k: hashlib.sha256(v.read_bytes()).hexdigest() for k, v in binaries.items()},
                   results=results)
+    # Direct reads can succeed while libatspi discards malformed cache signals.
+    # The private desktop bus contains only these test applications.
+    cache_errors = []
+
+    def warning(domain, level, message, *_):
+        if "unknown signature" in message and ("AddAccessible" in message or "RemoveAccessible" in message):
+            cache_errors.append(message)
+        GLib.log_default_handler(domain, level, message, None)
+
+    GLib.log_set_handler("atspi", GLib.LogLevelFlags.LEVEL_WARNING, warning)
     Atspi.get_desktop(0)
     for client in ("wayland", "xwayland"):
         for control, binary in binaries.items():
@@ -145,10 +155,13 @@ def main():
             results.append(record)
             try:
                 run(binary, record)
+                flush()
+                require(not cache_errors, "Invalid AT-SPI cache signal")
                 record["status"] = "passed"
             except (AssertionError, GLib.Error, OSError, RuntimeError, ValueError) as exc:
                 record.update(status="failed", error=str(exc))
                 print(f"{client} {control} failed — {exc}", file=sys.stderr, flush=True)
+            cache_errors.clear()
     passed = all(r["status"] == "passed" for r in results)
     report["status"] = "passed" if passed else "failed"
     print(json.dumps(report, indent=2))

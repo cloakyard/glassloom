@@ -13,13 +13,14 @@ fn main() {
 mod probe {
     use glassloom::{GlassCheckbox, GlassGroup};
     use gpui::{
-        Application, Bounds, Context, FocusHandle, Keystroke, Render, Window, WindowBounds,
-        WindowOptions, div, prelude::*, px, size,
+        Bounds, Context, FocusHandle, Keystroke, Render, Window, WindowBounds, WindowOptions, div,
+        prelude::*, px, size,
     };
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use std::ffi::{CString, c_char, c_void};
 
     unsafe extern "C" {
+        fn probe_group_activate_ax(host: *mut c_void);
         fn probe_group_ax(host: *mut c_void, step: *const c_char, focus: *const c_char);
         fn probe_group_reference();
     }
@@ -66,15 +67,24 @@ mod probe {
         }
     }
 
+    fn host(window: &Window) -> *mut c_void {
+        let RawWindowHandle::AppKit(handle) =
+            HasWindowHandle::window_handle(window).unwrap().as_raw()
+        else {
+            unreachable!()
+        };
+        handle.ns_view.as_ptr()
+    }
+
     pub fn run() {
         if std::env::args().nth(1).as_deref() == Some("--reference") {
             unsafe { probe_group_reference() }
             return;
         }
-        Application::new().run(|cx| {
+        gpui_platform::application().run(|cx| {
             let bounds = Bounds::centered(None, size(px(160.), px(60.)), cx);
             let app = cx
-                .open_window(
+                .open_window_sync(
                     WindowOptions {
                         window_bounds: Some(WindowBounds::Windowed(bounds)),
                         show: false,
@@ -83,9 +93,12 @@ mod probe {
                         ..Default::default()
                     },
                     |w, cx| {
+                        // Activate the lazily constructed AppKit tree before
+                        // the first frame, while the window owns the view.
+                        unsafe { probe_group_activate_ax(host(w)) };
                         cx.new(|cx| {
                             let focus = NAMES.map(|_| cx.focus_handle().tab_stop(true));
-                            w.focus(&focus[0]);
+                            w.focus(&focus[0], cx);
                             Row {
                                 focus,
                                 count: 2,
@@ -119,20 +132,17 @@ mod probe {
                     "wrap-next",
                 ] {
                     if matches!(step, "first-on" | "second-on" | "outside-on") {
-                        cx.update(|cx| {
-                            cx.update_window(app.into(), |_, w, cx| {
-                                w.dispatch_keystroke(Keystroke::parse("space").unwrap(), cx);
-                            })
-                            .unwrap()
+                        cx.update_window(app.into(), |_, w, cx| {
+                            w.dispatch_keystroke(Keystroke::parse("space").unwrap(), cx);
                         })
                         .unwrap();
                     } else {
                         app.update(cx, |row, w, cx| {
                             match step {
                                 "next" | "outside" | "out" | "alone" | "wrap-next" => {
-                                    w.focus_next()
+                                    w.focus_next(cx)
                                 }
-                                "back" | "prev" | "first" | "wrap-back" => w.focus_prev(),
+                                "back" | "prev" | "first" | "wrap-back" => w.focus_prev(cx),
                                 "omit" => row.count = 1,
                                 "empty" => row.count = 0,
                                 "restored" | "reinsert" => row.count = 2,
@@ -145,22 +155,14 @@ mod probe {
                         .unwrap();
                     }
                     for _ in 0..3 {
-                        cx.update(|cx| {
-                            cx.update_window(app.into(), |_, w, cx| w.draw(cx).clear())
-                                .unwrap()
-                        })
-                        .unwrap();
+                        cx.update_window(app.into(), |_, w, cx| w.draw(cx).clear(cx))
+                            .unwrap();
                     }
                     // Read AppKit after pending view updates on the main queue.
                     cx.background_executor()
                         .timer(std::time::Duration::from_millis(10))
                         .await;
                     app.update(cx, |row, w, _| {
-                        let RawWindowHandle::AppKit(handle) =
-                            HasWindowHandle::window_handle(w).unwrap().as_raw()
-                        else {
-                            unreachable!()
-                        };
                         let step = CString::new(step).unwrap();
                         let focused = row
                             .focus
@@ -171,13 +173,11 @@ mod probe {
                         let focused = CString::new(focused).unwrap();
                         // This runs on the main thread while the GPUI window and
                         // both C strings are alive. The collector only reads them.
-                        unsafe {
-                            probe_group_ax(handle.ns_view.as_ptr(), step.as_ptr(), focused.as_ptr())
-                        }
+                        unsafe { probe_group_ax(host(w), step.as_ptr(), focused.as_ptr()) }
                     })
                     .unwrap();
                 }
-                cx.update(|cx| cx.quit()).unwrap();
+                cx.update(|cx| cx.quit());
             })
             .detach();
         });

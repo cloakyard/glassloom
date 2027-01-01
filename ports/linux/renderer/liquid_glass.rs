@@ -1,4 +1,4 @@
-// Installed into the pinned gpui_wgpu by scripts/prepare-linux.
+// Installed into the pinned gpui_renderer_wgpu by scripts/prepare-linux.
 use gpui::GlassBackdrop;
 use wgpu::{self as gpu, util::DeviceExt};
 

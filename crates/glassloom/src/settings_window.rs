@@ -132,11 +132,14 @@ impl<V: Render + 'static> GlassSettingsWindow<V> {
                 }
                 slot.handle.set(None);
             }
+            // Register the handle in this deferred turn. A second await would
+            // expose an unregistered window to close and reopen requests.
+            #[cfg(gpui_accesskit)]
+            let result = cx.update(|cx| cx.open_window_sync(options(cx), view));
+            #[cfg(not(gpui_accesskit))]
             let opened = cx.update(|cx| cx.open_window(options(cx), view));
             #[cfg(not(gpui_accesskit))]
             let result = opened.and_then(|window| window);
-            #[cfg(gpui_accesskit)]
-            let result = opened.await;
             slot.opening.set(false);
             if let Ok(handle) = &result {
                 slot.handle.set(Some(*handle));

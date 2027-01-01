@@ -51,20 +51,14 @@ impl Render for Study {
 fn draw(app: WindowHandle<Study>, cx: &mut AsyncApp) {
     for _ in 0..3 {
         cx.update_window(app.into(), |_, w, cx| {
-            #[cfg(gpui_accesskit)]
             w.draw(cx).clear(cx);
-            #[cfg(not(gpui_accesskit))]
-            w.draw(cx).clear();
         })
         .unwrap();
     }
 }
 
 fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(handle);
 }
 
 fn replay(app: WindowHandle<Study>, cx: &mut AsyncApp) {
@@ -180,10 +174,7 @@ pub(super) fn run(cx: &mut App) {
     );
     cx.activate(true);
     cx.spawn(async move |cx| {
-        #[cfg(gpui_accesskit)]
         let app = app.await.unwrap();
-        #[cfg(not(gpui_accesskit))]
-        let app = app.unwrap();
         cx.background_executor()
             .timer(Duration::from_millis(650))
             .await;

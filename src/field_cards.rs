@@ -1,16 +1,14 @@
 //! Exercise custom and default editing chrome on the same live fields.
 #[path = "../crates/glassloom/examples/field_cards/scene.rs"]
 mod scene;
-use gpui::{
-    App, Application, Bounds, Focusable, Keystroke, WindowBounds, WindowOptions, prelude::*,
-};
+use gpui::{App, Bounds, Focusable, Keystroke, WindowBounds, WindowOptions, prelude::*};
 use std::{path::PathBuf, time::Duration};
 
 pub fn run(dir: PathBuf, dark: bool) {
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, scene::size(), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -39,7 +37,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                 handle
                     .update(cx, |cards, w, cx| match action {
                         "" => (),
-                        "enter-form" => w.focus_next(),
+                        "enter-form" => w.focus_next(cx),
                         "default-style" | "card-style" => {
                             let defaults = action == "default-style";
                             cards.fields[0].update(cx, |field, cx| {
@@ -82,7 +80,7 @@ pub fn run(dir: PathBuf, dark: bool) {
                     .unwrap();
                 assert!(capture.await.unwrap(), "{name}");
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

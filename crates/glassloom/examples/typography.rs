@@ -151,10 +151,7 @@ fn widths(window: &mut Window) {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx| {
         let bounds = Bounds::centered(None, size(px(800.), px(1000.)), cx);
         let heights = Rc::new(Cell::new(None));
@@ -175,10 +172,7 @@ fn main() {
             },
         );
         cx.spawn(async move |cx| {
-            #[cfg(gpui_accesskit)]
             let panel = opened.await.unwrap();
-            #[cfg(not(gpui_accesskit))]
-            let panel = opened.unwrap();
             let mode = std::env::args().nth(1);
             if mode.as_deref() == Some("--widths") {
                 panel.update(cx, |_, w, _| widths(w)).unwrap();
@@ -198,10 +192,7 @@ fn main() {
                             .unwrap();
                         heights.set(None);
                         cx.update_window(panel.into(), |_, w, cx| {
-                            #[cfg(gpui_accesskit)]
                             w.draw(cx).clear(cx);
-                            #[cfg(not(gpui_accesskit))]
-                            w.draw(cx).clear();
                         })
                         .unwrap();
                         let got = heights.get().expect("missing prepaint");
@@ -220,10 +211,7 @@ fn main() {
                     }
                 }
             }
-            #[cfg(gpui_accesskit)]
             cx.update(|cx| cx.quit());
-            #[cfg(not(gpui_accesskit))]
-            cx.update(|cx| cx.quit()).unwrap();
         })
         .detach();
     });

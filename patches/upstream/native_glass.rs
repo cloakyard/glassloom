@@ -20,7 +20,7 @@ pub(super) struct Glass {
     snapshots: Vec<Texture>,
     #[cfg(test)]
     pub(super) full_copy: bool,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "glass-presentation-trace"))]
     pub(super) transfers: [usize; 3],
 }
 
@@ -29,7 +29,7 @@ impl Glass {
         slot: &mut Option<Self>,
         device: &ProtocolObject<dyn MTLDevice>,
     ) -> Result<()> {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "glass-presentation-trace"))]
         if let Some(glass) = slot {
             glass.transfers = [0; 3];
         }
@@ -57,7 +57,7 @@ impl Glass {
             snapshots: Vec::new(),
             #[cfg(test)]
             full_copy: false,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "glass-presentation-trace"))]
             transfers: [0; 3],
         });
         Ok(())
@@ -76,7 +76,7 @@ impl Glass {
         for group in lenses.chunks(sampling::WINDOW) {
             let profiles = group
                 .iter()
-                .map(|lens| (sampling::Lens::from(&material(lens)), false));
+                .map(|lens| sampling::metal_profile(&material(lens)));
             let passes = self.plan.prepare(viewport, profiles);
             #[cfg(test)]
             let full;
@@ -101,7 +101,7 @@ impl Glass {
                     encoder.endEncoding();
                 }
                 let snapshot = copy(&mut self.snapshots, device, buffer, target, pass)?;
-                #[cfg(test)]
+                #[cfg(any(test, feature = "glass-presentation-trace"))]
                 {
                     self.transfers[0] += 1;
                     self.transfers[1] += pass.blit[2] as usize * pass.blit[3] as usize;

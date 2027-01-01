@@ -121,10 +121,7 @@ impl Render for Study {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(480.)), cx);
         let opened = cx.open_window(
@@ -135,10 +132,7 @@ fn main() {
             |w, cx| {
                 w.set_window_title("Glassloom variable tracks");
                 let focus = cx.focus_handle().tab_stop(false);
-                #[cfg(gpui_accesskit)]
                 w.focus(&focus, cx);
-                #[cfg(not(gpui_accesskit))]
-                w.focus(&focus);
                 let case = std::env::args().nth(2).unwrap_or_default();
                 let grid = case.ends_with("-grid");
                 let horizontal = case.starts_with("horizontal");
@@ -171,10 +165,7 @@ fn main() {
                 })
             },
         );
-        #[cfg(gpui_accesskit)]
         opened.detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

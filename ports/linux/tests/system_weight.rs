@@ -52,10 +52,10 @@ fn system_alias_preserves_static_semibold() {
     check_faces(
         vec![
             Cow::Borrowed(include_bytes!(
-                "../../../.deps/zed-linux/assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
+                "../../../.deps/gpui/assets/fonts/ibm-plex-sans/IBMPlexSans-Regular.ttf"
             )),
             Cow::Borrowed(include_bytes!(
-                "../../../.deps/zed-linux/assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
+                "../../../.deps/gpui/assets/fonts/ibm-plex-sans/IBMPlexSans-SemiBold.ttf"
             )),
         ],
         &[FontWeight::NORMAL, FontWeight::SEMIBOLD],

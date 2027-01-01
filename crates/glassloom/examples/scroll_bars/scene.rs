@@ -47,10 +47,7 @@ impl Samples {
         let save_width = std::rc::Rc::new(save);
         let on_resize = save_width.clone();
         let root = cx.focus_handle();
-        #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&root);
         Self {
             root,
             details: cx.focus_handle().tab_stop(true),

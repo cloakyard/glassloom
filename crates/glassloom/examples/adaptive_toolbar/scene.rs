@@ -52,10 +52,7 @@ impl Language {
 }
 
 fn focus(handle: &FocusHandle, w: &mut Window, _cx: &mut App) {
-    #[cfg(gpui_accesskit)]
     w.focus(handle, _cx);
-    #[cfg(not(gpui_accesskit))]
-    w.focus(handle);
 }
 
 impl Places {

@@ -24,10 +24,7 @@ impl Address {
         let name = editor("Enter name");
         let city = editor("Enter city");
         let root = cx.focus_handle().tab_stop(false);
-        #[cfg(gpui_accesskit)]
         window.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        window.focus(&root);
         Self {
             name,
             city,

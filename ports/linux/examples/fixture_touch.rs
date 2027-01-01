@@ -782,7 +782,10 @@ fn start(w: &mut Window, next: impl FnOnce(&mut Window, &mut App) + 'static) {
                     w.activate_window();
                     request_activation = false;
                 }
-                assert!(elapsed < std::time::Duration::from_secs(10), "desktop window did not activate");
+                assert!(
+                    elapsed < std::time::Duration::from_secs(10),
+                    "desktop window did not activate"
+                );
                 wait(w, opened, request_activation, next);
             }
         });
@@ -800,7 +803,7 @@ fn desktop() -> bool {
 }
 
 fn main() {
-    // RUST_LOG=gpui_wgpu=info identifies the adapter used by this window.
+    // RUST_LOG=gpui_renderer_wgpu=info identifies the adapter used by this window.
     // Keep the JSON on stdout independent of renderer diagnostics.
     env_logger::init();
     Application::with_platform(gpui_linux::current_platform(false)).run(|cx| {

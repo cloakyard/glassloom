@@ -370,10 +370,7 @@ impl Aperture {
             offset,
             touch,
         });
-        #[cfg(gpui_accesskit)]
         w.focus(&self.focus, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&self.focus);
         self.drag(touch.unwrap_or_else(|| w.mouse_position()), w);
         w.prevent_default();
         cx.stop_propagation();
@@ -952,10 +949,8 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
     .map(|jpeg| Photo::new(jpeg, cx));
     let focus = cx.focus_handle().tab_stop(false);
     // The canvas owns movement keys even when macOS skips buttons in Tab order.
-    #[cfg(all(target_os = "macos", gpui_accesskit))]
+    #[cfg(target_os = "macos")]
     w.focus(&focus, cx);
-    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
-    w.focus(&focus);
     #[cfg(not(target_os = "macos"))]
     GlassButton::focus_for_navigation(&focus, w, cx);
     cx.new(|cx| {
@@ -973,14 +968,11 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
             }
         })
         .detach();
-        #[cfg(gpui_accesskit)]
         let heading_family = {
             let fonts = w.text_system();
             let id = fonts.resolve_font(&Default::default());
             fonts.get_font_for_id(id).map(|font| font.family)
         };
-        #[cfg(not(gpui_accesskit))]
-        let heading_family = None;
         let surf = Surf::open();
         let mut settings = Settings {
             marks: surf.is_none(),
@@ -1016,10 +1008,7 @@ fn open(w: &mut Window, cx: &mut App) -> Entity<Aperture> {
 }
 
 fn main() {
-    #[cfg(gpui_accesskit)]
-    let app = Application::with_platform(gpui_linux::current_platform(false));
-    #[cfg(not(gpui_accesskit))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let dimensions = env::var("GLASSLOOM_SURF_SIZE")
             .ok()
@@ -1041,10 +1030,7 @@ fn main() {
             window_min_size: Some(size(px(724.), px(480.))),
             ..Default::default()
         };
-        #[cfg(gpui_accesskit)]
         cx.open_window(options, open).detach_and_log_err(cx);
-        #[cfg(not(gpui_accesskit))]
-        cx.open_window(options, open).expect("open Aperture");
         cx.activate(true);
     });
 }

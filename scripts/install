@@ -34,100 +34,30 @@ STARTERS = {
 }
 
 
-def keep_linux_runtime(tree):
-    # Keep only the path dependencies of the locked port, including derive_refineable
-    # inside refineable. Never copy the editor or its workspace configuration into apps.
-    crates = ("gpui", "gpui_linux", "gpui_macros", "gpui_shared_string", "gpui_util",
-              "gpui_wgpu", "http_client", "refineable", "scheduler", "sum_tree")
-    with tempfile.TemporaryDirectory(dir=tree.parent) as work:
-        upstream = Path(work) / "upstream"
-        tree.rename(upstream)
-        (tree / "crates").mkdir(parents=True)
-        for name in crates:
-            (upstream / "crates" / name).rename(tree / "crates" / name)
-        for name in ("LICENSE-APACHE", ".liquid-glass-revision"):
-            shutil.copy(upstream / name, tree)
-        # Cargo still needs inherited dependency versions, lints and package metadata.
-        manifest = (upstream / "Cargo.toml").read_text(encoding="utf-8")
-        prefix, rest = manifest.split("members = [", 1)
-        (tree / "Cargo.toml").write_text(
-            prefix + 'members = ["crates/*"]\n\n[workspace.package]' + rest.split("[workspace.package]", 1)[1],
-            encoding="utf-8")
-
-
-def install_desktop(dest, target):
+def install_library(dest, target):
     """Install one relocatable copy of the pinned standalone GPUI workspace."""
     sdk = runpy.run_path(str(ROOT / "scripts/check-gpui"))
-    windows = target == "windows"
-    renderer = dest / "gpui"
-    renderer.mkdir()
+    version = sdk["GPUI_VERSION"]
+    dest.mkdir()
     with tempfile.TemporaryDirectory(dir=dest) as temp:
-        tree = sdk["prepare"](Path(temp), sdk["GPUI_VERSION"])
-        sdk["prepare_windows" if windows else "prepare_native_metal"](tree)
-        # No checkout metadata, build outputs, website or generated example paths.
-        for name in ("Cargo.toml", "Cargo.lock", "LICENSE-APACHE", "README.md", "crates"):
-            (tree / name).rename(renderer / name)
-    build, manifest = sdk["desktop_sources"]("gpui/crates", windows=windows)
+        tree = sdk["prepare"](Path(temp), version, metal=target == "macos")
+        sdk["export_workspace"](tree, dest / "gpui")
+    build, manifest = sdk["desktop_sources"]("gpui/crates")
     (dest / "build.rs").write_text(build, encoding="utf-8")
     (dest / "Cargo.toml").write_text(manifest.split("[dev-dependencies]")[0], encoding="utf-8")
-    return sdk["GPUI_VERSION"]
-
-
-def install_library(dest, target, *, registry=False):
-    linux = target == "linux"
-    # Always start with verified upstream bytes. A developer's .deps can have local edits.
-    dest.mkdir()
-    desktop = not linux and not registry
-    if desktop:
-        revision = install_desktop(dest, target)
-    else:
-        port = ROOT / "ports/linux" if linux else LIB
-        # Windows Python does not launch scripts by their #! line. Use the shell
-        # on Git Bash's PATH and pass a path that MSYS and Python both understand.
-        prepare = "scripts/prepare-linux" if linux else "scripts/prepare"
-        deps = str(dest)
-        python = sys.executable
-        if os.name == "nt":
-            if not shutil.which("sh") or not shutil.which("cygpath"):
-                raise SystemExit("Run the installer from Git Bash with sh and cygpath on PATH.")
-            # A drive-letter colon would make tar treat the archive as remote.
-            deps = subprocess.check_output(["cygpath", "-u", deps], text=True).strip()
-            python = subprocess.check_output(["cygpath", "-u", python], text=True).strip()
-        # Use the same interpreter for checksum and patch helpers, even on systems
-        # where python3 is missing or resolves to a Microsoft Store alias.
-        subprocess.run(["sh", prepare], cwd=ROOT,
-                       env=dict(os.environ, GLASS_DEPS_DIR=deps, GLASS_PYTHON=python), check=True)
-        if linux:
-            keep_linux_runtime(dest / "zed-linux")
-        shutil.copy(port / "build.rs", dest)
     shutil.copytree(LIB / "src", dest / "src")
     for name in ("LICENSE", "licenses/GPUI-APACHE-2.0.txt"):
         (dest / name).parent.mkdir(exist_ok=True)
         shutil.copy(ROOT / name, dest / name)
-    if linux:
-        revision = (dest / "zed-linux/.liquid-glass-revision").read_text(encoding="utf-8").strip()
-    elif registry:
-        revision = "0.2.2"
-    repository = "gpui" if desktop else "zed"
     (dest / "THIRD_PARTY.md").write_text(
         "Glassloom is distributed under the [MIT license](LICENSE).\n\n"
-        f"The included [GPUI](https://github.com/zed-industries/{repository}) sources ({revision}) "
+        f"The included [GPUI](https://github.com/zed-industries/gpui) sources ({version}) "
         "are copyright Zed Industries, Inc. and contributors and distributed under "
         "[Apache-2.0](licenses/GPUI-APACHE-2.0.txt). This copy includes changes to window "
         "handling, accessibility, scene composition and the glass renderer.\n", encoding="utf-8")
-    if desktop:
-        return
-    manifest = (port / "Cargo.toml").read_text(encoding="utf-8")
-    if linux:
-        # The port uses a shared lib path and example-only dependencies in this repo.
-        manifest = manifest.split("[workspace]")[0] + "[dependencies]" + manifest.split(
-            "[dependencies]")[1].split("[dev-dependencies]")[0]
-    if manifest.count("../../.deps/") != 1:
-        raise ValueError("expected exactly one pinned GPUI dependency")
-    (dest / "Cargo.toml").write_text(manifest.replace("../../.deps/", ""), encoding="utf-8")
 
 
-def install_starter(dest, starter, *, registry=False, desktop=False):
+def install_starter(dest, starter, *, registry=False):
     examples = LIB / "examples"
     stem = starter.replace("-", "_")
     entry = f"{stem}.rs" if registry else "main.rs"
@@ -135,21 +65,7 @@ def install_starter(dest, starter, *, registry=False, desktop=False):
     sources.extend((examples / name, dest / name) for name in STARTERS[starter])
     for source, output in sources:
         output.parent.mkdir(parents=True, exist_ok=True)
-        if source.suffix == ".rs":
-            # gpui_accesskit is set by the example workspace build script.
-            code = source.read_text(encoding="utf-8")
-            if desktop:
-                code = code.replace("gpui_accesskit", 'any(target_os = "macos", target_os = "windows")')
-                code = code.replace("gpui_linux::", "glassloom::gpui_platform::")
-            else:
-                code = code.replace("gpui_accesskit", 'target_os = "linux"')
-            if registry:
-                # Both the regular and explicit X11 launch paths use the
-                # crate's public re-export in a registry consumer.
-                code = code.replace("gpui_linux::", "glassloom::gpui_linux::")
-            output.write_text(code, encoding="utf-8", newline="\n")
-        else:
-            shutil.copyfile(source, output)
+        shutil.copyfile(source, output)
 
 
 def install_app(dest, target, starter="slider"):
@@ -161,8 +77,7 @@ def install_app(dest, target, starter="slider"):
 
 
 def write_app(dest, target, starter):
-    linux = target == "linux"
-    install_starter(dest / "src", starter, desktop=not linux)
+    install_starter(dest / "src", starter)
     manifest = """[package]
 name = "glassloom-app"
 version = "0.1.0"
@@ -184,17 +99,15 @@ glassloom = { path = "vendor/glassloom" }
         manifest += 'image = { version = "0.25", default-features = false, features = ["jpeg"] }\n'
     # The standalone Action derive expands to ::gpui. Resolve it to the same
     # crate as Glassloom, including after the app has moved.
-    if not linux and starter in ("library", "lightbox"):
+    if starter in ("library", "lightbox"):
         manifest += 'gpui = { path = "vendor/glassloom/gpui/crates/gpui" }\n'
     if starter == "lightbox":
         manifest += 'async-channel = "2.5"\n'
-    if linux:
-        manifest += 'gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }\n'
     if target == "windows":
         manifest += '\n[features]\nwindows-glass = ["glassloom/windows-glass"]\n'
     (dest / "Cargo.toml").write_text(manifest, encoding="utf-8")
     # Seed the graph with tested versions. Cargo prunes probe and example dependencies.
-    shutil.copy(ROOT / "ports/linux/Cargo.lock" if linux else dest / "vendor/glassloom/gpui/Cargo.lock", dest)
+    shutil.copy(dest / "vendor/glassloom/gpui/Cargo.lock", dest)
 
 
 def main():
@@ -207,10 +120,7 @@ def main():
                       help="choose a runnable example (default: slider)")
     mode.add_argument("--library-only", action="store_true",
                       help="install a Cargo path dependency for an existing application")
-    parser.add_argument("--registry", action="store_true", help="prepare inputs for the separate registry rehearsal")
     args = parser.parse_args()
-    if args.registry and not args.library_only:
-        parser.error("--registry requires --library-only")
     if not args.platform:
         parser.error("choose --platform macos, linux or windows to prepare sources on this host")
     path = args.destination.absolute()
@@ -221,7 +131,7 @@ def main():
         stage = Path(work) / "install"
         try:
             if args.library_only:
-                install_library(stage, args.platform, registry=args.registry)
+                install_library(stage, args.platform)
             else:
                 install_app(stage, args.platform, args.starter)
         except subprocess.CalledProcessError as error:

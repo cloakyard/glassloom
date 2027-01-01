@@ -12,8 +12,8 @@ use glassloom::{
     GlassSegmentedPicker, GlassSheet, GlassSlider, GlassStepper, GlassSwitch, SheetAction,
 };
 use gpui::{
-    App, Application, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds,
-    WindowHandle, WindowOptions, div, prelude::*, px, rgb, size,
+    App, AsyncApp, Bounds, Context, FocusHandle, Render, Window, WindowBounds, WindowHandle,
+    WindowOptions, div, prelude::*, px, rgb, size,
 };
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{
@@ -125,7 +125,7 @@ impl Render for Specimen {
                         );
                     }
                 }))
-                .on_scroll_wheel(cx.listener(|this, e: &gpui::ScrollWheelEvent, w, cx| {
+                .on_scroll(cx.listener(|this, e: &gpui::ScrollEvent, w, cx| {
                     if let gpui::ScrollDelta::Pixels(delta) = e.delta {
                         let x =
                             this.input.as_ref().unwrap().offset + f32::from(delta.x).round() as i32;
@@ -683,7 +683,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
             if let Some(nested) = &v.nested {
                 return nested.update(cx, |v, cx| match op {
                     1 => {
-                        w.focus(&v.opener);
+                        w.focus(&v.opener, cx);
                         0
                     }
                     2 => v.opens,
@@ -811,7 +811,7 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
                 {
                     GlassButton::focus_for_navigation(&v.focus, w, cx)
                 }
-                1 => w.focus(&v.focus),
+                1 => w.focus(&v.focus, cx),
                 2 => v.disabled = true,
                 3 => {
                     v.disabled = false;
@@ -860,6 +860,14 @@ extern "C" fn command(context: *mut c_void, op: i32) -> i32 {
 }
 
 pub fn run(directory: PathBuf, dark: bool, flag: &str) {
+    for key in ["GLASS_BUTTON_LEGACY_LAYER", "GLASS_BUTTON_QUEUED"] {
+        if !matches!(
+            std::env::var(key).as_deref(),
+            Err(std::env::VarError::NotPresent) | Ok("0")
+        ) {
+            panic!("{key} overrides are unsupported with GPUI 0.3's native display link");
+        }
+    }
     #[cfg(feature = "presentation-trace")]
     if std::env::var("GLASS_BUTTON_PRESENTATION").as_deref() == Ok("1") {
         unsafe extern "C" {
@@ -878,16 +886,6 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
             gpui::GLASS_REPEAT_FILTER
                 .set(probe_button_allow_repeat)
                 .expect("install the repeat filter once");
-        }
-        if std::env::var("GLASS_BUTTON_LEGACY_LAYER").as_deref() == Ok("1")
-            || std::env::var("GLASS_BUTTON_QUEUED").as_deref() == Ok("1")
-        {
-            gpui::GLASS_REUSE_LINK.set(false).unwrap();
-        }
-        if std::env::var("GLASS_BUTTON_QUEUED").as_deref() == Ok("1") {
-            gpui::GLASS_QUEUE_LAYER
-                .set(true)
-                .expect("configure the fixed-window presentation probe once");
         }
         gpui::GLASS_PRESENTATION_TRACE
             .set(probe_button_drawable)
@@ -908,7 +906,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
     let menu_tree =
         control == Control::Menu && std::env::var("GLASS_MENU_SUBMENUS").as_deref() == Ok("1");
     std::fs::create_dir_all(&directory).unwrap();
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         if control == Control::Menu {
             crate::probe_profile::install(cx);
         }
@@ -922,7 +920,7 @@ pub fn run(directory: PathBuf, dark: bool, flag: &str) {
         };
         let bounds = Bounds::centered(None, dimensions, cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: None,

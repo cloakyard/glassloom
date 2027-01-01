@@ -1,27 +1,27 @@
 --- a/crates/gpui/src/window.rs
 +++ b/crates/gpui/src/window.rs
-@@ -1546,6 +1546,8 @@
-     glass_reveal_pending: bool,
-     host_increased_contrast: bool,
+@@ -1548,6 +1548,8 @@
      system_increased_contrast: bool,
+     #[cfg(target_os = "macos")]
+     reduced_transparency: bool,
 +    #[cfg(target_os = "windows")]
 +    windows_display: (Option<[u32; 2]>, bool),
      requested_width: Option<Pixels>,
      layout_engine: Option<TaffyLayoutEngine>,
      pub(crate) root: Option<AnyView>,
-@@ -2766,6 +2768,8 @@
-             glass_reveal_pending: false,
-             host_increased_contrast: false,
+@@ -2770,6 +2772,8 @@
              system_increased_contrast: cx.increased_contrast,
+             #[cfg(target_os = "macos")]
+             reduced_transparency: cx.reduced_transparency,
 +            #[cfg(target_os = "windows")]
 +            windows_display: cx.windows_display,
              requested_width: None,
              layout_engine: Some(TaffyLayoutEngine::new()),
              root: None,
-@@ -4236,6 +4240,10 @@
-     pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
-         // Keep foregrounds, deferred paint and the backdrop in the same mode.
-         self.system_increased_contrast = cx.increased_contrast;
+@@ -4244,6 +4248,10 @@
+         {
+             self.reduced_transparency = cx.reduced_transparency;
+         }
 +        #[cfg(target_os = "windows")]
 +        {
 +            self.windows_display = cx.windows_display;
@@ -29,8 +29,8 @@
          // Drain every draw in profiler builds so a previous frame's
          // first-invalidation timestamp can't be attributed to this one.
          #[cfg(feature = "profiler")]
-@@ -5615,6 +5623,18 @@
-         }
+@@ -5629,6 +5637,18 @@
+         self.reduced_transparency
      }
  
 +    /// System window fill and text ink in a Windows contrast theme.
@@ -48,12 +48,12 @@
      /// Whether either the host or the desktop requires increased contrast.
      pub fn increased_contrast(&self) -> bool {
          self.host_increased_contrast || self.system_increased_contrast
-@@ -5717,7 +5737,7 @@
+@@ -5731,7 +5751,7 @@
              finish,
              group_edge,
          } = lens;
--        if !cfg!(target_os = "linux") {
-+        if !cfg!(any(target_os = "linux", target_os = "windows")) {
+-        if !cfg!(any(target_os = "linux", target_os = "macos")) {
++        if !cfg!(any(target_os = "linux", target_os = "macos", target_os = "windows")) {
              return false;
          }
          self.invalidator.debug_assert_paint();
@@ -305,10 +305,10 @@
      "Win32_UI_Input_Ime",
 --- a/crates/gpui/src/platform.rs
 +++ b/crates/gpui/src/platform.rs
-@@ -3123,6 +3123,9 @@
-     DisableAnimations(bool),
-     /// Use the increased-contrast material.
-     IncreaseContrast(bool),
+@@ -3133,6 +3133,9 @@
+         /// Use opaque backgrounds.
+         reduce_transparency: bool,
+     },
 +    /// Windows contrast themes and the request to replace transparent layers.
 +    #[cfg(target_os = "windows")]
 +    WindowsDisplay(Option<[u32; 2]>, bool),
@@ -317,28 +317,28 @@
  /// The appearance of the window, as defined by the operating system.
 --- a/crates/gpui/src/app.rs
 +++ b/crates/gpui/src/app.rs
-@@ -1061,6 +1061,8 @@
-     system_reduce_motion: bool,
-     animations_disabled: bool,
+@@ -1063,6 +1063,8 @@
      pub(crate) increased_contrast: bool,
+     #[cfg(target_os = "macos")]
+     pub(crate) reduced_transparency: bool,
 +    #[cfg(target_os = "windows")]
 +    pub(crate) windows_display: (Option<[u32; 2]>, bool),
      /// Origin of the shared clock that phase-locks synced repeating animations.
      pub(crate) synced_animation_epoch: Instant,
      power_mode: PowerMode,
-@@ -1183,6 +1185,8 @@
-                 system_reduce_motion: false,
-                 animations_disabled: false,
+@@ -1187,6 +1189,8 @@
                  increased_contrast: false,
+                 #[cfg(target_os = "macos")]
+                 reduced_transparency: false,
 +                #[cfg(target_os = "windows")]
 +                windows_display: (None, false),
                  synced_animation_epoch,
                  power_mode,
                  accessibility_force_disabled: false,
-@@ -1228,6 +1232,15 @@
-                             }
-                             crate::AccessibilityPreference::DisableAnimations(value) => {
-                                 cx.animations_disabled = value;
+@@ -1246,6 +1250,15 @@
+                                     cx.refresh_windows();
+                                     return;
+                                 }
 +                            }
 +                            #[cfg(target_os = "windows")]
 +                            crate::AccessibilityPreference::WindowsDisplay(colors, opaque) => {

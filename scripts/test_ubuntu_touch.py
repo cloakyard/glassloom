@@ -33,7 +33,7 @@ class UbuntuTouchTests(unittest.TestCase):
                 stem = client if study == "splits" else f"{client}-{study}"
                 path = self.root / f"{stem}.json"
                 path.write_text(json.dumps(report) + "\n")
-                prefix = "[INFO gpui_wgpu::wgpu_context] " if client == "wayland" else ""
+                prefix = "[INFO gpui_renderer_wgpu::wgpu_context] " if client == "wayland" else ""
                 path.with_suffix(".log").write_text(prefix + LINE)
                 captures.append(dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                                      client=client, scale=report["scale"], adapter=ADAPTER, graphics="Vulkan"))

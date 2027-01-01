@@ -73,7 +73,6 @@ impl Settings {
             cx.on_action(|_: &QuitLibrary, cx| cx.quit());
             cx.bind_keys([KeyBinding::new("cmd-q", QuitLibrary, None)]);
             cx.set_menus(vec![gpui::Menu {
-                #[cfg(gpui_accesskit)]
                 disabled: false,
                 name: "Place Library".into(),
                 items: vec![
@@ -100,7 +99,7 @@ impl Settings {
                 ))),
                 is_resizable: false,
                 is_minimizable: false,
-                #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
+                #[cfg(target_os = "macos")]
                 window_background: gpui::WindowBackgroundAppearance::Transparent,
                 ..Default::default()
             },
@@ -116,10 +115,7 @@ impl Settings {
                         field
                     });
                     let focus = field.read(cx).focus_handle(cx);
-                    #[cfg(gpui_accesskit)]
                     w.focus(&focus, cx);
-                    #[cfg(not(gpui_accesskit))]
-                    w.focus(&focus);
                     cx.observe(&field, |view: &mut SettingsView, _, cx| {
                         view.save_profile(cx)
                     })

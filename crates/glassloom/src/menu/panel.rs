@@ -741,12 +741,17 @@ impl Panels {
                         .role(gpui::Role::MenuItem)
                         .aria_label(item.label.clone())
                         .aria_disabled(!enabled)
-                        .aria_selected(selected)
+                        // UIA withholds Invoke for selection and expansion providers,
+                        // even with selected=false. These commands use Click.
+                        .when(!cfg!(target_os = "windows"), |el| {
+                            el.aria_selected(selected)
+                        })
                         .when(active, |el| el.aria_active_descendant())
                         .when(branch, |el| {
-                            // The pinned AT-SPI adapter omits AccessKit's expanded bit.
-                            el.aria_expanded(expanded)
-                                .aria_description(submenu_description(expanded))
+                            el.when(!cfg!(target_os = "windows"), |el| {
+                                el.aria_expanded(expanded)
+                            })
+                            .aria_description(submenu_description(expanded))
                         })
                         .when_some(action, |el, action| {
                             el.on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {

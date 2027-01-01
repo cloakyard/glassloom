@@ -57,10 +57,7 @@ impl Scene {
             .into_iter();
         let mut scene = Self::new(mode.clone(), false, direction == "rtl", cx);
         let root = cx.focus_handle().tab_stop(false);
-        #[cfg(gpui_accesskit)]
         w.focus(&root, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&root);
         scene.host = Some(Host { root, widths });
         scene
     }
@@ -84,10 +81,7 @@ impl Scene {
             _ => return,
         };
         if let Some(handle) = handle {
-            #[cfg(gpui_accesskit)]
             w.focus(handle, cx);
-            #[cfg(not(gpui_accesskit))]
-            w.focus(handle);
         }
         cx.stop_propagation();
         cx.notify();

@@ -34,10 +34,7 @@ pub struct Almanac {
 impl Almanac {
     pub fn new(w: &mut Window, cx: &mut Context<Self>) -> Self {
         let title = cx.focus_handle().tab_stop(true);
-        #[cfg(gpui_accesskit)]
         w.focus(&title, cx);
-        #[cfg(not(gpui_accesskit))]
-        w.focus(&title);
         let mut help = GlassPopover::new(size(px(306.), px(222.))).label("Calendar help");
         if std::env::var_os("GLASS_TRACE_FIXTURE").is_some()
             && std::env::args_os().any(|arg| arg == "--help-motion")

@@ -1,4 +1,4 @@
-"""Prove masked instance-buffer writes match inline Metal draws."""
+"""Prove an aligned Metal buffer and GPUI’s inline material upload produce identical pixels."""
 import json
 
 import numpy as np
@@ -17,13 +17,10 @@ def check_uploads(metal, output):
     def check(name, lenses, *, labels=False):
         schedule = list(metal.schedule(w, h, lenses, "planned", labels))
         masks = []
-        staged = 0
         while schedule:
             n = schedule[0][1]
             assert 0 < n <= len(schedule)
             masks.append(sum(1 << (row[0] % 32) for row in schedule[:n]))
-            if n > 1:
-                staged += n
             schedule = schedule[n:]
         expected, original, passes, _ = metal.draw(source, lenses, labels=labels)
         actual, copied, count, _ = metal.draw(source, lenses, labels=labels, upload=True)
@@ -31,8 +28,7 @@ def check_uploads(metal, output):
         assert np.any(expected != np.asarray(source)[:, :, :3])
         np.testing.assert_array_equal(actual, expected, err_msg=name)
         report[name] = dict(lenses=len(lenses), masks=[f"{m:08x}" for m in masks],
-                            previous_staging_bytes=staged * 224, staging_bytes=0,
-                            instance_bytes=len(lenses) * 224, max_rgb_difference=0)
+                            material_bytes=sum(map(len, lenses)), max_rgb_difference=0)
         print(name, len(lenses), "lenses,", count, "passes matched", flush=True)
         return masks
 

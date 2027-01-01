@@ -2,8 +2,8 @@
 #[path = "../crates/glassloom/examples/shapes/scene.rs"]
 mod scene;
 use gpui::{
-    App, Application, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds,
-    WindowOptions, prelude::*, px, size,
+    App, Bounds, Context, FocusHandle, KeyDownEvent, Render, Window, WindowBounds, WindowOptions,
+    prelude::*, px, size,
 };
 use std::{path::PathBuf, time::Duration};
 
@@ -51,10 +51,10 @@ pub fn run(dir: PathBuf, dark: bool, flag: &str) {
     let motion = flag != "--capture-shapes";
     let double_buffered = flag == "--capture-shape-motion-double";
     let fractional = flag == "--capture-shape-fractional";
-    Application::new().run(move |cx: &mut App| {
+    gpui_platform::application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(520.), px(352.)), cx);
         let handle = cx
-            .open_window(
+            .open_window_sync(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -67,7 +67,7 @@ pub fn run(dir: PathBuf, dark: bool, flag: &str) {
                         }
                         let motion_focus = motion.then(|| {
                             let focus = cx.focus_handle();
-                            w.focus(&focus);
+                            w.focus(&focus, cx);
                             focus
                         });
                         Example {
@@ -131,7 +131,7 @@ pub fn run(dir: PathBuf, dark: bool, flag: &str) {
                         .await;
                 }
             }
-            cx.update(|cx| cx.quit()).unwrap();
+            cx.update(|cx| cx.quit());
         })
         .detach();
     });

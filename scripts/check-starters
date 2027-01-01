@@ -24,22 +24,21 @@ def check_vendor(app, target):
         if installed["package"][key] != expected["package"][key]:
             raise ValueError(f"Installed {target} library has the wrong {key}")
     gpui = vendor / installed["dependencies"]["gpui"]["path"]
-    renderer = vendor / ("zed-linux/crates/gpui" if target == "linux" else "gpui/crates/gpui")
+    renderer = vendor / "gpui/crates/gpui"
     if not gpui.samefile(renderer) or not (renderer / "Cargo.toml").is_file():
         raise ValueError(f"Missing bundled GPUI renderer for {target}")
-    if target != "linux":
-        pin = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
-        package = tomllib.loads((renderer / "Cargo.toml").read_text(encoding="utf-8"))["package"]
-        if package["version"] != pin:
-            raise ValueError(f"Installed {target} starter needs GPUI {pin}")
+    pin = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
+    package = tomllib.loads((renderer / "Cargo.toml").read_text(encoding="utf-8"))["package"]
+    if package["version"] != pin:
+        raise ValueError(f"Installed {target} starter needs GPUI {pin}")
     return vendor
 
 
 def check_dependencies(package, vendor, target):
     dependencies = {dep["name"]: dep for dep in package["dependencies"]}
     paths = {"glassloom": vendor}
-    if target == "linux":
-        paths["gpui_linux"] = vendor / "zed-linux/crates/gpui_linux"
+    if "gpui" in dependencies:
+        paths["gpui"] = vendor / "gpui/crates/gpui"
     for name, folder in paths.items():
         location = dependencies.get(name, {}).get("path")
         if not location or not Path(location).samefile(folder) or not (folder / "Cargo.toml").is_file():
