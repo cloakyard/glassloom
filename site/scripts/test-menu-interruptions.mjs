@@ -13,6 +13,7 @@ const load = process.argv.includes("--load");
 
 async function replay() {
   const {mountToolbar} = await import("/index.mjs");
+  const {motionFrame} = await import("/spring.mjs");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const results = [];
   const center = el => {
@@ -223,6 +224,19 @@ async function replay() {
         check(document.activeElement===last,"failed to move keyboard focus");
       } else if (name==="mirror") {
         root.dir = dir==="rtl" ? "ltr" : "rtl";
+      } else if (name==="shared-frame") {
+        // A video-backed surface can have its paint queued before this drag.
+        // Its sample must include the new highlight, even after a long task.
+        const batch = motionFrame(window);
+        send(first,"pointermove",last);
+        const gliding = () => dialog.hasAttribute("data-gl-glide");
+        check(gliding()!==reduced,"incorrect initial row motion");
+        const offset = () => Math.abs(parseFloat(dialog.style.getPropertyValue("--gl-menu-shift")));
+        const start = offset(), now = performance.now();
+        batch.sample(now+60);
+        if (!reduced) check(offset()<start && offset()>0,"glass painted before its row highlight");
+        motionFrame(window).sample(now+520);
+        check(!gliding() && last.hasAttribute("data-gl-preview"),"stalled highlight missed shared paint");
       } else if (name==="late-slide") {
         const delayed = performance.now()+520;
         try {
@@ -243,7 +257,7 @@ async function replay() {
           }
         }
       }
-      const slid = name==="zoom" || name==="reverse" || name==="late-slide";
+      const slid = name==="shared-frame" || name==="zoom" || name==="reverse" || name==="late-slide";
       release(first,slid ? last : first);
       if (!slid) {
         check(dialog.open && clean() && !actions.length,"old press invoked a command after handoff");
@@ -258,7 +272,7 @@ async function replay() {
   }
   for (const dir of ["ltr","rtl"]) for (const pointer of ["pen","touch"]) {
     for (const name of ["branch","drill","keyboard","mirror","shift","resize","relocate","reverse","cancel","barrel",
-      "queued","deadline","overdue","held","late-slide","zoom","missing-up"]) {
+      "queued","deadline","overdue","held","shared-frame","late-slide","zoom","missing-up"]) {
       if (name==="barrel" && pointer!=="pen") continue;
       const row = {name,dir,pointer};
       try { await trial(name,dir,pointer); }

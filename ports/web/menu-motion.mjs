@@ -292,19 +292,21 @@ function rowMotion(panel,reduced) {
   function stop() {
     if (!flight) return;
     clock.reset();
-    win.cancelAnimationFrame(frame);
+    clock.cancel(frame);
     flight = undefined;
     panel.removeAttribute("data-gl-glide");
     panel.style.removeProperty("--gl-menu-box");
     panel.style.removeProperty("--gl-menu-radius");
     panel.style.removeProperty("--gl-menu-shift");
   }
-  function paint() {
-    const {value,velocity} = sample(clock.frame(win.performance.now()));
+  function paint(time) {
+    const {value,velocity} = sample(clock.frame(time));
     const offset = value-flight.to;
     if (reduced.matches || (Math.abs(offset)<.1 && Math.abs(velocity)<4)) return stop();
     panel.style.setProperty("--gl-menu-shift",offset.toFixed(2)+"px");
-    frame = win.requestAnimationFrame(paint);
+    // A moving backdrop may already have queued a paint. Join its batch so
+    // the glass and the moving highlight see the same presentation time.
+    frame = clock.request(paint);
   }
   return (previous,next,bounds,stamp,zoom) => {
     if (!previous || !next || !bounds || reduced.matches) return stop();
@@ -315,7 +317,7 @@ function rowMotion(panel,reduced) {
     const center = r => (r.top+r.bottom)/2;
     const start = clock.input(stamp);
     const point = flight ? sample(start) : {value:center(menuRect(previous.getBoundingClientRect(),zoom)),velocity:0};
-    if (flight) win.cancelAnimationFrame(frame);
+    if (flight) clock.cancel(frame);
     flight = {start,from:point.value,velocity:point.velocity,to:center(rect)};
     const x = rect.left-bounds.left-panel.clientLeft;
     const y = rect.top-bounds.top-panel.clientTop;
@@ -325,7 +327,7 @@ function rowMotion(panel,reduced) {
     panel.style.setProperty("--gl-menu-radius",win.getComputedStyle(next).borderRadius);
     panel.style.setProperty("--gl-menu-box",box.map(v=>v+"px").join(" "));
     panel.setAttribute("data-gl-glide","");
-    paint();
+    paint(win.performance.now());
   };
 }
 
@@ -365,8 +367,9 @@ function trackRows(panel,signal,reduced,onResize,motion,branchMotion) {
   const hit = event => {
     // Firefox can still hit the row inside a shadow root when a newer
     // popover covers the host. Check the full path for preview and lift.
+    if (hiddenInk()) return;
     const item = choiceAt(panel,event.clientX,event.clientY);
-    if (!item?.matches('[role^="menuitem"]:enabled') || !panel.contains(item) || disabledRegion(item,true) || hiddenInk()) return;
+    if (!item?.matches('[role^="menuitem"]:enabled') || !panel.contains(item) || disabledRegion(item,true)) return;
     return item;
   };
   function highlight(next) {
