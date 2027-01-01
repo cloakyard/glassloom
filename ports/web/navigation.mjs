@@ -2,7 +2,7 @@ import {availableTab, bindEditorDock, dockOptions} from "./editor-dock.mjs";
 import {setTabBadge} from "./badge.mjs";
 import {tabNavigation} from "./editor-space.mjs";
 import {bindDivider, focusPane, paneSpan} from "./panes.mjs";
-import {bindContact, canShowFocus, disabledRegion, preventReturnRepeat, trackComposition, watchTabEntry} from "./contact.mjs";
+import {bindActivation, bindContact, canShowFocus, disabledRegion, preventReturnRepeat, trackComposition, watchTabEntry} from "./contact.mjs";
 
 // Controls report user changes. Hosts can restore a snapshot with update()
 // without generating a second change or adding another history entry.
@@ -103,15 +103,19 @@ function bindTabs(group, onChange, showTogether, accessory, cancelGrip) {
     const sizes = new group.ownerDocument.defaultView.ResizeObserver(syncStop);
     for (const tab of tabs) sizes.observe(tab);
     signal.addEventListener("abort", () => sizes.disconnect(), {once:true});
-    // A tab can become available between pointerdown and the native click.
-    // Adaptive docks already revoke that press in their drag recognizer.
-    bindContact(group, {signal, unavailable(event) {
-      const tab = event.target.closest('button[role="tab"]');
-      return known.has(tab) && !availableTab(tab);
-    }});
+  }
+  for (const tab of tabs) {
+    // Watch the actual button and its ancestors through lift. A short
+    // suspension can end before the browser delivers its native click.
+    // Adaptive docks already own pointer input through the grip.
+    const release = cancelGrip ? undefined : bindContact(tab, {
+      signal, capture:false, nativeClick:true, unavailable:() => !availableTab(tab),
+      begin(){}, move(){}, end(){}, cancel(){},
+    });
+    bindActivation(tab, signal, release);
   }
   for (const tab of tabs) tab.addEventListener("click", event => {
-    if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(group)) return;
+    if (event.defaultPrevented || !group.contains(tab) || !availableTab(tab) || disabledRegion(tab,true)) return;
     tabNavigation.set(event, group);
     const scope = group.getRootNode(), focus = scope.activeElement;
     const owner = group.ownerDocument.activeElement;
@@ -138,10 +142,10 @@ function bindTabs(group, onChange, showTogether, accessory, cancelGrip) {
       if (!horizontal && !vertical) return;
       if (vertical !== (group.getAttribute("aria-orientation") === "vertical")) return;
     }
-    if (disabledRegion(group)) return;
     // CSS can suppress a destination at a breakpoint while its panel
     // remains available for explicit host selection.
-    const choices = enabled().filter(canShowFocus), i = choices.indexOf(event.target);
+    const choices = enabled().filter(tab => !disabledRegion(tab,true) && canShowFocus(tab));
+    const i = choices.indexOf(event.target);
     if (i < 0) return;
     let index;
     if (key === "Home") index = 0;

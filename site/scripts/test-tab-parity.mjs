@@ -60,6 +60,42 @@ async function repeat(page,dock) {
   return {held:state, next};
 }
 
+async function suspended(page,dock) {
+  await install(page,dock,false);
+  if (!dock) await page.evaluate(()=>{
+    const wrapper=document.createElement("span");
+    wrapper.id="wrapper";
+    folders.before(wrapper);
+    wrapper.append(folders);
+  });
+  const target=page.locator("#folders");
+  for (const input of ["mouse","Space"]) {
+    for (const selector of ["#folders","[role=tablist]",...(dock ? [] : ["#wrapper"])]) {
+      if (input==="mouse") { await target.hover(); await page.mouse.down(); }
+      else { await target.focus(); await page.keyboard.down("Space"); }
+      // Disable and reopen before the same release, even in a single task.
+      await page.locator(selector).evaluate(el=>{
+        el.setAttribute("aria-disabled","true");
+        el.removeAttribute("aria-disabled");
+      });
+      if (input==="mouse") await page.mouse.up();
+      else await page.keyboard.up("Space");
+      const {focus,...state}=await page.evaluate(()=>read());
+      assert.deepEqual(state,{active:"library",panels:["shelf"],stops:["library"],changes:[]},input+" "+selector);
+    }
+    if (input==="mouse") await target.click();
+    else await target.press("Space");
+    assert.deepEqual((await page.evaluate(()=>read())).changes,["folders"]);
+    await page.evaluate(dock=>ctrl.update(dock ? {selection:"library"} : "library"),dock);
+  }
+  if (!dock) {
+    await page.evaluate(()=>wrapper.setAttribute("aria-disabled","true"));
+    await page.locator("#library").press("ArrowRight");
+    assert.deepEqual((await page.evaluate(()=>read())).changes,["saved"]);
+  }
+  await page.evaluate(()=>ctrl.destroy());
+}
+
 async function exercise(page) {
   await install(page,true,false);
   const result = {};
@@ -149,7 +185,11 @@ for(const engine of [chromium,webkit,firefox]) {
       const row=data[theme]={};
       row.flat=await repeat(page,false);
       row.dock=await repeat(page,true);
-      if(!baseline) row.navigation=await exercise(page);
+      if(!baseline) {
+        await suspended(page,false);
+        await suspended(page,true);
+        row.navigation=await exercise(page);
+      }
       await page.close();
       console.error(engine.name(),theme,"passed");
     }
