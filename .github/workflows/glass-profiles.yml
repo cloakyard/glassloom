@@ -269,6 +269,8 @@ jobs:
           'evidence/verification/refresh-handoff/response/swiftui'
           'evidence/verification/swipe-motion/swiftui'
           'evidence/verification/swipe-motion/travel/swiftui'
+          'evidence/verification/swipe-motion/speed/**/baseline/*.json'
+          'evidence/verification/swipe-motion/speed/**/swiftui/*.json'
           'evidence/verification/swipe-motion/full/swiftui'
           'evidence/verification/swipe-motion/paired/swiftui'
           'evidence/verification/swipe-motion/paired/baseline'
@@ -353,7 +355,7 @@ jobs:
             echo "::error::Review web-consumer-$GITHUB_SHA and commit the updated report before packaging."
             exit 1
           fi
-          python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.ref_name == 'dev' && '--preview' || '' }}
+          python3 scripts/package-web "$RUNNER_TEMP/web" ${{ github.event_name != 'workflow_dispatch' && '--preview' || '' }}
           python3 -m zipfile -e "$RUNNER_TEMP"/web/Glassloom-Web-*.zip "$RUNNER_TEMP/unpacked"
       - name: Check display changes and build the portable device test
         run: |
