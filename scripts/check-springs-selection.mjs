@@ -315,37 +315,38 @@ for (const hz of [30,60,90,120,144,0]) {
 }
 
 // Preference changes must not lose an active contact or resurrect a released one.
-{
+for (const pref of ["reduced-motion","forced-colors"]) {
   const controls = new AbortController();
-  const reduced = new EventTarget();
+  const media = new EventTarget();
   let now = 0, callback, lift;
   const win = {
     performance:{now:()=>now},
-    matchMedia:query=>query.includes("reduced-motion") ? reduced : new EventTarget(),
+    matchMedia:query=>query.includes(pref) ? media : new EventTarget(),
     requestAnimationFrame(draw) { assert(!callback); callback = draw; return 1; },
     cancelAnimationFrame() { callback = undefined; },
   };
   const motion = selectionMotion(win,controls.signal,()=>0,(_,value)=>{ lift=value; });
   function preference(matches) {
-    reduced.matches = matches;
-    reduced.dispatchEvent(new Event("change"));
+    media.matches = matches;
+    media.dispatchEvent(new Event("change"));
     if (matches) {
       assert.equal(lift,0,"a suspended display must clear lift without waiting for a frame");
-      assert(!callback,"Reduce Motion left a pending selection frame");
-      return;
+      assert(!callback,pref+" left a pending selection frame");
     }
-    const draw = callback;
-    callback = undefined;
-    draw(now+=500);
-    assert(!callback);
   }
   motion.press();
   preference(true);
   preference(false);
+  assert(motion.needsFrame(),pref+" did not resume the held lift");
+  const draw = callback;
+  callback = undefined;
+  draw(now+=500);
+  assert(!callback);
   assert.equal(lift,1);
   motion.release(false);
   preference(true);
   preference(false);
+  assert(!callback,pref+" restarted a released lift");
   assert.equal(lift,0);
   controls.abort();
 }

@@ -562,6 +562,7 @@ Run `python3 scripts/check-versions.py` without `--host` to check just the repos
 Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
 
 ```sh
+python3 scripts/restore-study.py --fetch 'evidence/interaction/apple-27/buttons/*/*.json' 'evidence/interaction/apple-27/buttons/retaps/*/*.json'
 ./scripts/check-springs
 candidate="target/mac-candidate-$(date +%Y%m%d-%H%M%S)"
 python3 scripts/check-registry prepare-dev "$candidate" &&
