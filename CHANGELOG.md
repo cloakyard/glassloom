@@ -6,6 +6,8 @@ User-facing changes are grouped by version, newest first. Dates refer to tagged 
 
 **0.3.0** · [Try Glassloom 0.3 from source](docs/integration.md#try-glassloom-03) · [Open release checks](docs/roadmap.md#release-milestones)
 
+Web tabs cancel a mouse or Space press if the tab or its container becomes unavailable before release. Calendar updates preserve focus on month navigation and Today while those actions remain available.
+
 On the Web, consecutive press-and-drag gestures on a menu trigger no longer bring up the iOS text magnifier. Menus now contract according to their width and how far they opened. Pickers regain keyboard control when their surrounding fieldset is enabled again.
 
 WebGL 2 reuses the read framebuffer across lenses and clears stale pixels when a new renderer takes over after an artwork upload fails.
