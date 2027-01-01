@@ -51,19 +51,13 @@ on:
       - 'scripts/verify-windows-drawing.py'
       - 'scripts/verify-windows-components.py'
       - 'scripts/prepare'
+      - 'scripts/prepare-gpui.py'
+      - 'scripts/check-gpui'
       - 'examples/focus_cost.rs'
-      - 'patches/gpui-0.2.2-focus-release.patch'
-      - 'patches/desktop_touch.rs'
-      - 'patches/touch_events.rs'
-      - 'patches/gpui-0.2.2-mac-touch.patch'
-      - 'patches/gpui-0.2.2-windows-*.patch'
+      - 'patches/upstream/**'
       - 'reference/interaction/adaptive.steps'
       - 'reference/interaction/splits.steps'
       - 'reference/interaction/menu-touch.json'
-      - 'patches/gpui-0.2.2-direct-touch.patch'
-      - 'patches/gpui-0.2.2-touch-*.patch'
-      - 'patches/touch_momentum.rs'
-      - 'patches/touch_scroll.rs'
       - 'patches/touch_route.rs'
       - 'crates/glassloom/examples/menu.rs'
       - 'crates/glassloom/examples/menu/**'
@@ -123,6 +117,8 @@ jobs:
             /reference/interaction/menu-touch.json
             /.github/actions/rust-toolchain/
             /docs/studies.json
+            /ports/linux/renderer/
+            /shaders/
       - name: Load the reference inputs for live comparisons
         run: >-
           python scripts/restore-study.py --fetch

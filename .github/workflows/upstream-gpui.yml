@@ -76,6 +76,7 @@ jobs:
             scripts
             shaders
             docs
+            ports/windows/renderer
       - name: Load the reference inputs for live comparisons
         run: >-
           python3 scripts/restore-study.py --fetch

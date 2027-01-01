@@ -34,11 +34,8 @@ on:
       - 'crates/glassloom/src/touch.rs'
       - 'crates/glassloom/src/frame.rs'
       - 'crates/glassloom/src/frame.m'
-      - 'patches/desktop_touch.rs'
+      - 'patches/upstream/**'
       - 'patches/touch_*.rs'
-      - 'patches/gpui-0.2.2-touch-*.patch'
-      - 'patches/gpui-0.2.2-metal-thumb*.patch'
-      - 'patches/gpui-0.2.2-metal-switch-*.patch'
       - 'crates/glassloom/src/spring.rs'
       - 'reference/interaction/CheckboxReference.swift'
       - 'reference/interaction/PickerReference.swift'
@@ -81,6 +78,7 @@ jobs:
             scripts
             shaders
             .github/actions/rust-toolchain
+            ports/linux/renderer
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

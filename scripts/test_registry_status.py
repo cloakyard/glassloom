@@ -36,9 +36,11 @@ class RegistryStatusTests(unittest.TestCase):
     def test_only_a_missing_index_entry_means_pending(self):
         missing = HTTPError("url", 404, "Not Found", None, None)
         self.assertFalse(self.check([missing]))
+        self.assertTrue(missing.closed)
         for responses in ([self.row(), missing], [HTTPError("url", 429, "Retry later", None, None)]):
-            with self.assertRaises(HTTPError):
+            with self.assertRaises(HTTPError) as raised:
                 self.check(responses)
+            raised.exception.close()
 
     def test_upgrade_only_accepts_the_reviewed_predecessor_as_pending(self):
         def check(index):
@@ -69,10 +71,13 @@ class RegistryStatusTests(unittest.TestCase):
                     published("glassloom", "0.3.0", "candidate", previous)
 
     def test_release_order_keeps_renderers_before_the_library(self):
-        names = [name for name, _, _ in release_packages()]
-        self.assertEqual(names[-1], "glassloom")
-        self.assertLess(names.index("glassloom-gpui"), names.index("glassloom-gpui-wgpu"))
-        self.assertLess(names.index("glassloom-gpui-wgpu"), names.index("glassloom-gpui-linux"))
+        names = [name for name, _, _ in release_packages(RELEASE.parent / "0.3.0")]
+        self.assertEqual(names[0], "glassloom-gpui")
+        self.assertEqual(names[-2:], ["glassloom-gpui-platform", "glassloom"])
+        for renderer, platform in (("renderer-wgpu", "linux"), ("renderer-d3d11", "windows"),
+                                   ("platform-apple", "macos")):
+            self.assertLess(names.index("glassloom-gpui-" + renderer),
+                            names.index("glassloom-gpui-platform-" + platform))
 
     def test_candidate_lock_selects_reviewed_version_independently_of_public_pin(self):
         with tempfile.TemporaryDirectory() as tmp:

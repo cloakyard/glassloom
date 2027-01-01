@@ -92,6 +92,8 @@ jobs:
             /scripts/
             /src/
             /.github/actions/rust-toolchain/
+            /ports/linux/renderer/
+            /shaders/
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

@@ -10,13 +10,19 @@ on:
       - 'scripts/restore-study.py'
       - 'docs/studies.json'
       - 'reference/fixtures/**'
-      - 'patches/gpui-0.2.2-*.patch'
+      - 'patches/upstream/**'
       - 'patches/glass.rs'
-      - 'scripts/prepare'
-      - 'patches/desktop_touch.rs'
-      - 'patches/touch_events.rs'
+      - 'patches/touch_route.rs'
       - 'patches/mac_touch.rs'
+      - 'ports/linux/renderer/**'
+      - 'ports/windows/renderer/**'
+      - 'scripts/prepare'
+      - 'scripts/prepare-gpui.py'
       - 'scripts/renderer-patches.py'
+      - 'scripts/check-gpui'
+      - 'scripts/shaders.py'
+      - 'scripts/ordinary_shader.py'
+      - 'shaders/glass.wgsl'
       - 'reference/inspection/*.patch'
       - 'scripts/metal-replay.py'
       - 'scripts/metal_circles.py'
@@ -89,7 +95,6 @@ on:
       - 'reference/interaction/MetalReplay.m'
       - 'reference/interaction/MetalRegion.rs'
       - 'patches/glass_region.rs'
-      - 'patches/glass_upload.rs'
       - 'patches/glass_pacing.rs'
       - 'patches/glass_sampling.rs'
       - 'reference/groups/*.png'
@@ -115,6 +120,7 @@ jobs:
             examples
             src
             patches
+            ports/linux/renderer
             ports/windows/renderer
             reference
             scripts

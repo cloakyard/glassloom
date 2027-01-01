@@ -78,9 +78,10 @@ on:
       - 'reference/fixtures/slider/ax.json'
       - 'ports/linux/verify-slider.py'
       - 'ports/linux/atspi_fixture.py'
-      - 'scripts/registry_linux.py'
+      - 'scripts/registry_gpui.py'
       - 'scripts/prepare-linux'
       - 'scripts/prepare'
+      - 'scripts/prepare-gpui.py'
       - 'patches/**'
       - 'shaders/**'
       - 'scripts/renderer-patches.py'
@@ -155,6 +156,9 @@ jobs:
             scripts
             shaders
       - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Generate the Metal shader for the shared desktop package
+        if: ${{ !inputs.public_install }}
+        run: cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)" --debug
       - name: Check the release manifest, target routing and upgrade preflight
         run: |
           python3 -m unittest discover -s scripts -p 'test_registry*.py'

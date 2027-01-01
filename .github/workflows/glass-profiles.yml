@@ -24,8 +24,7 @@ on:
       - 'examples/inspect/**'
       - 'patches/glass*.rs'
       - 'patches/zed-linux-*.patch'
-      - 'patches/gpui-*-*contrast*.patch'
-      - 'patches/gpui-*-*display-preferences.patch'
+      - 'patches/upstream/**'
       - 'ports/linux/**'
       - 'ports/web/**'
       - 'ports/windows/**'
@@ -93,6 +92,7 @@ jobs:
             shaders
             site/scripts
             .github/actions/web-toolchain
+            ports/windows/renderer
       - uses: ./.github/actions/web-toolchain
       - name: Check profile keys, file validation and the portable shader digest
         run: |

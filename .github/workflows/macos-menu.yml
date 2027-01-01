@@ -14,7 +14,9 @@ on:
       - 'reference/groups/coffee.png'
       - 'reference/groups/page-*.png'
       - 'scripts/prepare'
-      - 'patches/gpui-0.2.2-glass-*.patch'
+      - 'scripts/prepare-gpui.py'
+      - 'scripts/check-gpui'
+      - 'patches/upstream/**'
       - 'patches/glass_region.rs'
       - 'patches/glass_sampling.rs'
       - 'scripts/compare-menu'
@@ -52,6 +54,7 @@ jobs:
             scripts
             shaders
             .github/actions/rust-toolchain
+            ports/linux/renderer
       - uses: ./.github/actions/rust-toolchain
         id: cargo-cache
         with:

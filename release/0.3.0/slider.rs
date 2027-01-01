@@ -77,10 +77,7 @@ pub(crate) fn slider_scene(
 }
 
 fn main() {
-    #[cfg(target_os = "linux")]
-    let app = Application::with_platform(glassloom::gpui_linux::current_platform(false));
-    #[cfg(not(target_os = "linux"))]
-    let app = Application::new();
+    let app = Application::with_platform(glassloom::gpui_platform::current_platform(false));
     app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(360.), px(200.)), cx);
         let opened = cx.open_window(
@@ -91,17 +88,11 @@ fn main() {
             |window, cx| {
                 window.set_window_title("Glass slider");
                 let root = cx.focus_handle().tab_stop(false);
-                #[cfg(target_os = "linux")]
                 window.focus(&root, cx);
-                #[cfg(not(target_os = "linux"))]
-                window.focus(&root);
                 cx.new(|_| Example { value: 50., root })
             },
         );
-        #[cfg(target_os = "linux")]
         opened.detach_and_log_err(cx);
-        #[cfg(not(target_os = "linux"))]
-        opened.unwrap();
         cx.activate(true);
     });
 }

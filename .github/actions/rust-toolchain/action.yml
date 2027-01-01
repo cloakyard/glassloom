@@ -31,4 +31,12 @@ runs:
           ~/.cargo/registry
           target/debug
         restore-keys: ${{ steps.compiler.outputs.prefix }}
-        key: ${{ steps.compiler.outputs.prefix }}${{ hashFiles('Cargo.lock', 'patches/*.patch', 'patches/*.rs') }}${{ runner.os == 'Windows' && hashFiles('ports/windows/renderer/*') || '' }}
+        key: ${{ steps.compiler.outputs.prefix }}${{ hashFiles('Cargo.lock', 'patches/**', 'ports/linux/renderer/*', 'shaders/glass.wgsl') }}${{ runner.os == 'Windows' && hashFiles('ports/windows/renderer/*') || '' }}
+    - name: Install the Metal shader translator
+      if: runner.os == 'macOS' && hashFiles('scripts/shaders.py') != ''
+      shell: bash
+      run: |
+        version=$(python3 scripts/shaders.py --naga-version)
+        if [[ "$(naga --version 2>/dev/null || true)" != "$version" ]]; then
+          cargo +stable install naga-cli --locked --version "$version" --debug
+        fi

@@ -45,13 +45,15 @@ on:
       - 'scripts/candidate_panels.py'
       - 'scripts/compare-edit-pinyin'
       - 'scripts/compare-edit-appkit'
-      - 'patches/gpui-0.2.2-mac-text-input.patch'
+      - 'patches/upstream/**'
       - 'crates/glassloom/build.rs'
       - 'crates/glassloom/examples/splits.rs'
       - 'crates/glassloom/examples/splits/**'
       - 'crates/glassloom/src/**'
       - 'patches/*touch*'
       - 'scripts/prepare'
+      - 'scripts/prepare-gpui.py'
+      - 'scripts/check-gpui'
       - 'scripts/compare-touch-appkit'
       - 'scripts/test_appkit_taps.py'
       - 'reference/interaction/DirectTouch.m'
@@ -79,6 +81,7 @@ jobs:
             shaders
             .github/actions/rust-toolchain
             docs
+            ports/linux/renderer
       - name: Load the reference inputs for live comparisons
         run: >-
           python3 scripts/restore-study.py --fetch

@@ -14,7 +14,7 @@ on:
       - 'scripts/verify-toolbar-resize.py'
       - 'scripts/record-toolbar-edge.py'
       - 'scripts/verify-toolbar-edge.py'
-      - 'patches/gpui-0.2.2-resize-source.patch'
+      - 'patches/upstream/**'
       - 'reference/interaction/ToolbarEdge.swift'
       - 'scripts/keyboard-navigation.sh'
       - 'reference/interaction/KeyboardNavigation.swift'
@@ -38,7 +38,6 @@ on:
       - 'scripts/verify-toolbar-search.py'
       - 'scripts/verify-toolbar-composition.py'
       - 'scripts/verify-toolbar-bidi.py'
-      - 'patches/gpui-0.2.2-windows-bidi.patch'
       - 'crates/glassloom/src/direction.rs'
       - 'scripts/verify-toolbar-direction.py'
       - 'ports/windows/toolbar_focus.py'
@@ -281,6 +280,8 @@ jobs:
             /scripts/
             /src/
             /.github/actions/rust-toolchain/
+            /ports/linux/renderer/
+            /shaders/
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'

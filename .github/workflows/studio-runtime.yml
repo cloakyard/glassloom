@@ -79,7 +79,7 @@ on:
       - 'scripts/verify-lightbox.py'
       - 'scripts/verify-postcard.py'
       - 'scripts/verify-material.py'
-      - 'patches/gpui-0.2.2-standard-material.patch'
+      - 'patches/upstream/**'
       - 'scripts/verify-atlas.py'
       - 'scripts/verify-quill.py'
       - 'scripts/verify-almanac.py'
@@ -325,6 +325,8 @@ jobs:
             /src/
             /.github/actions/rust-toolchain/
             /docs/studies.json
+            /ports/linux/renderer/
+            /shaders/
       - name: Load the reference inputs for live comparisons
         run: >-
           python scripts/restore-study.py --fetch

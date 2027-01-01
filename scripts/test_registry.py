@@ -13,10 +13,10 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 check = runpy.run_path(str(Path(__file__).with_name("check-registry")))
-desktop = check["RENDERER"]
-core = check["LINUX_CORE"]
-linux = check["LINUX_PLATFORM"]
-names = ["glassloom", desktop, core, linux]
+core = check["CORE"]
+platform = check["PLATFORM"]
+hosts = ("aarch64-apple-darwin", "x86_64-unknown-linux-gnu", "aarch64-pc-windows-msvc")
+names = sorted(set.union(*(check["runtime_packages"](host) for host in hosts)))
 index = "file:///example/index"
 
 
@@ -83,33 +83,37 @@ class RegistryTests(unittest.TestCase):
                     suffix = " development preview" if expected.startswith("dev-") else ""
                     self.assertEqual(heading, f"# Glassloom Web {version}{suffix}")
 
-    def graph(self, *deps, on_linux=False):
+    def graph(self, *deps, host=hosts[0]):
         app = dict(name="consumer", source=None, dependencies=[dict(name="glassloom")])
         packages = [app, package("glassloom"), *deps]
-        return check["validate_graph"](packages, "consumer", "test-host", index, "0.1.0", names, on_linux)
+        return check["validate_graph"](packages, "consumer", host, index, "0.1.0", names)
 
     def test_packaging_excludes_checkout_examples_but_preserves_platform_tables(self):
         source = (check["LIB"] / "Cargo.toml").read_text()
         expected = tomllib.loads(source)
         self.assertIn("serde_json", expected.pop("dev-dependencies"))
+        for target in expected["target"].values():
+            target.pop("dev-dependencies", None)
         self.assertEqual(tomllib.loads(check["package_manifest"](source)), expected)
         self.assertEqual(check["package_manifest"]("[package]\n[dev-dependencies]\n"), "[package]\n")
 
     @patch.object(sys, "path", [str(Path(__file__).resolve().parent), *sys.path])
     def test_staged_renderers_share_their_platform_tables_with_the_native_adapters(self):
         source = (check["LIB"] / "Cargo.toml").read_text().replace("../../.deps/gpui", "gpui")
-        port = (check["ROOT"] / "ports/linux/Cargo.toml").read_text()
-        manifest = check["target_manifest"](check["package_manifest"](source), port, "0.1.0")
+        manifest = check["target_manifest"](check["package_manifest"](source), "0.3.0")
         parsed = tomllib.loads(manifest)
-        self.assertNotIn("gpui", parsed["dependencies"])
-        mac_win = parsed["target"][check["DESKTOP_TARGET"]]["dependencies"]
-        self.assertIn("raw-window-handle", mac_win)
-        self.assertEqual(mac_win["gpui"]["package"], desktop)
-        self.assertNotIn("ashpd", mac_win)
-        linux_deps = parsed["target"][check["LINUX_TARGET"]]["dependencies"]
-        self.assertEqual(linux_deps["raw-window-handle"], mac_win["raw-window-handle"])
-        self.assertEqual(linux_deps["ashpd"], tomllib.loads(port)["dependencies"]["ashpd"])
-        self.assertEqual(linux_deps["gpui_modern"]["package"], core)
+        for name, package in (("gpui", core), ("gpui_platform", platform)):
+            dep = parsed["dependencies"][name]
+            self.assertEqual(dep["package"], package)
+            self.assertEqual(dep["version"], "=0.3.0")
+        features = parsed["dependencies"]["gpui_platform"]["features"]
+        self.assertTrue({"font-kit", "runtime_shaders", "x11", "wayland"} <= set(features))
+        for feature in ("font-kit", "x11", "wayland", "runtime_shaders"):
+            with self.subTest(feature=feature), self.assertRaisesRegex(ValueError, "Desktop selector"):
+                check["target_manifest"](source.replace(f'"{feature}"', '"missing"'), "0.3.0")
+        for target, spec in parsed["target"].items():
+            self.assertFalse(any(name.startswith("gpui") for name in spec["dependencies"]))
+            self.assertEqual("ashpd" in spec["dependencies"], target == 'cfg(target_os = "linux")')
 
     @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
     def test_development_resolves_new_compatible_crates_without_changing_release(self):
@@ -201,7 +205,7 @@ class RegistryTests(unittest.TestCase):
             self.assertFalse((candidate / "tests/api_0_2.rs").exists())
             self.assertTrue((candidate / "tests/api_0_3.rs").is_file())
             self.assertFalse((public / "tests/api_0_3.rs").exists())
-            self.assertEqual(old.read_bytes(), (candidate / "src/bin/surface_0_2.rs").read_bytes())
+            self.assertFalse((candidate / "src/bin/surface_0_2.rs").exists())
             self.assertEqual((candidate / "src/bin/surface.rs").read_bytes(),
                              (check["LIB"] / "examples/surface.rs").read_bytes())
 
@@ -218,9 +222,9 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(list(examples.iterdir()), [examples / "slider.rs"])
             self.assertEqual((examples / "slider.rs").read_text(), "fn main() {}")
             check["stage_starters"](examples, release, development=True)
-            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "slider.rs").read_text())
-            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "tab_search.rs").read_text())
-            self.assertIn("glassloom::gpui_linux::linux_platform(", (examples / "library.rs").read_text())
+            self.assertIn("glassloom::gpui_platform::", (examples / "slider.rs").read_text())
+            self.assertIn("glassloom::gpui_platform::", (examples / "tab_search.rs").read_text())
+            self.assertIn("glassloom::gpui_platform::linux(", (examples / "library.rs").read_text())
             for path in examples.rglob("*.rs"):
                 code = path.read_text(encoding="utf-8")
                 self.assertNotIn("gpui_accesskit", code)
@@ -231,7 +235,7 @@ class RegistryTests(unittest.TestCase):
             self.assertEqual(names, sorted(path.stem for path in examples.glob("*.rs")))
             self.assertEqual(names, sorted(name.replace("-", "_") for name in starters))
             self.assertIn("aperture", names)
-            self.assertIn("glassloom::gpui_linux::current_platform(", (examples / "aperture.rs").read_text())
+            self.assertIn("glassloom::gpui_platform::", (examples / "aperture.rs").read_text())
             for path in ("aperture/symbols.rs", "aperture/prism.jpg"):
                 self.assertEqual((examples / path).read_bytes(), (check["LIB"] / "examples" / path).read_bytes())
             # These paths come from the Rust entry points. Checking against
@@ -259,42 +263,39 @@ class RegistryTests(unittest.TestCase):
                           "image": {"version": "0.25", "default-features": False, "features": ["jpeg"]}})
         self.assertNotIn("jpeg", doc["dependencies"]["image"].get("features", []))
 
-    @unittest.skipUnless(shutil.which("cargo"), "requires Cargo")
-    def test_updated_examples_cannot_hide_a_broken_upgrade(self):
+    def test_consumer_uses_only_installed_sources(self):
         with tempfile.TemporaryDirectory() as temp:
             app = Path(temp)
             (app / "src").mkdir()
-            (app / "Cargo.toml").write_text('[workspace]\n[package]\nname="app"\nversion="0.3.0"\nedition="2024"\n')
-            current, starter = app / "current.md", app / "current.rs"
-            current.write_text("```rust\nassert!(true);\n```\n")
+            readme, starter = app / "current.md", app / "current.rs"
+            readme.write_text("Installed guide")
             starter.write_text("fn main() {}")
-            baseline = app / "published"
-            baseline.mkdir()
-            (baseline / "slider.rs").write_text("fn main() { removed_slider(); }")
-            (baseline / "crate-README.md").write_text("```rust\nremoved_surface();\n```\n")
-            check["prepare_examples"](app, current, starter, baseline)
-            for flags, symbol in [(("check", "--bins"), "removed_slider"),
-                                  (("test", "--doc"), "removed_surface")]:
-                with self.subTest(symbol=symbol):
-                    result = subprocess.run(["cargo", *flags, "--offline", "--target-dir", app / "target"], cwd=app,
-                                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn(symbol, result.stdout)
+            check["prepare_examples"](app, readme, starter)
+            self.assertEqual((app / "README.md").read_bytes(), readme.read_bytes())
             self.assertEqual((app / "src/main.rs").read_bytes(), starter.read_bytes())
+            self.assertFalse((app / "src/bin").exists())
 
-    def test_each_target_gets_one_gpui_revision(self):
-        self.assertEqual(self.graph(package(desktop)), 2)
-        self.assertEqual(self.graph(package(core), package(linux), on_linux=True), 3)
-        for extra in (package(core), package(desktop), package("gpui"), dict(name="local", source=None)):
-            with self.subTest(extra=extra), self.assertRaises(ValueError):
-                self.graph(package(desktop), extra)
-        with self.assertRaises(ValueError):
-            self.graph(package(core), on_linux=True)
+    def test_each_target_gets_one_shared_core_and_its_own_backend(self):
+        for host in hosts:
+            with self.subTest(host=host):
+                selected = check["runtime_packages"](host)
+                self.assertIn(core, selected)
+                self.assertIn(platform, selected)
+                packages = [package(name) for name in selected - {"glassloom"}]
+                self.assertEqual(self.graph(*packages, host=host), 5)
+                for extra in (package(core), package("gpui"), package("gpui_platform"),
+                              package("gpui_renderer_wgpu"), dict(name="local", source=None),
+                              package(next(name for name in names if name not in selected))):
+                    with self.assertRaises(ValueError):
+                        self.graph(*packages, extra, host=host)
+                with self.assertRaises(ValueError):
+                    self.graph(*packages[:-1], host=host)
 
     def test_no_renderer_substitution(self):
+        others = [package(name) for name in check["runtime_packages"](hosts[0]) - {"glassloom", core}]
         for field, value in (("source", "registry+file:///another"), ("version", "0.1.1")):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "Wrong version or source"):
-                self.graph({**package(desktop), field: value})
+                self.graph({**package(core), field: value}, *others)
 
     def test_reject_bad_archive_target_or_version_before_creating_index(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -312,13 +313,15 @@ class RegistryTests(unittest.TestCase):
                     record["cksum"] = hashlib.sha256(b"test archive").hexdigest()
                 else:
                     record["deps"] = [dict(name=alias, package=name, target=target, req="^0.1")
-                                      for alias, name, target in (("gpui", desktop, check["DESKTOP_TARGET"]),
-                                                                  ("gpui_linux", linux, check["LINUX_TARGET"]),
-                                                                  ("gpui_modern", core, check["LINUX_TARGET"]))]
+                                      for alias, name, target in (("gpui", core, None),
+                                                                  ("gpui_platform", platform, None))]
 
-    def test_windows_opt_in_must_reach_renderer(self):
-        tree = f"glassloom v0.1.0|\n{desktop} v0.1.0|default,runtime_shaders"
+    def test_windows_opt_in_changes_only_the_library(self):
+        packages = check["runtime_packages"](hosts[-1])
+        tree = "\n".join(f"{name} v0.3.0|" for name in sorted(packages))
+        glass = tree.replace("glassloom v0.3.0|", "glassloom v0.3.0|windows-glass")
         with patch.dict("os.environ", {"GLASSLOOM_CHECK_WINDOWS": "0"}), patch(
-                "subprocess.check_output", side_effect=[tree, tree.replace("0|\n", "0|windows-glass\n")]):
+                "subprocess.check_output", side_effect=[tree, glass, tree, tree]):
+            check["check_windows"](Path("."), names)
             with self.assertRaisesRegex(ValueError, "feature selection"):
                 check["check_windows"](Path("."), names)

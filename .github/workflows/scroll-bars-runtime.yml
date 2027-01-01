@@ -136,6 +136,8 @@ jobs:
             /src/
             /.github/actions/rust-toolchain/
             /docs/studies.json
+            /ports/linux/renderer/
+            /shaders/
       - name: Load the reference inputs for live comparisons
         run: >-
           python scripts/restore-study.py --fetch

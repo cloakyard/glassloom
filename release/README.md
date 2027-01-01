@@ -1,10 +1,14 @@
 # Release workflow
 
-Run from a full checkout on Ubuntu 24.04 with the release Rust toolchain, Python 3.11 or newer, Git, curl and tar. Use a fresh output directory.
+Run the Rust rehearsal from a full checkout on Ubuntu 24.04 or macOS with the release Rust toolchain, Python 3.12 or newer, Git, curl and tar. Use a fresh output directory. Install the pinned Naga translator even when packaging on Linux. The candidate includes the Metal shaders for macOS.
 
-**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0`. Leave [stable-version](stable-version) at `0.2.0` while that is the published release. Public installation and download checks read this file independently of the workspace version. The [0.3.0 candidate inputs](0.3.0/) pin the package graph, standalone slider and archive checksums. Regenerate the affected checksums after changing package inputs.
+```sh
+cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)"
+```
 
-Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The version may still match the last release. These artifacts are for testing only. Each desktop consumer builds the packaged slider and runs the Rust examples from its README. If either file changes, the consumer also checks the published copy. Windows runs both feature configurations.
+**During 0.3 development**, use `python3 scripts/check-registry prepare-dev target/glassloom-dev` for the [package rehearsal](../docs/integration.md#check-the-development-packages-on-mac). The workspace identifies as `0.3.0`. Leave [stable-version](stable-version) at the last published release until the new archives pass public verification. Public installation and download checks read this file independently of the workspace version. The [0.3.0 candidate inputs](0.3.0/) pin the package graph, standalone slider and archive checksums. Regenerate the affected checksums after changing package inputs.
+
+Pushes to `dev` run **Development packages**. They rehearse the working tree with `prepare-dev`, then verify the archive manifest digest in every consumer job. The rehearsal produces nine archives. Each desktop application resolves five of them, including one shared GPUI core and the matching platform backend. Each consumer runs the installed README examples, tests the public API and builds all 14 packaged starters. Windows checks both opaque and D3D11 glass modes. The Mac also checks whether Cargo resolves the right backend for Linux and Windows on ARM64 and x64. Run the native jobs to verify window behavior.
 
 The [Web workflow](../.github/workflows/glass-profiles.yml) labels push builds `Glassloom-Web-dev-<hash>.zip` using the first 12 characters of the ZIP’s SHA-256. Reproduce one with `python3 scripts/package-web --preview target/web`. A manual run on the reviewed `dev` revision builds `Glassloom-Web-0.3.0.zip`. Only the separate draft workflow on `main` can attach it after verifying the checksum.
 
@@ -47,7 +51,7 @@ Repeat the [install and slider check](../docs/integration.md#install-glassloom-w
 
 ## Check the candidate
 
-1. Review the changelog, upgrade instructions and package versions. When bumping the version, place the standalone registry example in `release/<version>/slider.rs`. Keep previous release files unchanged. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
+1. Review the changelog, setup instructions and package versions. When bumping the version, place the standalone registry example in `release/<version>/slider.rs`. Keep previous release files unchanged. After package inputs change, run `prepare-dev` in a new directory and review the new lockfile and hashes before running `prepare`.
 2. Run the rehearsal. It does not upload packages. To reproduce a published archive after editing its README, keep the original package README as `release/<version>/crate-README.md`. Only `prepare` uses this snapshot. `prepare-dev` always uses `crates/glassloom/README.md`.
 
 ```sh
@@ -55,7 +59,8 @@ python3 -m unittest discover -s scripts -p 'test_install.py'
 python3 -m unittest discover -s scripts -p 'test_registry*.py'
 python3 scripts/check-registry prepare target/glassloom-0.3.0
 cmp release/0.3.0/Cargo.lock target/glassloom-0.3.0/workspace/Cargo.lock
-(cd target/glassloom-0.3.0/archives && sha256sum --check ../../../release/0.3.0/SHA256SUMS)
+cmp release/0.3.0/SHA256SUMS target/glassloom-0.3.0/archives/SHA256SUMS
+(cd target/glassloom-0.3.0/archives && shasum -a 256 --check SHA256SUMS)
 python3 scripts/registry_status.py --candidate target/glassloom-0.3.0 --version 0.3.0
 ```
 

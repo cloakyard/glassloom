@@ -17,8 +17,6 @@ on:
       - 'ports/windows/ranges_pen.py'
       - 'ports/windows/touch_input.py'
       - 'crates/glassloom/tests/desktop_touch.rs'
-      - 'patches/desktop_touch.rs'
-      - 'patches/touch_events.rs'
       - 'ports/windows/desktop.py'
       - 'ports/windows/appearance.py'
       - 'ports/windows/window_pixels.py'
@@ -78,11 +76,6 @@ jobs:
       - uses: ./.github/actions/rust-toolchain
         with:
           desktop: 'true'
-      - name: Replay contact sequences before building the example
-        run: |
-          rustc --edition 2024 --test crates/glassloom/tests/desktop_touch.rs -o windows-touch.exe
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\windows-touch.exe
       - name: Resolve the standalone Windows app outside the checkout
         shell: bash
         run: |
@@ -109,14 +102,12 @@ jobs:
                           assert package.startswith("gpui v0.3.0 "), row
                       print(row)
           PY
-      - name: Build linked range example
+      - name: Test the contact adapter and build linked ranges
         shell: bash
         run: |
-          mkdir -p target
-          python scripts/check-gpui --version 0.3.0 --windows --prepare target/gpui
-          manifest=target/gpui/glassloom-check/Cargo.toml
-          cargo tree --manifest-path "$manifest" --depth 0
-          cargo build --locked --manifest-path "$manifest" --target-dir target --features windows-glass --example ranges
+          python scripts/prepare-gpui.py
+          cargo test --locked -p glassloom --features windows-glass --test desktop_touch
+          cargo build --locked -p glassloom --features windows-glass --example ranges
       - name: Replay interrupted edits, direct touch and simulated DPI changes
         shell: pwsh
         run: |

@@ -84,6 +84,7 @@ def published(name, version, checksum, previous=None):
         index = fetch(f"https://index.crates.io/{name[:2]}/{name[2:4]}/{name}")
     except HTTPError as error:
         if error.code == 404 and previous is None:
+            error.close()
             return False
         raise
     rows = [json.loads(line) for line in index.splitlines()]

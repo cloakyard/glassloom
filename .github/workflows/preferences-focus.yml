@@ -11,7 +11,7 @@ on:
       - 'scripts/keyboard-navigation.sh'
       - 'Cargo.lock'
       - 'crates/glassloom/Cargo.toml'
-      - 'patches/gpui-0.2.2-mac-accessibility-focus.patch'
+      - 'patches/upstream/**'
       - 'crates/glassloom/src/value_range.rs'
       - 'scripts/verify-preferences-focus.py'
       - 'scripts/preferences_access.py'

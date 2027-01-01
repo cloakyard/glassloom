@@ -22,6 +22,8 @@ on:
       - 'scripts/shaders.py'
       - 'scripts/windows-shader.py'
       - 'scripts/prepare'
+      - 'scripts/prepare-gpui.py'
+      - 'scripts/check-gpui'
       - 'scripts/renderer-patches.py'
       - 'crates/glassloom/tests/d3d11.rs'
       - 'crates/glassloom/tests/calibration.rs'
@@ -189,6 +191,8 @@ jobs:
             /.github/actions/rust-toolchain/
             /docs/studies.json
             /reference/fixtures/
+            /ports/linux/renderer/
+            /shaders/
       - name: Load the reference inputs for live comparisons
         run: >-
           python scripts/restore-study.py --fetch

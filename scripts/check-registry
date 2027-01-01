@@ -15,12 +15,9 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "crates/glassloom"
-RENDERER = "glassloom-gpui-desktop"
-LINUX_CORE = "glassloom-gpui"
-LINUX_PLATFORM = "glassloom-gpui-linux"
+CORE = "glassloom-gpui"
+PLATFORM = "glassloom-gpui-platform"
 CRATES_IO_INDEX = "https://github.com/rust-lang/crates.io-index"
-DESKTOP_TARGET = 'cfg(any(target_os = "macos", target_os = "windows"))'
-LINUX_TARGET = 'cfg(target_os = "linux")'
 
 
 def run(cwd, *command, **kwargs):
@@ -28,46 +25,30 @@ def run(cwd, *command, **kwargs):
 
 
 def package_manifest(source):
-    # Drop the checkout workbench dependencies. The release examples
-    # declare only their own decoding feature, separately from the library.
-    return re.sub(r"(?ms)^\[dev-dependencies\]\n.*?(?=^\[|\Z)", "", source)
+    # Examples declare their own decoding features. Drop all probe-only
+    # dependencies, including the target-specific Windows replay helpers.
+    return re.sub(r"(?ms)^\[(?:target\.[^\n]*?\.)?dev-dependencies\]\n.*?(?=^\[|\Z)", "", source)
 
 
-def target_manifest(source, linux, version):
-    """Route each renderer and platform-only dependencies to one target table."""
-    from registry_linux import value
+def target_manifest(source, version):
+    """Keep one core and one platform selector on every installed target."""
+    from registry_gpui import value
     from tomllib import loads
 
-    common = loads(source)["dependencies"]
-    renderer = common.pop("gpui")
-    if renderer.pop("path") != "gpui":
-        raise ValueError("Expected the installed desktop renderer")
-    renderer.update(package=RENDERER, version=f"={version}", path=f"../{RENDERER}")
-    source, count = re.subn(r"(?m)^gpui = .*\n", "", source)
-    if count != 1:
-        raise ValueError("Expected one desktop renderer")
-    # Reuse the desktop table for the native share adapters. Keep Linux
-    # dependencies in sync with the standalone port, including its XDG portal.
-    header = f"[target.'{DESKTOP_TARGET}'.dependencies]"
-    if header not in source:
-        source += f"\n{header}\n"
-    source = source.replace(header, f"{header}\ngpui = {value(renderer)}", 1)
-    source += f"\n[target.'{LINUX_TARGET}'.dependencies]\n"
-    for name, dep in loads(linux)["dependencies"].items():
-        if name == "gpui":
-            continue
-        if name in common:
-            if common[name] != dep:
-                raise ValueError(f"Unexpected platform override for {name}")
-        else:
-            source += f"{name} = {value(dep)}\n"
-    return source + f"""gpui_modern = {{ package = "{LINUX_CORE}", version = "={version}", path = "../gpui" }}
-gpui_linux = {{ workspace = true, default-features = true }}
-"""
+    normal = loads(source)["dependencies"]
+    if not {"font-kit", "runtime_shaders", "wayland", "x11"} <= set(normal["gpui_platform"].get("features", [])):
+        raise ValueError("Desktop selector must enable font-kit, Metal, Wayland and X11")
+    for key, package in (("gpui", CORE), ("gpui_platform", PLATFORM)):
+        dep = normal[key]
+        if dep.pop("path") != f"gpui/crates/{key}":
+            raise ValueError(f"Expected the installed {key} dependency")
+        dep.update(package=package, version=f"={version}", path=f"../{key}")
+        source, count = re.subn(rf"(?m)^{key} = .*$", f"{key} = {value(dep)}", source)
+        if count != 1:
+            raise ValueError(f"Expected one {key} dependency")
+    return source
 
 
-# The detached starter build also needs Lightbox's provider gates.
-# Consumers can only import crates explicitly listed in their own manifest.
 EXAMPLE_DEPS = """
 [dev-dependencies]
 async-channel = "2.5"
@@ -94,69 +75,22 @@ def stage_starters(destination, release, *, development):
 
 
 def stage(work, inputs, *, development):
-    from registry_linux import stage_linux
-    from tomllib import loads
+    from registry_gpui import stage_gpui
 
-    version, linux_names = stage_linux(inputs / "linux", work)
+    version, names = stage_gpui(inputs, work)
     lib = work / "crates/glassloom"
-    gpu = work / "crates" / RENDERER
-    shutil.copytree(inputs / "macos", lib)
-    (lib / "gpui").rename(gpu)
+    shutil.copytree(inputs, lib, ignore=shutil.ignore_patterns("gpui"))
     manifest = lib / "Cargo.toml"
-    source = package_manifest(manifest.read_text())
-    if loads(source)["package"]["version"] != version:
-        raise ValueError("The two installations must have the same version")
-    source = target_manifest(source, (inputs / "linux/Cargo.toml").read_text(), version)
-    if development or version not in ("0.1.0", "0.2.0"):
-        source += EXAMPLE_DEPS
-    manifest.write_text(source.replace("publish = false", 'publish = ["crates-io"]'))
-    # The two revisions have different platform and accessibility APIs. Keep
-    # the public import stable without exposing both GPUI types on one target.
-    entry = lib / "src/lib.rs"
-    entry.write_text(entry.read_text().replace("pub use gpui;", """#[cfg(not(target_os = "linux"))]
-pub use gpui;
-#[cfg(target_os = "linux")]
-pub extern crate gpui_modern as gpui;
-#[cfg(target_os = "linux")]
-pub use gpui_linux;"""))
-    build = lib / "build.rs"
-    build.write_text(build.read_text().replace("fn main() {", """fn main() {
-    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
-        println!("cargo:rustc-cfg=gpui_accesskit");
-    }"""))
-    with (lib / "THIRD_PARTY.md").open("a") as notices:
-        notices.write("\nLinux renderer\n\n" + (inputs / "linux/THIRD_PARTY.md").read_text())
-    # The README is part of the signed-off archive. A development rehearsal
-    # always exercises the current docs, even before the version bump.
-    archived = ROOT / "release" / version / "crate-README.md"
+    source = package_manifest(manifest.read_text(encoding="utf-8"))
+    source = target_manifest(source, version) + EXAMPLE_DEPS
+    manifest.write_text(source.replace("publish = false", 'publish = ["crates-io"]'), encoding="utf-8")
+    release = ROOT / "release" / version
+    archived = release / "crate-README.md"
     readme = archived if not development and archived.is_file() else LIB / "README.md"
     shutil.copy(readme, lib / "README.md")
     (lib / "examples").mkdir()
-    stage_starters(lib / "examples", ROOT / "release" / version, development=development)
-    # Keep the upstream crate name in [lib] for macro expansion. Only the
-    # package name changes. Drop standalone GPUI demos, tests and their assets.
-    for name in ("examples", "tests", "docs"):
-        shutil.rmtree(gpu / name)
-    for name in ("Cargo.toml.orig", ".cargo_vcs_info.json", "Cargo.lock"):
-        (gpu / name).unlink()
-    manifest = gpu / "Cargo.toml"
-    source = manifest.read_text()
-    source = source[source.index("[package]"):]
-    source = source[:source.index("[[example]]")] + source[source.index("[dependencies."):]
-    dev = source.index("[dev-dependencies.")
-    source = source[:dev] + source[source.index("[target.", dev):]
-    source = source.replace('name = "gpui"', f'name = "{RENDERER}"', 1)
-    source = source.replace('version = "0.2.2"', f'version = "{version}"', 1)
-    source = source.replace('resolver = "2"\n', '').replace("publish = true", 'publish = ["crates-io"]')
-    source = source.replace("https://github.com/zed-industries/zed", "https://github.com/cloakyard/glassloom")
-    source = source.replace("https://gpui.rs", "https://glassloom.cloakyard.com")
-    source = source.replace("Zed's GPU-accelerated UI framework", "Glassloom renderer based on Zed GPUI 0.2.2")
-    manifest.write_text(source)
-    (gpu / "README.md").write_text(
-        "# Glassloom renderer\n\nModified [GPUI 0.2.2](https://crates.io/crates/gpui/0.2.2) "
-        "by Zed Industries and contributors, licensed under Apache-2.0. Glassloom changes "
-        "window handling, scene composition and rendering. Use `glassloom::gpui` in apps.\n")
-    return version, ["glassloom", RENDERER, *linux_names]
+    stage_starters(lib / "examples", release, development=development)
+    return version, ["glassloom", *names]
 
 
 def make_index(registry, version, names):
@@ -172,8 +106,7 @@ def make_index(registry, version, names):
         if name == "glassloom":
             targets = sorted((d["name"], d["package"], d["target"]) for d in record["deps"]
                              if d["package"] in names)
-            if targets != [("gpui", RENDERER, DESKTOP_TARGET), ("gpui_linux", LINUX_PLATFORM, LINUX_TARGET),
-                           ("gpui_modern", LINUX_CORE, LINUX_TARGET)]:
+            if targets != [("gpui", CORE, None), ("gpui_platform", PLATFORM, None)]:
                 raise ValueError(f"Unexpected target selection: {targets}")
         # Relocate the packaged dependencies together, leaving third-party
         # dependencies on crates.io. Never mask an unversioned checkout.
@@ -192,20 +125,19 @@ def make_index(registry, version, names):
 
 
 def check_windows(app, names):
-    # Cargo can resolve target features without an installed Windows SDK.
-    # This checks dependency selection only. It does not build or run D3D11.
+    # D3D11 belongs to the platform. Glassloom opts in to sampling the
+    # framebuffer independently of the renderer used to present that window.
     target = "x86_64-pc-windows-msvc"
     for enabled in (False, True):
         features = ["--features", "glassloom/windows-glass"] if enabled else []
         tree = subprocess.check_output(
-            ["cargo", "tree", "--locked", "--target", target, "--prefix", "none", "--no-dedupe",
-             "--depth", "2", "--format", "{p}|{f}", *features], text=True, cwd=app)
+            ["cargo", "tree", "--locked", "--target", target, "--prefix", "none",
+             "--format", "{p}|{f}", *features], text=True, cwd=app)
         selected = {key.split()[0]: flags.split(",") for key, flags in
                     (line.split("|") for line in tree.splitlines()) if key.split()[0] in names}
-        if set(selected) != {"glassloom", RENDERER} or any(
-                ("windows-glass" in flags) != enabled for flags in selected.values()):
+        if set(selected) != runtime_packages(target) or ("windows-glass" in selected["glassloom"]) != enabled:
             raise ValueError(f"Unexpected Windows feature selection: {selected}")
-        print(f"Resolved {target} with windows-glass={enabled} on Glassloom and {RENDERER} (graph only)")
+        print(f"Resolved {target} with windows-glass={enabled} (graph only)")
         if os.environ.get("GLASSLOOM_CHECK_WINDOWS") == "1":
             cross = "x86_64-pc-windows-gnu"
             run(app, "cargo", "check", "--locked", "--target", cross, "--bins", "--tests", *features,
@@ -214,9 +146,25 @@ def check_windows(app, names):
             print(f"Checked {cross} slider and API with windows-glass={enabled} (no execution)", flush=True)
 
 
-def validate_graph(packages, app_name, host, index, version, names, linux):
+def runtime_packages(host):
+    expected = {"glassloom", CORE, PLATFORM}
+    if "-linux-" in host:
+        return expected | {PLATFORM + "-linux", CORE + "-renderer-wgpu"}
+    if "-windows-" in host:
+        return expected | {PLATFORM + "-windows", CORE + "-renderer-d3d11"}
+    if host.endswith("-apple-darwin"):
+        return expected | {PLATFORM + "-macos", PLATFORM + "-apple"}
+    raise ValueError(f"Unsupported desktop target {host}")
+
+
+def validate_graph(packages, app_name, host, index, version, names):
     """Cargo metadata must be filtered to the consumer target, unlike Cargo.lock."""
-    expected = set(names) - {RENDERER} if linux else {"glassloom", RENDERER}
+    if version in ("0.1.0", "0.2.0") and index == CRATES_IO_INDEX:
+        # The public-install command may still verify the previous release.
+        old = "glassloom-gpui-desktop"
+        expected = set(names) - {old} if "-linux-" in host else {"glassloom", old}
+    else:
+        expected = runtime_packages(host)
     selected = [p["name"] for p in packages if p["name"] in names]
     if sorted(expected) != sorted(selected):
         raise ValueError(f"Unexpected packages on {host}: {selected}")
@@ -227,8 +175,8 @@ def validate_graph(packages, app_name, host, index, version, names, linux):
     root, = [p for p in packages if p["name"] == app_name]
     if [d["name"] for d in root["dependencies"]] != ["glassloom"]:
         raise ValueError("Consumer must depend on Glassloom alone")
-    if any(p["name"] == "gpui" or (p is not root and
-           not (p["source"] or "").startswith("registry+")) for p in packages):
+    if any(p["name"] == "gpui" or p["name"].startswith(("gpui_platform", "gpui_renderer_"))
+           or (p is not root and not (p["source"] or "").startswith("registry+")) for p in packages):
         raise ValueError("Duplicate GPUI or non-registry dependency")
     return len(expected)
 
@@ -304,23 +252,12 @@ def copy_reference(doc, destination):
             page.write_text(cleaned, encoding="utf-8")
 
 
-def prepare_examples(app, readme, slider, baseline=ROOT / "release/0.2.0"):
-    """Build the installed starter and keep the published 0.2 examples as upgrade checks."""
+def prepare_examples(app, readme, slider):
+    """Exercise the README and standalone slider exactly as Cargo installed them."""
     src = app / "src"
     shutil.copy(readme, app / "README.md")
     shutil.copy(slider, src / "main.rs")
-    docs = '#![doc = include_str!("../README.md")]\n'
-    # Deduplicate identical examples while the candidate still uses the
-    # released starter. Never replace the binary used for accessibility checks.
-    previous = baseline / "slider.rs"
-    if previous.read_bytes() != slider.read_bytes():
-        (src / "bin").mkdir(exist_ok=True)
-        shutil.copy(previous, src / "bin/slider_0_2.rs")
-    previous = baseline / "crate-README.md"
-    if previous.read_bytes() != readme.read_bytes():
-        shutil.copy(previous, app / "README-0.2.md")
-        docs += '#[doc = include_str!("../README-0.2.md")]\npub mod released_0_2 {}\n'
-    (src / "lib.rs").write_text(docs, encoding="utf-8")
+    (src / "lib.rs").write_text('#![doc = include_str!("../README.md")]\n', encoding="utf-8")
 
 
 def prepare_checks(app, version, *, public, windows):
@@ -336,14 +273,10 @@ def prepare_checks(app, version, *, public, windows):
     if windows:
         binaries = app / "src/bin"
         binaries.mkdir(exist_ok=True)
-        previous = ROOT / "release/0.2.0/surface.rs"
-        # A development build can still carry the published version number.
-        # Run the matching surface and compile the old app on upgrade.
         if public and version == "0.2.0":
-            shutil.copy(previous, binaries / "surface.rs")
+            shutil.copy(ROOT / "release/0.2.0/surface.rs", binaries)
         else:
             shutil.copy(LIB / "examples/surface.rs", binaries)
-            shutil.copy(previous, binaries / "surface_0_2.rs")
 
 
 def dependency_args(version, public):
@@ -385,6 +318,9 @@ def build_starters(app, package, env, windows):
     shutil.copytree(root / "examples", dest / "examples")
     with (dest / "Cargo.toml").open("a", encoding="utf-8") as manifest:
         manifest.write(EXAMPLE_DEPS)
+        # Action derive emits ::gpui. Keep the same packaged core as the app.
+        registry = ', registry = "rehearsal"' if (app / ".cargo").is_dir() else ""
+        manifest.write(f'gpui = {{ package = "{CORE}", version = "={package["version"]}"{registry} }}\n')
     run(dest, "cargo", "build", "--examples", env=env)
     if windows:
         run(dest, "cargo", "build", "--examples", "--locked", "--features", "glassloom/windows-glass", env=env)
@@ -415,7 +351,7 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     host = subprocess.check_output(["rustc", "-vV"], text=True).split("host: ")[1].splitlines()[0]
     packages = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", host], cwd=app))["packages"]
-    count = validate_graph(packages, app_name, host, index, version, names, linux)
+    count = validate_graph(packages, app_name, host, index, version, names)
     print(f"Verified {count} packaged crates and a single direct dependency on {host}", flush=True)
     # Use the files a reader actually gets from Cargo. An example in the
     # checkout can still work when packaging accidentally leaves it out.
@@ -424,7 +360,14 @@ def consumer(work, index, version, names, linux, *, host_test=False):
     if not package.get("readme"):
         raise ValueError("The registry package needs a README for crates.io")
     prepare_examples(app, root / package["readme"], root / "examples/slider.rs")
-    if not linux and not native_windows and not host_test:
+    if not public and not linux and not native_windows:
+        # A Mac can reject missing or duplicate desktop crates on the other
+        # hosts before starting their VMs. These are dependency checks only.
+        for target in ("aarch64-pc-windows-msvc", "x86_64-pc-windows-msvc",
+                       "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"):
+            graph = json.loads(subprocess.check_output(
+                ["cargo", "metadata", "--locked", "--format-version=1", "--filter-platform", target], cwd=app))
+            validate_graph(graph["packages"], app_name, target, index, version, names)
         check_windows(app, names)
     build = Path("/build") if linux else ROOT / "target/registry-consumer-build"
     if public or host_test:
@@ -497,8 +440,7 @@ def package(inputs, archives, candidate=None, development=False):
         shutil.copytree(work / "target/package/tmp-registry", archives, dirs_exist_ok=True)
         (archives / "packages.json").write_text(json.dumps({"version": version, "names": names}))
         if candidate:
-            # The workspace contains both GPUI revisions. Verify builds in the
-            # target-specific consumers instead of building every member on this host.
+            # Verify the target-specific builds through their consumers.
             publish_target = work / "target/publish"
             run(work, "cargo", "publish", "--registry", "crates-io", "--locked", "--workspace",
                 "--dry-run", "--no-verify", "--target-dir", publish_target)
@@ -525,8 +467,7 @@ def prepare_candidate(destination, development=False):
         result = staging / "candidate"
         result.mkdir()
         inputs = staging / "inputs"
-        for target in ("macos", "linux"):
-            run(ROOT, ROOT / "scripts/install", "--platform", target, "--library-only", "--registry", inputs / target)
+        run(ROOT, ROOT / "scripts/install", "--platform", "macos", "--library-only", inputs)
         package(inputs, result / "archives", candidate=result, development=development)
         result.rename(destination)
     print(f"Prepared release workspace and checksummed archives in {destination}", flush=True)
@@ -581,8 +522,7 @@ def main(mode, existing_archives=None):
             docker = ["docker", "run", "--rm", "-v", f"{ROOT}:/study:ro",
                       "-v", f"{cache}-cargo:/usr/local/cargo/registry"]
         if not existing_archives:
-            for target in ("macos", "linux"):
-                run(ROOT, ROOT / "scripts/install", "--platform", target, "--library-only", "--registry", inputs / target)
+            run(ROOT, ROOT / "scripts/install", "--platform", "macos", "--library-only", inputs)
             if mode == "macos":
                 package(inputs, archives)
             else:
