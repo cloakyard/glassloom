@@ -21,6 +21,7 @@ CARGO_ROOTS = {
     "Cargo.lock": {"glassloom", "glassloom-probe"},
     "ports/linux/Cargo.lock": {"glassloom"},
     "ports/windows/Cargo.lock": {"glassloom-d3d-probe"},
+    "ports/windows/postcard-receiver/Cargo.lock": {"postcard-receiver"},
 }
 
 
@@ -54,6 +55,14 @@ def direct_crates(lock):
                     yield name, version[0] if version else registry[name]
 
 
+def gpui_versions():
+    # The desktop renderer carries patches. Report its base separately from
+    # registry dependencies, which can move through an ordinary cargo update.
+    packages = tomllib.loads((ROOT / "Cargo.lock").read_text())["package"]
+    base, = (p["version"] for p in packages if p["name"] == "gpui" and "source" not in p)
+    return base, stable_crate("gpui")
+
+
 def check():
     for dockerfile in DOCKERFILES:
         yield from container_pins(dockerfile, (ROOT / dockerfile).read_text())
@@ -61,6 +70,9 @@ def check():
         for name, version in direct_crates(lock):
             yield "crate", name, version, lock
     yield "crate", "naga-cli", NAGA_VERSION, "scripts/shaders.py"
+    launch = "examples/web-launch/package.json"
+    for name, version in json.loads((ROOT / launch).read_text())["devDependencies"].items():
+        yield "npm", name, version, launch
     for path in ("site/package.json", "scripts/webgpu/package.json"):
         manifest = json.loads((ROOT / path).read_text())
         for group in ("dependencies", "devDependencies"):
@@ -186,4 +198,7 @@ if __name__ == "__main__":
         elif source == "host":
             print(f"{name} {version} matches stable")
     print(f"Checked {len(keys)} releases across {len(pins)} pins. {changes} need review.")
+    base, stable = gpui_versions()
+    print(f"GPUI desktop base {base}, latest stable {stable}. "
+          "Run scripts/check-gpui --native-metal on Mac or scripts/check-gpui on Linux.")
     raise SystemExit(bool(changes))

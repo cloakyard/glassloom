@@ -20,6 +20,7 @@ on:
       - 'site/.node-version'
       - 'site/package*.json'
       - 'scripts/webgpu/package*.json'
+      - 'examples/web-launch/package.json'
       - 'ports/web/example/create-react.mjs'
       - 'ports/web/example/react-editor.*'
       - 'ports/web/build.mjs'
@@ -28,6 +29,7 @@ on:
       - 'Cargo.lock'
       - 'ports/linux/Cargo.lock'
       - 'ports/windows/Cargo.lock'
+      - 'ports/windows/postcard-receiver/Cargo.lock'
       - 'rust-toolchain.toml'
 
 permissions:
@@ -46,6 +48,7 @@ jobs:
           sparse-checkout: |
             .github
             crates/glassloom
+            examples/web-launch
             patches
             ports/linux
             ports/web
@@ -91,7 +94,8 @@ jobs:
           cargo update
           cargo update --manifest-path ports/linux/Cargo.toml
           cargo update --manifest-path ports/windows/Cargo.toml
-          git diff --exit-code -- Cargo.lock ports/linux/Cargo.lock ports/windows/Cargo.lock
+          cargo update --manifest-path ports/windows/postcard-receiver/Cargo.toml
+          git diff --exit-code -- Cargo.lock ports/linux/Cargo.lock ports/windows/Cargo.lock ports/windows/postcard-receiver/Cargo.lock
       - name: Check locked JavaScript dependencies for updates and advisories
         if: ${{ !cancelled() }}
         run: |
