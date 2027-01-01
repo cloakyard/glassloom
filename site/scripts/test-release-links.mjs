@@ -59,11 +59,12 @@ for (const text of [root, readme]) {
   }
 }
 
-// Verify the poster linked by the published crate against the original bytes.
-const poster = readme.match(/\]\((https:\/\/raw\.githubusercontent\.com\/cloakyard\/glassloom\/[\da-f]{40}\/site\/public\/media\/glassloom-0\.2-poster\.webp)\)/);
-assert(poster, "Missing pinned crate poster");
+// The crate must show the same Aperture capture as the repository.
+const poster = readme.match(/\]\((https:\/\/raw\.githubusercontent\.com\/cloakyard\/glassloom\/[\da-f]{40}\/artwork\/aperture-web\.webp)\)/);
+assert(poster && root.includes('src="artwork/aperture-web.webp"'), "Missing Aperture preview");
 const bytes = await (await get(new URL(poster[1]))).arrayBuffer();
-assert.equal(createHash("sha256").update(Buffer.from(bytes)).digest("hex"), "2bd2609f62f9a976a0e665fbb59e2b94dd2e4050fd77a0096024dae3f4f5a047", "Stale crate poster");
+const artwork = await readFile(new URL("../../artwork/aperture-web.webp", import.meta.url));
+assert(artwork.equals(Buffer.from(bytes)), "Stale crate poster");
 
 const pages = new Map();
 for (const path of paths) pages.set(path, await page(path));

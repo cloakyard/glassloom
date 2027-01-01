@@ -21,7 +21,7 @@
 //! # Compatibility
 //!
 //! Import window and element types through `glassloom::gpui`.
-//! The packaged Linux example also uses `glassloom::gpui_linux` for startup.
+//! Start macOS, Linux and Windows apps with [`glassloom::gpui_platform::application()`](gpui_platform::application).
 //! macOS uses Metal. Windows defaults to opaque controls and offers experimental
 //! D3D11 glass through the `windows-glass` feature.
 //!

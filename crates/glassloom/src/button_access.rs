@@ -1,4 +1,4 @@
-//! Main-thread AppKit accessibility peer for the pinned 0.2.2 GPUI view.
+//! Main-thread AppKit accessibility peer for the GPUI view.
 use gpui::{App, AsyncWindowContext, Bounds, FocusHandle, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::{

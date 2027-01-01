@@ -96,9 +96,7 @@ fn glyphs(window: &mut Window) {
                 let mut emoji = 0;
                 for glyph in line.runs.iter().flat_map(|run| run.glyphs.iter()) {
                     count += 1;
-                    // GlyphId is opaque in desktop GPUI 0.2.2. Only use the
-                    // pinned Debug representation in this diagnostic example.
-                    zeros += usize::from(format!("{:?}", glyph.id) == "GlyphId(0)");
+                    zeros += usize::from(glyph.id.0 == 0);
                     emoji += usize::from(glyph.is_emoji);
                 }
                 let fallback = line.runs.iter().any(|run| run.font_id != primary);

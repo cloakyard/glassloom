@@ -157,7 +157,7 @@ void gpg_menu_peer_drop(void *ptr) {
     [peer removeFromSuperview];
 }
 
-// GPUI 0.2.2 paints the button and owns all mouse and keyboard input. This peer
+// GPUI paints the button and owns all mouse and keyboard input. This peer
 // exposes its visible bounds and action through AppKit's accessibility tree.
 @interface GPGGlassButtonPeer : GPGFocusPeer <NSAccessibilityButton>
 @property(nonatomic) void *context;

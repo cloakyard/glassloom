@@ -1,4 +1,4 @@
-//! Main-thread AppKit accessibility peer for the pinned 0.2.2 GPUI view.
+//! Main-thread AppKit accessibility peer for the GPUI view.
 use crate::value_range::{Adjust, GlassValueRange, Input};
 use gpui::{App, AsyncWindowContext, Axis, Bounds, FocusHandle, Pixels, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
