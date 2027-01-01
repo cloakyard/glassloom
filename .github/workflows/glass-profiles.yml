@@ -472,6 +472,7 @@ jobs:
           node site/scripts/test-dock-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-scale.json"
           node site/scripts/test-dock-release.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-release.jsonl"
           node site/scripts/test-dock-measure.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-measure.jsonl"
+          node site/scripts/test-tab-ink.mjs "${modules[0]}"
           node site/scripts/test-dock-pointer-work.mjs "${modules[0]}" > "$RUNNER_TEMP/dock-pointer-work.jsonl"
           node site/scripts/test-dock-pointer-work.mjs "${modules[0]}" --touch > "$RUNNER_TEMP/dock-touch-work.jsonl"
           node site/scripts/test-search-scale.mjs "${modules[0]}" > "$RUNNER_TEMP/search-scale.json"

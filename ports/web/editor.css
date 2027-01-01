@@ -483,8 +483,9 @@
 }
 @media (prefers-contrast: more), (forced-colors: active) {
   .gl-destinations[data-gl-dock] :where([data-gl-section]) > :is([role=tab],[role=radio]):is([aria-selected=true],[aria-checked=true],[data-gl-highlight]) { color: CanvasText !important; }
-  .gl-destinations[data-gl-live] .gl-selection[data-gl-live] .gl-selection-face { background: Canvas; }
-  .gl-destinations :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]) { outline: 2px solid Highlight; outline-offset: -1px; }
+  /* The GPU draws the selected label below this face when it owns the ink. */
+  .gl-destinations[data-gl-live]:not([data-gl-tab-ink]) .gl-selection[data-gl-live] .gl-selection-face { background: Canvas; }
+  .gl-destinations :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]) { outline: 2px solid CanvasText; outline-offset: -1px; }
   .gl-destinations :is([aria-selected=true],:where([data-gl-dock=picker]) [aria-checked=true]):focus-visible { outline-offset: -5px; }
 }
 

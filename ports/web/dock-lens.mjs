@@ -111,6 +111,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
   const items = picker ? '[role="radio"]' : '[role="tab"]';
   const doc = bar.ownerDocument, win = doc.defaultView;
   const reduced = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const contrast = win.matchMedia("(prefers-contrast: more), (forced-colors: active)");
   const coarse = win.matchMedia("(any-pointer: coarse)");
   const ink = artwork(doc), plain = artwork(doc), tinted = artwork(doc);
   const reading = new GlassProfiles();
@@ -130,7 +131,14 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     overhangY:options.overhangY ?? 0,spread:options.spread ?? 0};
   let lift = 0, moving = false, outset = 0, inset = 0, shift = 0, geometry = direct, focus = 1;
   let plateHeight, plateWidth, plateCenter, plateProfile, slots, reflection = 1;
-  let inkFields, inkKey;
+  let inkFields, inkKey, layout, domLabels;
+  // A late webfont or a narrower caption can change the glyphs or line
+  // count inside a fixed-size tab without resizing the plate or the tab.
+  let revision = 0, invalidate, captions;
+  function reflow() {
+    revision++;
+    invalidate?.();
+  }
   let lastScale, lastTranslate, cssScale, cssTranslate;
   let flight, previousCenter, launchCenter, launchLift = 0, caught = 0;
   function land() {
@@ -350,19 +358,27 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // Take one viewport measurement per slot for this draw. Integer
     // offsets miss fractional motion within the plate. Keep translations
     // of the entire dock out of the key and paint at full precision.
-    const boxes = [], titles = [], muted = [];
+    const boxes = [], titles = [], muted = [], symbols = [];
     const grid = x=>Math.round(x*64);
-    const fields = [color,wash,raisedWash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,...type,direction,bar.dataset.glSpace];
+    const fields = [revision,color,wash,raisedWash,fill,accent,dark,touch,trim,faceInset,px,py,!!slot,contrast.matches,...type,direction,bar.dataset.glSpace];
     for (const tab of tabs) {
       const b = tab.getBoundingClientRect(), title = tabTitle(tab), disabled = !availableTab(tab);
       boxes.push(b);
       titles.push(title);
       muted.push(disabled);
-      fields.push(disabled,tab.id,title,grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height));
+      const symbol = tab.firstElementChild && tab.querySelector("svg");
+      symbols.push(symbol);
+      fields.push(disabled,tab.id,title,!!symbol,grid(b.x-box.x),grid(b.y-box.y),grid(b.width),grid(b.height));
     }
     // A moving backdrop can leave every slot unchanged. Serialize only
     // new ink, keeping the same key when a previous layout returns.
     if (!inkFields || fields.length!==inkFields.length || fields.some((v,i)=>v!==inkFields[i])) {
+      // A single-line texture would squeeze wrapped text or lose a
+      // symbol without a painter. Keep the DOM ink on the live glass
+      // until the entire row fits again, including during a drag.
+      layout = measure();
+      // Increased contrast also needs the original, unrefracted text.
+      domLabels = contrast.matches || layout.some(({wrapped,graphic})=>wrapped || (!paintIcon && graphic?.width));
       inkKey = JSON.stringify(fields);
       inkFields = fields;
     }
@@ -401,21 +417,25 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       ctx.fill();
       ctx.restore();
     }
-    // Both color variants need exactly the same label baseline and icon
-    // position. Measure once, lazily, only when an ink texture needs paint.
-    let layout;
+    // Store positions relative to the slot. A scrolling page or a moving
+    // highlight can reuse both label baselines without measuring text.
     function measure() {
       const range = doc.createRange();
       return tabs.map((tab,i)=>{
         const b = boxes[i];
-        const graphic = paintIcon && tab.querySelector("svg")?.getBoundingClientRect();
+        const graphic = symbols[i]?.getBoundingClientRect();
         // An unwrapped label is an anonymous flex item. Measuring the
         // button's contents would include the symbol in its baseline.
         const text = tab.querySelector("span") ?? ((graphic || tab.lastElementChild?.classList.contains("gl-badge")) &&
           [...tab.childNodes].find(node=>node.nodeType===3 && node.textContent.trim()));
         range.selectNodeContents(text || tab);
-        const label = range.getBoundingClientRect();
-        return {tab,b,label,graphic,disabled:muted[i],text:titles[i].trim()};
+        const runs = range.getClientRects();
+        const label = runs.length===1 ? runs[0] : range.getBoundingClientRect();
+        // A bidi label can have several runs on a single line.
+        const wrapped = runs.length>1 && runs[runs.length-1].top>runs[0].top+runs[0].height/2;
+        return {x:(label.x-b.x+label.width/2)/px,y:(label.y-b.y+label.height/2)/py,
+          graphic:graphic && {x:graphic.x-b.x,y:graphic.y-b.y,width:graphic.width,height:graphic.height},
+          wrapped,disabled:muted[i],text:titles[i].trim()};
       });
     }
     function paint(ctx,w,h,all) {
@@ -427,9 +447,10 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       // one baseline for all labels, including those with descenders.
       const baseline = top ? ctx.measureText("H").actualBoundingBoxAscent/2 : 0;
       ctx.direction = direction;
-      layout ??= measure();
-      for (const {tab,b,label,graphic,disabled,text} of layout) {
+      for (let i=0;i<layout.length;i++) {
+        const tab = tabs[i], b = boxes[i];
         if (!b.width || !b.height) continue;
+        const {x,y:mid,graphic,disabled,text} = layout[i];
         const selected = !disabled && (all ?? (tab===active && transfer<.5));
         ctx.save();
         ctx.translate(b.x-box.x,b.y-box.y-(box.height-h)/2);
@@ -448,12 +469,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
           ctx.save();
           ctx.scale(px,py);
         }
-        const x = (label.x-b.x+label.width/2)/px;
         // Leave a little more room under a stacked symbol. Apply the
         // offset to both ink textures so crossing the rim keeps the
         // baseline steady, even with an app's own font size.
         const stacked = touch && !top && graphic?.height;
-        const y = top ? b.height/(2*py)+baseline : (label.y-b.y+label.height/2)/py+
+        const y = top ? b.height/(2*py)+baseline : mid+
           (stacked ? .12*parseFloat(fontSize) : 0);
         // Give the active title a little more weight without changing
         // advance widths at the handoff or emboldening an already bold face.
@@ -464,7 +484,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         ctx.fillText(text,x,y,b.width/px);
         if (px!==1 || py!==1) ctx.restore();
         if (paintIcon && graphic?.width) {
-          ctx.translate(graphic.x-b.x,graphic.y-b.y);
+          ctx.translate(graphic.x,graphic.y);
           ctx.scale(graphic.width/24,graphic.height/24);
           ctx.lineCap = ctx.lineJoin = "round";
           paintIcon(ctx,tab,selected);
@@ -477,6 +497,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       if (face.style.scale) face.style.scale = "";
       if (face.style.translate) face.style.translate = "";
       inset = trim;
+      if (domLabels) return material;
       const rest = trim ? {width:box.width,height:box.height-2*trim} : box;
       return {...material,...ink(rest,scale,key+"rest:"+transfer+":"+activeKey,paint)};
     }
@@ -489,6 +510,8 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     // frame. The wider glow recedes more slowly with the shrinking lens.
     reflection = dark && geometry===direct && returning ? releaseHighlight : 1;
     const {height,plateBox,flex,transit,cut} = project(box,scale,grip,metrics,touch,contact,padFor(grip));
+    moving = lift>0;
+    if (domLabels) return material;
     const opacity = 1-lift*lift*(3-2*lift);
     // Fade into the same silhouette the shader is leaving. Keep the
     // fully raised tablet path free of a second layout read. A mouse
@@ -496,7 +519,6 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     const lens = !mouse && (!top || opacity) ? face.getBoundingClientRect() : null;
     const rect = lens && [lens.x-box.x-shift,lens.y-box.y-inset,lens.width,lens.height];
     const resting = touch ? rect : [grip.x-box.x,grip.y-box.y+cut,grip.width,grip.height-2*cut];
-    moving = lift>0;
     // In the top bar the whole destination changes tint at the crossing.
     // Once raised, the texture only changes on a new destination. The GPU
     // moves the optical boundary over this ink without another upload.
@@ -531,7 +553,7 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
         paint(ctx,w,h,selected);
         // Cache the source intervals with the artwork. They follow the
         // measured layout, including unequal widths, gaps and RTL.
-        if (selected) slots = layout.map(({b})=>[(b.x-box.x)/box.width,b.width/box.width]);
+        if (selected) slots = boxes.map(b=>[(b.x-box.x)/box.width,b.width/box.width]);
       });
     }
     const base = variant(plain,false);
@@ -619,6 +641,13 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
       dispersion:(options.dispersion ?? .75)*lift};
   });
   return [{...layer,[usesArtwork]:true,
+    observeGeometry(schedule) {
+      invalidate = schedule;
+      if (captions) return;
+      captions = new win.ResizeObserver(reflow);
+      for (const node of bar.querySelectorAll(items+" > :is(span,svg)")) captions.observe(node);
+      doc.fonts.addEventListener("loadingdone",reflow);
+    },
     needsFrame:()=>enabled() && (dock.pressurePending ?? dock.pending),
     paintBounds(box) {
       return outset || inset || shift ? {x:box.x-outset+shift,y:box.y+inset,width:box.width+2*outset,height:box.height-2*inset} : box;
@@ -631,9 +660,11 @@ export function tabDockLayers(dock, options = {}, searchSlot) {
     present(state) {
       layer.present(state);
       if (!state.live || !enabled() || marker.hidden) reset();
-      else bar.toggleAttribute("data-gl-tab-ink",true);
+      else bar.toggleAttribute("data-gl-tab-ink",!domLabels);
     },
     destroy() {
+      captions?.disconnect();
+      doc.fonts.removeEventListener("loadingdone",reflow);
       reduced.removeEventListener("change",clearMotion);
       reset();
       layer.destroy();
