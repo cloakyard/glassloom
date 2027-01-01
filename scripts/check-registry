@@ -391,10 +391,20 @@ def build_starters(app, package, env, windows):
     print(f"Built {len(names)} examples from the installed package: {', '.join(names)}", flush=True)
 
 
-def consumer(work, index, version, names, linux, *, host_test=False):
+def init_consumer(work, app_name):
+    # cargo new edits the enclosing workspace and resolves local names first
+    # when TMPDIR is under target/. Isolate both this app and its starter copy.
     app = work / "consumer"
+    (app / "src").mkdir(parents=True)
+    (app / "src/main.rs").write_text("fn main() {}\n")
+    (app / "Cargo.toml").write_text(
+        f'[workspace]\n[package]\nname = "{app_name}"\nversion = "0.1.0"\nedition = "2024"\n')
+    return app
+
+
+def consumer(work, index, version, names, linux, *, host_test=False):
     app_name = "glassloom-registry-app"
-    run(work, "cargo", "new", "--name", app_name, "--vcs", "none", app)
+    app = init_consumer(work, app_name)
     public = index == CRATES_IO_INDEX
     if not public:
         (app / ".cargo").mkdir()

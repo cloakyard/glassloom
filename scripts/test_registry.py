@@ -25,6 +25,19 @@ def package(name):
 
 
 class RegistryTests(unittest.TestCase):
+    def test_consumer_is_isolated_under_checkout_target(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            manifest = root / "Cargo.toml"
+            original = '[workspace]\nmembers = []\n'
+            manifest.write_text(original)
+            app = check["init_consumer"](root / "target", "registry-app")
+            metadata = json.loads(subprocess.check_output(
+                ["cargo", "metadata", "--offline", "--no-deps", "--format-version=1"], cwd=app))
+            self.assertEqual(Path(metadata["workspace_root"]), app)
+            self.assertEqual(manifest.read_text(), original)
+            self.assertFalse((root / "Cargo.lock").exists())
+
     def test_source_identity_matches_both_locked_workspaces(self):
         root = check["ROOT"]
         source = tomllib.loads((check["LIB"] / "Cargo.toml").read_text())["package"]["version"]
