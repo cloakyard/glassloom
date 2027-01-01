@@ -2862,6 +2862,8 @@ Try the [Web color browser](../site/src/pages/showcase/collections.astro). The [
 
 Keep one `GlassScrollReader` in your view for each viewport. Pass it to `GlassScrollView::vertical` or `GlassScrollView::horizontal` with a stable ID and the viewport length. One lane makes a stack. More lanes give you columns in a vertical grid or rows in a horizontal grid.
 
+With a precise, phased gesture, the outermost scrollable view on each axis stretches at its limits. Nested views pass excess travel to their parent. The reader stays within bounds during the return. Set `.scroll_bounce(false)` on the outer view to disable the effect. Reduce Motion also disables it. Line wheels and keyboard jumps stay within bounds.
+
 ```rust
 use glassloom::{GlassScrollAnchor, GlassScrollReader, GlassScrollView};
 use glassloom::gpui::{div, prelude::*, px, size};

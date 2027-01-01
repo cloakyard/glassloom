@@ -1,6 +1,7 @@
 //! Single-axis scrolling and virtualized collections. Persistent item state belongs to the host view.
 use crate::GlassLayoutDirection;
 mod bar;
+mod edge;
 mod grid_layout;
 mod intrinsic;
 pub use intrinsic::GlassIntrinsicGrid;
@@ -79,6 +80,7 @@ pub struct GlassScrollReader {
 #[derive(Default)]
 struct ReaderState {
     pending: Cell<Option<(usize, GlassScrollAnchor)>>,
+    edge: edge::Edge,
     mirrored: Cell<bool>,
     motion: Cell<Option<ScrollMotion>>,
 }
@@ -123,6 +125,7 @@ impl GlassScrollReader {
     }
 
     pub(crate) fn set_vertical_offset(&self, offset: Pixels) {
+        self.state.edge.clear();
         self.state.motion.take();
         self.state.pending.take();
         self.handle
@@ -175,6 +178,7 @@ impl GlassScrollReader {
     /// Request a jump on the next render. Notify the host after calling.
     /// The last request wins. Removed items clamp to the last available item.
     pub fn scroll_to(&self, index: usize, anchor: GlassScrollAnchor) {
+        self.state.edge.clear();
         self.state.motion.take();
         self.state.pending.set(Some((index, anchor)));
     }
@@ -187,6 +191,7 @@ impl GlassScrollReader {
             self.scroll_to(index, anchor);
             return;
         }
+        self.state.edge.clear();
         self.state.pending.take();
         self.state.motion.set(Some(ScrollMotion {
             jump: (index, anchor),
@@ -197,6 +202,7 @@ impl GlassScrollReader {
 
     /// Interrupt a smooth jump at the last rendered offset.
     pub fn stop(&self) {
+        self.state.edge.clear();
         self.state.motion.take();
     }
 }
@@ -353,6 +359,7 @@ pub struct GlassScrollView {
     reader: GlassScrollReader,
     axis: Axis,
     length: f32,
+    bounce: bool,
     bars: bar::Bars,
     lanes: usize,
     gap: f32,
@@ -366,6 +373,7 @@ impl GlassScrollView {
             axis: Axis::Vertical,
             length: dimension(height, 0.),
             bars: bar::Bars::default(),
+            bounce: true,
             lanes: 1,
             gap: 0.,
         }
@@ -376,6 +384,13 @@ impl GlassScrollView {
             axis: Axis::Horizontal,
             ..Self::vertical(id, reader, width)
         }
+    }
+
+    /// Allow a precise gesture to stretch and spring back at the outer
+    /// scroll limits. Enabled by default. Reduce Motion disables the effect.
+    pub fn scroll_bounce(mut self, enabled: bool) -> Self {
+        self.bounce = enabled;
+        self
     }
 
     /// Mirror horizontal tracks, jumps and pinned bars, and the lanes of
@@ -425,12 +440,19 @@ impl GlassScrollView {
     // Use the same clamped, single-consumer route for a lazy canvas and an
     // ordinary subtree. GPUI's automatic overflow scrolling would additionally
     // move the parent and can translate an off-axis swipe into a row scroll.
-    fn route_scroll(&self, viewport: Stateful<Div>) -> Stateful<Div> {
+    fn route_scroll(&self, viewport: Stateful<Div>, content: impl IntoElement) -> Stateful<Div> {
+        let viewport = viewport.child(edge::Content {
+            child: content.into_any_element(),
+            axis: self.axis,
+            reader: self.reader.clone(),
+            bounce: self.bounce,
+        });
         let axis = self.axis;
         let handle = self.reader.handle.clone();
         let wheel = self.reader.state.clone();
         let route = Rc::new(OnceCell::new());
         let measured = route.clone();
+        let reader = self.reader.clone();
         // Mouse listeners bubble in reverse paint order. The last child samples
         // the window counter before descendant listeners run. It has no hitbox.
         let end = canvas(
@@ -450,7 +472,28 @@ impl GlassScrollView {
                     handoffs.clone(),
                     start.clone(),
                 ));
-                window.on_mouse_event(move |_: &Wheel, phase, _, _| {
+                let view = window.current_view();
+                window.on_mouse_event(move |event: &Wheel, phase, window, cx| {
+                    use gpui::TouchPhase;
+                    let edge = &reader.state.edge;
+                    if phase == DispatchPhase::Capture {
+                        let bounds = reader.handle.bounds();
+                        let length = bounds.size.along(axis).into();
+                        if matches!(event.touch_phase, TouchPhase::Started)
+                            && event.delta.precise()
+                            && bounds.contains(&event.position)
+                            && !crate::pair_motion::reduced_motion(cx)
+                        {
+                            edge.begin(length, Instant::now());
+                        } else if matches!(
+                            event.touch_phase,
+                            TouchPhase::Ended | TouchPhase::Cancelled
+                        ) && edge.finish(event.touch_phase, length, Instant::now())
+                        {
+                            cx.notify(view);
+                            crate::request_glass_frame(window);
+                        }
+                    }
                     if phase == DispatchPhase::Bubble {
                         start.set(handoffs.0.get());
                     }
@@ -461,6 +504,7 @@ impl GlassScrollView {
         .w(px(0.))
         .h(px(0.));
 
+        let length = self.length;
         let scroll = move |event: &Wheel, window: &mut Window, cx: &mut App| {
             let Some((view, line_height, handoffs, start)) = route.get() else {
                 return;
@@ -489,11 +533,32 @@ impl GlassScrollView {
                 // perpendicular child hands a diagonal to the scrolling parent.
                 step += step;
             }
+            #[cfg(target_os = "macos")]
+            if event.delta.precise() {
+                unsafe extern "C" {
+                    fn gpg_scroll_momentum() -> bool;
+                }
+                // Read the current AppKit event synchronously on the UI thread.
+                // SwiftUI advanced about 43% of the raw distance after lift.
+                if unsafe { gpg_scroll_momentum() } {
+                    step *= edge::COAST_SCALE;
+                }
+            }
             let old = handle.offset();
             let limit = handle.max_offset().along(axis);
-            let next = old.apply_along(axis, |p| (p + step).clamp(-limit, px(0.)));
+            if !event.delta.precise() {
+                wheel.edge.clear();
+            }
+            let (position, stretched) = wheel.edge.step(
+                old.along(axis).into(),
+                step.into(),
+                limit.into(),
+                length,
+                Instant::now(),
+            );
+            let next = old.apply_along(axis, |_| px(position));
             window.report_touch_scroll(next != old);
-            if next != old {
+            if next != old || stretched {
                 handle.set_offset(next);
                 cx.notify(*view);
                 crate::request_glass_frame(window);
@@ -516,7 +581,7 @@ impl GlassScrollView {
     pub fn content(self, cross_extent: Pixels, content: impl IntoElement) -> impl IntoElement {
         let cross = px(dimension(cross_extent, 0.));
         let length = px(self.length);
-        self.reader.stop();
+        self.reader.state.motion.take();
         self.reader.state.pending.take();
         let axis = self.axis;
         let (width, height) = match axis {
@@ -544,7 +609,7 @@ impl GlassScrollView {
                 child.w(cross).flex_col().pt(px(start)).pb(px(end)),
             ),
         };
-        let viewport = self.route_scroll(viewport.flex().child(child.child(content)));
+        let viewport = self.route_scroll(viewport.flex(), child.child(content));
         self.bars
             .wrap(viewport, axis, width, height, &self.reader.handle)
     }
@@ -713,7 +778,8 @@ impl GlassScrollView {
         let animating = self.reader.state.motion.get().is_some();
         // Use the live content mask during prepaint. Wheel motion and parent clips
         // can both change the range after the host view has rendered.
-        let viewport = viewport.child(
+        let viewport = self.route_scroll(
+            viewport,
             canvas(
                 move |bounds, window, cx| {
                     if animating {
@@ -811,7 +877,7 @@ impl GlassScrollView {
             .w(full_w)
             .h(full_h),
         );
-        let viewport = self.route_scroll(viewport);
+
         self.bars.wrap(viewport, self.axis, w, h, handle)
     }
 }

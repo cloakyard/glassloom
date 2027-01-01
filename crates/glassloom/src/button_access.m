@@ -73,6 +73,13 @@ static char pendingOrderKey;
 }
 @end
 
+// GPUI maps both finger movement and the inertial tail to Moved.
+bool gpg_scroll_momentum(void) {
+    NSEvent *event = NSApp.currentEvent;
+    return event.type == NSEventTypeScrollWheel && event.hasPreciseScrollingDeltas &&
+        event.momentumPhase != NSEventPhaseNone;
+}
+
 bool gpg_reduce_motion(void) {
     return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
 }
