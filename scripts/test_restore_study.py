@@ -60,13 +60,15 @@ class RestoreStudy(unittest.TestCase):
         self.git("config", "user.name", "Rehearsal")
         self.git("config", "user.email", "rehearsal@example.invalid")
         revision = self.git("commit-tree", restore.__globals__["REVISION"], "-m", "archive")
-        head = self.git("commit-tree", self.git("write-tree"), "-p", revision, "-m", "remove")
+        removed = self.git("commit-tree", self.git("write-tree"), "-p", revision, "-m", "remove")
+        # The missing parent of a depth-one checkout is not the requested revision.
+        head = self.git("commit-tree", self.git("write-tree"), "-p", removed, "-m", "later")
         self.git("update-ref", "HEAD", head)
         remote = self.root.as_uri()
         name = "evidence/dark/swiftui/A.png"
         with patch.dict(restore.__globals__, REVISION=revision, REMOTE=remote):
             # A shallow clone lacks the commit. A deeper one lacks only the blobs.
-            for depth in (1, 2):
+            for depth in (1, 3):
                 checkout = self.root / str(depth)
                 self.git("clone", "-q", "--filter=blob:none", f"--depth={depth}", remote, str(checkout))
                 before = self.git("-C", str(checkout), "count-objects", "-v")

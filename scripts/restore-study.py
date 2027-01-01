@@ -24,13 +24,14 @@ def restore(paths, *, fetch=False, root=ROOT):
             subprocess.run(["git", *args], cwd=scratch, check=True)
 
         git("init", "-q")
+        alternates = scratch / ".git/objects/info/alternates"
         objects = subprocess.run(["git", "rev-parse", "--git-path", "objects"],
                                  cwd=root, text=True, capture_output=True)
         # A source archive has no object store. It can still use --fetch.
         if objects.returncode == 0:
             # Git reads alternates as LF-delimited paths, including on Windows.
             store = (root / objects.stdout.strip()).resolve()
-            (scratch / ".git/objects/info/alternates").write_bytes((store.as_posix() + "\n").encode())
+            alternates.write_bytes((store.as_posix() + "\n").encode())
         # Probe through the alternate. In a partial checkout cat-file can
         # otherwise fetch the revision into the caller and leave blobs missing.
         missing = subprocess.run(["git", "cat-file", "-e", REVISION], cwd=scratch,
@@ -40,6 +41,9 @@ def restore(paths, *, fetch=False, root=ROOT):
             # A cached revision may itself come from a blobless checkout.
             git("config", "remote.origin.promisor", "true")
             if missing:
+                # An alternate exposes refs without its shallow boundaries.
+                # Older Git walks their absent parents during fetch negotiation.
+                alternates.unlink(missing_ok=True)
                 git("fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", REVISION)
         elif missing:
             raise ValueError("Historical revision unavailable locally. Add --fetch to load selected inputs from GitHub.")
