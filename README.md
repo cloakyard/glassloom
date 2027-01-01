@@ -98,7 +98,7 @@ The renderer samples content in the app’s own window. Capture tools save fixtu
 
 [Inspect an interaction from your terminal](docs/agent-inspection.md) with JSON state and PNGs. Use headless Chromium for Web examples or a hidden Metal window on macOS. Run [the full Mac suite](docs/agent-inspection.md#run-a-native-suite) with up to four workers. It covers sliders, switches, buttons, checkboxes, segmented pickers, both tab layouts and scrolling behind glass.
 
-The source installer uses GPUI 0.3.0 on macOS and Windows. Linux uses the pinned wgpu port. On Mac, install the [Metal shader translator](docs/integration.md#macos-setup) first. Check the [macOS](docs/integration.md#macos-03), [Windows](docs/integration.md#windows-03) or [Linux](docs/integration.md#linux-03) setup. Run from the repository root. Use `python` in Git Bash on Windows.
+The 0.3.0 workspace, source installer and registry candidate use GPUI 0.3.0 on macOS, Windows and Linux. Use `glassloom::gpui_platform::application()` to start the same app on all three. On Mac, install the [Metal shader translator](docs/integration.md#macos-setup) first. Check the [macOS](docs/integration.md#macos-03), [Windows](docs/integration.md#windows-03) or [Linux](docs/integration.md#linux-03) setup. Run from the repository root. Use `python` in Git Bash on Windows.
 
 ```sh
 python3 scripts/install --starter aperture ../aperture
@@ -157,7 +157,7 @@ cargo add glassloom --features windows-glass
 cargo run
 ```
 
-For an existing app, run the same `cargo add` command in the package that owns the window. Import GPUI from `glassloom::gpui` and use `glassloom::gpui_linux` for Linux startup.
+For an existing app, run the same `cargo add` command in the package that owns the window. Use the startup code from the example for your installed release.
 
 [Published Rust API](https://docs.rs/glassloom/latest/glassloom/)
 
@@ -173,7 +173,7 @@ For a standalone app, follow the [desktop starter](docs/integration.md#run-the-d
 
 To build the full workspace or run the showcase, use a full checkout. To expand a sparse checkout, run `git sparse-checkout disable` from the repository root.
 
-Prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux.
+Install [the desktop prerequisites](docs/integration.md#macos-setup) and prepare the pinned renderer after cloning or updating. Run `./scripts/prepare` on macOS, `GLASS_PYTHON=python sh scripts/prepare` in Git Bash on Windows or `./scripts/prepare-linux` on Linux.
 
 ```sh
 # macOS or Windows

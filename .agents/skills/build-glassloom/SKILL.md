@@ -5,7 +5,7 @@ description: Build and integrate Glassloom surfaces in this repository, calibrat
 
 Start in the repository root. Read [integration](../../../docs/integration.md) for the supported dependency and [the roadmap](../../../docs/roadmap.md) for the current backend or component gate. For a shader change, consult the geometry, image masks and benchmark conditions in [the study](../../../docs/research.md).
 
-Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). Reproduce 0.2 renderer work from the pins in the prepare scripts. The [0.3 compatibility probe](../../../docs/research.md#standalone-gpui-03) records the first patch conflicts.
+Look up new GPUI development in [the standalone upstream](https://github.com/zed-industries/gpui). The [desktop workspace](../../../docs/research.md#standalone-gpui-03), source installers and registry candidate share GPUI 0.3.0. Run `./scripts/prepare` with the pinned Naga translator on Mac before building. Reproduce older patch stacks from their original commits.
 
 ## Keep the checkout lean
 

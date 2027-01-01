@@ -90,7 +90,6 @@ jobs:
         run: |
           rustup update stable --no-self-update
           scripts/prepare
-          scripts/prepare-linux
           cargo update
           cargo update --manifest-path ports/linux/Cargo.toml
           cargo update --manifest-path ports/windows/Cargo.toml

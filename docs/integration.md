@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [macOS](#macos-03) | Stable Rust, Xcode with the macOS SDK and a Metal GPU | Start a slider with refraction enabled |
 | [Windows](#windows-03) | Stable Rust for MSVC, C++ Build Tools, a Windows SDK and Git Bash | Compare opaque controls with opt-in D3D11 |
-| [Linux](#linux-03) | Stable Rust, development headers, Vulkan and an X11 or Wayland session | Use the pinned Linux GPUI runtime |
+| [Linux](#linux-03) | Stable Rust, development headers, Vulkan and an X11 or Wayland session | Start the slider with Vulkan on X11 or Wayland |
 | [Web](#install-glassloom-web-with-npm) | Node.js LTS, npm and a bundler | Mount a slider or [try the standalone demos](#get-the-development-web-package) |
 | [React 19](#try-the-react-editor-on-dev) | The same Web package, Node.js LTS and npm | Build the Vite editor or import its controls |
 
@@ -28,7 +28,7 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 
 ### Choose your desktop
 
-The source installer uses GPUI 0.3.0 for macOS and Windows. Linux uses a separate pinned wgpu port. Use [Rust with rustup](https://rustup.rs/), Git, Python 3.12 or newer, curl and tar. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
+The source installer, workspace and 0.3 release candidate share GPUI 0.3.0 across macOS, Windows and Linux. Use [Rust with rustup](https://rustup.rs/), Git, Python 3.12 or newer, curl and tar. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
 
 #### macOS setup
 
@@ -127,7 +127,7 @@ cd ../glassloom-slider
 cargo run
 ```
 
-Tab to the slider and use Right to reach 55%. Check both ends of the range with a drag. The installer includes the Linux runtime and sets up `gpui_linux`. A software Vulkan adapter can check functionality. Use a hardware adapter for timing.
+Tab to the slider and use Right to reach 55%. Check both ends of the range with a drag. The installer enables both Wayland and X11 through `glassloom::gpui_platform`. A software Vulkan adapter can check functionality. Use a hardware adapter for timing.
 
 ### Try Glass Studio
 
@@ -247,8 +247,8 @@ Add the local dependency under `[dependencies]` in `Cargo.toml`, replacing any r
 glassloom = { path = "vendor/glassloom" }
 ```
 
-- **macOS and Windows** start with `glassloom::gpui_platform::application()`. Opening a window returns a task. Await it or call `opened.detach_and_log_err(cx)` as in the [slider starter](../crates/glassloom/examples/slider.rs). For Windows glass, add `features = ["windows-glass"]` inside the dependency’s braces.
-- **Linux** also needs `gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }` under `[dependencies]`. Start with `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`.
+- **macOS, Linux and Windows** start with `glassloom::gpui_platform::application()`. Opening a window returns a task. Await it or call `opened.detach_and_log_err(cx)` as in the [slider starter](../crates/glassloom/examples/slider.rs).
+- **Windows** enables D3D11 when you add `features = ["windows-glass"]` inside the dependency’s braces.
 - **Workspaces** keep `vendor` at the root, add it to `workspace.exclude` and [inherit the path dependencies](#use-a-cargo-workspace).
 
 Use the types from `glassloom::gpui` in your views. Run `cargo check` and `cargo tree -p glassloom --depth 0`, then [add a glass slider](#add-a-glass-slider). Reinstall into a new path when you want to pick up changes from the checkout.
@@ -266,7 +266,7 @@ my-app/
 
 1. Under `[workspace]`, add `exclude = ["vendor"]` or append `"vendor"` to the existing list. Keep the existing members.
 2. Under `[workspace.dependencies]`, add the [local dependencies for your platform](#integrate-03-into-a-rust-app). Resolve paths from the workspace root.
-3. Under `[dependencies]` in `apps/player/Cargo.toml`, add `glassloom.workspace = true`. On Linux also add `gpui_linux.workspace = true`.
+3. Under `[dependencies]` in `apps/player/Cargo.toml`, add `glassloom.workspace = true`.
 4. Run `cargo check` from `apps/player`.
 
 If Cargo reports that `workspace.package.edition` is missing while loading GPUI, check the location of `vendor` and the root exclusion. Installing inside a member can make Cargo look for the renderer’s workspace settings in your project.
@@ -556,7 +556,7 @@ The offline check compares the active Rust compiler, Cargo, Node, npm, Naga, the
 
 After installing the tools above, run `python3 scripts/check-versions.py --host` online. It verifies the active checkout first, then compares Python and rustup with stable releases. On macOS it also checks the Xcode selected by `xcodebuild` against the App Store and XcodeGen against its latest release. Use the same shell and Python environment you use for builds. Apple's system Python may differ from the interpreter in your virtual environment.
 
-Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux, Windows probe and Windows share receiver workspaces and both npm locks. It also checks Vite in the Web launch example. The audit checks the source installer against stable GPUI and prints the separate registry base.
+Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux, Windows probe and Windows share receiver workspaces and both npm locks. It also checks Vite in the Web launch example. The audit checks the shared GPUI pin against stable releases.
 
 #### Try the latest stable GPUI on Mac
 
@@ -568,11 +568,11 @@ python3 scripts/check-gpui --native-metal --prepare target/gpui-mac
 cargo +stable run --manifest-path target/gpui-mac/glassloom-check/Cargo.toml --example scroll_glass -- --circle-scroll
 ```
 
-The prepared build uses Glassloom’s patched upstream renderer and links to this checkout’s control source. Delete only the prepared directory when finished. Add `--version 0.3.0` to the Python command to reproduce the [GPUI comparison](research.md#standalone-gpui-03). The [Linux compatibility run](../.github/workflows/upstream-gpui.yml) uses the same upstream selection. On Windows, run `python scripts/check-gpui --version 0.3.0 --windows` to run the library tests and check all examples with opaque controls and D3D11. Run `python scripts/check-starters` to build all 14 standalone apps in both modes. The root Cargo workspace and staged registry archives still use the earlier desktop dependency graph. To test the new desktop backend use the installer or the prepared workspace.
+The prepared build uses Glassloom’s patched upstream renderer and links to this checkout’s control source. Delete only the prepared directory when finished. Add `--version 0.3.0` to the Python command to reproduce the [GPUI comparison](research.md#standalone-gpui-03). The [Linux compatibility run](../.github/workflows/upstream-gpui.yml) uses the same upstream selection. On Windows, run `python scripts/check-gpui --version 0.3.0 --windows` to run the library tests and check all examples with opaque controls and D3D11. Run `python scripts/check-starters` to build all 14 standalone apps in both modes. Use `./scripts/prepare` in the project root to build against the same pinned GPUI as the source installer. `./scripts/prepare-linux` runs the same preparation step.
 
 ### Check the development packages on Mac
 
-Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.11 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This builds both desktop source trees and tests the packaged macOS app locally without publishing.
+Use a full `dev` checkout with [the macOS build tools](#macos-setup), Python 3.12 or newer and Node.js. Run from the repository root in a graphical session with Accessibility access for the terminal running the slider check. Choose a new directory for each rehearsal. This prepares the shared desktop sources and tests the packaged macOS app locally without publishing.
 
 ```sh
 python3 scripts/restore-study.py --fetch 'evidence/interaction/apple-27/buttons/*/*.json' 'evidence/interaction/apple-27/buttons/retaps/*/*.json'
@@ -1115,7 +1115,7 @@ Next, [check the Linux session](#linux-setup) or [build the standalone slider](#
 
 Ubuntu ARM64 in UTM with Mesa lavapipe is the **0.3 Linux validation target**. Windows 11 ARM64 in UTM serves the same role for Windows. Run one VM at a time. Confirm Windows is stopped before starting Ubuntu and vice versa. The [recorded checks](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/ubuntu-arm/README.md) cover clean shutdown after resizing, input on GNOME Wayland and XWayland, and AT-SPI. Physical GPUs and moving between monitors are follow-ups.
 
-**Use CPU Vulkan for this guest.** On Ubuntu 26.10 ARM64 in UTM 5.0.9, the default Venus Vulkan run aborted during teardown. A menu replay with virgl OpenGL crashed UTM. Prepare the current 0.3 port and use the [launcher](../scripts/ubuntu-software-vulkan) for each app, including test programs. Older binaries lack the [adapter restriction](../patches/zed-linux-software-vulkan.patch).
+**Use CPU Vulkan for this guest.** On Ubuntu 26.10 ARM64 in UTM 5.0.9, the default Venus Vulkan run aborted during teardown. A menu replay with virgl OpenGL crashed UTM. Prepare the current 0.3 port and use the [launcher](../scripts/ubuntu-software-vulkan) for each app, including test programs. Older binaries lack the [adapter restriction](../patches/upstream/linux-runtime.patch).
 
 After installing the [build packages](#linux-build-packages), open a terminal on the guest desktop in the [development checkout](#run-the-development-slider). Look for a CPU device such as `llvmpipe` in the first command.
 
@@ -1142,9 +1142,10 @@ Drag the crosshair across the surf. It should stay under the pointer at both sca
 
 #### Check Wayland and XWayland on Ubuntu ARM64
 
-Close the slider and stay in the same checkout. Use a GNOME Wayland desktop with both `WAYLAND_DISPLAY` and `DISPLAY` set. The tests open and focus windows. Leave the desktop idle until they finish. For a sparse checkout, first run `git sparse-checkout add evidence/interaction/{splits,nested,menu,navigation,table,targets,rows,edit}/linux` in Bash to fetch the eight reference reports.
+Close the slider and stay in the same checkout. Use a GNOME Wayland desktop with both `WAYLAND_DISPLAY` and `DISPLAY` set. The tests open and focus windows. Leave the desktop idle until they finish. Run the commands below in Bash. In a sparse checkout, first add the reference index with `git sparse-checkout add docs`.
 
 ```sh
+python3 scripts/restore-study.py --fetch evidence/interaction/{splits,nested,menu,navigation,table,targets,rows,edit}/linux/wayland-touch.json
 sudo apt-get install -y xwayland at-spi2-core python3-gi gir1.2-atspi-2.0 libglib2.0-bin dbus-daemon
 cargo build --locked --manifest-path ports/linux/Cargo.toml --target-dir target/ubuntu \
   --example fixture_touch --example switch --example slider
@@ -1158,9 +1159,11 @@ python3 scripts/verify-ubuntu-atspi.py target/ubuntu-atspi.json
 
 Use a fresh touch output directory for each run. The `--ubuntu-fonts` flag selects the [recorded Ubuntu 26.10 layout](https://github.com/cloakyard/glassloom/blob/5e0c9739a941681ceee352230e41d85c1343ca48/evidence/interaction/ubuntu-arm/README.md) for clipped text and line wrapping. Both clients must match exactly. Omit the flag for the original Debian font metrics. Expect 16 reports across eight scripted contact sequences on two clients. Check `session.json` for the CPU adapter and `Vulkan`. The private D-Bus session enables accessibility only for this check. AT-SPI checks focus, the Soundings toggle and the slider’s five-point steps on both clients. These tests do not verify physical touch delivery or frame presentation.
 
+With GPUI 0.3.0 on Ubuntu 26.10 ARM64, GNOME at 1× and llvmpipe Vulkan, all 16 replays passed. The [Wayland adapter](../patches/upstream/ime.patch) preserved marked text across cursor acknowledgments. The [accessibility check](../scripts/check-ubuntu-atspi.py) rejected malformed cache messages from the older adapter on both clients. With the [updated adapters](../patches/upstream/accesskit.patch), four focus checks, four switch callbacks and twelve slider writes passed without a cache warning.
+
 ### Start the Linux window
 
-Use `glassloom::gpui::Application::with_platform(glassloom::gpui_linux::current_platform(false))` with the packaged crate. With the source installer, use the [direct gpui_linux dependency](#integrate-03-into-a-rust-app) shown in the generated app.
+Use `glassloom::gpui_platform::application()` for a windowed app. It calls `Application::with_platform(glassloom::gpui_platform::current_platform(false))`, as in the [slider](../crates/glassloom/examples/slider.rs). One [Glassloom dependency](#integrate-03-into-a-rust-app) supplies the controls, GPUI and Linux platform support.
 
 ### Linux renderer studies
 
