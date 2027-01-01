@@ -1,4 +1,5 @@
 import {readGeometry, watchScale} from "./adaptive.mjs";
+import {uniformScale} from "./canvas.mjs";
 import {getWebGLContext, openGlassRenderer, resizeCanvas} from "./glass.mjs";
 import {materialPaint} from "./material.mjs";
 import {trackMaterial, watchMaterial} from "./luminance.mjs";
@@ -35,7 +36,9 @@ function styledShape(target, finish) {
     }
     const length = /^[\d.]+px$/;
     if (uniform && length.test(tl)) {
-      return {...finish(box, scale, dark, css), radius: Math.min(parseFloat(tl), limit)};
+      const radius = parseFloat(tl);
+      const visual = radius && radius * uniformScale(box, css);
+      return {...finish(box, scale, dark, css), radius: Math.min(visual, limit)};
     }
     const corners = [tl, tr, br, bl];
     if (!corners.every(value => length.test(value))) {
@@ -43,7 +46,8 @@ function styledShape(target, finish) {
     }
     // Computed style exposes requested lengths, before CSS scales
     // overlapping corners to fit a side. Match the actual pointer target.
-    const radii = corners.map(parseFloat);
+    const zoom = uniformScale(box, css);
+    const radii = corners.map(value => parseFloat(value) * zoom);
     const [a, b, c, d] = radii;
     const ratio = Math.min(1, box.width / Math.max(a+b, c+d), box.height / Math.max(a+d, b+c));
     if (ratio < 1) for (let i=0; i<4; i++) radii[i] *= ratio;

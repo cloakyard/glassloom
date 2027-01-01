@@ -102,6 +102,24 @@ function concentricRadii(parent, corners, rtl, child, minimum) {
     radius(2, trailing, bottom), radius(3, leading, bottom)];
 }
 
+// Border radii are local CSS lengths. The measured border box also
+// includes zoom and transforms on ancestors. Compare both axes so an
+// intentional horizontal stretch (e.g. a tab lens) keeps circular ends.
+export function uniformScale(box, css) {
+  let w = parseFloat(css.width), h = parseFloat(css.height);
+  if (css.boxSizing === "content-box") {
+    w += parseFloat(css.paddingLeft) + parseFloat(css.paddingRight) +
+      parseFloat(css.borderLeftWidth) + parseFloat(css.borderRightWidth);
+    h += parseFloat(css.paddingTop) + parseFloat(css.paddingBottom) +
+      parseFloat(css.borderTopWidth) + parseFloat(css.borderBottomWidth);
+  }
+  if (!(w > 0 && h > 0 && box.width > 0 && box.height > 0)) return 1;
+  // Use the longer axis to minimize fractional layout rounding error.
+  const scale = w >= h ? box.width / w : box.height / h;
+  const error = w >= h ? box.height - h * scale : box.width - w * scale;
+  return Math.abs(error) < .05 && Math.abs(scale - 1) > 1e-5 ? scale : 1;
+}
+
 const enclosing = node => node.assignedSlot || node.parentElement || node.getRootNode().host;
 const physicalCorners = ["border-top-left-radius", "border-top-right-radius",
   "border-bottom-right-radius", "border-bottom-left-radius"];
@@ -112,7 +130,7 @@ const physicalCorners = ["border-top-left-radius", "border-top-right-radius",
 export function concentricLayer(target, finish = () => ({}), options = {}) {
   const win = target.ownerDocument.defaultView;
   let host, chain, motion, connected, events, changes, resize, invalidate, animations;
-  let original, applied, generated, previous, pending;
+  let original, applied, generated, previous, pending, localScale;
   if (!Number.isFinite(options.minimum ?? 0) || options.minimum < 0) {
     throw new RangeError("Invalid minimum corner radius");
   }
@@ -183,18 +201,22 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
     // The surface watches the target's size and wakes when it returns.
     if (invalidate && connected !== target.isConnected) bind();
     const parent = host ?? enclosing(target);
+    localScale = uniformScale(box, win.getComputedStyle(target));
     if (!parent) return [0, 0, 0, 0];
     const outer = parent.getBoundingClientRect();
     const css = win.getComputedStyle(parent);
-    const length = (v, axis) => (parseFloat(v) || 0) * (v.endsWith("%") ? axis/100 : 1);
+    const zoom = uniformScale(outer, css);
+    const length = (v, axis) => (parseFloat(v) || 0) * (v.endsWith("%") ? axis/100 : zoom);
     const corners = physicalCorners.map(key => {
       const value = css.getPropertyValue(key);
-      if (value.endsWith("px") && !value.includes(" ")) return parseFloat(value);
+      if (value.endsWith("px") && !value.includes(" ")) return parseFloat(value) * zoom;
       // The continuous child has one radius per corner. Fit both axes.
       const [x,y=x] = value.split(" ");
       return Math.min(length(x, outer.width), length(y, outer.height));
     });
-    return concentricRadii(outer, corners, css.direction === "rtl", box, options.minimum ?? 0);
+    const minimum = options.minimum ?? 0;
+    return concentricRadii(outer, corners, css.direction === "rtl", box,
+      Number.isFinite(minimum) ? minimum * localScale : NaN);
   }
   return {target,
     observeGeometry(schedule) {
@@ -211,7 +233,8 @@ export function concentricLayer(target, finish = () => ({}), options = {}) {
     present() {
       // The solid path skips material(). Keep the same target there and
       // wait until after the shader's layout reads to write the CSS.
-      const radii = pending ?? resolve(target.getBoundingClientRect());
+      const visual = pending ?? resolve(target.getBoundingClientRect());
+      const radii = localScale === 1 ? visual : visual.map(r => r / localScale);
       pending = undefined;
       if (!previous || radii.some((r,i) => r !== previous[i])) {
         target.style.borderRadius = radii.map(r => r+"px").join(" ");

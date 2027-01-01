@@ -58,28 +58,34 @@ async function setup({backend, samples, scale}) {
   function bounds(el, x, y, width, height) {
     Object.assign(el.style,{left:x+"px",top:y+"px",width:width+"px",height:height+"px"});
   }
-  function set(i) {
+  function set(i, zoom = 1) {
+    // Keep the painted frames identical while scaling a face directly and
+    // a concentric control through an ancestor, as during a press.
+    uneven.style.scale = String(zoom);
     if (i === -1) {
-      bounds(uneven,204,44,72,72);
-      uneven.style.borderRadius="36px";
+      bounds(uneven,240-36/zoom,80-36/zoom,72/zoom,72/zoom);
+      uneven.style.borderRadius=36/zoom+"px";
       test.continuous=false;
       return;
     }
+    host.style.transformOrigin = "0 0";
+    host.style.transform = zoom === 1 ? "" : "scale("+zoom+")";
+    host.style.width = host.style.height = 160/zoom+"px";
     const {width:w,height:h,corners,continuous,margins,parent,minimum,rtl} = samples[i];
     bounds(ellipse,80-w/2,80-h/2,w,h);
-    bounds(uneven,240-w/2,80-h/2,w,h);
+    bounds(uneven,240-w/2/zoom,80-h/2/zoom,w/zoom,h/zoom);
     uneven.dir = rtl ? "rtl" : "ltr";
     const [topLeading,topTrailing,bottomTrailing,bottomLeading] = corners;
     const tile = {x:0,y:0,width:w,height:h};
     const shape = createContainerShape(tile,{topLeading,topTrailing,bottomTrailing,bottomLeading},
       {direction:uneven.dir,style:continuous?"continuous":"circular"});
-    uneven.style.borderRadius = shape.radiiIn(tile).map(r => r+"px").join(" ");
+    uneven.style.borderRadius = shape.radiiIn(tile).map(r => r/zoom+"px").join(" ");
     const [top,leading,bottom,trailing] = margins;
-    host.style.borderRadius = parent+"px";
+    host.style.borderRadius = parent/zoom+"px";
     host.dir = uneven.dir;
-    options.minimum = minimum;
+    options.minimum = minimum/zoom;
     const child = {x:(rtl ? trailing : leading),y:top,width:160-leading-trailing,height:160-top-bottom};
-    bounds(concentric,child.x,child.y,child.width,child.height);
+    bounds(concentric,child.x/zoom,child.y/zoom,child.width/zoom,child.height/zoom);
     test.continuous = continuous;
   }
   const finish = () => test.shift === null ? {strength:test.strength, brightness:1, rim:0, highlight:0, halo:0} : {strength:test.strength};
@@ -118,8 +124,8 @@ async function setup({backend, samples, scale}) {
       }
     },
   });
-  test.change = ([i,shift,strength]) => {
-    set(i);
+  test.change = ([i,shift,strength,zoom]) => {
+    set(i,zoom);
     test.shift = shift;
     test.strength = strength;
     test.surface.invalidate();
@@ -160,8 +166,8 @@ async function replay(browser,backend,scale,theme) {
   const native = await sharp(join(source,"swiftui-"+scale+".png")).greyscale().raw().toBuffer();
   assert.equal(native.length, samples.length*480*160*scale*scale);
   const scores = [], frames = [];
-  async function capture(i,shift=null,strength=.5) {
-    const count = await page.evaluate(args => test.change(args), [i, shift, strength]);
+  async function capture(i,shift=null,strength=.5,zoom=1) {
+    const count = await page.evaluate(args => test.change(args), [i, shift, strength, zoom]);
     await page.waitForFunction(n => test.state?.reason || (test.frames>n &&
       (test.state?.backend || test.state?.mode==="Opaque")),count);
     const state = await page.evaluate(() => test.state);
@@ -184,10 +190,16 @@ async function replay(browser,backend,scale,theme) {
   assert(frames[0].equals(frames.at(-1)), "Changing shape must not retain the previous mask");
   const responses = [];
   if (visible) {
+    for (const i of [0,1,3]) for (const zoom of [.5,2]) {
+      const scaled = await capture(i,null,.5,zoom);
+      assert(frames[i].equals(scaled), label+" scaled corners "+i+" at "+zoom);
+    }
+    await capture(0);
     // The directional crest may change color, never a circular silhouette.
     // Compare each pixel with its quarter-turn around the same pixel center.
     for (const strength of [0,.5,1]) {
       const disk = await capture(-1,null,strength);
+      assert(disk.equals(await capture(-1,null,strength,2)), label+" scaled circle "+strength);
       const at=(x,y)=>disk[(44*scale+y)*480*scale+204*scale+x];
       let error=0, mismatch=0, radialError=0;
       const side=72*scale;
