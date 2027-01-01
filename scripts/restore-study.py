@@ -3,6 +3,7 @@
 import argparse
 import filecmp
 import json
+import os
 from pathlib import Path
 from shutil import copyfileobj
 import subprocess
@@ -11,6 +12,23 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 REVISION = json.loads((ROOT / "docs/studies.json").read_text())["revision"]
 REMOTE = "https://github.com/cloakyard/glassloom.git"
+
+
+def fetch_inputs(scratch, specs):
+    # Some runners disable lazy fetches. Resolve globs in the scratch index
+    # and request just the missing blobs, once even for repeated frames.
+    subprocess.run(["git", "read-tree", REVISION], cwd=scratch, check=True)
+    entries = subprocess.check_output(
+        ["git", "ls-files", "--format=%(objectname)", "--error-unmatch", "--", *specs], cwd=scratch)
+    objects = b"".join(sorted(set(entries.splitlines(keepends=True))))
+    status = subprocess.check_output(
+        ["git", "cat-file", "--batch-check=%(objectname)"], cwd=scratch,
+        input=objects, env=dict(os.environ, GIT_NO_LAZY_FETCH="1"))
+    missing = [row.split()[0] for row in status.splitlines() if row.endswith(b" missing")]
+    if missing:
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head",
+                        "--filter=blob:none", "--stdin", "origin"], cwd=scratch,
+                       input=b"\n".join(missing) + b"\n", check=True)
 
 
 def restore(paths, *, fetch=False, root=ROOT):
@@ -38,8 +56,6 @@ def restore(paths, *, fetch=False, root=ROOT):
                                  stderr=subprocess.DEVNULL).returncode
         if fetch:
             git("remote", "add", "origin", REMOTE)
-            # A cached revision may itself come from a blobless checkout.
-            git("config", "remote.origin.promisor", "true")
             if missing:
                 # An alternate exposes refs without its shallow boundaries.
                 # Older Git walks their absent parents during fetch negotiation.
@@ -50,6 +66,8 @@ def restore(paths, *, fetch=False, root=ROOT):
         # Git's default * crosses directory boundaries. Request only the named levels.
         specs = [":(glob)" + p + ("**" if p.endswith("/") else "") if any(c in p for c in "*?[")
                  else p for p in paths]
+        if fetch:
+            fetch_inputs(scratch, specs)
         git("restore", "--source", REVISION, "--worktree", "--", *specs)
         pending = []
         for src in (scratch / "evidence").rglob("*"):

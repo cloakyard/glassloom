@@ -54,6 +54,7 @@ class RestoreStudy(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "--fetch"):
                 restore(["evidence/dark"], root=self.root)
 
+    @patch.dict(os.environ, GIT_NO_LAZY_FETCH="1")
     def test_filtered_checkout_fetches_only_in_scratch(self):
         self.git("config", "uploadpack.allowFilter", "true")
         self.git("config", "uploadpack.allowAnySHA1InWant", "true")
