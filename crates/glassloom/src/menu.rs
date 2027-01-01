@@ -26,13 +26,13 @@ pub use surface::GlassMenuSurface;
 
 const DESKTOP_ROW: f32 = 24.;
 
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 struct MenuIds {
     panel: crate::windows_access::NodeId,
     rows: Vec<crate::windows_access::NodeId>,
 }
 
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 impl MenuIds {
     fn new() -> Self {
         Self {
@@ -75,7 +75,7 @@ struct State {
     early_hover: Option<contact::EarlyHover>,
     pending: Option<gpui::Task<()>>,
     scrolls: Vec<ScrollHandle>,
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     menu_ids: Vec<MenuIds>,
     trigger: gpui::Bounds<gpui::Pixels>,
     reveals: Vec<Opening>,
@@ -118,7 +118,7 @@ impl State {
             early_hover: None,
             pending: None,
             scrolls: vec![ScrollHandle::new()],
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             menu_ids: vec![MenuIds::new()],
             trigger: Default::default(),
             reveals: Vec::new(),
@@ -226,7 +226,7 @@ impl State {
                 self.scrolls.truncate(common + 1);
                 self.scrolls
                     .resize_with(tracking.path.len() + 1, ScrollHandle::new);
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 {
                     self.menu_ids.truncate(common + 1);
                     self.menu_ids
@@ -314,7 +314,7 @@ pub(crate) struct ToolbarMenu(Entity<State>);
 
 #[derive(Clone)]
 struct ToolbarTrigger {
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     parent: crate::windows_access::NodeId,
     diameter: gpui::Pixels,
     material: crate::toolbar::ToolbarMaterial,
@@ -424,7 +424,7 @@ impl GlassMenu {
         material: crate::toolbar::ToolbarMaterial,
         menu: ToolbarMenu,
         commands: GlassMenuItems,
-        #[cfg(target_os = "windows")] parent: crate::windows_access::NodeId,
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))] parent: crate::windows_access::NodeId,
     ) -> Self {
         self.commands = commands;
         self.surface = self
@@ -432,7 +432,7 @@ impl GlassMenu {
             .strength(material.strength())
             .opaque(material.opaque);
         self.toolbar = Some(ToolbarTrigger {
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             parent,
             diameter,
             material,
@@ -979,7 +979,7 @@ impl RenderOnce for GlassMenu {
         let rtl = direction.is_rtl();
         let (back, forward) = direction.edges("left", "right");
         let geometry = state.clone();
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let parent = self.toolbar.as_ref().map(|trigger| trigger.parent);
         let mut trigger = if position.is_some() {
             div().id(self.id).absolute().top_0().left_0().size_0()
@@ -1156,7 +1156,7 @@ impl RenderOnce for GlassMenu {
                     });
             }
         }
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         if position.is_none() {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Button);

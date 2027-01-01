@@ -74,12 +74,16 @@ class Installer(unittest.TestCase):
         app = installer["install_app"]
         self.assertIn("tab-search", installer["STARTERS"])
         self.assertIn("aperture", installer["STARTERS"])
+        def stub(path, target):
+            (path / "gpui").mkdir(parents=True)
+            (path / "gpui/Cargo.lock").write_text("fixture")
+
         for starter in installer["STARTERS"]:
             for platform in ("macos", "windows", "linux"):
                 dest = self.root / platform / starter
                 dest.parent.mkdir(exist_ok=True)
                 with self.subTest(starter=starter, platform=platform), patch.dict(
-                        app.__globals__, install_library=lambda path, target: path.mkdir()):
+                        app.__globals__, install_library=stub):
                     app(dest, platform, starter)
                     manifest = tomllib.loads((dest / "Cargo.toml").read_text())
                     self.assertEqual("gpui_linux" in manifest["dependencies"], platform == "linux")
@@ -87,6 +91,10 @@ class Installer(unittest.TestCase):
                     self.assertEqual("windows-glass" in manifest.get("features", {}), platform == "windows")
                     src = dest / "src"
                     self.assertTrue((src / "main.rs").is_file())
+                    if platform != "linux":
+                        self.assertEqual((dest / "Cargo.lock").read_text(), "fixture")
+                        self.assertIn("glassloom::gpui_platform::", (src / "main.rs").read_text())
+                        self.assertEqual("gpui" in manifest["dependencies"], starter in ("library", "lightbox"))
                     photos = {p.relative_to(src).as_posix() for p in src.rglob("*.jpg")}
                     expected = {"glass-studio": {"fieldwork/coast.jpg", "fieldwork/river.jpg"},
                                 "aperture": {"fieldwork/coast.jpg", "fieldwork/river.jpg", "aperture/prism.jpg"},
@@ -128,15 +136,19 @@ class Installer(unittest.TestCase):
 
         tools = runpy.run_path(str(INSTALL.with_name("check-starters")))
         vendor = self.dest / "vendor/glassloom"
-        (vendor / "gpui").mkdir(parents=True)
-        (vendor / "gpui/Cargo.toml").touch()
+        (vendor / "gpui/crates/gpui").mkdir(parents=True)
+        gpui = vendor / "gpui/crates/gpui/Cargo.toml"
+        gpui.write_text('[package]\nversion="0.0.0"\n')
         manifest = vendor / "Cargo.toml"
         version = tomllib.loads((INSTALL.parents[1] / "crates/glassloom/Cargo.toml").read_text())["package"]["version"]
         for actual in ("0.0.0", version):
-            manifest.write_text(f'[package]\nname="glassloom"\nversion="{actual}"\n[dependencies.gpui]\npath="gpui"\n')
+            manifest.write_text(f'[package]\nname="glassloom"\nversion="{actual}"\n[dependencies.gpui]\npath="gpui/crates/gpui"\n')
             if actual != version:
                 with self.assertRaisesRegex(ValueError, "version"):
                     tools["check_vendor"](self.dest, "windows")
+        with self.assertRaisesRegex(ValueError, "needs GPUI"):
+            tools["check_vendor"](self.dest, "windows")
+        gpui.write_text('[package]\nversion="0.3.0"\n')
         self.assertEqual(tools["check_vendor"](self.dest, "windows"), vendor)
         check = tools["check_dependencies"]
         dep = dict(name="glassloom", path=str(vendor))

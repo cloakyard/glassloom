@@ -163,7 +163,7 @@ fn text_peer(
         .inset_0()
         .size_full(),
     );
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     let label = {
         use crate::windows_access::*;
         let mut node = Node::new(if announce { Role::Status } else { Role::Label });

@@ -4,8 +4,10 @@ import argparse
 from hashlib import sha256
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -15,22 +17,25 @@ PREFIX = "aarch64-w64-mingw32-"
 DEFAULTS = ["surface", "opaque", "library", "slider", "switch", "ranges"]
 
 
-def toolchain(stage):
-    # GPUI embeds its DPI manifest automatically only on a Windows build host.
-    # rustc recognizes the -clang suffix and uses the compiler driver protocol.
-    subprocess.run([PREFIX + "windres", "-i", "resources/windows/gpui.rc",
-                    "-O", "coff", "-o", stage / "manifest.o"],
-                   cwd=ROOT / ".deps/gpui", check=True)
-    # A random absolute linker path would invalidate every cached dependency.
-    # Keep the name stable until the resource changes and resolve it via PATH.
-    digest = sha256((stage / "manifest.o").read_bytes()).hexdigest()[:16]
-    linker = stage / f"gpui-{digest}-clang"
-    linker.write_text('#!/bin/sh\nexec aarch64-w64-mingw32-clang "$@" "$(dirname "$0")/manifest.o"\n')
-    linker.chmod(0o755)
+def toolchain(stage, renderer):
+    # Standalone GPUI embeds the DPI manifest even on a cross-build. The
+    # archived renderer needs the link wrapper only on a non-Windows host.
+    linker = PREFIX + "clang"
+    if renderer is not None:
+        subprocess.run([PREFIX + "windres", "-i", "resources/windows/gpui.rc",
+                        "-O", "coff", "-o", stage / "manifest.o"],
+                       cwd=renderer, check=True)
+        # A random absolute linker path would invalidate every cached dependency.
+        # Keep the name stable until the resource changes and resolve it via PATH.
+        digest = sha256((stage / "manifest.o").read_bytes()).hexdigest()[:16]
+        linker = stage / f"gpui-{digest}-clang"
+        linker.write_text('#!/bin/sh\nexec aarch64-w64-mingw32-clang "$@" "$(dirname "$0")/manifest.o"\n')
+        linker.chmod(0o755)
+        linker = linker.name
     env = os.environ.copy()
     env.setdefault("CARGO_TARGET_DIR", str(ROOT / "target/windows-arm64"))
     env.update(PATH=str(stage) + os.pathsep + env["PATH"],
-               CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=linker.name,
+               CARGO_TARGET_AARCH64_PC_WINDOWS_GNULLVM_LINKER=linker,
                CC_aarch64_pc_windows_gnullvm=PREFIX + "clang",
                CXX_aarch64_pc_windows_gnullvm=PREFIX + "clang++",
                AR_aarch64_pc_windows_gnullvm="llvm-ar", CARGO_INCREMENTAL="0",
@@ -38,14 +43,16 @@ def toolchain(stage):
     return env
 
 
-def build(names, env, *, glass):
+def build(names, env, workspace, *, glass):
     command = ["cargo", "build", "--locked", "-p", "glassloom", "--target", TARGET,
                "--message-format=json-render-diagnostics"]
     if glass:
         command.extend(["--features", "windows-glass"])
+    else:
+        command.append("--no-default-features")
     for name in names:
         command.extend(["--example", name])
-    log = subprocess.check_output(command, cwd=ROOT, env=env)
+    log = subprocess.check_output(command, cwd=workspace, env=env)
     examples = {msg["target"]["name"]: Path(msg["executable"])
                 for msg in map(json.loads, log.splitlines())
                 if msg.get("executable") and "example" in msg["target"]["kind"]}
@@ -53,12 +60,26 @@ def build(names, env, *, glass):
         yield name if glass else "opaque", examples[name]
 
 
-def package(names, output):
-    subprocess.run([ROOT / "scripts/prepare"], cwd=ROOT, check=True)
+def package(names, output, *, registry=False):
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         stage = Path(temp)
-        env = toolchain(stage)
+        if registry:
+            # Rehearse the archived registry graph separately during the switch.
+            subprocess.run([ROOT / "scripts/prepare"], cwd=ROOT, check=True)
+            workspace, renderer = ROOT, ROOT / ".deps/gpui"
+        else:
+            version = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
+            tree = stage / "gpui"
+            subprocess.run([sys.executable, ROOT / "scripts/check-gpui", "--windows",
+                            "--version", version, "--prepare", tree], check=True)
+            workspace, renderer = tree / "glassloom-check", None
+        env = toolchain(stage, renderer)
+        if not registry:
+            # Resolve the example package once against the upstream lock. Both
+            # variants must subsequently use that exact dependency graph.
+            subprocess.run(["cargo", "tree", "--target", TARGET, "--depth", "0"],
+                           cwd=workspace, env=env, check=True)
         payload = stage / "apps.zip"
         with ZipFile(payload, "w") as archive:
             # Both variants produce surface.exe. Save the glass build first.
@@ -66,7 +87,7 @@ def package(names, output):
                                  (False, ["surface"] if "opaque" in names else [])]:
                 if not batch:
                     continue
-                for name, binary in build(batch, env, glass=glass):
+                for name, binary in build(batch, env, workspace, glass=glass):
                     dest = stage / "stripped.exe"
                     subprocess.run(["llvm-strip", "-o", dest, binary], check=True)
                     info = subprocess.check_output(["llvm-readobj", "--coff-resources", dest])
@@ -83,6 +104,8 @@ def package(names, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", action="store_true",
+                        help="recheck the existing registry candidate instead of GPUI 0.3.0")
     parser.add_argument("-o", "--output", type=Path, default=ROOT / "target/Glassloom-Windows-ARM64.zip",
                         help="new ZIP file, existing files are preserved")
     parser.add_argument("examples", nargs="*", default=DEFAULTS,
@@ -94,6 +117,6 @@ if __name__ == "__main__":
     if args.output.exists():
         parser.error(f"{args.output} already exists, choose another output")
     try:
-        package(list(dict.fromkeys(args.examples)), args.output.absolute())
+        package(list(dict.fromkeys(args.examples)), args.output.absolute(), registry=args.registry)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.error(str(error))

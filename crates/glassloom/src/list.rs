@@ -450,7 +450,7 @@ impl RenderOnce for GlassList {
         #[cfg(not(all(target_os = "macos", not(gpui_accesskit))))]
         let accent = None;
         let colors = SidebarColors::new(dark, active, crate::reduced_transparency(w), accent);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let tree_id = crate::windows_access::node_id(self.id.clone(), w, cx);
         #[cfg(any(gpui_accesskit, target_os = "windows", target_os = "macos"))]
         let label = tree_label(&self.sections);
@@ -496,7 +496,7 @@ impl RenderOnce for GlassList {
                         .child(title.clone());
                     #[cfg(gpui_accesskit)]
                     let header = header.role(gpui::Role::Heading).aria_label(title.clone());
-                    #[cfg(target_os = "windows")]
+                    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                     let header = {
                         use crate::windows_access::*;
                         let mut node = Node::new(Role::Heading);
@@ -516,7 +516,7 @@ impl RenderOnce for GlassList {
                     return header.into_any_element();
                 };
                 let id = row.id;
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 let row_id = crate::windows_access::node_id(("sidebar-row", id), _w, _cx);
                 let selected = state.selection == Some(id);
                 let open = *branch && state.is_expanded(id);
@@ -621,7 +621,7 @@ impl RenderOnce for GlassList {
                         .on_a11y_action(gpui::AccessibleAction::Click, move |_, w, cx| {
                             accessible_toggle(w, cx)
                         });
-                    #[cfg(target_os = "windows")]
+                    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                     let disclosure = {
                         // The pinned UIA adapter lacks ExpandCollapsePattern.
                         // Keep the painted button operable independently of selection.
@@ -667,7 +667,7 @@ impl RenderOnce for GlassList {
                         let select = select.clone();
                         move |_, w, cx| select(w, cx)
                     });
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 let mut line = {
                     use crate::windows_access::*;
                     let mut node = Node::new(Role::TreeItem);
@@ -740,7 +740,7 @@ impl RenderOnce for GlassList {
             .tab_stop(true)
             .child(taps.reset_on_input())
             .child(items);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let list = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Tree);

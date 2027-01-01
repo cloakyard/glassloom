@@ -1,0 +1,449 @@
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1546,6 +1546,8 @@
+     glass_reveal_pending: bool,
+     host_increased_contrast: bool,
+     system_increased_contrast: bool,
++    #[cfg(target_os = "windows")]
++    windows_display: (Option<[u32; 2]>, bool),
+     requested_width: Option<Pixels>,
+     layout_engine: Option<TaffyLayoutEngine>,
+     pub(crate) root: Option<AnyView>,
+@@ -2766,6 +2768,8 @@
+             glass_reveal_pending: false,
+             host_increased_contrast: false,
+             system_increased_contrast: cx.increased_contrast,
++            #[cfg(target_os = "windows")]
++            windows_display: cx.windows_display,
+             requested_width: None,
+             layout_engine: Some(TaffyLayoutEngine::new()),
+             root: None,
+@@ -4236,6 +4240,10 @@
+     pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
+         // Keep foregrounds, deferred paint and the backdrop in the same mode.
+         self.system_increased_contrast = cx.increased_contrast;
++        #[cfg(target_os = "windows")]
++        {
++            self.windows_display = cx.windows_display;
++        }
+         // Drain every draw in profiler builds so a previous frame's
+         // first-invalidation timestamp can't be attributed to this one.
+         #[cfg(feature = "profiler")]
+@@ -5615,6 +5623,18 @@
+         }
+     }
+ 
++    /// System window fill and text ink in a Windows contrast theme.
++    #[cfg(target_os = "windows")]
++    pub fn windows_contrast_colors(&self) -> Option<[u32; 2]> {
++        self.windows_display.0
++    }
++
++    /// Whether Windows requests opaque layers for legibility.
++    #[cfg(target_os = "windows")]
++    pub fn reduced_transparency(&self) -> bool {
++        self.windows_display.1
++    }
++
+     /// Whether either the host or the desktop requires increased contrast.
+     pub fn increased_contrast(&self) -> bool {
+         self.host_increased_contrast || self.system_increased_contrast
+@@ -5717,7 +5737,7 @@
+             finish,
+             group_edge,
+         } = lens;
+-        if !cfg!(target_os = "linux") {
++        if !cfg!(any(target_os = "linux", target_os = "windows")) {
+             return false;
+         }
+         self.invalidator.debug_assert_paint();
+--- a/crates/gpui_renderer_d3d11/Cargo.toml
++++ b/crates/gpui_renderer_d3d11/Cargo.toml
+@@ -28,6 +28,7 @@
+ parking_lot.workspace = true
+ windows = { workspace = true, features = [
+     "Win32_Graphics_Direct3D",
++    "Win32_Graphics_Direct3D_Fxc",
+     "Win32_Graphics_Direct3D11",
+     "Win32_Graphics_DirectComposition",
+     "Win32_Graphics_Dxgi_Common",
+--- a/crates/gpui_renderer_d3d11/src/directx_renderer.rs
++++ b/crates/gpui_renderer_d3d11/src/directx_renderer.rs
+@@ -105,7 +105,13 @@
+     annotation: Option<ID3DUserDefinedAnnotation>,
+ }
+ 
++#[path = "glass_shader.rs"]
++mod glass_shader;
++#[path = "windows_glass.rs"]
++mod windows_glass;
++
+ struct DirectXResources {
++    glass: windows_glass::Glass,
+     // Direct3D rendering objects
+     swap_chain: IDXGISwapChain1,
+     render_target: Option<ID3D11Texture2D>,
+@@ -436,15 +442,26 @@
+             .and_then(|devices| devices.annotation.clone())
+             .filter(|annotation| unsafe { annotation.GetStatus().as_bool() });
+ 
+-        if !scene.quads.is_empty() {
+-            let _annotation = annotation.as_ref().map(|annotation| {
+-                Annotation::new(
+-                    annotation,
+-                    HSTRING::from(format!("opaque quads ({})", scene.quads.len())),
+-                )
+-            });
+-            self.draw_opaque_quads(scene.quads.len())?;
+-        }
++        // Only prepaint quads before the next backdrop read. The opaque
++        // shader uses global quad indices, so preserve the depth scale.
++        let mut scan = scene.batches();
++        let mut end = 0;
++        let mut next_interval = || {
++            let start = end;
++            if scene.backdrops.is_empty() {
++                end = scene.quads.len();
++            } else {
++                for batch in scan.by_ref() {
++                    match batch {
++                        PrimitiveBatch::Quads(range) => end = range.end,
++                        PrimitiveBatch::Backdrops(_) => break,
++                        _ => {}
++                    }
++                }
++            }
++            start..end
++        };
++        self.draw_opaque_quads(next_interval())?;
+ 
+         let mut quad_cursor: u32 = 0;
+         let mut path_tile_cursor = 0;
+@@ -489,7 +506,11 @@
+                 PrimitiveBatch::Surfaces(range) => self.draw_surfaces(&scene.surfaces[range]),
+                 // Native views are only composited on macOS.
+                 PrimitiveBatch::NativeViews(_) => Ok(()),
+-                PrimitiveBatch::Backdrops(_) => unreachable!("glass painting requires Linux wgpu"),
++                PrimitiveBatch::Backdrops(range) => {
++                    self.draw_glass(&scene.backdrops[range])?;
++                    self.set_viewport_depth_range(0., 1.)?;
++                    self.draw_opaque_quads(next_interval())
++                }
+             }
+             .with_context(|| {
+                 format!(
+@@ -605,7 +626,7 @@
+         Ok(())
+     }
+ 
+-    fn draw_opaque_quads(&self, quad_count: usize) -> Result<()> {
++    fn draw_opaque_quads(&self, range: std::ops::Range<usize>) -> Result<()> {
+         let devices = self.devices.as_ref().context("devices missing")?;
+         self.pipelines.opaque_quad_pipeline.draw(
+             &devices.device_context,
+@@ -614,7 +635,8 @@
+                 .batch_params_buffer
+                 .as_ref()
+                 .context("batch params buffer missing")?,
+-            quad_count as u32,
++            range.start as u32,
++            range.len() as u32,
+         )
+     }
+ 
+@@ -979,6 +1001,7 @@
+ 
+         Ok(Self {
+             swap_chain,
++            glass: Default::default(),
+             render_target: Some(render_target),
+             render_target_view,
+             depth_stencil_texture,
+@@ -1351,15 +1374,16 @@
+         device_context: &ID3D11DeviceContext,
+         quad_pipeline: &PipelineState<Quad>,
+         batch_params_buffer: &ID3D11Buffer,
++        first: u32,
+         quad_count: u32,
+     ) -> Result<()> {
+         if quad_count == 0 {
+             return Ok(());
+         }
+-        quad_pipeline.ensure_range(0, quad_count)?;
++        quad_pipeline.ensure_range(first, quad_count)?;
+         // Drawing front to back lets the depth test skip pixels that a later
+         // quad already covers.
+-        update_batch_start(device_context, batch_params_buffer, quad_count - 1)?;
++        update_batch_start(device_context, batch_params_buffer, first + quad_count - 1)?;
+         set_pipeline_state(
+             device_context,
+             slice::from_ref(&quad_pipeline.instances.view),
+@@ -1791,7 +1815,27 @@
+ 
+     macro_rules! compiled_shader {
+         ($name:literal) => {
+-            include_bytes!(concat!(env!("OUT_DIR"), "/", $name, ".cso"))
++            {
++                let bytes = include_bytes!(concat!(env!("OUT_DIR"), "/", $name, ".cso"));
++                // Cross-compiled debug builds have no Windows SDK compiler.
++                #[cfg(debug_assertions)]
++                if bytes.is_empty() {
++                    static CACHE: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
++                    if let Some(code) = CACHE.get() {
++                        return Ok(code);
++                    }
++                    let (entry, profile) = if let Some(name) = $name.strip_suffix("_vs") {
++                        (format!("{name}_vertex"), c"vs_4_1")
++                    } else {
++                        (format!("{}_fragment", $name.trim_end_matches("_ps")), c"ps_4_1")
++                    };
++                    let code = super::glass_shader::compile_source(
++                        include_bytes!("shaders.hlsl"), &std::ffi::CString::new(entry)?, profile,
++                    )?;
++                    return Ok(CACHE.get_or_init(|| code));
++                }
++                bytes
++            }
+         };
+     }
+ 
+--- a/crates/gpui_platform_windows/src/gpui_platform_windows.rs
++++ b/crates/gpui_platform_windows/src/gpui_platform_windows.rs
+@@ -1,5 +1,7 @@
+ #![cfg(target_os = "windows")]
+ 
++mod touch;
++mod touch_input;
+ mod clipboard;
+ mod destination_list;
+ mod dialog;
+--- a/crates/gpui_platform_windows/src/window.rs
++++ b/crates/gpui_platform_windows/src/window.rs
+@@ -94,6 +94,7 @@
+ }
+ 
+ pub(crate) struct WindowsWindowInner {
++    pub(crate) touch: crate::touch::DirectInput,
+     hwnd: HWND,
+     platform: Weak<WindowsPlatformInner>,
+     pub(crate) destroyed: Cell<bool>,
+@@ -290,6 +291,7 @@
+ 
+         Ok(Rc::new(Self {
+             hwnd,
++            touch: crate::touch::DirectInput::new(),
+             platform: context.platform.clone(),
+             destroyed: Cell::new(false),
+             dialog_owner: crate::dialog::DialogOwner::new(hwnd),
+@@ -1108,7 +1110,9 @@
+ 
+     fn a11y_init(&self, callbacks: gpui::A11yCallbacks) {
+         let action_handler = A11yActionHandler(callbacks.action);
+-        let is_focused = unsafe { GetForegroundWindow() } == self.inner.hwnd;
++        // WM_SETFOCUS can precede adapter creation while the foreground
++        // window still belongs to the launcher. Use this thread's input queue.
++        let is_focused = unsafe { GetFocus() } == self.inner.hwnd;
+ 
+         let adapter = accesskit_windows::Adapter::new(
+             accesskit_windows::HWND(self.inner.hwnd.0),
+--- a/crates/gpui_platform_windows/src/events.rs
++++ b/crates/gpui_platform_windows/src/events.rs
+@@ -87,6 +87,9 @@
+         wparam: WPARAM,
+         lparam: LPARAM,
+     ) -> LRESULT {
++        if self.handle_touch_message(handle, msg, wparam) {
++            return LRESULT(0);
++        }
+         let handled = match msg {
+             // `DefWindowProc` answers `MA_NOACTIVATE` for a left click on `HTCAPTION`.
+             // The activation is only triggered when `DefWindowProc` handles the following `WM_NCLBUTTONDOWN`.
+--- a/crates/gpui_platform_windows/src/touch_input.rs
++++ b/crates/gpui_platform_windows/src/touch_input.rs
+@@ -108,7 +108,7 @@
+         if msg == WM_POINTERDOWN && !unsafe { GetCapture() }.is_invalid() {
+             return true;
+         }
+-        let scale = self.state.borrow().scale_factor;
++        let scale = self.state.scale_factor.get();
+         let at = [client.x as f32 / scale, client.y as f32 / scale];
+         let sample_time = Duration::from_millis(info.dwTime.into());
+         let send = |action| self.emit_touch(action, sample_time);
+@@ -120,17 +120,13 @@
+         true
+     }
+ 
+-    fn emit_touch(&self, action: Action, sample_time: Duration) -> bool {
+-        let Some(mut send) = self.state.borrow_mut().callbacks.input.take() else {
++    fn emit_touch(&self, mut event: Action, sample_time: Duration) -> bool {
++        event.sample_time = sample_time;
++        let Some(mut send) = self.state.callbacks.input.take() else {
+             return false;
+         };
+-        let claimed = super::touch_events::dispatch(
+-            action,
+-            sample_time,
+-            super::current_modifiers(),
+-            &mut send,
+-        );
+-        self.state.borrow_mut().callbacks.input = Some(send);
+-        claimed
++        send(gpui::PlatformInput::Touch(event));
++        self.state.callbacks.input.set(Some(send));
++        true
+     }
+ }
+--- a/crates/gpui_platform_windows/Cargo.toml
++++ b/crates/gpui_platform_windows/Cargo.toml
+@@ -58,6 +58,7 @@
+     "Win32_System_StationsAndDesktops",
+     "Win32_System_SystemInformation",
+     "Win32_System_SystemServices",
++    "Win32_UI_Accessibility",
+     "Win32_UI_Controls",
+     "Win32_UI_HiDpi",
+     "Win32_UI_Input_Ime",
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -3123,6 +3123,9 @@
+     DisableAnimations(bool),
+     /// Use the increased-contrast material.
+     IncreaseContrast(bool),
++    /// Windows contrast themes and the request to replace transparent layers.
++    #[cfg(target_os = "windows")]
++    WindowsDisplay(Option<[u32; 2]>, bool),
+ }
+ 
+ /// The appearance of the window, as defined by the operating system.
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1061,6 +1061,8 @@
+     system_reduce_motion: bool,
+     animations_disabled: bool,
+     pub(crate) increased_contrast: bool,
++    #[cfg(target_os = "windows")]
++    pub(crate) windows_display: (Option<[u32; 2]>, bool),
+     /// Origin of the shared clock that phase-locks synced repeating animations.
+     pub(crate) synced_animation_epoch: Instant,
+     power_mode: PowerMode,
+@@ -1183,6 +1185,8 @@
+                 system_reduce_motion: false,
+                 animations_disabled: false,
+                 increased_contrast: false,
++                #[cfg(target_os = "windows")]
++                windows_display: (None, false),
+                 synced_animation_epoch,
+                 power_mode,
+                 accessibility_force_disabled: false,
+@@ -1228,6 +1232,15 @@
+                             }
+                             crate::AccessibilityPreference::DisableAnimations(value) => {
+                                 cx.animations_disabled = value;
++                            }
++                            #[cfg(target_os = "windows")]
++                            crate::AccessibilityPreference::WindowsDisplay(colors, opaque) => {
++                                if cx.windows_display != (colors, opaque) {
++                                    cx.windows_display = (colors, opaque);
++                                    cx.increased_contrast = colors.is_some();
++                                    cx.refresh_windows();
++                                }
++                                return;
+                             }
+                             crate::AccessibilityPreference::IncreaseContrast(value) => {
+                                 cx.increased_contrast = value;
+--- a/crates/gpui_platform_windows/src/platform.rs
++++ b/crates/gpui_platform_windows/src/platform.rs
+@@ -104,6 +104,7 @@
+ 
+ #[derive(Default)]
+ struct PlatformCallbacks {
++    preferences: Cell<Option<Box<dyn Fn(AccessibilityPreference)>>>,
+     open_urls: Cell<Option<Box<dyn FnMut(Vec<String>)>>>,
+     quit: Cell<Option<Box<dyn FnMut() -> bool>>>,
+     reopen: Cell<Option<Box<dyn FnMut()>>>,
+@@ -788,6 +789,11 @@
+         Ok(Box::new(window))
+     }
+ 
++    fn on_accessibility_preference_change(&self, callback: Box<dyn Fn(AccessibilityPreference)>) {
++        self.inner.state.callbacks.preferences.set(Some(callback));
++        self.inner.report_preferences();
++    }
++
+     fn window_appearance(&self) -> WindowAppearance {
+         system_appearance().log_err().unwrap_or_default()
+     }
+@@ -1230,6 +1236,41 @@
+         }
+     }
+ 
++    // Read the OS once per broadcast for all windows, never per draw.
++    fn report_preferences(&self) {
++        use windows::Win32::{
++            Graphics::Gdi::{COLOR_WINDOW, COLOR_WINDOWTEXT, GetSysColor},
++            UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW},
++        };
++        self.with_callback(|c| &c.preferences, |notify| {
++            let read = |param| {
++                let mut value = BOOL::default();
++                unsafe {
++                    SystemParametersInfoW(param, 0, Some(std::ptr::from_mut(&mut value).cast()), Default::default())
++                }.log_err().map(|_| value.as_bool())
++            };
++            if let Some(enabled) = read(SPI_GETCLIENTAREAANIMATION) {
++                notify(AccessibilityPreference::DisableAnimations(!enabled));
++            }
++            let Some(opaque) = read(SPI_GETDISABLEOVERLAPPEDCONTENT) else { return };
++            let mut contrast = HIGHCONTRASTW {
++                cbSize: std::mem::size_of::<HIGHCONTRASTW>() as u32,
++                ..Default::default()
++            };
++            unsafe {
++                if SystemParametersInfoW(
++                    SPI_GETHIGHCONTRAST, contrast.cbSize,
++                    Some(std::ptr::from_mut(&mut contrast).cast()), Default::default(),
++                ).log_err().is_some() {
++                    let colors = contrast.dwFlags.contains(HCF_HIGHCONTRASTON).then(|| {
++                        [COLOR_WINDOW, COLOR_WINDOWTEXT].map(|role| GetSysColor(role).swap_bytes() >> 8)
++                    });
++                    notify(AccessibilityPreference::WindowsDisplay(colors, opaque));
++                }
++            }
++        });
++    }
++
+     fn handle_msg(
+         self: &Rc<Self>,
+         handle: HWND,
+@@ -1247,6 +1288,10 @@
+                 self.handle_gpui_events(msg, wparam, lparam)
+             }
+             WM_POWERBROADCAST => self.handle_power_broadcast(wparam, lparam),
++            WM_SETTINGCHANGE | WM_SYSCOLORCHANGE | WM_THEMECHANGED => {
++                self.report_preferences();
++                None
++            }
+             WM_DISPLAYCHANGE => self.handle_display_change(handle),
+             WM_QUERYENDSESSION => Some(1),
+             WM_ENDSESSION if wparam.0 != 0 => self.handle_end_session(),
+--- a/crates/gpui/src/elements/div.rs
++++ b/crates/gpui/src/elements/div.rs
+@@ -3724,6 +3724,18 @@
+         }
+         if let Some(orientation) = self.aria.orientation {
+             node.set_orientation(orientation);
++            // UIA treats a Separator as read-only even with SetValue. A
++            // movable splitter exposes the axis of travel on Windows.
++            #[cfg(target_os = "windows")]
++            if node.role() == accesskit::Role::Splitter && self.aria.numeric_value.is_some() {
++                use accesskit::Orientation;
++                node.set_role(accesskit::Role::Slider);
++                node.set_role_description("splitter");
++                node.set_orientation(match orientation {
++                    Orientation::Vertical => Orientation::Horizontal,
++                    Orientation::Horizontal => Orientation::Vertical,
++                });
++            }
+         }
+         if let Some(level) = self.aria.level {
+             node.set_level(level);

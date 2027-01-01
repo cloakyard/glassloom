@@ -365,7 +365,7 @@ struct View {
     active: bool,
     #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     outline: crate::outline_access::Outline,
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     node: crate::windows_access::NodeId,
 }
 
@@ -729,7 +729,7 @@ impl RenderOnce for GlassTable {
             active: focus.is_focused(w) && w.is_window_active(),
             #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
             outline: Default::default(),
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             node: crate::windows_access::node_id(self.id.clone(), w, cx),
         });
         let rows = view.clone();
@@ -775,7 +775,7 @@ impl RenderOnce for GlassTable {
             .aria_label(self.label)
             .aria_row_count(count)
             .aria_column_count(view.slots.len());
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let table = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::TreeGrid);

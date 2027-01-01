@@ -670,7 +670,7 @@ impl RenderOnce for GlassSegmentedPicker {
         } else {
             (normal, normal.opacity(if dark { 0.53 } else { 0.40 }))
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let group_id = crate::windows_access::node_id(&focus, window, cx);
         let mut group = div()
             .id(self.id)
@@ -689,7 +689,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 .aria_disabled(disabled);
         }
 
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         {
             use crate::windows_access::{Node, Role, control};
             let mut node = Node::new(Role::RadioGroup);
@@ -934,7 +934,7 @@ impl RenderOnce for GlassSegmentedPicker {
                 .text_center()
                 .rounded(radius)
                 .text_color(ink.opacity(dimmed.unwrap_or(1.)));
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             {
                 use crate::windows_access::{Action, Node, Role, control};
                 let mut node = Node::new(Role::RadioButton);

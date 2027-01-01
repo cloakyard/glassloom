@@ -631,7 +631,7 @@ impl RenderOnce for GlassSplitView {
                 .size_full(),
             )
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let handle = {
             use crate::windows_access::{NumericRange, Role};
             use gpui::windows_accesskit::Orientation;

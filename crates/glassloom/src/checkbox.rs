@@ -24,7 +24,7 @@ impl From<bool> for CheckState {
 
 #[cfg(gpui_accesskit)]
 use gpui::Toggled;
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 use gpui::windows_accesskit::Toggled;
 
 #[cfg(any(gpui_accesskit, target_os = "windows"))]
@@ -420,7 +420,7 @@ impl RenderOnce for GlassCheckbox {
                 )
             })
             .child(face);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let control = {
             let press = self.press.clone();
             control.child(crate::windows_access::toggle_control(

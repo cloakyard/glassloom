@@ -248,7 +248,7 @@ impl Indicator {
                         el.aria_numeric_value_step(step)
                     })
             });
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let control = {
             use crate::windows_access::{self, Node, Role};
             let mut node = Node::new(if gauge {

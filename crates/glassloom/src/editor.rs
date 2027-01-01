@@ -33,7 +33,7 @@ pub use snapshot::{GlassTextDocument, GlassTextDocumentError};
 use visual::{Segments, TextLine};
 #[cfg(any(gpui_accesskit, target_os = "windows", test))]
 mod text_units;
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 pub(crate) mod windows_text;
 
 // Belongs to the control so replacing a value or opening a document
@@ -96,7 +96,7 @@ pub(crate) struct Editor {
     pub(crate) document: Option<Document>,
     pub(crate) ink: Option<gpui::Rgba>,
     pub(crate) formats: Formats,
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     windows_text: Rc<RefCell<Option<windows_text::FieldText>>>,
     pub(crate) text: String,
     pub(crate) anchor: usize,

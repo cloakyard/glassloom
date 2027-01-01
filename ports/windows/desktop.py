@@ -111,7 +111,7 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
 
             def activate(hwnd):
                 if user.SetForegroundWindow(hwnd):
-                    return
+                    return True
                 # Windows may deny a background test runner foreground access.
                 # Only click a visible, owned, non-client caption. Never guess
                 # at a point within the example or click an obscuring window.
@@ -128,14 +128,23 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                 if not user.SetCursorPos(point.x, point.y):
                     return
                 try:
-                    if user.WindowFromPoint(point) == hwnd and hwnd in windows():
+                    # Allow the desktop to deliver the move before the caption
+                    # press and verify the cursor still targets this window.
+                    time.sleep(.10)
+                    cursor = wintypes.POINT()
+                    if (user.GetCursorPos(ctypes.byref(cursor))
+                            and (cursor.x, cursor.y) == (point.x, point.y)
+                            and user.WindowFromPoint(point) == hwnd and hwnd in windows()):
                         user.mouse_event(2, 0, 0, 0, 0)
+                        time.sleep(.05)
                         user.mouse_event(4, 0, 0, 0, 0)
+                        return True
                 finally:
                     user.SetCursorPos(pos.x, pos.y)
 
             def active(title, count):
                 deadline = time.monotonic() + 15
+                activate_after = time.monotonic() + 1.5
                 requested = False
                 while time.monotonic() < deadline:
                     if app.poll() is not None:
@@ -147,11 +156,12 @@ def desktop(executable, output, *, inspect_controls=False, inspect_button=None, 
                     # A process launched from a background validation task can
                     # start behind the desktop. Request activation once for the
                     # first owned window only. Never repair later focus loss.
-                    if not states and not requested and count == len(visible) == 1:
+                    if not states and not requested and count == len(visible) == 1 and time.monotonic() >= activate_after:
                         first, = visible
                         if visible[first] == title:
-                            activate(first)
-                            requested = True
+                            # The window can be visible before its caption responds.
+                            # Stop retrying as soon as activation was actually requested.
+                            requested = activate(first)
                     time.sleep(.1)
                 raise RuntimeError(f"Expected active {title!r} and {count} windows, saw {visible}")
 

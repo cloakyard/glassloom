@@ -1219,7 +1219,7 @@ impl RenderOnce for GlassSwitch {
             .when(disabled, |el| {
                 el.on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
             });
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let control = control.child(crate::windows_access::toggle_control(
             crate::windows_access::Role::Switch,
             self.label,

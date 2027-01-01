@@ -7,17 +7,21 @@ import subprocess
 NAGA_VERSION = "31.0.1"
 
 
-def main(targets=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report stale outputs without writing files")
-    parser.add_argument("--naga-version", action="version", version=NAGA_VERSION)
-    args = parser.parse_args()
+def check_naga():
     try:
         version = subprocess.check_output(["naga", "--version"], text=True).strip()
     except FileNotFoundError:
         version = None
     if version != NAGA_VERSION:
         raise SystemExit(f"Run cargo install naga-cli --locked --version {NAGA_VERSION}")
+
+
+def main(targets=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Report stale outputs without writing files")
+    parser.add_argument("--naga-version", action="version", version=NAGA_VERSION)
+    args = parser.parse_args()
+    check_naga()
 
     # Single-target checks run in sparse CI checkouts. Locally, finish
     # both translations before writing either one in case a compiler fails.

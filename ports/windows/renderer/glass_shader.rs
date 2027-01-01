@@ -24,7 +24,14 @@ pub(super) fn bytecode() -> Result<(&'static [u8], &'static [u8])> {
 }
 
 fn compile(entry: &std::ffi::CStr, profile: &std::ffi::CStr) -> Result<Vec<u8>> {
-    let source = include_bytes!("glass.hlsl");
+    compile_source(include_bytes!("glass.hlsl"), entry, profile)
+}
+
+pub(crate) fn compile_source(
+    source: &[u8],
+    entry: &std::ffi::CStr,
+    profile: &std::ffi::CStr,
+) -> Result<Vec<u8>> {
     let mut blob = None;
     let mut errors = None;
     // D3DCompile takes the explicit source length. Entry and profile are nul terminated.

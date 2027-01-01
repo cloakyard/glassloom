@@ -19,6 +19,8 @@ on:
       - 'scripts/ordinary_shader.py'
       - 'scripts/test_install.py'
       - 'scripts/check-starters'
+      - 'scripts/check-gpui'
+      - 'scripts/shaders.py'
       - 'crates/glassloom/examples/glass_studio.rs'
       - 'crates/glassloom/examples/aperture.rs'
       - 'crates/glassloom/examples/aperture/**'
@@ -124,6 +126,9 @@ jobs:
           sudo apt-get install -y build-essential pkg-config libssl-dev libxkbcommon-x11-dev \
             libwayland-dev libfontconfig-dev libfreetype-dev libasound2-dev libudev-dev \
             libxcb-xkb-dev libxcb-xinput-dev libx11-xcb-dev libvulkan-dev
+      - name: Install the pinned Metal shader translator
+        if: runner.os == 'macOS'
+        run: cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)"
       - name: Build all standalone starters outside the checkout and generate the API reference
         run: |
           if [[ "$RUNNER_OS" == Windows ]]; then

@@ -24,9 +24,14 @@ def check_vendor(app, target):
         if installed["package"][key] != expected["package"][key]:
             raise ValueError(f"Installed {target} library has the wrong {key}")
     gpui = vendor / installed["dependencies"]["gpui"]["path"]
-    renderer = vendor / ("zed-linux/crates/gpui" if target == "linux" else "gpui")
+    renderer = vendor / ("zed-linux/crates/gpui" if target == "linux" else "gpui/crates/gpui")
     if not gpui.samefile(renderer) or not (renderer / "Cargo.toml").is_file():
         raise ValueError(f"Missing bundled GPUI renderer for {target}")
+    if target != "linux":
+        pin = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
+        package = tomllib.loads((renderer / "Cargo.toml").read_text(encoding="utf-8"))["package"]
+        if package["version"] != pin:
+            raise ValueError(f"Installed {target} starter needs GPUI {pin}")
     return vendor
 
 

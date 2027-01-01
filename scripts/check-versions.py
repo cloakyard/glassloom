@@ -8,6 +8,7 @@ import concurrent.futures
 import json
 import platform
 import re
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -199,6 +200,6 @@ if __name__ == "__main__":
             print(f"{name} {version} matches stable")
     print(f"Checked {len(keys)} releases across {len(pins)} pins. {changes} need review.")
     base, stable = gpui_versions()
-    print(f"GPUI desktop base {base}, latest stable {stable}. "
-          "Run scripts/check-gpui --native-metal on Mac or scripts/check-gpui on Linux.")
-    raise SystemExit(bool(changes))
+    desktop = runpy.run_path(str(ROOT / "scripts/check-gpui"))["GPUI_VERSION"]
+    print(f"GPUI macOS and Windows installer {desktop}, registry base {base}, latest stable {stable}.")
+    raise SystemExit(bool(changes) or desktop != stable)

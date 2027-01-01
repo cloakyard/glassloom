@@ -2,6 +2,7 @@
 
 The project’s original Rust components, study, showcase and tooling are distributed under the [MIT license](LICENSE).
 
+- The macOS and Windows source installer uses [GPUI 0.3.0](https://github.com/zed-industries/gpui/tree/531fd5df2f7fb9c6f8406f885c5254dfa5755ba9), copyright Zed Industries, Inc. and contributors, licensed under [Apache-2.0](licenses/GPUI-APACHE-2.0.txt). The [patches](patches/upstream) modify the platform, input, accessibility and renderer sources. Upstream context retains its license.
 - GPUI 0.2.2 is copyright Zed Industries, Inc. and contributors, licensed under [Apache-2.0](licenses/GPUI-APACHE-2.0.txt). The prepare script retrieves the upstream crate including its license. The patch modifies its window, scene and Metal renderer sources. Upstream code and context in that patch retain their license. [GPUI 0.2.2 archive](https://crates.io/crates/gpui/0.2.2) · [Pinned Linux source](https://github.com/zed-industries/zed/tree/36c5ebed81ffafb8593696b29364ec3daaf1ade5/crates/gpui) · [GPUI upstream](https://github.com/zed-industries/gpui)
 - The marks, stylesheet and social card template used by the showcase come from the MIT-licensed Cloakyard family repository. [Cloakyard license](https://github.com/cloakyard/cloakyard/blob/bf99d8e/LICENSE)
 - The reference program calls public Apple frameworks supplied by the macOS SDK. The reference captures were produced from the included survey fixture. Glisse was an implementation reference for the study. [Glisse source](https://github.com/0kzh/glisse)

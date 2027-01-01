@@ -757,7 +757,7 @@ impl RenderOnce for GlassStepper {
                 // to the nearest focusable ancestor.
                 el.on_mouse_down(MouseButton::Left, |_, w, _| w.prevent_default())
             });
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let control = {
             use crate::windows_access::{NumericRange, Role};
             let range = NumericRange {

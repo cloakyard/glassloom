@@ -6,7 +6,11 @@ use glassloom::{
 };
 
 fn main() {
-    Application::headless().run(|cx| {
+    #[cfg(gpui_accesskit)]
+    let app: Application = gpui_linux::headless();
+    #[cfg(not(gpui_accesskit))]
+    let app = Application::headless();
+    app.run(|cx| {
         assert_eq!(Profile::current(cx), Profile::Desktop);
         for (profile, rows, motion) in [
             (Profile::Touch, GlassRowSize::Touch, GlassTabMotion::Touch),

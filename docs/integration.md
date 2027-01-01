@@ -28,24 +28,25 @@ iOS and iPadOS provide [native SwiftUI references](../reference/catalog/README.m
 
 ### Choose your desktop
 
-For the source installer, use [Rust with rustup](https://rustup.rs/), Git, Python 3.11 or newer, curl and tar. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
+The source installer uses GPUI 0.3.0 for macOS and Windows. Linux uses a separate pinned wgpu port. Use [Rust with rustup](https://rustup.rs/), Git, Python 3.12 or newer, curl and tar. Release checks use stable Rust. Run `rustup update stable` to refresh an existing installation. The installer verifies the renderer download. Cargo downloads the remaining dependencies during the first build.
 
 #### macOS setup
 
-Use a Metal-capable Mac. Install Xcode and open it once to finish setup. In Terminal, check the compiler, SDK and tools.
+Use a Metal-capable Mac. Install Xcode and open it once to finish setup. From the checkout, check the compiler and SDK, then install the pinned WGSL to Metal translator. The installer runs it once when preparing an app or library.
 
 ```sh
 xcrun --find clang
 xcrun --sdk macosx --show-sdk-path
 rustc -Vv
 python3 --version
+cargo install naga-cli --locked --version "$(python3 scripts/shaders.py --naga-version)"
 ```
 
 If both paths appear, [run the development slider](#run-the-development-slider). If either is missing, [select the Xcode toolchain](#prepare-the-macos-metal-preview). The separate SwiftUI reference recordings require macOS 26 or newer.
 
 #### Windows setup
 
-Install Git for Windows, Python 3.11 or newer and Visual Studio Build Tools. Select **Desktop development with C++**, the MSVC toolset and a Windows SDK. Open **Git Bash** for all the commands in this guide.
+Install Git for Windows, Python 3.12 or newer and Visual Studio Build Tools. Select **Desktop development with C++**, the MSVC toolset for your processor and a Windows SDK including `fxc.exe`. Open **Git Bash** for all the commands in this guide.
 
 ```sh
 python --version
@@ -53,7 +54,7 @@ command -v cygpath
 rustc -Vv
 ```
 
-Check the `host` line. On x64 it should say `x86_64-pc-windows-msvc`. If it ends in `-gnu`, switch this Git Bash session to MSVC first.
+Check the `host` line. Use `x86_64-pc-windows-msvc` for x64 or `aarch64-pc-windows-msvc` for ARM64. If it ends in `-gnu`, switch this Git Bash session to MSVC first. These commands show the x64 target. Substitute the ARM64 target on Windows on Arm.
 
 ```sh
 rustup toolchain install stable-x86_64-pc-windows-msvc
@@ -246,7 +247,7 @@ Add the local dependency under `[dependencies]` in `Cargo.toml`, replacing any r
 glassloom = { path = "vendor/glassloom" }
 ```
 
-- **macOS and Windows** start with `glassloom::gpui::Application::new()`. For Windows glass, add `features = ["windows-glass"]` inside the dependency’s braces.
+- **macOS and Windows** start with `glassloom::gpui_platform::application()`. Opening a window returns a task. Await it or call `opened.detach_and_log_err(cx)` as in the [slider starter](../crates/glassloom/examples/slider.rs). For Windows glass, add `features = ["windows-glass"]` inside the dependency’s braces.
 - **Linux** also needs `gpui_linux = { path = "vendor/glassloom/zed-linux/crates/gpui_linux" }` under `[dependencies]`. Start with `glassloom::gpui::Application::with_platform(gpui_linux::current_platform(false))`.
 - **Workspaces** keep `vendor` at the root, add it to `workspace.exclude` and [inherit the path dependencies](#use-a-cargo-workspace).
 
@@ -555,7 +556,7 @@ The offline check compares the active Rust compiler, Cargo, Node, npm, Naga, the
 
 After installing the tools above, run `python3 scripts/check-versions.py --host` online. It verifies the active checkout first, then compares Python and rustup with stable releases. On macOS it also checks the Xcode selected by `xcodebuild` against the App Store and XcodeGen against its latest release. Use the same shell and Python environment you use for builds. Apple's system Python may differ from the interpreter in your virtual environment.
 
-Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux, Windows probe and Windows share receiver workspaces and both npm locks. It also checks Vite in the Web launch example. The audit prints the patched desktop GPUI base separately from the newest stable GPUI release.
+Run `python3 scripts/check-versions.py` without `--host` to check just the repository pins against upstream stable releases and the multi-platform Docker image digests. Review differences before changing locks. The [dependency workflow](../.github/workflows/dependencies.yml) checks compatible updates in the root, Linux, Windows probe and Windows share receiver workspaces and both npm locks. It also checks Vite in the Web launch example. The audit checks the source installer against stable GPUI and prints the separate registry base.
 
 #### Try the latest stable GPUI on Mac
 
@@ -567,7 +568,7 @@ python3 scripts/check-gpui --native-metal --prepare target/gpui-mac
 cargo +stable run --manifest-path target/gpui-mac/glassloom-check/Cargo.toml --example scroll_glass -- --circle-scroll
 ```
 
-The prepared build uses Glassloom’s patched upstream renderer and links to this checkout’s control source. Delete only the prepared directory when finished. Add `--version 0.3.0` to the Python command to reproduce the [GPUI comparison](research.md#standalone-gpui-03). The [Linux compatibility run](../.github/workflows/upstream-gpui.yml) uses the same upstream selection. The shipping packages retain their reviewed platform dependencies.
+The prepared build uses Glassloom’s patched upstream renderer and links to this checkout’s control source. Delete only the prepared directory when finished. Add `--version 0.3.0` to the Python command to reproduce the [GPUI comparison](research.md#standalone-gpui-03). The [Linux compatibility run](../.github/workflows/upstream-gpui.yml) uses the same upstream selection. On Windows, run `python scripts/check-gpui --version 0.3.0 --windows` to run the library tests and check all examples with opaque controls and D3D11. Run `python scripts/check-starters` to build all 14 standalone apps in both modes. The root Cargo workspace and staged registry archives still use the earlier desktop dependency graph. To test the new desktop backend use the installer or the prepared workspace.
 
 ### Check the development packages on Mac
 
@@ -1064,7 +1065,7 @@ xcrun --sdk macosx --show-sdk-path
 
 If the SDK or compiler is missing, open Xcode and choose the installed toolchain under **Settings → Locations → Command Line Tools**. Restart Terminal and repeat the checks. Once both paths appear, [run the development slider](#run-the-development-slider).
 
-In the [macOS starter](#macos-03), `glassloom::gpui::Application::new()` selects Metal. The desktop starter enables runtime shaders. No extra Cargo feature is required. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
+In the [macOS starter](#macos-03), `glassloom::gpui_platform::application()` selects Metal. The desktop starter enables runtime shaders. No extra Cargo feature is required. The separate [native SwiftUI comparisons](#compare-a-change-against-swiftui) require macOS 26 or newer and its SDK.
 
 ### Handle direct touches in AppKit
 

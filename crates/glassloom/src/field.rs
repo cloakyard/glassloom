@@ -686,7 +686,7 @@ where
                 },
             ))
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let field = {
             use crate::windows_access::*;
             let mut node = Node::new(if M {

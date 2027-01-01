@@ -753,9 +753,9 @@ impl RenderOnce for Panel {
             full_screen: full,
             foreground: ink,
         });
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let dialog_id = crate::windows_access::node_id(&scope, w, cx);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let body = crate::windows_access::DialogBody(dialog_id, body);
         let mut face = div()
             .id("panel")
@@ -928,7 +928,7 @@ impl RenderOnce for Panel {
         let root = root
             .role(gpui::Role::Dialog)
             .aria_label(panel.label.clone());
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let root = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Dialog);

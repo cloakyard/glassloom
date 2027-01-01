@@ -358,6 +358,9 @@ impl Render for ButtonGrid {
                 let container = self.container.clone();
                 root = root.on_mouse_down(MouseButton::Left, move |_, w, cx| {
                     if w.focused(cx).is_none() {
+                        #[cfg(gpui_accesskit)]
+                        w.focus(&container, cx);
+                        #[cfg(not(gpui_accesskit))]
                         w.focus(&container);
                     }
                 });

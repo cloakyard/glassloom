@@ -1,0 +1,200 @@
+--- a/crates/gpui/src/platform.rs
++++ b/crates/gpui/src/platform.rs
+@@ -3123,6 +3123,16 @@
+     DisableAnimations(bool),
+     /// Use the increased-contrast material.
+     IncreaseContrast(bool),
++    /// Read all three display settings from a single AppKit notification.
++    #[cfg(target_os = "macos")]
++    MacDisplay {
++        /// Minimize nonessential motion.
++        reduce_motion: bool,
++        /// Increase contrast for edges and ink.
++        increase_contrast: bool,
++        /// Use opaque backgrounds.
++        reduce_transparency: bool,
++    },
+ }
+ 
+ /// The appearance of the window, as defined by the operating system.
+--- a/crates/gpui/src/app.rs
++++ b/crates/gpui/src/app.rs
+@@ -1061,6 +1061,8 @@
+     system_reduce_motion: bool,
+     animations_disabled: bool,
+     pub(crate) increased_contrast: bool,
++    #[cfg(target_os = "macos")]
++    pub(crate) reduced_transparency: bool,
+     /// Origin of the shared clock that phase-locks synced repeating animations.
+     pub(crate) synced_animation_epoch: Instant,
+     power_mode: PowerMode,
+@@ -1183,6 +1185,8 @@
+                 system_reduce_motion: false,
+                 animations_disabled: false,
+                 increased_contrast: false,
++                #[cfg(target_os = "macos")]
++                reduced_transparency: false,
+                 synced_animation_epoch,
+                 power_mode,
+                 accessibility_force_disabled: false,
+@@ -1228,6 +1232,20 @@
+                             }
+                             crate::AccessibilityPreference::DisableAnimations(value) => {
+                                 cx.animations_disabled = value;
++                            }
++                            #[cfg(target_os = "macos")]
++                            crate::AccessibilityPreference::MacDisplay {
++                                reduce_motion,
++                                increase_contrast,
++                                reduce_transparency,
++                            } => {
++                                cx.system_reduce_motion = reduce_motion;
++                                cx.increased_contrast = increase_contrast;
++                                if cx.reduced_transparency != reduce_transparency {
++                                    cx.reduced_transparency = reduce_transparency;
++                                    cx.refresh_windows();
++                                    return;
++                                }
+                             }
+                             crate::AccessibilityPreference::IncreaseContrast(value) => {
+                                 cx.increased_contrast = value;
+--- a/crates/gpui/src/window.rs
++++ b/crates/gpui/src/window.rs
+@@ -1546,6 +1546,8 @@
+     glass_reveal_pending: bool,
+     host_increased_contrast: bool,
+     system_increased_contrast: bool,
++    #[cfg(target_os = "macos")]
++    reduced_transparency: bool,
+     requested_width: Option<Pixels>,
+     layout_engine: Option<TaffyLayoutEngine>,
+     pub(crate) root: Option<AnyView>,
+@@ -2766,6 +2768,8 @@
+             glass_reveal_pending: false,
+             host_increased_contrast: false,
+             system_increased_contrast: cx.increased_contrast,
++            #[cfg(target_os = "macos")]
++            reduced_transparency: cx.reduced_transparency,
+             requested_width: None,
+             layout_engine: Some(TaffyLayoutEngine::new()),
+             root: None,
+@@ -4236,6 +4240,10 @@
+     pub fn draw(&mut self, cx: &mut App) -> ArenaClearNeeded {
+         // Keep foregrounds, deferred paint and the backdrop in the same mode.
+         self.system_increased_contrast = cx.increased_contrast;
++        #[cfg(target_os = "macos")]
++        {
++            self.reduced_transparency = cx.reduced_transparency;
++        }
+         // Drain every draw in profiler builds so a previous frame's
+         // first-invalidation timestamp can't be attributed to this one.
+         #[cfg(feature = "profiler")]
+@@ -5613,6 +5621,12 @@
+             // Resolve current visibility, appearance and strength, never replay input.
+             self.refresh();
+         }
++    }
++
++    /// The AppKit transparency setting at the start of this frame.
++    #[cfg(target_os = "macos")]
++    pub fn reduced_transparency(&self) -> bool {
++        self.reduced_transparency
+     }
+ 
+     /// Whether either the host or the desktop requires increased contrast.
+--- a/crates/gpui_platform_macos/Cargo.toml
++++ b/crates/gpui_platform_macos/Cargo.toml
+@@ -43,7 +43,7 @@
+ itertools.workspace = true
+ log.workspace = true
+ objc2.workspace = true
+-objc2-app-kit = { workspace = true, features = ["objc2-quartz-core", "objc2-uniform-type-identifiers"] }
++objc2-app-kit = { workspace = true, features = ["NSAccessibility", "objc2-quartz-core", "objc2-uniform-type-identifiers"] }
+ objc2-core-graphics = { workspace = true, features = ["CGColor", "objc2"] }
+ objc2-core-media = { workspace = true, optional = true }
+ objc2-core-video = { workspace = true, features = ["CVHostTime"] }
+--- a/crates/gpui_platform_macos/src/platform.rs
++++ b/crates/gpui_platform_macos/src/platform.rs
+@@ -141,6 +141,10 @@
+             );
+ 
+             decl.add_method(
++                sel!(onAccessibilityDisplayChange:),
++                on_display_preferences as extern "C-unwind" fn(_, Sel, *mut AnyObject),
++            );
++            decl.add_method(
+                 sel!(onKeyboardLayoutChange:),
+                 on_keyboard_layout_change as extern "C-unwind" fn(_, Sel, *mut AnyObject),
+             );
+@@ -177,6 +181,7 @@
+     general_pasteboard: Option<Pasteboard>,
+     find_pasteboard: Option<Pasteboard>,
+     reopen: Option<Box<dyn FnMut()>>,
++    on_display_preferences: Option<Rc<dyn Fn(gpui::AccessibilityPreference)>>,
+     on_keyboard_layout_change: Option<Box<dyn FnMut()>>,
+     thermal_observer: Option<ProcessInfoObserver>,
+     power_mode_observer: Option<ProcessInfoObserver>,
+@@ -255,6 +260,7 @@
+             open_urls: None,
+             finish_launching: None,
+             dock_menu: None,
++            on_display_preferences: None,
+             on_keyboard_layout_change: None,
+             thermal_observer: None,
+             power_mode_observer: None,
+@@ -484,6 +490,19 @@
+         )
+     }
+ 
++    fn report_display_preferences(&self) {
++        // Release the platform lock before invalidating any windows.
++        let callback = self.0.lock().on_display_preferences.clone();
++        if let Some(notify) = callback {
++            let workspace = NSWorkspace::sharedWorkspace();
++            notify(gpui::AccessibilityPreference::MacDisplay {
++                reduce_motion: workspace.accessibilityDisplayShouldReduceMotion(),
++                increase_contrast: workspace.accessibilityDisplayShouldIncreaseContrast(),
++                reduce_transparency: workspace.accessibilityDisplayShouldReduceTransparency(),
++            });
++        }
++    }
++
+     // Before the app finishes launching there is no delegate yet;
+     // `did_finish_launching` registers the observers then.
+     fn ensure_system_power_observers(&self) {
+@@ -1046,6 +1065,11 @@
+ 
+     fn on_reopen(&self, callback: Box<dyn FnMut()>) {
+         self.0.lock().reopen = Some(callback);
++    }
++
++    fn on_accessibility_preference_change(&self, callback: Box<dyn Fn(gpui::AccessibilityPreference)>) {
++        self.0.lock().on_display_preferences = Some(callback.into());
++        self.report_display_preferences();
+     }
+ 
+     fn on_keyboard_layout_change(&self, callback: Box<dyn FnMut()>) {
+@@ -1365,6 +1389,12 @@
+ 
+         let notification_center: *mut AnyObject =
+             msg_send![class!(NSNotificationCenter), defaultCenter];
++        NSWorkspace::sharedWorkspace().notificationCenter().addObserver_selector_name_object(
++            this,
++            sel!(onAccessibilityDisplayChange:),
++            Some(objc2_app_kit::NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification),
++            None,
++        );
+         let name = ns_string("NSTextInputContextKeyboardSelectionDidChangeNotification");
+         let _: () = msg_send![notification_center, addObserver: this,
+             selector: sel!(onKeyboardLayoutChange:),
+@@ -1444,6 +1474,10 @@
+         callback();
+         platform.0.lock().quit.get_or_insert(callback);
+     }
++}
++
++extern "C-unwind" fn on_display_preferences(this: &AnyObject, _: Sel, _: *mut AnyObject) {
++    unsafe { get_mac_platform(this) }.report_display_preferences();
+ }
+ 
+ extern "C-unwind" fn on_keyboard_layout_change(this: &AnyObject, _: Sel, _: *mut AnyObject) {

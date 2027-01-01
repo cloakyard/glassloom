@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,7 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT = ROOT / "patches/upstream"
+GPUI_VERSION = "0.3.0"
 # Use the same input and text patches as the shipping Linux port. A failed
 # hunk stops the probe, so an upstream implementation can replace it.
 SHARED = (
@@ -38,7 +40,7 @@ def download(url, dest):
 def release(index, requested):
     # A newer prerelease or a recently published backport can be last.
     versions = {}
-    for line in index.read_text().splitlines():
+    for line in index.read_text(encoding="utf-8").splitlines():
         entry = json.loads(line)
         version = entry["vers"]
         if not entry["yanked"] and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
@@ -75,28 +77,50 @@ def apply_layers(tree):
         shutil.copyfile(ROOT / "ports/linux/renderer" / src, adapter / dest)
 
 
-def prepare_native_metal(tree):
-    """Exercise the native Apple encoder with the same material and pixels as wgpu."""
-    apple = tree / "crates/gpui_platform_apple/src"
-    subprocess.run(["git", "apply", "--whitespace=error", PORT / "native-metal.patch"],
-                   cwd=tree, check=True)
-    shutil.copyfile(ROOT / "patches/glass_sampling.rs", apple / "glass_sampling.rs")
-    shutil.copyfile(ROOT / "patches/glass_region.rs", apple / "glass_region.rs")
-    shutil.copyfile(PORT / "native_glass.rs", apple / "native_glass.rs")
+def prepare_material(renderer):
+    """Share sampling, pass planning and the shader ABI across desktop encoders."""
+    for name in ("glass_sampling.rs", "glass_region.rs"):
+        shutil.copyfile(ROOT / "patches" / name, renderer / name)
 
     # Borrow the portable renderer's actual 28-float wire format and paint extent.
-    portable = (ROOT / "ports/linux/renderer/liquid_glass.rs").read_text()
+    portable = (ROOT / "ports/linux/renderer/liquid_glass.rs").read_text(encoding="utf-8")
     params = []
     for name in ("paint_outset", "material"):
         start = portable.index(f"fn {name}(")
         params.append(portable[start:portable.index("\n}", start) + 3])
-    (apple / "glass_params.rs").write_text("".join(params))
+    (renderer / "glass_params.rs").write_text("".join(params), encoding="utf-8")
+
+
+def prepare_windows(tree):
+    platform = tree / "crates/gpui_platform_windows/src"
+    renderer = tree / "crates/gpui_renderer_d3d11/src"
+    windows = ROOT / "ports/windows/renderer"
+    shutil.copyfile(windows / "touch_input.rs", platform / "touch_input.rs")
+    subprocess.run(["git", "apply", "--whitespace=error", PORT / "windows.patch"],
+                   cwd=tree, check=True)
+    shutil.copyfile(ROOT / "ports/linux/renderer/contacts.rs", platform / "glass_contacts.rs")
+    shutil.copyfile(PORT / "windows_contacts.rs", platform / "touch.rs")
+    for name in ("glass.hlsl", "glass_d3d11.rs", "glass_shader.rs"):
+        shutil.copyfile(windows / name, renderer / name)
+    shutil.copyfile(PORT / "windows_glass.rs", renderer / "windows_glass.rs")
+    prepare_material(renderer)
+
+
+def prepare_native_metal(tree):
+    """Exercise the native Apple encoder with the same material and pixels as wgpu."""
+    runpy.run_path(str(ROOT / "scripts/shaders.py"))["check_naga"]()
+    apple = tree / "crates/gpui_platform_apple/src"
+    subprocess.run(["git", "apply", "--whitespace=error", PORT / "native-metal.patch",
+                    PORT / "macos-preferences.patch"],
+                   cwd=tree, check=True)
+    prepare_material(apple)
+    shutil.copyfile(PORT / "native_glass.rs", apple / "native_glass.rs")
 
     # Naga CLI emits placeholder attributes when no Metal binding map is supplied.
     # A constexpr sampler matches the portable renderer's linear clamp sampler.
     shader = apple / "glass.metal"
     subprocess.run(["naga", ROOT / "shaders/glass.wgsl", shader], check=True)
-    msl = shader.read_text()
+    msl = shader.read_text(encoding="utf-8")
     for original, replacement in (
         ("backdrop [[user(fake0)]]", "backdrop [[texture(0)]]"),
         (", metal::sampler filtering [[user(fake0)]]\n", ""),
@@ -112,23 +136,29 @@ def prepare_native_metal(tree):
     shader.write_text(msl)
 
     # Keep upstream helpers, the full scene, assertions and PNG export in sync.
-    renderer = (tree / "crates/gpui_renderer_wgpu/src/wgpu_renderer.rs").read_text()
+    renderer = (tree / "crates/gpui_renderer_wgpu/src/wgpu_renderer.rs").read_text(encoding="utf-8")
     helpers = renderer[renderer.index("    fn device_size(width:"):
                        renderer.index('    #[cfg(target_os = "linux")]\n    const BLACK:')]
-    fixture = (PORT / "glass_test.rs").read_text()
+    fixture = (PORT / "glass_test.rs").read_text(encoding="utf-8")
     start = fixture.index("    let mut renderer = WgpuHeadlessRenderer::new()?")
     end = fixture.index("    let mut scene", start)
     native = fixture[:start] + "    let mut renderer = MetalHeadlessRenderer::new()?;\n" + fixture[end:]
-    cases = (PORT / "native_cases.rs").read_text()
+    cases = (PORT / "native_cases.rs").read_text(encoding="utf-8")
     (apple / "native_test.rs").write_text(helpers + native + cases)
 
 
 def prepare(work, requested):
-    index = work / "index"
-    download("https://index.crates.io/gp/ui/gpui", index)
-    version, checksum = release(index, requested)
-    crate = work / "gpui.crate"
-    download(f"https://static.crates.io/crates/gpui/gpui-{version}.crate", crate)
+    if requested == GPUI_VERSION:
+        version, checksum = requested, "92c8921628e3982138048a3f759d156040a440ca299c99977a8472e4c311035c"
+    else:
+        index = work / "index"
+        download("https://index.crates.io/gp/ui/gpui", index)
+        version, checksum = release(index, requested)
+    if archive := os.getenv("GLASS_GPUI_ARCHIVE"):
+        crate = Path(archive)
+    else:
+        crate = work / "gpui.crate"
+        download(f"https://static.crates.io/crates/gpui/gpui-{version}.crate", crate)
     if hashlib.sha256(crate.read_bytes()).hexdigest() != checksum:
         raise SystemExit("GPUI archive checksum mismatch")
     # The split renderer and core must come from the same publication.
@@ -146,7 +176,7 @@ def prepare(work, requested):
         tree = work / f"gpui-{commit}"
         for name in ("gpui", "gpui_renderer_wgpu"):
             manifest = tree / "crates" / name / "Cargo.toml"
-            if tomllib.loads(manifest.read_text())["package"]["version"] != version:
+            if tomllib.loads(manifest.read_text(encoding="utf-8"))["package"]["version"] != version:
                 raise SystemExit(f"{name} does not match GPUI {version}")
         for path in ("src/gpui.rs", "src/scene.rs", "src/window.rs"):
             if package.extractfile(prefix + path).read() != (tree / "crates/gpui" / path).read_bytes():
@@ -167,35 +197,52 @@ def prepare(work, requested):
     return tree
 
 
-def prepare_mac_controls(tree):
-    """Build the shipping controls against the split Apple backend."""
+def desktop_sources(crates, *, windows):
+    """Keep the installer and the example harness on the same GPUI APIs."""
+    source = ROOT / "crates/glassloom"
+    build = (source / "build.rs").read_text(encoding="utf-8")
+    build = build.replace("fn main() {", 'fn main() {\n    println!("cargo:rustc-cfg=gpui_accesskit");', 1)
+    manifest = (source / "Cargo.toml").read_text(encoding="utf-8")
+    manifest = manifest.replace('windows-glass = ["gpui/windows-glass"]', 'windows-glass = []')
+    # Shared examples use the same alias as Linux to call current_platform.
+    features = '' if windows else ', features = ["runtime_shaders"]'
+    dependencies = (f'gpui = {{ path = "{crates}/gpui" }}\n'
+                    f'gpui_linux = {{ package = "gpui_platform", path = "{crates}/gpui_platform"{features} }}')
+    manifest, count = re.subn(r"(?m)^gpui = .*", dependencies, manifest)
+    if count != 1 or ".deps/" in manifest or "gpui/windows-glass" in manifest or "rustc-cfg=gpui_accesskit" not in build:
+        raise SystemExit("Review the shared desktop manifest and build script")
+    return build, manifest
+
+
+def prepare_desktop_controls(tree, *, windows=False):
+    """Build the shipping controls against the split desktop backends."""
     source = ROOT / "crates/glassloom"
     target = tree / "glassloom-check"
     target.mkdir()
     # Keep the Objective-C bridges and shared Rust source together. Select the
     # AccessKit API used by the split GPUI crates on both desktop platforms.
-    (target / "src").symlink_to(source / "src", target_is_directory=True)
-    build = (source / "build.rs").read_text()
-    (target / "build.rs").write_text(build.replace(
-        "fn main() {", 'fn main() {\n    println!("cargo:rustc-cfg=gpui_accesskit");', 1))
-    manifest = (source / "Cargo.toml").read_text()
-    manifest = manifest.replace('windows-glass = ["gpui/windows-glass"]', 'windows-glass = []')
-    # Shared examples use the original crate alias to call current_platform.
-    # gpui_platform selects MacPlatform on macOS. No Linux adapter is linked.
-    manifest = re.sub(r"(?m)^gpui = .*", 'gpui = { path = "../crates/gpui" }\n'
-                      'gpui_linux = { package = "gpui_platform", path = "../crates/gpui_platform", '
-                      'features = ["runtime_shaders"] }', manifest)
+    # Windows checkouts need no symlink privilege. The Objective-C build on
+    # macOS resolves bridge files relative to the generated manifest.
+    if not windows:
+        (target / "src").symlink_to(source / "src", target_is_directory=True)
+    build, manifest = desktop_sources("../crates", windows=windows)
+    (target / "build.rs").write_text(build, encoding="utf-8")
+    if windows:
+        manifest = manifest.replace("windows-glass = []", 'default = ["windows-glass"]\nwindows-glass = []')
+        manifest += f'\n[lib]\npath = {json.dumps(str(source / "src/lib.rs"))}\n'
     manifest += "\n[workspace]\n"
     shared = ROOT / "ports/linux/Cargo.toml"
-    examples = tomllib.loads(shared.read_text())["example"]
+    examples = tomllib.loads(shared.read_text(encoding="utf-8"))["example"]
+    for name in ("fieldwork", "surface", "control_presentation", "form_focus"):
+        examples.append({"name": name, "path": str(source / f"examples/{name}.rs")})
     for example in examples:
         path = (shared.parent / example["path"]).resolve()
         if not path.is_relative_to(source / "examples"):
             raise SystemExit(f"Expected a shared Glassloom example, got {path}")
         manifest += f'\n[[example]]\nname = "{example["name"]}"\npath = {json.dumps(str(path))}\n'
     if not examples or ".deps/" in manifest:
-        raise SystemExit("Review the macOS manifest before testing standalone GPUI")
-    print(f"Testing Glassloom with {len(examples)} macOS examples", flush=True)
+        raise SystemExit("Review the desktop manifest before testing standalone GPUI")
+    print(f"Testing Glassloom with {len(examples)} desktop examples", flush=True)
     (target / "Cargo.toml").write_text(manifest)
     shutil.copyfile(tree / "Cargo.lock", target / "Cargo.lock")
     return target
@@ -207,7 +254,7 @@ def prepare_controls(tree):
     linux = ROOT / "ports/linux"
     target = tree / "glassloom-check"
     target.mkdir()
-    manifest = (linux / "Cargo.toml").read_text()
+    manifest = (linux / "Cargo.toml").read_text(encoding="utf-8")
     manifest = re.sub(r"(?m)^gpui_wgpu = .*\n", "", manifest)
     manifest = re.sub(r"(?m)^gpui_linux = .*",
                       'gpui_linux = { package = "gpui_platform_linux", path = "../crates/gpui_platform_linux" }',
@@ -296,12 +343,16 @@ def main():
                       help="run the ordered glass pixel checks without the Linux desktop build")
     mode.add_argument("--native-metal", action="store_true",
                       help="test the standalone Apple Metal encoder and build the macOS backend")
+    mode.add_argument("--windows", action="store_true",
+                      help="build the Direct3D 11 backend and test the shared Windows controls")
     mode.add_argument("--desktop", action="store_true",
                       help="check live preferences, simulated contacts and Wayland text composition")
     parser.add_argument("--prepare", type=Path, help="leave a patched tree at a new path instead of running tests")
     args = parser.parse_args()
     if args.prepare and (args.desktop or args.renderer_only):
-        parser.error("--prepare accepts --native-metal or the default Linux backend")
+        parser.error("--prepare accepts --native-metal, --windows or the default Linux backend")
+    if args.windows and not args.prepare and sys.platform != "win32":
+        parser.error("use --windows --prepare PATH when cross-compiling")
     if args.native_metal and sys.platform != "darwin":
         parser.error("--native-metal requires macOS and Naga")
     if args.prepare and (args.prepare.exists() or args.prepare.is_symlink()):
@@ -312,12 +363,21 @@ def main():
         package = "gpui_renderer_wgpu"
         if args.native_metal:
             prepare_native_metal(tree)
-            controls = prepare_mac_controls(tree)
+            controls = prepare_desktop_controls(tree)
             package = "gpui_platform_apple"
+        elif args.windows:
+            prepare_windows(tree)
+            controls = prepare_desktop_controls(tree, windows=True)
         elif not args.renderer_only:
             controls = prepare_controls(tree)
         if args.prepare:
             tree.rename(args.prepare)
+            return
+        if args.windows:
+            subprocess.run(["cargo", "+stable", "test", "--lib"], cwd=controls, check=True)
+            for flags in (["--no-default-features"], ["--features", "windows-glass"]):
+                subprocess.run(["cargo", "+stable", "check", "--locked", "--examples", *flags],
+                               cwd=controls, check=True)
             return
         captures = work / "frames"
         captures.mkdir()

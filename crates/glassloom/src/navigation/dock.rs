@@ -296,7 +296,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
             }
             #[cfg(gpui_accesskit)]
             let group = group.role(gpui::Role::TabList).aria_label(title.clone());
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let (group, group_id) = {
                 use crate::windows_access::*;
                 let group_id = w.with_id(self.id.clone(), |w| node_id(("section", start), w, cx));
@@ -360,7 +360,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> GlassTabView<K> {
                     .role(gpui::Role::Tab)
                     .aria_label(tab.title.clone())
                     .aria_selected(chosen);
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 let item = {
                     use crate::windows_access::*;
                     let mut node = Node::new(Role::Tab);

@@ -399,14 +399,14 @@ impl Panels {
                 .size_full();
                 (panel.child(frame), peer)
             };
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let menu_id = state.update(cx, |s, _| {
                 let ids = &mut s.menu_ids[depth];
                 ids.rows
                     .resize_with(items.len(), crate::windows_access::fresh_id);
                 ids.panel
             });
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let panel = {
                 use crate::windows_access::*;
                 let mut node = Node::new(Role::Menu);
@@ -674,7 +674,7 @@ impl Panels {
                         }
                         cx.stop_propagation();
                     });
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 {
                     use crate::windows_access::*;
                     let mut node = Node::new(Role::MenuItem);

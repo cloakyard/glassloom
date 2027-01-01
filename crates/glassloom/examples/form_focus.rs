@@ -35,38 +35,48 @@ impl Render for Panel {
 }
 
 fn main() {
-    Application::new().run(|cx| {
-        let app = cx
-            .open_window(
-                WindowOptions {
-                    show: false,
-                    focus: false,
-                    titlebar: None,
-                    ..Default::default()
-                },
-                |w, cx| {
-                    cx.new(|cx| Panel {
-                        fields: ["First", "Last"]
-                            .map(|name| cx.new(|cx| GlassTextField::new(name, w, cx))),
-                        reader: GlassScrollReader::new(),
-                        y: Default::default(),
-                    })
-                },
-            )
-            .unwrap();
+    #[cfg(gpui_accesskit)]
+    let runtime: Application = gpui_linux::application();
+    #[cfg(not(gpui_accesskit))]
+    let runtime = Application::new();
+    runtime.run(|cx| {
+        let app = cx.open_window(
+            WindowOptions {
+                show: false,
+                focus: false,
+                titlebar: None,
+                ..Default::default()
+            },
+            |w, cx| {
+                cx.new(|cx| Panel {
+                    fields: ["First", "Last"]
+                        .map(|name| cx.new(|cx| GlassTextField::new(name, w, cx))),
+                    reader: GlassScrollReader::new(),
+                    y: Default::default(),
+                })
+            },
+        );
         cx.spawn(async move |cx| {
+            #[cfg(gpui_accesskit)]
+            let app = app.await.unwrap();
+            #[cfg(not(gpui_accesskit))]
+            let app = app.unwrap();
             for (step, index) in [0, 1, 1, 0].into_iter().enumerate() {
                 if step == 2 {
-                    cx.update(|cx| {
-                        cx.update_window(app.into(), |_, w, cx| {
-                            w.dispatch_keystroke(gpui::Keystroke::parse("pageup").unwrap(), cx);
-                        })
-                        .unwrap()
+                    cx.update_window(app.into(), |_, w, cx| {
+                        w.dispatch_keystroke(gpui::Keystroke::parse("pageup").unwrap(), cx);
                     })
                     .unwrap();
                 } else {
                     app.update(cx, |panel, w, cx| {
                         let focus = panel.fields[index].focus_handle(cx);
+                        #[cfg(gpui_accesskit)]
+                        match step {
+                            0 => w.focus(&focus, cx),
+                            1 => w.focus_next(cx),
+                            _ => w.focus_prev(cx),
+                        };
+                        #[cfg(not(gpui_accesskit))]
                         match step {
                             0 => w.focus(&focus),
                             1 => w.focus_next(),
@@ -77,9 +87,12 @@ fn main() {
                     .unwrap();
                 }
                 for _ in 0..3 {
-                    cx.update(|cx| {
-                        cx.update_window(app.into(), |_, w, cx| w.draw(cx).clear())
-                            .unwrap()
+                    cx.update_window(app.into(), |_, w, cx| {
+                        let frame = w.draw(cx);
+                        #[cfg(gpui_accesskit)]
+                        frame.clear(cx);
+                        #[cfg(not(gpui_accesskit))]
+                        frame.clear();
                     })
                     .unwrap();
                 }
@@ -101,6 +114,9 @@ fn main() {
                 })
                 .unwrap();
             }
+            #[cfg(gpui_accesskit)]
+            cx.update(|cx| cx.quit());
+            #[cfg(not(gpui_accesskit))]
             cx.update(|cx| cx.quit()).unwrap();
         })
         .detach();

@@ -336,7 +336,7 @@ impl Document {
         }
     }
 
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
     pub(super) fn caret_row(&self, byte: usize) -> usize {
         self.0.borrow().row_at(byte)
     }

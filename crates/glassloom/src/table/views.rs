@@ -203,7 +203,7 @@ impl View {
                         view.sort(&key, w, cx)
                     })
                 });
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let cell = {
                 use crate::windows_access::*;
                 let mut node = Node::new(Role::ColumnHeader);
@@ -345,7 +345,7 @@ impl View {
         open: bool,
         highlighted: bool,
         title: SharedString,
-        #[cfg(target_os = "windows")] parent: crate::windows_access::NodeId,
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))] parent: crate::windows_access::NodeId,
     ) -> impl IntoElement + use<> {
         let trigger = self.clone();
         let touch = self.clone();
@@ -393,7 +393,7 @@ impl View {
                     view.disclose(id, w, cx)
                 })
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let button = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Button);
@@ -461,7 +461,7 @@ impl View {
             .child(self.taps.region(Target::Row(id), move |mods, w, cx| {
                 tap.select(id, mods, w, cx)
             }));
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let row_id = crate::windows_access::node_id(("row", id), w, cx);
         for (i, slot) in self.slots.iter().enumerate() {
             let col = &self.data.columns()[slot.index];
@@ -492,7 +492,7 @@ impl View {
                         open,
                         active,
                         title.clone(),
-                        #[cfg(target_os = "windows")]
+                        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                         row_id,
                     ))
                 } else {
@@ -517,7 +517,7 @@ impl View {
                 .role(gpui::Role::Cell)
                 .aria_column_index(i)
                 .when_some(cell, |el, c| el.aria_label(c.label.clone()));
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let content = {
                 use crate::windows_access::*;
                 let mut node = Node::new(Role::Cell);
@@ -590,7 +590,7 @@ impl View {
                     view.select(id, Modifiers::default(), w, cx)
                 })
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let row = {
             use crate::windows_access::*;
             // AccessKit Windows 0.29 exposes SelectionItem for TreeItem,

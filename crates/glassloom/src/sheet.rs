@@ -316,7 +316,7 @@ impl RenderOnce for Confirmation {
             156.
         })
         .min((viewport.height - px(16.)).max(px(1.)));
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let dialog_id = crate::windows_access::node_id(&sheet.scope, window, cx);
         let make_panel = |data: &PanelCopy, active: bool| {
             let dialog = data.kind != PanelKind::Sheet;
@@ -410,7 +410,7 @@ impl RenderOnce for Confirmation {
                 .on_shared_surface(size(action_width, action_height))
                 .compact()
                 .content(label_view);
-                #[cfg(target_os = "windows")]
+                #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                 let button = button.windows_parent(dialog_id);
                 background.child(button)
             };
@@ -602,7 +602,7 @@ impl RenderOnce for Confirmation {
                 .size_full(),
             )
         });
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let panel = {
             use crate::windows_access::*;
             let mut node = Node::new(if sheet.kind == PanelKind::Alert {

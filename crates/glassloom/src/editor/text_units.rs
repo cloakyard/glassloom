@@ -2,7 +2,7 @@
 use super::{Document, Layout, access_rows::Row};
 #[cfg(gpui_accesskit)]
 use gpui::accesskit as ax;
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 use gpui::windows_accesskit as ax;
 use gpui::{Bounds, Pixels, Point, px};
 use std::ops::Range;
@@ -42,7 +42,7 @@ impl TextUnits {
             .collect()
     }
 
-    #[cfg(any(target_os = "windows", test))]
+    #[cfg(any(all(target_os = "windows", not(gpui_accesskit)), test))]
     fn cluster_offsets(text: &str) -> Vec<usize> {
         let mut offsets = Vec::new();
         for (start, cluster) in text.grapheme_indices(true) {
@@ -84,7 +84,7 @@ impl TextUnits {
         // AT-SPI addresses Unicode scalars and stores word starts in a byte.
         #[cfg(gpui_accesskit)]
         let (offsets, limit) = (Self::scalar_offsets(text), 255);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let (offsets, limit) = (Self::cluster_offsets(text), usize::MAX);
         Self::build(text, offsets, limit, Some(layout), document, scale)
     }
@@ -208,7 +208,7 @@ impl TextUnits {
                     .map(|p| (p[1] - p[0]) as u8)
                     .collect::<Vec<_>>(),
             );
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             node.set_word_lengths(self.word_lengths(text, i));
             #[cfg(gpui_accesskit)]
             node.set_word_starts(
@@ -257,7 +257,7 @@ impl TextUnits {
         self.offsets[run.start..=run.end].get(character).copied()
     }
 
-    #[cfg(any(target_os = "windows", test))]
+    #[cfg(any(all(target_os = "windows", not(gpui_accesskit)), test))]
     pub(super) fn word_lengths(&self, text: &str, index: usize) -> Vec<u8> {
         let run = &self.runs[index];
         let offsets = &self.offsets[run.start..=run.end];

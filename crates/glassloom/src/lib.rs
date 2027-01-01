@@ -184,10 +184,13 @@ mod toolbar_highlight;
 mod touch;
 pub use touch::GlassControlPresentation;
 mod window_group;
-#[cfg(target_os = "windows")]
+#[cfg(all(target_os = "windows", not(gpui_accesskit)))]
 mod windows_access;
 pub use button::{GlassButton, GlassButtonSize, GlassButtonStyle, GlassHelpLink, GlassLink};
 pub use gpui;
+/// Platform constructors for standalone GPUI desktop applications.
+#[cfg(all(gpui_accesskit, any(target_os = "macos", target_os = "windows")))]
+pub use gpui_linux as gpui_platform;
 use gpui::{Axis, Bounds, Canvas, IntoElement, Pixels, Styled, Window, canvas, fill, px, rgb};
 pub use settings_window::{GlassSettingsWindow, GlassWindow};
 pub use slider::{GlassSliderThumb, GlassSliderThumbFrame};
@@ -202,11 +205,11 @@ pub use window_group::GlassWindowGroup;
 // Rendering and foreground colors use the same per-window preferences,
 // including changes delivered while the appearance stays light or dark.
 fn reduced_transparency(window: &Window) -> bool {
-    #[cfg(all(any(target_os = "macos", target_os = "windows"), not(gpui_accesskit)))]
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
     {
         window.reduced_transparency()
     }
-    #[cfg(any(not(any(target_os = "macos", target_os = "windows")), gpui_accesskit))]
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
     {
         let _ = window;
         false

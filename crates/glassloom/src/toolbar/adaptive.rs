@@ -168,7 +168,7 @@ impl GlassControlGroup {
         self,
         handles: &HashMap<ElementId, FocusHandle>,
         metrics: GlassToolbarMetrics,
-        #[cfg(target_os = "windows")] parent: Option<crate::windows_access::NodeId>,
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))] parent: Option<crate::windows_access::NodeId>,
     ) -> GlassToolbarGroup {
         let mut group = GlassToolbarGroup::new(self.id, metrics.diameter)
             .layout_direction(self.direction)
@@ -179,7 +179,7 @@ impl GlassControlGroup {
         for action in self.actions {
             let focus = handles.get(&action.id);
             let button = action.button(focus);
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let button = button.when_some(parent, GlassButton::windows_parent);
             group = group.button(button);
         }
@@ -195,7 +195,7 @@ impl RenderOnce for InlineLabels {
         let group = self.0;
         let direction = group.direction;
         let dark = crate::GlassProfiles::dark(window.appearance());
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let parent = crate::windows_access::node_id(group.id.clone(), window, _cx);
         let row = div()
             .id(group.id)
@@ -208,7 +208,7 @@ impl RenderOnce for InlineLabels {
             .bg(gpui::rgba(if dark { 0xffffff12 } else { 0x00000014 }));
         #[cfg(gpui_accesskit)]
         let row = row.role(gpui::Role::Group);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let row = {
             use crate::windows_access::*;
             row.relative().child(control(
@@ -221,7 +221,7 @@ impl RenderOnce for InlineLabels {
         };
         row.children(group.actions.into_iter().map(|action| {
             let command = action.button(None).inline_label(direction);
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let command = command.windows_parent(parent);
             command
         }))
@@ -269,7 +269,7 @@ impl RenderOnce for GlassControlGroup {
         self.inline(
             &HashMap::new(),
             GlassToolbarMetrics::default(),
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             None,
         )
     }
@@ -691,7 +691,7 @@ impl RenderOnce for Resolved {
         if !bar.slots.is_empty() || !bar.overflow.is_empty() {
             tools = tools.child(super::titlebar::area());
         }
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let toolbar_id = crate::windows_access::node_id("adaptive-toolbar-uia", window, cx);
         let mut commands = GlassMenuItems::default();
         let displaced: Vec<Vec<_>> = bar
@@ -775,7 +775,7 @@ impl RenderOnce for Resolved {
                 tools = tools.child(group.layout_direction(bar.direction).inline(
                     &inline,
                     bar.metrics,
-                    #[cfg(target_os = "windows")]
+                    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                     Some(toolbar_id),
                 ));
                 have_group = true;
@@ -806,7 +806,7 @@ impl RenderOnce for Resolved {
                         bar.material,
                         menu,
                         commands,
-                        #[cfg(target_os = "windows")]
+                        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
                         toolbar_id,
                     ),
             );
@@ -904,7 +904,7 @@ impl RenderOnce for Resolved {
             );
         // The title, search editor or custom leading view publishes its own
         // peers. Keep it before the command group in UIA traversal order.
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let container = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::Toolbar);

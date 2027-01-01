@@ -365,7 +365,7 @@ impl GlassDrawing<'_> {
     pub fn stroke(&mut self, path: &GlassPath, color: impl Into<Hsla>, width: Pixels) {
         if width > px(0.) && f32::from(width).is_finite() {
             let builder = PathBuilder::stroke(width);
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let builder = {
                 let mut builder = builder;
                 if let PathStyle::Stroke(options) = &mut builder.style {

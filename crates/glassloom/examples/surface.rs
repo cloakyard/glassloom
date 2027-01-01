@@ -43,9 +43,13 @@ impl Render for Example {
 }
 
 fn main() {
-    Application::new().run(|cx: &mut App| {
+    #[cfg(gpui_accesskit)]
+    let app: Application = gpui_linux::application();
+    #[cfg(not(gpui_accesskit))]
+    let app = Application::new();
+    app.run(|cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(370.), px(180.)), cx);
-        cx.open_window(
+        let opened = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
                 ..Default::default()
@@ -57,8 +61,11 @@ fn main() {
                 }
                 cx.new(|_| Example)
             },
-        )
-        .unwrap();
+        );
+        #[cfg(gpui_accesskit)]
+        opened.detach_and_log_err(cx);
+        #[cfg(not(gpui_accesskit))]
+        opened.unwrap();
         cx.activate(true);
     });
 }

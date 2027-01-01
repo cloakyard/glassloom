@@ -645,7 +645,7 @@ impl RenderOnce for GlassHelpLink {
 pub struct GlassButton {
     #[cfg(target_os = "macos")]
     pub(crate) anchor: Option<ButtonAnchor>,
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     windows_parent: Option<gpui::windows_accesskit::NodeId>,
     id: ElementId,
     label: SharedString,
@@ -779,7 +779,7 @@ impl GlassButton {
             press: Rc::new(press),
             #[cfg(target_os = "macos")]
             anchor: None,
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             windows_parent: None,
             toggle: None,
             link: None,
@@ -900,7 +900,7 @@ impl GlassButton {
         self
     }
 
-    #[cfg(target_os = "windows")]
+    #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
     pub(crate) fn windows_parent(mut self, parent: gpui::windows_accesskit::NodeId) -> Self {
         self.windows_parent = Some(parent);
         self
@@ -1900,7 +1900,7 @@ impl RenderOnce for GlassButton {
                 }
             }));
 
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let button = {
             use crate::windows_access::*;
             let mut node = Node::new(if is_link { Role::Link } else { Role::Button });

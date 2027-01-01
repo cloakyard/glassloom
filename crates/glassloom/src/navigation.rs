@@ -239,9 +239,9 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
             .text_color(ink);
         #[cfg(gpui_accesskit)]
         let bar = bar.id("tab-list").role(gpui::Role::TabList);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let group_id = crate::windows_access::node_id(self.id.clone(), w, _cx);
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let bar = {
             use crate::windows_access::{Node, Role, control};
             bar.relative().child(control(
@@ -315,7 +315,7 @@ impl<K: Eq + Clone + Into<ElementId> + 'static> RenderOnce for GlassTabView<K> {
                 .role(gpui::Role::Tab)
                 .aria_selected(selected)
                 .aria_label(tab.title.clone());
-            #[cfg(target_os = "windows")]
+            #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
             let item = {
                 use crate::windows_access::{Action, Node, Role, control};
                 let mut node = Node::new(Role::Tab);

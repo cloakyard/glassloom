@@ -25,9 +25,15 @@ on:
       - 'ports/windows/renderer/**'
       - 'scripts/verify-ranges.py'
       - 'scripts/test_linked_ranges.py'
-      - 'scripts/prepare'
+      - 'scripts/check-gpui'
+      - 'scripts/ordinary_shader.py'
+      - 'ports/linux/Cargo.toml'
+      - 'ports/linux/renderer/**'
+      - 'shaders/glass.wgsl'
       - 'scripts/install'
-      - 'patches/gpui-0.2.2-windows-*.patch'
+      - 'patches/upstream/**'
+      - 'patches/zed-linux-*.patch'
+      - 'patches/glass*.rs'
       - 'crates/glassloom/Cargo.toml'
       - 'crates/glassloom/src/**'
       - 'crates/glassloom/examples/ranges.rs'
@@ -56,6 +62,9 @@ jobs:
             /licenses/
             /patches/
             /ports/windows/
+            /ports/linux/Cargo.toml
+            /ports/linux/renderer/
+            /shaders/
             /ports/linked_ranges.py
             /scripts/
             /src/
@@ -90,18 +99,24 @@ jobs:
                   rows = subprocess.check_output(
                       ["cargo", "tree", "--depth", "2", "--no-dedupe", "--prefix", "none",
                        "--format", "{p}|{f}", *flags], cwd=app, text=True)
-                  for name, source in [("glassloom", vendor), ("gpui", vendor / "gpui")]:
+                  for name, source in [("glassloom", vendor), ("gpui", vendor / "gpui/crates/gpui")]:
                       row, = [r for r in rows.splitlines() if r.startswith(name + " v")]
                       package, features = row.split("|")
                       assert source.samefile(package.split(" (", 1)[1][:-1]), row
-                      assert ("windows-glass" in features.split(",")) == glass, row
+                      if name == "glassloom":
+                          assert ("windows-glass" in features.split(",")) == glass, row
+                      else:
+                          assert package.startswith("gpui v0.3.0 "), row
                       print(row)
           PY
       - name: Build linked range example
         shell: bash
         run: |
-          ./scripts/prepare
-          cargo build --locked -p glassloom --features windows-glass --example ranges
+          mkdir -p target
+          python scripts/check-gpui --version 0.3.0 --windows --prepare target/gpui
+          manifest=target/gpui/glassloom-check/Cargo.toml
+          cargo tree --manifest-path "$manifest" --depth 0
+          cargo build --locked --manifest-path "$manifest" --target-dir target --features windows-glass --example ranges
       - name: Replay interrupted edits, direct touch and simulated DPI changes
         shell: pwsh
         run: |

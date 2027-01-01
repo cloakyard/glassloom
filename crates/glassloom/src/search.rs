@@ -271,7 +271,7 @@ impl GlassSearch {
                     activate(w, cx)
                 })
         };
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let row = {
             use crate::windows_access::*;
             let mut node = match choice {
@@ -718,7 +718,7 @@ impl GlassSearch {
             });
         #[cfg(all(target_os = "macos", not(gpui_accesskit)))]
         let field = field.child(mac::element(self, None, self.appearance.prompt.clone(), cx));
-        #[cfg(target_os = "windows")]
+        #[cfg(all(target_os = "windows", not(gpui_accesskit)))]
         let field = {
             use crate::windows_access::*;
             let mut node = Node::new(Role::SearchInput);
