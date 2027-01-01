@@ -327,8 +327,9 @@ async function checkMenuSlides(page,src) {
       menu.close();
       [first] = open();
       popup.style.maxHeight = "68px";
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (popup.hasAttribute("data-gl-slide") || getComputedStyle(popup).touchAction!=="auto")
+      for (let i=0;i<4;i++) await new Promise(requestAnimationFrame);
+      if (popup.offsetHeight!==68 || popup.scrollHeight<=popup.clientHeight ||
+          popup.hasAttribute("data-gl-slide") || getComputedStyle(popup).touchAction!=="auto")
         throw Error("A long menu cannot scroll");
       send(first,"pointerdown",first);
       check();

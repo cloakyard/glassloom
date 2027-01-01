@@ -148,12 +148,15 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   popup.tabIndex = -1;
   popup.id = "gl-commands-" + ++sequence;
   root.append(popup);
-  let placement, placedWidth, placedHeight;
+  let placement, placedWidth, placedHeight, pending;
   const reflow = ()=>position({type:"reflow"});
   const motion = menuMotion(popup,events.signal,root,()=>{
     // The first resize notification may arrive after the user has
     // scrolled. Avoid releasing and reapplying a still-valid height cap.
-    if (placedWidth!==popup.offsetWidth || placedHeight!==popup.offsetHeight) reflow();
+    if (placedWidth===popup.offsetWidth && placedHeight===popup.offsetHeight) return;
+    // The new placement may constrain this very box. Never change its
+    // size inside ResizeObserver delivery.
+    pending ??= requestAnimationFrame(reflow);
   });
   const movement = menuMovement(reflow);
   let trigger = null, owner = null, target, prefix = "", typed = 0, presentation = 0;
@@ -197,6 +200,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     if (!trigger) return;
     const opener = trigger, previous = owner, visit = presentation;
     trigger = target = owner = null;
+    if (pending!=null) cancelAnimationFrame(pending);
+    pending = undefined;
     placement?.abort();
     movement.clear();
     prefix = "";
@@ -265,6 +270,8 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
   function position(event) {
     if (!trigger) return;
     if (event?.type==="scroll" && event.composedPath().includes(popup)) return;
+    if (pending!=null) cancelAnimationFrame(pending);
+    pending = undefined;
     if (event?.type==="resize") movement.clear();
     // Measuring a long list without its bar-dependent height cap can
     // clamp scrollTop. Restore the user's position once the cap is final.
@@ -276,8 +283,9 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
     const area = menuRect(availableArea(window),zoom);
     const bounds = {left:area.left+6,top:area.top+6,right:area.right-6,bottom:area.bottom-6};
     const w = Math.max(1,bounds.right-bounds.left), h = Math.max(1,bounds.bottom-bounds.top);
-    popup.style.maxWidth = w<innerWidth-12 ? w+"px" : "";
-    popup.style.maxHeight = h<innerHeight-12 ? h+"px" : "";
+    // Keep placement limits separate from a host's inline scroll limits.
+    popup.style.setProperty("--gl-command-width",w<innerWidth-12 ? w+"px" : "");
+    popup.style.setProperty("--gl-command-height",h<innerHeight-12 ? h+"px" : "");
     const anchor = menuAnchor(trigger);
     movement.watch(trigger,anchor);
     const box = menuRect(anchor,zoom);
@@ -290,7 +298,7 @@ export function mountCommands(root, {bar, menus, context = () => null, touchPlac
       if (protect) avoidOverlap(panel,width,height,bounds,box,trigger,buttons,bar,zoom,movement);
       if (panel.maxHeight) {
         placedHeight = panel.maxHeight;
-        popup.style.maxHeight = panel.maxHeight+"px";
+        popup.style.setProperty("--gl-command-height",panel.maxHeight+"px");
       }
       popup.style.left = panel.left+"px";
       popup.style.top = panel.top+"px";
