@@ -1,5 +1,6 @@
 """Exercise selective study restores without a network or the historical data."""
 from pathlib import Path
+import os
 import runpy
 import subprocess
 from tempfile import TemporaryDirectory
@@ -52,3 +53,29 @@ class RestoreStudy(unittest.TestCase):
         with patch.dict(restore.__globals__, REVISION="0" * 40):
             with self.assertRaisesRegex(ValueError, "--fetch"):
                 restore(["evidence/dark"], root=self.root)
+
+    def test_filtered_checkout_fetches_only_in_scratch(self):
+        self.git("config", "uploadpack.allowFilter", "true")
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        self.git("config", "user.name", "Rehearsal")
+        self.git("config", "user.email", "rehearsal@example.invalid")
+        revision = self.git("commit-tree", restore.__globals__["REVISION"], "-m", "archive")
+        head = self.git("commit-tree", self.git("write-tree"), "-p", revision, "-m", "remove")
+        self.git("update-ref", "HEAD", head)
+        remote = self.root.as_uri()
+        name = "evidence/dark/swiftui/A.png"
+        with patch.dict(restore.__globals__, REVISION=revision, REMOTE=remote):
+            # A shallow clone lacks the commit. A deeper one lacks only the blobs.
+            for depth in (1, 2):
+                checkout = self.root / str(depth)
+                self.git("clone", "-q", "--filter=blob:none", f"--depth={depth}", remote, str(checkout))
+                before = self.git("-C", str(checkout), "count-objects", "-v")
+                self.assertEqual(restore([name], fetch=True, root=checkout), 1)
+                self.assertEqual((checkout / name).read_bytes(), b"original")
+                self.assertEqual(self.git("-C", str(checkout), "count-objects", "-v"), before)
+            archive = self.root / "source"
+            archive.mkdir()
+            with patch.dict(os.environ, GIT_CEILING_DIRECTORIES=str(self.root)):
+                self.assertEqual(restore([name], fetch=True, root=archive), 1)
+                self.assertEqual((archive / name).read_bytes(), b"original")
+                self.assertFalse((archive / ".git").exists())

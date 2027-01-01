@@ -24,14 +24,24 @@ def restore(paths, *, fetch=False, root=ROOT):
             subprocess.run(["git", *args], cwd=scratch, check=True)
 
         git("init", "-q")
-        if subprocess.run(["git", "cat-file", "-e", REVISION], cwd=root, stderr=subprocess.DEVNULL).returncode == 0:
-            objects = subprocess.check_output(["git", "rev-parse", "--git-path", "objects"],
-                                              cwd=root, text=True).strip()
-            (scratch / ".git/objects/info/alternates").write_text(str((root / objects).resolve()) + "\n")
-        elif fetch:
+        objects = subprocess.run(["git", "rev-parse", "--git-path", "objects"],
+                                 cwd=root, text=True, capture_output=True)
+        # A source archive has no object store. It can still use --fetch.
+        if objects.returncode == 0:
+            # Git reads alternates as LF-delimited paths, including on Windows.
+            store = (root / objects.stdout.strip()).resolve()
+            (scratch / ".git/objects/info/alternates").write_bytes((store.as_posix() + "\n").encode())
+        # Probe through the alternate. In a partial checkout cat-file can
+        # otherwise fetch the revision into the caller and leave blobs missing.
+        missing = subprocess.run(["git", "cat-file", "-e", REVISION], cwd=scratch,
+                                 stderr=subprocess.DEVNULL).returncode
+        if fetch:
             git("remote", "add", "origin", REMOTE)
-            git("fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", REVISION)
-        else:
+            # A cached revision may itself come from a blobless checkout.
+            git("config", "remote.origin.promisor", "true")
+            if missing:
+                git("fetch", "--quiet", "--no-tags", "--depth=1", "--filter=blob:none", "origin", REVISION)
+        elif missing:
             raise ValueError("Historical revision unavailable locally. Add --fetch to load selected inputs from GitHub.")
         # Git's default * crosses directory boundaries. Request only the named levels.
         specs = [":(glob)" + p + ("**" if p.endswith("/") else "") if any(c in p for c in "*?[")
