@@ -20,7 +20,7 @@ impl Example {
         #[cfg(target_os = "linux")]
         if study {
             let system = w.text_system();
-            let font = system.resolve_font(&Default::default());
+            let font = system.resolve_font(&glassloom::gpui::font(".SystemUIFont"));
             if let Some(resolved) = system.get_font_for_id(font) {
                 println!("fields family {}", resolved.family);
             }
